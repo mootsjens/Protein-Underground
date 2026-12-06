@@ -1,0 +1,404 @@
+using System;
+using System.Collections.Generic;
+using ProteinUnderground.Economy;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ProteinUnderground.Sales
+{
+    /// <summary>
+    /// Host-owned selling state: customers the team knows and their loyalty, orders and the phone's
+    /// messages. The host generates orders, answers requests from clients and settles deals with
+    /// <see cref="SalesRules"/>. Clients only read the lists and send requests.
+    /// </summary>
+    public class SalesDirector : NetworkBehaviour
+    {
+        const int k_MaxMessages = 60;
+        const int k_KeepClosedOrders = 30;
+        const float k_TickSeconds = 0.5f;
+
+        [SerializeField] SalesSettings m_Settings;
+        [SerializeField] CustomerRoster m_Roster;
+        [SerializeField] MeetingSpot[] m_Spots = new MeetingSpot[0];
+        [Tooltip("Chance that a customer wants to meet at their own door instead of an alley spot.")]
+        [Range(0f, 1f)] [SerializeField] float m_DoorMeetingChance = 0.4f;
+
+        NetworkList<Order> m_Orders;
+        NetworkList<PhoneMessage> m_Messages;
+        NetworkList<CustomerState> m_CustomerStates;
+        readonly NetworkVariable<int> m_LastOrderId = new NetworkVariable<int>();
+
+        double[] m_NextOrderAt = new double[0];
+        float m_NextTick;
+
+        public static SalesDirector Instance { get; private set; }
+
+        public SalesSettings Settings => m_Settings;
+        public CustomerRoster Roster => m_Roster;
+        public int SpotCount => m_Spots.Length;
+
+        /// <summary>Raised on every peer when the orders, messages or customers change.</summary>
+        public event Action Changed;
+        /// <summary>Raised on every peer when a new text arrives.</summary>
+        public static event Action<PhoneMessage> MessageReceived;
+        /// <summary>Raised on the client that asked for a deal, with the host's answer.</summary>
+        public static event Action<DealResult, int, int> DealResolved;
+
+        void Awake()
+        {
+            Instance = this;
+            m_Orders = new NetworkList<Order>();
+            m_Messages = new NetworkList<PhoneMessage>();
+            m_CustomerStates = new NetworkList<CustomerState>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            m_Orders.OnListChanged += OnOrdersChanged;
+            m_Messages.OnListChanged += OnMessagesChanged;
+            m_CustomerStates.OnListChanged += OnCustomersChanged;
+            if (IsServer)
+                ServerStartNewGame();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            m_Orders.OnListChanged -= OnOrdersChanged;
+            m_Messages.OnListChanged -= OnMessagesChanged;
+            m_CustomerStates.OnListChanged -= OnCustomersChanged;
+        }
+
+        public override void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+            base.OnDestroy();
+        }
+
+        void OnOrdersChanged(NetworkListEvent<Order> e) => Changed?.Invoke();
+        void OnCustomersChanged(NetworkListEvent<CustomerState> e) => Changed?.Invoke();
+
+        void OnMessagesChanged(NetworkListEvent<PhoneMessage> e)
+        {
+            if (e.Type == NetworkListEvent<PhoneMessage>.EventType.Add)
+                MessageReceived?.Invoke(e.Value);
+            Changed?.Invoke();
+        }
+
+        // ================================================================ reading (all peers)
+
+        public int OrderCount => m_Orders.Count;
+        public Order GetOrderAt(int index) => m_Orders[index];
+        public int MessageCount => m_Messages.Count;
+        public PhoneMessage GetMessageAt(int index) => m_Messages[index];
+
+        public CustomerState GetCustomerState(int index) =>
+            index >= 0 && index < m_CustomerStates.Count ? m_CustomerStates[index] : default;
+
+        public bool TryGetOrder(int id, out Order order)
+        {
+            var index = FindOrderIndex(id);
+            order = index >= 0 ? m_Orders[index] : default;
+            return index >= 0;
+        }
+
+        /// <summary>The accepted order this customer should be at the meeting spot for right now, if any.</summary>
+        public bool TryGetMeetingOrder(int customerIndex, double now, out Order order)
+        {
+            for (var i = 0; i < m_Orders.Count; i++)
+            {
+                var o = m_Orders[i];
+                if (o.CustomerIndex == customerIndex && SalesRules.CustomerShouldBeAtMeeting(o, now, m_Settings))
+                {
+                    order = o;
+                    return true;
+                }
+            }
+            order = default;
+            return false;
+        }
+
+        public Vector3 SpotPosition(in Order order)
+        {
+            if (order.SpotIndex >= 0 && order.SpotIndex < m_Spots.Length && m_Spots[order.SpotIndex] != null)
+                return m_Spots[order.SpotIndex].transform.position;
+            var customer = m_Roster.Get(order.CustomerIndex);
+            return customer != null ? customer.HomePosition : Vector3.zero;
+        }
+
+        public string SpotName(in Order order)
+        {
+            if (order.SpotIndex >= 0 && order.SpotIndex < m_Spots.Length && m_Spots[order.SpotIndex] != null)
+                return m_Spots[order.SpotIndex].DisplayName;
+            var customer = m_Roster.Get(order.CustomerIndex);
+            return customer != null ? $"{customer.DisplayName}'s front door" : "their door";
+        }
+
+        int FindOrderIndex(int id)
+        {
+            for (var i = 0; i < m_Orders.Count; i++)
+            {
+                if (m_Orders[i].Id == id)
+                    return i;
+            }
+            return -1;
+        }
+
+        // ================================================================ requests (clients)
+
+        public void RequestResponse(int orderId, OrderResponse response) => RespondRpc(orderId, response);
+
+        public void RequestDeal(int orderId) => DealRpc(orderId);
+
+        [Rpc(SendTo.Server)]
+        void RespondRpc(int orderId, OrderResponse response)
+        {
+            var index = FindOrderIndex(orderId);
+            if (index < 0)
+                return;
+            var order = m_Orders[index];
+            var customer = m_Roster.Get(order.CustomerIndex);
+            if (customer == null || order.State != OrderState.Pending)
+                return;
+
+            switch (response)
+            {
+                case OrderResponse.Accept:
+                    if (SalesRules.Accept(ref order))
+                        m_Orders[index] = order;
+                    break;
+                case OrderResponse.Decline:
+                    if (SalesRules.Decline(ref order))
+                    {
+                        m_Orders[index] = order;
+                        ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(OrderState.Declined, m_Settings));
+                    }
+                    break;
+                default:
+                    var loyalty = GetCustomerState(order.CustomerIndex).Loyalty;
+                    var outcome = SalesRules.ResolveCounter(ref order, SalesRules.PercentFor(response), customer.HaggleTolerance,
+                        loyalty, UnityEngine.Random.value, m_Settings);
+                    if (outcome == CounterOutcome.Invalid)
+                        return;
+                    m_Orders[index] = order;
+                    ServerAddMessage(order.CustomerIndex, outcome == CounterOutcome.Accepted ? MessageKind.CounterAccepted : MessageKind.CounterRefused,
+                        order.Id, order.Price);
+                    break;
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        void DealRpc(int orderId, RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var result = ServerDeal(sender, orderId, out var payment, out var tip);
+            DealResultRpc(result, payment, tip, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void DealResultRpc(DealResult result, int payment, int tip, RpcParams rpcParams) => DealResolved?.Invoke(result, payment, tip);
+
+        DealResult ServerDeal(ulong sender, int orderId, out int payment, out int tip)
+        {
+            payment = tip = 0;
+            var state = GameState.Instance;
+            var index = FindOrderIndex(orderId);
+            if (state == null || index < 0)
+                return DealResult.NoSuchOrder;
+            if (!NetworkManager.ConnectedClients.TryGetValue(sender, out var client) || client.PlayerObject == null)
+                return DealResult.WrongPlace;
+            var backpack = FindBackpack(client.PlayerObject);
+            if (backpack == null)
+                return DealResult.MissingStock;
+
+            var order = m_Orders[index];
+            var spot = SpotPosition(order);
+            var playerPosition = client.PlayerObject.transform.position;
+            var distance = Vector2.Distance(new Vector2(playerPosition.x, playerPosition.z), new Vector2(spot.x, spot.z));
+            var npc = CustomerNpc.Find(order.CustomerIndex);
+            var customerThere = npc != null && npc.IsAtMeetingFor(order.Id);
+            var now = state.Now;
+
+            var slots = backpack.Snapshot();
+            var result = SalesRules.ValidateDeal(order, now, m_Settings, distance, customerThere, slots, state.Catalog);
+            if (result != DealResult.Ok)
+                return result;
+            if (!SalesRules.TryCompleteDeal(ref order, slots, now, backpack.SpoilRate, state.Catalog, m_Settings, out var outcome))
+                return DealResult.MissingStock;
+
+            backpack.ServerApply(slots);
+            m_Orders[index] = order;
+            state.AddCash(outcome.Payment);
+            payment = outcome.Payment;
+            tip = outcome.Tip;
+
+            var customerState = m_CustomerStates[order.CustomerIndex];
+            customerState.Deals++;
+            m_CustomerStates[order.CustomerIndex] = customerState;
+            ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
+            ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
+            return DealResult.Ok;
+        }
+
+        static InventoryContainer FindBackpack(NetworkObject player)
+        {
+            foreach (var container in player.GetComponentsInChildren<InventoryContainer>())
+            {
+                if (container.Kind == ContainerKind.Backpack)
+                    return container;
+            }
+            return null;
+        }
+
+        // ================================================================ host simulation
+
+        void ServerStartNewGame()
+        {
+            var now = GameState.Instance != null ? GameState.Instance.Now : 0;
+            m_Orders.Clear();
+            m_Messages.Clear();
+            m_CustomerStates.Clear();
+            m_NextOrderAt = new double[m_Roster.Count];
+            var known = 0;
+            for (var i = 0; i < m_Roster.Count; i++)
+            {
+                var customer = m_Roster.Get(i);
+                var isKnown = customer != null && customer.KnownAtStart;
+                m_CustomerStates.Add(new CustomerState { Known = isKnown });
+                // The first known customer texts soon; the others are spread out after them.
+                m_NextOrderAt[i] = isKnown
+                    ? now + SalesRules.Hours(m_Settings.FirstOrderDelayHours) + known++ * SalesRules.Hours(m_Settings.BaseHoursBetweenOrders * 0.35f)
+                    : double.MaxValue;
+            }
+        }
+
+        void Update()
+        {
+            if (!IsServer || !IsSpawned || GameState.Instance == null || !GameState.Instance.IsSpawned)
+                return;
+            if (Time.unscaledTime < m_NextTick)
+                return;
+            m_NextTick = Time.unscaledTime + k_TickSeconds;
+            ServerTick(GameState.Instance.Now);
+        }
+
+        void ServerTick(double now)
+        {
+            // Lapse unanswered orders and missed meetings.
+            for (var i = 0; i < m_Orders.Count; i++)
+            {
+                var order = m_Orders[i];
+                if (!order.IsOpen || !SalesRules.Expire(ref order, now, m_Settings))
+                    continue;
+                m_Orders[i] = order;
+                ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(order.State, m_Settings));
+                ServerAddMessage(order.CustomerIndex, order.State == OrderState.Missed ? MessageKind.Missed : MessageKind.Ignored, order.Id, 0);
+                m_NextOrderAt[order.CustomerIndex] = Math.Max(m_NextOrderAt[order.CustomerIndex],
+                    now + SalesRules.NextOrderDelay(GetCustomerState(order.CustomerIndex).Loyalty, m_Settings, UnityEngine.Random.value));
+            }
+
+            // Forget old closed orders so the list stays small.
+            var closed = 0;
+            for (var i = m_Orders.Count - 1; i >= 0; i--)
+            {
+                if (!m_Orders[i].IsOpen && ++closed > k_KeepClosedOrders)
+                    m_Orders.RemoveAt(i);
+            }
+
+            if (!SalesRules.IsOrderingHour(now, m_Settings))
+                return;
+
+            var open = 0;
+            for (var i = 0; i < m_Orders.Count; i++)
+            {
+                if (m_Orders[i].IsOpen)
+                    open++;
+            }
+
+            for (var c = 0; c < m_Roster.Count && open < m_Settings.MaxOpenOrders; c++)
+            {
+                if (!GetCustomerState(c).Known || now < m_NextOrderAt[c] || HasOpenOrder(c))
+                    continue;
+                var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
+                var id = m_LastOrderId.Value + 1;
+                if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
+                        UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order))
+                {
+                    m_NextOrderAt[c] = double.MaxValue;
+                    continue;
+                }
+                m_LastOrderId.Value = id;
+                m_Orders.Add(order);
+                open++;
+                ServerAddMessage(c, MessageKind.OrderRequest, id, order.Price);
+                m_NextOrderAt[c] = now + SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value);
+            }
+        }
+
+        bool HasOpenOrder(int customerIndex)
+        {
+            for (var i = 0; i < m_Orders.Count; i++)
+            {
+                if (m_Orders[i].CustomerIndex == customerIndex && m_Orders[i].IsOpen)
+                    return true;
+            }
+            return false;
+        }
+
+        void ServerChangeLoyalty(int customerIndex, int delta)
+        {
+            if (delta == 0 || customerIndex < 0 || customerIndex >= m_CustomerStates.Count)
+                return;
+            var state = m_CustomerStates[customerIndex];
+            state.Loyalty = SalesRules.ApplyLoyalty(state.Loyalty, delta);
+
+            // Happy customers pass your number on.
+            var customer = m_Roster.Get(customerIndex);
+            foreach (var referralIndex in SalesRules.NewReferrals(customer, state.Loyalty, state.ReferralsGiven))
+            {
+                state.ReferralsGiven |= 1 << referralIndex;
+                var newIndex = m_Roster.IndexOf(customer.Referrals[referralIndex].Customer);
+                if (newIndex < 0 || m_CustomerStates[newIndex].Known)
+                    continue;
+                var newState = m_CustomerStates[newIndex];
+                newState.Known = true;
+                m_CustomerStates[newIndex] = newState;
+                var now = GameState.Instance != null ? GameState.Instance.Now : 0;
+                m_NextOrderAt[newIndex] = now + SalesRules.Hours(m_Settings.ReferralFirstOrderHours);
+                ServerAddMessage(newIndex, MessageKind.Referral, 0, customerIndex);
+            }
+            m_CustomerStates[customerIndex] = state;
+        }
+
+        /// <summary>Server only: a customer saw a watcher and left the meeting.</summary>
+        public void ServerReportSpooked(int customerIndex, int orderId)
+        {
+            if (IsServer)
+                ServerAddMessage(customerIndex, MessageKind.Spooked, orderId, 0);
+        }
+
+        void ServerAddMessage(int customerIndex, MessageKind kind, int orderId, int value)
+        {
+            var now = GameState.Instance != null ? GameState.Instance.Now : 0;
+            while (m_Messages.Count >= k_MaxMessages)
+                m_Messages.RemoveAt(0);
+            m_Messages.Add(new PhoneMessage { CustomerIndex = customerIndex, Kind = kind, OrderId = orderId, Time = now, Value = value });
+        }
+
+        // ================================================================ debug (host)
+
+        /// <summary>Host only: an order from this customer right now (for testing).</summary>
+        public int ServerDebugForceOrder(int customerIndex)
+        {
+            if (!IsServer)
+                return 0;
+            m_NextOrderAt[customerIndex] = 0;
+            var state = m_CustomerStates[customerIndex];
+            state.Known = true;
+            m_CustomerStates[customerIndex] = state;
+            ServerTick(GameState.Instance.Now);
+            return m_LastOrderId.Value;
+        }
+    }
+}

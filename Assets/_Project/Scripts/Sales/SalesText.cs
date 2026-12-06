@@ -1,0 +1,75 @@
+using System;
+using ProteinUnderground.Economy;
+
+namespace ProteinUnderground.Sales
+{
+    /// <summary>Turns synced facts into the words shown on the phone. Local only.</summary>
+    public static class SalesText
+    {
+        public static string Clock(double gameTime)
+        {
+            var minutes = (int)Math.Floor(SalesRules.HourOfDay(gameTime) * 60);
+            return $"{minutes / 60:00}:{minutes % 60:00}";
+        }
+
+        public static string Window(in Order order) => $"{Clock(order.WindowStart)}–{Clock(order.WindowEnd)}";
+
+        public static string Amount(in Order order, ProductCatalog catalog)
+        {
+            var product = catalog.Get(order.ProductIndex);
+            return product != null ? product.FormatAmount(order.Quantity) : $"{order.Quantity} units";
+        }
+
+        public static string OrderLine(CustomerDefinition customer, in Order order, ProductCatalog catalog, string spotName)
+        {
+            var template = customer.OrderLines != null && customer.OrderLines.Length > 0
+                ? customer.OrderLines[Math.Abs(order.Id) % customer.OrderLines.Length]
+                : "Need {amount}. ${price}? {spot}, {time}.";
+            return template
+                .Replace("{amount}", Amount(order, catalog))
+                .Replace("{price}", order.Price.ToString())
+                .Replace("{spot}", spotName)
+                .Replace("{time}", Window(order));
+        }
+
+        public static string MessageLine(in PhoneMessage message, CustomerRoster roster, SalesDirector director, ProductCatalog catalog)
+        {
+            var customer = roster.Get(message.CustomerIndex);
+            if (customer == null)
+                return string.Empty;
+            director.TryGetOrder(message.OrderId, out var order);
+            switch (message.Kind)
+            {
+                case MessageKind.OrderRequest:
+                    return order.Id > 0 ? OrderLine(customer, order, catalog, director.SpotName(order)) : "(old order)";
+                case MessageKind.CounterAccepted: return $"Fine. ${message.Value}. Don't make me regret this.";
+                case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
+                case MessageKind.DealDone:
+                    return message.Value > 0 ? $"{customer.ThanksLine} (+${message.Value} tip for the freshness)" : customer.ThanksLine;
+                case MessageKind.DealLate: return customer.LateLine;
+                case MessageKind.Missed: return customer.AnnoyedLine;
+                case MessageKind.Ignored: return "Guess you're busy. Never mind.";
+                case MessageKind.Spooked: return customer.SpookedLine;
+                case MessageKind.Referral:
+                    var referrer = roster.Get(message.Value);
+                    return customer.IntroLine.Replace("{referrer}", referrer != null ? referrer.DisplayName : "A friend");
+                default: return string.Empty;
+            }
+        }
+
+        public static string DealResultLine(DealResult result)
+        {
+            switch (result)
+            {
+                case DealResult.TooEarly: return "Too early. They're not ready yet.";
+                case DealResult.TooLate: return "Too late. They've gone home.";
+                case DealResult.WrongPlace: return "This isn't the meeting spot.";
+                case DealResult.CustomerNotThere: return "They're not here yet.";
+                case DealResult.MissingStock: return "You don't have enough in your backpack.";
+                case DealResult.SpoiledStock: return "They won't take spoiled stock. Nobody wants sad eggs.";
+                case DealResult.NotAccepted: return "That order isn't on any more.";
+                default: return "That didn't work.";
+            }
+        }
+    }
+}

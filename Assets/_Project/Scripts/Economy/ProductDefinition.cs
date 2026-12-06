@@ -13,6 +13,8 @@ namespace ProteinUnderground.Economy
         public string UnitName = "unit";
         [Tooltip("Plural of the unit, for example 'dozen' or 'litres'.")]
         public string UnitNamePlural = "units";
+        [Tooltip("Write 'of' between the amount and the name: '2 litres of milk' rather than '2 dozen eggs'.")]
+        public bool UnitTakesOf;
         [Tooltip("Price per unit when buying.")]
         [Min(0)] public int BuyPrice = 1;
         [Tooltip("Base price per unit when selling (used from milestone 4).")]
@@ -29,5 +31,9 @@ namespace ProteinUnderground.Economy
         public string SpoiledName => $"Spoiled {DisplayName.ToLowerInvariant()}";
 
         public string FormatQuantity(int quantity) => $"{quantity} {(quantity == 1 ? UnitName : UnitNamePlural)}";
+
+        /// <summary>"2 dozen eggs", "3 litres of milk".</summary>
+        public string FormatAmount(int quantity) =>
+            $"{FormatQuantity(quantity)}{(UnitTakesOf ? " of " : " ")}{DisplayName.ToLowerInvariant()}";
     }
 }

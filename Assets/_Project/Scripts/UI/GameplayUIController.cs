@@ -21,10 +21,7 @@ namespace ProteinUnderground.UI
         const float k_ToastSeconds = 4f;
 
         /// <summary>True while a gameplay panel is open, or on the frame one was closed with Escape.</summary>
-        public static bool BlocksPause => s_PanelOpen || s_ClosedFrame == Time.frameCount;
-
-        static bool s_PanelOpen;
-        static int s_ClosedFrame = -1;
+        public static bool BlocksPause => PanelState.BlocksPause;
 
         VisualElement m_Hud, m_BackpackBar, m_ShopPanel, m_ShopOffers, m_StoragePanel, m_StorageLeft, m_StorageRight;
         Label m_Clock, m_Cash, m_Prompt, m_Toast, m_ShopTitle, m_ShopTrust, m_ShopDialogue, m_ShopCash, m_StorageMessage, m_StorageRightTitle;
@@ -109,7 +106,7 @@ namespace ProteinUnderground.UI
             SetVisible(m_Hud, inGame);
             if (!inGame)
             {
-                if (s_PanelOpen)
+                if (PanelState.IsOpenBy(this))
                     ClosePanels();
                 m_LastDay = -1;
                 return;
@@ -124,7 +121,7 @@ namespace ProteinUnderground.UI
                 ShowToast($"Day {day}. Remember: STAY WEAK. STAY COMPLIANT.");
             m_LastDay = day;
 
-            var prompt = s_PanelOpen ? string.Empty : PlayerInteractor.CurrentPrompt;
+            var prompt = PanelState.IsOpen ? string.Empty : PlayerInteractor.CurrentPrompt;
             m_Prompt.text = prompt;
             SetVisible(m_Prompt, !string.IsNullOrEmpty(prompt));
             SetVisible(m_Toast, Time.unscaledTime < m_ToastUntil);
@@ -190,7 +187,7 @@ namespace ProteinUnderground.UI
 
         void OpenShop(VendorNpc vendor)
         {
-            if (s_PanelOpen || vendor == null || vendor.Definition == null)
+            if (PanelState.IsOpen || vendor == null || vendor.Definition == null)
                 return;
             m_Vendor = vendor;
             m_Vendor.PurchaseResolved += OnPurchaseResolved;
@@ -300,7 +297,7 @@ namespace ProteinUnderground.UI
 
         void OpenStorage(InventoryContainer container)
         {
-            if (s_PanelOpen || container == null || InventoryContainer.LocalBackpack == null)
+            if (PanelState.IsOpen || container == null || InventoryContainer.LocalBackpack == null)
                 return;
             m_Storage = container;
             m_StorageRightTitle.text = container.DisplayName.ToUpperInvariant();
@@ -406,10 +403,8 @@ namespace ProteinUnderground.UI
 
         void SetPanelOpen(VisualElement panel)
         {
-            s_PanelOpen = true;
+            PanelState.TryOpen(this);
             SetVisible(panel, true);
-            FirstPersonController.InputBlocked = true;
-            FirstPersonController.SetCursorLocked(false);
         }
 
         void ClosePanels()
@@ -420,18 +415,12 @@ namespace ProteinUnderground.UI
             m_Storage = null;
             SetVisible(m_ShopPanel, false);
             SetVisible(m_StoragePanel, false);
-            if (!s_PanelOpen)
-                return;
-            s_PanelOpen = false;
-            s_ClosedFrame = Time.frameCount;
-            FirstPersonController.InputBlocked = false;
-            if (FirstPersonController.Local != null)
-                FirstPersonController.SetCursorLocked(true);
+            PanelState.Close(this);
         }
 
         void OnClosePerformed(InputAction.CallbackContext context)
         {
-            if (s_PanelOpen)
+            if (PanelState.IsOpenBy(this))
                 ClosePanels();
         }
 

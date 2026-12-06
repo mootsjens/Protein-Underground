@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="Phone.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="phoneHud" class="phone-hud hidden" picking-mode="Ignore">
+            <ui:VisualElement name="dealsBox" class="deals-box hidden" picking-mode="Ignore">
+                <ui:Label text="DEALS" class="deals-title" picking-mode="Ignore" />
+                <ui:VisualElement name="dealsList" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="phoneHint" text="Tab: phone" class="phone-hint" picking-mode="Ignore" />
+            <ui:VisualElement name="notification" class="notification hidden" picking-mode="Ignore">
+                <ui:Label name="notificationTitle" text="" class="notification-title" picking-mode="Ignore" />
+                <ui:Label name="notificationText" text="" class="notification-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="phonePanel" class="menu-backdrop phone-backdrop hidden">
+            <ui:VisualElement class="phone">
+                <ui:VisualElement class="phone-top">
+                    <ui:Label name="phoneClock" text="07:00" class="phone-clock" />
+                    <ui:Label text="BurnerFone 3000" class="phone-brand" />
+                </ui:VisualElement>
+                <ui:VisualElement class="phone-tabs">
+                    <ui:Button name="messagesTab" text="MESSAGES" class="phone-tab phone-tab--active" />
+                    <ui:Button name="contactsTab" text="CONTACTS" class="phone-tab" />
+                </ui:VisualElement>
+                <ui:ScrollView name="phoneScroll" class="phone-scroll" />
+                <ui:Button name="phoneCloseButton" text="PUT AWAY (Tab / Esc)" class="game-button phone-close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

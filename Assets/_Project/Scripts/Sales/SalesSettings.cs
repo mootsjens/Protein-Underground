@@ -1,0 +1,74 @@
+using UnityEngine;
+
+namespace ProteinUnderground.Sales
+{
+    /// <summary>Tuning for orders, deals, loyalty and tips. All times are in-game hours.</summary>
+    [CreateAssetMenu(menuName = "Protein Underground/Sales Settings", fileName = "SalesSettings")]
+    public class SalesSettings : ScriptableObject
+    {
+        [Header("Order frequency")]
+        [Tooltip("Average in-game hours between orders from one customer at loyalty 0.")]
+        [Min(0.1f)] public float BaseHoursBetweenOrders = 5f;
+        [Tooltip("At loyalty 100 a customer orders (1 + this) times as often.")]
+        [Min(0f)] public float LoyaltyFrequencyBonus = 1.5f;
+        [Tooltip("Random spread on the time between orders (0.3 = +/-30%).")]
+        [Range(0f, 0.9f)] public float OrderTimeJitter = 0.3f;
+        [Tooltip("Hours after a new game starts before the first order arrives.")]
+        [Min(0f)] public float FirstOrderDelayHours = 0.25f;
+        [Tooltip("Hours after a referral before the new customer's first order.")]
+        [Min(0f)] public float ReferralFirstOrderHours = 0.5f;
+        [Tooltip("Customers only text between these hours.")]
+        [Range(0f, 24f)] public float OrdersFromHour = 7f;
+        [Range(0f, 24f)] public float OrdersUntilHour = 22f;
+        [Tooltip("Most orders waiting for an answer or a meeting at once, team-wide.")]
+        [Min(1)] public int MaxOpenOrders = 4;
+
+        [Header("Order timing")]
+        [Tooltip("Hours you have to answer an order before it lapses.")]
+        [Min(0.1f)] public float ResponseHours = 1.5f;
+        [Tooltip("Earliest and latest the meeting window starts after the order arrives.")]
+        [Min(0f)] public float MinLeadHours = 1f;
+        [Min(0f)] public float MaxLeadHours = 2f;
+        [Min(0.1f)] public float WindowHours = 2f;
+        [Tooltip("Hours after the window when the customer still waits, annoyed (late deal).")]
+        [Min(0f)] public float LateGraceHours = 1f;
+        [Tooltip("Hours before the window when the customer sets off to the meeting spot.")]
+        [Min(0f)] public float TravelLeadHours = 0.4f;
+
+        [Header("Prices")]
+        [Tooltip("Offered price per unit is the product's base sell price times a random factor in this range.")]
+        [Min(0.1f)] public float MinPriceFactor = 0.9f;
+        [Min(0.1f)] public float MaxPriceFactor = 1.1f;
+
+        [Header("Counter-offers")]
+        [Tooltip("Chance for an average haggler at loyalty 0, before the percent penalty.")]
+        [Range(0f, 1f)] public float CounterBaseChance = 0.6f;
+        [Range(0f, 1f)] public float CounterHaggleWeight = 0.5f;
+        [Range(0f, 1f)] public float CounterLoyaltyWeight = 0.3f;
+        [Tooltip("Chance lost per percent asked on top.")]
+        [Range(0f, 0.1f)] public float CounterPenaltyPerPercent = 0.015f;
+
+        [Header("Loyalty (0-100)")]
+        public int LoyaltyOnTimeDeal = 12;
+        public int LoyaltyLateDeal = -5;
+        public int LoyaltyMissedDeal = -15;
+        public int LoyaltyDeclined = -1;
+        public int LoyaltyIgnored = -3;
+
+        [Header("Freshness tips")]
+        [Tooltip("Sold stock with at least this share of its shelf life left earns the big tip.")]
+        [Range(0f, 1f)] public float VeryFreshShare = 0.8f;
+        [Range(0f, 1f)] public float VeryFreshTip = 0.15f;
+        [Range(0f, 1f)] public float FreshShare = 0.5f;
+        [Range(0f, 1f)] public float FreshTip = 0.05f;
+
+        [Header("Meeting")]
+        [Tooltip("How close (metres) the player and the customer must be to the meeting spot.")]
+        [Min(1f)] public float MeetingRadius = 5f;
+        [Tooltip("How long (hours) a spooked customer stays away before trying again.")]
+        [Min(0f)] public float SpookedHours = 0.4f;
+        [Tooltip("Watcher spotting distance at paranoia 0 and at paranoia 1 (metres).")]
+        [Min(0f)] public float WatcherRangeCalm = 6f;
+        [Min(0f)] public float WatcherRangeParanoid = 30f;
+    }
+}

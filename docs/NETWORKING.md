@@ -1,4 +1,4 @@
-# Networking decision record
+﻿# Networking decision record
 
 ## Decision
 
@@ -24,17 +24,23 @@ If the game later adds competitive play, physics contact between players that mu
 
 Exception: player movement is owner-authoritative (trusted co-op); every gameplay value stays host-decided.
 
-## Who writes what (milestone 3)
+## Who writes what (milestones 3 and 4)
 
 | Value | Lives on | Writer | Clients ask with |
 |---|---|---|---|
-| Game clock (anchor day + server time) | `GameState` (scene) | host | — |
+| Game clock (anchor day + server time) | `GameState` (scene) | host | â€” |
 | Team dirty cash | `GameState` | host | (spent through purchases) |
 | Backpack slots (one per player) | `InventoryContainer` on the player prefab | host | `MoveRpc`, `DiscardRpc` (owner only) |
 | Garage fridge slots | `InventoryContainer` (scene) | host | `MoveRpc`, `DiscardRpc` (within reach) |
 | Vendor trust and today's purchases | `VendorNpc` (scene) | host | `BuyRpc` (within reach), answered by `PurchaseResultRpc` to the buyer only |
 
-The rules themselves (`InventoryRules`, `VendorRules`, `Spoilage`) are plain C# with Edit Mode tests; the
+| Orders, phone messages, customer loyalty and referrals | `SalesDirector` (scene) | host | `RespondRpc` (accept, decline, counter), `DealRpc` (answered by `DealResultRpc` to that player only) |
+| Customer position and "waiting at the meeting" | `CustomerNpc` (scene, NavMesh on the host) | host | â€” (players interact; the host checks the deal) |
+
+Phone texts are synced as facts (customer, kind, order id, time, a number); each client writes the words
+from the customer data, so dialogue can change without touching the network code.
+
+The rules themselves (`InventoryRules`, `VendorRules`, `Spoilage`, `SalesRules`) are plain C# with Edit Mode tests; the
 networked components only gather inputs, run a rule on a copy of the slots and write the result back.
 
 ## Installed version

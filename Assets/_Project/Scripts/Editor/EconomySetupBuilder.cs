@@ -55,6 +55,7 @@ namespace ProteinUnderground.Editor
                 p.DisplayName = "Milk";
                 p.UnitName = "litre";
                 p.UnitNamePlural = "litres";
+                p.UnitTakesOf = true;
                 p.BuyPrice = 3;
                 p.BaseSellPrice = 12;
                 p.ShelfLifeDays = 3f;

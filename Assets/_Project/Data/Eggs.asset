@@ -16,6 +16,7 @@ MonoBehaviour:
   DisplayName: Eggs
   UnitName: dozen
   UnitNamePlural: dozen
+  UnitTakesOf: 0
   BuyPrice: 4
   BaseSellPrice: 15
   ShelfLifeDays: 5

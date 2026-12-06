@@ -79,7 +79,7 @@ namespace ProteinUnderground.UI
 
             // Re-capture the mouse after a click when playing (for example after alt-tabbing).
             var inGame = FirstPersonController.Local != null;
-            if (inGame && !m_Paused && !GameplayUIController.BlocksPause && UnityEngine.Cursor.lockState != CursorLockMode.Locked
+            if (inGame && !m_Paused && !PanelState.BlocksPause && UnityEngine.Cursor.lockState != CursorLockMode.Locked
                 && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
                 FirstPersonController.SetCursorLocked(true);
@@ -149,7 +149,7 @@ namespace ProteinUnderground.UI
             if (service == null || service.Phase != SessionPhase.InSession)
                 return;
             // Escape first closes an open shop or storage panel; only then does it pause.
-            if (!m_Paused && GameplayUIController.BlocksPause)
+            if (!m_Paused && PanelState.BlocksPause)
                 return;
             SetPaused(!m_Paused);
         }

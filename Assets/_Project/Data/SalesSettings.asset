@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7012f3c36c90a224ea7c969118ab2eb1, type: 3}
+  m_Name: SalesSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.SalesSettings
+  BaseHoursBetweenOrders: 5
+  LoyaltyFrequencyBonus: 1.5
+  OrderTimeJitter: 0.3
+  FirstOrderDelayHours: 0.25
+  ReferralFirstOrderHours: 0.5
+  OrdersFromHour: 7
+  OrdersUntilHour: 22
+  MaxOpenOrders: 4
+  ResponseHours: 1.5
+  MinLeadHours: 1
+  MaxLeadHours: 2
+  WindowHours: 2
+  LateGraceHours: 1
+  TravelLeadHours: 0.4
+  MinPriceFactor: 0.9
+  MaxPriceFactor: 1.1
+  CounterBaseChance: 0.6
+  CounterHaggleWeight: 0.5
+  CounterLoyaltyWeight: 0.3
+  CounterPenaltyPerPercent: 0.015
+  LoyaltyOnTimeDeal: 12
+  LoyaltyLateDeal: -5
+  LoyaltyMissedDeal: -15
+  LoyaltyDeclined: -1
+  LoyaltyIgnored: -3
+  VeryFreshShare: 0.8
+  VeryFreshTip: 0.15
+  FreshShare: 0.5
+  FreshTip: 0.05
+  MeetingRadius: 5
+  SpookedHours: 0.4
+  WatcherRangeCalm: 6
+  WatcherRangeParanoid: 30

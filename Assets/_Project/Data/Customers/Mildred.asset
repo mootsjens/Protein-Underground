@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Mildred
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: mildred
+  DisplayName: Granny Mildred
+  Bio: 82, aqua-aerobics champion. Her doctor said 'more protein'. The Ministry said 'more kale'. She sided with the doctor.
+  Color: {r: 0.65, g: 0.45, b: 0.85, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  MinQuantity: 1
+  MaxQuantity: 3
+  BudgetPerOrder: 45
+  Paranoia: 0.2
+  HaggleTolerance: 0.5
+  HomePosition: {x: 6, y: 0, z: 45}
+  KnownAtStart: 1
+  Referrals:
+  - Customer: {fileID: 11400000, guid: b1efa1031144b314d8ffc4c6d3baee0c, type: 2}
+    LoyaltyThreshold: 30
+  - Customer: {fileID: 11400000, guid: 79a85982a0933c248a5d02a93fc820d9, type: 2}
+    LoyaltyThreshold: 60
+  OrderLines:
+  - Hello dear, it's Mildred. {amount} please, ${price}. {spot}, {time}. I'll bring biscuits.
+  - Mildred again. My biceps need {amount}. ${price}. {spot}, {time}.
+  IntroLine: '{referrer} sent me. Heard you can get the good stuff.'
+  ThanksLine: Lovely. You're a good egg. Literally.
+  AnnoyedLine: I waited in the cold, dear. I'm 82.
+  LateLine: Fashionably late. My late husband was the same.
+  SpookedLine: There's a nosy one about. Another time, dear.

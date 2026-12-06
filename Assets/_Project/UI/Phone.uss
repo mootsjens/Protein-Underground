@@ -1,0 +1,277 @@
+/* ---------- HUD bits ---------- */
+.phone-hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.deals-box {
+    position: absolute;
+    left: 18px;
+    top: 165px;
+    width: 340px;
+    padding: 8px 12px;
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 10px;
+}
+
+.deals-title {
+    font-size: 13px;
+    color: rgb(250, 215, 70);
+}
+
+.deal-row {
+    font-size: 15px;
+    margin-top: 4px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+.deal-row--now {
+    color: rgb(140, 220, 90);
+    -unity-font-style: bold;
+}
+
+.phone-hint {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    font-size: 14px;
+    color: rgb(190, 205, 175);
+    -unity-font-style: normal;
+}
+
+.notification {
+    position: absolute;
+    right: 18px;
+    top: 140px;
+    width: 420px;
+    padding: 10px 14px;
+    background-color: rgba(30, 36, 28, 0.92);
+    border-left-width: 6px;
+    border-color: rgb(140, 200, 70);
+    border-radius: 8px;
+}
+
+.notification--bad {
+    border-color: rgb(225, 85, 70);
+}
+
+.notification-title {
+    font-size: 16px;
+    color: rgb(250, 215, 70);
+}
+
+.notification-text {
+    font-size: 16px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+/* ---------- the phone ---------- */
+.phone-backdrop {
+    background-color: rgba(10, 12, 9, 0.35);
+}
+
+.phone {
+    width: 480px;
+    height: 860px;
+    padding: 14px;
+    background-color: rgb(24, 26, 24);
+    border-width: 6px;
+    border-color: rgb(60, 64, 60);
+    border-radius: 36px;
+}
+
+.phone-top {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 4px 14px 8px 14px;
+}
+
+.phone-clock {
+    font-size: 18px;
+}
+
+.phone-brand {
+    font-size: 14px;
+    color: rgb(150, 160, 145);
+    -unity-font-style: italic;
+}
+
+.phone-tabs {
+    flex-direction: row;
+    margin-bottom: 8px;
+}
+
+.phone-tab {
+    flex-grow: 1;
+    height: 40px;
+    margin: 0 3px;
+    font-size: 16px;
+    border-width: 0;
+    border-radius: 8px;
+    color: rgb(200, 210, 190);
+    background-color: rgb(45, 50, 44);
+}
+
+.phone-tab--active {
+    color: rgb(25, 30, 20);
+    background-color: rgb(140, 200, 70);
+}
+
+.phone-scroll {
+    flex-grow: 1;
+    background-color: rgb(34, 38, 34);
+    border-radius: 12px;
+    padding: 6px;
+}
+
+.phone-close {
+    flex-grow: 0;
+    height: 46px;
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+.empty-label {
+    margin: 20px;
+    font-size: 16px;
+    white-space: normal;
+    color: rgb(150, 160, 145);
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+/* ---------- messages ---------- */
+.message {
+    margin: 4px 2px 8px 2px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: rgb(52, 58, 50);
+    border-left-width: 5px;
+}
+
+.message-head {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.message-name {
+    font-size: 16px;
+}
+
+.message-time {
+    font-size: 13px;
+    color: rgb(150, 160, 145);
+    -unity-font-style: normal;
+}
+
+.message-text {
+    font-size: 16px;
+    margin-top: 2px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+.order-status {
+    font-size: 14px;
+    margin-top: 6px;
+    white-space: normal;
+    color: rgb(250, 215, 70);
+}
+
+.order-status--done {
+    color: rgb(140, 220, 90);
+}
+
+.order-status--bad {
+    color: rgb(225, 120, 100);
+}
+
+.order-buttons {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.order-button {
+    flex-grow: 1;
+    height: 34px;
+    margin: 0 2px;
+    font-size: 14px;
+    border-width: 0;
+    border-radius: 6px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(190, 205, 175);
+}
+
+.order-button:hover {
+    background-color: rgb(215, 228, 200);
+}
+
+.order-button--accept {
+    background-color: rgb(140, 200, 70);
+}
+
+.order-button--decline {
+    background-color: rgb(225, 85, 70);
+    color: rgb(250, 245, 235);
+}
+
+.order-button:disabled {
+    background-color: rgb(80, 85, 78);
+    color: rgb(140, 140, 132);
+}
+
+/* ---------- contacts ---------- */
+.contact {
+    margin: 4px 2px 8px 2px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: rgb(52, 58, 50);
+    border-left-width: 5px;
+}
+
+.contact--unknown {
+    background-color: rgb(40, 44, 40);
+    border-color: rgb(70, 75, 68);
+}
+
+.contact-name {
+    font-size: 17px;
+}
+
+.contact-bio {
+    font-size: 14px;
+    margin-top: 2px;
+    white-space: normal;
+    color: rgb(190, 200, 180);
+    -unity-font-style: italic;
+}
+
+.loyalty-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.loyalty-bar {
+    flex-grow: 1;
+    height: 10px;
+    border-radius: 5px;
+    background-color: rgb(30, 33, 30);
+    margin-right: 8px;
+}
+
+.loyalty-fill {
+    height: 10px;
+    border-radius: 5px;
+    background-color: rgb(140, 200, 70);
+}
+
+.loyalty-label {
+    font-size: 13px;
+    -unity-font-style: normal;
+}

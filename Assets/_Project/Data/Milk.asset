@@ -16,6 +16,7 @@ MonoBehaviour:
   DisplayName: Milk
   UnitName: litre
   UnitNamePlural: litres
+  UnitTakesOf: 1
   BuyPrice: 3
   BaseSellPrice: 12
   ShelfLifeDays: 3
