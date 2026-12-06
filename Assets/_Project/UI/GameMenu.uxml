@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="hud" class="hud hidden" picking-mode="Ignore">
+            <ui:Label name="hudCodeLabel" text="CODE: ------" class="hud-code" picking-mode="Ignore" />
+            <ui:Label name="hudPlayersLabel" text="Players: 1/4" class="hud-players" picking-mode="Ignore" />
+            <ui:Label text="Esc: menu" class="hud-hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="crosshair" class="crosshair hidden" picking-mode="Ignore" />
+        <ui:VisualElement name="mainMenu" class="menu-backdrop">
+            <ui:VisualElement class="menu-panel">
+                <ui:Label text="PROTEIN UNDERGROUND" class="menu-title" />
+                <ui:Label text="One scoop too many is one scoop too far." class="menu-subtitle" />
+                <ui:Label text="Your name" class="field-label" />
+                <ui:TextField name="nameField" max-length="16" class="text-input" />
+                <ui:Button name="hostButton" text="HOST GAME" class="game-button game-button--host" />
+                <ui:VisualElement class="divider" />
+                <ui:Label text="Join a friend with their code" class="field-label" />
+                <ui:VisualElement class="button-row">
+                    <ui:TextField name="joinCodeField" max-length="12" class="text-input code-input join-input" />
+                    <ui:Button name="joinButton" text="JOIN" class="game-button join-button" />
+                </ui:VisualElement>
+                <ui:Label name="statusLabel" text="" class="status-label" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="pauseMenu" class="menu-backdrop hidden">
+            <ui:VisualElement class="menu-panel pause-panel">
+                <ui:Label text="PAUSED" class="menu-title" />
+                <ui:Label name="pauseCodeLabel" text="Join code: ------" class="pause-code" />
+                <ui:Button name="resumeButton" text="RESUME" class="game-button pause-button" />
+                <ui:Button name="leaveButton" text="LEAVE GAME" class="game-button game-button--danger pause-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

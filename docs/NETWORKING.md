@@ -22,8 +22,29 @@ If the game later adds competitive play, physics contact between players that mu
 5. Every feature is tested with 2 players using Multiplayer Play Mode before it is considered done.
 6. Solo play is a host with no clients, using the same code path.
 
+Exception: player movement is owner-authoritative (trusted co-op); every gameplay value stays host-decided.
+
 ## Installed version
 
 - Unity Editor: 6000.6.12f1
 - Netcode for GameObjects (com.unity.netcode.gameobjects): 2.14.0
 - Multiplayer Services (com.unity.services.multiplayer): 2.5.1
+
+## How to test co-op
+
+The project must be linked to Unity Cloud (Edit > Project Settings > Services) so the game can sign in and host through Relay. Until it is, pressing Host shows "online services are not set up".
+
+**On one PC (Multiplayer Play Mode):**
+
+1. Open Window > Multiplayer > Multiplayer Play Mode and make sure the active scenario is `CoopTest` (`Assets/Settings/PlayMode/CoopTest.asset`). It runs the main Editor plus one virtual player; add a second virtual player for 3 players in total.
+2. Press Play. Every player starts on the main menu.
+3. In the main Editor, type a name and press **Host Game**. The join code appears top right.
+4. In the virtual player window, type the code and press **Join**. Both players appear in the garage with different colours and name tags.
+
+**Between two PCs:**
+
+1. Both PCs open the same commit of the project (or run the same build).
+2. One player presses **Host Game** and sends the join code shown top right.
+3. The other player types the code and presses **Join**. Relay connects them across home networks; no port forwarding is needed.
+
+Up to 4 players fit in one game. Esc opens the menu with Resume and Leave Game.

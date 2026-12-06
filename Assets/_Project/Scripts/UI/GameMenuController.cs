@@ -1,0 +1,173 @@
+using ProteinUnderground.Networking;
+using ProteinUnderground.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace ProteinUnderground.UI
+{
+    /// <summary>
+    /// Main menu (name, host, join by code), in-game HUD (join code, player count) and the
+    /// Escape menu (resume, leave). Reads its state from <see cref="SessionService"/>.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    public class GameMenuController : MonoBehaviour
+    {
+        const string k_Hidden = "hidden";
+
+        VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair;
+        TextField m_NameField, m_JoinCodeField;
+        Button m_HostButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
+        Label m_StatusLabel, m_HudCodeLabel, m_HudPlayersLabel, m_PauseCodeLabel;
+
+        InputAction m_PauseAction;
+        bool m_Paused;
+
+        void OnEnable()
+        {
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            m_MainMenu = root.Q("mainMenu");
+            m_PauseMenu = root.Q("pauseMenu");
+            m_Hud = root.Q("hud");
+            m_Crosshair = root.Q("crosshair");
+            m_NameField = root.Q<TextField>("nameField");
+            m_JoinCodeField = root.Q<TextField>("joinCodeField");
+            m_HostButton = root.Q<Button>("hostButton");
+            m_JoinButton = root.Q<Button>("joinButton");
+            m_ResumeButton = root.Q<Button>("resumeButton");
+            m_LeaveButton = root.Q<Button>("leaveButton");
+            m_StatusLabel = root.Q<Label>("statusLabel");
+            m_HudCodeLabel = root.Q<Label>("hudCodeLabel");
+            m_HudPlayersLabel = root.Q<Label>("hudPlayersLabel");
+            m_PauseCodeLabel = root.Q<Label>("pauseCodeLabel");
+
+            m_NameField.maxLength = PlayerProfile.MaxNameLength;
+            m_NameField.value = PlayerProfile.LocalName;
+
+            m_HostButton.clicked += OnHostClicked;
+            m_JoinButton.clicked += OnJoinClicked;
+            m_ResumeButton.clicked += Resume;
+            m_LeaveButton.clicked += OnLeaveClicked;
+
+            m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            m_PauseAction.AddBinding("<Gamepad>/start");
+            m_PauseAction.performed += OnPausePerformed;
+            m_PauseAction.Enable();
+
+            Refresh();
+        }
+
+        void OnDisable()
+        {
+            m_HostButton.clicked -= OnHostClicked;
+            m_JoinButton.clicked -= OnJoinClicked;
+            m_ResumeButton.clicked -= Resume;
+            m_LeaveButton.clicked -= OnLeaveClicked;
+
+            if (m_PauseAction != null)
+            {
+                m_PauseAction.performed -= OnPausePerformed;
+                m_PauseAction.Disable();
+                m_PauseAction.Dispose();
+                m_PauseAction = null;
+            }
+        }
+
+        void Update()
+        {
+            Refresh();
+
+            // Re-capture the mouse after a click when playing (for example after alt-tabbing).
+            var inGame = FirstPersonController.Local != null;
+            if (inGame && !m_Paused && UnityEngine.Cursor.lockState != CursorLockMode.Locked
+                && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                FirstPersonController.SetCursorLocked(true);
+            }
+        }
+
+        void Refresh()
+        {
+            var service = SessionService.Instance;
+            var phase = service != null ? service.Phase : SessionPhase.Idle;
+            var inSession = phase == SessionPhase.InSession;
+            if (!inSession && m_Paused)
+                SetPaused(false);
+
+            SetVisible(m_MainMenu, !inSession);
+            SetVisible(m_Hud, inSession);
+            SetVisible(m_Crosshair, inSession && !m_Paused);
+            SetVisible(m_PauseMenu, inSession && m_Paused);
+
+            var idle = phase == SessionPhase.Idle;
+            m_HostButton.SetEnabled(idle);
+            m_JoinButton.SetEnabled(idle);
+            m_NameField.SetEnabled(idle);
+            m_JoinCodeField.SetEnabled(idle);
+            m_LeaveButton.SetEnabled(inSession);
+
+            if (service == null)
+            {
+                m_StatusLabel.text = "SessionService missing from the scene.";
+                return;
+            }
+
+            m_StatusLabel.text = service.Status;
+            if (inSession)
+            {
+                var code = service.JoinCode;
+                m_HudCodeLabel.text = $"CODE: {code}";
+                m_HudPlayersLabel.text = $"Players: {service.PlayerCount}/{SessionService.MaxPlayers}";
+                m_PauseCodeLabel.text = service.IsHost ? $"Your join code: {code}" : $"Join code: {code}";
+            }
+        }
+
+        async void OnHostClicked()
+        {
+            PlayerProfile.LocalName = m_NameField.value;
+            if (SessionService.Instance != null)
+                await SessionService.Instance.HostAsync();
+        }
+
+        async void OnJoinClicked()
+        {
+            PlayerProfile.LocalName = m_NameField.value;
+            if (SessionService.Instance != null)
+                await SessionService.Instance.JoinAsync(m_JoinCodeField.value);
+        }
+
+        async void OnLeaveClicked()
+        {
+            SetPaused(false);
+            if (SessionService.Instance != null)
+                await SessionService.Instance.LeaveAsync();
+        }
+
+        void OnPausePerformed(InputAction.CallbackContext context)
+        {
+            var service = SessionService.Instance;
+            if (service == null || service.Phase != SessionPhase.InSession)
+                return;
+            SetPaused(!m_Paused);
+        }
+
+        void Resume() => SetPaused(false);
+
+        void SetPaused(bool paused)
+        {
+            m_Paused = paused;
+            FirstPersonController.InputBlocked = paused;
+            if (FirstPersonController.Local != null)
+                FirstPersonController.SetCursorLocked(!paused);
+            else
+                FirstPersonController.SetCursorLocked(false);
+        }
+
+        static void SetVisible(VisualElement element, bool visible)
+        {
+            if (element == null)
+                return;
+            element.EnableInClassList(k_Hidden, !visible);
+        }
+    }
+}
