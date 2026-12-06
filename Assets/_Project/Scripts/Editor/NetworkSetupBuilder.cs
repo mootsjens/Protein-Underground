@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using ProteinUnderground.Economy;
+using ProteinUnderground.Interaction;
 using ProteinUnderground.Networking;
 using ProteinUnderground.Player;
 using ProteinUnderground.UI;
@@ -152,6 +154,18 @@ namespace ProteinUnderground.Editor
                 fpsSo.FindProperty("m_AudioListener").objectReferenceValue = listener;
                 fpsSo.FindProperty("m_Body").objectReferenceValue = body.transform;
                 fpsSo.ApplyModifiedPropertiesWithoutUndo();
+
+                // Milestone 3: a host-owned backpack and the look-and-press-E interactor.
+                var backpack = root.AddComponent<InventoryContainer>();
+                var backpackSo = new SerializedObject(backpack);
+                backpackSo.FindProperty("m_Kind").enumValueIndex = (int)ContainerKind.Backpack;
+                backpackSo.FindProperty("m_DisplayName").stringValue = "Backpack";
+                backpackSo.ApplyModifiedPropertiesWithoutUndo();
+
+                var interactor = root.AddComponent<PlayerInteractor>();
+                var interactorSo = new SerializedObject(interactor);
+                interactorSo.FindProperty("m_Camera").objectReferenceValue = camera;
+                interactorSo.ApplyModifiedPropertiesWithoutUndo();
 
                 // Saving over the same path keeps the prefab's GUID, so references survive rebuilds.
                 return PrefabUtility.SaveAsPrefabAsset(root, k_PlayerPrefabPath);

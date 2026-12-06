@@ -24,6 +24,19 @@ If the game later adds competitive play, physics contact between players that mu
 
 Exception: player movement is owner-authoritative (trusted co-op); every gameplay value stays host-decided.
 
+## Who writes what (milestone 3)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Game clock (anchor day + server time) | `GameState` (scene) | host | — |
+| Team dirty cash | `GameState` | host | (spent through purchases) |
+| Backpack slots (one per player) | `InventoryContainer` on the player prefab | host | `MoveRpc`, `DiscardRpc` (owner only) |
+| Garage fridge slots | `InventoryContainer` (scene) | host | `MoveRpc`, `DiscardRpc` (within reach) |
+| Vendor trust and today's purchases | `VendorNpc` (scene) | host | `BuyRpc` (within reach), answered by `PurchaseResultRpc` to the buyer only |
+
+The rules themselves (`InventoryRules`, `VendorRules`, `Spoilage`) are plain C# with Edit Mode tests; the
+networked components only gather inputs, run a rule on a copy of the slots and write the result back.
+
 ## Installed version
 
 - Unity Editor: 6000.6.12f1

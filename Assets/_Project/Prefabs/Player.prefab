@@ -404,6 +404,8 @@ GameObject:
   - component: {fileID: 4904449160515055860}
   - component: {fileID: 7766726531029183772}
   - component: {fileID: 655355124500490756}
+  - component: {fileID: 7971454994082893102}
+  - component: {fileID: 4339177642111429658}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -441,7 +443,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4227372105
+  GlobalObjectIdHash: 3110559132
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -572,6 +574,39 @@ MonoBehaviour:
   m_CrouchHeight: 1.1
   m_CrouchTransitionSpeed: 6
   m_EyeBelowTop: 0.15
+--- !u!114 &7971454994082893102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7883498535999258126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3eeae5d2f09b042a36e7d95f8ce610, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Economy.InventoryContainer
+  ShowTopMostFoldoutHeaderGroup: 1
+  m_Kind: 0
+  m_DisplayName: Backpack
+--- !u!114 &4339177642111429658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7883498535999258126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7cd7515d91c8574793a7bad10c15969, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Interaction.PlayerInteractor
+  ShowTopMostFoldoutHeaderGroup: 1
+  m_Camera: {fileID: 1784687711369151788}
+  m_Range: 3
+  m_Mask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &8109479073077529685
 GameObject:
   m_ObjectHideFlags: 0

@@ -79,6 +79,12 @@ namespace ProteinUnderground.Player
             Local = this;
             InputBlocked = false;
             m_Yaw = transform.eulerAngles.y;
+            // Your own body only casts a shadow; otherwise the visor blocks the bottom of your view.
+            if (m_Body != null)
+            {
+                foreach (var bodyRenderer in m_Body.GetComponentsInChildren<Renderer>())
+                    bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            }
             CreateInput();
             TakeOverSceneCamera();
             SetCursorLocked(true);

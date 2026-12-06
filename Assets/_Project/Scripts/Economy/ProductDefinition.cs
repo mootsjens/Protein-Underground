@@ -1,0 +1,33 @@
+using UnityEngine;
+
+namespace ProteinUnderground.Economy
+{
+    /// <summary>A product that can be bought, carried, stored and (from milestone 4) sold.</summary>
+    [CreateAssetMenu(menuName = "Protein Underground/Product", fileName = "Product")]
+    public class ProductDefinition : ScriptableObject
+    {
+        [Tooltip("Stable id used in saves and logs. Never change it once shipped.")]
+        public string Id = "product";
+        public string DisplayName = "Product";
+        [Tooltip("What one unit is called, for example 'dozen' or 'litre'.")]
+        public string UnitName = "unit";
+        [Tooltip("Plural of the unit, for example 'dozen' or 'litres'.")]
+        public string UnitNamePlural = "units";
+        [Tooltip("Price per unit when buying.")]
+        [Min(0)] public int BuyPrice = 1;
+        [Tooltip("Base price per unit when selling (used from milestone 4).")]
+        [Min(0)] public int BaseSellPrice = 1;
+        [Tooltip("In-game days before it spoils at normal speed (outside a fridge).")]
+        [Min(0.01f)] public float ShelfLifeDays = 1f;
+        [Tooltip("How many inventory slots one stack takes.")]
+        [Min(1)] public int SlotSize = 1;
+        [Tooltip("Most units that fit in one stack.")]
+        [Min(1)] public int MaxStack = 4;
+        [Tooltip("Colour used for this product in the UI.")]
+        public Color UiColor = Color.white;
+
+        public string SpoiledName => $"Spoiled {DisplayName.ToLowerInvariant()}";
+
+        public string FormatQuantity(int quantity) => $"{quantity} {(quantity == 1 ? UnitName : UnitNamePlural)}";
+    }
+}

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25af664cdd0f1484ebf001f08ed6dc02, type: 3}
+  m_Name: GrannyEdda
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Economy.VendorDefinition
+  DisplayName: Granny Edda
+  Offers:
+  - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+    BaseDailyLimit: 2
+    DailyLimitPerTrust: 0.5
+    MaxDailyLimit: 12
+  - Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+    BaseDailyLimit: 4
+    DailyLimitPerTrust: 1
+    MaxDailyLimit: 16
+  StartingTrust: 0
+  TrustPerPurchase: 1
+  MaxTrust: 20
+  GreetingLines:
+  - Eggs? Never heard of them. Here's a dozen. Don't tell the Ministry.
+  - My hens lay contraband every morning. Disgraceful. Cash only, dear.
+  - Back again? You're looking skinny, dear. The government would love that.
+  - The Kale Inspector came by yesterday. I hid the milk in my knitting basket.
+  ThanksLines:
+  - Pleasure doing crimes with you.
+  - Wrap them in a kale leaf. Nobody ever checks the kale.
+  - Grow big and strong, dear. Just not where anyone can see.
+  NotEnoughMoneyLine: I take cash, not compliments, sweetheart.
+  DailyLimitLine: That's all the girls gave me today. Come back tomorrow, or earn a little more of my trust.
+  BackpackFullLine: Your bag is fuller than a Ministry quota. Empty it first.
+  TooFarLine: Come closer, dear. My ears are older than the regime.
