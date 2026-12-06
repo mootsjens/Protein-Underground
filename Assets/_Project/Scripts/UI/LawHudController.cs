@@ -115,7 +115,10 @@ namespace ProteinUnderground.UI
                 m_SearchFill.style.width = Length.Percent(Mathf.Clamp01((float)(elapsed / Mathf.Max(0.1f, settings.SearchSeconds))) * 100f);
             }
             m_WasLocalSearched = searched;
-            SetVisible(m_SearchPanel, searched || Time.unscaledTime < m_ResultUntil);
+            // The search panel closes as soon as the jail screen takes over (the arrest is shown as a notice).
+            if (local.IsJailed)
+                m_ResultUntil = 0f;
+            SetVisible(m_SearchPanel, !local.IsJailed && (searched || Time.unscaledTime < m_ResultUntil));
 
             // Jail screen.
             SetVisible(m_JailPanel, local.IsJailed);
@@ -262,6 +265,8 @@ namespace ProteinUnderground.UI
                 m_SearchResult.EnableInClassList("search-result--good", !caught);
                 m_SearchFill.style.width = Length.Percent(100f);
                 m_ResultUntil = Time.unscaledTime + k_ResultSeconds;
+                if (verdict == SearchVerdict.Arrested)
+                    Push($"\"{quote}\" Arrested: {units} units confiscated, ${fine} fine.", true);
                 return;
             }
             var name = NameOf(clientId);

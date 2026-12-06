@@ -271,7 +271,8 @@ namespace ProteinUnderground.Editor
 
             Sign(group, "MINISTRY OF NUTRITION\nDETENTION WING", new Vector3(k_JailDoorX, 3.9f, z0 - 0.25f), 0f, 0.3f,
                 new Color(0.75f, 1f, 0.7f));
-            Sign(group, "CELL 1\nTHINK ABOUT YOUR CHOICES", new Vector3((x0 + k_CellX1) * 0.5f, 3.2f, k_CellZ0 - 0.1f), 0f, 0.16f,
+            // Faces into the cell, so the prisoner can read it.
+            Sign(group, "CELL 1\nTHINK ABOUT YOUR CHOICES", new Vector3((x0 + k_CellX1) * 0.5f, 3.2f, k_CellZ0 + 0.1f), 180f, 0.16f,
                 Color.white);
         }
 

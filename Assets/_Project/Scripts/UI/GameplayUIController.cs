@@ -174,7 +174,7 @@ namespace ProteinUnderground.UI
                 var cover = product != null ? CoverOf(stack) : null;
                 slot.EnableInClassList(k_Spoiled, spoiled);
                 slot.EnableInClassList(k_Disguised, cover != null);
-                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.DisplayName : product.DisplayName;
+                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.Short : product.DisplayName;
                 slot.Q<Label>("qty").text = product == null ? string.Empty : stack.Quantity.ToString();
                 slot.style.borderBottomColor = product != null && !spoiled ? product.UiColor : new StyleColor(StyleKeyword.Null);
             }

@@ -230,7 +230,8 @@ namespace ProteinUnderground.Editor
             // A trigger a little bigger than the desk, so looking at the desk finds it.
             var trigger = go.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
-            trigger.size = new Vector3(3.3f, 1.6f, 1.2f);
+            trigger.size = new Vector3(3.3f, 3f, 1.2f);
+            trigger.center = new Vector3(0f, 0.6f, 0f); // tall, so looking straight ahead finds it
             go.AddComponent<JailDesk>();
             Label(go.transform, "FRONT DESK\nBAIL PAID HERE", new Vector3(0f, 1.3f, -0.2f), 0.025f, new Color(0.75f, 1f, 0.7f))
                 .gameObject.AddComponent<NameTag>();
@@ -246,6 +247,11 @@ namespace ProteinUnderground.Editor
             go.transform.position = position;
             go.transform.localScale = new Vector3(1.4f, 0.9f, 0.8f);
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
+            // A taller trigger than the crate, so looking straight ahead at it finds it.
+            var reach = go.AddComponent<BoxCollider>();
+            reach.isTrigger = true;
+            reach.size = new Vector3(1f, 2.6f, 1.1f);
+            reach.center = new Vector3(0f, 0.8f, 0f);
             var stall = go.AddComponent<CoverStall>();
             var so = new SerializedObject(stall);
             so.FindProperty("m_CoverIndex").intValue = coverIndex;
@@ -265,7 +271,8 @@ namespace ProteinUnderground.Editor
             go.transform.position = new Vector3(20.8f, 0.65f, 3f); // on the garage workbench
             var trigger = go.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
-            trigger.size = new Vector3(1.9f, 1.3f, 3.8f);
+            trigger.size = new Vector3(1.9f, 3f, 3.8f);
+            trigger.center = new Vector3(0f, 0.7f, 0f); // tall, so looking straight ahead finds it
             go.AddComponent<PackingBench>();
             Label(go.transform, "PACKING BENCH", new Vector3(0f, 1.1f, 0f), 0.025f, new Color(0.85f, 0.75f, 1f))
                 .gameObject.AddComponent<NameTag>();

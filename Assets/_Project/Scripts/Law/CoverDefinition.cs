@@ -15,6 +15,8 @@ namespace ProteinUnderground.Law
         public string DisplayName = "Cover";
         [Tooltip("Plural for prompts, e.g. \"tofu boxes\".")]
         public string PluralName = "covers";
+        [Tooltip("Fits a small backpack slot, e.g. \"Tofu\". Empty: the first word of the display name.")]
+        public string ShortName;
         [Tooltip("The product this cover can hide.")]
         public ProductDefinition Product;
         [Min(0)] public int Price = 1;
@@ -40,5 +42,7 @@ namespace ProteinUnderground.Law
         public Color UiColor = new Color(0.75f, 0.6f, 0.95f);
 
         public string Warning => WarningLine.Replace("{cover}", PluralName);
+
+        public string Short => string.IsNullOrEmpty(ShortName) ? DisplayName.Split(' ')[0] : ShortName;
     }
 }

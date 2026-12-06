@@ -37,6 +37,20 @@ Exception: player movement is owner-authoritative (trusted co-op); every gamepla
 | Orders, phone messages, customer loyalty and referrals | `SalesDirector` (scene) | host | `RespondRpc` (accept, decline, counter), `DealRpc` (answered by `DealResultRpc` to that player only) |
 | Customer position and "waiting at the meeting" | `CustomerNpc` (scene, NavMesh on the host) | host | â€” (players interact; the host checks the deal) |
 
+## Who writes what (milestone 5)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Personal heat, "being searched" (officer position, line, start time), jailed and release time | `PlayerHeat` on the player prefab | host (through `HeatDirector`) | — |
+| District heat, searches in progress, checkpoint checks, fines, arrests, releases | `HeatDirector` (scene) | host | `BailRpc` (within reach of the jail desk), answered by `BailAnswerRpc` to that player only |
+| Search results and notices (waved through, deal seen, released, bailed) | `HeatDirector` | host | — (one-shot `SearchResultRpc` / `NoticeRpc` to everyone) |
+| Team cover stock and Ministry flag per cover | `DisguiseDirector` (scene) | host | `BuyRpc` (within reach of the crate), `PackRpc` (within reach of the workbench), answered by `AnswerRpc` to that player only |
+| Officer position, mode and alert level | `OfficerNpc` (scene, NavMesh on the host) | host | — |
+| Teleport to the cell or the jail door | the owner's `FirstPersonController` | owner, when the host asks with `PlayerHeat.TeleportRpc` (movement is owner-authoritative) | — |
+
+Every product counts as contraband. A disguise is part of the stack (`ItemStack.Cover`), so it moves and syncs with it.
+The rules (`HeatRules`, `DisguiseRules`, `SearchRules`, `JailRules`) are plain C# with Edit Mode tests.
+
 Phone texts are synced as facts (customer, kind, order id, time, a number); each client writes the words
 from the customer data, so dialogue can change without touching the network code.
 
