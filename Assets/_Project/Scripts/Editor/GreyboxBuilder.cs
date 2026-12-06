@@ -66,6 +66,7 @@ namespace ProteinUnderground.Editor
             BuildGarage(root.transform);
             BuildWall(root.transform);
             BuildFarm(root.transform);
+            BuildJail(root.transform);
             BuildSigns(root.transform);
             BuildSpawnPoints(root.transform);
             FrameMenuCamera();
@@ -154,6 +155,9 @@ namespace ProteinUnderground.Editor
                         // The street-side half of the middle-east block is the player's garage plot.
                         if (isGarageCell && p == 0)
                             continue;
+                        // The far half of the north-west block is the Ministry's Detention Wing (BuildJail).
+                        if (zi == 2 && xi == 0 && p == 0)
+                            continue;
 
                         var (a, b) = parts[p];
                         var height = heights[index % heights.Length];
@@ -203,6 +207,89 @@ namespace ProteinUnderground.Editor
             // Driveway to the main street.
             Box(group, "Driveway", new Vector3((k_MainStreetHalfWidth + x0) * 0.5f, 0.02f, cz),
                 new Vector3(x0 - k_MainStreetHalfWidth, 0.03f, doorWidth), "Road");
+        }
+
+        // ------------------------------------------------------------------ jail (Ministry of Nutrition, Detention Wing)
+
+        // Building footprint inside the north-west block; the door faces the cross street (south).
+        const float k_JailX0 = -56f, k_JailX1 = -38f, k_JailZ0 = 33f, k_JailZ1 = 49f, k_JailHeight = 4.5f;
+        const float k_JailDoorX = -47f, k_JailDoorHalf = 1.4f;
+        const float k_CellX1 = -49f, k_CellZ0 = 43f;
+
+        /// <summary>Where an arrested player is put (inside the cell, facing the bars).</summary>
+        public static readonly Vector3 JailCellPoint = new Vector3(-52.5f, 0.1f, 46.5f);
+        public const float JailCellYaw = 180f;
+        /// <summary>Where a released player appears (outside the front door, facing the street).</summary>
+        public static readonly Vector3 JailDoorPoint = new Vector3(k_JailDoorX, 0.1f, 30.8f);
+        public const float JailDoorYaw = 180f;
+        /// <summary>Centre of the front desk (bail).</summary>
+        public static readonly Vector3 JailDeskPoint = new Vector3(-43.5f, 0.55f, 38.5f);
+        /// <summary>Where off-duty officers wait (inside, behind the desk).</summary>
+        public static readonly Vector3 JailStationPoint = new Vector3(-41f, 0f, 45f);
+
+        static void BuildJail(Transform root)
+        {
+            var group = Group(root, "Jail");
+            const float x0 = k_JailX0, x1 = k_JailX1, z0 = k_JailZ0, z1 = k_JailZ1, h = k_JailHeight, t = 0.4f;
+            var cx = (x0 + x1) * 0.5f;
+            var cz = (z0 + z1) * 0.5f;
+
+            Box(group, "Floor", new Vector3(cx, 0.03f, cz), new Vector3(x1 - x0, 0.06f, z1 - z0), "JailFloor");
+            Box(group, "Roof", new Vector3(cx, h + 0.2f, cz), new Vector3(x1 - x0 + 0.6f, 0.4f, z1 - z0 + 0.6f), "Roof");
+            Box(group, "Wall_N", new Vector3(cx, h * 0.5f, z1 - t * 0.5f), new Vector3(x1 - x0, h, t), "Ministry");
+            Box(group, "Wall_W", new Vector3(x0 + t * 0.5f, h * 0.5f, cz), new Vector3(t, h, z1 - z0), "Ministry");
+            Box(group, "Wall_E", new Vector3(x1 - t * 0.5f, h * 0.5f, cz), new Vector3(t, h, z1 - z0), "Ministry");
+            // Front wall with the door opening.
+            var leftWidth = k_JailDoorX - k_JailDoorHalf - x0;
+            var rightWidth = x1 - (k_JailDoorX + k_JailDoorHalf);
+            Box(group, "Wall_S_West", new Vector3(x0 + leftWidth * 0.5f, h * 0.5f, z0 + t * 0.5f), new Vector3(leftWidth, h, t), "Ministry");
+            Box(group, "Wall_S_East", new Vector3(x1 - rightWidth * 0.5f, h * 0.5f, z0 + t * 0.5f), new Vector3(rightWidth, h, t), "Ministry");
+            Box(group, "DoorLintel", new Vector3(k_JailDoorX, h - 0.6f, z0 + t * 0.5f), new Vector3(k_JailDoorHalf * 2f, 1.2f, t), "Ministry");
+            Box(group, "Awning", new Vector3(k_JailDoorX, 3.3f, z0 - 0.7f), new Vector3(4f, 0.15f, 1.4f), "Checkpoint");
+
+            // The cell in the north-west corner: two lines of bars, no door (the Ministry walks you in).
+            var bars = Group(group, "CellBars");
+            BarLine(bars, new Vector3(x0 + t, 0f, k_CellZ0), new Vector3(k_CellX1, 0f, k_CellZ0), h);
+            BarLine(bars, new Vector3(k_CellX1, 0f, k_CellZ0), new Vector3(k_CellX1, 0f, z1 - t), h);
+            Box(group, "Bunk", new Vector3(x0 + 1.2f, 0.35f, z1 - 1.6f), new Vector3(1.6f, 0.7f, 2.4f), "Wood");
+            Box(group, "Bucket", new Vector3(k_CellX1 - 0.7f, 0.25f, z1 - 0.9f), new Vector3(0.5f, 0.5f, 0.5f), "Accent");
+
+            // Front desk, a filing cabinet and a "suggestion box" for snitches.
+            Box(group, "FrontDesk", JailDeskPoint, new Vector3(3f, 1.1f, 0.9f), "Wood");
+            Box(group, "FilingCabinet", new Vector3(x1 - 0.7f, 0.9f, z1 - 1f), new Vector3(0.9f, 1.8f, 0.7f), "Ministry");
+            Box(group, "TipBox", new Vector3(k_JailDoorX + 2.2f, 0.6f, z0 + 0.7f), new Vector3(0.6f, 1.2f, 0.5f), "Checkpoint");
+
+            var lightGo = new GameObject("CeilingLight");
+            lightGo.transform.SetParent(group, false);
+            lightGo.transform.position = new Vector3(cx, h - 0.4f, cz);
+            var lamp = lightGo.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.range = 16f;
+            lamp.intensity = 3f;
+            lamp.color = new Color(0.85f, 1f, 0.85f);
+            lamp.shadows = LightShadows.None;
+
+            Sign(group, "MINISTRY OF NUTRITION\nDETENTION WING", new Vector3(k_JailDoorX, 3.9f, z0 - 0.25f), 0f, 0.3f,
+                new Color(0.75f, 1f, 0.7f));
+            Sign(group, "CELL 1\nTHINK ABOUT YOUR CHOICES", new Vector3((x0 + k_CellX1) * 0.5f, 3.2f, k_CellZ0 - 0.1f), 0f, 0.16f,
+                Color.white);
+        }
+
+        /// <summary>A line of vertical bars with top and bottom rails, too narrow to squeeze through.</summary>
+        static void BarLine(Transform parent, Vector3 from, Vector3 to, float height)
+        {
+            var length = Vector3.Distance(from, to);
+            var count = Mathf.CeilToInt(length / 0.32f);
+            for (var i = 0; i <= count; i++)
+            {
+                var p = Vector3.Lerp(from, to, i / (float)count);
+                Box(parent, "Bar", p + Vector3.up * height * 0.5f, new Vector3(0.07f, height, 0.07f), "Bars");
+            }
+            var mid = (from + to) * 0.5f;
+            var alongX = Mathf.Abs(to.x - from.x) > Mathf.Abs(to.z - from.z);
+            var railSize = alongX ? new Vector3(length, 0.1f, 0.1f) : new Vector3(0.1f, 0.1f, length);
+            Box(parent, "Rail_Bottom", mid + Vector3.up * 0.15f, railSize, "Bars");
+            Box(parent, "Rail_Top", mid + Vector3.up * (height - 0.3f), railSize, "Bars");
         }
 
         // ------------------------------------------------------------------ wall, checkpoint, fence gap
@@ -336,6 +423,7 @@ namespace ProteinUnderground.Editor
             Billboard(group, "MEAT IS DEFEAT!", new Vector3(-k_MainStreetHalfWidth - 1.6f, 0f, -12f), -90f);
             Billboard(group, "STAY WEAK.\nSTAY COMPLIANT.", new Vector3(-30f, 0f, k_CrossStreetZ[1] - k_CrossStreetHalfWidth - 1.6f), 180f);
             Billboard(group, "REAL CITIZENS\nEAT THEIR GREENS!", new Vector3(k_MainStreetHalfWidth + 1.6f, 0f, 40f), 90f);
+            Billboard(group, "ONE SCOOP TOO MANY\nIS ONE SCOOP TOO FAR!", new Vector3(-k_MainStreetHalfWidth - 1.6f, 0f, 45f), -90f);
         }
 
         static void Billboard(Transform parent, string text, Vector3 position, float yaw)
@@ -496,6 +584,9 @@ namespace ProteinUnderground.Editor
                 { "Coop", new Color(0.95f, 0.85f, 0.50f) },
                 { "Hay", new Color(0.92f, 0.80f, 0.40f) },
                 { "FarmFence", new Color(0.88f, 0.86f, 0.80f) },
+                { "Ministry", new Color(0.72f, 0.86f, 0.70f) },
+                { "JailFloor", new Color(0.50f, 0.55f, 0.50f) },
+                { "Bars", new Color(0.22f, 0.24f, 0.26f) },
             };
 
             if (!AssetDatabase.IsValidFolder(k_MaterialFolder))

@@ -56,7 +56,7 @@ namespace ProteinUnderground.Interaction
             if (!IsSpawned || !IsOwner)
                 return;
 
-            m_Target = FirstPersonController.InputBlocked ? null : FindTarget();
+            m_Target = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked ? null : FindTarget();
             CurrentPrompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}" : string.Empty;
 
             if (m_Target != null && m_InteractAction != null && m_InteractAction.WasPressedThisFrame())

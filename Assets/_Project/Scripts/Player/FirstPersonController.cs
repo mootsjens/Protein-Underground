@@ -40,6 +40,9 @@ namespace ProteinUnderground.Player
         /// <summary>Set by menus: while true the local player ignores move and look input.</summary>
         public static bool InputBlocked { get; set; }
 
+        /// <summary>Set while an officer searches the local player: no moving, looking or interacting.</summary>
+        public static bool SearchLocked { get; set; }
+
         /// <summary>The local (owned) player, if one is spawned.</summary>
         public static FirstPersonController Local { get; private set; }
 
@@ -78,6 +81,7 @@ namespace ProteinUnderground.Player
 
             Local = this;
             InputBlocked = false;
+            SearchLocked = false;
             m_Yaw = transform.eulerAngles.y;
             // Your own body only casts a shadow; otherwise the visor blocks the bottom of your view.
             if (m_Body != null)
@@ -98,6 +102,7 @@ namespace ProteinUnderground.Player
 
             Local = null;
             InputBlocked = false;
+            SearchLocked = false;
             DisposeInput();
             RestoreSceneCamera();
             SetCursorLocked(false);
@@ -127,7 +132,7 @@ namespace ProteinUnderground.Player
                 m_SpawnApplied = true;
             }
 
-            var blocked = InputBlocked;
+            var blocked = InputBlocked || SearchLocked;
             UpdateLook(blocked);
             UpdateCrouch(!blocked && m_Crouch.IsPressed());
             UpdateMovement(blocked);
@@ -145,6 +150,21 @@ namespace ProteinUnderground.Player
             m_VerticalVelocity = 0f;
             if (m_NetworkTransform != null && m_NetworkTransform.CanCommitToTransform)
                 m_NetworkTransform.Teleport(position, rotation, transform.localScale);
+        }
+
+        /// <summary>Turns the view towards a point; <paramref name="t"/> is how far to turn this call (1 = all the way).</summary>
+        public void FaceTowards(Vector3 point, float t)
+        {
+            var eye = m_CameraRoot != null ? m_CameraRoot.position : transform.position + Vector3.up * 1.6f;
+            var offset = point - eye;
+            var flat = new Vector2(offset.x, offset.z).magnitude;
+            if (flat < 0.05f)
+                return;
+            var yaw = Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg;
+            var pitch = Mathf.Clamp(-Mathf.Atan2(offset.y, flat) * Mathf.Rad2Deg, -m_MaxPitch, m_MaxPitch);
+            t = Mathf.Clamp01(t);
+            m_Yaw = Mathf.LerpAngle(m_Yaw, yaw, t);
+            m_Pitch = Mathf.Lerp(m_Pitch, pitch, t);
         }
 
         void UpdateLook(bool blocked)

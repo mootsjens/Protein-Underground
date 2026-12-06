@@ -15,8 +15,8 @@ namespace ProteinUnderground.Editor
 {
     /// <summary>
     /// Milestone 4 setup: sales settings and the eight customers (created once, then left to the
-    /// designer), the "Watcher" tag, the SalesDirector, meeting spots, customer NPCs, a disabled test
-    /// watcher and the phone UI. Runs the milestone 3 setup first. Safe to run again.
+    /// designer), the "Watcher" tag, the SalesDirector, meeting spots, customer NPCs and the phone UI.
+    /// Runs the milestone 3 setup first. Safe to run again. (The officers of milestone 5 are the watchers.)
     /// </summary>
     public static class SalesSetupBuilder
     {
@@ -74,7 +74,6 @@ namespace ProteinUnderground.Editor
             BuildDirector(root, settings, roster, spots);
             for (var i = 0; i < roster.Count; i++)
                 BuildCustomerNpc(root, roster.Get(i), i);
-            BuildTestWatcher(root);
             SetupPhoneUI();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -368,21 +367,6 @@ namespace ProteinUnderground.Editor
             tinted.arraySize = 1;
             tinted.GetArrayElementAtIndex(0).objectReferenceValue = body.GetComponent<MeshRenderer>();
             so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        static void BuildTestWatcher(Transform root)
-        {
-            var go = new GameObject("TestWatcher");
-            go.transform.SetParent(root, false);
-            go.transform.position = new Vector3(-32.5f, 0f, -38f);
-            go.tag = CustomerNpc.WatcherTag;
-            var body = Part(go.transform, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.9f, 0f), new Vector3(0.7f, 0.9f, 0.7f),
-                LoadOrCreateMaterial("GB_Watcher", new Color(0.12f, 0.12f, 0.12f)));
-            body.name = "Body";
-            Label(go.transform, "WATCHER (test)", new Vector3(0f, 2.3f, 0f), 0.03f, new Color(1f, 0.4f, 0.35f))
-                .gameObject.AddComponent<NameTag>();
-            // Officers arrive in milestone 5. Tick this object on in the editor to test paranoid customers.
-            go.SetActive(false);
         }
 
         static void SetupPhoneUI()

@@ -25,7 +25,7 @@ namespace ProteinUnderground.Economy
 
         public static bool CanMerge(in ItemStack a, in ItemStack b, double now)
         {
-            if (a.IsEmpty || b.IsEmpty || a.ProductIndex != b.ProductIndex)
+            if (a.IsEmpty || b.IsEmpty || a.ProductIndex != b.ProductIndex || a.Cover != b.Cover)
                 return false;
             var aSpoiled = Spoilage.IsSpoiled(a, now);
             var bSpoiled = Spoilage.IsSpoiled(b, now);
@@ -35,14 +35,15 @@ namespace ProteinUnderground.Economy
         }
 
         /// <summary>Adds the whole quantity or nothing. Fills matching stacks first, then empty slots.</summary>
-        public static bool TryAdd(ItemStack[] slots, int productIndex, int quantity, double spoilAt, double now, ProductCatalog catalog)
+        public static bool TryAdd(ItemStack[] slots, int productIndex, int quantity, double spoilAt, double now, ProductCatalog catalog,
+            int cover = 0)
         {
             var product = catalog.Get(productIndex);
             if (product == null || quantity <= 0)
                 return false;
 
             var work = (ItemStack[])slots.Clone();
-            var incoming = ItemStack.Create(productIndex, quantity, spoilAt);
+            var incoming = ItemStack.Create(productIndex, quantity, spoilAt, cover);
             var remaining = quantity;
 
             for (var i = 0; i < work.Length && remaining > 0; i++)
@@ -64,7 +65,7 @@ namespace ProteinUnderground.Economy
                 if (!work[i].IsEmpty || used + product.SlotSize > work.Length)
                     continue;
                 var moved = Math.Min(product.MaxStack, remaining);
-                work[i] = ItemStack.Create(productIndex, moved, spoilAt);
+                work[i] = ItemStack.Create(productIndex, moved, spoilAt, cover);
                 used += product.SlotSize;
                 remaining -= moved;
             }
@@ -90,7 +91,7 @@ namespace ProteinUnderground.Economy
 
             var stack = from[fromIndex];
             var spoilAt = Spoilage.Rebase(stack.SpoilAt, now, fromRate, toRate);
-            if (!TryAdd(to, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog))
+            if (!TryAdd(to, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover))
                 return false;
             from[fromIndex] = ItemStack.Empty;
             return true;

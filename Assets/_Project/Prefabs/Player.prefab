@@ -406,6 +406,7 @@ GameObject:
   - component: {fileID: 655355124500490756}
   - component: {fileID: 7971454994082893102}
   - component: {fileID: 4339177642111429658}
+  - component: {fileID: 6238348105130141269}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -443,7 +444,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1288482872
+  GlobalObjectIdHash: 1862983042
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -607,6 +608,19 @@ MonoBehaviour:
   m_Mask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &6238348105130141269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7883498535999258126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1e648778d2e6e2408e4a9b82a1d6a40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Law.PlayerHeat
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &8109479073077529685
 GameObject:
   m_ObjectHideFlags: 0

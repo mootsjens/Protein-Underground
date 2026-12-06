@@ -1,0 +1,209 @@
+.law-hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* ---------- heat meters (top right) ---------- */
+.heat-box {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    width: 280px;
+    padding: 8px 12px 10px 12px;
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 10px;
+}
+
+.heat-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 2px;
+}
+
+.heat-caption {
+    font-size: 13px;
+    color: rgb(250, 215, 70);
+}
+
+.heat-value {
+    font-size: 13px;
+    -unity-font-style: normal;
+}
+
+.heat-bar {
+    height: 12px;
+    margin-top: 3px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    background-color: rgb(30, 33, 30);
+}
+
+.heat-bar--thin {
+    height: 7px;
+}
+
+.heat-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 6px;
+    background-color: rgb(140, 200, 70);
+}
+
+.heat-fill--district {
+    background-color: rgb(225, 150, 60);
+}
+
+.heat-covers {
+    font-size: 12px;
+    margin-top: 2px;
+    white-space: normal;
+    color: rgb(200, 180, 240);
+    -unity-font-style: normal;
+}
+
+.crew-list {
+    margin-top: 2px;
+}
+
+.crew-row {
+    font-size: 12px;
+    color: rgb(190, 205, 175);
+    -unity-font-style: normal;
+}
+
+.crew-row--jailed {
+    color: rgb(240, 130, 110);
+}
+
+/* ---------- notices (above the backpack) ---------- */
+.law-notice {
+    position: absolute;
+    left: 28%;
+    right: 28%;
+    bottom: 120px;
+    padding: 8px 14px;
+    background-color: rgba(30, 36, 28, 0.92);
+    border-left-width: 6px;
+    border-color: rgb(200, 160, 240);
+    border-radius: 8px;
+}
+
+.law-notice--bad {
+    border-color: rgb(225, 85, 70);
+}
+
+.law-notice-text {
+    font-size: 17px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+}
+
+/* ---------- search ---------- */
+.search-panel {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    top: 22%;
+    padding: 14px 18px;
+    background-color: rgba(28, 44, 30, 0.94);
+    border-width: 3px;
+    border-color: rgb(150, 220, 150);
+    border-radius: 12px;
+    align-items: center;
+}
+
+.search-title {
+    font-size: 14px;
+    color: rgb(170, 235, 160);
+    letter-spacing: 2px;
+}
+
+.search-officer {
+    font-size: 22px;
+    margin-top: 2px;
+}
+
+.search-line {
+    font-size: 18px;
+    margin-top: 8px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+.search-bar {
+    width: 100%;
+    height: 14px;
+    margin-top: 12px;
+    border-radius: 7px;
+    background-color: rgb(20, 26, 20);
+}
+
+.search-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 7px;
+    background-color: rgb(240, 200, 70);
+}
+
+.search-result {
+    font-size: 18px;
+    margin-top: 10px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(250, 215, 70);
+}
+
+.search-result--bad {
+    color: rgb(240, 110, 90);
+}
+
+.search-result--good {
+    color: rgb(140, 220, 90);
+}
+
+/* ---------- jail ---------- */
+.jail-panel {
+    position: absolute;
+    left: 24%;
+    right: 24%;
+    top: 30px;
+    padding: 14px 18px;
+    background-color: rgba(40, 22, 20, 0.92);
+    border-width: 3px;
+    border-color: rgb(225, 85, 70);
+    border-radius: 12px;
+    align-items: center;
+}
+
+.jail-title {
+    font-size: 18px;
+    color: rgb(240, 130, 110);
+    letter-spacing: 1px;
+}
+
+.jail-line {
+    font-size: 18px;
+    margin-top: 8px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+.jail-time {
+    font-size: 24px;
+    margin-top: 8px;
+}
+
+.jail-hint {
+    font-size: 14px;
+    margin-top: 4px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(200, 190, 180);
+    -unity-font-style: normal;
+}

@@ -113,6 +113,15 @@
     color: rgb(165, 165, 155);
 }
 
+/* A stack packed in a disguise (tofu box, oat milk carton). */
+.mini-slot.slot--disguised,
+.store-slot.slot--disguised {
+    background-color: rgb(58, 48, 78);
+    border-top-color: rgb(200, 160, 240);
+    border-left-color: rgb(200, 160, 240);
+    border-right-color: rgb(200, 160, 240);
+}
+
 /* ---------- panels ---------- */
 .panel-header {
     flex-direction: row;

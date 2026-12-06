@@ -1,0 +1,380 @@
+using System;
+using System.Collections.Generic;
+using ProteinUnderground.Economy;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ProteinUnderground.Law
+{
+    public enum LawNotice : byte
+    {
+        DealSeen,
+        WavedThrough,
+        Fled,
+        Released,
+        Bailed,
+    }
+
+    /// <summary>
+    /// Host-owned law enforcement: district heat, heat decay, searches (by patrol officers and at the
+    /// checkpoint), fines, arrests, jail time and bail. Every decision is made here with the pure rules in
+    /// <see cref="HeatRules"/>, <see cref="SearchRules"/> and <see cref="JailRules"/>; clients only ask for bail.
+    /// </summary>
+    public class HeatDirector : NetworkBehaviour
+    {
+        const float k_TickSeconds = 0.2f;
+
+        [SerializeField] HeatSettings m_Settings;
+        [SerializeField] Transform m_JailCell;
+        [SerializeField] Transform m_JailDoor;
+        [SerializeField] Transform m_JailDesk;
+        [Tooltip("Walking into this box (world space) is walking through the checkpoint.")]
+        [SerializeField] Vector3 m_CheckpointCentre = new Vector3(0f, 1f, -64f);
+        [SerializeField] Vector3 m_CheckpointSize = new Vector3(14f, 4f, 3f);
+        [SerializeField] OfficerNpc m_CheckpointOfficer;
+
+        readonly NetworkVariable<float> m_DistrictHeat = new NetworkVariable<float>();
+
+        class Search
+        {
+            public PlayerHeat Target;
+            public OfficerNpc Officer;
+            public SearchKind Kind;
+            public float EndsAt;
+        }
+
+        readonly List<Search> m_Searches = new List<Search>();
+        readonly Dictionary<ulong, bool> m_InGate = new Dictionary<ulong, bool>();
+        readonly Dictionary<ulong, float> m_GateCooldownUntil = new Dictionary<ulong, float>();
+        double m_LastDecayAt = double.NaN;
+        float m_NextTick;
+
+        public static HeatDirector Instance { get; private set; }
+
+        public HeatSettings Settings => m_Settings;
+        public float DistrictHeat => m_DistrictHeat.Value;
+        public Vector3 JailDeskPosition => m_JailDesk != null ? m_JailDesk.position : transform.position;
+        public Bounds CheckpointBounds => new Bounds(m_CheckpointCentre, m_CheckpointSize);
+
+        /// <summary>Every peer: a search ended (player, verdict, units confiscated, fine, line index).</summary>
+        public static event Action<ulong, SearchVerdict, int, int, int> SearchResolved;
+        /// <summary>Every peer: something worth a notification happened to a player (player, kind, other player).</summary>
+        public static event Action<ulong, LawNotice, ulong> NoticeReceived;
+        /// <summary>The client that asked to pay bail, with the host's answer.</summary>
+        public static event Action<BailResult> BailAnswered;
+        public event Action Changed;
+
+        void Awake() => Instance = this;
+
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            m_DistrictHeat.OnValueChanged += OnDistrictChanged;
+        }
+
+        public override void OnNetworkDespawn() => m_DistrictHeat.OnValueChanged -= OnDistrictChanged;
+
+        public override void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+            base.OnDestroy();
+        }
+
+        void OnDistrictChanged(float previous, float current) => Changed?.Invoke();
+
+        public static InventoryContainer FindBackpack(NetworkObject player)
+        {
+            if (player == null)
+                return null;
+            foreach (var container in player.GetComponentsInChildren<InventoryContainer>())
+            {
+                if (container.Kind == ContainerKind.Backpack)
+                    return container;
+            }
+            return null;
+        }
+
+        public static PlayerHeat FindPlayer(ulong clientId)
+        {
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player != null && player.OwnerClientId == clientId)
+                    return player;
+            }
+            return null;
+        }
+
+        static float[] CurrentProtections() =>
+            DisguiseDirector.Instance != null ? DisguiseDirector.Instance.Protections() : new float[0];
+
+        public static bool CarriesUndisguised(PlayerHeat player)
+        {
+            var backpack = player != null ? FindBackpack(player.NetworkObject) : null;
+            return backpack != null && SearchRules.CarriesUndisguised(backpack.Snapshot());
+        }
+
+        // ================================================================ heat (host)
+
+        public void ServerAddHeat(PlayerHeat player, float amount)
+        {
+            if (!IsServer || player == null || amount <= 0f)
+                return;
+            player.ServerSetHeat(HeatRules.Add(player.Heat, amount));
+            m_DistrictHeat.Value = HeatRules.Add(m_DistrictHeat.Value, HeatRules.DistrictGain(amount, m_Settings));
+        }
+
+        /// <summary>Host: a player finished a deal at a position. Officers who see it get very suspicious.</summary>
+        public void ServerReportDeal(ulong clientId, Vector3 position)
+        {
+            var player = FindPlayer(clientId);
+            if (!IsServer || player == null)
+                return;
+            var seen = false;
+            foreach (var officer in OfficerNpc.All)
+            {
+                if (officer == null || !officer.IsOnDuty || !officer.CanSee(position + Vector3.up * 1.2f))
+                    continue;
+                seen = true;
+                officer.ServerAddSuspicion(clientId, m_Settings.DealSeenSuspicion);
+            }
+            ServerAddHeat(player, m_Settings.DealHeat + (seen ? m_Settings.DealSeenHeat : 0f));
+            if (seen)
+                NoticeRpc(clientId, LawNotice.DealSeen, clientId);
+        }
+
+        /// <summary>Host hook for milestone 6: a player was seen out after curfew.</summary>
+        public void ServerReportCurfewBreak(ulong clientId)
+        {
+            if (IsServer)
+                ServerAddHeat(FindPlayer(clientId), m_Settings.CurfewHeat);
+        }
+
+        /// <summary>Host: a player ran away from an officer who wanted to search them.</summary>
+        public void ServerReportFled(PlayerHeat player)
+        {
+            if (!IsServer || player == null)
+                return;
+            ServerAddHeat(player, m_Settings.FledHeat);
+            NoticeRpc(player.OwnerClientId, LawNotice.Fled, player.OwnerClientId);
+        }
+
+        // ================================================================ searches (host)
+
+        public bool IsSearching(OfficerNpc officer)
+        {
+            foreach (var search in m_Searches)
+            {
+                if (search.Officer == officer)
+                    return true;
+            }
+            return false;
+        }
+
+        public bool ServerStartSearch(PlayerHeat target, OfficerNpc officer, SearchKind kind)
+        {
+            if (!IsServer || target == null || officer == null || target.IsBusy || IsSearching(officer))
+                return false;
+            var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.SearchLines.Length));
+            target.ServerStartSearch(officer.transform.position, kind, line);
+            officer.ServerBeginSearch(target);
+            m_Searches.Add(new Search { Target = target, Officer = officer, Kind = kind, EndsAt = Time.time + m_Settings.SearchSeconds });
+            return true;
+        }
+
+        void ServerFinishSearch(Search search)
+        {
+            var target = search.Target;
+            var state = GameState.Instance;
+            var backpack = target != null ? FindBackpack(target.NetworkObject) : null;
+            if (target == null || state == null || backpack == null)
+            {
+                if (search.Officer != null)
+                    search.Officer.ServerEndSearch(false);
+                return;
+            }
+
+            var heatBefore = target.Heat;
+            var slots = backpack.Snapshot();
+            var outcome = SearchRules.Search(slots, CurrentProtections(), () => UnityEngine.Random.value);
+            var verdict = SearchVerdict.Clean;
+            var fine = 0;
+            var units = outcome.UnitsFound;
+            if (outcome.Caught)
+            {
+                backpack.ServerApply(slots);
+                fine = SearchRules.Fine(state.Cash, m_Settings);
+                state.TrySpend(fine);
+                ServerAddHeat(target, m_Settings.FailedSearchHeat);
+                verdict = SearchVerdict.Caught;
+                if (SearchRules.ShouldArrest(heatBefore, m_Settings))
+                {
+                    units += ServerArrest(target, backpack);
+                    verdict = SearchVerdict.Arrested;
+                }
+            }
+
+            target.ServerEndSearch();
+            if (search.Officer != null)
+                search.Officer.ServerEndSearch(outcome.Caught);
+            var lines = outcome.Caught ? m_Settings.CaughtLines : m_Settings.CleanLines;
+            var line = UnityEngine.Random.Range(0, Mathf.Max(1, lines.Length));
+            SearchResultRpc(target.OwnerClientId, verdict, units, fine, line);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void SearchResultRpc(ulong clientId, SearchVerdict verdict, int units, int fine, int line) =>
+            SearchResolved?.Invoke(clientId, verdict, units, fine, line);
+
+        [Rpc(SendTo.Everyone)]
+        void NoticeRpc(ulong clientId, LawNotice notice, ulong other) => NoticeReceived?.Invoke(clientId, notice, other);
+
+        // ================================================================ jail (host)
+
+        /// <summary>Takes everything, moves the player to the cell and starts the jail timer. Returns units taken.</summary>
+        int ServerArrest(PlayerHeat target, InventoryContainer backpack)
+        {
+            var slots = backpack.Snapshot();
+            var units = SearchRules.ConfiscateAll(slots);
+            backpack.ServerApply(slots);
+            var now = GameState.Instance != null ? GameState.Instance.Now : 0;
+            var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.JailLines.Length));
+            target.ServerJail(JailRules.ReleaseTime(now, m_Settings), line);
+            if (m_JailCell != null)
+                target.TeleportRpc(m_JailCell.position, m_JailCell.eulerAngles.y);
+            return units;
+        }
+
+        void ServerRelease(PlayerHeat target, bool bailed, ulong payer)
+        {
+            target.ServerRelease();
+            target.ServerSetHeat(JailRules.HeatAfterRelease(target.Heat, m_Settings));
+            if (m_JailDoor != null)
+                target.TeleportRpc(m_JailDoor.position, m_JailDoor.eulerAngles.y);
+            NoticeRpc(target.OwnerClientId, bailed ? LawNotice.Bailed : LawNotice.Released, payer);
+        }
+
+        public void RequestBail(ulong prisonerClientId) => BailRpc(prisonerClientId);
+
+        [Rpc(SendTo.Server)]
+        void BailRpc(ulong prisonerClientId, RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var prisoner = FindPlayer(prisonerClientId);
+            var state = GameState.Instance;
+            var atDesk = InteractionRules.IsClientInRange(NetworkManager, sender, JailDeskPosition);
+            var result = JailRules.CheckBail(sender, prisonerClientId, prisoner != null && prisoner.IsJailed, atDesk,
+                state != null ? state.Cash : 0, m_Settings);
+            if (result == BailResult.Ok)
+            {
+                if (state.TrySpend(m_Settings.Bail))
+                    ServerRelease(prisoner, true, sender);
+                else
+                    result = BailResult.NotEnoughCash;
+            }
+            BailAnswerRpc(result, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void BailAnswerRpc(BailResult result, RpcParams rpcParams) => BailAnswered?.Invoke(result);
+
+        // ================================================================ host simulation
+
+        void Update()
+        {
+            var state = GameState.Instance;
+            if (!IsServer || !IsSpawned || state == null || !state.IsSpawned || Time.time < m_NextTick)
+                return;
+            m_NextTick = Time.time + k_TickSeconds;
+            var now = state.Now;
+
+            DecayHeat(now);
+
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player != null && player.IsJailed && JailRules.ShouldRelease(now, player.ReleaseAt))
+                    ServerRelease(player, false, player.OwnerClientId);
+            }
+
+            for (var i = m_Searches.Count - 1; i >= 0; i--)
+            {
+                var search = m_Searches[i];
+                if (search.Target == null || !search.Target.IsSpawned)
+                {
+                    if (search.Officer != null)
+                        search.Officer.ServerEndSearch(false);
+                    m_Searches.RemoveAt(i);
+                    continue;
+                }
+                if (Time.time < search.EndsAt)
+                    continue;
+                m_Searches.RemoveAt(i);
+                ServerFinishSearch(search);
+            }
+
+            CheckCheckpoint();
+        }
+
+        void DecayHeat(double now)
+        {
+            if (double.IsNaN(m_LastDecayAt) || now < m_LastDecayAt)
+            {
+                m_LastDecayAt = now;
+                return;
+            }
+            var hours = (now - m_LastDecayAt) * 24.0;
+            if (hours < 0.1) // write about every 6 game minutes (5 real seconds)
+                return;
+            m_LastDecayAt = now;
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player != null && player.Heat > 0f && !player.IsSearched)
+                    player.ServerSetHeat(HeatRules.Decay(player.Heat, hours, m_Settings.PersonalDecayPerHour));
+            }
+            if (m_DistrictHeat.Value > 0f)
+                m_DistrictHeat.Value = HeatRules.Decay(m_DistrictHeat.Value, hours, m_Settings.DistrictDecayPerHour);
+        }
+
+        void CheckCheckpoint()
+        {
+            var bounds = CheckpointBounds;
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null)
+                    continue;
+                var id = player.OwnerClientId;
+                var inside = bounds.Contains(player.transform.position + Vector3.up * 0.5f);
+                m_InGate.TryGetValue(id, out var wasInside);
+                m_InGate[id] = inside;
+                if (!inside || wasInside || player.IsBusy)
+                    continue;
+                if (m_GateCooldownUntil.TryGetValue(id, out var until) && Time.time < until)
+                    continue;
+                m_GateCooldownUntil[id] = Time.time + m_Settings.CheckpointCooldownSeconds;
+
+                var backpack = FindBackpack(player.NetworkObject);
+                var slots = backpack != null ? backpack.Snapshot() : new ItemStack[0];
+                var chance = SearchRules.CheckpointChance(player.Heat, slots, CurrentProtections(), m_Settings);
+                if (m_CheckpointOfficer != null && UnityEngine.Random.value < chance &&
+                    ServerStartSearch(player, m_CheckpointOfficer, SearchKind.Checkpoint))
+                    continue;
+                NoticeRpc(id, LawNotice.WavedThrough, id);
+            }
+        }
+
+        // ================================================================ debug (host)
+
+        public void ServerDebugSetHeat(ulong clientId, float heat)
+        {
+            var player = FindPlayer(clientId);
+            if (IsServer && player != null)
+                player.ServerSetHeat(heat);
+        }
+
+        public void ServerDebugSetDistrictHeat(float heat)
+        {
+            if (IsServer)
+                m_DistrictHeat.Value = HeatRules.Clamp(heat);
+        }
+    }
+}

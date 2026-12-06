@@ -238,6 +238,10 @@ namespace ProteinUnderground.Sales
             m_CustomerStates[order.CustomerIndex] = customerState;
             ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
+
+            // Every deal warms you up a little; one an officer sees warms you up a lot.
+            if (Law.HeatDirector.Instance != null)
+                Law.HeatDirector.Instance.ServerReportDeal(sender, playerPosition);
             return DealResult.Ok;
         }
 

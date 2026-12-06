@@ -167,6 +167,9 @@ namespace ProteinUnderground.Editor
                 interactorSo.FindProperty("m_Camera").objectReferenceValue = camera;
                 interactorSo.ApplyModifiedPropertiesWithoutUndo();
 
+                // Milestone 5: personal heat, searches and jail state (written by the host).
+                root.AddComponent<Law.PlayerHeat>();
+
                 // Saving over the same path keeps the prefab's GUID, so references survive rebuilds.
                 return PrefabUtility.SaveAsPrefabAsset(root, k_PlayerPrefabPath);
             }

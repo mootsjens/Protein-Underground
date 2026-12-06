@@ -18,6 +18,7 @@ namespace ProteinUnderground.UI
     {
         const string k_Hidden = "hidden";
         const string k_Spoiled = "slot--spoiled";
+        const string k_Disguised = "slot--disguised";
         const float k_ToastSeconds = 4f;
 
         /// <summary>True while a gameplay panel is open, or on the frame one was closed with Escape.</summary>
@@ -170,8 +171,10 @@ namespace ProteinUnderground.UI
                 var stack = backpack.Get(i);
                 var product = stack.IsEmpty ? null : state.Catalog.Get(stack.ProductIndex);
                 var spoiled = Spoilage.IsSpoiled(stack, now);
+                var cover = product != null ? CoverOf(stack) : null;
                 slot.EnableInClassList(k_Spoiled, spoiled);
-                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : product.DisplayName;
+                slot.EnableInClassList(k_Disguised, cover != null);
+                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.DisplayName : product.DisplayName;
                 slot.Q<Label>("qty").text = product == null ? string.Empty : stack.Quantity.ToString();
                 slot.style.borderBottomColor = product != null && !spoiled ? product.UiColor : new StyleColor(StyleKeyword.Null);
             }
@@ -347,6 +350,7 @@ namespace ProteinUnderground.UI
             var spoiled = Spoilage.IsSpoiled(stack, now);
             button.EnableInClassList("store-slot--empty", product == null);
             button.EnableInClassList(k_Spoiled, spoiled);
+            button.EnableInClassList(k_Disguised, false);
             if (product == null)
             {
                 button.text = "empty";
@@ -361,8 +365,17 @@ namespace ProteinUnderground.UI
                 return;
             }
             var realDaysLeft = stack.SpoilAt - now;
-            button.text = $"{product.DisplayName}\n{units}\nspoils in {FormatDuration(realDaysLeft)}";
+            var cover = CoverOf(stack);
+            button.EnableInClassList(k_Disguised, cover != null);
+            var hidden = cover != null ? $"\nhidden in a {cover.DisplayName.ToLowerInvariant()}" : string.Empty;
+            button.text = $"{product.DisplayName}\n{units}\nspoils in {FormatDuration(realDaysLeft)}{hidden}";
             button.style.borderLeftColor = product.UiColor;
+        }
+
+        static Law.CoverDefinition CoverOf(ItemStack stack)
+        {
+            var disguises = Law.DisguiseDirector.Instance;
+            return stack.IsDisguised && disguises != null ? disguises.GetCover(stack.CoverIndex) : null;
         }
 
         /// <summary>Game time left, in days and hours.</summary>
