@@ -34,6 +34,7 @@ namespace ProteinUnderground.Editor
 
         static Dictionary<string, Material> s_Materials;
         static Font s_Font;
+        static Material s_TextMaterial;
 
         [MenuItem("Protein Underground/Build Greybox", priority = 0)]
         public static void BuildGreyboxMenu()
@@ -52,6 +53,7 @@ namespace ProteinUnderground.Editor
 
             LoadMaterials();
             s_Font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            s_TextMaterial = LoadTextMaterial(s_Font);
 
             var old = GameObject.Find(k_RootName);
             if (old != null)
@@ -370,7 +372,7 @@ namespace ProteinUnderground.Editor
             mesh.alignment = TextAlignment.Center;
             mesh.fontStyle = FontStyle.Bold;
             mesh.color = color;
-            go.GetComponent<MeshRenderer>().sharedMaterial = s_Font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = s_TextMaterial;
             return go;
         }
 
@@ -451,6 +453,21 @@ namespace ProteinUnderground.Editor
             }
             go.GetComponent<MeshRenderer>().sharedMaterial = s_Materials[material];
             return go;
+        }
+
+        /// <summary>Depth-tested text material, so signs do not draw through walls.</summary>
+        static Material LoadTextMaterial(Font font)
+        {
+            const string path = k_MaterialFolder + "/GB_WorldText.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("ProteinUnderground/WorldText"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.mainTexture = font.material.mainTexture;
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         static void LoadMaterials()
