@@ -24,6 +24,6 @@ If the game later adds competitive play, physics contact between players that mu
 
 ## Installed version
 
-- Unity Editor: 6000.6.7f1
+- Unity Editor: 6000.6.12f1
 - Netcode for GameObjects (com.unity.netcode.gameobjects): 2.14.0
 - Multiplayer Services (com.unity.services.multiplayer): 2.5.1
