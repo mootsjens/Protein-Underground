@@ -127,3 +127,11 @@ The project must be linked to Unity Cloud (Edit > Project Settings > Services) s
 3. The other player types the code and presses **Join**. Relay connects them across home networks; no port forwarding is needed.
 
 Up to 4 players fit in one game. Esc opens the menu with Resume and Leave Game.
+
+## Sound, juice and the playtest log (milestone 9)
+
+Nothing new is synced. `GameAudio`, `JuiceController`, `GamepadFocus` and `PlaytestLogger` run on every peer and react to
+state and one-shot RPCs that already exist: phone messages, `DealResolved`, `SearchResolved`, `NoticeReceived`, the summary,
+the broadcast, team cash, and the local player's search and jail state. Each PC chooses its own sounds, pop-ups and log lines.
+Volumes are per PC (PlayerPrefs). The playtest log is `playtest_log.txt` in `Application.persistentDataPath`, next to the save,
+on every player's PC. See `docs/AUDIO_CREDITS.md` for the sounds and the mixer.

@@ -29,6 +29,8 @@ namespace ProteinUnderground.UI
         readonly List<Label> m_CrewRows = new List<Label>();
         float m_NoticeUntil;
         float m_ResultUntil;
+        float m_LastHeat = -1f;
+        float m_PulseUntil;
         bool m_WasLocalSearched;
 
         void OnEnable()
@@ -78,6 +80,20 @@ namespace ProteinUnderground.UI
             return player != null ? player.DisplayName : "Someone";
         }
 
+        /// <summary>The heat box swells and flashes red for a moment whenever your heat goes up.</summary>
+        void PulseOnHeatRise(float heat)
+        {
+            var box = m_HeatFill?.parent?.parent;
+            if (box == null)
+                return;
+            var rose = m_LastHeat >= 0f && heat > m_LastHeat + 0.5f;
+            if (rose)
+                m_PulseUntil = Time.time + 0.45f;
+            if (m_LastHeat < 0f || rose || heat < m_LastHeat)
+                m_LastHeat = heat;
+            box.EnableInClassList("heat-box--pulse", Time.time < m_PulseUntil);
+        }
+
         static bool IsLocal(ulong clientId) => PlayerHeat.Local != null && PlayerHeat.Local.OwnerClientId == clientId;
 
         void Update()
@@ -93,6 +109,7 @@ namespace ProteinUnderground.UI
 
             var settings = director.Settings;
             SetMeter(m_HeatFill, m_HeatValue, local.Heat);
+            PulseOnHeatRise(local.Heat);
             SetMeter(m_DistrictFill, m_DistrictValue, director.DistrictHeat);
             m_Covers.text = CoversText();
             RefreshCrew(local, state);

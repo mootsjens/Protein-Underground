@@ -1,17 +1,19 @@
-# Protein Underground playtest (0.1.0-greybox)
+# Protein Underground playtest (0.1.1-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, disguise it, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.0-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.1-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.0-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.1-greybox (abc1234)`. Please include it in your feedback.
 
-Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save. If something goes wrong, send us `Player.log` from the same folder.
+Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
+
+**Please send us your playtest log with your answers.** It's `playtest_log.txt` in the same folder; paste `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground` into the File Explorer address bar to open it. Every player gets one, host or not. It records each session, day summary, search, deal, missed order, decree and cash change with the time, which helps us match your answers to what happened. If something went wrong, also send `Player.log` from the same folder.
 
 ## Host and join
 
@@ -42,7 +44,11 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 | Burner phone | Tab | View / Select |
 | Pause | Esc | Start / Menu |
 
-Shop and phone buttons still need the mouse.
+With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out, and d-pad left/right moves a volume slider.
+
+## Sound
+
+The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
 ## What to try
 
@@ -61,6 +67,7 @@ Answer as many as you like. Short answers are fine.
 7. (Co-op) Did playing together lead to stories, like a rescue, a blame game or a perfect handoff? Tell us one.
 8. (Co-op) Did anyone end up with nothing to do?
 9. Did the end-of-day summary make you want to beat your score the next day?
-10. If you could add or change one thing, what would it be?
+10. Which sound or effect (cash pop-up, checkpoint drumroll, sad trombone, siren) did you notice most? Was any of them annoying?
+11. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

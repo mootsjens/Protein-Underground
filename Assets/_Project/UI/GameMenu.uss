@@ -187,7 +187,7 @@
 
 /* ---------- pause menu ---------- */
 .pause-panel {
-    width: 420px;
+    width: 520px;
 }
 
 .pause-code {
@@ -271,4 +271,56 @@
     margin-bottom: 12px;
     white-space: normal;
     color: rgb(190, 200, 180);
+}
+
+/* Milestone 9: volume sliders in the pause menu. */
+.volume-box {
+    margin-top: 18px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.15);
+}
+
+.volume-title {
+    font-size: 16px;
+    color: rgb(250, 215, 70);
+    margin-bottom: 4px;
+}
+
+.volume-row {
+    flex-direction: row;
+    align-items: center;
+    height: 30px;
+}
+
+.volume-name {
+    width: 110px;
+    font-size: 16px;
+}
+
+.volume-slider {
+    flex-grow: 1;
+    margin: 0 8px;
+}
+
+.volume-value {
+    width: 48px;
+    font-size: 15px;
+    -unity-text-align: middle-right;
+}
+
+/* Gamepad and keyboard navigation: show which control has focus. */
+.game-button:focus {
+    border-width: 3px;
+    border-color: rgb(255, 235, 120);
+}
+
+.volume-slider:focus .unity-base-slider__dragger,
+.volume-slider:focus #unity-dragger {
+    border-width: 2px;
+    border-color: rgb(255, 235, 120);
+}
+
+.text-input:focus {
+    border-color: rgb(255, 235, 120);
 }

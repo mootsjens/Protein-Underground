@@ -1,0 +1,523 @@
+using System;
+using System.IO;
+
+namespace ProteinUnderground.Audio
+{
+    /// <summary>
+    /// Synthesises the greybox sound effects and music from scratch (oscillators, noise, envelopes and a
+    /// state-variable filter), so every sound in the game is our own and licence-free. Plain C#: the Editor
+    /// setup writes the results to .wav files, and Edit Mode tests check them. Deterministic: the same id
+    /// always gives the same samples.
+    /// </summary>
+    public static class SoundSynth
+    {
+        public const int SampleRate = 44100;
+
+        /// <summary>Music for the Music bus: 4 bars at 96 BPM, exactly 10 seconds, loops seamlessly.</summary>
+        public const float MusicSeconds = 10f;
+
+        public static float[] Generate(SoundId id)
+        {
+            float[] s = id switch
+            {
+                SoundId.PhoneBuzz => PhoneBuzz(),
+                SoundId.TextPing => TextPing(),
+                SoundId.CashIn => CashIn(),
+                SoundId.CashOut => CashOut(),
+                SoundId.DealFailed => DealFailed(),
+                SoundId.SearchDrumroll => Drumroll(),
+                SoundId.SearchClean => TaDa(),
+                SoundId.SearchCaught => SadTrombone(),
+                SoundId.Arrested => Siren(),
+                SoundId.Whistle => Whistle(),
+                SoundId.CurfewSiren => CurfewSiren(),
+                SoundId.DayEnd => DayEnd(),
+                SoundId.Broadcast => Fanfare(),
+                SoundId.UiClick => UiClick(),
+                SoundId.PackTape => PackTape(),
+                SoundId.GymGrunt => Grunt(),
+                SoundId.OfficerHalt => Halt(),
+                SoundId.MusicLoop => MusicLoop(),
+                SoundId.TvJingle => TvJingle(),
+                _ => new float[SampleRate / 10],
+            };
+            if (!IsLoop(id))
+                FadeEdges(s, 0.004f);
+            Normalize(s, PeakFor(id));
+            return s;
+        }
+
+        /// <summary>Sounds that loop: no edge fades, so the end joins the start.</summary>
+        public static bool IsLoop(SoundId id) => id == SoundId.MusicLoop || id == SoundId.SearchDrumroll;
+
+        static float PeakFor(SoundId id) => id switch
+        {
+            SoundId.UiClick => 0.5f,
+            SoundId.MusicLoop => 0.7f,
+            _ => 0.89f,
+        };
+
+        // ================================================================ recipes
+
+        static float[] PhoneBuzz()
+        {
+            // Two bursts of a phone vibrating on a table: a low square rattled at 32 Hz.
+            var s = Buffer(0.78f);
+            for (var burst = 0; burst < 2; burst++)
+            {
+                var start = burst * 0.42f;
+                for (int i = Index(start), end = Index(start + 0.3f); i < end && i < s.Length; i++)
+                {
+                    var t = (i - Index(start)) / (float)SampleRate;
+                    var rattle = 0.55f + 0.45f * Square(32f * t);
+                    s[i] += 0.6f * Square(178f * t) * rattle * Env(t, 0.3f, 0.01f, 0.04f);
+                    s[i] += 0.25f * Sine(356f * t) * Env(t, 0.3f, 0.01f, 0.04f);
+                }
+            }
+            return LowPass(s, 1400f);
+        }
+
+        static float[] TextPing()
+        {
+            var s = Buffer(0.32f);
+            AddTone(s, 0f, 0.16f, 1318.5f, 0.5f, Wave.Sine, 0.08f);
+            AddTone(s, 0.09f, 0.22f, 1760f, 0.5f, Wave.Sine, 0.1f);
+            return s;
+        }
+
+        static float[] CashIn()
+        {
+            // "Cha-ching": a metallic drawer clank, then a bright two-note bell.
+            var s = Buffer(1.1f);
+            var rng = new Random(7);
+            for (var i = 0; i < Index(0.09f); i++)
+            {
+                var t = i / (float)SampleRate;
+                var e = (float)Math.Exp(-t * 45f);
+                s[i] += 0.5f * Noise(rng) * e;
+                s[i] += 0.3f * (Sine(2400f * t) + Sine(3170f * t) + Sine(4230f * t)) * e;
+            }
+            AddBell(s, 0.12f, 0.95f, 1568f, 0.55f);
+            AddBell(s, 0.12f, 0.95f, 2093f, 0.45f);
+            AddBell(s, 0.2f, 0.85f, 2637f, 0.3f);
+            return s;
+        }
+
+        static float[] CashOut()
+        {
+            var s = Buffer(0.35f);
+            for (var i = 0; i < Index(0.18f); i++)
+            {
+                var t = i / (float)SampleRate;
+                var f = Lerp(700f, 330f, t / 0.18f);
+                s[i] += 0.5f * Sine(Phase(f, t)) * Env(t, 0.18f, 0.005f, 0.05f);
+            }
+            AddBell(s, 0.14f, 0.2f, 3500f, 0.25f);
+            return s;
+        }
+
+        static float[] DealFailed()
+        {
+            var s = Buffer(0.45f);
+            AddTone(s, 0f, 0.42f, 110f, 0.4f, Wave.Square, 0.05f);
+            AddTone(s, 0f, 0.42f, 116.5f, 0.4f, Wave.Square, 0.05f);
+            return LowPass(s, 1800f);
+        }
+
+        static float[] Drumroll()
+        {
+            // A 2-second snare roll that loops: 48 strokes, each a noise burst with a body tone.
+            var s = Buffer(2f);
+            var rng = new Random(11);
+            const int strokes = 48;
+            var stroke = s.Length / strokes;
+            for (var k = 0; k < strokes; k++)
+            {
+                var amp = 0.55f + 0.25f * (float)rng.NextDouble() + (k % 2 == 0 ? 0.15f : 0f);
+                for (var j = 0; j < stroke; j++)
+                {
+                    var t = j / (float)SampleRate;
+                    var e = (float)Math.Exp(-t * 60f);
+                    s[k * stroke + j] += amp * (0.7f * Noise(rng) + 0.3f * Sine(190f * t)) * e;
+                }
+            }
+            return BandPass(s, 2500f, 0.9f);
+        }
+
+        static float[] TaDa()
+        {
+            var s = Buffer(1.0f);
+            AddBrass(s, 0f, 0.14f, new[] { 523.25f, 659.25f, 783.99f }, 0.35f);
+            AddBrass(s, 0.17f, 0.8f, new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.35f);
+            return s;
+        }
+
+        static float[] SadTrombone()
+        {
+            // "Wah wah wah waaah": four falling notes, the last one wobbling.
+            var s = Buffer(2.2f);
+            var notes = new[] { 392f, 370f, 349.2f, 329.6f };
+            var starts = new[] { 0f, 0.38f, 0.76f, 1.14f };
+            var lengths = new[] { 0.34f, 0.34f, 0.34f, 1.0f };
+            for (var n = 0; n < notes.Length; n++)
+            {
+                var phase = 0.0;
+                for (int i = Index(starts[n]), end = Index(starts[n] + lengths[n]); i < end && i < s.Length; i++)
+                {
+                    var t = (i - Index(starts[n])) / (float)SampleRate;
+                    var wobble = n == notes.Length - 1 ? 1f + 0.03f * (float)Math.Sin(2 * Math.PI * 6f * t) : 1f;
+                    var bend = n == notes.Length - 1 ? 1f - 0.04f * Math.Min(1f, t / lengths[n]) : 1f;
+                    phase += notes[n] * wobble * bend / SampleRate;
+                    s[i] += 0.5f * Saw((float)phase) * Env(t, lengths[n], 0.03f, 0.12f);
+                }
+            }
+            return LowPass(s, 1300f);
+        }
+
+        static float[] Siren()
+        {
+            var s = Buffer(1.7f);
+            var phase = 0.0;
+            for (var i = 0; i < s.Length; i++)
+            {
+                var t = i / (float)SampleRate;
+                var f = 900f + 300f * (float)Math.Sin(2 * Math.PI * 1.25f * t - Math.PI / 2);
+                phase += f / SampleRate;
+                s[i] = (0.6f * Sine((float)phase) + 0.2f * Square((float)phase)) * Env(t, 1.7f, 0.05f, 0.25f);
+            }
+            return LowPass(s, 3000f);
+        }
+
+        static float[] Whistle()
+        {
+            // A police whistle: two blasts of a high tone trilled by the pea inside, plus breath.
+            var s = Buffer(0.75f);
+            var rng = new Random(3);
+            var phase = 0.0;
+            for (var i = 0; i < s.Length; i++)
+            {
+                var t = i / (float)SampleRate;
+                var blast = t < 0.22f ? Env(t, 0.22f, 0.01f, 0.03f) : t > 0.3f ? Env(t - 0.3f, 0.45f, 0.01f, 0.1f) : 0f;
+                var f = 2750f + 160f * (float)Math.Sin(2 * Math.PI * 38f * t);
+                phase += f / SampleRate;
+                s[i] = blast * (0.7f * Sine((float)phase) + 0.12f * Noise(rng));
+            }
+            return s;
+        }
+
+        static float[] CurfewSiren()
+        {
+            // An air-raid siren winding up, holding and winding down.
+            var s = Buffer(3.6f);
+            var phase = 0.0;
+            for (var i = 0; i < s.Length; i++)
+            {
+                var t = i / (float)SampleRate;
+                var wind = t < 1.4f ? t / 1.4f : t < 2.4f ? 1f : 1f - (t - 2.4f) / 1.2f;
+                var f = Lerp(180f, 640f, SmoothStep(wind));
+                phase += f / SampleRate;
+                s[i] = (0.5f * Saw((float)phase) + 0.3f * Sine((float)phase * 2f)) * Env(t, 3.6f, 0.3f, 0.6f);
+            }
+            return LowPass(s, 1600f);
+        }
+
+        static float[] DayEnd()
+        {
+            // A music-box arpeggio: home time.
+            var s = Buffer(1.8f);
+            var notes = new[] { 523.25f, 659.25f, 783.99f, 1046.5f, 1318.5f };
+            for (var n = 0; n < notes.Length; n++)
+                AddBell(s, n * 0.16f, 1.1f, notes[n], 0.4f);
+            return s;
+        }
+
+        static float[] Fanfare()
+        {
+            // The Ministry's fanfare: ta-ta-taaa.
+            var s = Buffer(1.6f);
+            AddBrass(s, 0f, 0.12f, new[] { 392f, 493.9f }, 0.4f);
+            AddBrass(s, 0.16f, 0.12f, new[] { 392f, 493.9f }, 0.4f);
+            AddBrass(s, 0.32f, 1.1f, new[] { 523.25f, 659.25f, 783.99f }, 0.4f);
+            return s;
+        }
+
+        static float[] UiClick()
+        {
+            var s = Buffer(0.05f);
+            AddTone(s, 0f, 0.04f, 1900f, 0.6f, Wave.Sine, 0.03f);
+            return s;
+        }
+
+        static float[] PackTape()
+        {
+            // Parcel tape pulled off the roll: band-passed noise with a stuttering grain.
+            var s = Buffer(0.55f);
+            var rng = new Random(5);
+            for (var i = 0; i < s.Length; i++)
+            {
+                var t = i / (float)SampleRate;
+                var grain = 0.6f + 0.4f * Square(70f * t + 0.3f * (float)rng.NextDouble());
+                s[i] = Noise(rng) * grain * Env(t, 0.55f, 0.02f, 0.12f);
+            }
+            return BandPass(s, 3200f, 1.4f);
+        }
+
+        static float[] Grunt() => Voice(0.45f, 150f, 105f, 650f, 1080f);
+
+        static float[] Halt() => Voice(0.38f, 210f, 170f, 730f, 1090f);
+
+        static float[] MusicLoop()
+        {
+            // A sneaky minor groove: kick, off-beat hats, rim clicks and a walking bass. 96 BPM, 4 bars.
+            var s = Buffer(MusicSeconds);
+            var beat = 60f / 96f;
+            var rng = new Random(21);
+            for (var b = 0; b < 16; b++)
+            {
+                var t0 = b * beat;
+                AddKick(s, t0, b % 4 == 0 ? 0.9f : 0.65f);
+                AddHat(s, t0 + beat / 2f, 0.18f, rng);
+                if (b % 4 == 1 || b % 4 == 3)
+                    AddHat(s, t0, 0.1f, rng);
+                if (b % 2 == 1)
+                    AddTone(s, t0, 0.03f, 1800f, 0.15f, Wave.Sine, 0.02f);
+            }
+            // Bass: A minor, two eighth notes per beat.
+            var bass = new[] { 110f, 110f, 130.8f, 110f, 146.8f, 130.8f, 110f, 98f };
+            var bassBuffer = Buffer(MusicSeconds);
+            for (var k = 0; k < 32; k++)
+            {
+                var note = bass[k % bass.Length] * (k >= 24 && k % 8 >= 4 ? 0.89f : 1f);
+                AddTone(bassBuffer, k * beat / 2f, beat / 2f * 0.85f, note, 0.5f, Wave.Saw, 0.06f);
+            }
+            bassBuffer = LowPass(bassBuffer, 420f);
+            // A sparse minor-pentatonic lead in the last two bars.
+            var lead = new[] { 440f, 523.25f, 587.3f, 659.25f, 587.3f, 523.25f, 440f, 392f };
+            for (var k = 0; k < lead.Length; k++)
+                AddTone(s, 8 * beat + k * beat, beat * 0.6f, lead[k], 0.12f, Wave.Triangle, 0.15f);
+            for (var i = 0; i < s.Length; i++)
+                s[i] += bassBuffer[i];
+            return s;
+        }
+
+        static float[] TvJingle()
+        {
+            // "MEAT IS DE-FEAT!": a chirpy state-TV ident with a glockenspiel on top.
+            var s = Buffer(2.1f);
+            var melody = new[] { 659.25f, 659.25f, 783.99f, 659.25f, 523.25f };
+            var starts = new[] { 0f, 0.22f, 0.44f, 0.66f, 0.9f };
+            var lengths = new[] { 0.18f, 0.18f, 0.18f, 0.2f, 0.7f };
+            for (var n = 0; n < melody.Length; n++)
+            {
+                AddTone(s, starts[n], lengths[n], melody[n], 0.3f, Wave.Square, 0.08f);
+                AddBell(s, starts[n], 0.5f, melody[n] * 2f, 0.2f);
+            }
+            AddBrass(s, 1.65f, 0.4f, new[] { 523.25f, 659.25f, 783.99f }, 0.25f);
+            return LowPass(s, 5000f);
+        }
+
+        // ================================================================ building blocks
+
+        enum Wave { Sine, Square, Saw, Triangle }
+
+        static float[] Buffer(float seconds) => new float[Index(seconds)];
+
+        static int Index(float seconds) => (int)Math.Round(seconds * SampleRate);
+
+        static float Sine(float cycles) => (float)Math.Sin(2 * Math.PI * cycles);
+
+        static float Square(float cycles) => cycles - Math.Floor(cycles) < 0.5 ? 1f : -1f;
+
+        static float Saw(float cycles) => (float)(2 * (cycles - Math.Floor(cycles)) - 1);
+
+        static float Triangle(float cycles) => 1f - 4f * Math.Abs(Saw(cycles) * 0.5f);
+
+        static float Noise(Random rng) => (float)(rng.NextDouble() * 2 - 1);
+
+        static float Lerp(float a, float b, float t) => a + (b - a) * Math.Max(0f, Math.Min(1f, t));
+
+        static float SmoothStep(float t)
+        {
+            t = Math.Max(0f, Math.Min(1f, t));
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>Phase in cycles of a tone whose frequency glides linearly; good enough for short sweeps.</summary>
+        static float Phase(float frequency, float t) => frequency * t;
+
+        /// <summary>Linear attack, flat, linear release.</summary>
+        static float Env(float t, float length, float attack, float release)
+        {
+            if (t < 0f || t > length)
+                return 0f;
+            if (t < attack)
+                return t / attack;
+            if (t > length - release)
+                return Math.Max(0f, (length - t) / release);
+            return 1f;
+        }
+
+        static float Osc(Wave wave, float cycles) => wave switch
+        {
+            Wave.Square => Square(cycles),
+            Wave.Saw => Saw(cycles),
+            Wave.Triangle => Triangle(cycles),
+            _ => Sine(cycles),
+        };
+
+        static void AddTone(float[] s, float start, float length, float frequency, float amp, Wave wave, float release)
+        {
+            var first = Index(start);
+            for (int i = first, end = Index(start + length); i < end && i < s.Length; i++)
+            {
+                var t = (i - first) / (float)SampleRate;
+                s[i] += amp * Osc(wave, frequency * t) * Env(t, length, 0.005f, release);
+            }
+        }
+
+        static void AddBell(float[] s, float start, float length, float frequency, float amp)
+        {
+            var first = Index(start);
+            for (int i = first, end = Index(start + length); i < end && i < s.Length; i++)
+            {
+                var t = (i - first) / (float)SampleRate;
+                var e = (float)Math.Exp(-t * 5f) * Env(t, length, 0.002f, 0.05f);
+                s[i] += amp * e * (Sine(frequency * t) + 0.35f * Sine(frequency * 2.76f * t) * (float)Math.Exp(-t * 9f));
+            }
+        }
+
+        static void AddBrass(float[] s, float start, float length, float[] chord, float amp)
+        {
+            var part = Buffer(length + 0.01f);
+            foreach (var f in chord)
+                AddTone(part, 0f, length, f, amp / chord.Length * 1.6f, Wave.Saw, Math.Min(0.15f, length / 3f));
+            part = LowPass(part, 2600f);
+            var first = Index(start);
+            for (var i = 0; i < part.Length && first + i < s.Length; i++)
+                s[first + i] += part[i];
+        }
+
+        static void AddKick(float[] s, float start, float amp)
+        {
+            var first = Index(start);
+            var phase = 0.0;
+            for (int i = first, end = Index(start + 0.25f); i < end && i < s.Length; i++)
+            {
+                var t = (i - first) / (float)SampleRate;
+                phase += (45f + 75f * Math.Exp(-t * 30f)) / SampleRate;
+                s[i] += amp * Sine((float)phase) * (float)Math.Exp(-t * 14f);
+            }
+        }
+
+        static void AddHat(float[] s, float start, float amp, Random rng)
+        {
+            var first = Index(start);
+            var hp = 0f;
+            var last = 0f;
+            for (int i = first, end = Index(start + 0.05f); i < end && i < s.Length; i++)
+            {
+                var t = (i - first) / (float)SampleRate;
+                var n = Noise(rng);
+                hp = 0.9f * (hp + n - last); // crude high-pass
+                last = n;
+                s[i] += amp * hp * (float)Math.Exp(-t * 80f);
+            }
+        }
+
+        /// <summary>A short shout: a falling sawtooth through two vowel formants.</summary>
+        static float[] Voice(float length, float fromHz, float toHz, float formant1, float formant2)
+        {
+            var source = Buffer(length);
+            var phase = 0.0;
+            for (var i = 0; i < source.Length; i++)
+            {
+                var t = i / (float)SampleRate;
+                phase += Lerp(fromHz, toHz, t / length) / SampleRate;
+                source[i] = Saw((float)phase) * Env(t, length, 0.02f, 0.12f);
+            }
+            var a = BandPass((float[])source.Clone(), formant1, 3f);
+            var b = BandPass(source, formant2, 4f);
+            for (var i = 0; i < a.Length; i++)
+                a[i] = a[i] + 0.6f * b[i];
+            return a;
+        }
+
+        static float[] LowPass(float[] s, float cutoff)
+        {
+            var alpha = (float)(1 - Math.Exp(-2 * Math.PI * cutoff / SampleRate));
+            var y = 0f;
+            for (var i = 0; i < s.Length; i++)
+            {
+                y += alpha * (s[i] - y);
+                s[i] = y;
+            }
+            return s;
+        }
+
+        /// <summary>Chamberlin state-variable filter, band-pass output. Higher q is narrower.</summary>
+        static float[] BandPass(float[] s, float centre, float q)
+        {
+            var f = (float)(2 * Math.Sin(Math.PI * Math.Min(centre, SampleRate / 6f) / SampleRate));
+            var damping = 1f / Math.Max(0.5f, q);
+            float low = 0f, band = 0f;
+            for (var i = 0; i < s.Length; i++)
+            {
+                low += f * band;
+                var high = s[i] - low - damping * band;
+                band += f * high;
+                s[i] = band;
+            }
+            return s;
+        }
+
+        static void FadeEdges(float[] s, float seconds)
+        {
+            var n = Math.Min(Index(seconds), s.Length / 2);
+            for (var i = 0; i < n; i++)
+            {
+                var g = i / (float)n;
+                s[i] *= g;
+                s[s.Length - 1 - i] *= g;
+            }
+        }
+
+        public static void Normalize(float[] s, float peak)
+        {
+            var max = 0f;
+            foreach (var v in s)
+                max = Math.Max(max, Math.Abs(v));
+            if (max < 1e-6f)
+                return;
+            var gain = peak / max;
+            for (var i = 0; i < s.Length; i++)
+                s[i] *= gain;
+        }
+
+        // ================================================================ .wav
+
+        /// <summary>16-bit mono PCM .wav bytes.</summary>
+        public static byte[] ToWav(float[] samples, int sampleRate = SampleRate)
+        {
+            using var stream = new MemoryStream();
+            using var w = new BinaryWriter(stream);
+            var dataBytes = samples.Length * 2;
+            w.Write(new[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F' });
+            w.Write(36 + dataBytes);
+            w.Write(new[] { (byte)'W', (byte)'A', (byte)'V', (byte)'E' });
+            w.Write(new[] { (byte)'f', (byte)'m', (byte)'t', (byte)' ' });
+            w.Write(16);
+            w.Write((short)1); // PCM
+            w.Write((short)1); // mono
+            w.Write(sampleRate);
+            w.Write(sampleRate * 2);
+            w.Write((short)2);
+            w.Write((short)16);
+            w.Write(new[] { (byte)'d', (byte)'a', (byte)'t', (byte)'a' });
+            w.Write(dataBytes);
+            foreach (var v in samples)
+                w.Write((short)Math.Round(Math.Max(-1f, Math.Min(1f, v)) * short.MaxValue));
+            w.Flush();
+            return stream.ToArray();
+        }
+    }
+}

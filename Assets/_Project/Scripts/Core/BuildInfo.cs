@@ -12,6 +12,10 @@ namespace ProteinUnderground
 
         static string s_Label;
 
+        // Enter Play Mode without a domain reload keeps statics: work the label out again each time.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCache() => s_Label = null;
+
         public static string Commit
         {
             get

@@ -129,6 +129,7 @@ namespace ProteinUnderground.UI
             var message = new LocalText { Sender = sender, Text = text, Time = time };
             s_LocalTexts.Add(message);
             s_PendingNotifications.Enqueue(message);
+            Audio.GameAudio.PlayLocal(Audio.SoundId.TextPing);
         }
 
         void Update()

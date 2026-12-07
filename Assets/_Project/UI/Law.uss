@@ -207,3 +207,15 @@
     color: rgb(200, 190, 180);
     -unity-font-style: normal;
 }
+
+/* Milestone 9: the heat box swells and flashes when your heat goes up. */
+.heat-box {
+    transition-property: scale, background-color;
+    transition-duration: 0.12s, 0.2s;
+    transform-origin: right top;
+}
+
+.heat-box--pulse {
+    scale: 1.08 1.08;
+    background-color: rgba(150, 30, 20, 0.85);
+}

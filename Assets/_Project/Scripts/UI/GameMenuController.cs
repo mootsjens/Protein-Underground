@@ -1,3 +1,4 @@
+using ProteinUnderground.Audio;
 using ProteinUnderground.Networking;
 using ProteinUnderground.Player;
 using UnityEngine;
@@ -27,6 +28,12 @@ namespace ProteinUnderground.UI
 
         InputAction m_PauseAction;
         bool m_Paused;
+
+        static readonly AudioBus[] k_VolumeBuses = { AudioBus.Master, AudioBus.Music, AudioBus.Sfx, AudioBus.Ui, AudioBus.Voice };
+        static readonly string[] k_VolumeNames = { "volumeMaster", "volumeMusic", "volumeSfx", "volumeUi", "volumeVoice" };
+        readonly Slider[] m_VolumeSliders = new Slider[5];
+        readonly Label[] m_VolumeValues = new Label[5];
+        VisualElement m_FocusedPanel;
 
         void OnEnable()
         {
@@ -67,6 +74,9 @@ namespace ProteinUnderground.UI
             if (m_ControlsButton != null) m_ControlsButton.clicked += ShowControls;
             if (m_PauseControlsButton != null) m_PauseControlsButton.clicked += ShowControls;
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
+
+            BindVolumeSliders(root);
+            root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
 
             m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             m_PauseAction.AddBinding("<Gamepad>/start");
@@ -149,6 +159,10 @@ namespace ProteinUnderground.UI
             SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen);
             SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
             RefreshContinue(idle && !inSession);
+            FocusForGamepad(m_ShowingControls ? m_ControlsPanel
+                : !inSession ? m_MainMenu
+                : m_Paused ? m_PauseMenu
+                : null);
             m_HostButton.SetEnabled(idle);
             m_JoinButton.SetEnabled(idle);
             m_NameField.SetEnabled(idle);
@@ -262,6 +276,68 @@ namespace ProteinUnderground.UI
                 FirstPersonController.SetCursorLocked(!paused);
             else
                 FirstPersonController.SetCursorLocked(false);
+        }
+
+        // ================================================================ sound
+
+        void BindVolumeSliders(VisualElement root)
+        {
+            for (var i = 0; i < k_VolumeBuses.Length; i++)
+            {
+                var bus = k_VolumeBuses[i];
+                var slider = root.Q<Slider>(k_VolumeNames[i]);
+                var value = root.Q<Label>(k_VolumeNames[i] + "Value");
+                m_VolumeSliders[i] = slider;
+                m_VolumeValues[i] = value;
+                if (slider == null)
+                    continue;
+                slider.SetValueWithoutNotify(AudioVolumes.Get(bus));
+                ShowVolume(value, slider.value);
+                slider.RegisterValueChangedCallback(e =>
+                {
+                    AudioVolumes.Set(bus, e.newValue);
+                    ShowVolume(value, e.newValue);
+                });
+            }
+        }
+
+        static void ShowVolume(Label label, float value)
+        {
+            if (label != null)
+                label.text = $"{Mathf.RoundToInt(value * 100f)}%";
+        }
+
+        // ================================================================ gamepad
+
+        /// <summary>
+        /// When a menu appears and a gamepad is connected, put focus on its first button so the d-pad or left
+        /// stick can move between controls and A presses. Mouse players never see a focus ring they didn't ask for.
+        /// </summary>
+        void FocusForGamepad(VisualElement panel)
+        {
+            if (panel == m_FocusedPanel)
+                return;
+            m_FocusedPanel = panel;
+            if (panel == null || Gamepad.current == null)
+                return;
+            var first = panel == m_MainMenu
+                ? (m_ContinueButton != null && !m_ContinueButton.ClassListContains(k_Hidden) ? m_ContinueButton : m_HostButton)
+                : panel == m_PauseMenu ? m_ResumeButton
+                : m_ControlsBackButton;
+            // The panel was hidden until this frame; focus once it has been laid out.
+            first?.schedule.Execute(() => first.Focus()).ExecuteLater(50);
+        }
+
+        /// <summary>B / Circle (and Esc on a focused control) backs out of the controls screen or the pause menu.</summary>
+        void OnNavigationCancel(NavigationCancelEvent e)
+        {
+            // Esc already goes through the pause action; handling it here too would back out twice.
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                return;
+            if (m_ShowingControls)
+                HideControls();
+            else if (m_Paused)
+                Resume();
         }
 
         static void SetVisible(VisualElement element, bool visible)
