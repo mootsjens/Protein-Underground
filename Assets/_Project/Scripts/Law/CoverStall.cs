@@ -4,10 +4,17 @@ using UnityEngine;
 
 namespace ProteinUnderground.Law
 {
-    /// <summary>A cheap crate of empty packaging: buys a bundle of empty wrappers into your backpack.</summary>
+    /// <summary>
+    /// A cheap crate of empty packaging: buys a bundle of empty wrappers into your backpack. The crates in the garage sell at
+    /// <see cref="CoverDefinition.Price"/>; Granny Edda's at the farm at <see cref="CoverDefinition.FarmPrice"/>, with a remark.
+    /// </summary>
     public class CoverStall : MonoBehaviour, IInteractable
     {
         [SerializeField] int m_CoverIndex;
+        [Tooltip("Granny Edda's crate at the farm: dearer, and she has something to say about it.")]
+        [SerializeField] bool m_AtFarm;
+        [Tooltip("Shown with the price (Edda's remark).")]
+        [SerializeField] string m_Line;
 
         CoverDefinition Cover => DisguiseDirector.Instance != null ? DisguiseDirector.Instance.GetCover(m_CoverIndex) : null;
 
@@ -25,10 +32,12 @@ namespace ProteinUnderground.Law
                 var carried = state != null && backpack != null && cover.Wrapper != null
                     ? DisguiseRules.CountUnits(backpack.Snapshot(), state.Catalog.IndexOf(cover.Wrapper))
                     : 0;
-                return $"Buy {cover.BundleSize} empty {cover.PluralName} (${DisguiseDirector.Instance.BundlePrice(m_CoverIndex)})  ·  you carry {carried}";
+                var price = DisguiseDirector.Instance.BundlePrice(m_CoverIndex, m_AtFarm);
+                var line = string.IsNullOrEmpty(m_Line) ? string.Empty : $"\n{m_Line}";
+                return $"Buy {cover.BundleSize} empty {cover.PluralName} (${price})  ·  you carry {carried}{line}";
             }
         }
 
-        public void Interact() => DisguiseDirector.Instance.RequestBuy(m_CoverIndex);
+        public void Interact() => DisguiseDirector.Instance.RequestBuy(m_CoverIndex, m_AtFarm);
     }
 }

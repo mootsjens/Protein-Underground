@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.4-greybox)
+# Protein Underground playtest (0.1.5-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.4-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.5-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.4-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.5-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,12 +55,13 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
-## Packing goods (new in 0.1.4)
+## Packing goods (new in 0.1.4, back table in 0.1.5)
 
 Carrying empty packaging fools nobody: an officer takes any protein that isn't packed. And now you pack it yourself, by hand.
 
 - Buy **empty tofu boxes** (for eggs) and **empty oat milk cartons** (for milk) at the crates in the garage. A bundle of 10 costs $10 and goes into your backpack. Each unit needs one: a dozen eggs per tofu box, a litre of milk per carton.
-- Go to the **garage workbench** and press **E** at one of its two packing spots (two friends can pack side by side). The view drops onto the bench and you get a hand: the mouse, or the left stick with **A** to grab.
+- **Where to pack:** at the garage workbench (spots A and B), or at **Granny Edda's back table** by the west wall of her barn (spots C and D), so you can pack *before* the checkpoint. A good run: buy empty wrappers in the garage, walk out through the checkpoint (empty wrappers are legal), buy eggs and milk from Edda, pack them at her back table, and walk back in with everything packed. Forgot the wrappers? Edda sells them too, at $1.50 each instead of $1. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
+- At a packing spot, press **E**. Two friends can pack side by side. The view drops onto the bench and you get a hand: the mouse, or the left stick with **A** to grab.
 - **Milk:** grab the bottle and drag up to tilt it (or squeeze **RT**). Fill the carton to the line. Pour too hard and you spill; stop short and the carton crumples. Then fold the two side flaps in, then the top (top first and it's crooked), drag along the top to seal it, and, if you like, stamp it BEST BEFORE: NEVER while the stamp is straight (**Space** / **Y** skips).
 - **Eggs:** drag the 12 eggs one by one into the foam tray inside the tofu box. Move slowly: dropping an egg fast, or swinging it around, cracks it. Wipe up yolk with the blue cloth. Six cracks and the dozen is ruined (the box is kept). Then slide the silken tofu over the eggs, circle the box to wrap it in cling film, and press the SILKEN TOFU label on while it's straight.
 - Every unit gets a grade out of 100. **Sloppy packing (under 40) gets found much more often; neat packing (85+) slips through a little more.** Your backpack shows the grade on packed stacks.

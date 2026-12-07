@@ -48,7 +48,9 @@ namespace ProteinUnderground.Law
         [SerializeField] CoverDefinition[] m_Covers = new CoverDefinition[0];
         [Tooltip("Where each cover is sold, by cover index (for the host's distance check).")]
         [SerializeField] Transform[] m_Stalls = new Transform[0];
-        [Tooltip("The packing spots on the garage workbench (one player each).")]
+        [Tooltip("Granny Edda's crates at the farm, by cover index (dearer, see CoverDefinition.FarmPrice).")]
+        [SerializeField] Transform[] m_FarmStalls = new Transform[0];
+        [Tooltip("The packing spots (garage workbench, Edda's back table), one player each.")]
         [SerializeField] Transform[] m_PackingSpots = new Transform[0];
         [SerializeField] PackingSettings m_PackingSettings;
 
@@ -93,10 +95,13 @@ namespace ProteinUnderground.Law
         public static event Action<int> ServerPacked;
 
         /// <summary>What a bundle of a cover costs right now (decrees can raise it).</summary>
-        public int BundlePrice(int index)
+        public int BundlePrice(int index, bool atFarm = false)
         {
             var cover = GetCover(index);
-            return cover == null ? 0 : Regime.RegimeModifiers.ScaledPrice(cover.Price * cover.BundleSize, Regime.RegimeDirector.Modifiers.CoverPriceMultiplier(cover));
+            if (cover == null)
+                return 0;
+            var bundle = DisguiseRules.BundleCost(atFarm ? cover.FarmPrice : cover.Price, cover.BundleSize);
+            return Regime.RegimeModifiers.ScaledPrice(bundle, Regime.RegimeDirector.Modifiers.CoverPriceMultiplier(cover));
         }
 
         /// <summary>The blender licence: dollars per unit packed (0 without the decree).</summary>
@@ -184,7 +189,8 @@ namespace ProteinUnderground.Law
 
         // ================================================================ requests
 
-        public void RequestBuy(int coverIndex) => BuyRpc(coverIndex);
+        /// <summary>Buys a bundle of empty wrappers at a crate: in the garage, or from Granny Edda at the farm (dearer).</summary>
+        public void RequestBuy(int coverIndex, bool atFarm = false) => BuyRpc(coverIndex, atFarm);
 
         /// <summary>Asks to start packing at a workbench spot (the packing view opens when the host agrees).</summary>
         public void RequestStartPack(int spot) => StartPackRpc(spot);
@@ -195,14 +201,14 @@ namespace ProteinUnderground.Law
         public void RequestEndPack() => EndPackRpc();
 
         [Rpc(SendTo.Server)]
-        void BuyRpc(int coverIndex, RpcParams rpcParams = default)
+        void BuyRpc(int coverIndex, bool atFarm, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            var result = ServerBuy(sender, coverIndex, out var count);
+            var result = ServerBuy(sender, coverIndex, atFarm, out var count);
             Answer(sender, result, coverIndex, count);
         }
 
-        CoverRequestResult ServerBuy(ulong sender, int coverIndex, out int count)
+        CoverRequestResult ServerBuy(ulong sender, int coverIndex, bool atFarm, out int count)
         {
             count = 0;
             var cover = GetCover(coverIndex);
@@ -210,15 +216,17 @@ namespace ProteinUnderground.Law
             var backpack = FindBackpack(sender);
             if (cover == null || cover.Wrapper == null || state == null || backpack == null)
                 return CoverRequestResult.Invalid;
-            if (coverIndex < m_Stalls.Length && m_Stalls[coverIndex] != null &&
-                !InteractionRules.IsClientInRange(NetworkManager, sender, m_Stalls[coverIndex].position))
+            var stalls = atFarm ? m_FarmStalls : m_Stalls;
+            if (coverIndex >= stalls.Length || stalls[coverIndex] == null)
+                return CoverRequestResult.Invalid;
+            if (!InteractionRules.IsClientInRange(NetworkManager, sender, stalls[coverIndex].position))
                 return CoverRequestResult.TooFar;
             var wrapper = state.Catalog.IndexOf(cover.Wrapper);
             var slots = backpack.Snapshot();
             var spoilAt = Spoilage.SpoilTimeForNew(state.Now, cover.Wrapper.ShelfLifeDays, backpack.SpoilRate);
             if (!InventoryRules.TryAdd(slots, wrapper, cover.BundleSize, spoilAt, state.Now, state.Catalog, 0, backpack.UsableSlots))
                 return CoverRequestResult.NoRoom;
-            if (!state.TrySpend(BundlePrice(coverIndex)))
+            if (!state.TrySpend(BundlePrice(coverIndex, atFarm)))
                 return CoverRequestResult.NotEnoughCash;
             backpack.ServerApply(slots);
             count = cover.BundleSize;

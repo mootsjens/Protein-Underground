@@ -77,6 +77,10 @@ namespace ProteinUnderground.Law
             return -1;
         }
 
+        /// <summary>What a bundle of empty wrappers costs at this price per wrapper (whole dollars, rounded).</summary>
+        public static int BundleCost(float unitPrice, int bundleSize) =>
+            Mathf.Max(0, Mathf.RoundToInt(unitPrice * Mathf.Max(0, bundleSize)));
+
         /// <summary>Empty wrappers of one product in the backpack (all stacks together).</summary>
         public static int CountUnits(ItemStack[] slots, int productIndex)
         {

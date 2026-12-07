@@ -239,11 +239,11 @@ namespace ProteinUnderground.Editor
             return go.transform;
         }
 
-        static Transform BuildCoverCrate(Transform root, int coverIndex, CoverDefinition cover, Vector3 position)
+        internal static Transform BuildCoverCrate(Transform root, int coverIndex, CoverDefinition cover, Vector3 position, bool atFarm = false, string line = null)
         {
             var material = LoadOrCreateMaterial($"GB_Cover_{cover.Id}", cover.UiColor);
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = $"CoverCrate_{cover.Id}";
+            go.name = atFarm ? $"FarmCoverCrate_{cover.Id}" : $"CoverCrate_{cover.Id}";
             go.transform.SetParent(root, false);
             go.transform.position = position;
             go.transform.localScale = new Vector3(1.4f, 0.9f, 0.8f);
@@ -256,10 +256,13 @@ namespace ProteinUnderground.Editor
             var stall = go.AddComponent<CoverStall>();
             var so = new SerializedObject(stall);
             so.FindProperty("m_CoverIndex").intValue = coverIndex;
+            so.FindProperty("m_AtFarm").boolValue = atFarm;
+            so.FindProperty("m_Line").stringValue = line ?? string.Empty;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // The label is not a child, so it is not squashed by the crate's scale.
-            var label = Label(root, $"{cover.PluralName.ToUpperInvariant()}\n${cover.Price} each", Vector3.zero, 0.022f, Color.white);
+            var price = atFarm ? cover.FarmPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : cover.Price.ToString();
+            var label = Label(root, $"{cover.PluralName.ToUpperInvariant()}\n${price} each", Vector3.zero, 0.022f, Color.white);
             label.transform.position = position + new Vector3(0f, 1f, 0f);
             label.gameObject.AddComponent<NameTag>();
             return go.transform;
@@ -269,31 +272,39 @@ namespace ProteinUnderground.Editor
         {
             // Two packing spots on the garage workbench (one per end). The bench stands against the back wall (+x),
             // so each spot faces into the room (-x), where the player stands.
-            var cardboard = LoadOrCreateMaterial("PackingBusyBox", new Color(0.72f, 0.56f, 0.36f));
-            var spots = new Transform[2];
-            for (var i = 0; i < spots.Length; i++)
+            var facing = Quaternion.Euler(0f, -90f, 0f);
+            return new[]
             {
-                var go = new GameObject($"PackSpot_{i}");
-                go.transform.SetParent(root, false);
-                go.transform.position = new Vector3(20.8f, 1.0f, i == 0 ? 2.2f : 3.8f); // the bench top
-                go.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
-                var trigger = go.AddComponent<BoxCollider>();
-                trigger.isTrigger = true;
-                trigger.size = new Vector3(1.5f, 2.4f, 1.9f);
-                trigger.center = new Vector3(0f, 0.4f, 0f); // tall, so looking straight ahead finds it
-                var busy = Part(go.transform, PrimitiveType.Cube, "BusyBox", new Vector3(0f, 0.12f, 0f), new Vector3(0.3f, 0.2f, 0.25f), cardboard);
-                busy.SetActive(false);
-                var bench = go.AddComponent<PackingBench>();
-                var so = new SerializedObject(bench);
-                so.FindProperty("m_Spot").intValue = i;
-                so.FindProperty("m_BusyMarker").objectReferenceValue = busy.transform;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                var label = Label(root, $"PACKING SPOT {(i == 0 ? "A" : "B")}", Vector3.zero, 0.012f, new Color(0.85f, 0.75f, 1f));
-                label.transform.position = go.transform.position + new Vector3(0.35f, 1.05f, 0f); // above the back of the bench
-                label.gameObject.AddComponent<NameTag>();
-                spots[i] = go.transform;
-            }
-            return spots;
+                BuildPackingSpot(root, 0, new Vector3(20.8f, 1.0f, 2.2f), facing, "PACKING SPOT A"),
+                BuildPackingSpot(root, 1, new Vector3(20.8f, 1.0f, 3.8f), facing, "PACKING SPOT B"),
+            };
+        }
+
+        /// <summary>
+        /// One packing spot on a table top: <paramref name="position"/> is the table top, and the spot's forward (+z) points
+        /// at where the player stands. The label floats above the back of the table.
+        /// </summary>
+        internal static Transform BuildPackingSpot(Transform root, int index, Vector3 position, Quaternion rotation, string labelText)
+        {
+            var cardboard = LoadOrCreateMaterial("PackingBusyBox", new Color(0.72f, 0.56f, 0.36f));
+            var go = new GameObject($"PackSpot_{index}");
+            go.transform.SetParent(root, false);
+            go.transform.SetPositionAndRotation(position, rotation);
+            var trigger = go.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(1.5f, 2.4f, 1.9f);
+            trigger.center = new Vector3(0f, 0.4f, 0f); // tall, so looking straight ahead finds it
+            var busy = Part(go.transform, PrimitiveType.Cube, "BusyBox", new Vector3(0f, 0.12f, 0f), new Vector3(0.3f, 0.2f, 0.25f), cardboard);
+            busy.SetActive(false);
+            var bench = go.AddComponent<PackingBench>();
+            var so = new SerializedObject(bench);
+            so.FindProperty("m_Spot").intValue = index;
+            so.FindProperty("m_BusyMarker").objectReferenceValue = busy.transform;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var label = Label(root, labelText, Vector3.zero, 0.012f, new Color(0.85f, 0.75f, 1f));
+            label.transform.position = go.transform.TransformPoint(new Vector3(0f, 1.05f, -0.35f)); // above the back of the table
+            label.gameObject.AddComponent<NameTag>();
+            return go.transform;
         }
         static void SetupLawUI(Transform root)
         {

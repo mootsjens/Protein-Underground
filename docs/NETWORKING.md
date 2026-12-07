@@ -180,3 +180,10 @@ Packing is a local minigame at the garage workbench; the host only checks and ap
   and teleports the owner-authoritative `NetworkTransform`), unless something moved them more than 2.5 m meanwhile (jail, bed).
 - **Practice** is counted locally (`PlayerPrefs` `ProteinUnderground.Practice.<cover id>`): after `PracticeUnits` (10) of one
   kind, the tolerances loosen by `PracticeLoosen`. Later, a hired packer or a packing machine could automate this; not built yet.
+
+## Edda's back table (0.1.5)
+
+Two more packing spots (C and D) on a table by Granny Edda's barn, so goods bought at the farm can be packed before the
+checkpoint. They are ordinary entries in `DisguiseDirector.m_PackingSpots` (indexes 2 and 3), so packing there works exactly
+like at the garage bench. Edda's crates (`CoverStall` with `m_AtFarm`) send `BuyRpc(cover, atFarm: true)`; the host checks
+range against `m_FarmStalls` and charges `CoverDefinition.FarmPrice` per wrapper ($1.50, via `DisguiseRules.BundleCost`).

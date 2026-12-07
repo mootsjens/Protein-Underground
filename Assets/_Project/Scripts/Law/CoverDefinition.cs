@@ -28,6 +28,8 @@ namespace ProteinUnderground.Law
         [Min(0f)] public float MinPackSeconds = 4f;
         [Tooltip("Price of one empty wrapper.")]
         [Min(0)] public int Price = 1;
+        [Tooltip("Price of one empty wrapper from Granny Edda at the farm (she charges extra for the convenience).")]
+        [Min(0f)] public float FarmPrice = 1.5f;
         [Tooltip("How many empty wrappers one purchase gives.")]
         [Min(1)] public int BundleSize = 10;
 

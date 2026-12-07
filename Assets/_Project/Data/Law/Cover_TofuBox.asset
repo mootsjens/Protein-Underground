@@ -21,6 +21,7 @@ MonoBehaviour:
   Style: 1
   MinPackSeconds: 6
   Price: 1
+  FarmPrice: 1.5
   BundleSize: 10
   Protection: 0.85
   FlaggedProtectionLoss: 0.8

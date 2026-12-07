@@ -347,6 +347,16 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void WrapperBundles_CostMoreAtTheFarm()
+        {
+            Assert.That(DisguiseRules.BundleCost(1f, 10), Is.EqualTo(10), "garage crate");
+            Assert.That(DisguiseRules.BundleCost(1.5f, 10), Is.EqualTo(15), "Granny Edda's mark-up");
+            Assert.That(DisguiseRules.BundleCost(1.25f, 10), Is.EqualTo(12), "rounded to whole dollars");
+            Assert.That(DisguiseRules.BundleCost(1.5f, 0), Is.EqualTo(0));
+            Assert.That(DisguiseRules.BundleCost(-2f, 10), Is.EqualTo(0), "never pays you");
+        }
+
+        [Test]
         public void LeavingThePackingView_RestoresThePose_UnlessThePlayerWasMovedAway()
         {
             var bench = new Vector3(19.6f, 0.06f, 3.8f);
