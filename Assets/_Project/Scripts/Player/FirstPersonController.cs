@@ -63,6 +63,7 @@ namespace ProteinUnderground.Player
         InputAction m_Move, m_LookMouse, m_LookStick, m_Jump, m_Sprint, m_Crouch;
         readonly List<GameObject> m_DisabledSceneCameras = new List<GameObject>();
 
+        const float k_FallRescueHeight = -50f;
         float m_Yaw, m_Pitch, m_VerticalVelocity, m_CurrentHeight;
         bool m_SpawnApplied;
 
@@ -141,6 +142,10 @@ namespace ProteinUnderground.Player
                 TeleportTo(m_Identity.SpawnPosition.Value, m_Identity.SpawnYaw.Value);
                 m_SpawnApplied = true;
             }
+
+            // Fell out of the world (through a gap or a bad collider): back to your spawn point, never stuck falling.
+            if (transform.position.y < k_FallRescueHeight && m_Identity != null && m_Identity.HasSpawn)
+                TeleportTo(m_Identity.SpawnPosition.Value, m_Identity.SpawnYaw.Value);
 
             var blocked = InputBlocked || SearchLocked;
             UpdateLook(blocked);
