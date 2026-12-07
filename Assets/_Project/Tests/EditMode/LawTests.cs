@@ -128,81 +128,93 @@ namespace ProteinUnderground.Tests
         static readonly bool[] k_Contraband = { true, true, false, false };
 
         [Test]
-        public void Pack_WrapsEachStackWithOneWrapperPerUnitFromTheBackpack()
+        public void PackApply_PacksOneUnitWithOneWrapper_AndKeepsTheQuality()
+        {
+            var slots = InventoryRules.CreateEmpty(6);
+            slots[0] = Stack(k_Eggs, 3);
+            slots[1] = Stack(k_TofuBoxes, 4);
+            Assert.That(PackingRules.Apply(slots, 0, 0, k_TofuBoxes, 88, false, k_Now, m_Data.Catalog), Is.EqualTo(PackResult.Ok));
+            Assert.That(slots[0].Quantity, Is.EqualTo(2), "one dozen taken out of the plain stack");
+            Assert.That(slots[1].Quantity, Is.EqualTo(3), "one box used");
+            var packed = System.Array.FindIndex(slots, s => s.IsDisguised);
+            Assert.That(packed, Is.GreaterThanOrEqualTo(0));
+            Assert.That(slots[packed].Quantity, Is.EqualTo(1));
+            Assert.That(slots[packed].CoverIndex, Is.EqualTo(0));
+            Assert.That(slots[packed].Quality, Is.EqualTo(88));
+        }
+
+        [Test]
+        public void PackApply_MergesPackedUnits_AndAveragesTheirQuality()
         {
             var slots = InventoryRules.CreateEmpty(6);
             slots[0] = Stack(k_Eggs, 2);
-            slots[1] = Stack(k_Milk, 3);
-            slots[2] = Stack(k_Eggs, 3);
-            slots[3] = ItemStack.Create(k_Eggs, 1, 0.1); // spoiled at k_Now
-            slots[4] = Stack(k_TofuBoxes, 4);
-            var uses = DisguiseRules.Pack(slots, k_CoverProducts, k_Wrappers, k_Now);
-
-            Assert.That(uses, Is.EqualTo(new[] { 1, 0 }));
-            Assert.That(slots[0].IsDisguised && slots[0].CoverIndex == 0, Is.True, "2 eggs wrapped in 2 tofu boxes");
-            Assert.That(slots[1].IsDisguised, Is.False, "no oat milk cartons carried");
-            Assert.That(slots[2].IsDisguised, Is.False, "3 eggs need 3 boxes and only 2 are left");
-            Assert.That(slots[3].IsDisguised, Is.False, "spoiled goods are not worth a box");
-            Assert.That(slots[4].Quantity, Is.EqualTo(2), "2 of the 4 empty boxes used");
+            slots[1] = Stack(k_TofuBoxes, 4);
+            PackingRules.Apply(slots, 0, 0, k_TofuBoxes, 100, false, k_Now, m_Data.Catalog);
+            PackingRules.Apply(slots, 0, 0, k_TofuBoxes, 50, false, k_Now, m_Data.Catalog);
+            Assert.That(slots[0].IsEmpty, Is.True);
+            var packed = System.Array.FindIndex(slots, s => s.IsDisguised);
+            Assert.That(slots[packed].Quantity, Is.EqualTo(2));
+            Assert.That(slots[packed].Quality, Is.EqualTo(75), "the average of 100 and 50");
+            Assert.That(ItemStack.MergeQuality(90, 3, 50, 1), Is.EqualTo(80));
         }
 
         [Test]
-        public void CarryingWrappers_ProtectsNothing_UntilTheStackIsWrapped()
+        public void PackApply_RuinedDozen_IsThrownAway_ButKeepsItsBox()
         {
-            var slots = InventoryRules.CreateEmpty(3);
-            slots[0] = Stack(k_Eggs, 2);
-            slots[1] = Stack(k_TofuBoxes, 10);
-            var protection = new[] { 1f, 1f }; // a perfect cover, if it were used
-
-            Assert.That(SearchRules.CarriesUndisguised(slots, k_Contraband), Is.True, "boxes in the bag hide nothing");
-            var unwrapped = (ItemStack[])slots.Clone();
-            var outcome = SearchRules.Search(unwrapped, protection, () => 0f, k_Contraband);
-            Assert.That(outcome.Caught, Is.True);
-            Assert.That(outcome.UnitsFound, Is.EqualTo(2), "only the eggs are taken");
-            Assert.That(unwrapped[1].Quantity, Is.EqualTo(10), "empty boxes are not confiscated");
-
-            Assert.That(DisguiseRules.TryWrap(slots, 0, k_CoverProducts, k_Wrappers, k_Now, out var cover), Is.True);
-            Assert.That(cover, Is.EqualTo(0));
-            Assert.That(SearchRules.CarriesUndisguised(slots, k_Contraband), Is.False);
-            Assert.That(SearchRules.Search(slots, protection, () => 0.5f, k_Contraband).Caught, Is.False, "wrapped eggs pass");
+            var slots = InventoryRules.CreateEmpty(4);
+            slots[0] = Stack(k_Eggs, 1);
+            slots[1] = Stack(k_TofuBoxes, 2);
+            Assert.That(PackingRules.Apply(slots, 0, 0, k_TofuBoxes, 1, true, k_Now, m_Data.Catalog), Is.EqualTo(PackResult.Ruined));
+            Assert.That(slots[0].IsEmpty, Is.True, "an omelette now");
+            Assert.That(slots[1].Quantity, Is.EqualTo(2), "the box was never used");
         }
 
         [Test]
-        public void TryWrap_NeedsTheRightWrapper_AndEnoughOfThem()
+        public void PackApply_WithoutTheRightWrapper_ChangesNothing()
         {
             var slots = InventoryRules.CreateEmpty(4);
             slots[0] = Stack(k_Milk, 2);
-            slots[1] = Stack(k_TofuBoxes, 10);
-            Assert.That(DisguiseRules.CheckWrap(slots, 0, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.NeedWrappers),
-                "milk can't go in tofu boxes");
-            Assert.That(DisguiseRules.TryWrap(slots, 0, k_CoverProducts, k_Wrappers, k_Now, out _), Is.False);
-            Assert.That(slots[1].Quantity, Is.EqualTo(10), "nothing used when wrapping fails");
-
-            slots[2] = Stack(k_OatCartons, 1);
-            Assert.That(DisguiseRules.CheckWrap(slots, 0, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.NeedWrappers),
-                "one carton is not enough for 2 litres");
-            slots[3] = Stack(k_OatCartons, 1);
-            Assert.That(DisguiseRules.TryWrap(slots, 0, k_CoverProducts, k_Wrappers, k_Now, out var cover), Is.True, "two half-used stacks together are enough");
-            Assert.That(cover, Is.EqualTo(1));
-            Assert.That(slots[2].IsEmpty && slots[3].IsEmpty, Is.True, "both carton stacks used up");
-
-            Assert.That(DisguiseRules.CheckWrap(slots, 0, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.AlreadyWrapped),
-                "no unwrapping or double wrapping");
-            Assert.That(DisguiseRules.CheckWrap(slots, 1, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.NoCover),
-                "the boxes themselves can't be wrapped");
-            Assert.That(DisguiseRules.CheckWrap(slots, 2, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.Nothing));
+            slots[1] = Stack(k_TofuBoxes, 3);
+            Assert.That(PackingRules.Apply(slots, 0, 1, k_OatCartons, 90, false, k_Now, m_Data.Catalog), Is.EqualTo(PackResult.NoWrapper));
+            Assert.That(slots[0].Quantity, Is.EqualTo(2));
+            Assert.That(slots[1].Quantity, Is.EqualTo(3));
         }
 
         [Test]
-        public void TryWrap_TakesFromTheSmallestWrapperStackFirst()
+        public void PackApply_TakesFromTheSmallestWrapperStackFirst()
         {
-            var slots = InventoryRules.CreateEmpty(3);
+            var slots = InventoryRules.CreateEmpty(4);
             slots[0] = Stack(k_TofuBoxes, 10);
-            slots[1] = Stack(k_TofuBoxes, 3);
-            slots[2] = Stack(k_Eggs, 4);
-            Assert.That(DisguiseRules.TryWrap(slots, 2, k_CoverProducts, k_Wrappers, k_Now, out _), Is.True);
-            Assert.That(slots[1].IsEmpty, Is.True, "the small stack is used up first, freeing a slot");
-            Assert.That(slots[0].Quantity, Is.EqualTo(9));
+            slots[1] = Stack(k_TofuBoxes, 1);
+            slots[2] = Stack(k_Eggs, 2);
+            PackingRules.Apply(slots, 2, 0, k_TofuBoxes, 90, false, k_Now, m_Data.Catalog);
+            Assert.That(slots[1].IsDisguised || slots[1].IsEmpty, Is.True, "the small stack is used up first, freeing a slot");
+            Assert.That(slots[0].Quantity, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void PackValidate_TheHostRefusesBadRequests()
+        {
+            var slots = InventoryRules.CreateEmpty(5);
+            slots[0] = Stack(k_Eggs, 2);
+            slots[1] = Stack(k_TofuBoxes, 1);
+            slots[2] = Stack(k_Milk, 1);
+            slots[3] = Stack(k_Eggs, 1, cover: 1);
+            slots[4] = ItemStack.Create(k_Eggs, 1, 0.1); // spoiled at k_Now
+            PackResult Check(int slot, int cover, bool atBench = true, float seconds = 10f) =>
+                PackingRules.Validate(slots, slot, cover, k_CoverProducts, k_Wrappers, atBench, seconds, 6f, k_Now);
+
+            Assert.That(Check(0, 0), Is.EqualTo(PackResult.Ok));
+            Assert.That(Check(0, 0, atBench: false), Is.EqualTo(PackResult.NotAtBench));
+            Assert.That(Check(0, 0, seconds: 2f), Is.EqualTo(PackResult.TooFast), "nobody nests a dozen eggs in 2 seconds");
+            Assert.That(Check(0, 1), Is.EqualTo(PackResult.NoProduct), "eggs don't go in oat-milk cartons");
+            Assert.That(Check(1, 0), Is.EqualTo(PackResult.NoProduct), "empty boxes can't be packed");
+            Assert.That(Check(-1, 0), Is.EqualTo(PackResult.NoProduct));
+            Assert.That(Check(2, 1), Is.EqualTo(PackResult.NoWrapper), "no oat-milk cartons carried");
+            Assert.That(Check(3, 0), Is.EqualTo(PackResult.AlreadyWrapped));
+            Assert.That(Check(4, 0), Is.EqualTo(PackResult.Spoiled));
+            slots[1] = ItemStack.Empty;
+            Assert.That(Check(0, 0), Is.EqualTo(PackResult.NoWrapper));
         }
 
         [Test]
@@ -214,18 +226,145 @@ namespace ProteinUnderground.Tests
             slots[2] = Stack(k_Eggs, 2);
             slots[3] = Stack(k_TofuBoxes, 2);
             Assert.That(DisguiseRules.NextWrappable(slots, k_CoverProducts, k_Wrappers, k_Now), Is.EqualTo(2));
-            Assert.That(DisguiseRules.CountPackable(slots, k_CoverProducts, k_Wrappers, k_Now), Is.EqualTo(1));
-            Assert.That(slots[3].Quantity, Is.EqualTo(2), "counting does not use anything");
+            Assert.That(DisguiseRules.CheckWrap(slots, 1, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.NeedWrappers),
+                "milk can't go in tofu boxes");
+            Assert.That(DisguiseRules.CheckWrap(slots, 0, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.AlreadyWrapped));
+            Assert.That(DisguiseRules.CheckWrap(slots, 3, k_CoverProducts, k_Wrappers, k_Now, out _), Is.EqualTo(DisguiseRules.WrapCheck.NoCover),
+                "the boxes themselves can't be packed");
         }
 
         [Test]
-        public void WrapSeconds_IsPerUnit()
+        public void CarryingWrappers_ProtectsNothing_UntilTheGoodsArePacked()
         {
-            m_Settings.WrapSecondsPerUnit = 1.5f;
-            Assert.That(DisguiseRules.WrapSeconds(4, m_Settings), Is.EqualTo(6f).Within(1e-4));
-            Assert.That(DisguiseRules.WrapSeconds(0, m_Settings), Is.EqualTo(1.5f).Within(1e-4));
+            var slots = InventoryRules.CreateEmpty(3);
+            slots[0] = Stack(k_Eggs, 1);
+            slots[1] = Stack(k_TofuBoxes, 10);
+            var protection = new[] { 1f, 1f }; // a perfect cover, if it were used
+
+            Assert.That(SearchRules.CarriesUndisguised(slots, k_Contraband), Is.True, "boxes in the bag hide nothing");
+            var unwrapped = (ItemStack[])slots.Clone();
+            var outcome = SearchRules.Search(unwrapped, protection, () => 0f, k_Contraband);
+            Assert.That(outcome.Caught, Is.True);
+            Assert.That(outcome.UnitsFound, Is.EqualTo(1), "only the eggs are taken");
+            Assert.That(unwrapped[1].Quantity, Is.EqualTo(10), "empty boxes are not confiscated");
+
+            Assert.That(PackingRules.Apply(slots, 0, 0, k_TofuBoxes, 90, false, k_Now, m_Data.Catalog), Is.EqualTo(PackResult.Ok));
+            Assert.That(SearchRules.CarriesUndisguised(slots, k_Contraband), Is.False);
+            Assert.That(SearchRules.Search(slots, protection, () => 0.5f, k_Contraband).Caught, Is.False, "packed eggs pass");
         }
 
+        // ---------------------------------------------------------------- packing scores
+
+        [Test]
+        public void MilkScore_RewardsAFullCleanStraightCarton()
+        {
+            var s = ScriptableObject.CreateInstance<PackingSettings>();
+            var perfect = new MilkPack { Fill = s.TargetFill, SealCoverage = 1f, StampError = 0f };
+            Assert.That(PackingRules.MilkScore(perfect, s), Is.EqualTo(100), "95 + a straight stamp");
+            perfect.StampError = -1f;
+            Assert.That(PackingRules.MilkScore(perfect, s), Is.EqualTo(95), "the stamp is optional");
+
+            var underfilled = perfect;
+            underfilled.Fill = s.TargetFill - s.FillTolerance - 0.1f; // 10% short beyond the tolerance
+            Assert.That(PackingRules.MilkScore(underfilled, s), Is.EqualTo(70));
+            var spilled = perfect;
+            spilled.Spilled = 0.05f;
+            Assert.That(PackingRules.MilkScore(spilled, s), Is.EqualTo(80));
+            var crooked = perfect;
+            crooked.Crooked = true;
+            crooked.SealCoverage = 0.6f;
+            Assert.That(PackingRules.MilkScore(crooked, s), Is.EqualTo(65), "95 - 20 crooked - 10 for a 40% open seal");
+            var awful = new MilkPack { Fill = 0.2f, Spilled = 1f, Crooked = true, StampError = -1f };
+            Assert.That(PackingRules.MilkScore(awful, s), Is.EqualTo(1), "never below 1");
+            Object.DestroyImmediate(s);
+        }
+
+        [Test]
+        public void EggScore_LosesForCracksDripsAndACrookedLabel()
+        {
+            var s = ScriptableObject.CreateInstance<PackingSettings>();
+            Assert.That(PackingRules.EggScore(new EggPack(), s), Is.EqualTo(100));
+            Assert.That(PackingRules.EggScore(new EggPack { Cracked = 2, UnwipedDrips = 1, LabelError = 0.5f }, s), Is.EqualTo(100 - 14 - 6 - 8),
+                "7 per crack, 6 per unwiped drip, half of 15 for the label (rounded)");
+            Assert.That(PackingRules.IsRuined(5, s), Is.False);
+            Assert.That(PackingRules.IsRuined(6, s), Is.True, "six cracked eggs ruin the dozen");
+            Object.DestroyImmediate(s);
+        }
+
+        [Test]
+        public void Grades_PickTheHighestBandReached()
+        {
+            var s = ScriptableObject.CreateInstance<PackingSettings>();
+            Assert.That(PackingRules.GradeFor(100, s).Name, Is.EqualTo("Flawless"));
+            Assert.That(PackingRules.GradeFor(95, s).Line, Is.EqualTo("Flawless. Even the Ministry would eat this."));
+            Assert.That(PackingRules.GradeFor(94, s).Name, Is.EqualTo("Neat"));
+            Assert.That(PackingRules.GradeFor(60, s).Name, Is.EqualTo("Passable"));
+            Assert.That(PackingRules.GradeFor(39, s).Line, Is.EqualTo("This tofu is leaking yolk."));
+            Object.DestroyImmediate(s);
+        }
+
+        [Test]
+        public void Practice_LoosensAfterEnoughUnits_AndTheWobbleStaysInRange()
+        {
+            var s = ScriptableObject.CreateInstance<PackingSettings>();
+            Assert.That(PackingRules.PracticeScale(9, s), Is.EqualTo(1f));
+            Assert.That(PackingRules.PracticeScale(10, s), Is.EqualTo(1.25f).Within(1e-4));
+            Assert.That(PackingRules.WobbleError(0f, s), Is.EqualTo(0f));
+            Assert.That(PackingRules.WobbleError(-s.WobbleDegrees, s), Is.EqualTo(1f));
+            for (var t = 0f; t < 2f; t += 0.07f)
+                Assert.That(Mathf.Abs(PackingRules.WobbleAngle(t, s)), Is.LessThanOrEqualTo(s.WobbleDegrees + 1e-3f));
+            Object.DestroyImmediate(s);
+        }
+
+        [Test]
+        public void PackQuality_ChangesHowWellACoverFoolsASearch()
+        {
+            m_Settings.LowPackQuality = 40;
+            m_Settings.LowPackProtectionFactor = 0.5f;
+            m_Settings.HighPackQuality = 85;
+            m_Settings.HighPackProtectionBonus = 0.05f;
+            Assert.That(PackingRules.QualityProtection(0.8f, 39, m_Settings), Is.EqualTo(0.4f).Within(1e-4), "sloppy packing is found more often");
+            Assert.That(PackingRules.QualityProtection(0.8f, 70, m_Settings), Is.EqualTo(0.8f).Within(1e-4));
+            Assert.That(PackingRules.QualityProtection(0.8f, 85, m_Settings), Is.EqualTo(0.85f).Within(1e-4), "great packing, a small bonus");
+            Assert.That(PackingRules.QualityProtection(0.98f, 99, m_Settings), Is.EqualTo(1f), "capped");
+            Assert.That(PackingRules.QualityProtection(0.8f, 10, null), Is.EqualTo(0.8f), "no settings, no change");
+
+            // A roll of 0.6 passes a neat box (0.85) and a plain one (0.8), but not a sloppy one (0.4).
+            var sloppy = InventoryRules.CreateEmpty(1);
+            sloppy[0] = ItemStack.Create(k_Eggs, 1, 5.0, 1, 30);
+            Assert.That(SearchRules.Search((ItemStack[])sloppy.Clone(), new[] { 0.8f }, () => 0.6f, k_Contraband, m_Settings).Caught, Is.True);
+            var neat = InventoryRules.CreateEmpty(1);
+            neat[0] = ItemStack.Create(k_Eggs, 1, 5.0, 1, 90);
+            Assert.That(SearchRules.Search((ItemStack[])neat.Clone(), new[] { 0.8f }, () => 0.6f, k_Contraband, m_Settings).Caught, Is.False);
+
+            // The checkpoint also notices sloppy packing (a lower protection means a higher chance).
+            m_Settings.CheckpointBaseChance = 0f;
+            m_Settings.CheckpointChancePerHeat = 0f;
+            m_Settings.CheckpointChancePerDisguisedUnit = 0.1f;
+            var neatChance = SearchRules.CheckpointChance(0f, neat, new[] { 0.8f }, m_Settings, null, k_Contraband);
+            var sloppyChance = SearchRules.CheckpointChance(0f, sloppy, new[] { 0.8f }, m_Settings, null, k_Contraband);
+            Assert.That(sloppyChance, Is.GreaterThan(neatChance));
+        }
+
+        [Test]
+        public void LeavingThePackingView_RestoresThePose_UnlessThePlayerWasMovedAway()
+        {
+            var bench = new Vector3(19.6f, 0.06f, 3.8f);
+            Assert.That(PackingRules.ShouldRestorePose(bench, bench, 2.5f), Is.True, "Esc or a finished pack: back by the bench");
+            Assert.That(PackingRules.ShouldRestorePose(bench, bench + new Vector3(1.5f, 0f, 0.4f), 2.5f), Is.True,
+                "nudged (or pushed into a wall): put back exactly");
+            Assert.That(PackingRules.ShouldRestorePose(bench, new Vector3(-50f, 0f, 40f), 2.5f), Is.False, "hauled to jail: stay there");
+            Assert.That(PackingRules.ShouldRestorePose(bench, bench + new Vector3(0f, 0f, -9f), 2.5f), Is.False, "sent to bed: stay there");
+        }
+
+        [Test]
+        public void ItemStack_QualityOnlyForPackedGoods_AndOldSavesCountAsPassable()
+        {
+            Assert.That(ItemStack.Create(k_Eggs, 1, 5.0, 0, 90).Quality, Is.EqualTo(0), "plain goods have no packing quality");
+            var legacy = ItemStack.Create(k_Eggs, 1, 5.0, 1);
+            Assert.That(legacy.PackQuality, Is.EqualTo(ItemStack.LegacyQuality));
+            Assert.That(ItemStack.Create(k_Eggs, 1, 5.0, 1, 90).PackQuality, Is.EqualTo(90));
+        }
         [Test]
         public void Wrappers_AddNothingToTheCheckpointChance_ButAPileIsNoticed()
         {

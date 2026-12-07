@@ -187,7 +187,7 @@ namespace ProteinUnderground.UI
                 slot.EnableInClassList(k_Risky, risky);
                 slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.Short : wrapperOf != null ? wrapperOf.Short : product.DisplayName;
                 slot.Q<Label>("tag").text = product == null || spoiled ? string.Empty
-                    : cover != null ? $"({product.DisplayName.ToLowerInvariant()})"
+                    : cover != null ? $"({product.DisplayName.ToLowerInvariant()}) {stack.PackQuality}"
                     : wrapperOf != null ? "empty"
                     : risky ? "RISKY" : string.Empty;
                 slot.Q<Label>("qty").text = product == null ? string.Empty : stack.Quantity.ToString();
@@ -400,16 +400,22 @@ namespace ProteinUnderground.UI
             if (wrapperOf != null)
             {
                 var forWhat = wrapperOf.Product != null ? wrapperOf.Product.DisplayName.ToLowerInvariant() : "goods";
-                button.text = $"Empty {wrapperOf.PluralName}\n{units}\nfor wrapping {forWhat}";
+                button.text = $"Empty {wrapperOf.PluralName}\n{units}\nfor packing {forWhat}";
                 button.style.borderLeftColor = product.UiColor;
                 return;
             }
             var risky = cover == null && product.IsContraband;
             button.EnableInClassList(k_Risky, risky);
             var name = cover != null ? $"{cover.DisplayName} ({product.DisplayName.ToLowerInvariant()})" : product.DisplayName;
-            var note = cover != null ? "\nwrapped: looks vegan" : risky ? "\nRISKY: not wrapped" : string.Empty;
+            var note = cover != null ? $"\npacked: {PackGrade(stack.PackQuality)}" : risky ? "\nRISKY: not packed" : string.Empty;
             button.text = $"{name}\n{units}\nspoils in {FormatDuration(realDaysLeft)}{note}";
             button.style.borderLeftColor = product.UiColor;
+        }
+
+        static string PackGrade(int quality)
+        {
+            var settings = Law.DisguiseDirector.Instance != null ? Law.DisguiseDirector.Instance.PackingSettings : null;
+            return settings != null ? $"{Law.PackingRules.GradeFor(quality, settings).Name} ({quality}/100)" : $"{quality}/100";
         }
 
         static Law.CoverDefinition CoverOf(ItemStack stack)

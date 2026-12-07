@@ -103,8 +103,8 @@ namespace ProteinUnderground.Law
         }
 
         /// <summary>
-        /// Whether the stack in <paramref name="slot"/> can be wrapped: fresh, not wrapped yet, a cover exists for
-        /// its product and the backpack holds one empty wrapper of that cover per unit.
+        /// Whether the stack in <paramref name="slot"/> can be packed: fresh, not packed yet, a cover exists for
+        /// its product and the backpack holds at least one empty wrapper of that cover (one per unit packed).
         /// <paramref name="wrapperProduct"/> holds each cover's wrapper product index.
         /// </summary>
         public static WrapCheck CheckWrap(ItemStack[] slots, int slot, int[] coverProduct, int[] wrapperProduct, double now, out int coverIndex)
@@ -120,10 +120,10 @@ namespace ProteinUnderground.Law
             coverIndex = CoverFor(stack.ProductIndex, coverProduct);
             if (coverIndex < 0 || coverIndex >= wrapperProduct.Length || wrapperProduct[coverIndex] < 0)
                 return WrapCheck.NoCover;
-            return CountUnits(slots, wrapperProduct[coverIndex]) >= stack.Quantity ? WrapCheck.Ok : WrapCheck.NeedWrappers;
+            return CountUnits(slots, wrapperProduct[coverIndex]) >= 1 ? WrapCheck.Ok : WrapCheck.NeedWrappers;
         }
 
-        /// <summary>The first stack that could be wrapped right now, or -1.</summary>
+        /// <summary>The first stack that could be packed right now, or -1.</summary>
         public static int NextWrappable(ItemStack[] slots, int[] coverProduct, int[] wrapperProduct, double now)
         {
             for (var i = 0; i < slots.Length; i++)
@@ -134,63 +134,6 @@ namespace ProteinUnderground.Law
             return -1;
         }
 
-        /// <summary>
-        /// Wraps the stack in <paramref name="slot"/>: uses one empty wrapper per unit (taken from the smallest
-        /// wrapper stacks first) and marks the stack as disguised. Returns false and changes nothing if it can't.
-        /// </summary>
-        public static bool TryWrap(ItemStack[] slots, int slot, int[] coverProduct, int[] wrapperProduct, double now, out int coverIndex)
-        {
-            if (CheckWrap(slots, slot, coverProduct, wrapperProduct, now, out coverIndex) != WrapCheck.Ok)
-                return false;
-            var wrapper = wrapperProduct[coverIndex];
-            var needed = slots[slot].Quantity;
-            while (needed > 0)
-            {
-                var smallest = -1;
-                for (var i = 0; i < slots.Length; i++)
-                {
-                    if (!slots[i].IsEmpty && slots[i].ProductIndex == wrapper && (smallest < 0 || slots[i].Quantity < slots[smallest].Quantity))
-                        smallest = i;
-                }
-                var take = Math.Min(needed, slots[smallest].Quantity);
-                var from = slots[smallest];
-                from.Quantity -= take;
-                slots[smallest] = from.Quantity > 0 ? from : ItemStack.Empty;
-                needed -= take;
-            }
-            var stack = slots[slot];
-            stack.Cover = coverIndex + 1;
-            slots[slot] = stack;
-            return true;
-        }
-
-        /// <summary>
-        /// The garage workbench: wraps every stack it can with the backpack's own empty wrappers.
-        /// Returns how many stacks went into each cover.
-        /// </summary>
-        public static int[] Pack(ItemStack[] slots, int[] coverProduct, int[] wrapperProduct, double now)
-        {
-            var uses = new int[coverProduct.Length];
-            for (var i = 0; i < slots.Length; i++)
-            {
-                if (TryWrap(slots, i, coverProduct, wrapperProduct, now, out var cover))
-                    uses[cover]++;
-            }
-            return uses;
-        }
-
-        /// <summary>How many stacks a pack at the workbench would wrap right now.</summary>
-        public static int CountPackable(ItemStack[] slots, int[] coverProduct, int[] wrapperProduct, double now)
-        {
-            var copy = (ItemStack[])slots.Clone();
-            var total = 0;
-            foreach (var used in Pack(copy, coverProduct, wrapperProduct, now))
-                total += used;
-            return total;
-        }
-
-        /// <summary>Real seconds to wrap a stack by hand.</summary>
-        public static float WrapSeconds(int quantity, HeatSettings s) => Math.Max(1, quantity) * s.WrapSecondsPerUnit;
     }
 
     public enum SearchKind : byte
@@ -273,7 +216,7 @@ namespace ProteinUnderground.Law
                     chance += stack.Quantity * s.CheckpointChancePerUnit * m;
                     continue;
                 }
-                var p = stack.CoverIndex < protection.Length ? protection[stack.CoverIndex] : 0f;
+                var p = PackingRules.QualityProtection(stack.CoverIndex < protection.Length ? protection[stack.CoverIndex] : 0f, stack.PackQuality, s);
                 chance += stack.Quantity * s.CheckpointChancePerDisguisedUnit * (1f - p) * m;
             }
             return Mathf.Clamp(chance, 0f, s.CheckpointMaxChance);
@@ -282,9 +225,10 @@ namespace ProteinUnderground.Law
         /// <summary>
         /// A search: unwrapped contraband is always found; a wrapped stack is missed when its roll is below
         /// the cover's protection. Harmless items (empty wrappers) are left alone. Found stacks are confiscated.
+        /// With <paramref name="s"/>, the packing quality of each stack raises or lowers that protection.
         /// </summary>
         /// <param name="roll">Returns a number in [0, 1) for each disguised stack.</param>
-        public static SearchOutcome Search(ItemStack[] slots, float[] protection, Func<float> roll, bool[] contraband = null)
+        public static SearchOutcome Search(ItemStack[] slots, float[] protection, Func<float> roll, bool[] contraband = null, HeatSettings s = null)
         {
             var outcome = new SearchOutcome();
             for (var i = 0; i < slots.Length; i++)
@@ -294,7 +238,7 @@ namespace ProteinUnderground.Law
                     continue;
                 if (stack.IsDisguised)
                 {
-                    var p = stack.CoverIndex < protection.Length ? protection[stack.CoverIndex] : 0f;
+                    var p = PackingRules.QualityProtection(stack.CoverIndex < protection.Length ? protection[stack.CoverIndex] : 0f, stack.PackQuality, s);
                     if (roll() < p)
                         continue;
                 }

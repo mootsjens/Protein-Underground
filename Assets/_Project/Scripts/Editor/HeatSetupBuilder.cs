@@ -108,7 +108,7 @@ namespace ProteinUnderground.Editor
 
             var tofuStall = BuildCoverCrate(root, 0, tofu, new Vector3(12.6f, 0.45f, -6.1f));
             var oatStall = BuildCoverCrate(root, 1, oat, new Vector3(14.8f, 0.45f, -6.1f));
-            var bench = BuildPackingBench(root);
+            var spots = BuildPackingSpots(root);
             var disguise = new GameObject("DisguiseDirector");
             disguise.transform.SetParent(root, false);
             disguise.AddComponent<NetworkObject>();
@@ -116,7 +116,7 @@ namespace ProteinUnderground.Editor
             var disguiseSo = new SerializedObject(disguiseDirector);
             SetArray(disguiseSo.FindProperty("m_Covers"), tofu, oat);
             SetArray(disguiseSo.FindProperty("m_Stalls"), tofuStall, oatStall);
-            disguiseSo.FindProperty("m_PackingBench").objectReferenceValue = bench;
+            SetArray(disguiseSo.FindProperty("m_PackingSpots"), spots);
             disguiseSo.ApplyModifiedPropertiesWithoutUndo();
 
             SetupLawUI(root);
@@ -265,21 +265,36 @@ namespace ProteinUnderground.Editor
             return go.transform;
         }
 
-        static Transform BuildPackingBench(Transform root)
+        static Transform[] BuildPackingSpots(Transform root)
         {
-            var go = new GameObject("PackingBench");
-            go.transform.SetParent(root, false);
-            go.transform.position = new Vector3(20.8f, 0.65f, 3f); // on the garage workbench
-            var trigger = go.AddComponent<BoxCollider>();
-            trigger.isTrigger = true;
-            trigger.size = new Vector3(1.9f, 3f, 3.8f);
-            trigger.center = new Vector3(0f, 0.7f, 0f); // tall, so looking straight ahead finds it
-            go.AddComponent<PackingBench>();
-            Label(go.transform, "PACKING BENCH", new Vector3(0f, 1.1f, 0f), 0.025f, new Color(0.85f, 0.75f, 1f))
-                .gameObject.AddComponent<NameTag>();
-            return go.transform;
+            // Two packing spots on the garage workbench (one per end). The bench stands against the back wall (+x),
+            // so each spot faces into the room (-x), where the player stands.
+            var cardboard = LoadOrCreateMaterial("PackingBusyBox", new Color(0.72f, 0.56f, 0.36f));
+            var spots = new Transform[2];
+            for (var i = 0; i < spots.Length; i++)
+            {
+                var go = new GameObject($"PackSpot_{i}");
+                go.transform.SetParent(root, false);
+                go.transform.position = new Vector3(20.8f, 1.0f, i == 0 ? 2.2f : 3.8f); // the bench top
+                go.transform.rotation = Quaternion.Euler(0f, -90f, 0f);
+                var trigger = go.AddComponent<BoxCollider>();
+                trigger.isTrigger = true;
+                trigger.size = new Vector3(1.5f, 2.4f, 1.9f);
+                trigger.center = new Vector3(0f, 0.4f, 0f); // tall, so looking straight ahead finds it
+                var busy = Part(go.transform, PrimitiveType.Cube, "BusyBox", new Vector3(0f, 0.12f, 0f), new Vector3(0.3f, 0.2f, 0.25f), cardboard);
+                busy.SetActive(false);
+                var bench = go.AddComponent<PackingBench>();
+                var so = new SerializedObject(bench);
+                so.FindProperty("m_Spot").intValue = i;
+                so.FindProperty("m_BusyMarker").objectReferenceValue = busy.transform;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                var label = Label(root, $"PACKING SPOT {(i == 0 ? "A" : "B")}", Vector3.zero, 0.012f, new Color(0.85f, 0.75f, 1f));
+                label.transform.position = go.transform.position + new Vector3(0.35f, 1.05f, 0f); // above the back of the bench
+                label.gameObject.AddComponent<NameTag>();
+                spots[i] = go.transform;
+            }
+            return spots;
         }
-
         static void SetupLawUI(Transform root)
         {
             var go = new GameObject("LawUI");

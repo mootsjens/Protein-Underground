@@ -9,72 +9,87 @@ namespace ProteinUnderground.Law
     public enum CoverRequestResult : byte
     {
         Bought,
-        Packed,
         NothingToPack,
         NotEnoughCash,
         TooFar,
         Invalid,
-        /// <summary>The backpack has no room for the empty wrappers.</summary>
+        /// <summary>The backpack has no room (for the empty wrappers, or for the packed unit).</summary>
         NoRoom,
-        /// <summary>Hand wrapping started (count = the slot).</summary>
-        WrapStarted,
-        /// <summary>Hand wrapping finished (count = units wrapped).</summary>
-        Wrapped,
-        /// <summary>Hand wrapping stopped before it finished.</summary>
-        WrapCancelled,
-        /// <summary>Not enough empty wrappers of the right kind in the backpack.</summary>
+        /// <summary>No empty wrapper of the right kind in the backpack.</summary>
         NeedWrappers,
-        /// <summary>Busy being searched, jailed or already wrapping.</summary>
+        /// <summary>Busy being searched or jailed, or already packing.</summary>
         Busy,
+        /// <summary>Someone else is packing at that spot.</summary>
+        SpotTaken,
+        /// <summary>The packing view may open (index = the spot).</summary>
+        PackStarted,
+        /// <summary>One unit packed (count = its quality).</summary>
+        UnitPacked,
+        /// <summary>One unit ruined and thrown away (too many cracked eggs).</summary>
+        UnitRuined,
+        /// <summary>Faster than anyone could really pack: refused.</summary>
+        TooFast,
+        /// <summary>The packing session is over (left, moved away, searched or disconnected).</summary>
+        PackEnded,
     }
 
     /// <summary>
-    /// Host-owned disguise state: the Ministry's flag level for each cover, and anyone wrapping goods by hand.
-    /// Empty wrappers (tofu boxes, oat-milk cartons) are ordinary backpack items bought at the crates. Only a
-    /// stack that has been wrapped is disguised: at the garage workbench every stack is wrapped at once, and
-    /// anywhere else a player holds the wrap button for a few seconds per unit. Clients only ask.
+    /// Host-owned disguise state: the Ministry's flag level for each cover, and who is packing at which spot of
+    /// the garage workbench. Empty wrappers (tofu boxes, oat-milk cartons) are ordinary backpack items bought at
+    /// the crates. Packing is a minigame each player runs on their own machine (<see cref="UI.PackingSession"/>);
+    /// it sends one request per finished unit with its quality, and the host checks it (at the bench, the goods
+    /// and a wrapper are there, not impossibly fast) before turning the unit into a packed one.
     /// </summary>
     public class DisguiseDirector : NetworkBehaviour
     {
         const float k_TickSeconds = 1f;
+        const ulong k_Free = ulong.MaxValue;
 
         [SerializeField] CoverDefinition[] m_Covers = new CoverDefinition[0];
         [Tooltip("Where each cover is sold, by cover index (for the host's distance check).")]
         [SerializeField] Transform[] m_Stalls = new Transform[0];
-        [SerializeField] Transform m_PackingBench;
+        [Tooltip("The packing spots on the garage workbench (one player each).")]
+        [SerializeField] Transform[] m_PackingSpots = new Transform[0];
+        [SerializeField] PackingSettings m_PackingSettings;
 
         NetworkList<float> m_Flags;
+        NetworkList<ulong> m_SpotOwners;
         double m_LastDecayAt = double.NaN;
         float m_NextTick;
 
-        class WrapJob
+        class PackJob
         {
-            public int Slot;
-            public int ProductIndex;
-            public int Quantity;
-            public float EndsAt;
-            public Vector3 Start;
+            public int Spot;
+            public float LastUnitAt;
         }
 
-        readonly Dictionary<ulong, WrapJob> m_Wrapping = new Dictionary<ulong, WrapJob>();
-        readonly List<ulong> m_Finished = new List<ulong>();
+        readonly Dictionary<ulong, PackJob> m_Jobs = new Dictionary<ulong, PackJob>();
+        readonly List<ulong> m_Ended = new List<ulong>();
 
         public static DisguiseDirector Instance { get; private set; }
 
+        public PackingSettings PackingSettings => m_PackingSettings;
         public int CoverCount => m_Covers.Length;
         public CoverDefinition GetCover(int index) => index >= 0 && index < m_Covers.Length ? m_Covers[index] : null;
         public float Flag(int index) => index >= 0 && index < m_Flags.Count ? m_Flags[index] : 0f;
         public float EffectiveProtection(int index) => DisguiseRules.EffectiveProtection(GetCover(index), Flag(index));
 
-        /// <summary>Host: whether a player is wrapping goods by hand right now (officers who see it get suspicious).</summary>
-        public bool IsWrapping(ulong clientId) => m_Wrapping.ContainsKey(clientId);
+        public int SpotCount => m_PackingSpots.Length;
+        public Transform GetSpot(int index) => index >= 0 && index < m_PackingSpots.Length ? m_PackingSpots[index] : null;
+
+        /// <summary>Every peer: who is packing at a spot, or null.</summary>
+        public ulong? SpotOwner(int index) =>
+            index >= 0 && index < m_SpotOwners.Count && m_SpotOwners[index] != k_Free ? m_SpotOwners[index] : (ulong?)null;
+
+        /// <summary>Host: whether a player is packing right now (officers who see it get suspicious).</summary>
+        public bool IsWrapping(ulong clientId) => m_Jobs.ContainsKey(clientId);
 
         public event Action Changed;
-        /// <summary>Raised on the client that asked, with the host's answer, a cover index and a count.</summary>
+        /// <summary>Raised on the client that asked, with the host's answer, a cover (or spot) index and a count.</summary>
         public static event Action<CoverRequestResult, int, int> RequestAnswered;
         /// <summary>Raised on every peer when the Ministry starts noticing a cover.</summary>
         public static event Action<int> CoverFlagged;
-        /// <summary>Host only: stacks wrapped (at the workbench or by hand).</summary>
+        /// <summary>Host only: units packed.</summary>
         public static event Action<int> ServerPacked;
 
         /// <summary>What a bundle of a cover costs right now (decrees can raise it).</summary>
@@ -84,31 +99,37 @@ namespace ProteinUnderground.Law
             return cover == null ? 0 : Regime.RegimeModifiers.ScaledPrice(cover.Price * cover.BundleSize, Regime.RegimeDirector.Modifiers.CoverPriceMultiplier(cover));
         }
 
-        /// <summary>The blender licence: dollars per stack packed (0 without the decree).</summary>
+        /// <summary>The blender licence: dollars per unit packed (0 without the decree).</summary>
         public int PackFeePerStack => Regime.RegimeDirector.Modifiers.PackFeePerStack;
 
         void Awake()
         {
             Instance = this;
             m_Flags = new NetworkList<float>();
+            m_SpotOwners = new NetworkList<ulong>();
         }
 
         public override void OnNetworkSpawn()
         {
             Instance = this;
             m_Flags.OnListChanged += OnFlagsChanged;
+            m_SpotOwners.OnListChanged += OnSpotsChanged;
             if (IsServer)
             {
                 m_Flags.Clear();
                 for (var i = 0; i < m_Covers.Length; i++)
                     m_Flags.Add(0f);
+                m_SpotOwners.Clear();
+                for (var i = 0; i < m_PackingSpots.Length; i++)
+                    m_SpotOwners.Add(k_Free);
             }
         }
 
         public override void OnNetworkDespawn()
         {
             m_Flags.OnListChanged -= OnFlagsChanged;
-            m_Wrapping.Clear();
+            m_SpotOwners.OnListChanged -= OnSpotsChanged;
+            m_Jobs.Clear();
         }
 
         public override void OnDestroy()
@@ -119,6 +140,7 @@ namespace ProteinUnderground.Law
         }
 
         void OnFlagsChanged(NetworkListEvent<float> e) => Changed?.Invoke();
+        void OnSpotsChanged(NetworkListEvent<ulong> e) => Changed?.Invoke();
 
         /// <summary>Effective protection of every cover right now, by cover index.</summary>
         public float[] Protections()
@@ -160,25 +182,24 @@ namespace ProteinUnderground.Law
             return null;
         }
 
-        static HeatSettings Settings => HeatDirector.Instance != null ? HeatDirector.Instance.Settings : null;
-
         // ================================================================ requests
 
         public void RequestBuy(int coverIndex) => BuyRpc(coverIndex);
 
-        public void RequestPack() => PackRpc();
+        /// <summary>Asks to start packing at a workbench spot (the packing view opens when the host agrees).</summary>
+        public void RequestStartPack(int spot) => StartPackRpc(spot);
 
-        /// <summary>Starts wrapping one backpack stack by hand (hold the wrap button).</summary>
-        public void RequestStartWrap(int slot) => StartWrapRpc(slot);
+        /// <summary>One unit from <paramref name="slot"/> finished in the minigame, with its quality (1-100).</summary>
+        public void RequestPackUnit(int slot, int coverIndex, int quality, bool ruined) => PackUnitRpc(slot, coverIndex, quality, ruined);
 
-        public void RequestCancelWrap() => CancelWrapRpc();
+        public void RequestEndPack() => EndPackRpc();
 
         [Rpc(SendTo.Server)]
         void BuyRpc(int coverIndex, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
             var result = ServerBuy(sender, coverIndex, out var count);
-            AnswerRpc(result, coverIndex, count, RpcTarget.Single(sender, RpcTargetUse.Temp));
+            Answer(sender, result, coverIndex, count);
         }
 
         CoverRequestResult ServerBuy(ulong sender, int coverIndex, out int count)
@@ -205,28 +226,25 @@ namespace ProteinUnderground.Law
         }
 
         [Rpc(SendTo.Server)]
-        void PackRpc(RpcParams rpcParams = default)
+        void StartPackRpc(int spot, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            var result = ServerPack(sender, out var packed);
-            AnswerRpc(result, -1, packed, RpcTarget.Single(sender, RpcTargetUse.Temp));
+            Answer(sender, ServerStartPack(sender, spot), spot, 0);
         }
 
         [Rpc(SendTo.Server)]
-        void StartWrapRpc(int slot, RpcParams rpcParams = default)
+        void PackUnitRpc(int slot, int coverIndex, int quality, bool ruined, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            var result = ServerStartWrap(sender, slot, out var coverIndex);
-            AnswerRpc(result, coverIndex, slot, RpcTarget.Single(sender, RpcTargetUse.Temp));
+            var result = ServerPackUnit(sender, slot, coverIndex, quality, ruined);
+            Answer(sender, result, coverIndex, result == CoverRequestResult.UnitPacked ? Mathf.Clamp(quality, 1, 100) : 0);
         }
 
         [Rpc(SendTo.Server)]
-        void CancelWrapRpc(RpcParams rpcParams = default)
-        {
-            var sender = rpcParams.Receive.SenderClientId;
-            if (m_Wrapping.Remove(sender))
-                AnswerRpc(CoverRequestResult.WrapCancelled, -1, 0, RpcTarget.Single(sender, RpcTargetUse.Temp));
-        }
+        void EndPackRpc(RpcParams rpcParams = default) => ServerEndPack(rpcParams.Receive.SenderClientId);
+
+        void Answer(ulong clientId, CoverRequestResult result, int index, int count) =>
+            AnswerRpc(result, index, count, RpcTarget.Single(clientId, RpcTargetUse.Temp));
 
         [Rpc(SendTo.SpecifiedInParams)]
         void AnswerRpc(CoverRequestResult result, int coverIndex, int count, RpcParams rpcParams) =>
@@ -240,171 +258,137 @@ namespace ProteinUnderground.Law
                 ? HeatDirector.FindBackpack(client.PlayerObject)
                 : null;
 
-        CoverRequestResult ServerPack(ulong sender, out int packed)
+        // ================================================================ packing (host)
+
+        bool AtSpot(ulong clientId, int spot) =>
+            GetSpot(spot) != null && InteractionRules.IsClientInRange(NetworkManager, clientId, GetSpot(spot).position);
+
+        CoverRequestResult ServerStartPack(ulong sender, int spot)
         {
-            packed = 0;
             var state = GameState.Instance;
             var backpack = FindBackpack(sender);
-            if (state == null || backpack == null)
+            var player = HeatDirector.FindPlayer(sender);
+            if (state == null || backpack == null || player == null || GetSpot(spot) == null)
                 return CoverRequestResult.Invalid;
-            if (m_PackingBench != null && !InteractionRules.IsClientInRange(NetworkManager, sender, m_PackingBench.position))
+            if (!AtSpot(sender, spot))
                 return CoverRequestResult.TooFar;
-            if (m_Wrapping.ContainsKey(sender))
+            if (player.IsBusy || m_Jobs.ContainsKey(sender))
                 return CoverRequestResult.Busy;
-
+            if (m_SpotOwners[spot] != k_Free)
+                return CoverRequestResult.SpotTaken;
             var slots = backpack.Snapshot();
-            var uses = DisguiseRules.Pack(slots, CoverProducts(state.Catalog), WrapperProducts(state.Catalog), state.Now);
-            foreach (var used in uses)
-                packed += used;
-            if (packed == 0)
-            {
-                return NeedsWrappers(backpack.Snapshot(), state) ? CoverRequestResult.NeedWrappers : CoverRequestResult.NothingToPack;
-            }
-            if (!ServerCommit(backpack, slots, uses, packed))
-            {
-                packed = 0;
-                return CoverRequestResult.NotEnoughCash;
-            }
-            return CoverRequestResult.Packed;
-        }
-
-        /// <summary>Whether something could be wrapped if only there were enough empty wrappers.</summary>
-        bool NeedsWrappers(ItemStack[] slots, GameState state)
-        {
             var covers = CoverProducts(state.Catalog);
             var wrappers = WrapperProducts(state.Catalog);
-            for (var i = 0; i < slots.Length; i++)
+            if (DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now) < 0)
             {
-                if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _) == DisguiseRules.WrapCheck.NeedWrappers)
+                for (var i = 0; i < slots.Length; i++)
+                {
+                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _) == DisguiseRules.WrapCheck.NeedWrappers)
+                        return CoverRequestResult.NeedWrappers;
+                }
+                return CoverRequestResult.NothingToPack;
+            }
+            m_SpotOwners[spot] = sender;
+            m_Jobs[sender] = new PackJob { Spot = spot, LastUnitAt = Time.time };
+            return CoverRequestResult.PackStarted;
+        }
+
+        CoverRequestResult ServerPackUnit(ulong sender, int slot, int coverIndex, int quality, bool ruined)
+        {
+            var state = GameState.Instance;
+            var backpack = FindBackpack(sender);
+            var cover = GetCover(coverIndex);
+            if (!m_Jobs.TryGetValue(sender, out var job) || state == null || backpack == null || cover == null)
+                return CoverRequestResult.Invalid;
+            var slots = backpack.Snapshot();
+            var wrappers = WrapperProducts(state.Catalog);
+            var check = PackingRules.Validate(slots, slot, coverIndex, CoverProducts(state.Catalog), wrappers,
+                AtSpot(sender, job.Spot), Time.time - job.LastUnitAt, cover.MinPackSeconds, state.Now);
+            if (check != PackResult.Ok)
+                return ToAnswer(check);
+
+            var fee = ruined ? 0 : PackFeePerStack;
+            if (fee > 0 && state.Cash < fee)
+                return CoverRequestResult.NotEnoughCash;
+            var applied = PackingRules.Apply(slots, slot, coverIndex, wrappers[coverIndex], quality, ruined, state.Now, state.Catalog, backpack.UsableSlots);
+            if (applied != PackResult.Ok && applied != PackResult.Ruined)
+                return ToAnswer(applied);
+            if (fee > 0 && !state.TrySpend(fee))
+                return CoverRequestResult.NotEnoughCash;
+            backpack.ServerApply(slots);
+            job.LastUnitAt = Time.time;
+            if (applied == PackResult.Ruined)
+                return CoverRequestResult.UnitRuined;
+
+            ServerPacked?.Invoke(1);
+            var before = m_Flags[coverIndex];
+            var after = DisguiseRules.AddUses(before, 1, cover.FlagPerUse * Regime.RegimeDirector.Modifiers.FlagMultiplier(cover));
+            m_Flags[coverIndex] = after;
+            if (DisguiseRules.CrossedWarning(before, after, cover.WarningLevel))
+                CoverFlaggedRpc(coverIndex);
+            return CoverRequestResult.UnitPacked;
+        }
+
+        static CoverRequestResult ToAnswer(PackResult result) => result switch
+        {
+            PackResult.NotAtBench => CoverRequestResult.TooFar,
+            PackResult.NoWrapper => CoverRequestResult.NeedWrappers,
+            PackResult.TooFast => CoverRequestResult.TooFast,
+            PackResult.NoRoom => CoverRequestResult.NoRoom,
+            PackResult.Ruined => CoverRequestResult.UnitRuined,
+            _ => CoverRequestResult.NothingToPack,
+        };
+
+        void ServerEndPack(ulong clientId)
+        {
+            if (!m_Jobs.TryGetValue(clientId, out var job))
+                return;
+            m_Jobs.Remove(clientId);
+            if (job.Spot >= 0 && job.Spot < m_SpotOwners.Count && m_SpotOwners[job.Spot] == clientId)
+                m_SpotOwners[job.Spot] = k_Free;
+            if (NetworkManager.ConnectedClients.ContainsKey(clientId))
+                Answer(clientId, CoverRequestResult.PackEnded, job.Spot, 0);
+        }
+
+        /// <summary>Host: ends packing for anyone who left, was searched or jailed, or wandered off.</summary>
+        void UpdatePacking()
+        {
+            if (m_Jobs.Count == 0 && !AnySpotTaken())
+                return;
+            m_Ended.Clear();
+            foreach (var pair in m_Jobs)
+            {
+                var player = HeatDirector.FindPlayer(pair.Key);
+                if (player == null || player.IsBusy || !NetworkManager.ConnectedClients.ContainsKey(pair.Key) || !AtSpot(pair.Key, pair.Value.Spot))
+                    m_Ended.Add(pair.Key);
+            }
+            foreach (var clientId in m_Ended)
+                ServerEndPack(clientId);
+            for (var i = 0; i < m_SpotOwners.Count; i++)
+            {
+                if (m_SpotOwners[i] != k_Free && !m_Jobs.ContainsKey(m_SpotOwners[i]))
+                    m_SpotOwners[i] = k_Free;
+            }
+        }
+
+        bool AnySpotTaken()
+        {
+            for (var i = 0; i < m_SpotOwners.Count; i++)
+            {
+                if (m_SpotOwners[i] != k_Free)
                     return true;
             }
             return false;
-        }
-
-        /// <summary>Charges the blender licence, applies the wrapped backpack and raises the Ministry flags.</summary>
-        bool ServerCommit(InventoryContainer backpack, ItemStack[] slots, int[] uses, int stacks)
-        {
-            var state = GameState.Instance;
-            var fee = stacks * PackFeePerStack;
-            if (fee > 0 && !state.TrySpend(fee))
-                return false;
-            backpack.ServerApply(slots);
-            ServerPacked?.Invoke(stacks);
-            for (var i = 0; i < uses.Length; i++)
-            {
-                if (uses[i] == 0)
-                    continue;
-                var before = m_Flags[i];
-                var after = DisguiseRules.AddUses(before, uses[i], m_Covers[i].FlagPerUse * Regime.RegimeDirector.Modifiers.FlagMultiplier(m_Covers[i]));
-                m_Flags[i] = after;
-                if (DisguiseRules.CrossedWarning(before, after, m_Covers[i].WarningLevel))
-                    CoverFlaggedRpc(i);
-            }
-            return true;
-        }
-
-        // ================================================================ wrapping by hand (host)
-
-        CoverRequestResult ServerStartWrap(ulong sender, int slot, out int coverIndex)
-        {
-            coverIndex = -1;
-            var state = GameState.Instance;
-            var settings = Settings;
-            var backpack = FindBackpack(sender);
-            var player = HeatDirector.FindPlayer(sender);
-            if (state == null || settings == null || backpack == null || player == null)
-                return CoverRequestResult.Invalid;
-            if (player.IsBusy || m_Wrapping.ContainsKey(sender))
-                return CoverRequestResult.Busy;
-            var slots = backpack.Snapshot();
-            switch (DisguiseRules.CheckWrap(slots, slot, CoverProducts(state.Catalog), WrapperProducts(state.Catalog), state.Now, out coverIndex))
-            {
-                case DisguiseRules.WrapCheck.Ok:
-                    break;
-                case DisguiseRules.WrapCheck.NeedWrappers:
-                    return CoverRequestResult.NeedWrappers;
-                default:
-                    return CoverRequestResult.NothingToPack;
-            }
-            var stack = slots[slot];
-            m_Wrapping[sender] = new WrapJob
-            {
-                Slot = slot,
-                ProductIndex = stack.ProductIndex,
-                Quantity = stack.Quantity,
-                EndsAt = Time.time + DisguiseRules.WrapSeconds(stack.Quantity, settings),
-                Start = player.transform.position,
-            };
-            return CoverRequestResult.WrapStarted;
-        }
-
-        void UpdateWrapping()
-        {
-            if (m_Wrapping.Count == 0)
-                return;
-            var settings = Settings;
-            m_Finished.Clear();
-            foreach (var pair in m_Wrapping)
-            {
-                var player = HeatDirector.FindPlayer(pair.Key);
-                if (player == null || settings == null)
-                {
-                    m_Finished.Add(pair.Key); // left the game
-                    continue;
-                }
-                var moved = Vector3.Distance(player.transform.position, pair.Value.Start) > settings.WrapMaxMove;
-                if (player.IsBusy || moved || Time.time >= pair.Value.EndsAt)
-                    m_Finished.Add(pair.Key);
-            }
-            foreach (var clientId in m_Finished)
-            {
-                var job = m_Wrapping[clientId];
-                m_Wrapping.Remove(clientId);
-                if (!NetworkManager.ConnectedClients.ContainsKey(clientId))
-                    continue;
-                var done = Time.time >= job.EndsAt;
-                var player = HeatDirector.FindPlayer(clientId);
-                var coverIndex = -1;
-                var result = done && player != null && !player.IsBusy && Vector3.Distance(player.transform.position, job.Start) <= settings.WrapMaxMove
-                    ? ServerFinishWrap(clientId, job, out coverIndex)
-                    : CoverRequestResult.WrapCancelled;
-                AnswerRpc(result, coverIndex,
-                    result == CoverRequestResult.Wrapped ? job.Quantity : 0, RpcTarget.Single(clientId, RpcTargetUse.Temp));
-            }
-        }
-
-        CoverRequestResult ServerFinishWrap(ulong clientId, WrapJob job, out int coverIndex)
-        {
-            coverIndex = -1;
-            var state = GameState.Instance;
-            var backpack = FindBackpack(clientId);
-            if (state == null || backpack == null)
-                return CoverRequestResult.Invalid;
-            var slots = backpack.Snapshot();
-            // The stack must still be the one the player started on (it may have been sold, eaten or moved).
-            var slot = job.Slot;
-            if (slot < 0 || slot >= slots.Length || slots[slot].ProductIndex != job.ProductIndex || slots[slot].Quantity != job.Quantity)
-                return CoverRequestResult.WrapCancelled;
-            if (!DisguiseRules.TryWrap(slots, slot, CoverProducts(state.Catalog), WrapperProducts(state.Catalog), state.Now, out coverIndex))
-                return CoverRequestResult.NeedWrappers;
-            var uses = new int[m_Covers.Length];
-            uses[coverIndex] = 1;
-            if (!ServerCommit(backpack, slots, uses, 1))
-                return CoverRequestResult.NotEnoughCash;
-            return CoverRequestResult.Wrapped;
         }
 
         // ================================================================ host simulation
 
         void Update()
         {
-            if (!IsServer || !IsSpawned || GameState.Instance == null || !GameState.Instance.IsSpawned)
-                return;
-            UpdateWrapping();
-            if (Time.unscaledTime < m_NextTick)
+            if (!IsServer || !IsSpawned || GameState.Instance == null || !GameState.Instance.IsSpawned || Time.unscaledTime < m_NextTick)
                 return;
             m_NextTick = Time.unscaledTime + k_TickSeconds;
-
+            UpdatePacking();
             DecayFlags(GameState.Instance.Now, false);
         }
 
@@ -442,7 +426,8 @@ namespace ProteinUnderground.Law
             if (!IsServer)
                 return;
             m_LastDecayAt = double.NaN; // the clock was just moved to the saved time
-            m_Wrapping.Clear();
+            foreach (var clientId in new List<ulong>(m_Jobs.Keys))
+                ServerEndPack(clientId);
             for (var i = 0; i < m_Flags.Count; i++)
                 m_Flags[i] = flags != null && i < flags.Count ? Mathf.Clamp(flags[i], 0f, DisguiseRules.MaxFlag) : 0f;
         }

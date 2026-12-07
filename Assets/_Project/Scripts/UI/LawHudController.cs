@@ -253,7 +253,7 @@ namespace ProteinUnderground.UI
             return best;
         }
 
-        void Push(string text, bool bad)
+        public void Push(string text, bool bad)
         {
             if (m_Notices.Count < 6)
                 m_Notices.Enqueue((text, bad));
@@ -356,13 +356,10 @@ namespace ProteinUnderground.UI
             switch (result)
             {
                 case CoverRequestResult.Bought:
-                    Push($"Bought {count} empty {(cover != null ? cover.PluralName : "wrappers")}. They're in your backpack: wrap goods at the bench (E) or by hand (hold R / Y).", false);
-                    break;
-                case CoverRequestResult.Packed:
-                    Push($"Wrapped {count} {(count == 1 ? "stack" : "stacks")}. Looks extremely vegan.", false);
+                    Push($"Bought {count} empty {(cover != null ? cover.PluralName : "wrappers")}. Pack goods into them at the garage workbench (E).", false);
                     break;
                 case CoverRequestResult.NothingToPack:
-                    Push("Nothing to wrap: you need fresh, unwrapped goods.", true);
+                    Push("Nothing to pack: you need fresh, unpacked goods.", true);
                     break;
                 case CoverRequestResult.NotEnoughCash:
                     Push("The team can't afford that.", true);
@@ -371,15 +368,13 @@ namespace ProteinUnderground.UI
                     Push("Too far away.", true);
                     break;
                 case CoverRequestResult.NoRoom:
-                    Push("No room in your backpack for the empty wrappers.", true);
+                    Push("No room in your backpack for that.", true);
                     break;
                 case CoverRequestResult.NeedWrappers:
-                    Push("Not enough empty wrappers: one per unit. Eggs go in tofu boxes, milk in oat-milk cartons.", true);
+                    Push("No empty wrappers: one per unit. Eggs go in tofu boxes, milk in oat-milk cartons (buy them at the crates).", true);
                     break;
-                case CoverRequestResult.Wrapped:
-                    Push(cover != null && cover.Product != null
-                        ? $"Wrapped {cover.Product.FormatAmount(count)} in {cover.PluralName}. Looks extremely vegan."
-                        : "Wrapped. Looks extremely vegan.", false);
+                case CoverRequestResult.SpotTaken:
+                    Push("Someone is already packing there. Try the other end of the bench.", true);
                     break;
                 case CoverRequestResult.Busy:
                     Push("You're busy.", true);

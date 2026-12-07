@@ -18,11 +18,13 @@ MonoBehaviour:
   ShortName: 
   Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
   Wrapper: {fileID: 11400000, guid: ff4e09098bdf522429dfed0f5399dcde, type: 2}
+  Style: 0
+  MinPackSeconds: 3
   Price: 1
   BundleSize: 10
   Protection: 0.85
   FlaggedProtectionLoss: 0.8
-  FlagPerUse: 12
+  FlagPerUse: 5
   FlagDecayPerDay: 30
   WarningLevel: 50
   WarningLine: Inspectors are getting suspicious of {cover}.

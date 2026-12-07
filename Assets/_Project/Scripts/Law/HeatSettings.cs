@@ -75,15 +75,19 @@ namespace ProteinUnderground.Law
         [Tooltip("Real seconds a search takes.")]
         public float SearchSeconds = 3.5f;
 
-        [Header("Wrapping goods by hand")]
-        [Tooltip("Real seconds to wrap one unit away from the garage workbench (the bench is instant).")]
-        [Min(0.1f)] public float WrapSecondsPerUnit = 1.2f;
-        [Tooltip("An officer who sees you wrapping gets suspicious this many times faster than for carrying.")]
+        [Header("Packing")]
+        [Tooltip("An officer who sees you packing gets suspicious this many times faster than for carrying.")]
         [Min(0f)] public float WrapSeenSuspicionMultiplier = 3f;
-        [Tooltip("Heat per second while an officer watches you wrap.")]
+        [Tooltip("Heat per second while an officer watches you pack.")]
         [Min(0f)] public float WrapSeenHeatPerSecond = 4f;
-        [Tooltip("Wrapping is cancelled if you are moved this far (metres) from where you started.")]
-        [Min(0.1f)] public float WrapMaxMove = 1.5f;
+        [Tooltip("Packed stacks below this quality (0-100) are found more often.")]
+        [Range(0, 100)] public int LowPackQuality = 40;
+        [Tooltip("A poorly packed stack's cover protection is multiplied by this.")]
+        [Range(0f, 1f)] public float LowPackProtectionFactor = 0.5f;
+        [Tooltip("Packed stacks at or above this quality get a small bonus.")]
+        [Range(0, 100)] public int HighPackQuality = 85;
+        [Tooltip("Added to the cover protection of a beautifully packed stack.")]
+        [Range(0f, 0.5f)] public float HighPackProtectionBonus = 0.05f;
         [Tooltip("A search that finds at least this many empty wrappers makes the officer wonder.")]
         [Min(1)] public int LooseWrapperThreshold = 8;
         [Tooltip("Heat for being searched with that many empty wrappers.")]

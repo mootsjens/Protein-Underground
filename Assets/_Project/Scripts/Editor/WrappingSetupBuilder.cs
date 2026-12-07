@@ -1,6 +1,5 @@
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
-using ProteinUnderground.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,8 +9,7 @@ namespace ProteinUnderground.Editor
     /// <summary>
     /// 0.1.3 "Wrapping": runs the Milestone 9 setup, then makes the empty wrappers real backpack items. It creates
     /// one harmless product per cover (empty tofu boxes, empty oat-milk cartons), appends them to the product
-    /// catalog (never reordering it), links each cover to its wrapper, and adds the hold-to-wrap controller to the
-    /// juice UI. Assets are created once and then left to the designer.
+    /// catalog (never reordering it) and links each cover to its wrapper. Assets are created once and then left to the designer.
     /// </summary>
     public static class WrappingSetupBuilder
     {
@@ -51,17 +49,12 @@ namespace ProteinUnderground.Editor
             Link(tofu, tofuWrapper);
             Link(oat, oatWrapper);
 
-            var juice = GameObject.Find("FeelAndFeedback/JuiceUI");
-            if (juice != null && juice.GetComponent<WrapController>() == null)
-                juice.AddComponent<WrapController>();
-
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             return $"{feelReport} Wrapping set up: {catalog.Count} products, wrappers for tofu boxes and oat milk cartons " +
-                   $"({tofu.BundleSize} and {oat.BundleSize} per bundle), " +
-                   $"{(juice != null ? "hold-to-wrap controller" : "NO JuiceUI found for the hold-to-wrap controller")}.";
+                   $"({tofu.BundleSize} and {oat.BundleSize} per bundle).";
         }
 
         static ProductDefinition Wrapper(string path, string id, string displayName, string unit, string units, Color color) =>

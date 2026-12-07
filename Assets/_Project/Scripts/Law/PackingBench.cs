@@ -5,13 +5,20 @@ using UnityEngine;
 namespace ProteinUnderground.Law
 {
     /// <summary>
-    /// The garage workbench: wraps every stack in your backpack at once, using the empty wrappers you carry
-    /// (one per unit). Anywhere else, wrapping is slow and done by hand (see <see cref="UI.WrapController"/>).
+    /// One packing spot on the garage workbench. Using it asks the host for the spot; when it agrees, the
+    /// local <see cref="UI.PackingSession"/> opens the packing view. When someone else is packing here, everyone
+    /// else sees a little cardboard box hopping on the bench (local presentation from the synced spot owner).
     /// </summary>
     public class PackingBench : MonoBehaviour, IInteractable
     {
+        [SerializeField] int m_Spot;
+        [Tooltip("Shown and animated while another player packs here.")]
+        [SerializeField] Transform m_BusyMarker;
+
+        public int Spot => m_Spot;
+
         public bool CanInteract => DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsSpawned
-                                   && InventoryContainer.LocalBackpack != null;
+                                   && InventoryContainer.LocalBackpack != null && !UI.PackingSession.IsPacking;
 
         public string InteractionText
         {
@@ -22,23 +29,48 @@ namespace ProteinUnderground.Law
                 var backpack = InventoryContainer.LocalBackpack;
                 if (director == null || state == null || backpack == null)
                     return string.Empty;
+                var owner = director.SpotOwner(m_Spot);
+                if (owner.HasValue)
+                    return "Someone is packing here. Try the other end of the bench.";
                 var slots = backpack.Snapshot();
                 var covers = director.CoverProducts(state.Catalog);
                 var wrappers = director.WrapperProducts(state.Catalog);
-                var packable = DisguiseRules.CountPackable(slots, covers, wrappers, state.Now);
-                var fee = packable * director.PackFeePerStack;
-                var licence = fee > 0 ? $" (blender licence: ${fee})" : string.Empty;
-                if (packable > 0)
-                    return $"Wrap {packable} {(packable == 1 ? "stack" : "stacks")} at the bench{licence}";
+                var next = DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now);
+                if (next >= 0)
+                {
+                    var product = state.Catalog.Get(slots[next].ProductIndex);
+                    var cover = director.GetCover(DisguiseRules.CoverFor(slots[next].ProductIndex, covers));
+                    var fee = director.PackFeePerStack;
+                    var licence = fee > 0 ? $" (blender licence: ${fee} a unit)" : string.Empty;
+                    return $"Pack {product?.DisplayName.ToLowerInvariant()} into {cover?.PluralName}{licence}";
+                }
                 for (var i = 0; i < slots.Length; i++)
                 {
                     if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _) == DisguiseRules.WrapCheck.NeedWrappers)
-                        return "Workbench: not enough empty wrappers (buy them at the crates)";
+                        return "Packing bench: no empty wrappers (buy them at the crates)";
                 }
-                return "Workbench: nothing to wrap";
+                return "Packing bench: nothing to pack";
             }
         }
 
-        public void Interact() => DisguiseDirector.Instance.RequestPack();
+        public void Interact() => UI.PackingSession.Begin(m_Spot);
+
+        void Update()
+        {
+            if (m_BusyMarker == null)
+                return;
+            var director = DisguiseDirector.Instance;
+            var owner = director != null && director.IsSpawned ? director.SpotOwner(m_Spot) : null;
+            var mine = owner.HasValue && Unity.Netcode.NetworkManager.Singleton != null && owner.Value == Unity.Netcode.NetworkManager.Singleton.LocalClientId;
+            var busy = owner.HasValue && !mine;
+            if (m_BusyMarker.gameObject.activeSelf != busy)
+                m_BusyMarker.gameObject.SetActive(busy);
+            if (!busy)
+                return;
+            // A box being taped up: hop, turn and squash a little.
+            var t = Time.time;
+            m_BusyMarker.localPosition = new Vector3(0f, 0.12f + Mathf.Abs(Mathf.Sin(t * 5f)) * 0.08f, 0f);
+            m_BusyMarker.localRotation = Quaternion.Euler(0f, Mathf.Sin(t * 2f) * 40f, Mathf.Sin(t * 7f) * 6f);
+        }
     }
 }

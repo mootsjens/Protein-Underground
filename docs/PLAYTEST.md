@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.3-greybox)
+# Protein Underground playtest (0.1.4-greybox)
 
-This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, wrap it in vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
+This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.3-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.4-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.3-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.4-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -41,7 +41,7 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 | Sprint, jump, crouch | Shift, Space, Ctrl/C | Left stick press, A, B |
 | Use, talk, buy, deal, train, sleep | E | X / Square |
 | Eat or drink one of your own goods | F | D-pad up |
-| Wrap goods by hand (hold) | R | Y / Triangle |
+| Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
 | Burner phone | Tab | View / Select |
 | Pause | Esc | Start / Menu |
 
@@ -53,18 +53,20 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 ## What to try
 
-On the first morning, Big Ron texts you tips: buy from Granny Edda, wrap the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
-## Wrapping goods (new in 0.1.3)
+## Packing goods (new in 0.1.4)
 
-Carrying empty packaging fools nobody: an officer takes any protein that isn't wrapped.
+Carrying empty packaging fools nobody: an officer takes any protein that isn't packed. And now you pack it yourself, by hand.
 
-- Buy **empty tofu boxes** (for eggs) and **empty oat milk cartons** (for milk) at the crates in the garage. A bundle of 10 costs $10 and goes into your backpack.
-- Each unit needs one wrapper, so 4 dozen eggs need 4 tofu boxes. Milk doesn't fit in tofu boxes.
-- **At the garage workbench**, press E to wrap everything in your backpack at once.
-- **Anywhere else**, hold **R** (**Y** on a gamepad) to wrap one stack by hand. It takes about a second per unit, you can't walk while you do it, and letting go cancels. Don't do it where an officer can see you: watching someone wrap eggs in tofu boxes makes them very suspicious, very fast.
-- Your backpack shows a wrapped stack as its cover with the real goods in small print, for example **Tofu (eggs)**. Unwrapped goods have a red border and say **RISKY**. You can't unwrap a stack again.
-- A search finds unwrapped goods every time, but usually misses wrapped ones (less often once the Ministry starts noticing a cover). Officers don't take empty wrappers, but if you carry 8 or more, they make a remark and your heat goes up a little.
+- Buy **empty tofu boxes** (for eggs) and **empty oat milk cartons** (for milk) at the crates in the garage. A bundle of 10 costs $10 and goes into your backpack. Each unit needs one: a dozen eggs per tofu box, a litre of milk per carton.
+- Go to the **garage workbench** and press **E** at one of its two packing spots (two friends can pack side by side). The view drops onto the bench and you get a hand: the mouse, or the left stick with **A** to grab.
+- **Milk:** grab the bottle and drag up to tilt it (or squeeze **RT**). Fill the carton to the line. Pour too hard and you spill; stop short and the carton crumples. Then fold the two side flaps in, then the top (top first and it's crooked), drag along the top to seal it, and, if you like, stamp it BEST BEFORE: NEVER while the stamp is straight (**Space** / **Y** skips).
+- **Eggs:** drag the 12 eggs one by one into the foam tray inside the tofu box. Move slowly: dropping an egg fast, or swinging it around, cracks it. Wipe up yolk with the blue cloth. Six cracks and the dozen is ruined (the box is kept). Then slide the silken tofu over the eggs, circle the box to wrap it in cling film, and press the SILKEN TOFU label on while it's straight.
+- Every unit gets a grade out of 100. **Sloppy packing (under 40) gets found much more often; neat packing (85+) slips through a little more.** Your backpack shows the grade on packed stacks.
+- **Esc** (**B**) stops packing; a unit you were in the middle of just stays unpacked. You can't rush it: the host refuses units done impossibly fast.
+- After 10 units of one kind you've had practice, and it gets a little more forgiving.
+- Your backpack shows a packed stack as its cover with the real goods in small print, for example **Tofu (eggs)**. Unpacked goods have a red border and say **RISKY**. Officers don't take empty wrappers, but if you carry 8 or more, they make a remark and your heat goes up a little. Officers who see you packing get suspicious fast, so keep the garage door in mind.
 
 ## Questions for playtesters
 
@@ -75,7 +77,7 @@ Answer as many as you like. Short answers are fine.
 3. When were you confused? What did you try that didn't work?
 4. When were you bored or waiting with nothing to do?
 5. How did the checkpoint feel the first time you walked through it with protein? Tense, unfair, or didn't you notice?
-6. Was wrapping your goods clear? Did you ever wrap by hand out in town, and was it worth the risk?
+6. Was packing fun, or a chore after a while? Which was better, the milk or the eggs, and did the grades change how careful you were?
 7. Did you ever feel short of money or short of stock? Which one, and when?
 8. (Co-op) Did playing together lead to stories, like a rescue, a blame game or a perfect handoff? Tell us one.
 9. (Co-op) Did anyone end up with nothing to do?

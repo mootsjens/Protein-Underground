@@ -54,6 +54,7 @@ namespace ProteinUnderground.Days
         public int Quantity;
         public double SpoilAt;
         public int Cover;
+        public int Quality;
     }
 
     [Serializable]
@@ -75,7 +76,7 @@ namespace ProteinUnderground.Days
             {
                 list.Add(s.IsEmpty
                     ? new StackSave()
-                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover });
+                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality });
             }
             return list;
         }
@@ -90,7 +91,7 @@ namespace ProteinUnderground.Days
             {
                 var s = saved[i];
                 if (s != null && s.Product >= 0 && s.Quantity > 0)
-                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover);
+                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality);
             }
             return slots;
         }

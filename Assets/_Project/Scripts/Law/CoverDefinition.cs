@@ -22,6 +22,10 @@ namespace ProteinUnderground.Law
         public ProductDefinition Product;
         [Tooltip("The empty wrapper players carry in their backpack and put round the product (one per unit).")]
         public ProductDefinition Wrapper;
+        [Tooltip("Which packing minigame the workbench runs for this cover.")]
+        public PackStyle Style;
+        [Tooltip("Fastest believable real seconds to pack one unit; the host refuses faster requests.")]
+        [Min(0f)] public float MinPackSeconds = 4f;
         [Tooltip("Price of one empty wrapper.")]
         [Min(0)] public int Price = 1;
         [Tooltip("How many empty wrappers one purchase gives.")]
@@ -34,8 +38,8 @@ namespace ProteinUnderground.Law
         [Range(0f, 1f)] public float FlaggedProtectionLoss = 0.8f;
 
         [Header("Ministry flag (0-100)")]
-        [Tooltip("Flag level added each time a stack is packed in this cover.")]
-        [Min(0f)] public float FlagPerUse = 12f;
+        [Tooltip("Flag level added each time a unit is packed in this cover.")]
+        [Min(0f)] public float FlagPerUse = 5f;
         [Tooltip("Flag level that fades each game day.")]
         [Min(0f)] public float FlagDecayPerDay = 30f;
         [Tooltip("When the flag level rises past this, players get a warning.")]

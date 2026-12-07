@@ -143,13 +143,40 @@ cover stock is gone (`SaveData.CoverStock` is still read from old saves but igno
 is disguised.
 
 - **Buying:** `DisguiseDirector.BuyRpc` puts a bundle of wrappers into the buyer's backpack (or answers `NoRoom`).
-- **Workbench:** `PackRpc` wraps every stack the backpack has wrappers for, one wrapper per unit, at once.
-- **By hand:** the local `WrapController` (hold R / Y) sends `StartWrapRpc(slot)`. The host keeps one job per client, times it
-  (`HeatSettings.WrapSecondsPerUnit` per unit), and cancels it if the player moves, is searched or jailed, or sends
-  `CancelWrapRpc` by letting go. When it finishes, the host checks the stack is unchanged, then applies the wrap. The client only
-  shows the hint, the progress bar and the tape sound, and keeps the player rooted (`FirstPersonController.WrapLocked`).
-- **Officers:** on the host, `OfficerNpc` treats a player it can see wrapping (`DisguiseDirector.IsWrapping`) as suspicious, with
+- **Workbench (0.1.4: replaced by physical packing, below).** The 0.1.3 bench packed everything at once, and hold R / Y wrapped
+  one stack by hand anywhere. Both are gone.
+- **Officers:** on the host, `OfficerNpc` treats a player it can see packing (`DisguiseDirector.IsWrapping`) as suspicious, with
   `WrapSeenSuspicionMultiplier` and `WrapSeenHeatPerSecond`.
 - **Searches:** `ProductDefinition.IsContraband` (off for wrappers) feeds a mask into `SearchRules`: wrappers are never
   confiscated and add nothing to the checkpoint chance. A search that finds `LooseWrapperThreshold` or more empty wrappers adds a
   little heat and sends `LawNotice.LooseWrappers` (the officer's line index travels in the notice's `other` field).
+
+## Physical packing (0.1.4)
+
+Packing is a local minigame at the garage workbench; the host only checks and applies the result, one unit at a time.
+
+- **Spots:** the bench has two `PackingBench` spots (A and B, one per end), so two players can pack side by side. The host owns
+  `DisguiseDirector.m_SpotOwners` (a `NetworkList<ulong>`, free = `ulong.MaxValue`), and everyone else sees a little cardboard box
+  hopping on a spot that someone else holds (local presentation from that list).
+- **Start:** pressing E sends `StartPackRpc(spot)`. The host checks the player is in range of the spot, isn't busy or already
+  packing, the spot is free, and there is something to pack with a wrapper for it, then answers `PackStarted` (or `SpotTaken`,
+  `NeedWrappers`, `NothingToPack`, `TooFar`, `Busy`).
+- **The minigame** (`UI.PackingSession`, local only): the player camera is swapped for a packing camera over the spot, the
+  cursor is freed through `PanelState`, and greybox props are spawned locally under the spot. Milk: pour, fold, seal, optional
+  stamp. Eggs: nest 12 eggs, wipe yolk, tofu slab, cling film, label. Scores come from the pure `PackingRules` with the tuning in
+  `Data/Law/PackingSettings.asset`.
+- **Each unit:** the client sends `PackUnitRpc(slot, cover, quality, ruined)`. The host runs `PackingRules.Validate`: the player
+  is still at the spot, the slot holds fresh, unpacked goods of that cover's product, there's an empty wrapper, and at least
+  `CoverDefinition.MinPackSeconds` passed since the last unit (6 s for a dozen eggs, 3 s for a carton). Then
+  `PackingRules.Apply` takes one unit and one wrapper and puts the unit back as a packed stack with that quality (packed stacks of
+  one cover merge, averaging their quality). A ruined dozen (6 cracked eggs) is thrown away and keeps its wrapper. The blender
+  licence fee and the Ministry flag (`FlagPerUse`, now 5 per unit, was 12 per stack) apply per unit.
+- **Quality:** `ItemStack.Quality` (1-100, saved; stacks from older saves count as 70). In searches and at the checkpoint,
+  `PackingRules.QualityProtection` halves a cover's protection below `HeatSettings.LowPackQuality` (40) and adds
+  `HighPackProtectionBonus` (+0.05) from `HighPackQuality` (85).
+- **End:** Esc / B sends `EndPackRpc`; the host also ends a job if the player leaves the spot's range, is searched or jailed, or
+  disconnects, and answers `PackEnded`. A half-done unit stays unpacked (nothing was sent). On leaving, the client puts the player
+  back exactly where they stood (owner-side `FirstPersonController.TeleportTo`, which turns the controller off while it moves
+  and teleports the owner-authoritative `NetworkTransform`), unless something moved them more than 2.5 m meanwhile (jail, bed).
+- **Practice** is counted locally (`PlayerPrefs` `ProteinUnderground.Practice.<cover id>`): after `PracticeUnits` (10) of one
+  kind, the tolerances loosen by `PracticeLoosen`. Later, a hired packer or a packing machine could automate this; not built yet.

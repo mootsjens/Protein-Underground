@@ -46,9 +46,6 @@ namespace ProteinUnderground.Player
         /// <summary>Set while the local player trains at the gym: no moving, but looking around is fine.</summary>
         public static bool TrainingLocked { get; set; }
 
-        /// <summary>Set while the local player wraps goods by hand: no moving, but looking around is fine.</summary>
-        public static bool WrapLocked { get; set; }
-
         /// <summary>Sprint speed is multiplied by this (a Toned player runs faster).</summary>
         public static float SprintMultiplier { get; set; } = 1f;
 
@@ -92,7 +89,6 @@ namespace ProteinUnderground.Player
             InputBlocked = false;
             SearchLocked = false;
             TrainingLocked = false;
-            WrapLocked = false;
             SprintMultiplier = 1f;
             m_Yaw = transform.eulerAngles.y;
             // Your own body only casts a shadow; otherwise the visor blocks the bottom of your view.
@@ -116,7 +112,6 @@ namespace ProteinUnderground.Player
             InputBlocked = false;
             SearchLocked = false;
             TrainingLocked = false;
-            WrapLocked = false;
             SprintMultiplier = 1f;
             DisposeInput();
             RestoreSceneCamera();
@@ -149,7 +144,7 @@ namespace ProteinUnderground.Player
 
             var blocked = InputBlocked || SearchLocked;
             UpdateLook(blocked);
-            var rooted = blocked || TrainingLocked || WrapLocked;
+            var rooted = blocked || TrainingLocked;
             UpdateCrouch(!rooted && m_Crouch.IsPressed());
             UpdateMovement(rooted);
         }
