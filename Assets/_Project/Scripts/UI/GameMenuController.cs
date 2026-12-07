@@ -15,9 +15,11 @@ namespace ProteinUnderground.UI
     {
         const string k_Hidden = "hidden";
 
-        VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair;
+        VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair, m_ControlsPanel;
         TextField m_NameField, m_JoinCodeField;
         Button m_HostButton, m_ContinueButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
+        Button m_ControlsButton, m_PauseControlsButton, m_ControlsBackButton;
+        bool m_ShowingControls;
         Label m_ContinueInfo;
         Days.SaveData m_SavedGame;
         bool m_SaveChecked;
@@ -45,6 +47,13 @@ namespace ProteinUnderground.UI
             m_HudCodeLabel = root.Q<Label>("hudCodeLabel");
             m_HudPlayersLabel = root.Q<Label>("hudPlayersLabel");
             m_PauseCodeLabel = root.Q<Label>("pauseCodeLabel");
+            m_ControlsPanel = root.Q("controlsPanel");
+            m_ControlsButton = root.Q<Button>("controlsButton");
+            m_PauseControlsButton = root.Q<Button>("pauseControlsButton");
+            m_ControlsBackButton = root.Q<Button>("controlsBackButton");
+            var version = root.Q<Label>("versionLabel");
+            if (version != null)
+                version.text = BuildInfo.Label;
 
             m_NameField.maxLength = PlayerProfile.MaxNameLength;
             m_NameField.value = PlayerProfile.LocalName;
@@ -55,6 +64,9 @@ namespace ProteinUnderground.UI
             m_JoinButton.clicked += OnJoinClicked;
             m_ResumeButton.clicked += Resume;
             m_LeaveButton.clicked += OnLeaveClicked;
+            if (m_ControlsButton != null) m_ControlsButton.clicked += ShowControls;
+            if (m_PauseControlsButton != null) m_PauseControlsButton.clicked += ShowControls;
+            if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
 
             m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             m_PauseAction.AddBinding("<Gamepad>/start");
@@ -72,6 +84,9 @@ namespace ProteinUnderground.UI
             m_JoinButton.clicked -= OnJoinClicked;
             m_ResumeButton.clicked -= Resume;
             m_LeaveButton.clicked -= OnLeaveClicked;
+            if (m_ControlsButton != null) m_ControlsButton.clicked -= ShowControls;
+            if (m_PauseControlsButton != null) m_PauseControlsButton.clicked -= ShowControls;
+            if (m_ControlsBackButton != null) m_ControlsBackButton.clicked -= HideControls;
 
             if (m_PauseAction != null)
             {
@@ -100,15 +115,19 @@ namespace ProteinUnderground.UI
             var service = SessionService.Instance;
             var phase = service != null ? service.Phase : SessionPhase.Idle;
             var inSession = phase == SessionPhase.InSession;
+            var idle = phase == SessionPhase.Idle;
             if (!inSession && m_Paused)
                 SetPaused(false);
 
-            SetVisible(m_MainMenu, !inSession);
+            if (!inSession && !idle && m_ShowingControls)
+                m_ShowingControls = false;
+            if (inSession && !m_Paused)
+                m_ShowingControls = false;
+            SetVisible(m_ControlsPanel, m_ShowingControls);
+            SetVisible(m_MainMenu, !inSession && !m_ShowingControls);
             SetVisible(m_Hud, inSession);
             SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen);
-            SetVisible(m_PauseMenu, inSession && m_Paused);
-
-            var idle = phase == SessionPhase.Idle;
+            SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
             RefreshContinue(idle && !inSession);
             m_HostButton.SetEnabled(idle);
             m_JoinButton.SetEnabled(idle);
@@ -195,6 +214,11 @@ namespace ProteinUnderground.UI
 
         void OnPausePerformed(InputAction.CallbackContext context)
         {
+            if (m_ShowingControls)
+            {
+                HideControls(); // back to the menu it was opened from
+                return;
+            }
             var service = SessionService.Instance;
             if (service == null || service.Phase != SessionPhase.InSession)
                 return;
@@ -205,6 +229,10 @@ namespace ProteinUnderground.UI
         }
 
         void Resume() => SetPaused(false);
+
+        void ShowControls() => m_ShowingControls = true;
+
+        void HideControls() => m_ShowingControls = false;
 
         void SetPaused(bool paused)
         {

@@ -110,6 +110,27 @@ namespace ProteinUnderground.UI
 
         void MarkDirty() => m_Dirty = true;
 
+        // ---------------------------------------------------------------- local texts (onboarding)
+
+        struct LocalText
+        {
+            public string Sender;
+            public string Text;
+            public double Time;
+        }
+
+        static readonly System.Collections.Generic.List<LocalText> s_LocalTexts = new System.Collections.Generic.List<LocalText>();
+        static readonly System.Collections.Generic.Queue<LocalText> s_PendingNotifications = new System.Collections.Generic.Queue<LocalText>();
+        static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
+
+        /// <summary>A text that only this player gets (Big Ron's tips). It pops up like any other text.</summary>
+        public static void PushLocalText(string sender, string text, double time)
+        {
+            var message = new LocalText { Sender = sender, Text = text, Time = time };
+            s_LocalTexts.Add(message);
+            s_PendingNotifications.Enqueue(message);
+        }
+
         void Update()
         {
             var state = GameState.Instance;
@@ -121,9 +142,18 @@ namespace ProteinUnderground.UI
             {
                 if (PanelState.IsOpenBy(this))
                     Close();
+                s_LocalTexts.Clear();
+                s_PendingNotifications.Clear();
                 return;
             }
 
+            if (s_PendingNotifications.Count > 0 && Time.unscaledTime >= m_NotificationUntil - k_NotificationSeconds + 2.5f)
+            {
+                var local = s_PendingNotifications.Dequeue();
+                ShowNotification($"NEW TEXT · {local.Sender}", local.Text + "   (Tab)", false);
+                m_NotificationUntil = Time.unscaledTime + k_NotificationSeconds + 3f; // tips are longer than orders
+                m_Dirty = true;
+            }
             SetVisible(m_Notification, Time.unscaledTime < m_NotificationUntil);
             if (Time.unscaledTime >= m_NextRefresh)
             {
@@ -261,13 +291,20 @@ namespace ProteinUnderground.UI
 
         void BuildMessages(SalesDirector director, GameState state)
         {
-            if (director.MessageCount == 0)
+            if (director.MessageCount == 0 && s_LocalTexts.Count == 0)
             {
                 AddEmpty("No texts yet. Your customers are still waking up.");
                 return;
             }
-            for (var i = director.MessageCount - 1; i >= 0; i--)
+            // Newest first, the local tips merged in by time.
+            var local = s_LocalTexts.Count - 1;
+            for (var i = director.MessageCount - 1; i >= -1; i--)
             {
+                var nextTime = i >= 0 ? director.GetMessageAt(i).Time : double.NegativeInfinity;
+                while (local >= 0 && s_LocalTexts[local].Time >= nextTime)
+                    AddLocalText(s_LocalTexts[local--]);
+                if (i < 0)
+                    break;
                 var message = director.GetMessageAt(i);
                 var customer = director.Roster.Get(message.CustomerIndex);
                 if (customer == null)
@@ -294,6 +331,27 @@ namespace ProteinUnderground.UI
                     AddOrderControls(box, director, order);
                 m_Scroll.Add(box);
             }
+        }
+
+        void AddLocalText(LocalText message)
+        {
+            var box = new VisualElement();
+            box.AddToClassList("message");
+            box.style.borderLeftColor = k_LocalTextColor;
+            var head = new VisualElement();
+            head.AddToClassList("message-head");
+            var name = new Label(message.Sender);
+            name.AddToClassList("message-name");
+            name.style.color = k_LocalTextColor;
+            var time = new Label($"Day {GameClock.DayNumber(message.Time)}, {SalesText.Clock(message.Time)}");
+            time.AddToClassList("message-time");
+            head.Add(name);
+            head.Add(time);
+            box.Add(head);
+            var text = new Label(message.Text);
+            text.AddToClassList("message-text");
+            box.Add(text);
+            m_Scroll.Add(box);
         }
 
         void AddOrderControls(VisualElement box, SalesDirector director, Order order)

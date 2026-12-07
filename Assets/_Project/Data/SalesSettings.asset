@@ -18,9 +18,9 @@ MonoBehaviour:
   FirstOrderDelayHours: 0.25
   ReferralFirstOrderHours: 0.5
   OrdersFromHour: 7
-  OrdersUntilHour: 22
+  OrdersUntilHour: 19
   MaxOpenOrders: 4
-  ResponseHours: 1.5
+  ResponseHours: 2
   MinLeadHours: 1
   MaxLeadHours: 2
   WindowHours: 2

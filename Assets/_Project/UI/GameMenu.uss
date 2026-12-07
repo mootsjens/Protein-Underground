@@ -214,3 +214,61 @@
     margin-top: 10px;
     background-color: rgb(190, 205, 175);
 }
+
+/* ---------- controls screen and version ---------- */
+.menu-small-button {
+    margin-top: 10px;
+    height: 40px;
+    font-size: 18px;
+}
+
+.version-label {
+    margin-top: 10px;
+    font-size: 13px;
+    color: rgb(150, 160, 145);
+    -unity-text-align: middle-right;
+}
+
+.controls-backdrop {
+    background-color: rgba(8, 10, 8, 0.94);
+}
+
+.controls-panel {
+    width: 1040px;
+}
+
+.controls-table {
+    margin: 8px 0 12px 0;
+}
+
+.controls-row {
+    flex-direction: row;
+    padding: 5px 8px;
+    border-bottom-width: 1px;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.controls-head > Label {
+    color: rgb(140, 200, 70);
+    font-size: 14px;
+}
+
+.controls-action {
+    width: 44%;
+    font-size: 17px;
+    white-space: normal;
+}
+
+.controls-key {
+    width: 28%;
+    font-size: 17px;
+    color: rgb(250, 215, 120);
+    white-space: normal;
+}
+
+.controls-tip {
+    font-size: 15px;
+    margin-bottom: 12px;
+    white-space: normal;
+    color: rgb(190, 200, 180);
+}

@@ -15,11 +15,11 @@ MonoBehaviour:
   DisplayName: Granny Edda
   Offers:
   - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
-    BaseDailyLimit: 2
+    BaseDailyLimit: 4
     DailyLimitPerTrust: 0.5
     MaxDailyLimit: 12
   - Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
-    BaseDailyLimit: 4
+    BaseDailyLimit: 6
     DailyLimitPerTrust: 1
     MaxDailyLimit: 16
   StartingTrust: 0

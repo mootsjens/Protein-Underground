@@ -42,3 +42,8 @@ crashlytics-build.properties
 
 # Unity Multiplayer Play Mode clones
 /[Ll]ibrary/VP/
+
+# Playtest build: commit hash written at build time
+/[Aa]ssets/_Project/[Rr]esources/build_info.txt
+/[Aa]ssets/_Project/[Rr]esources/build_info.txt.meta
+/[Aa]ssets/_Project/[Rr]esources.meta
