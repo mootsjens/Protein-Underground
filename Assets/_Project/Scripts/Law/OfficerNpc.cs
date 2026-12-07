@@ -236,8 +236,12 @@ namespace ProteinUnderground.Law
                     director.ServerReportCurfewBreak(id, days.Settings.CurfewReportCooldownSeconds);
                     before = 1f;
                 }
-                var sees = seesPlayer && HeatDirector.CarriesUndisguised(player);
+                // Wrapping goods in plain sight is even more suspicious than carrying them.
+                var wrapping = seesPlayer && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(id);
+                var sees = seesPlayer && (wrapping || HeatDirector.CarriesUndisguised(player));
                 var multiplier = baseMultiplier;
+                if (wrapping)
+                    multiplier *= settings.WrapSeenSuspicionMultiplier;
                 if (sees)
                 {
                     var backpack = HeatDirector.FindBackpack(player.NetworkObject);
@@ -250,7 +254,7 @@ namespace ProteinUnderground.Law
                 suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, multiplier, settings);
                 m_Suspicion[id] = suspicion;
                 if (sees)
-                    director.ServerAddHeat(player, settings.ContrabandSeenHeatPerSecond * dt);
+                    director.ServerAddHeat(player, (wrapping ? settings.WrapSeenHeatPerSecond : settings.ContrabandSeenHeatPerSecond) * dt);
                 // A full bar (for example from seeing a deal) sends the officer over even if it is fading.
                 if (before >= 1f)
                     suspicion = 1f;

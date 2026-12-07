@@ -22,6 +22,7 @@ namespace ProteinUnderground.Days
         public List<StackSave> Fridge = new List<StackSave>();
         public List<CustomerSave> Customers = new List<CustomerSave>();
         public List<int> VendorTrust = new List<int>();
+        /// <summary>Unused since 0.1.3 (covers are backpack items now); kept so older saves still load.</summary>
         public List<int> CoverStock = new List<int>();
         public List<float> CoverFlags = new List<float>();
 

@@ -125,6 +125,20 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void PickConsumable_NeverEatsEmptyWrappers()
+        {
+            const int tofuBoxes = 2;
+            var contraband = new[] { true, true, false };
+            var slots = new[]
+            {
+                ItemStack.Create(tofuBoxes, 10, 1.5), // spoils "first", but it is cardboard
+                ItemStack.Create(EconomyTestData.EggsIndex, 1, 3.0),
+            };
+            Assert.AreEqual(1, MuscleRules.PickConsumable(slots, 1.0, contraband));
+            Assert.AreEqual(-1, MuscleRules.PickConsumable(new[] { slots[0] }, 1.0, contraband));
+        }
+
+        [Test]
         public void TakeOne_RemovesOneUnit()
         {
             var slots = new[] { ItemStack.Create(EconomyTestData.EggsIndex, 2, 3.0) };

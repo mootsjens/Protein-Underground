@@ -47,14 +47,15 @@ namespace ProteinUnderground.Gains
 
         /// <summary>
         /// The stack to eat or drink: the fresh one that spoils first (disguised or not). -1 if nothing is fresh.
+        /// Only contraband is food: <paramref name="contraband"/> (by product index, null: every product) skips empty wrappers.
         /// </summary>
-        public static int PickConsumable(ItemStack[] slots, double now)
+        public static int PickConsumable(ItemStack[] slots, double now, bool[] contraband = null)
         {
             var best = -1;
             for (var i = 0; i < slots.Length; i++)
             {
                 var stack = slots[i];
-                if (stack.IsEmpty || Spoilage.IsSpoiled(stack, now))
+                if (stack.IsEmpty || Spoilage.IsSpoiled(stack, now) || !Law.SearchRules.IsContraband(stack.ProductIndex, contraband))
                     continue;
                 if (best < 0 || stack.SpoilAt < slots[best].SpoilAt)
                     best = i;

@@ -105,6 +105,18 @@
     -unity-text-align: middle-center;
 }
 
+/* Small line under the count: "(eggs)" in a wrapper, "empty" wrappers, "RISKY" for unwrapped contraband. */
+.mini-slot__tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    font-size: 9px;
+    -unity-text-align: lower-center;
+    white-space: nowrap;
+    color: rgb(215, 200, 235);
+}
+
 /* ---------- shared slot look ---------- */
 .mini-slot.slot--spoiled,
 .store-slot.slot--spoiled {
@@ -120,6 +132,19 @@
     border-top-color: rgb(200, 160, 240);
     border-left-color: rgb(200, 160, 240);
     border-right-color: rgb(200, 160, 240);
+}
+
+/* Contraband that is not wrapped: an officer takes it. */
+.mini-slot.slot--risky,
+.store-slot.slot--risky {
+    border-top-color: rgb(225, 75, 60);
+    border-left-color: rgb(225, 75, 60);
+    border-right-color: rgb(225, 75, 60);
+}
+
+.mini-slot.slot--risky .mini-slot__tag {
+    color: rgb(255, 120, 100);
+    -unity-font-style: bold;
 }
 
 /* ---------- panels ---------- */

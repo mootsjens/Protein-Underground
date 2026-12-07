@@ -135,3 +135,21 @@ state and one-shot RPCs that already exist: phone messages, `DealResolved`, `Sea
 the broadcast, team cash, and the local player's search and jail state. Each PC chooses its own sounds, pop-ups and log lines.
 Volumes are per PC (PlayerPrefs). The playtest log is `playtest_log.txt` in `Application.persistentDataPath`, next to the save,
 on every player's PC. See `docs/AUDIO_CREDITS.md` for the sounds and the mixer.
+
+## Wrapping goods (0.1.3)
+
+Empty wrappers (tofu boxes, oat-milk cartons) are ordinary backpack items, so they sync like any other stack and the team
+cover stock is gone (`SaveData.CoverStock` is still read from old saves but ignored). Only a stack whose `ItemStack.Cover` is set
+is disguised.
+
+- **Buying:** `DisguiseDirector.BuyRpc` puts a bundle of wrappers into the buyer's backpack (or answers `NoRoom`).
+- **Workbench:** `PackRpc` wraps every stack the backpack has wrappers for, one wrapper per unit, at once.
+- **By hand:** the local `WrapController` (hold R / Y) sends `StartWrapRpc(slot)`. The host keeps one job per client, times it
+  (`HeatSettings.WrapSecondsPerUnit` per unit), and cancels it if the player moves, is searched or jailed, or sends
+  `CancelWrapRpc` by letting go. When it finishes, the host checks the stack is unchanged, then applies the wrap. The client only
+  shows the hint, the progress bar and the tape sound, and keeps the player rooted (`FirstPersonController.WrapLocked`).
+- **Officers:** on the host, `OfficerNpc` treats a player it can see wrapping (`DisguiseDirector.IsWrapping`) as suspicious, with
+  `WrapSeenSuspicionMultiplier` and `WrapSeenHeatPerSecond`.
+- **Searches:** `ProductDefinition.IsContraband` (off for wrappers) feeds a mask into `SearchRules`: wrappers are never
+  confiscated and add nothing to the checkpoint chance. A search that finds `LooseWrapperThreshold` or more empty wrappers adds a
+  little heat and sends `LawNotice.LooseWrappers` (the officer's line index travels in the notice's `other` field).

@@ -18,5 +18,14 @@ namespace ProteinUnderground.Economy
             index >= 0 && index < Products.Count ? Products[index] : null;
 
         public int IndexOf(ProductDefinition product) => Products.IndexOf(product);
+
+        /// <summary>Which products are contraband, by index (for the search and eating rules).</summary>
+        public bool[] ContrabandMask()
+        {
+            var mask = new bool[Products.Count];
+            for (var i = 0; i < mask.Length; i++)
+                mask[i] = Products[i] == null || Products[i].IsContraband;
+            return mask;
+        }
     }
 }

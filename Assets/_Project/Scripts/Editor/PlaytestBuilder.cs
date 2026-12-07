@@ -19,7 +19,7 @@ namespace ProteinUnderground.Editor
     /// </summary>
     public static class PlaytestBuilder
     {
-        public const string Version = "0.1.2-greybox";
+        public const string Version = "0.1.3-greybox";
         const string k_ProfilePath = "Assets/Settings/Build Profiles/Windows Playtest.asset";
         const string k_WindowsPlatformGuid = "4e3c793746204150860bf175a9a41a05";
         const string k_BuildInfoFolder = "Assets/_Project/Resources";

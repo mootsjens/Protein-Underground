@@ -180,10 +180,10 @@ namespace ProteinUnderground.UI
                 var cover = disguises.GetCover(i);
                 if (cover == null)
                     continue;
-                var flag = disguises.Flag(i) >= cover.WarningLevel ? " (flagged!)" : string.Empty;
-                parts.Add($"{cover.PluralName}: {disguises.Stock(i)}{flag}");
+                if (disguises.Flag(i) >= cover.WarningLevel)
+                    parts.Add($"{cover.PluralName} FLAGGED");
             }
-            return parts.Count > 0 ? "Covers  " + string.Join("  ·  ", parts) : string.Empty;
+            return parts.Count > 0 ? "Ministry watching: " + string.Join("  ·  ", parts) : string.Empty;
         }
 
         void RefreshCrew(PlayerHeat local, GameState state)
@@ -317,6 +317,9 @@ namespace ProteinUnderground.UI
                 case LawNotice.CurfewSeen when local:
                     Push($"Out after curfew! An officer spotted you. Heat +{Mathf.RoundToInt(settings != null ? settings.CurfewHeat : 0)}.", true);
                     break;
+                case LawNotice.LooseWrappers when local:
+                    Push($"\"{SearchRules.Pick(settings != null ? settings.LooseWrapperLines : null, (int)other)}\" Heat +{Mathf.RoundToInt(settings != null ? settings.LooseWrapperHeat : 0)}.", true);
+                    break;
                 case LawNotice.Released:
                     Push(local ? "Released. Try to look less muscular." : $"{NameOf(clientId)} served their time and is out.", false);
                     break;
@@ -353,19 +356,33 @@ namespace ProteinUnderground.UI
             switch (result)
             {
                 case CoverRequestResult.Bought:
-                    Push($"Bought {count} {(cover != null ? cover.PluralName : "covers")}.", false);
+                    Push($"Bought {count} empty {(cover != null ? cover.PluralName : "wrappers")}. They're in your backpack: wrap goods at the bench (E) or by hand (hold R / Y).", false);
                     break;
                 case CoverRequestResult.Packed:
-                    Push($"Packed {count} {(count == 1 ? "stack" : "stacks")}. Looks extremely vegan.", false);
+                    Push($"Wrapped {count} {(count == 1 ? "stack" : "stacks")}. Looks extremely vegan.", false);
                     break;
                 case CoverRequestResult.NothingToPack:
-                    Push("Nothing to pack: you need fresh goods and a matching cover.", true);
+                    Push("Nothing to wrap: you need fresh, unwrapped goods.", true);
                     break;
                 case CoverRequestResult.NotEnoughCash:
                     Push("The team can't afford that.", true);
                     break;
                 case CoverRequestResult.TooFar:
                     Push("Too far away.", true);
+                    break;
+                case CoverRequestResult.NoRoom:
+                    Push("No room in your backpack for the empty wrappers.", true);
+                    break;
+                case CoverRequestResult.NeedWrappers:
+                    Push("Not enough empty wrappers: one per unit. Eggs go in tofu boxes, milk in oat-milk cartons.", true);
+                    break;
+                case CoverRequestResult.Wrapped:
+                    Push(cover != null && cover.Product != null
+                        ? $"Wrapped {cover.Product.FormatAmount(count)} in {cover.PluralName}. Looks extremely vegan."
+                        : "Wrapped. Looks extremely vegan.", false);
+                    break;
+                case CoverRequestResult.Busy:
+                    Push("You're busy.", true);
                     break;
             }
         }

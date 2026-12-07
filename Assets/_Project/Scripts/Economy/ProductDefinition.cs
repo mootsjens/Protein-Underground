@@ -27,6 +27,8 @@ namespace ProteinUnderground.Economy
         [Min(1)] public int MaxStack = 4;
         [Tooltip("Colour used for this product in the UI.")]
         public Color UiColor = Color.white;
+        [Tooltip("Banned goods: officers confiscate it, it can be eaten and it needs a wrapper to pass a search. Off for harmless things like empty wrappers.")]
+        public bool IsContraband = true;
 
         public string SpoiledName => $"Spoiled {DisplayName.ToLowerInvariant()}";
 

@@ -86,7 +86,7 @@ namespace ProteinUnderground.UI
             if (backpack == null || !backpack.IsSpawned)
                 return string.Empty;
             var slots = backpack.Snapshot();
-            var index = MuscleRules.PickConsumable(slots, state.Now);
+            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null);
             var overloaded = backpack.IsOverloaded ? "\nToo much stuff for a Noodle: no new pickups." : string.Empty;
             if (index < 0)
                 return "Train at the crate bench in the garage." + overloaded;

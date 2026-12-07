@@ -352,8 +352,8 @@ namespace ProteinUnderground.Audio
 
         void OnCoverAnswer(CoverRequestResult result, int coverIndex, int count)
         {
-            if (result == CoverRequestResult.Packed)
-                Play(SoundId.PackTape);
+            if (result == CoverRequestResult.Packed || result == CoverRequestResult.Wrapped)
+                Play(SoundId.PackTape); // hand wrapping also tapes while it runs (WrapController)
         }
 
         void OnMuscleAnswer(MuscleAnswer answer, int value)

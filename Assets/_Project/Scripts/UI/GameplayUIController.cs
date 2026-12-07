@@ -20,6 +20,7 @@ namespace ProteinUnderground.UI
         const string k_Spoiled = "slot--spoiled";
         const string k_Disguised = "slot--disguised";
         const string k_Over = "slot--over";
+        const string k_Risky = "slot--risky";
         const float k_ToastSeconds = 4f;
 
         /// <summary>True while a gameplay panel is open, or on the frame one was closed with Escape.</summary>
@@ -161,6 +162,8 @@ namespace ProteinUnderground.UI
                 slot.Q<Label>("name").AddToClassList("mini-slot__name");
                 slot.Add(new Label { name = "qty", pickingMode = PickingMode.Ignore });
                 slot.Q<Label>("qty").AddToClassList("mini-slot__qty");
+                slot.Add(new Label { name = "tag", pickingMode = PickingMode.Ignore });
+                slot.Q<Label>("tag").AddToClassList("mini-slot__tag");
                 m_BackpackBar.Add(slot);
                 m_MiniSlots.Add(slot);
             }
@@ -179,7 +182,14 @@ namespace ProteinUnderground.UI
                 var cover = product != null ? CoverOf(stack) : null;
                 slot.EnableInClassList(k_Spoiled, spoiled);
                 slot.EnableInClassList(k_Disguised, cover != null);
-                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.Short : product.DisplayName;
+                var wrapperOf = product != null ? WrapperCover(product) : null;
+                var risky = product != null && !spoiled && cover == null && product.IsContraband;
+                slot.EnableInClassList(k_Risky, risky);
+                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.Short : wrapperOf != null ? wrapperOf.Short : product.DisplayName;
+                slot.Q<Label>("tag").text = product == null || spoiled ? string.Empty
+                    : cover != null ? $"({product.DisplayName.ToLowerInvariant()})"
+                    : wrapperOf != null ? "empty"
+                    : risky ? "RISKY" : string.Empty;
                 slot.Q<Label>("qty").text = product == null ? string.Empty : stack.Quantity.ToString();
                 slot.style.borderBottomColor = product != null && !spoiled ? product.UiColor : new StyleColor(StyleKeyword.Null);
             }
@@ -369,6 +379,7 @@ namespace ProteinUnderground.UI
             button.EnableInClassList("store-slot--empty", product == null);
             button.EnableInClassList(k_Spoiled, spoiled);
             button.EnableInClassList(k_Disguised, false);
+            button.EnableInClassList(k_Risky, false);
             if (product == null)
             {
                 button.text = "empty";
@@ -385,8 +396,19 @@ namespace ProteinUnderground.UI
             var realDaysLeft = stack.SpoilAt - now;
             var cover = CoverOf(stack);
             button.EnableInClassList(k_Disguised, cover != null);
-            var hidden = cover != null ? $"\nhidden in a {cover.DisplayName.ToLowerInvariant()}" : string.Empty;
-            button.text = $"{product.DisplayName}\n{units}\nspoils in {FormatDuration(realDaysLeft)}{hidden}";
+            var wrapperOf = WrapperCover(product);
+            if (wrapperOf != null)
+            {
+                var forWhat = wrapperOf.Product != null ? wrapperOf.Product.DisplayName.ToLowerInvariant() : "goods";
+                button.text = $"Empty {wrapperOf.PluralName}\n{units}\nfor wrapping {forWhat}";
+                button.style.borderLeftColor = product.UiColor;
+                return;
+            }
+            var risky = cover == null && product.IsContraband;
+            button.EnableInClassList(k_Risky, risky);
+            var name = cover != null ? $"{cover.DisplayName} ({product.DisplayName.ToLowerInvariant()})" : product.DisplayName;
+            var note = cover != null ? "\nwrapped: looks vegan" : risky ? "\nRISKY: not wrapped" : string.Empty;
+            button.text = $"{name}\n{units}\nspoils in {FormatDuration(realDaysLeft)}{note}";
             button.style.borderLeftColor = product.UiColor;
         }
 
@@ -395,6 +417,10 @@ namespace ProteinUnderground.UI
             var disguises = Law.DisguiseDirector.Instance;
             return stack.IsDisguised && disguises != null ? disguises.GetCover(stack.CoverIndex) : null;
         }
+
+        /// <summary>The cover whose empty wrapper this product is (tofu boxes, oat-milk cartons), or null.</summary>
+        static Law.CoverDefinition WrapperCover(ProductDefinition product) =>
+            Law.DisguiseDirector.Instance != null ? Law.DisguiseDirector.Instance.CoverOfWrapper(product) : null;
 
         /// <summary>Game time left, in days and hours.</summary>
         static string FormatDuration(double days)

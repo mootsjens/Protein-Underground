@@ -15,9 +15,11 @@ MonoBehaviour:
   Id: oat_milk_carton
   DisplayName: Oat milk carton
   PluralName: oat milk cartons
+  ShortName: 
   Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  Wrapper: {fileID: 11400000, guid: ff4e09098bdf522429dfed0f5399dcde, type: 2}
   Price: 1
-  BundleSize: 4
+  BundleSize: 10
   Protection: 0.85
   FlaggedProtectionLoss: 0.8
   FlagPerUse: 12

@@ -75,6 +75,26 @@ namespace ProteinUnderground.Law
         [Tooltip("Real seconds a search takes.")]
         public float SearchSeconds = 3.5f;
 
+        [Header("Wrapping goods by hand")]
+        [Tooltip("Real seconds to wrap one unit away from the garage workbench (the bench is instant).")]
+        [Min(0.1f)] public float WrapSecondsPerUnit = 1.2f;
+        [Tooltip("An officer who sees you wrapping gets suspicious this many times faster than for carrying.")]
+        [Min(0f)] public float WrapSeenSuspicionMultiplier = 3f;
+        [Tooltip("Heat per second while an officer watches you wrap.")]
+        [Min(0f)] public float WrapSeenHeatPerSecond = 4f;
+        [Tooltip("Wrapping is cancelled if you are moved this far (metres) from where you started.")]
+        [Min(0.1f)] public float WrapMaxMove = 1.5f;
+        [Tooltip("A search that finds at least this many empty wrappers makes the officer wonder.")]
+        [Min(1)] public int LooseWrapperThreshold = 8;
+        [Tooltip("Heat for being searched with that many empty wrappers.")]
+        [Min(0f)] public float LooseWrapperHeat = 4f;
+        public string[] LooseWrapperLines =
+        {
+            "That's a lot of tofu boxes for one person.",
+            "All these empty oat cartons? Planning a very thirsty picnic?",
+            "Why do you carry so much packaging and so little food?",
+        };
+
         [Header("Lines")]
         public string[] SearchLines =
         {

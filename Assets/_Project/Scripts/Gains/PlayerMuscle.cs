@@ -197,7 +197,7 @@ namespace ProteinUnderground.Gains
             if (backpack == null)
                 return MuscleAnswer.NothingToEat;
             var slots = backpack.Snapshot();
-            var index = MuscleRules.PickConsumable(slots, state.Now);
+            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null);
             productIndex = MuscleRules.TakeOne(slots, index);
             if (productIndex < 0)
                 return MuscleAnswer.NothingToEat;

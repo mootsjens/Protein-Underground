@@ -14,6 +14,8 @@ namespace ProteinUnderground.Law
         Released,
         Bailed,
         CurfewSeen,
+        /// <summary>A search found a pile of empty wrappers (other = the officer line index).</summary>
+        LooseWrappers,
     }
 
     /// <summary>
@@ -106,13 +108,16 @@ namespace ProteinUnderground.Law
             return null;
         }
 
+        public static bool[] ContrabandMask() =>
+            GameState.Instance != null && GameState.Instance.Catalog != null ? GameState.Instance.Catalog.ContrabandMask() : null;
+
         static float[] CurrentProtections() =>
             DisguiseDirector.Instance != null ? DisguiseDirector.Instance.Protections() : new float[0];
 
         public static bool CarriesUndisguised(PlayerHeat player)
         {
             var backpack = player != null ? FindBackpack(player.NetworkObject) : null;
-            return backpack != null && SearchRules.CarriesUndisguised(backpack.Snapshot());
+            return backpack != null && SearchRules.CarriesUndisguised(backpack.Snapshot(), ContrabandMask());
         }
 
         // ================================================================ heat (host)
@@ -243,7 +248,9 @@ namespace ProteinUnderground.Law
 
             var heatBefore = target.Heat;
             var slots = backpack.Snapshot();
-            var outcome = SearchRules.Search(slots, CurrentProtections(), () => UnityEngine.Random.value);
+            var contraband = ContrabandMask();
+            var tooManyWrappers = SearchRules.TooManyWrappers(slots, contraband, m_Settings);
+            var outcome = SearchRules.Search(slots, CurrentProtections(), () => UnityEngine.Random.value, contraband);
             var verdict = SearchVerdict.Clean;
             var fine = 0;
             var units = outcome.UnitsFound;
@@ -264,6 +271,13 @@ namespace ProteinUnderground.Law
             target.ServerEndSearch();
             if (search.Officer != null)
                 search.Officer.ServerEndSearch(outcome.Caught);
+            // A pile of empty wrappers proves nothing, but the officer makes a note of it.
+            if (tooManyWrappers && verdict != SearchVerdict.Arrested)
+            {
+                ServerAddHeat(target, m_Settings.LooseWrapperHeat);
+                var wrapperLine = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.LooseWrapperLines.Length));
+                NoticeRpc(target.OwnerClientId, LawNotice.LooseWrappers, (ulong)wrapperLine);
+            }
             var lines = outcome.Caught ? m_Settings.CaughtLines : m_Settings.CleanLines;
             var line = UnityEngine.Random.Range(0, Mathf.Max(1, lines.Length));
             SearchResultRpc(target.OwnerClientId, verdict, units, fine, line);
@@ -282,7 +296,7 @@ namespace ProteinUnderground.Law
         int ServerArrest(PlayerHeat target, InventoryContainer backpack)
         {
             var slots = backpack.Snapshot();
-            var units = SearchRules.ConfiscateAll(slots);
+            var units = SearchRules.ConfiscateAll(slots, ContrabandMask());
             backpack.ServerApply(slots);
             var now = GameState.Instance != null ? GameState.Instance.Now : 0;
             var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.JailLines.Length));
@@ -409,7 +423,7 @@ namespace ProteinUnderground.Law
                 var backpack = FindBackpack(player.NetworkObject);
                 var slots = backpack != null ? backpack.Snapshot() : new ItemStack[0];
                 var chance = SearchRules.CheckpointChance(player.Heat, slots, CurrentProtections(), m_Settings,
-                    Regime.RegimeDirector.Modifiers.SearchMultipliers(GameState.Instance != null ? GameState.Instance.Catalog : null));
+                    Regime.RegimeDirector.Modifiers.SearchMultipliers(GameState.Instance != null ? GameState.Instance.Catalog : null), ContrabandMask());
                 if (m_CheckpointOfficer != null && UnityEngine.Random.value < chance &&
                     ServerStartSearch(player, m_CheckpointOfficer, SearchKind.Checkpoint))
                     continue;

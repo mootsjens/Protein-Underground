@@ -391,10 +391,7 @@ namespace ProteinUnderground.Days
 
             var disguises = DisguiseDirector.Instance;
             for (var i = 0; i < disguises.CoverCount; i++)
-            {
-                data.CoverStock.Add(disguises.Stock(i));
                 data.CoverFlags.Add(disguises.Flag(i));
-            }
             return data;
         }
 
@@ -429,7 +426,7 @@ namespace ProteinUnderground.Days
                 for (var i = 0; i < vendors.Count && i < data.VendorTrust.Count; i++)
                     vendors[i].ServerSetTrust(data.VendorTrust[i]);
 
-                DisguiseDirector.Instance.ServerLoad(data.CoverStock, data.CoverFlags);
+                DisguiseDirector.Instance.ServerLoad(data.CoverFlags);
                 Debug.Log($"Loaded the saved game: {GameClock.Format(data.Time)}, ${data.Cash}, {data.Players.Count} saved players.");
             }
             finally

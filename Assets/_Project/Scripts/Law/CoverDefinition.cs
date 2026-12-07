@@ -4,7 +4,8 @@ using UnityEngine;
 namespace ProteinUnderground.Law
 {
     /// <summary>
-    /// A disguise for one product, e.g. eggs packed in a "Tofu box". One cover hides one backpack stack.
+    /// A disguise for one product, e.g. eggs packed in a "Tofu box". Players carry empty wrappers (the
+    /// <see cref="Wrapper"/> product, one per unit) and wrap a stack at the workbench or by hand; only wrapped stacks are disguised.
     /// The Ministry notices covers the town uses a lot: each packed stack raises the cover's flag level,
     /// which fades over days, and a flagged cover protects much less.
     /// </summary>
@@ -19,9 +20,12 @@ namespace ProteinUnderground.Law
         public string ShortName;
         [Tooltip("The product this cover can hide.")]
         public ProductDefinition Product;
+        [Tooltip("The empty wrapper players carry in their backpack and put round the product (one per unit).")]
+        public ProductDefinition Wrapper;
+        [Tooltip("Price of one empty wrapper.")]
         [Min(0)] public int Price = 1;
-        [Tooltip("How many covers one purchase gives.")]
-        [Min(1)] public int BundleSize = 4;
+        [Tooltip("How many empty wrappers one purchase gives.")]
+        [Min(1)] public int BundleSize = 10;
 
         [Header("Protection")]
         [Tooltip("Chance that a searching officer misses a stack in this cover while it is not flagged.")]
