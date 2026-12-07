@@ -22,6 +22,9 @@ namespace ProteinUnderground.Sales
         [SerializeField] MeetingSpot[] m_Spots = new MeetingSpot[0];
         [Tooltip("Chance that a customer wants to meet at their own door instead of an alley spot.")]
         [Range(0f, 1f)] [SerializeField] float m_DoorMeetingChance = 0.4f;
+        [Header("Street sales (0.1.6)")]
+        [SerializeField] StreetSaleSettings m_StreetSettings;
+        [SerializeField] CitizenRoster m_Citizens;
 
         NetworkList<Order> m_Orders;
         NetworkList<PhoneMessage> m_Messages;
@@ -48,6 +51,12 @@ namespace ProteinUnderground.Sales
         public static event Action ServerOrderMissed;
         /// <summary>Host only: units of a product sold in a deal, and who sold them.</summary>
         public static event Action<int, int, ulong> ServerSold;
+
+        public StreetSaleSettings StreetSettings => m_StreetSettings;
+        public CitizenRoster Citizens => m_Citizens;
+
+        /// <summary>Raised on the client that made a street offer: outcome, money paid, line index, whether they liked the product.</summary>
+        public static event Action<OfferOutcome, int, int, bool> OfferResolved;
 
         public int CustomerCount => m_CustomerStates != null ? m_CustomerStates.Count : 0;
 
@@ -413,10 +422,11 @@ namespace ProteinUnderground.Sales
         }
 
         /// <summary>Server only: a customer saw a watcher and left the meeting.</summary>
-        public void ServerReportSpooked(int customerIndex, int orderId)
+        public void ServerReportSpooked(int customerIndex, int orderId, double backAt)
         {
+            // Value: the minute of the day they are back at the spot, so the text can say so.
             if (IsServer)
-                ServerAddMessage(customerIndex, MessageKind.Spooked, orderId, 0);
+                ServerAddMessage(customerIndex, MessageKind.Spooked, orderId, (int)Math.Floor(SalesRules.HourOfDay(backAt) * 60));
         }
 
         void ServerAddMessage(int customerIndex, MessageKind kind, int orderId, int value)
@@ -425,6 +435,177 @@ namespace ProteinUnderground.Sales
             while (m_Messages.Count >= k_MaxMessages)
                 m_Messages.RemoveAt(0);
             m_Messages.Add(new PhoneMessage { CustomerIndex = customerIndex, Kind = kind, OrderId = orderId, Time = now, Value = value });
+        }
+
+        // ================================================================ street offers (0.1.6)
+
+        const float k_OfferReach = 4.5f;
+        readonly Dictionary<ulong, double> m_LastOfferAt = new Dictionary<ulong, double>();
+
+        /// <summary>Local: offer goods to anyone. The host answers with <see cref="OfferResolved"/>.</summary>
+        public void RequestOffer(IOfferTarget target, int productIndex, int quantity, PriceTier tier)
+        {
+            if (target?.NetworkObject != null)
+                OfferRpc(target.NetworkObject, productIndex, quantity, tier);
+        }
+
+        [Rpc(SendTo.Server)]
+        void OfferRpc(NetworkObjectReference targetRef, int productIndex, int quantity, PriceTier tier, RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var outcome = ServerOffer(sender, targetRef, productIndex, quantity, tier, out var payment, out var liked);
+            var lines = m_StreetSettings != null ? StreetSaleRules.LinesFor(outcome, m_StreetSettings) : null;
+            var line = StreetSaleRules.PickLine(lines, UnityEngine.Random.value);
+            OfferResultRpc(outcome, payment, line, liked, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void OfferResultRpc(OfferOutcome outcome, int payment, int line, bool liked, RpcParams rpcParams) =>
+            OfferResolved?.Invoke(outcome, payment, line, liked);
+
+        OfferOutcome ServerOffer(ulong sender, NetworkObjectReference targetRef, int productIndex, int quantity, PriceTier tier,
+            out int payment, out bool liked)
+        {
+            payment = 0;
+            liked = false;
+            var state = GameState.Instance;
+            var s = m_StreetSettings;
+            if (state == null || s == null || !targetRef.TryGet(out var targetObject))
+                return OfferOutcome.Invalid;
+            var target = targetObject.GetComponent<IOfferTarget>();
+            var product = state.Catalog.Get(productIndex);
+            if (target == null || product == null || product.BaseSellPrice <= 0 || quantity < 1 || quantity > s.MaxQuantity)
+                return OfferOutcome.Invalid;
+            if (!NetworkManager.ConnectedClients.TryGetValue(sender, out var client) || client.PlayerObject == null)
+                return OfferOutcome.Invalid;
+            var heat = client.PlayerObject.GetComponentInChildren<Law.PlayerHeat>();
+            if (heat != null && heat.IsBusy)
+                return OfferOutcome.Invalid;
+            var playerPosition = client.PlayerObject.transform.position;
+            if (Vector3.Distance(playerPosition, targetObject.transform.position) > k_OfferReach)
+                return OfferOutcome.TooFar;
+            var backpack = FindBackpack(client.PlayerObject);
+            if (backpack == null)
+                return OfferOutcome.MissingStock;
+            var slots = backpack.Snapshot();
+            var now = state.Now;
+            if (SalesRules.CountFresh(slots, productIndex, now) < quantity)
+                return OfferOutcome.MissingStock;
+
+            var facts = target.ServerOfferTarget(product, productIndex);
+            liked = facts.Likes;
+            if (targetObject.TryGetComponent<CitizenNpc>(out var citizen))
+                citizen.ServerPause(playerPosition, 4f);
+            var key = targetObject.NetworkObjectId;
+            if (!facts.IsOfficer && m_LastOfferAt.TryGetValue(key, out var last) && StreetSaleRules.OnCooldown(last, now, s))
+                return OfferOutcome.NotNow;
+
+            var watched = false;
+            foreach (var officer in Law.OfficerNpc.All)
+            {
+                if (officer != null && officer.gameObject != targetObject.gameObject && officer.IsOnDuty && officer.CanSee(playerPosition + Vector3.up * 1.2f))
+                    watched = true;
+            }
+            var total = StreetSaleRules.TotalPrice(product, tier, quantity, s);
+            var outcome = StreetSaleRules.Resolve(facts, tier, total, watched, UnityEngine.Random.value, UnityEngine.Random.value, s);
+            m_LastOfferAt[key] = now;
+            var customerIndex = target.CustomerIndex;
+            var lawDirector = Law.HeatDirector.Instance;
+
+            switch (outcome)
+            {
+                case OfferOutcome.Bought:
+                    if (!SalesRules.TryTakeFresh(slots, productIndex, quantity, now, backpack.SpoilRate, product.ShelfLifeDays, out _))
+                        return OfferOutcome.MissingStock;
+                    backpack.ServerApply(slots);
+                    state.AddCash(total);
+                    payment = total;
+                    ServerDealDone?.Invoke();
+                    ServerSold?.Invoke(productIndex, quantity, sender);
+                    if (lawDirector != null)
+                        lawDirector.ServerReportDeal(sender, playerPosition);
+                    ServerAfterStreetSale(customerIndex, citizen);
+                    break;
+                case OfferOutcome.DeclinedAnnoyed:
+                    if (lawDirector != null && heat != null)
+                        lawDirector.ServerAddHeat(heat, s.AnnoyedHeat);
+                    if (customerIndex >= 0 && GetCustomerState(customerIndex).Known)
+                        ServerChangeLoyalty(customerIndex, s.LoyaltyOnAnnoyed);
+                    break;
+                case OfferOutcome.Reported:
+                    if (lawDirector != null && heat != null)
+                        lawDirector.ServerAddHeat(heat, s.ReportHeat);
+                    var nearest = NearestOfficer(playerPosition, s.ReportAlertRadius);
+                    if (nearest != null)
+                        nearest.ServerAddSuspicion(sender, 1f); // a full bar: they come straight over
+                    break;
+                case OfferOutcome.OfficerSearch:
+                    var officerNpc = targetObject.GetComponent<Law.OfficerNpc>();
+                    if (lawDirector != null && heat != null && officerNpc != null)
+                        lawDirector.ServerStartSearch(heat, officerNpc, Law.SearchKind.Patrol);
+                    break;
+            }
+            return outcome;
+        }
+
+        void ServerAfterStreetSale(int customerIndex, CitizenNpc citizen)
+        {
+            var s = m_StreetSettings;
+            if (customerIndex >= 0 && customerIndex < m_CustomerStates.Count)
+            {
+                var customerState = m_CustomerStates[customerIndex];
+                if (customerState.Known)
+                {
+                    customerState.Deals++;
+                    m_CustomerStates[customerIndex] = customerState;
+                    ServerChangeLoyalty(customerIndex, s.LoyaltyOnBuy);
+                }
+                else if (UnityEngine.Random.value < s.ContactChance)
+                {
+                    ServerMakeKnown(customerIndex, MessageKind.StreetContact, 0);
+                }
+                return;
+            }
+            if (citizen == null || UnityEngine.Random.value >= s.ReferralChance)
+                return;
+            // Someone they know is looking for a dealer.
+            var unknown = new List<int>();
+            for (var i = 0; i < m_CustomerStates.Count; i++)
+            {
+                if (!m_CustomerStates[i].Known)
+                    unknown.Add(i);
+            }
+            if (unknown.Count > 0)
+                ServerMakeKnown(unknown[UnityEngine.Random.Range(0, unknown.Count)], MessageKind.StreetReferral, citizen.CitizenIndex);
+        }
+
+        void ServerMakeKnown(int customerIndex, MessageKind kind, int value)
+        {
+            var known = m_CustomerStates[customerIndex];
+            known.Known = true;
+            m_CustomerStates[customerIndex] = known;
+            var now = GameState.Instance != null ? GameState.Instance.Now : 0;
+            m_NextOrderAt[customerIndex] = now + SalesRules.Hours(m_Settings.ReferralFirstOrderHours);
+            ServerAddMessage(customerIndex, kind, 0, value);
+        }
+
+        static Law.OfficerNpc NearestOfficer(Vector3 position, float radius)
+        {
+            Law.OfficerNpc best = null;
+            var bestDistance = radius;
+            foreach (var officer in Law.OfficerNpc.All)
+            {
+                // Only patrolling officers leave what they are doing; one on his post stays put.
+                if (officer == null || officer.Mode != Law.OfficerMode.Patrol)
+                    continue;
+                var distance = Vector3.Distance(officer.transform.position, position);
+                if (distance <= bestDistance)
+                {
+                    best = officer;
+                    bestDistance = distance;
+                }
+            }
+            return best;
         }
 
         // ================================================================ debug (host)

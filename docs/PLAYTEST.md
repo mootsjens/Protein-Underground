@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.5-greybox)
+# Protein Underground playtest (0.1.6-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.5-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.6-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.5-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.6-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -39,13 +39,13 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 |---|---|---|
 | Move or look | WASD and the mouse | Both sticks |
 | Sprint, jump, crouch | Shift, Space, Ctrl/C | Left stick press, A, B |
-| Use, talk, buy, deal, train, sleep | E | X / Square |
+| Use, talk, buy, deal, train, sleep, offer goods to anyone | E | X / Square |
 | Eat or drink one of your own goods | F | D-pad up |
 | Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
-| Burner phone | Tab | View / Select |
+| Burner phone (texts, map, contacts, decrees) | Tab | View / Select |
 | Pause | Esc | Start / Menu |
 
-With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out, and d-pad left/right moves a volume slider.
+With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out (out of a conversation first, then out of the phone), and d-pad left/right moves a volume slider.
 
 ## Sound
 
@@ -54,6 +54,22 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.6: sell to anyone, a map, and texts by person
+
+**Fixed: "I can't sell to customers who want to buy."** Two things got in the way. An unanswered order lapsed after two in-game hours (under two real minutes) and the pop-up only showed for 5 seconds, so orders disappeared while you were busy at Edda's. And a customer walking to the meeting spot turned back if an officer was anywhere within about 30 m of *them*, even a street away, and their text ("Abort. ABORT.") read as if the deal was off. It wasn't: they came back later, but nothing said so. Now you have three in-game hours to answer, with one reminder half-way; customers only check for officers once they are within 12 m of the spot (and "paranoid" ones look 20 m, not 30); and a spooked customer's text says when they'll be back and that the deal is still on.
+
+**Sell to anyone.** About ten citizens now wander the town. Their name shows when you're close. Walk up to anyone, a citizen or one of your customers, and press **E** to offer them something: pick what, how many, and the price (**cheap**, **fair** or **greedy**). The host decides what happens:
+
+- They **buy**: dirty cash on the spot. A stranger who buys may keep your number and start texting you orders, or pass it to a friend.
+- They **say no politely**, or **get annoyed** and make a scene (your heat goes up a little).
+- They **report you**: heat goes up and the nearest patrolling officer comes straight for you. Run, or hope you packed well.
+- Everyone has secret tastes, a budget and an opinion of the regime. Offering something they don't like, or a greedy price, makes a no (or worse) more likely, and so does an officer watching. Each person needs a couple of hours before they'll hear another offer.
+- Offering to an **officer** gets you searched on the spot. Please try it once.
+
+**The phone's new MAP tab** shows the town and Edda's farm from above, with you, your friends, the garage, Edda's farm and back table, the checkpoint, the fence gap and the jail. Officers are not on it. Accepted orders show as yellow dots with the customer's name and time. Pick one (on the map tab, or **SHOW ON MAP** in the conversation) to set a waypoint: a yellow beacon at the spot and a marker on your screen that points the way.
+
+**Texts are grouped by person**, like a real phone. TEXTS lists your conversations, newest first, with unread badges. Open one to see the chat and answer orders right in it (accept, ask for 10% or 25% more, or decline). Big Ron has his own conversation. Esc (or **B**) goes back to the list.
 
 ## Packing goods (new in 0.1.4, back table in 0.1.5)
 
@@ -84,6 +100,8 @@ Answer as many as you like. Short answers are fine.
 9. (Co-op) Did anyone end up with nothing to do?
 10. Did the end-of-day summary make you want to beat your score the next day?
 11. Which sound or effect (cash pop-up, checkpoint drumroll, sad trombone, siren) did you notice most? Was any of them annoying?
-12. If you could add or change one thing, what would it be?
+12. Did you try selling to strangers? Did the cheap, fair and greedy prices feel like a real choice, and did getting reported feel fair?
+13. Did the map and the waypoint help you find meeting spots? Did you ever miss an order or a customer, and why?
+14. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

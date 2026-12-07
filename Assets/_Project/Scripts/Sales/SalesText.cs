@@ -49,7 +49,14 @@ namespace ProteinUnderground.Sales
                 case MessageKind.DealLate: return customer.LateLine;
                 case MessageKind.Missed: return customer.AnnoyedLine;
                 case MessageKind.Ignored: return "Guess you're busy. Never mind.";
-                case MessageKind.Spooked: return customer.SpookedLine;
+                case MessageKind.Spooked:
+                    return message.Value > 0
+                        ? $"{customer.SpookedLine} (Back at the spot around {message.Value / 60:00}:{message.Value % 60:00}, the deal's still on.)"
+                        : customer.SpookedLine;
+                case MessageKind.StreetContact: return "Keeping your number. I'll text when I need more.";
+                case MessageKind.StreetReferral:
+                    var citizen = director.Citizens != null ? director.Citizens.Get(message.Value) : null;
+                    return customer.IntroLine.Replace("{referrer}", citizen != null ? citizen.DisplayName : "Someone on the street");
                 case MessageKind.Referral:
                     var referrer = roster.Get(message.Value);
                     return customer.IntroLine.Replace("{referrer}", referrer != null ? referrer.DisplayName : "A friend");

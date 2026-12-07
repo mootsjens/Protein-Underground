@@ -8,6 +8,10 @@
                 <ui:VisualElement name="dealsList" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="phoneHint" text="Tab: phone" class="phone-hint" picking-mode="Ignore" />
+            <ui:VisualElement name="waypointMarker" class="waypoint hidden" picking-mode="Ignore">
+                <ui:VisualElement name="waypointArrow" class="waypoint-arrow" picking-mode="Ignore" />
+                <ui:Label name="waypointLabel" text="" class="waypoint-label" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement name="notification" class="notification hidden" picking-mode="Ignore">
                 <ui:Label name="notificationTitle" text="" class="notification-title" picking-mode="Ignore" />
                 <ui:Label name="notificationText" text="" class="notification-text" picking-mode="Ignore" />
@@ -21,12 +25,34 @@
                     <ui:Label text="BurnerFone 3000" class="phone-brand" />
                 </ui:VisualElement>
                 <ui:VisualElement class="phone-tabs">
-                    <ui:Button name="messagesTab" text="MESSAGES" class="phone-tab phone-tab--active" />
+                    <ui:Button name="messagesTab" text="TEXTS" class="phone-tab phone-tab--active" />
+                    <ui:Button name="mapTab" text="MAP" class="phone-tab" />
                     <ui:Button name="contactsTab" text="CONTACTS" class="phone-tab" />
                     <ui:Button name="decreesTab" text="DECREES" class="phone-tab" />
                 </ui:VisualElement>
                 <ui:ScrollView name="phoneScroll" class="phone-scroll" />
                 <ui:Button name="phoneCloseButton" text="PUT AWAY (Tab / Esc)" class="game-button phone-close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="offerPanel" class="menu-backdrop offer-backdrop hidden">
+            <ui:VisualElement class="offer">
+                <ui:Label name="offerTitle" text="OFFER" class="offer-title" />
+                <ui:Label text="WHAT" class="offer-heading" />
+                <ui:VisualElement name="offerProducts" class="offer-row" />
+                <ui:Label text="HOW MANY" class="offer-heading" />
+                <ui:VisualElement class="offer-row">
+                    <ui:Button name="offerLess" text="-" class="offer-choice offer-step" />
+                    <ui:Label name="offerQuantity" text="1" class="offer-quantity" />
+                    <ui:Button name="offerMore" text="+" class="offer-choice offer-step" />
+                </ui:VisualElement>
+                <ui:Label text="PRICE" class="offer-heading" />
+                <ui:VisualElement name="offerPrices" class="offer-row" />
+                <ui:Label name="offerInfo" text="" class="offer-info" />
+                <ui:VisualElement class="offer-row offer-actions">
+                    <ui:Button name="offerSend" text="OFFER" class="game-button game-button--host offer-send" />
+                    <ui:Button name="offerCancel" text="NEVER MIND (Esc)" class="game-button game-button--secondary offer-cancel" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

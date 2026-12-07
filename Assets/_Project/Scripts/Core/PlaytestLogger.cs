@@ -27,6 +27,7 @@ namespace ProteinUnderground
         {
             SalesDirector.MessageReceived += OnPhoneMessage;
             SalesDirector.DealResolved += OnDealResolved;
+            SalesDirector.OfferResolved += OnOfferResolved;
             HeatDirector.SearchResolved += OnSearchResolved;
             HeatDirector.NoticeReceived += OnNotice;
             DayDirector.SummaryReceived += OnSummary;
@@ -37,6 +38,7 @@ namespace ProteinUnderground
         {
             SalesDirector.MessageReceived -= OnPhoneMessage;
             SalesDirector.DealResolved -= OnDealResolved;
+            SalesDirector.OfferResolved -= OnOfferResolved;
             HeatDirector.SearchResolved -= OnSearchResolved;
             HeatDirector.NoticeReceived -= OnNotice;
             DayDirector.SummaryReceived -= OnSummary;
@@ -96,10 +98,15 @@ namespace ProteinUnderground
                 case MessageKind.Ignored: Write($"Order #{message.OrderId} from {name} went unanswered"); break;
                 case MessageKind.Spooked: Write($"{name} got spooked (order #{message.OrderId})"); break;
                 case MessageKind.Referral: Write($"New customer {name} by referral"); break;
+                case MessageKind.StreetContact: Write($"New customer {name} from a street sale"); break;
+                case MessageKind.StreetReferral: Write($"New customer {name}, passed on by someone on the street"); break;
                 case MessageKind.CounterAccepted: Write($"{name} accepted the haggle on order #{message.OrderId}"); break;
                 case MessageKind.CounterRefused: Write($"{name} refused the haggle on order #{message.OrderId}"); break;
             }
         }
+
+        void OnOfferResolved(OfferOutcome outcome, int payment, int line, bool liked) =>
+            Write(payment > 0 ? $"My street offer: {outcome}, +${payment}" : $"My street offer: {outcome}{(liked ? string.Empty : " (didn't like it)")}");
 
         void OnDealResolved(DealResult result, int payment, int tip)
         {

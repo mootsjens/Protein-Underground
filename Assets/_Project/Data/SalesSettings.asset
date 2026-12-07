@@ -20,7 +20,7 @@ MonoBehaviour:
   OrdersFromHour: 7
   OrdersUntilHour: 19
   MaxOpenOrders: 4
-  ResponseHours: 2
+  ResponseHours: 3
   MinLeadHours: 1
   MaxLeadHours: 2
   WindowHours: 2
@@ -44,4 +44,6 @@ MonoBehaviour:
   MeetingRadius: 5
   SpookedHours: 0.4
   WatcherRangeCalm: 6
-  WatcherRangeParanoid: 30
+  WatcherRangeParanoid: 20
+  SpookCheckRadius: 12
+  ReminderShare: 0.5

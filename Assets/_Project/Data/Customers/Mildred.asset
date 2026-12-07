@@ -24,6 +24,7 @@ MonoBehaviour:
   BudgetPerOrder: 45
   Paranoia: 0.2
   HaggleTolerance: 0.5
+  RegimeLoyalty: 0.1
   HomePosition: {x: 6, y: 0, z: 45}
   KnownAtStart: 1
   Referrals:

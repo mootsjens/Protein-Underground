@@ -187,3 +187,27 @@ Two more packing spots (C and D) on a table by Granny Edda's barn, so goods boug
 checkpoint. They are ordinary entries in `DisguiseDirector.m_PackingSpots` (indexes 2 and 3), so packing there works exactly
 like at the garage bench. Edda's crates (`CoverStall` with `m_AtFarm`) send `BuyRpc(cover, atFarm: true)`; the host checks
 range against `m_FarmStalls` and charges `CoverDefinition.FarmPrice` per wrapper ($1.50, via `DisguiseRules.BundleCost`).
+
+## Street sales, the phone map and conversations (0.1.6)
+
+**Offers.** Anyone you can offer to implements `IOfferTarget`: `CitizenNpc` (in-scene NetworkObjects under `Sales/Citizens`,
+wandering on the host only), `CustomerNpc` when there is no deal at the spot, and `OfficerNpc` on patrol or post. The offer
+panel (`OfferPanel`, local UI) calls `SalesDirector.RequestOffer`, which sends `OfferRpc(NetworkObjectReference, product,
+quantity, tier)` to the host. The host checks range (4.5 m), whether the player is busy, fresh stock, the per-target cooldown
+and whether an officer can see the player, then rolls `StreetSaleRules.Resolve` with the target's hidden `OfferTarget` (likes,
+budget, regime loyalty, known customer and loyalty, officer). Only the host knows those values. Results: cash and stock change
+through the usual host-owned writers (`AddCash`, `TryTakeFresh`), heat through `HeatDirector.ServerAddHeat`, a report alerts the
+nearest **patrolling** officer within `ReportAlertRadius` with a full suspicion bar (so it chases), and an offer to an officer
+starts a search. The asker gets `OfferResultRpc(outcome, payment, line, liked)` only, with `RpcTarget.Single`. Tuning and the
+lines are in `Data/StreetSaleSettings.asset`; the citizens are in `Data/CitizenRoster.asset`.
+
+**Map.** `PhoneMap` renders the town once per client from above with a URP render request (people hidden, no fog) and copies
+it into a `Texture2D`. Pins are `MapPin` components under `Map` in the scene. Friends' markers read player transforms, which
+are already synced; officers are never drawn. The waypoint (`Waypoint`) is local only: a beacon in the world and a HUD marker.
+
+**Conversations.** Grouping is presentation: `PhoneThreads.Group` groups the synced texts and Big Ron's local tips by sender
+on each client, and read state is local. No new network state.
+
+**The selling fix.** Unanswered orders now lapse after `SalesSettings.ResponseHours` (raised to 3) with one reminder at
+`ReminderShare`; customers only check for watchers within `SpookCheckRadius` (12 m) of the spot; a spooked customer comes back
+at `SalesRules.SpookedBackAt`, which the host sends in the text so the player knows the deal is still on.

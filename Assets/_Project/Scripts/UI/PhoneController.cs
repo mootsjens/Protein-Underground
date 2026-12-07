@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using ProteinUnderground.Days;
 using ProteinUnderground.Economy;
+using ProteinUnderground.Law;
 using ProteinUnderground.Player;
 using ProteinUnderground.Regime;
 using ProteinUnderground.Sales;
@@ -10,32 +12,49 @@ using UnityEngine.UIElements;
 namespace ProteinUnderground.UI
 {
     /// <summary>
-    /// The burner phone: Messages (orders to accept, decline or counter) and Contacts (customers and
-    /// loyalty), plus a pop-up for new texts and a small list of today's deals on the HUD.
-    /// Display only: answers go to the host as requests.
+    /// The burner phone. Texts (conversations grouped by person, like a real phone, with order cards inside the thread),
+    /// Map (the town from above, your crew and the meeting spots of accepted orders), Contacts and Decrees. Plus the HUD
+    /// bits: the pop-up for new texts, today's deals, the unread count and the waypoint marker. Display only: answers go to
+    /// the host as requests.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class PhoneController : MonoBehaviour
     {
         const string k_Hidden = "hidden";
         const float k_NotificationSeconds = 5f;
+        const float k_MapHeight = 470f;
+        static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
 
-        enum Tab { Messages, Contacts, Decrees }
+        enum Tab { Messages, Map, Contacts, Decrees }
 
-        VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel;
-        Label m_NotificationTitle, m_NotificationText, m_PhoneClock;
-        Button m_MessagesTab, m_ContactsTab, m_DecreesTab, m_CloseButton;
+        [Tooltip("The area the map tab shows.")]
+        [SerializeField] MapSettings m_MapSettings;
+        [Tooltip("A tall marker in the world, moved to the waypoint (optional).")]
+        [SerializeField] GameObject m_Beacon;
+
+        VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel, m_WaypointMarker;
+        Label m_NotificationTitle, m_NotificationText, m_PhoneClock, m_PhoneHint, m_WaypointLabel;
+        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_CloseButton;
         ScrollView m_Scroll;
 
         InputAction m_ToggleAction, m_CloseAction;
         Tab m_Tab = Tab.Messages;
+        string m_OpenThread;
         bool m_Dirty = true;
+        bool m_ScrollToEnd;
         float m_NotificationUntil;
         float m_NextRefresh;
         SalesDirector m_Director;
 
+        // Live map markers (moved every frame while the map is open).
+        VisualElement m_MapFrame, m_MeMarker;
+        readonly List<(VisualElement marker, PlayerHeat player)> m_FriendMarkers = new List<(VisualElement, PlayerHeat)>();
+
+        static PhoneController s_Instance;
+
         void OnEnable()
         {
+            s_Instance = this;
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_Hud = root.Q("phoneHud");
             m_DealsBox = root.Q("dealsBox");
@@ -43,15 +62,21 @@ namespace ProteinUnderground.UI
             m_Notification = root.Q("notification");
             m_NotificationTitle = root.Q<Label>("notificationTitle");
             m_NotificationText = root.Q<Label>("notificationText");
+            m_PhoneHint = root.Q<Label>("phoneHint");
+            m_WaypointMarker = root.Q("waypointMarker");
+            m_WaypointLabel = root.Q<Label>("waypointLabel");
             m_Panel = root.Q("phonePanel");
             m_PhoneClock = root.Q<Label>("phoneClock");
             m_MessagesTab = root.Q<Button>("messagesTab");
+            m_MapTab = root.Q<Button>("mapTab");
             m_ContactsTab = root.Q<Button>("contactsTab");
             m_DecreesTab = root.Q<Button>("decreesTab");
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
             m_MessagesTab.clicked += ShowMessages;
+            if (m_MapTab != null)
+                m_MapTab.clicked += ShowMap;
             m_ContactsTab.clicked += ShowContacts;
             if (m_DecreesTab != null)
                 m_DecreesTab.clicked += ShowDecrees;
@@ -74,6 +99,8 @@ namespace ProteinUnderground.UI
         {
             Close();
             m_MessagesTab.clicked -= ShowMessages;
+            if (m_MapTab != null)
+                m_MapTab.clicked -= ShowMap;
             m_ContactsTab.clicked -= ShowContacts;
             if (m_DecreesTab != null)
                 m_DecreesTab.clicked -= ShowDecrees;
@@ -84,6 +111,8 @@ namespace ProteinUnderground.UI
             SetDirector(null);
             DisposeAction(ref m_ToggleAction, OnTogglePerformed);
             DisposeAction(ref m_CloseAction, OnClosePerformed);
+            if (s_Instance == this)
+                s_Instance = null;
         }
 
         static void DisposeAction(ref InputAction action, System.Action<InputAction.CallbackContext> handler)
@@ -110,7 +139,7 @@ namespace ProteinUnderground.UI
 
         void MarkDirty() => m_Dirty = true;
 
-        // ---------------------------------------------------------------- local texts (onboarding)
+        // ---------------------------------------------------------------- local texts (Big Ron) and read state
 
         struct LocalText
         {
@@ -119,9 +148,10 @@ namespace ProteinUnderground.UI
             public double Time;
         }
 
-        static readonly System.Collections.Generic.List<LocalText> s_LocalTexts = new System.Collections.Generic.List<LocalText>();
-        static readonly System.Collections.Generic.Queue<LocalText> s_PendingNotifications = new System.Collections.Generic.Queue<LocalText>();
-        static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
+        static readonly List<LocalText> s_LocalTexts = new List<LocalText>();
+        static readonly Queue<LocalText> s_PendingNotifications = new Queue<LocalText>();
+        static readonly Dictionary<string, double> s_LastRead = new Dictionary<string, double>();
+        static readonly HashSet<int> s_Reminded = new HashSet<int>();
 
         /// <summary>A text that only this player gets (Big Ron's tips). It pops up like any other text.</summary>
         public static void PushLocalText(string sender, string text, double time)
@@ -131,6 +161,18 @@ namespace ProteinUnderground.UI
             s_PendingNotifications.Enqueue(message);
             Audio.GameAudio.PlayLocal(Audio.SoundId.TextPing);
         }
+
+        /// <summary>Shows a pop-up on the HUD (used by the offer panel for answers).</summary>
+        public static void Toast(string title, string text, bool bad)
+        {
+            if (s_Instance != null)
+                s_Instance.ShowNotification(title, text, bad);
+        }
+
+        static string CustomerKey(int index) => "c" + index;
+        static string LocalKey(string sender) => "l" + sender;
+
+        // ---------------------------------------------------------------- update
 
         void Update()
         {
@@ -145,13 +187,18 @@ namespace ProteinUnderground.UI
                     Close();
                 s_LocalTexts.Clear();
                 s_PendingNotifications.Clear();
+                s_LastRead.Clear();
+                s_Reminded.Clear();
+                Waypoint.Clear();
+                UpdateBeacon();
                 return;
             }
 
             if (s_PendingNotifications.Count > 0 && Time.unscaledTime >= m_NotificationUntil - k_NotificationSeconds + 2.5f)
             {
                 var local = s_PendingNotifications.Dequeue();
-                ShowNotification($"NEW TEXT · {local.Sender}", local.Text + "   (Tab)", false);
+                var unread = UnreadIn(LocalKey(local.Sender), director);
+                ShowNotification(NotificationTitle(local.Sender, unread), local.Text + "   (Tab)", false);
                 m_NotificationUntil = Time.unscaledTime + k_NotificationSeconds + 3f; // tips are longer than orders
                 m_Dirty = true;
             }
@@ -160,12 +207,17 @@ namespace ProteinUnderground.UI
             {
                 m_NextRefresh = Time.unscaledTime + 1f;
                 RefreshDeals(director, state);
+                RemindUnanswered(director, state);
+                RefreshHint(director, state);
             }
+            UpdateWaypoint(director);
             if (PanelState.IsOpenBy(this))
             {
                 m_PhoneClock.text = SalesText.Clock(state.Now);
                 if (m_Dirty)
                     RebuildPanel(director, state);
+                if (m_Tab == Tab.Map)
+                    UpdateLiveMarkers();
             }
         }
 
@@ -186,8 +238,16 @@ namespace ProteinUnderground.UI
 
         void OnClosePerformed(InputAction.CallbackContext context)
         {
-            if (PanelState.IsOpenBy(this))
-                Close();
+            if (!PanelState.IsOpenBy(this))
+                return;
+            // Back out of a conversation first, like a phone's back button.
+            if (m_Tab == Tab.Messages && m_OpenThread != null)
+            {
+                m_OpenThread = null;
+                m_Dirty = true;
+                return;
+            }
+            Close();
         }
 
         void Close()
@@ -198,7 +258,15 @@ namespace ProteinUnderground.UI
 
         void ShowMessages()
         {
+            if (m_Tab == Tab.Messages)
+                m_OpenThread = null; // tapping TEXTS again goes back to the list
             m_Tab = Tab.Messages;
+            m_Dirty = true;
+        }
+
+        void ShowMap()
+        {
+            m_Tab = Tab.Map;
             m_Dirty = true;
         }
 
@@ -214,7 +282,18 @@ namespace ProteinUnderground.UI
             m_Dirty = true;
         }
 
+        void OpenThread(string key)
+        {
+            m_Tab = Tab.Messages;
+            m_OpenThread = key;
+            m_ScrollToEnd = true;
+            m_Dirty = true;
+        }
+
         // ---------------------------------------------------------------- notifications
+
+        static string NotificationTitle(string sender, int unread) =>
+            unread > 1 ? $"NEW TEXT · {sender} ({unread} unread)" : $"NEW TEXT · {sender}";
 
         void OnMessageReceived(PhoneMessage message)
         {
@@ -223,9 +302,10 @@ namespace ProteinUnderground.UI
             if (director == null || state == null)
                 return;
             var customer = director.Roster.Get(message.CustomerIndex);
-            var title = customer != null ? $"NEW TEXT · {customer.DisplayName}" : "NEW TEXT";
+            var name = customer != null ? customer.DisplayName : "Unknown";
             var bad = message.Kind == MessageKind.Missed || message.Kind == MessageKind.Spooked || message.Kind == MessageKind.Ignored;
-            ShowNotification(title, SalesText.MessageLine(message, director.Roster, director, state.Catalog) + "   (Tab)", bad);
+            ShowNotification(NotificationTitle(name, UnreadIn(CustomerKey(message.CustomerIndex), director)),
+                SalesText.MessageLine(message, director.Roster, director, state.Catalog) + "   (Tab)", bad);
             m_Dirty = true;
         }
 
@@ -243,6 +323,42 @@ namespace ProteinUnderground.UI
             m_NotificationText.text = text;
             m_Notification.EnableInClassList("notification--bad", bad);
             m_NotificationUntil = Time.unscaledTime + k_NotificationSeconds;
+        }
+
+        void RemindUnanswered(SalesDirector director, GameState state)
+        {
+            for (var i = 0; i < director.OrderCount; i++)
+            {
+                var order = director.GetOrderAt(i);
+                if (s_Reminded.Contains(order.Id) || !SalesRules.NeedsReminder(order, state.Now, director.Settings))
+                    continue;
+                s_Reminded.Add(order.Id);
+                var customer = director.Roster.Get(order.CustomerIndex);
+                ShowNotification($"STILL WAITING · {customer?.DisplayName}",
+                    $"{customer?.DisplayName} wants an answer about {SalesText.Amount(order, state.Catalog)}. Answer soon or they move on.   (Tab)", true);
+                Audio.GameAudio.PlayLocal(Audio.SoundId.TextPing);
+            }
+        }
+
+        void RefreshHint(SalesDirector director, GameState state)
+        {
+            if (m_PhoneHint == null)
+                return;
+            var threads = BuildThreads(director, out _, out _);
+            var unread = PhoneThreads.TotalUnread(threads);
+            var pending = 0;
+            for (var i = 0; i < director.OrderCount; i++)
+            {
+                if (director.GetOrderAt(i).State == OrderState.Pending)
+                    pending++;
+            }
+            var text = "Tab: phone";
+            if (unread > 0)
+                text += $"  ·  {unread} unread";
+            if (pending > 0)
+                text += pending == 1 ? "  ·  1 order to answer" : $"  ·  {pending} orders to answer";
+            m_PhoneHint.text = text;
+            m_PhoneHint.EnableInClassList("phone-hint--alert", pending > 0);
         }
 
         // ---------------------------------------------------------------- HUD deals list
@@ -270,110 +386,336 @@ namespace ProteinUnderground.UI
             SetVisible(m_DealsBox, any);
         }
 
+        // ---------------------------------------------------------------- waypoint
+
+        void SetWaypoint(SalesDirector director, Order order)
+        {
+            if (Waypoint.Active && Waypoint.OrderId == order.Id)
+            {
+                Waypoint.Clear();
+            }
+            else
+            {
+                var customer = director.Roster.Get(order.CustomerIndex);
+                Waypoint.Set(director.SpotPosition(order), $"{customer?.DisplayName} · {director.SpotName(order)}", order.Id);
+            }
+            m_Dirty = true;
+        }
+
+        void UpdateWaypoint(SalesDirector director)
+        {
+            // The waypoint goes away with its order.
+            if (Waypoint.Active && Waypoint.OrderId > 0
+                && (!director.TryGetOrder(Waypoint.OrderId, out var order) || order.State != OrderState.Accepted))
+            {
+                Waypoint.Clear();
+                m_Dirty = true;
+            }
+            UpdateBeacon();
+
+            var camera = Camera.main;
+            var panel = m_WaypointMarker?.panel;
+            if (!Waypoint.Active || camera == null || panel == null || FirstPersonController.Local == null)
+            {
+                SetVisible(m_WaypointMarker, false);
+                return;
+            }
+            var target = Waypoint.Position + Vector3.up * 2.2f;
+            var screen = camera.WorldToScreenPoint(target);
+            var behind = screen.z < 0f;
+            if (behind)
+                screen = new Vector3(Screen.width - screen.x, Screen.height - screen.y, 0f); // mirror so it points the right way
+            const float margin = 40f;
+            var clamped = behind || screen.x < margin || screen.x > Screen.width - margin || screen.y < margin || screen.y > Screen.height - margin;
+            if (clamped)
+            {
+                var centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+                var dir = new Vector2(screen.x, screen.y) - centre;
+                if (behind && dir.y > 0f)
+                    dir.y = -dir.y; // behind you: show it at the bottom edge
+                if (dir.sqrMagnitude < 1f)
+                    dir = Vector2.down;
+                var scale = Mathf.Min((centre.x - margin) / Mathf.Max(1f, Mathf.Abs(dir.x)), (centre.y - margin) / Mathf.Max(1f, Mathf.Abs(dir.y)));
+                var edge = centre + dir * scale;
+                screen = new Vector3(edge.x, edge.y, 0f);
+            }
+            var local = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
+            // Keep the whole label on screen: the label is centred on the marker, so stay half its width from the edges.
+            var half = Mathf.Max(80f, m_WaypointLabel.resolvedStyle.width * 0.5f) + 8f;
+            var panelWidth = panel.visualTree.layout.width;
+            if (panelWidth > half * 2f)
+                local.x = Mathf.Clamp(local.x, half, panelWidth - half);
+            m_WaypointMarker.style.left = local.x;
+            m_WaypointMarker.style.top = local.y;
+            var distance = Vector3.Distance(FirstPersonController.Local.transform.position, Waypoint.Position);
+            m_WaypointLabel.text = $"{Waypoint.Label} · {distance:0} m";
+            SetVisible(m_WaypointMarker, true);
+        }
+
+        void UpdateBeacon()
+        {
+            if (m_Beacon == null)
+                return;
+            if (m_Beacon.activeSelf != Waypoint.Active)
+                m_Beacon.SetActive(Waypoint.Active);
+            if (Waypoint.Active)
+                m_Beacon.transform.position = Waypoint.Position;
+        }
+
         // ---------------------------------------------------------------- phone content
 
         void RebuildPanel(SalesDirector director, GameState state)
         {
             m_Dirty = false;
+            var focusedText = (m_Panel.focusController?.focusedElement as Button)?.text;
             m_MessagesTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Messages);
+            m_MapTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Map);
             m_ContactsTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Contacts);
-            if (m_DecreesTab != null)
-                m_DecreesTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Decrees);
+            m_DecreesTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Decrees);
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
-            if (m_Tab == Tab.Messages)
-                BuildMessages(director, state);
-            else if (m_Tab == Tab.Contacts)
-                BuildContacts(director);
+            m_MapFrame = null;
+            m_MeMarker = null;
+            m_FriendMarkers.Clear();
+            switch (m_Tab)
+            {
+                case Tab.Messages:
+                    if (m_OpenThread != null)
+                        BuildThread(director, state, m_OpenThread);
+                    else
+                        BuildThreadList(director, state);
+                    break;
+                case Tab.Map:
+                    BuildMap(director, state);
+                    break;
+                case Tab.Contacts:
+                    BuildContacts(director);
+                    break;
+                default:
+                    BuildDecrees(state);
+                    break;
+            }
+            if (m_ScrollToEnd)
+            {
+                m_ScrollToEnd = false;
+                m_Scroll.schedule.Execute(() => m_Scroll.scrollOffset = new Vector2(0f, float.MaxValue)).StartingIn(30);
+            }
             else
-                BuildDecrees(state);
-            m_Scroll.scrollOffset = scroll;
+            {
+                m_Scroll.scrollOffset = scroll;
+            }
+            RestoreFocus(focusedText);
         }
 
-        void BuildMessages(SalesDirector director, GameState state)
+        /// <summary>
+        /// Gamepads need something focused to move from. Rebuilding drops the focused button, so focus the button with the
+        /// same text again (the same row or card), or else the first button on the screen.
+        /// </summary>
+        void RestoreFocus(string focusedText)
         {
-            if (director.MessageCount == 0 && s_LocalTexts.Count == 0)
+            m_Scroll.schedule.Execute(() =>
+            {
+                if (!PanelState.IsOpenBy(this))
+                    return;
+                var current = m_Panel.focusController?.focusedElement as VisualElement;
+                if (current != null && current.panel != null && m_Panel.Contains(current))
+                    return;
+                Button first = null, same = null;
+                m_Scroll.Query<Button>().ForEach(b =>
+                {
+                    if (!b.enabledInHierarchy)
+                        return;
+                    first ??= b;
+                    if (same == null && focusedText != null && b.text == focusedText)
+                        same = b;
+                });
+                (same ?? first ?? m_MessagesTab)?.Focus();
+            }).StartingIn(20);
+        }
+
+
+        // ---------------------------------------------------------------- texts: grouping
+
+        List<PhoneThread> BuildThreads(SalesDirector director, out List<string> keys, out List<double> times)
+        {
+            keys = new List<string>();
+            times = new List<double>();
+            for (var i = 0; i < director.MessageCount; i++)
+            {
+                var message = director.GetMessageAt(i);
+                keys.Add(CustomerKey(message.CustomerIndex));
+                times.Add(message.Time);
+            }
+            foreach (var local in s_LocalTexts)
+            {
+                keys.Add(LocalKey(local.Sender));
+                times.Add(local.Time);
+            }
+            return PhoneThreads.Group(keys, times, s_LastRead);
+        }
+
+        int UnreadIn(string key, SalesDirector director)
+        {
+            foreach (var thread in BuildThreads(director, out _, out _))
+            {
+                if (thread.Key == key)
+                    return thread.Unread;
+            }
+            return 0;
+        }
+
+        (string name, Color color) Sender(string key, SalesDirector director)
+        {
+            if (key.StartsWith("l"))
+                return (key.Substring(1), k_LocalTextColor);
+            var customer = int.TryParse(key.Substring(1), out var index) ? director.Roster.Get(index) : null;
+            return customer != null ? (customer.DisplayName, customer.Color) : ("Unknown", Color.gray);
+        }
+
+        string TextOf(int item, SalesDirector director, GameState state) =>
+            item < director.MessageCount
+                ? SalesText.MessageLine(director.GetMessageAt(item), director.Roster, director, state.Catalog)
+                : s_LocalTexts[item - director.MessageCount].Text;
+
+        static string Stamp(double time, double now) =>
+            GameClock.DayNumber(time) == GameClock.DayNumber(now) ? SalesText.Clock(time) : $"Day {GameClock.DayNumber(time)}";
+
+        void BuildThreadList(SalesDirector director, GameState state)
+        {
+            var threads = BuildThreads(director, out _, out var times);
+            if (threads.Count == 0)
             {
                 AddEmpty("No texts yet. Your customers are still waking up.");
                 return;
             }
-            // Newest first, the local tips merged in by time.
-            var local = s_LocalTexts.Count - 1;
-            for (var i = director.MessageCount - 1; i >= -1; i--)
+            foreach (var thread in threads)
             {
-                var nextTime = i >= 0 ? director.GetMessageAt(i).Time : double.NegativeInfinity;
-                while (local >= 0 && s_LocalTexts[local].Time >= nextTime)
-                    AddLocalText(s_LocalTexts[local--]);
-                if (i < 0)
-                    break;
-                var message = director.GetMessageAt(i);
-                var customer = director.Roster.Get(message.CustomerIndex);
-                if (customer == null)
-                    continue;
-
-                var box = new VisualElement();
-                box.AddToClassList("message");
-                box.style.borderLeftColor = customer.Color;
-                var head = new VisualElement();
-                head.AddToClassList("message-head");
-                var name = new Label(customer.DisplayName);
-                name.AddToClassList("message-name");
-                name.style.color = Color.Lerp(customer.Color, Color.white, 0.35f);
-                var time = new Label($"Day {GameClock.DayNumber(message.Time)}, {SalesText.Clock(message.Time)}");
-                time.AddToClassList("message-time");
-                head.Add(name);
-                head.Add(time);
-                box.Add(head);
-                var text = new Label(SalesText.MessageLine(message, director.Roster, director, state.Catalog));
-                text.AddToClassList("message-text");
-                box.Add(text);
-
-                if (message.Kind == MessageKind.OrderRequest && director.TryGetOrder(message.OrderId, out var order))
-                    AddOrderControls(box, director, order);
-                m_Scroll.Add(box);
+                var (name, color) = Sender(thread.Key, director);
+                var key = thread.Key;
+                var row = new Button(() => OpenThread(key));
+                row.AddToClassList("thread-row");
+                row.EnableInClassList("thread-row--unread", thread.Unread > 0);
+                var avatar = new Label(name.Length > 0 ? name.Substring(0, 1).ToUpperInvariant() : "?");
+                avatar.AddToClassList("thread-avatar");
+                avatar.style.backgroundColor = color;
+                row.Add(avatar);
+                var body = new VisualElement();
+                body.AddToClassList("thread-body");
+                var top = new VisualElement();
+                top.AddToClassList("thread-top");
+                var nameLabel = new Label(name);
+                nameLabel.AddToClassList("thread-name");
+                nameLabel.style.color = Color.Lerp(color, Color.white, 0.35f);
+                top.Add(nameLabel);
+                var time = new Label(Stamp(thread.LastTime, state.Now));
+                time.AddToClassList("thread-time");
+                top.Add(time);
+                body.Add(top);
+                var preview = new Label(PhoneThreads.Preview(TextOf(thread.LastItem, director, state)) + PendingNote(thread, director));
+                preview.AddToClassList("thread-preview");
+                body.Add(preview);
+                row.Add(body);
+                if (thread.Unread > 0)
+                {
+                    var badge = new Label(thread.Unread.ToString());
+                    badge.AddToClassList("unread-badge");
+                    row.Add(badge);
+                }
+                m_Scroll.Add(row);
             }
         }
 
-        void AddLocalText(LocalText message)
+        string PendingNote(PhoneThread thread, SalesDirector director)
         {
-            var box = new VisualElement();
-            box.AddToClassList("message");
-            box.style.borderLeftColor = k_LocalTextColor;
-            var head = new VisualElement();
-            head.AddToClassList("message-head");
-            var name = new Label(message.Sender);
-            name.AddToClassList("message-name");
-            name.style.color = k_LocalTextColor;
-            var time = new Label($"Day {GameClock.DayNumber(message.Time)}, {SalesText.Clock(message.Time)}");
-            time.AddToClassList("message-time");
-            head.Add(name);
-            head.Add(time);
-            box.Add(head);
-            var text = new Label(message.Text);
-            text.AddToClassList("message-text");
-            box.Add(text);
-            m_Scroll.Add(box);
+            if (!thread.Key.StartsWith("c") || !int.TryParse(thread.Key.Substring(1), out var index))
+                return string.Empty;
+            for (var i = 0; i < director.OrderCount; i++)
+            {
+                var order = director.GetOrderAt(i);
+                if (order.CustomerIndex == index && order.State == OrderState.Pending)
+                    return "  · needs an answer";
+            }
+            return string.Empty;
         }
 
-        void AddOrderControls(VisualElement box, SalesDirector director, Order order)
+        void BuildThread(SalesDirector director, GameState state, string key)
         {
+            var threads = BuildThreads(director, out _, out var times);
+            var thread = threads.Find(t => t.Key == key);
+            var (name, color) = Sender(key, director);
+
+            var header = new VisualElement();
+            header.AddToClassList("thread-header");
+            var back = new Button(() => { m_OpenThread = null; m_Dirty = true; }) { text = "< BACK" };
+            back.AddToClassList("thread-back");
+            header.Add(back);
+            var title = new Label(name);
+            title.AddToClassList("thread-title");
+            title.style.color = Color.Lerp(color, Color.white, 0.35f);
+            header.Add(title);
+            m_Scroll.Add(header);
+
+            if (thread == null)
+            {
+                AddEmpty("Nothing here yet.");
+                return;
+            }
+            foreach (var item in thread.Items)
+            {
+                var bubble = new VisualElement();
+                bubble.AddToClassList("bubble");
+                var text = new Label(TextOf(item, director, state));
+                text.AddToClassList("bubble-text");
+                bubble.Add(text);
+                if (item < director.MessageCount)
+                {
+                    var message = director.GetMessageAt(item);
+                    if (message.Kind == MessageKind.OrderRequest && director.TryGetOrder(message.OrderId, out var order))
+                        AddOrderCard(bubble, director, order);
+                    else if (message.Kind == MessageKind.Spooked && director.TryGetOrder(message.OrderId, out var spooked) && spooked.State == OrderState.Accepted)
+                        AddOrderCard(bubble, director, spooked);
+                }
+                var time = new Label($"Day {GameClock.DayNumber(times[item])}, {SalesText.Clock(times[item])}");
+                time.AddToClassList("bubble-time");
+                bubble.Add(time);
+                m_Scroll.Add(bubble);
+            }
+            // Reading the thread clears its badge.
+            s_LastRead[key] = thread.LastTime;
+        }
+
+        void AddOrderCard(VisualElement bubble, SalesDirector director, Order order)
+        {
+            var card = new VisualElement();
+            card.AddToClassList("order-card");
             var status = new Label();
             status.AddToClassList("order-status");
+            card.Add(status);
             switch (order.State)
             {
                 case OrderState.Pending:
                     status.text = order.Countered ? $"Offer: ${order.Price}. No more haggling." : $"Offer: ${order.Price}";
-                    box.Add(status);
                     var buttons = new VisualElement();
                     buttons.AddToClassList("order-buttons");
                     buttons.Add(OrderButton("ACCEPT", "order-button--accept", () => director.RequestResponse(order.Id, OrderResponse.Accept), true));
                     buttons.Add(OrderButton("+10%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter10), !order.Countered));
                     buttons.Add(OrderButton("+25%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter25), !order.Countered));
                     buttons.Add(OrderButton("DECLINE", "order-button--decline", () => director.RequestResponse(order.Id, OrderResponse.Decline), true));
-                    box.Add(buttons);
-                    return;
+                    card.Add(buttons);
+                    break;
                 case OrderState.Accepted:
                     status.text = $"ON · ${order.Price} · {director.SpotName(order)} · {SalesText.Window(order)}";
+                    var row = new VisualElement();
+                    row.AddToClassList("order-buttons");
+                    var active = Waypoint.Active && Waypoint.OrderId == order.Id;
+                    row.Add(OrderButton(active ? "WAYPOINT SET" : "SHOW ON MAP", "order-button--map", () =>
+                    {
+                        if (!(Waypoint.Active && Waypoint.OrderId == order.Id))
+                            SetWaypoint(director, order);
+                        m_Tab = Tab.Map;
+                        m_Dirty = true;
+                    }, true));
+                    card.Add(row);
                     break;
                 case OrderState.Completed:
                     status.text = "DONE";
@@ -392,7 +734,7 @@ namespace ProteinUnderground.UI
                     status.AddToClassList("order-status--bad");
                     break;
             }
-            box.Add(status);
+            bubble.Add(card);
         }
 
         static Button OrderButton(string text, string extraClass, System.Action onClick, bool enabled)
@@ -404,6 +746,137 @@ namespace ProteinUnderground.UI
             button.SetEnabled(enabled);
             return button;
         }
+
+        // ---------------------------------------------------------------- map
+
+        void BuildMap(SalesDirector director, GameState state)
+        {
+            if (m_MapSettings == null)
+            {
+                AddEmpty("No map on this phone. (Run the 0.1.6 setup.)");
+                return;
+            }
+            var s = m_MapSettings;
+            var frame = new VisualElement();
+            frame.AddToClassList("map-frame");
+            frame.style.height = k_MapHeight;
+            frame.style.width = k_MapHeight * s.Size.x / s.Size.y;
+            var image = new Image { image = PhoneMap.Get(s), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
+            image.AddToClassList("map-image");
+            frame.Add(image);
+            m_Scroll.Add(frame);
+            m_MapFrame = frame;
+
+            foreach (var pin in MapPin.All)
+                AddPin(frame, PhoneMap.ToMap(pin.transform.position, s), pin.Label, pin.Color, null, null);
+
+            var anyOrders = false;
+            for (var i = 0; i < director.OrderCount; i++)
+            {
+                var order = director.GetOrderAt(i);
+                if (order.State != OrderState.Accepted)
+                    continue;
+                anyOrders = true;
+                var customer = director.Roster.Get(order.CustomerIndex);
+                var waypoint = Waypoint.Active && Waypoint.OrderId == order.Id;
+                var meeting = AddPin(frame, PhoneMap.ToMap(director.SpotPosition(order), s), $"{customer?.DisplayName} {SalesText.Clock(order.WindowStart)}",
+                    new Color(0.98f, 0.84f, 0.27f), "map-pin--meeting", "map-label--meeting");
+                meeting.EnableInClassList("map-pin--waypoint", waypoint);
+            }
+
+            // You and your crew (moved every frame by UpdateLiveMarkers). Officers are not on the map.
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null || player.IsOwner)
+                    continue;
+                var marker = AddPin(frame, PhoneMap.ToMap(player.transform.position, s), player.DisplayName, new Color(0.47f, 0.9f, 0.55f), "map-pin--friend", null);
+                m_FriendMarkers.Add((marker, player));
+            }
+            m_MeMarker = new VisualElement { pickingMode = PickingMode.Ignore };
+            m_MeMarker.AddToClassList("map-pin");
+            m_MeMarker.AddToClassList("map-pin--me");
+            var nose = new VisualElement { pickingMode = PickingMode.Ignore };
+            nose.AddToClassList("map-nose");
+            m_MeMarker.Add(nose);
+            frame.Add(m_MeMarker);
+            UpdateLiveMarkers();
+
+            // Accepted orders: pick one to set a waypoint.
+            if (!anyOrders)
+            {
+                AddNote("Accepted orders show up here as yellow dots. Pick one to get a waypoint.");
+            }
+            else
+            {
+                AddNote("Pick a deal to set a waypoint:");
+                for (var i = 0; i < director.OrderCount; i++)
+                {
+                    var order = director.GetOrderAt(i);
+                    if (order.State != OrderState.Accepted)
+                        continue;
+                    var customer = director.Roster.Get(order.CustomerIndex);
+                    var active = Waypoint.Active && Waypoint.OrderId == order.Id;
+                    var captured = order;
+                    var row = new Button(() => SetWaypoint(director, captured))
+                    {
+                        text = $"{(active ? "> " : string.Empty)}{customer?.DisplayName} · {SalesText.Amount(order, state.Catalog)} · {director.SpotName(order)} · {SalesText.Window(order)}",
+                    };
+                    row.AddToClassList("map-row");
+                    row.EnableInClassList("map-row--active", active);
+                    m_Scroll.Add(row);
+                }
+            }
+            AddNote("Officers aren't on the map. Keep your eyes open.");
+        }
+
+        VisualElement AddPin(VisualElement frame, Vector2 map, string label, Color color, string pinClass, string labelClass)
+        {
+            var pin = new VisualElement { pickingMode = PickingMode.Ignore };
+            pin.AddToClassList("map-pin");
+            if (pinClass != null)
+                pin.AddToClassList(pinClass);
+            pin.style.backgroundColor = color;
+            Place(pin, map);
+            frame.Add(pin);
+            if (!string.IsNullOrEmpty(label))
+            {
+                var text = new Label(label) { pickingMode = PickingMode.Ignore };
+                text.AddToClassList("map-label");
+                if (labelClass != null)
+                    text.AddToClassList(labelClass);
+                pin.Add(text);
+                // Labels on the right half go to the left of the pin so the frame edge does not cut them off.
+                if (map.x > 0.55f)
+                    text.AddToClassList("map-label--left");
+                text.style.top = 4;
+            }
+            return pin;
+        }
+
+        static void Place(VisualElement element, Vector2 map)
+        {
+            element.style.left = Length.Percent(Mathf.Clamp01(map.x) * 100f);
+            element.style.top = Length.Percent(Mathf.Clamp01(map.y) * 100f);
+        }
+
+        void UpdateLiveMarkers()
+        {
+            if (m_MapFrame == null || m_MapSettings == null)
+                return;
+            var me = FirstPersonController.Local;
+            if (m_MeMarker != null && me != null)
+            {
+                Place(m_MeMarker, PhoneMap.ToMap(me.transform.position, m_MapSettings));
+                m_MeMarker.style.rotate = new Rotate(me.transform.eulerAngles.y);
+            }
+            foreach (var (marker, player) in m_FriendMarkers)
+            {
+                if (player != null)
+                    Place(marker, PhoneMap.ToMap(player.transform.position, m_MapSettings));
+            }
+        }
+
+        // ---------------------------------------------------------------- contacts and decrees
 
         void BuildContacts(SalesDirector director)
         {
@@ -441,6 +914,11 @@ namespace ProteinUnderground.UI
                 label.AddToClassList("loyalty-label");
                 row.Add(label);
                 box.Add(row);
+                var index = i;
+                var open = new Button(() => OpenThread(CustomerKey(index))) { text = "TEXTS" };
+                open.AddToClassList("order-button");
+                open.style.marginTop = 6;
+                box.Add(open);
                 m_Scroll.Add(box);
             }
             if (unknown > 0)
@@ -451,7 +929,7 @@ namespace ProteinUnderground.UI
                 var name = new Label($"{unknown} more out there…");
                 name.AddToClassList("contact-name");
                 box.Add(name);
-                var bio = new Label("Keep your customers happy and they'll pass your number on.");
+                var bio = new Label("Keep your customers happy and they'll pass your number on. Or walk up to someone and offer them something (E).");
                 bio.AddToClassList("contact-bio");
                 box.Add(bio);
                 m_Scroll.Add(box);
@@ -497,6 +975,13 @@ namespace ProteinUnderground.UI
         {
             var label = new Label(text);
             label.AddToClassList("empty-label");
+            m_Scroll.Add(label);
+        }
+
+        void AddNote(string text)
+        {
+            var label = new Label(text);
+            label.AddToClassList("map-note");
             m_Scroll.Add(label);
         }
 

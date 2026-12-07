@@ -45,6 +45,10 @@ namespace ProteinUnderground.Sales
         Ignored,
         Referral,
         Spooked,
+        /// <summary>0.1.6: a customer you sold to on the street kept your number.</summary>
+        StreetContact,
+        /// <summary>0.1.6: a citizen you sold to passed your number on. Value: the citizen index.</summary>
+        StreetReferral,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>

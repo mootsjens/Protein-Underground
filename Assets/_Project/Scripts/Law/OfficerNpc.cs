@@ -23,7 +23,7 @@ namespace ProteinUnderground.Law
     /// A reserve officer only goes on duty when the district is hot.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class OfficerNpc : NetworkBehaviour
+    public class OfficerNpc : NetworkBehaviour, Interaction.IInteractable, IOfferTarget
     {
         const float k_ThinkSeconds = 0.2f;
         const float k_WaypointReach = 1.2f;
@@ -384,6 +384,17 @@ namespace ProteinUnderground.Law
             if (flat.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.LookRotation(flat);
         }
+
+        // ---------------------------------------------------------------- offers (0.1.6): a very bad idea
+
+        public bool CanInteract => IsSpawned && (m_Mode.Value == OfficerMode.Patrol || m_Mode.Value == OfficerMode.Post) && SalesDirector.Instance != null
+                                   && SalesDirector.Instance.StreetSettings != null;
+        public string InteractionText => $"Offer {m_DisplayName} something (really?)";
+        public void Interact() => StreetOffer.Open(this);
+        public string OfferName => m_DisplayName;
+        public int CustomerIndex => -1;
+        public OfferTarget ServerOfferTarget(Economy.ProductDefinition product, int productIndex) =>
+            new OfferTarget { IsOfficer = true, RegimeLoyalty = 1f };
 
         static float FlatDistance(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
     }

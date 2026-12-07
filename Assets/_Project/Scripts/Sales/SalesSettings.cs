@@ -70,5 +70,9 @@ namespace ProteinUnderground.Sales
         [Tooltip("Watcher spotting distance at paranoia 0 and at paranoia 1 (metres).")]
         [Min(0f)] public float WatcherRangeCalm = 6f;
         [Min(0f)] public float WatcherRangeParanoid = 30f;
+        [Tooltip("Customers only look out for watchers within this distance (metres) of the meeting spot, not on the whole walk there.")]
+        [Min(0f)] public float SpookCheckRadius = 12f;
+        [Tooltip("Half-way through the answer time the phone reminds you once about an unanswered order.")]
+        [Range(0f, 1f)] public float ReminderShare = 0.5f;
     }
 }

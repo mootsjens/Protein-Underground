@@ -30,6 +30,7 @@ namespace ProteinUnderground.UI
             new Hint { Hour = 7.5f, Text = "Customers text you orders. Tab opens your phone: accept, haggle +10% or +25%, or decline. Then turn up at the spot inside the time window with the goods and press E on them." },
             new Hint { Hour = 7.8f, Text = "Mind the green uniforms. If an officer sees contraband your heat goes up, and high heat means searches, fines and a night in a cell. The fence gap on the east side skips the checkpoint." },
             new Hint { Hour = 8.1f, Text = "Curfew is 21:00. Be home or in bed in the garage by then, and the day ends with a summary. Spare time? The crate gym makes you Toned: bigger backpack, but more suspicious shoulders. Good luck." },
+            new Hint { Hour = 8.4f, Text = "Slow day? Walk up to anyone in town and press E to offer them something. Cheap sells, greedy pays, and some folk would report their own gran, so watch who you ask. Your phone's MAP shows where your customers are waiting." },
         };
 
         bool[] m_Sent;

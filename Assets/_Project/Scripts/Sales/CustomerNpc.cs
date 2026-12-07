@@ -13,7 +13,7 @@ namespace ProteinUnderground.Sales
     /// interact button. A paranoid customer leaves if it sees anything tagged "Watcher".
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class CustomerNpc : NetworkBehaviour, IInteractable
+    public class CustomerNpc : NetworkBehaviour, IInteractable, IOfferTarget
     {
         public const string WatcherTag = "Watcher";
         const float k_ThinkSeconds = 0.25f;
@@ -122,13 +122,14 @@ namespace ProteinUnderground.Sales
                 if (m_AtMeeting.Value != arrived)
                     m_AtMeeting.Value = arrived;
 
-                if (SeesWatcher(definition.Paranoia, director.Settings))
+                var nearSpot = SalesRules.WatchesForWatchers(FlatDistance(transform.position, spot), director.Settings);
+                if (nearSpot && SeesWatcher(definition.Paranoia, director.Settings))
                 {
-                    m_SpookedUntil = now + SalesRules.Hours(director.Settings.SpookedHours);
+                    m_SpookedUntil = SalesRules.SpookedBackAt(order, now, director.Settings);
                     if (m_SpookedOrderId != order.Id)
                     {
                         m_SpookedOrderId = order.Id;
-                        director.ServerReportSpooked(m_CustomerIndex, order.Id);
+                        director.ServerReportSpooked(m_CustomerIndex, order.Id, m_SpookedUntil);
                     }
                     LeaveMeeting();
                     SetDestination(definition.HomePosition);
@@ -200,14 +201,37 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- interaction (local)
 
-        public bool CanInteract => IsSpawned && m_AtMeeting.Value && m_MeetingOrderId.Value > 0 && CurrentOrder(out _);
+        bool HasDealHere => m_AtMeeting.Value && m_MeetingOrderId.Value > 0 && CurrentOrder(out _);
+
+        // Since 0.1.6 you can offer a customer something any time; at a meeting the button hands over the order instead.
+        public bool CanInteract => IsSpawned && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+
+        public string OfferName => Definition?.DisplayName ?? "Customer";
+        int IOfferTarget.CustomerIndex => m_CustomerIndex;
+
+        public OfferTarget ServerOfferTarget(ProductDefinition product, int productIndex)
+        {
+            var definition = Definition;
+            var director = SalesDirector.Instance;
+            if (definition == null || director == null)
+                return new OfferTarget { RegimeLoyalty = 1f };
+            var state = director.GetCustomerState(m_CustomerIndex);
+            return new OfferTarget
+            {
+                Likes = StreetOffer.Likes(definition.WantedProducts, product),
+                Budget = definition.BudgetPerOrder,
+                RegimeLoyalty = definition.RegimeLoyalty,
+                IsKnownCustomer = state.Known,
+                Loyalty = state.Loyalty,
+            };
+        }
 
         public string InteractionText
         {
             get
             {
-                if (!CurrentOrder(out var order))
-                    return string.Empty;
+                if (!HasDealHere || !CurrentOrder(out var order))
+                    return $"Offer {OfferName} something";
                 var state = GameState.Instance;
                 if (state != null && state.Now < order.WindowStart)
                     return $"{Definition?.DisplayName}: \"Not yet. {SalesText.Clock(order.WindowStart)}.\"";
@@ -219,6 +243,11 @@ namespace ProteinUnderground.Sales
         {
             var director = SalesDirector.Instance;
             var state = GameState.Instance;
+            if (!HasDealHere)
+            {
+                StreetOffer.Open(this);
+                return;
+            }
             if (director == null || state == null || !CurrentOrder(out var order) || state.Now < order.WindowStart)
                 return;
             director.RequestDeal(order.Id);

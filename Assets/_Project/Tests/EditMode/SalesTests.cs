@@ -312,6 +312,50 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void Regression016_CustomersOnTheirWay_IgnoreWatchersAStreetAway()
+        {
+            // 0.1.5: Kevin was spooked by a patrol while still walking across town, long before the meeting.
+            Assert.IsFalse(SalesRules.WatchesForWatchers(m_Settings.SpookCheckRadius + 20f, m_Settings), "on the walk there");
+            Assert.IsTrue(SalesRules.WatchesForWatchers(m_Settings.SpookCheckRadius - 1f, m_Settings), "near the spot");
+            Assert.IsTrue(SalesRules.WatchesForWatchers(0f, m_Settings), "at the spot");
+        }
+
+        [Test]
+        public void SpookedCustomers_ComeBackBeforeTheGraceRunsOut()
+        {
+            var order = MakeOrder();
+            order.State = OrderState.Accepted;
+            var soon = SalesRules.SpookedBackAt(order, order.WindowStart, m_Settings);
+            Assert.AreEqual(order.WindowStart + m_Settings.SpookedHours * k_Hour, soon, 1e-9);
+            var late = SalesRules.SpookedBackAt(order, order.WindowEnd + 0.9 * m_Settings.LateGraceHours * k_Hour, m_Settings);
+            Assert.AreEqual(order.WindowEnd + m_Settings.LateGraceHours * k_Hour, late, 1e-9, "never after the deal would lapse");
+        }
+
+        [Test]
+        public void UnansweredOrders_GetOneReminderHalfWay()
+        {
+            var order = MakeOrder();
+            var half = order.CreatedAt + m_Settings.ResponseHours * m_Settings.ReminderShare * k_Hour;
+            Assert.IsFalse(SalesRules.NeedsReminder(order, half - 0.001, m_Settings));
+            Assert.IsTrue(SalesRules.NeedsReminder(order, half + 0.001, m_Settings));
+            order.State = OrderState.Accepted;
+            Assert.IsFalse(SalesRules.NeedsReminder(order, half + 0.001, m_Settings), "answered");
+        }
+
+        [Test]
+        public void PackedStock_SellsLikeLooseStock()
+        {
+            var order = MakeOrder(price: 30);
+            order.State = OrderState.Accepted;
+            var now = order.WindowStart + 0.1 * k_Hour;
+            var slots = new[] { ItemStack.Create(k_Eggs, 2, now + 3, cover: 1, quality: 90), ItemStack.Empty };
+            Assert.AreEqual(DealResult.Ok, SalesRules.ValidateDeal(order, now, m_Settings, 1f, true, slots, m_Data.Catalog));
+            Assert.IsTrue(SalesRules.TryCompleteDeal(ref order, slots, now, 1f, m_Data.Catalog, m_Settings, out var outcome));
+            Assert.GreaterOrEqual(outcome.Payment, 30);
+            Assert.IsTrue(slots[0].IsEmpty, "the customer unwraps and takes them");
+        }
+
+        [Test]
         public void OrderingHours_AreRespected()
         {
             Assert.IsFalse(SalesRules.IsOrderingHour(3 * k_Hour, m_Settings));

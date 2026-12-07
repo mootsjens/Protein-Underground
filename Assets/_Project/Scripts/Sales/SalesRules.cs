@@ -299,6 +299,20 @@ namespace ProteinUnderground.Sales
         public static bool SpotsWatcher(float paranoia, float distance, bool lineOfSight, SalesSettings s) =>
             lineOfSight && distance <= WatcherRange(paranoia, s);
 
+        /// <summary>
+        /// Customers only watch out near the meeting spot. (Before 0.1.6 they checked on the whole walk, up to 30 m, so a patrol a
+        /// street away scared them off before the player ever saw them.)
+        /// </summary>
+        public static bool WatchesForWatchers(float distanceToSpot, SalesSettings s) => distanceToSpot <= s.SpookCheckRadius;
+
+        /// <summary>When a spooked customer is back at the spot: game time, or the end of the grace if that comes first.</summary>
+        public static double SpookedBackAt(in Order order, double now, SalesSettings s) =>
+            Math.Min(now + Hours(s.SpookedHours), order.WindowEnd + Hours(s.LateGraceHours));
+
+        /// <summary>True once, when an unanswered order has used up the reminder share of its answer time.</summary>
+        public static bool NeedsReminder(in Order order, double now, SalesSettings s) =>
+            order.State == OrderState.Pending && s.ReminderShare > 0f && now >= order.CreatedAt + Hours(s.ResponseHours * s.ReminderShare);
+
         // ---------------------------------------------------------------- helpers
 
         static int Pick(int count, float roll) => Math.Min(count - 1, (int)(Clamp01(roll) * count));

@@ -36,6 +36,8 @@ namespace ProteinUnderground.Sales
         [Range(0f, 1f)] public float Paranoia = 0.3f;
         [Tooltip("0 = never accepts a counter-offer, 1 = loves to haggle.")]
         [Range(0f, 1f)] public float HaggleTolerance = 0.5f;
+        [Tooltip("0 = hates the regime, 1 = would report their own gran. How likely they report you when you offer them something on the street.")]
+        [Range(0f, 1f)] public float RegimeLoyalty = 0.1f;
 
         [Header("Home")]
         [Tooltip("Where their front door is in the Burrows. They idle near it and can meet you there.")]
