@@ -149,7 +149,13 @@ namespace ProteinUnderground.Networking
         static async Task EnsureSignedInAsync()
         {
             if (UnityServices.State == ServicesInitializationState.Uninitialized)
-                await UnityServices.InitializeAsync();
+            {
+                var options = new InitializationOptions();
+                var profile = LaunchOptions.Current.Profile;
+                if (profile.Length > 0)
+                    options.SetProfile(profile); // a second copy on the same PC signs in as another player
+                await UnityServices.InitializeAsync(options);
+            }
             while (UnityServices.State == ServicesInitializationState.Initializing)
                 await Task.Yield();
 
@@ -170,6 +176,7 @@ namespace ProteinUnderground.Networking
                 NetworkManager.Singleton.OnClientStopped += OnNetworkStopped;
 
             SetPhase(SessionPhase.InSession, string.Empty);
+            Debug.Log($"[SessionService] In game {session.Code} as {(session.IsHost ? "host" : "client")}, {session.PlayerCount} player(s).");
         }
 
         void Detach()

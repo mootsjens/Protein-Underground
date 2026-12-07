@@ -76,6 +76,26 @@ namespace ProteinUnderground.UI
             Refresh();
         }
 
+        static bool s_LaunchOptionsUsed;
+
+        /// <summary>Applies -name, -host and -join from the command line once per run (see LaunchOptions).</summary>
+        void Start()
+        {
+            if (s_LaunchOptionsUsed)
+                return;
+            s_LaunchOptionsUsed = true;
+            var options = LaunchOptions.Current;
+            if (options.Name.Length > 0)
+                m_NameField.value = options.Name;
+            if (options.Host)
+                OnHostClicked();
+            else if (options.Join)
+            {
+                m_JoinCodeField.value = options.JoinCode;
+                OnJoinClicked();
+            }
+        }
+
         void OnDisable()
         {
             m_HostButton.clicked -= OnHostClicked;

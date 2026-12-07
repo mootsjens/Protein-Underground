@@ -92,7 +92,7 @@ namespace ProteinUnderground.Editor
                 return $"Build failed: {summary.result}, {summary.totalErrors} errors.";
 
             // Unity's own debug-symbol folder is not needed by playtesters.
-            foreach (var dir in Directory.GetDirectories(BuildFolder, "*DoNotShip*"))
+            foreach (var dir in Directory.GetDirectories(BuildFolder, "*DontShip*"))
                 Directory.Delete(dir, true);
             if (File.Exists(ZipPath))
                 File.Delete(ZipPath);

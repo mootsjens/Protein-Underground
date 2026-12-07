@@ -20,6 +20,15 @@ Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Unde
 - The game holds up to 4 players. Everyone must run the same build; the version label shows if you don't.
 - Esc opens the pause menu (**Resume**, **Controls**, **Leave Game**). When the host leaves, the game ends for everyone.
 
+**Two copies on one PC (for testing):** each copy needs its own sign-in profile, or the second one can't join the first. Start them from a command prompt in the game folder:
+
+```
+ProteinUnderground.exe -name Host -host
+ProteinUnderground.exe -name Guest -profile guest -join ABC123
+```
+
+`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
+
 ## Controls
 
 The full list is under **Controls** in the main menu and the pause menu. The essentials:

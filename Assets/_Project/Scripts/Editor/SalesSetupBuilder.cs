@@ -345,6 +345,7 @@ namespace ProteinUnderground.Editor
             agent.acceleration = 8f;
             agent.stoppingDistance = 0.3f;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            agent.enabled = false; // OnNetworkSpawn turns it on for the host, after the NavMesh has loaded
 
             var collider = go.AddComponent<CapsuleCollider>();
             collider.center = new Vector3(0f, 0.95f, 0f);

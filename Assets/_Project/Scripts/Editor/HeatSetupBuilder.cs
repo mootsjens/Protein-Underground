@@ -178,6 +178,7 @@ namespace ProteinUnderground.Editor
             agent.acceleration = 10f;
             agent.stoppingDistance = 0.3f;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            agent.enabled = false; // OnNetworkSpawn turns it on for the host, after the NavMesh has loaded
 
             // A trigger: officers must not shove players along (a character controller is pushed out of
             // solid colliders that walk into it).
