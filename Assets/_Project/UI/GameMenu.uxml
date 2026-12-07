@@ -13,7 +13,9 @@
                 <ui:Label text="One scoop too many is one scoop too far." class="menu-subtitle" />
                 <ui:Label text="Your name" class="field-label" />
                 <ui:TextField name="nameField" max-length="16" class="text-input" />
-                <ui:Button name="hostButton" text="HOST GAME" class="game-button game-button--host" />
+                <ui:Button name="continueButton" text="CONTINUE" class="game-button game-button--host hidden" />
+                <ui:Label name="continueInfo" text="" class="continue-info hidden" />
+                <ui:Button name="hostButton" text="NEW GAME" class="game-button game-button--host" />
                 <ui:VisualElement class="divider" />
                 <ui:Label text="Join a friend with their code" class="field-label" />
                 <ui:VisualElement class="button-row">

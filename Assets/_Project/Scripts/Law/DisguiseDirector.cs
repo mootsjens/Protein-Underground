@@ -200,7 +200,14 @@ namespace ProteinUnderground.Law
                 return;
             m_NextTick = Time.unscaledTime + k_TickSeconds;
 
-            var now = GameState.Instance.Now;
+            DecayFlags(GameState.Instance.Now, false);
+        }
+
+        /// <summary>Host: decays the Ministry flags up to <paramref name="now"/> straight away (after the clock jumps overnight).</summary>
+        public void ServerCatchUpDecay(double now) => DecayFlags(now, true);
+
+        void DecayFlags(double now, bool force)
+        {
             if (double.IsNaN(m_LastDecayAt) || now < m_LastDecayAt)
             {
                 m_LastDecayAt = now;
@@ -208,7 +215,7 @@ namespace ProteinUnderground.Law
             }
             // Decay in 15-minute game steps so the list is not resent every second.
             var days = now - m_LastDecayAt;
-            if (days < 1.0 / 96.0)
+            if (days <= 0.0 || (days < 1.0 / 96.0 && !force))
                 return;
             m_LastDecayAt = now;
             for (var i = 0; i < m_Flags.Count && i < m_Covers.Length; i++)
@@ -220,6 +227,19 @@ namespace ProteinUnderground.Law
         }
 
         // ================================================================ debug (host)
+
+        /// <summary>Host: restores cover stock and flags from a save.</summary>
+        public void ServerLoad(System.Collections.Generic.IReadOnlyList<int> stock, System.Collections.Generic.IReadOnlyList<float> flags)
+        {
+            if (!IsServer)
+                return;
+            m_LastDecayAt = double.NaN; // the clock was just moved to the saved time
+            for (var i = 0; i < m_Stock.Count; i++)
+            {
+                m_Stock[i] = stock != null && i < stock.Count ? Mathf.Max(0, stock[i]) : 0;
+                m_Flags[i] = flags != null && i < flags.Count ? Mathf.Clamp(flags[i], 0f, DisguiseRules.MaxFlag) : 0f;
+            }
+        }
 
         public void ServerDebugSetFlag(int coverIndex, float flag)
         {

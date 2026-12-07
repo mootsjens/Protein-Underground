@@ -1,0 +1,438 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ProteinUnderground.Economy;
+using ProteinUnderground.Law;
+using ProteinUnderground.Player;
+using ProteinUnderground.Sales;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ProteinUnderground.Days
+{
+    public enum SleepResult : byte
+    {
+        InBed,
+        LeftBed,
+        TooEarly,
+        NotInGarage,
+        DayEnded,
+    }
+
+    /// <summary>
+    /// Host-owned day cycle: curfew, going to bed, the end of the day (at 02:00 or when everyone is in bed
+    /// and the host confirms), the end-of-day summary, the next morning and saving. Also loads a saved game
+    /// on the host when the main menu asked for one.
+    /// </summary>
+    public class DayDirector : NetworkBehaviour
+    {
+        const float k_TickSeconds = 0.25f;
+        const float k_NameWaitSeconds = 3f;
+
+        [SerializeField] DaySettings m_Settings;
+
+        readonly NetworkVariable<int> m_Day = new NetworkVariable<int>(1);
+        NetworkList<ulong> m_InBed;
+
+        readonly DayLedger m_Ledger = new DayLedger();
+        bool m_Started;
+        bool m_Applying;
+        float m_NextTick;
+        SaveData m_Loaded;
+        readonly HashSet<string> m_ClaimedNames = new HashSet<string>();
+        readonly HashSet<ulong> m_PlayersHandled = new HashSet<ulong>();
+        readonly Dictionary<ulong, float> m_FirstSeen = new Dictionary<ulong, float>();
+
+        public static DayDirector Instance { get; private set; }
+
+        public DaySettings Settings => m_Settings;
+        public int Day => m_Day.Value;
+
+        /// <summary>Every peer: the end-of-day summary.</summary>
+        public static event Action<DaySummary> SummaryReceived;
+        /// <summary>The client that pressed the bed, with the host's answer.</summary>
+        public static event Action<SleepResult> SleepAnswered;
+        /// <summary>Host only: a game was saved (path).</summary>
+        public static event Action<string> ServerSaved;
+        public event Action Changed;
+
+        void Awake()
+        {
+            Instance = this;
+            m_InBed = new NetworkList<ulong>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            m_InBed.OnListChanged += OnInBedChanged;
+            if (IsServer)
+            {
+                m_Loaded = SaveFile.PendingLoad;
+                SaveFile.PendingLoad = null;
+                GameState.Instance.CashChanged += OnServerCashChanged;
+                SalesDirector.ServerDealDone += OnServerDeal;
+                SalesDirector.ServerOrderMissed += OnServerMissed;
+                HeatDirector.ServerArrested += OnServerArrested;
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            m_InBed.OnListChanged -= OnInBedChanged;
+            if (IsServer)
+            {
+                if (GameState.Instance != null)
+                    GameState.Instance.CashChanged -= OnServerCashChanged;
+                SalesDirector.ServerDealDone -= OnServerDeal;
+                SalesDirector.ServerOrderMissed -= OnServerMissed;
+                HeatDirector.ServerArrested -= OnServerArrested;
+            }
+        }
+
+        public override void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+            base.OnDestroy();
+        }
+
+        void OnInBedChanged(NetworkListEvent<ulong> e) => Changed?.Invoke();
+        void OnServerCashChanged(int previous, int current)
+        {
+            if (m_Started && !m_Applying)
+                m_Ledger.RecordCash(current - previous);
+        }
+        void OnServerDeal() => m_Ledger.RecordDeal();
+        void OnServerMissed() => m_Ledger.RecordMissed();
+        void OnServerArrested(ulong clientId) => m_Ledger.RecordArrest();
+
+        // ================================================================ reading (all peers)
+
+        static double Now => GameState.Instance != null ? GameState.Instance.Now : 0;
+
+        public bool IsCurfewNow => m_Settings != null && GameState.Instance != null && DayRules.IsCurfew(Now, m_Settings);
+        public bool CanSleepNow => m_Settings != null && DayRules.CanSleep(Now, m_Settings);
+        public bool IsSafe(Vector3 position) => m_Settings != null && DayRules.IsSafe(position, m_Settings);
+        public bool IsInGarage(Vector3 position) => m_Settings != null && m_Settings.Garage.Contains(position + Vector3.up * 0.5f);
+        public bool IsInBed(ulong clientId) => m_InBed.Contains(clientId);
+        public int InBedCount => m_InBed.Count;
+
+        public static int FreePlayers => PlayerHeat.All.Count(p => p != null && !p.IsJailed);
+
+        public bool EveryoneInBed
+        {
+            get
+            {
+                var inBed = 0;
+                foreach (var player in PlayerHeat.All)
+                {
+                    if (player != null && !player.IsJailed && m_InBed.Contains(player.OwnerClientId) && IsInGarage(player.transform.position))
+                        inBed++;
+                }
+                return DayRules.EveryoneInBed(FreePlayers, inBed);
+            }
+        }
+
+        // ================================================================ requests
+
+        public void RequestSleep() => SleepRpc();
+
+        [Rpc(SendTo.Server)]
+        void SleepRpc(RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var result = ServerSleep(sender);
+            SleepAnswerRpc(result, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void SleepAnswerRpc(SleepResult result, RpcParams rpcParams) => SleepAnswered?.Invoke(result);
+
+        [Rpc(SendTo.Everyone)]
+        void SummaryRpc(DaySummary summary) => SummaryReceived?.Invoke(summary);
+
+        SleepResult ServerSleep(ulong sender)
+        {
+            var player = HeatDirector.FindPlayer(sender);
+            if (player == null || !IsInGarage(player.transform.position))
+                return SleepResult.NotInGarage;
+            if (!CanSleepNow)
+                return SleepResult.TooEarly;
+            var isHost = sender == NetworkManager.ServerClientId;
+            if (m_InBed.Contains(sender) && !(isHost && EveryoneInBed))
+            {
+                m_InBed.Remove(sender);
+                return SleepResult.LeftBed;
+            }
+            if (!m_InBed.Contains(sender))
+                m_InBed.Add(sender);
+            // The host's press confirms the night once everyone is in.
+            if (isHost && EveryoneInBed)
+            {
+                ServerEndDay(true);
+                return SleepResult.DayEnded;
+            }
+            return SleepResult.InBed;
+        }
+
+        // ================================================================ host simulation
+
+        void Update()
+        {
+            var state = GameState.Instance;
+            if (!IsServer || !IsSpawned || state == null || !state.IsSpawned || Time.time < m_NextTick)
+                return;
+            m_NextTick = Time.time + k_TickSeconds;
+            if (!AllSpawned())
+                return;
+
+            if (!m_Started)
+            {
+                if (m_Loaded != null)
+                    ServerApplyWorld(m_Loaded);
+                OpenLedger();
+                m_Started = true;
+            }
+            if (m_Loaded != null)
+                ServerClaimPlayers();
+
+            var now = state.Now;
+            if (now >= DayRules.EndOfDay(m_Ledger.Day, m_Settings))
+            {
+                ServerEndDay(false);
+                return;
+            }
+
+            // Out of the garage (or gone) is out of bed.
+            for (var i = m_InBed.Count - 1; i >= 0; i--)
+            {
+                var player = HeatDirector.FindPlayer(m_InBed[i]);
+                if (player == null || player.IsJailed || !IsInGarage(player.transform.position))
+                    m_InBed.RemoveAt(i);
+            }
+        }
+
+        static bool AllSpawned() =>
+            SalesDirector.Instance != null && SalesDirector.Instance.IsSpawned
+            && HeatDirector.Instance != null && HeatDirector.Instance.IsSpawned
+            && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsSpawned;
+
+        void OpenLedger()
+        {
+            var now = Now;
+            var day = DayRules.GameDay(now, m_Settings);
+            CustomerTotals(out var loyalty, out var known);
+            m_Ledger.Open(day, now, HeatDirector.Instance.DistrictHeat, loyalty, known);
+            m_Day.Value = day;
+        }
+
+        static void CustomerTotals(out int loyaltySum, out int known)
+        {
+            loyaltySum = known = 0;
+            var sales = SalesDirector.Instance;
+            for (var i = 0; i < sales.CustomerCount; i++)
+            {
+                var c = sales.GetCustomerState(i);
+                if (!c.Known)
+                    continue;
+                known++;
+                loyaltySum += c.Loyalty;
+            }
+        }
+
+        static IEnumerable<InventoryContainer> AllContainers() =>
+            FindObjectsByType<InventoryContainer>().Where(c => c.IsSpawned);
+
+        /// <summary>Host: ends the day now (by the clock or because everyone went to bed).</summary>
+        public void ServerEndDay(bool bySleep)
+        {
+            if (!IsServer || !m_Started)
+                return;
+            var state = GameState.Instance;
+            var now = state.Now;
+
+            var spoiled = 0;
+            foreach (var container in AllContainers())
+                spoiled += DayRules.CountSpoiledBetween(container.Snapshot(), m_Ledger.StartedAt, now);
+            CustomerTotals(out var loyalty, out var known);
+            var summary = m_Ledger.Close(bySleep, state.Cash, HeatDirector.Instance.DistrictHeat, loyalty, known, spoiled);
+            SummaryRpc(summary);
+
+            // The next morning: jump the clock, release whoever has served their time, everyone wakes at home.
+            var wake = DayRules.NextWake(m_Ledger.Day, m_Settings);
+            if (wake > now)
+                state.AdvanceTime(wake - now);
+            // The night passes at once: heat and Ministry flags cool down now, so the next day's tally and the save start from the morning's values.
+            HeatDirector.Instance.ServerCatchUpDecay(state.Now);
+            if (DisguiseDirector.Instance != null)
+                DisguiseDirector.Instance.ServerCatchUpDecay(state.Now);
+            HeatDirector.Instance.ServerReleaseDueToHome(state.Now, Home);
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null || player.IsJailed)
+                    continue;
+                var (position, yaw) = Home(player);
+                player.TeleportRpc(position, yaw);
+            }
+            m_InBed.Clear();
+            OpenLedger();
+            ServerSave();
+        }
+
+        static (Vector3, float) Home(PlayerHeat player)
+        {
+            var identity = player.GetComponent<PlayerIdentity>();
+            if (identity != null && identity.HasSpawn)
+                return (identity.SpawnPosition.Value, identity.SpawnYaw.Value);
+            PlayerSpawnPoints.TryGet(0, out var position, out var yaw);
+            return (position, yaw);
+        }
+
+        // ================================================================ saving and loading (host)
+
+        public string ServerSave()
+        {
+            if (!IsServer)
+                return null;
+            try
+            {
+                var data = Capture();
+                SaveFile.Write(data);
+                m_Loaded = data; // absent players keep their backpacks in the next save too
+                m_ClaimedNames.Clear();
+                foreach (var player in PlayerHeat.All)
+                {
+                    if (player != null)
+                        m_ClaimedNames.Add(player.DisplayName.Trim().ToLowerInvariant());
+                }
+                ServerSaved?.Invoke(SaveFile.FilePath);
+                return SaveFile.FilePath;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Saving failed: {e.Message}");
+                return null;
+            }
+        }
+
+        SaveData Capture()
+        {
+            var state = GameState.Instance;
+            var data = new SaveData
+            {
+                Time = state.Now,
+                Cash = state.Cash,
+                DistrictHeat = HeatDirector.Instance.DistrictHeat,
+            };
+
+            var present = new HashSet<string>();
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null)
+                    continue;
+                var backpack = HeatDirector.FindBackpack(player.NetworkObject);
+                data.Players.Add(new PlayerSave
+                {
+                    Name = player.DisplayName,
+                    Heat = player.Heat,
+                    Jailed = player.IsJailed,
+                    ReleaseAt = player.ReleaseAt,
+                    Backpack = backpack != null ? SaveRules.FromSlots(backpack.Snapshot()) : new List<StackSave>(),
+                });
+                present.Add(player.DisplayName.Trim().ToLowerInvariant());
+            }
+            // Friends who did not join this session keep what they had.
+            if (m_Loaded != null)
+            {
+                foreach (var absent in m_Loaded.Players)
+                {
+                    if (absent != null && !present.Contains(absent.Name.Trim().ToLowerInvariant()))
+                        data.Players.Add(absent);
+                }
+            }
+
+            var fridge = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Fridge);
+            if (fridge != null)
+                data.Fridge = SaveRules.FromSlots(fridge.Snapshot());
+
+            var sales = SalesDirector.Instance;
+            for (var i = 0; i < sales.CustomerCount; i++)
+            {
+                var c = sales.GetCustomerState(i);
+                data.Customers.Add(new CustomerSave { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven });
+            }
+
+            foreach (var vendor in Vendors())
+                data.VendorTrust.Add(vendor.Trust);
+
+            var disguises = DisguiseDirector.Instance;
+            for (var i = 0; i < disguises.CoverCount; i++)
+            {
+                data.CoverStock.Add(disguises.Stock(i));
+                data.CoverFlags.Add(disguises.Flag(i));
+            }
+            return data;
+        }
+
+        static IEnumerable<VendorNpc> Vendors() =>
+            FindObjectsByType<VendorNpc>().OrderBy(v => v.name);
+
+        void ServerApplyWorld(SaveData data)
+        {
+            m_Applying = true;
+            try
+            {
+                GameState.Instance.ServerLoad(data.Time, data.Cash);
+                HeatDirector.Instance.ServerResetDecay(); // the clock just jumped to the saved time; that is not time passing
+                HeatDirector.Instance.ServerDebugSetDistrictHeat(data.DistrictHeat);
+
+                var fridge = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Fridge);
+                if (fridge != null)
+                    fridge.ServerApply(SaveRules.ToSlots(data.Fridge, fridge.Capacity));
+
+                SalesDirector.Instance.ServerLoadCustomers(data.Customers
+                    .Select(c => new CustomerState { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven })
+                    .ToList());
+
+                var vendors = Vendors().ToList();
+                for (var i = 0; i < vendors.Count && i < data.VendorTrust.Count; i++)
+                    vendors[i].ServerSetTrust(data.VendorTrust[i]);
+
+                DisguiseDirector.Instance.ServerLoad(data.CoverStock, data.CoverFlags);
+                Debug.Log($"Loaded the saved game: {GameClock.Format(data.Time)}, ${data.Cash}, {data.Players.Count} saved players.");
+            }
+            finally
+            {
+                m_Applying = false;
+            }
+        }
+
+        /// <summary>Gives each player their saved backpack, heat and jail time, matched by name, once their name has arrived.</summary>
+        void ServerClaimPlayers()
+        {
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null || m_PlayersHandled.Contains(player.NetworkObjectId))
+                    continue;
+                if (!m_FirstSeen.TryGetValue(player.NetworkObjectId, out var seen))
+                    m_FirstSeen[player.NetworkObjectId] = seen = Time.time;
+                var identity = player.GetComponent<PlayerIdentity>();
+                var nameArrived = identity == null || identity.DisplayName.Value.ToString() != $"Player {identity.Slot.Value + 1}";
+                if (!nameArrived && Time.time - seen < k_NameWaitSeconds)
+                    continue;
+                m_PlayersHandled.Add(player.NetworkObjectId);
+
+                var saved = SaveRules.ClaimPlayer(m_Loaded, player.DisplayName, m_ClaimedNames);
+                if (saved == null)
+                    continue; // somebody new: an empty backpack
+                var backpack = HeatDirector.FindBackpack(player.NetworkObject);
+                if (backpack != null)
+                    backpack.ServerApply(SaveRules.ToSlots(saved.Backpack, backpack.Capacity));
+                player.ServerSetHeat(saved.Heat);
+                if (saved.Jailed && saved.ReleaseAt > Now)
+                    HeatDirector.Instance.ServerJailOnLoad(player, saved.ReleaseAt);
+            }
+        }
+    }
+}

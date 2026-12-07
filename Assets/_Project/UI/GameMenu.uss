@@ -200,3 +200,17 @@
     flex-grow: 0;
     margin-top: 10px;
 }
+
+.continue-info {
+    margin-top: 4px;
+    font-size: 17px;
+    color: rgb(190, 205, 175);
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+/* "New game" under "Continue" is the second choice. */
+.game-button--secondary {
+    margin-top: 10px;
+    background-color: rgb(190, 205, 175);
+}

@@ -221,7 +221,15 @@ namespace ProteinUnderground.Law
                 var id = player.OwnerClientId;
                 m_Suspicion.TryGetValue(id, out var suspicion);
                 var before = suspicion;
-                var sees = !player.IsBusy && CanSeePlayer(player) && HeatDirector.CarriesUndisguised(player);
+                var seesPlayer = !player.IsBusy && CanSeePlayer(player);
+                // Out after curfew and not somewhere safe: reported, and the officer comes over at once.
+                var days = Days.DayDirector.Instance;
+                if (seesPlayer && days != null && days.IsCurfewNow && !days.IsSafe(player.transform.position))
+                {
+                    director.ServerReportCurfewBreak(id, days.Settings.CurfewReportCooldownSeconds);
+                    before = 1f;
+                }
+                var sees = seesPlayer && HeatDirector.CarriesUndisguised(player);
                 suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, multiplier, settings);
                 m_Suspicion[id] = suspicion;
                 if (sees)
@@ -253,6 +261,14 @@ namespace ProteinUnderground.Law
             }
             if (m_Target.IsSearched)
                 return; // someone else got there first; wait
+            var days = Days.DayDirector.Instance;
+            if (days != null && days.IsSafe(m_Target.transform.position))
+            {
+                // Made it home (or into the jail): officers do not barge into the garage.
+                m_Suspicion[m_Target.OwnerClientId] = 0f;
+                StopChase();
+                return;
+            }
             if (Time.time - m_ChaseStartedAt > settings.ChaseGiveUpSeconds)
             {
                 director.ServerReportFled(m_Target);

@@ -80,6 +80,13 @@ namespace ProteinUnderground.Economy
                 ? VendorRules.DailyLimit(m_Vendor.Offers[offerIndex], m_Trust.Value)
                 : 0;
 
+        /// <summary>Host: restores trust from a save.</summary>
+        public void ServerSetTrust(int trust)
+        {
+            if (IsServer)
+                m_Trust.Value = Mathf.Max(0, trust);
+        }
+
         public int RemainingToday(int offerIndex) => Mathf.Max(0, DailyLimit(offerIndex) - BoughtToday(offerIndex));
 
         public void RequestBuy(int offerIndex, int quantity) => BuyRpc(offerIndex, quantity);

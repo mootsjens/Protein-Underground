@@ -10,7 +10,7 @@
 .heat-box {
     position: absolute;
     right: 18px;
-    top: 18px;
+    top: 146px; /* under the join code box */
     width: 280px;
     padding: 8px 12px 10px 12px;
     background-color: rgba(20, 24, 18, 0.7);

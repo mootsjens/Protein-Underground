@@ -43,6 +43,29 @@ namespace ProteinUnderground.Sales
         public static event Action<PhoneMessage> MessageReceived;
         /// <summary>Raised on the client that asked for a deal, with the host's answer.</summary>
         public static event Action<DealResult, int, int> DealResolved;
+        /// <summary>Host only: a deal was completed / an order lapsed, ignored or missed (for the day's summary).</summary>
+        public static event Action ServerDealDone;
+        public static event Action ServerOrderMissed;
+
+        public int CustomerCount => m_CustomerStates != null ? m_CustomerStates.Count : 0;
+
+        /// <summary>Host: restores known customers, loyalty, deal counts and referrals from a save.</summary>
+        public void ServerLoadCustomers(IReadOnlyList<CustomerState> states)
+        {
+            if (!IsServer)
+                return;
+            m_Orders.Clear();
+            m_Messages.Clear();
+            var now = GameState.Instance != null ? GameState.Instance.Now : 0;
+            var known = 0;
+            for (var i = 0; i < m_CustomerStates.Count && i < states.Count; i++)
+            {
+                m_CustomerStates[i] = states[i];
+                m_NextOrderAt[i] = states[i].Known
+                    ? now + SalesRules.Hours(m_Settings.FirstOrderDelayHours) + known++ * SalesRules.Hours(m_Settings.BaseHoursBetweenOrders * 0.35f)
+                    : double.MaxValue;
+            }
+        }
 
         void Awake()
         {
@@ -230,6 +253,7 @@ namespace ProteinUnderground.Sales
             backpack.ServerApply(slots);
             m_Orders[index] = order;
             state.AddCash(outcome.Payment);
+            ServerDealDone?.Invoke();
             payment = outcome.Payment;
             tip = outcome.Tip;
 
@@ -298,6 +322,7 @@ namespace ProteinUnderground.Sales
                 m_Orders[i] = order;
                 ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(order.State, m_Settings));
                 ServerAddMessage(order.CustomerIndex, order.State == OrderState.Missed ? MessageKind.Missed : MessageKind.Ignored, order.Id, 0);
+                ServerOrderMissed?.Invoke(); // ignored texts and no-shows are both missed deals
                 m_NextOrderAt[order.CustomerIndex] = Math.Max(m_NextOrderAt[order.CustomerIndex],
                     now + SalesRules.NextOrderDelay(GetCustomerState(order.CustomerIndex).Loyalty, m_Settings, UnityEngine.Random.value));
             }

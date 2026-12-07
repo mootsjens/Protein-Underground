@@ -297,6 +297,9 @@ namespace ProteinUnderground.UI
                 case LawNotice.Fled when local:
                     Push($"You gave the officer the slip. Heat +{Mathf.RoundToInt(settings != null ? settings.FledHeat : 0)}.", true);
                     break;
+                case LawNotice.CurfewSeen when local:
+                    Push($"Out after curfew! An officer spotted you. Heat +{Mathf.RoundToInt(settings != null ? settings.CurfewHeat : 0)}.", true);
+                    break;
                 case LawNotice.Released:
                     Push(local ? "Released. Try to look less muscular." : $"{NameOf(clientId)} served their time and is out.", false);
                     break;

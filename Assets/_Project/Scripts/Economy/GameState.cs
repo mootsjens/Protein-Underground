@@ -82,6 +82,16 @@ namespace ProteinUnderground.Economy
                 m_Cash.Value += amount;
         }
 
+        /// <summary>Server only. Sets the clock and the team's cash from a saved game.</summary>
+        public void ServerLoad(double gameTime, int cash)
+        {
+            if (!IsServer)
+                return;
+            m_AnchorDays.Value = gameTime;
+            m_AnchorServerTime.Value = NetworkManager.ServerTime.Time;
+            m_Cash.Value = Math.Max(0, cash);
+        }
+
         /// <summary>Server only. Jumps the clock forward (debug and later: sleeping).</summary>
         public void AdvanceTime(double days)
         {

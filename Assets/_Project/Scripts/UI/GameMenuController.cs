@@ -17,7 +17,10 @@ namespace ProteinUnderground.UI
 
         VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair;
         TextField m_NameField, m_JoinCodeField;
-        Button m_HostButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
+        Button m_HostButton, m_ContinueButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
+        Label m_ContinueInfo;
+        Days.SaveData m_SavedGame;
+        bool m_SaveChecked;
         Label m_StatusLabel, m_HudCodeLabel, m_HudPlayersLabel, m_PauseCodeLabel;
 
         InputAction m_PauseAction;
@@ -33,6 +36,8 @@ namespace ProteinUnderground.UI
             m_NameField = root.Q<TextField>("nameField");
             m_JoinCodeField = root.Q<TextField>("joinCodeField");
             m_HostButton = root.Q<Button>("hostButton");
+            m_ContinueButton = root.Q<Button>("continueButton");
+            m_ContinueInfo = root.Q<Label>("continueInfo");
             m_JoinButton = root.Q<Button>("joinButton");
             m_ResumeButton = root.Q<Button>("resumeButton");
             m_LeaveButton = root.Q<Button>("leaveButton");
@@ -45,6 +50,8 @@ namespace ProteinUnderground.UI
             m_NameField.value = PlayerProfile.LocalName;
 
             m_HostButton.clicked += OnHostClicked;
+            if (m_ContinueButton != null)
+                m_ContinueButton.clicked += OnContinueClicked;
             m_JoinButton.clicked += OnJoinClicked;
             m_ResumeButton.clicked += Resume;
             m_LeaveButton.clicked += OnLeaveClicked;
@@ -60,6 +67,8 @@ namespace ProteinUnderground.UI
         void OnDisable()
         {
             m_HostButton.clicked -= OnHostClicked;
+            if (m_ContinueButton != null)
+                m_ContinueButton.clicked -= OnContinueClicked;
             m_JoinButton.clicked -= OnJoinClicked;
             m_ResumeButton.clicked -= Resume;
             m_LeaveButton.clicked -= OnLeaveClicked;
@@ -96,10 +105,11 @@ namespace ProteinUnderground.UI
 
             SetVisible(m_MainMenu, !inSession);
             SetVisible(m_Hud, inSession);
-            SetVisible(m_Crosshair, inSession && !m_Paused);
+            SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen);
             SetVisible(m_PauseMenu, inSession && m_Paused);
 
             var idle = phase == SessionPhase.Idle;
+            RefreshContinue(idle && !inSession);
             m_HostButton.SetEnabled(idle);
             m_JoinButton.SetEnabled(idle);
             m_NameField.SetEnabled(idle);
@@ -122,8 +132,48 @@ namespace ProteinUnderground.UI
             }
         }
 
+        /// <summary>"Continue" shows when there is a save; the file is read again each time the menu comes back.</summary>
+        void RefreshContinue(bool onMenu)
+        {
+            if (m_ContinueButton == null)
+                return;
+            if (!onMenu)
+            {
+                m_SaveChecked = false;
+                return;
+            }
+            if (!m_SaveChecked)
+            {
+                m_SaveChecked = true;
+                m_SavedGame = Days.SaveFile.Read();
+                m_ContinueInfo.text = m_SavedGame != null
+                    ? $"{Economy.GameClock.Format(m_SavedGame.Time)}  ·  ${m_SavedGame.Cash}"
+                    : string.Empty;
+            }
+            var hasSave = m_SavedGame != null;
+            SetVisible(m_ContinueButton, hasSave);
+            SetVisible(m_ContinueInfo, hasSave);
+            m_HostButton.EnableInClassList("game-button--secondary", hasSave);
+            m_ContinueButton.SetEnabled(SessionService.Instance != null && SessionService.Instance.Phase == SessionPhase.Idle);
+        }
+
+        async void OnContinueClicked()
+        {
+            var saved = Days.SaveFile.Read();
+            if (saved == null)
+            {
+                m_SaveChecked = false;
+                return;
+            }
+            PlayerProfile.LocalName = m_NameField.value;
+            Days.SaveFile.PendingLoad = saved;
+            if (SessionService.Instance != null)
+                await SessionService.Instance.HostAsync();
+        }
+
         async void OnHostClicked()
         {
+            Days.SaveFile.PendingLoad = null; // a fresh game; it is saved over the old one at the end of its first day
             PlayerProfile.LocalName = m_NameField.value;
             if (SessionService.Instance != null)
                 await SessionService.Instance.HostAsync();

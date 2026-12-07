@@ -13,6 +13,7 @@ namespace ProteinUnderground.Law
         Fled,
         Released,
         Bailed,
+        CurfewSeen,
     }
 
     /// <summary>
@@ -144,10 +145,52 @@ namespace ProteinUnderground.Law
         }
 
         /// <summary>Host hook for milestone 6: a player was seen out after curfew.</summary>
-        public void ServerReportCurfewBreak(ulong clientId)
+        /// <param name="cooldownSeconds">Real seconds before the same player is reported again.</param>
+        /// <returns>True when the break was counted (not still in the cooldown).</returns>
+        public bool ServerReportCurfewBreak(ulong clientId, float cooldownSeconds = 30f)
         {
-            if (IsServer)
-                ServerAddHeat(FindPlayer(clientId), m_Settings.CurfewHeat);
+            var player = FindPlayer(clientId);
+            if (!IsServer || player == null)
+                return false;
+            if (m_CurfewCooldownUntil.TryGetValue(clientId, out var until) && Time.time < until)
+                return false;
+            m_CurfewCooldownUntil[clientId] = Time.time + cooldownSeconds;
+            ServerAddHeat(player, m_Settings.CurfewHeat);
+            NoticeRpc(clientId, LawNotice.CurfewSeen, clientId);
+            return true;
+        }
+
+        readonly Dictionary<ulong, float> m_CurfewCooldownUntil = new Dictionary<ulong, float>();
+
+        /// <summary>Host only: a player was arrested (for the day's summary).</summary>
+        public static event Action<ulong> ServerArrested;
+
+        /// <summary>Host: releases everyone whose jail time is up and sends them home instead of to the jail door.</summary>
+        public void ServerReleaseDueToHome(double now, Func<PlayerHeat, (Vector3 position, float yaw)> home)
+        {
+            if (!IsServer)
+                return;
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null || !player.IsJailed || !JailRules.ShouldRelease(now, player.ReleaseAt))
+                    continue;
+                player.ServerRelease();
+                player.ServerSetHeat(JailRules.HeatAfterRelease(player.Heat, m_Settings));
+                var (position, yaw) = home(player);
+                player.TeleportRpc(position, yaw);
+                NoticeRpc(player.OwnerClientId, LawNotice.Released, player.OwnerClientId);
+            }
+        }
+
+        /// <summary>Host: puts a player back in the cell when a saved game is loaded.</summary>
+        public void ServerJailOnLoad(PlayerHeat player, double releaseAt)
+        {
+            if (!IsServer || player == null)
+                return;
+            var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.JailLines.Length));
+            player.ServerJail(releaseAt, line);
+            if (m_JailCell != null)
+                player.TeleportRpc(m_JailCell.position, m_JailCell.eulerAngles.y);
         }
 
         /// <summary>Host: a player ran away from an officer who wanted to search them.</summary>
@@ -242,6 +285,7 @@ namespace ProteinUnderground.Law
             target.ServerJail(JailRules.ReleaseTime(now, m_Settings), line);
             if (m_JailCell != null)
                 target.TeleportRpc(m_JailCell.position, m_JailCell.eulerAngles.y);
+            ServerArrested?.Invoke(target.OwnerClientId);
             return units;
         }
 
@@ -315,7 +359,13 @@ namespace ProteinUnderground.Law
             CheckCheckpoint();
         }
 
-        void DecayHeat(double now)
+        /// <summary>Host: decays heat up to <paramref name="now"/> straight away (after the clock jumps overnight).</summary>
+        public void ServerCatchUpDecay(double now) => DecayHeat(now, true);
+
+        /// <summary>Host: forget the last decay time (after loading a save, which moves the clock).</summary>
+        public void ServerResetDecay() => m_LastDecayAt = double.NaN;
+
+        void DecayHeat(double now, bool force = false)
         {
             if (double.IsNaN(m_LastDecayAt) || now < m_LastDecayAt)
             {
@@ -323,7 +373,7 @@ namespace ProteinUnderground.Law
                 return;
             }
             var hours = (now - m_LastDecayAt) * 24.0;
-            if (hours < 0.1) // write about every 6 game minutes (5 real seconds)
+            if (hours <= 0.0 || (hours < 0.1 && !force)) // write about every 6 game minutes (5 real seconds)
                 return;
             m_LastDecayAt = now;
             foreach (var player in PlayerHeat.All)

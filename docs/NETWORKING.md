@@ -57,6 +57,25 @@ from the customer data, so dialogue can change without touching the network code
 The rules themselves (`InventoryRules`, `VendorRules`, `Spoilage`, `SalesRules`) are plain C# with Edit Mode tests; the
 networked components only gather inputs, run a rule on a copy of the slots and write the result back.
 
+## Who writes what (milestone 6)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Game day number, who is in bed | `DayDirector` (scene) | host | `SleepRpc` (in the garage, within reach of the bed), answered by `SleepAnswerRpc` to that player only |
+| End-of-day summary | `DayDirector` | host | — (one-shot `SummaryRpc` to everyone; each client writes the words) |
+| Curfew report, heat and the chase it starts | `OfficerNpc` → `HeatDirector` | host | — |
+| Morning teleport home, release from jail at the end of the night | the owner's `FirstPersonController` | owner, when the host asks with `PlayerHeat.TeleportRpc` | — |
+| The save file | `Application.persistentDataPath` on the host's PC | host, at the end of each day | — (clients never save; a joiner's backpack is matched by name) |
+
+The day runs from 07:00 to 02:00 on the shared `GameState` clock; curfew starts at 21:00. The garage and the jail
+are safe places. The hours, the safe areas and how often an officer can report the same player live in
+`Data/DaySettings.asset`. The day ends at 02:00, or earlier when every free player is in bed and the host presses the
+bed once more. Jailed players don't hold the night up, and they stay in their cell until their timer runs out.
+
+The host keeps a `DayLedger` (cash in and out, deals, missed orders, arrests) and closes it into a `DaySummary`.
+`DayRules`, `DayLedger` and `SaveRules` are plain C# with Edit Mode tests. The save is JSON in one slot with a version
+number: `FromJson` turns down saves from a newer or unknown version, and the menu then hides **Continue**.
+
 ## Installed version
 
 - Unity Editor: 6000.6.12f1
@@ -71,13 +90,13 @@ The project must be linked to Unity Cloud (Edit > Project Settings > Services) s
 
 1. Open Window > Multiplayer > Multiplayer Play Mode and make sure the active scenario is `CoopTest` (`Assets/Settings/PlayMode/CoopTest.asset`). It runs the main Editor plus one virtual player; add a second virtual player for 3 players in total.
 2. Press Play. Every player starts on the main menu.
-3. In the main Editor, type a name and press **Host Game**. The join code appears top right.
+3. In the main Editor, type a name and press **New Game** (or **Continue** to load the saved day). The join code appears top right.
 4. In the virtual player window, type the code and press **Join**. Both players appear in the garage with different colours and name tags.
 
 **Between two PCs:**
 
 1. Both PCs open the same commit of the project (or run the same build).
-2. One player presses **Host Game** and sends the join code shown top right.
+2. One player presses **New Game** or **Continue** and sends the join code shown top right.
 3. The other player types the code and presses **Join**. Relay connects them across home networks; no port forwarding is needed.
 
 Up to 4 players fit in one game. Esc opens the menu with Resume and Leave Game.

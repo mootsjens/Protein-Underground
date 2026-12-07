@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using ProteinUnderground.Economy;
+using UnityEngine;
+
+namespace ProteinUnderground.Days
+{
+    /// <summary>Everything the host saves at the end of a day (JSON through JsonUtility).</summary>
+    [Serializable]
+    public class SaveData
+    {
+        public const int CurrentVersion = 1;
+
+        public int Version = CurrentVersion;
+        public string SavedAtUtc = string.Empty;
+        public double Time;
+        public int Cash;
+        public float DistrictHeat;
+        public List<PlayerSave> Players = new List<PlayerSave>();
+        public List<StackSave> Fridge = new List<StackSave>();
+        public List<CustomerSave> Customers = new List<CustomerSave>();
+        public List<int> VendorTrust = new List<int>();
+        public List<int> CoverStock = new List<int>();
+        public List<float> CoverFlags = new List<float>();
+    }
+
+    [Serializable]
+    public class PlayerSave
+    {
+        public string Name = string.Empty;
+        public float Heat;
+        public bool Jailed;
+        public double ReleaseAt;
+        public List<StackSave> Backpack = new List<StackSave>();
+    }
+
+    [Serializable]
+    public class StackSave
+    {
+        public int Product = -1;
+        public int Quantity;
+        public double SpoilAt;
+        public int Cover;
+    }
+
+    [Serializable]
+    public class CustomerSave
+    {
+        public bool Known;
+        public int Loyalty;
+        public int Deals;
+        public int ReferralsGiven;
+    }
+
+    /// <summary>Converting the game's state to and from save data (pure).</summary>
+    public static class SaveRules
+    {
+        public static List<StackSave> FromSlots(ItemStack[] slots)
+        {
+            var list = new List<StackSave>(slots.Length);
+            foreach (var s in slots)
+            {
+                list.Add(s.IsEmpty
+                    ? new StackSave()
+                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover });
+            }
+            return list;
+        }
+
+        /// <summary>Slots for a container of <paramref name="capacity"/>; extra saved slots are dropped, missing ones are empty.</summary>
+        public static ItemStack[] ToSlots(List<StackSave> saved, int capacity)
+        {
+            var slots = InventoryRules.CreateEmpty(capacity);
+            if (saved == null)
+                return slots;
+            for (var i = 0; i < saved.Count && i < capacity; i++)
+            {
+                var s = saved[i];
+                if (s != null && s.Product >= 0 && s.Quantity > 0)
+                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover);
+            }
+            return slots;
+        }
+
+        public static string ToJson(SaveData data) => JsonUtility.ToJson(data, true);
+
+        /// <summary>Null when the text is not a save this version of the game can read.</summary>
+        public static SaveData FromJson(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return null;
+            try
+            {
+                var data = JsonUtility.FromJson<SaveData>(json);
+                return data != null && data.Version >= 1 && data.Version <= SaveData.CurrentVersion ? data : null;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>The saved player with this name that has not been handed out yet (names compare case-insensitively).</summary>
+        public static PlayerSave ClaimPlayer(SaveData data, string name, HashSet<string> claimed)
+        {
+            if (data == null || string.IsNullOrWhiteSpace(name))
+                return null;
+            var key = name.Trim().ToLowerInvariant();
+            if (claimed.Contains(key))
+                return null;
+            foreach (var player in data.Players)
+            {
+                if (player != null && string.Equals(player.Name?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    claimed.Add(key);
+                    return player;
+                }
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The single local save slot in <see cref="Application.persistentDataPath"/>.</summary>
+    public static class SaveFile
+    {
+        public const string FileName = "protein_underground_save1.json";
+
+        /// <summary>Set by the main menu before hosting: the host loads this game once everything has spawned.</summary>
+        public static SaveData PendingLoad { get; set; }
+
+        public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+
+        public static bool Exists => File.Exists(FilePath);
+
+        public static void Write(SaveData data)
+        {
+            data.Version = SaveData.CurrentVersion;
+            data.SavedAtUtc = DateTime.UtcNow.ToString("o");
+            // Write to a temporary file first, so a crash mid-write never leaves a broken save.
+            var temp = FilePath + ".tmp";
+            File.WriteAllText(temp, SaveRules.ToJson(data));
+            if (File.Exists(FilePath))
+                File.Delete(FilePath);
+            File.Move(temp, FilePath);
+        }
+
+        public static SaveData Read()
+        {
+            try
+            {
+                return Exists ? SaveRules.FromJson(File.ReadAllText(FilePath)) : null;
+            }
+            catch (IOException e)
+            {
+                Debug.LogWarning($"Could not read the save file: {e.Message}");
+                return null;
+            }
+        }
+    }
+}
