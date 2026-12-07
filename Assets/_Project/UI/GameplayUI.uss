@@ -289,3 +289,10 @@
 .store-slot--empty:hover {
     border-color: rgb(70, 82, 62);
 }
+
+/* A slot past the backpack's size (gains lost): the goods stay but nothing new fits until it is moved out. */
+.slot--over {
+    border-color: rgb(235, 90, 70);
+    border-width: 2px;
+    background-color: rgba(90, 25, 20, 0.85);
+}

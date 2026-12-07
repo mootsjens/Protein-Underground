@@ -110,7 +110,8 @@ namespace ProteinUnderground.Economy
         public static string Format(double gameTime)
         {
             var day = DayNumber(gameTime);
-            var minutes = (int)Math.Floor((gameTime - Math.Floor(gameTime)) * 24 * 60);
+            // A hair of tolerance, so 07:00 exactly (as a double) never shows as 06:59.
+            var minutes = Math.Min(24 * 60 - 1, (int)Math.Floor((gameTime - Math.Floor(gameTime)) * 24 * 60 + 1e-6));
             return $"Day {day}  {minutes / 60:00}:{minutes % 60:00}";
         }
     }

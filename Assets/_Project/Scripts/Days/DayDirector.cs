@@ -111,7 +111,9 @@ namespace ProteinUnderground.Days
 
         static double Now => GameState.Instance != null ? GameState.Instance.Now : 0;
 
-        public bool IsCurfewNow => m_Settings != null && GameState.Instance != null && DayRules.IsCurfew(Now, m_Settings);
+        /// <summary>When curfew starts today: the settings' hour, or earlier if a decree says so.</summary>
+        public float CurfewHour => m_Settings == null ? 21f : Regime.RegimeDirector.Modifiers.CurfewHour(m_Settings.CurfewHour);
+        public bool IsCurfewNow => m_Settings != null && GameState.Instance != null && DayRules.IsCurfew(Now, m_Settings, CurfewHour);
         public bool CanSleepNow => m_Settings != null && DayRules.CanSleep(Now, m_Settings);
         public bool IsSafe(Vector3 position) => m_Settings != null && DayRules.IsSafe(position, m_Settings);
         public bool IsInGarage(Vector3 position) => m_Settings != null && m_Settings.Garage.Contains(position + Vector3.up * 0.5f);
@@ -216,7 +218,8 @@ namespace ProteinUnderground.Days
         static bool AllSpawned() =>
             SalesDirector.Instance != null && SalesDirector.Instance.IsSpawned
             && HeatDirector.Instance != null && HeatDirector.Instance.IsSpawned
-            && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsSpawned;
+            && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsSpawned
+            && (Regime.RegimeDirector.Instance == null || Regime.RegimeDirector.Instance.IsSpawned);
 
         void OpenLedger()
         {
@@ -258,6 +261,12 @@ namespace ProteinUnderground.Days
             CustomerTotals(out var loyalty, out var known);
             var summary = m_Ledger.Close(bySleep, state.Cash, HeatDirector.Instance.DistrictHeat, loyalty, known, spoiled);
             SummaryRpc(summary);
+            // A set of reps counts up to bedtime.
+            foreach (var muscle in Gains.PlayerMuscle.All)
+            {
+                if (muscle != null)
+                    muscle.ServerStopTraining();
+            }
 
             // The next morning: jump the clock, release whoever has served their time, everyone wakes at home.
             var wake = DayRules.NextWake(m_Ledger.Day, m_Settings);
@@ -267,6 +276,11 @@ namespace ProteinUnderground.Days
             HeatDirector.Instance.ServerCatchUpDecay(state.Now);
             if (DisguiseDirector.Instance != null)
                 DisguiseDirector.Instance.ServerCatchUpDecay(state.Now);
+            foreach (var muscle in Gains.PlayerMuscle.All)
+            {
+                if (muscle != null)
+                    muscle.ServerTick(state.Now, true);
+            }
             HeatDirector.Instance.ServerReleaseDueToHome(state.Now, Home);
             foreach (var player in PlayerHeat.All)
             {
@@ -276,6 +290,9 @@ namespace ProteinUnderground.Days
                 player.TeleportRpc(position, yaw);
             }
             m_InBed.Clear();
+            // Every few days the Chancellor reacts to what the team did, on air, the morning after.
+            if (Regime.RegimeDirector.Instance != null)
+                Regime.RegimeDirector.Instance.ServerOnDayEnded(m_Ledger.Day);
             OpenLedger();
             ServerSave();
         }
@@ -332,8 +349,11 @@ namespace ProteinUnderground.Days
                 if (player == null)
                     continue;
                 var backpack = HeatDirector.FindBackpack(player.NetworkObject);
+                var muscle = player.GetComponent<Gains.PlayerMuscle>();
                 data.Players.Add(new PlayerSave
                 {
+                    Muscle = muscle != null ? muscle.Muscle : 0f,
+                    Toned = muscle != null && muscle.Stage == Gains.MuscleStage.Toned,
                     Name = player.DisplayName,
                     Heat = player.Heat,
                     Jailed = player.IsJailed,
@@ -366,6 +386,9 @@ namespace ProteinUnderground.Days
             foreach (var vendor in Vendors())
                 data.VendorTrust.Add(vendor.Trust);
 
+            if (Regime.RegimeDirector.Instance != null)
+                Regime.RegimeDirector.Instance.ServerCapture(data);
+
             var disguises = DisguiseDirector.Instance;
             for (var i = 0; i < disguises.CoverCount; i++)
             {
@@ -385,6 +408,13 @@ namespace ProteinUnderground.Days
             {
                 GameState.Instance.ServerLoad(data.Time, data.Cash);
                 HeatDirector.Instance.ServerResetDecay(); // the clock just jumped to the saved time; that is not time passing
+                foreach (var muscle in Gains.PlayerMuscle.All)
+                {
+                    if (muscle != null)
+                        muscle.ServerResetClock();
+                }
+                if (Regime.RegimeDirector.Instance != null)
+                    Regime.RegimeDirector.Instance.ServerLoad(data);
                 HeatDirector.Instance.ServerDebugSetDistrictHeat(data.DistrictHeat);
 
                 var fridge = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Fridge);
@@ -430,6 +460,9 @@ namespace ProteinUnderground.Days
                 if (backpack != null)
                     backpack.ServerApply(SaveRules.ToSlots(saved.Backpack, backpack.Capacity));
                 player.ServerSetHeat(saved.Heat);
+                var muscle = player.GetComponent<Gains.PlayerMuscle>();
+                if (muscle != null)
+                    muscle.ServerLoad(saved.Muscle, saved.Toned);
                 if (saved.Jailed && saved.ReleaseAt > Now)
                     HeatDirector.Instance.ServerJailOnLoad(player, saved.ReleaseAt);
             }

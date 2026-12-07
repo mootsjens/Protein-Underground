@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fec7675bae9b64f4bae80e2c3093c2c8, type: 3}
+  m_Name: Decree_smile_mondays
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Regime.DecreeDefinition
+  Id: smile_mondays
+  DisplayName: Mandatory Smile Mondays
+  BroadcastText: Morale is mandatory. Officers will now smile at all citizens, even the suspicious ones. Especially the suspicious ones. Smiling is not optional.
+  PosterSlogan: 'SMILE!
+
+    IT''S THE LAW.'
+  Trigger: 0
+  TriggerProduct: {fileID: 0}
+  BaseWeight: 1.2
+  WeightPerTriggerEvent: 0
+  ProductEffects: []
+  CoverEffects: []
+  CurfewHour: -1
+  ExtraOfficers: 0
+  SuspicionMultiplier: 0.75
+  FineMultiplier: 0.8
+  PackFeePerStack: 0

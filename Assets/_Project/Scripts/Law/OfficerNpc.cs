@@ -37,6 +37,8 @@ namespace ProteinUnderground.Law
         [SerializeField] bool m_Post;
         [Tooltip("Only on duty when district heat is high; waits at the station otherwise.")]
         [SerializeField] bool m_Reserve;
+        [Tooltip("On patrol only while decrees put at least this many extra officers out (0: not a decree officer).")]
+        [SerializeField] int m_DecreeSlot;
         [SerializeField] Vector3 m_Station;
         [SerializeField] float m_PostYaw;
         [SerializeField] TextMesh m_Indicator;
@@ -69,10 +71,10 @@ namespace ProteinUnderground.Law
             m_Agent.enabled = IsServer;
             if (IsServer)
             {
-                var start = m_Reserve ? m_Station : m_Post || m_Route.Length == 0 ? transform.position : m_Route[0];
+                var start = m_Reserve || m_DecreeSlot > 0 ? m_Station : m_Post || m_Route.Length == 0 ? transform.position : m_Route[0];
                 if (NavMesh.SamplePosition(start, out var hit, 4f, NavMesh.AllAreas))
                     m_Agent.Warp(hit.position);
-                m_Mode.Value = m_Reserve ? OfficerMode.OffDuty : m_Post ? OfficerMode.Post : OfficerMode.Patrol;
+                m_Mode.Value = m_Reserve || m_DecreeSlot > 0 ? OfficerMode.OffDuty : m_Post ? OfficerMode.Post : OfficerMode.Patrol;
             }
             ApplyTag();
         }
@@ -161,9 +163,10 @@ namespace ProteinUnderground.Law
             if (director == null || settings == null || !m_Agent.isOnNavMesh)
                 return;
 
-            if (m_Reserve)
+            if (m_Reserve || m_DecreeSlot > 0)
             {
-                var onDuty = HeatRules.ReserveOfficerOnDuty(director.DistrictHeat, settings);
+                var onDuty = (m_Reserve && HeatRules.ReserveOfficerOnDuty(director.DistrictHeat, settings))
+                             || (m_DecreeSlot > 0 && Regime.RegimeDirector.Modifiers.ExtraOfficers >= m_DecreeSlot);
                 if (!onDuty && m_Mode.Value == OfficerMode.Patrol)
                     m_Mode.Value = OfficerMode.OffDuty;
                 else if (onDuty && m_Mode.Value == OfficerMode.OffDuty)
@@ -211,7 +214,11 @@ namespace ProteinUnderground.Law
 
         void Watch(float dt, HeatDirector director, HeatSettings settings)
         {
-            var multiplier = HeatRules.NoticeMultiplier(director.DistrictHeat, settings);
+            // Hot districts, jumpy (or friendly) decrees, big muscles and decree products all change how fast suspicion builds.
+            var regime = Regime.RegimeDirector.Modifiers;
+            var catalog = Economy.GameState.Instance != null ? Economy.GameState.Instance.Catalog : null;
+            var baseMultiplier = HeatRules.NoticeMultiplier(director.DistrictHeat, settings) * regime.SuspicionMultiplier;
+            var muscleSettings = Gains.MuscleConfig.Settings;
             var highest = 0f;
             PlayerHeat suspect = null;
             foreach (var player in PlayerHeat.All)
@@ -230,6 +237,16 @@ namespace ProteinUnderground.Law
                     before = 1f;
                 }
                 var sees = seesPlayer && HeatDirector.CarriesUndisguised(player);
+                var multiplier = baseMultiplier;
+                if (sees)
+                {
+                    var backpack = HeatDirector.FindBackpack(player.NetworkObject);
+                    if (backpack != null)
+                        multiplier *= regime.VisibleSearchMultiplier(backpack.Snapshot(), catalog);
+                    var muscle = Gains.PlayerMuscle.Find(id);
+                    if (muscle != null && muscleSettings != null)
+                        multiplier *= Gains.MuscleRules.SuspicionMultiplier(muscle.Stage, muscleSettings);
+                }
                 suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, multiplier, settings);
                 m_Suspicion[id] = suspicion;
                 if (sees)

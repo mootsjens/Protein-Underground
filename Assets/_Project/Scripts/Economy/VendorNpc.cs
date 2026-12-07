@@ -75,10 +75,22 @@ namespace ProteinUnderground.Economy
             return offerIndex >= 0 && offerIndex < m_BoughtToday.Count ? m_BoughtToday[offerIndex] : 0;
         }
 
-        public int DailyLimit(int offerIndex) =>
-            m_Vendor != null && offerIndex >= 0 && offerIndex < m_Vendor.Offers.Count
-                ? VendorRules.DailyLimit(m_Vendor.Offers[offerIndex], m_Trust.Value)
-                : 0;
+        VendorOffer Offer(int offerIndex) =>
+            m_Vendor != null && offerIndex >= 0 && offerIndex < m_Vendor.Offers.Count ? m_Vendor.Offers[offerIndex] : null;
+
+        /// <summary>Today's limit, with any decree on top of trust.</summary>
+        public int DailyLimit(int offerIndex)
+        {
+            var offer = Offer(offerIndex);
+            return offer == null ? 0 : VendorRules.DailyLimit(offer, m_Trust.Value, Regime.RegimeDirector.Modifiers.DailyLimitChange(offer.Product));
+        }
+
+        /// <summary>Price of one unit right now (decrees can raise it).</summary>
+        public int UnitPrice(int offerIndex)
+        {
+            var offer = Offer(offerIndex);
+            return offer == null ? 0 : VendorRules.UnitPrice(offer, Regime.RegimeDirector.Modifiers.PriceMultiplier(offer.Product));
+        }
 
         /// <summary>Host: restores trust from a save.</summary>
         public void ServerSetTrust(int trust)
@@ -129,6 +141,9 @@ namespace ProteinUnderground.Economy
                 Trust = m_Trust.Value,
                 Now = state.Now,
                 BackpackSpoilRate = backpack.SpoilRate,
+                PriceMultiplier = Regime.RegimeDirector.Modifiers.PriceMultiplier(offer.Product),
+                DailyLimitChange = Regime.RegimeDirector.Modifiers.DailyLimitChange(offer.Product),
+                BackpackUsable = backpack.UsableSlots,
             };
 
             var slots = backpack.Snapshot();

@@ -29,7 +29,10 @@ namespace ProteinUnderground.Days
         /// <summary>Wake-up on the morning after game day <paramref name="gameDay"/>.</summary>
         public static double NextWake(int gameDay, DaySettings s) => gameDay + s.WakeHour / 24.0;
 
-        public static bool IsCurfew(double now, DaySettings s) => IsBetween(HourOfDay(now), s.CurfewHour, s.WakeHour);
+        public static bool IsCurfew(double now, DaySettings s) => IsCurfew(now, s, s.CurfewHour);
+
+        /// <summary>Curfew with another start hour (a decree can bring it forward).</summary>
+        public static bool IsCurfew(double now, DaySettings s, float curfewHour) => IsBetween(HourOfDay(now), curfewHour, s.WakeHour);
 
         public static bool CanSleep(double now, DaySettings s) => IsBetween(HourOfDay(now), s.SleepFromHour, s.WakeHour);
 

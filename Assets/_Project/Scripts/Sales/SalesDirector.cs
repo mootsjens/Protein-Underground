@@ -46,6 +46,8 @@ namespace ProteinUnderground.Sales
         /// <summary>Host only: a deal was completed / an order lapsed, ignored or missed (for the day's summary).</summary>
         public static event Action ServerDealDone;
         public static event Action ServerOrderMissed;
+        /// <summary>Host only: units of a product sold in a deal, and who sold them.</summary>
+        public static event Action<int, int, ulong> ServerSold;
 
         public int CustomerCount => m_CustomerStates != null ? m_CustomerStates.Count : 0;
 
@@ -250,10 +252,20 @@ namespace ProteinUnderground.Sales
             if (!SalesRules.TryCompleteDeal(ref order, slots, now, backpack.SpoilRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
 
+            // Customers do not haggle with a Toned dealer.
+            var muscle = Gains.PlayerMuscle.Find(sender);
+            if (muscle != null && Gains.MuscleConfig.Settings != null)
+            {
+                var bonus = Gains.MuscleRules.DealBonus(order.Price, muscle.Stage, Gains.MuscleConfig.Settings);
+                outcome.Payment += bonus;
+                outcome.Tip += bonus;
+            }
+
             backpack.ServerApply(slots);
             m_Orders[index] = order;
             state.AddCash(outcome.Payment);
             ServerDealDone?.Invoke();
+            ServerSold?.Invoke(order.ProductIndex, order.Quantity, sender);
             payment = outcome.Payment;
             tip = outcome.Tip;
 

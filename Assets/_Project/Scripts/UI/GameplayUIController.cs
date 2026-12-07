@@ -19,6 +19,7 @@ namespace ProteinUnderground.UI
         const string k_Hidden = "hidden";
         const string k_Spoiled = "slot--spoiled";
         const string k_Disguised = "slot--disguised";
+        const string k_Over = "slot--over";
         const float k_ToastSeconds = 4f;
 
         /// <summary>True while a gameplay panel is open, or on the frame one was closed with Escape.</summary>
@@ -44,7 +45,7 @@ namespace ProteinUnderground.UI
             public int OfferIndex;
             public int Quantity = 1;
             public bool Pending;
-            public Label Detail, Qty;
+            public Label Title, Detail, Qty;
             public Button Minus, Plus, Buy;
         }
 
@@ -151,6 +152,7 @@ namespace ProteinUnderground.UI
         {
             var backpack = InventoryContainer.LocalBackpack;
             var capacity = backpack != null ? backpack.Capacity : 0;
+            var usable = backpack != null ? backpack.UsableSlots : 0;
             while (m_MiniSlots.Count < capacity)
             {
                 var slot = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -165,10 +167,13 @@ namespace ProteinUnderground.UI
             for (var i = 0; i < m_MiniSlots.Count; i++)
             {
                 var slot = m_MiniSlots[i];
-                SetVisible(slot, i < capacity);
+                var stack = i < capacity ? backpack.Get(i) : ItemStack.Empty;
+                // Locked slots (the extra ones a Toned player gets) only show while something is still in them.
+                var locked = i >= usable;
+                SetVisible(slot, i < capacity && (!locked || !stack.IsEmpty));
                 if (i >= capacity)
                     continue;
-                var stack = backpack.Get(i);
+                slot.EnableInClassList(k_Over, locked && !stack.IsEmpty);
                 var product = stack.IsEmpty ? null : state.Catalog.Get(stack.ProductIndex);
                 var spoiled = Spoilage.IsSpoiled(stack, now);
                 var cover = product != null ? CoverOf(stack) : null;
@@ -222,7 +227,7 @@ namespace ProteinUnderground.UI
 
                 var info = new VisualElement();
                 info.AddToClassList("offer-info");
-                var title = new Label($"{product.DisplayName}  –  ${product.BuyPrice} per {product.UnitName}");
+                var title = row.Title = new Label($"{product.DisplayName}  –  ${vendor.UnitPrice(i)} per {product.UnitName}");
                 title.AddToClassList("offer-name");
                 info.Add(title);
                 row.Detail = new Label();
@@ -286,7 +291,10 @@ namespace ProteinUnderground.UI
                 var remaining = m_Vendor.RemainingToday(row.OfferIndex);
                 var limit = m_Vendor.DailyLimit(row.OfferIndex);
                 row.Quantity = Mathf.Clamp(row.Quantity, 1, Mathf.Max(1, remaining));
-                var cost = product.BuyPrice * row.Quantity;
+                var unitPrice = m_Vendor.UnitPrice(row.OfferIndex);
+                var cost = unitPrice * row.Quantity;
+                var raised = unitPrice > product.BuyPrice ? "  (decree price!)" : string.Empty;
+                row.Title.text = $"{product.DisplayName}  –  ${unitPrice} per {product.UnitName}{raised}";
                 row.Detail.text = $"Street value ~${product.BaseSellPrice}  ·  fresh {product.ShelfLifeDays:0.#} days  ·  today {limit - remaining}/{limit}";
                 row.Qty.text = row.Quantity.ToString();
                 row.Buy.text = remaining > 0 ? $"BUY ${cost}" : "SOLD OUT";
@@ -322,8 +330,18 @@ namespace ProteinUnderground.UI
             var backpack = InventoryContainer.LocalBackpack;
             EnsureSlotButtons(m_StorageLeft, m_LeftButtons, backpack.Capacity, true);
             EnsureSlotButtons(m_StorageRight, m_RightButtons, m_Storage.Capacity, false);
+            var usable = backpack.UsableSlots;
             for (var i = 0; i < m_LeftButtons.Count; i++)
-                ApplySlot(m_LeftButtons[i], backpack.Get(i), backpack.SpoilRate, state, now);
+            {
+                var button = m_LeftButtons[i];
+                var stack = backpack.Get(i);
+                ApplySlot(button, stack, backpack.SpoilRate, state, now);
+                var locked = i >= usable;
+                button.EnableInClassList(k_Over, locked && !stack.IsEmpty);
+                SetVisible(button, !locked || !stack.IsEmpty);
+                if (locked && !stack.IsEmpty)
+                    button.text += "\nNO ROOM: move it out";
+            }
             for (var i = 0; i < m_RightButtons.Count; i++)
                 ApplySlot(m_RightButtons[i], m_Storage.Get(i), m_Storage.SpoilRate, state, now);
         }
@@ -404,7 +422,7 @@ namespace ProteinUnderground.UI
             }
             var probe = target.Snapshot();
             var spoilAt = Spoilage.Rebase(stack.SpoilAt, state.Now, source.SpoilRate, target.SpoilRate);
-            if (!InventoryRules.CanAdd(probe, stack.ProductIndex, stack.Quantity, spoilAt, state.Now, state.Catalog))
+            if (!InventoryRules.CanAdd(probe, stack.ProductIndex, stack.Quantity, spoilAt, state.Now, state.Catalog, target.UsableSlots))
             {
                 m_StorageMessage.text = $"No room in the {target.DisplayName.ToLowerInvariant()}.";
                 return;

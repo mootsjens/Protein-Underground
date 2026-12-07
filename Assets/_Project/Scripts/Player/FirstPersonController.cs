@@ -43,6 +43,12 @@ namespace ProteinUnderground.Player
         /// <summary>Set while an officer searches the local player: no moving, looking or interacting.</summary>
         public static bool SearchLocked { get; set; }
 
+        /// <summary>Set while the local player trains at the gym: no moving, but looking around is fine.</summary>
+        public static bool TrainingLocked { get; set; }
+
+        /// <summary>Sprint speed is multiplied by this (a Toned player runs faster).</summary>
+        public static float SprintMultiplier { get; set; } = 1f;
+
         /// <summary>The local (owned) player, if one is spawned.</summary>
         public static FirstPersonController Local { get; private set; }
 
@@ -82,6 +88,8 @@ namespace ProteinUnderground.Player
             Local = this;
             InputBlocked = false;
             SearchLocked = false;
+            TrainingLocked = false;
+            SprintMultiplier = 1f;
             m_Yaw = transform.eulerAngles.y;
             // Your own body only casts a shadow; otherwise the visor blocks the bottom of your view.
             if (m_Body != null)
@@ -103,6 +111,8 @@ namespace ProteinUnderground.Player
             Local = null;
             InputBlocked = false;
             SearchLocked = false;
+            TrainingLocked = false;
+            SprintMultiplier = 1f;
             DisposeInput();
             RestoreSceneCamera();
             SetCursorLocked(false);
@@ -134,8 +144,9 @@ namespace ProteinUnderground.Player
 
             var blocked = InputBlocked || SearchLocked;
             UpdateLook(blocked);
-            UpdateCrouch(!blocked && m_Crouch.IsPressed());
-            UpdateMovement(blocked);
+            var rooted = blocked || TrainingLocked;
+            UpdateCrouch(!rooted && m_Crouch.IsPressed());
+            UpdateMovement(rooted);
         }
 
         /// <summary>Moves the owner to a point without interpolating through the world on other screens.</summary>
@@ -216,7 +227,7 @@ namespace ProteinUnderground.Player
 
             var crouched = m_Crouching.Value;
             var sprinting = !blocked && !crouched && input.y > 0.1f && m_Sprint.IsPressed();
-            var speed = crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed : m_WalkSpeed;
+            var speed = crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed * SprintMultiplier : m_WalkSpeed;
 
             if (!blocked && grounded && !crouched && m_Jump.WasPressedThisFrame())
                 m_VerticalVelocity = Mathf.Sqrt(m_JumpHeight * -2f * m_Gravity);

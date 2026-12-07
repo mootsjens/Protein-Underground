@@ -21,8 +21,10 @@ namespace ProteinUnderground.Law
                     return string.Empty;
                 var packable = DisguiseRules.CountPackable(backpack.Snapshot(), director.CoverProducts(state.Catalog),
                     director.StockSnapshot(), state.Now);
+                var fee = packable * director.PackFeePerStack;
+                var licence = fee > 0 ? $" (blender licence: ${fee})" : string.Empty;
                 return packable > 0
-                    ? $"Pack {packable} {(packable == 1 ? "stack" : "stacks")} into disguises"
+                    ? $"Pack {packable} {(packable == 1 ? "stack" : "stacks")} into disguises{licence}"
                     : "Workbench: nothing to disguise (buy covers from the crates)";
             }
         }

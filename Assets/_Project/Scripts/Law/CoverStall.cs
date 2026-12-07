@@ -21,7 +21,7 @@ namespace ProteinUnderground.Law
                 if (cover == null)
                     return string.Empty;
                 var stock = DisguiseDirector.Instance.Stock(m_CoverIndex);
-                return $"Buy {cover.BundleSize} {cover.PluralName} (${cover.Price * cover.BundleSize})  ·  team has {stock}";
+                return $"Buy {cover.BundleSize} {cover.PluralName} (${DisguiseDirector.Instance.BundlePrice(m_CoverIndex)})  ·  team has {stock}";
             }
         }
 

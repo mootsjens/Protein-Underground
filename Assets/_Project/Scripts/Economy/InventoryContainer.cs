@@ -19,12 +19,21 @@ namespace ProteinUnderground.Economy
     {
         [SerializeField] ContainerKind m_Kind = ContainerKind.Backpack;
         [SerializeField] string m_DisplayName = "Backpack";
+        [Tooltip("Extra slots that exist but stay locked until they are unlocked (a Toned player's backpack).")]
+        [SerializeField] int m_LockedExtraSlots;
 
         NetworkList<ItemStack> m_Slots;
+        readonly NetworkVariable<int> m_UsableSlots = new NetworkVariable<int>(-1);
 
         public ContainerKind Kind => m_Kind;
         public string DisplayName => m_DisplayName;
+        /// <summary>Every slot, locked ones included.</summary>
         public int Capacity => m_Slots != null ? m_Slots.Count : 0;
+        /// <summary>Slots that take goods right now (the rest are locked).</summary>
+        public int UsableSlots => m_UsableSlots.Value < 0 ? Capacity : Mathf.Min(m_UsableSlots.Value, Capacity);
+        /// <summary>The slots a container has without any extras.</summary>
+        public int BaseSlots => Mathf.Max(0, Capacity - Mathf.Max(0, m_LockedExtraSlots));
+        public bool IsOverloaded => GameState.Instance != null && InventoryRules.IsOverloaded(Snapshot(), UsableSlots, GameState.Instance.Catalog);
         public event Action Changed;
 
         /// <summary>The local player's backpack.</summary>
@@ -46,11 +55,14 @@ namespace ProteinUnderground.Economy
         public override void OnNetworkSpawn()
         {
             m_Slots.OnListChanged += OnListChanged;
+            m_UsableSlots.OnValueChanged += OnUsableChanged;
             if (IsServer && m_Slots.Count == 0)
             {
                 var capacity = ConfiguredCapacity();
-                for (var i = 0; i < capacity; i++)
+                var extra = Mathf.Max(0, m_LockedExtraSlots);
+                for (var i = 0; i < capacity + extra; i++)
                     m_Slots.Add(ItemStack.Empty);
+                m_UsableSlots.Value = extra > 0 ? capacity : -1;
             }
             if (m_Kind == ContainerKind.Backpack && IsOwner)
                 LocalBackpack = this;
@@ -60,6 +72,7 @@ namespace ProteinUnderground.Economy
         public override void OnNetworkDespawn()
         {
             m_Slots.OnListChanged -= OnListChanged;
+            m_UsableSlots.OnValueChanged -= OnUsableChanged;
             if (LocalBackpack == this)
                 LocalBackpack = null;
         }
@@ -73,6 +86,14 @@ namespace ProteinUnderground.Economy
         }
 
         void OnListChanged(NetworkListEvent<ItemStack> change) => Changed?.Invoke();
+        void OnUsableChanged(int previous, int current) => Changed?.Invoke();
+
+        /// <summary>Server only: unlocks or locks the extra slots. Goods already in a locked slot stay there.</summary>
+        public void ServerSetUsableSlots(int usable)
+        {
+            if (IsServer)
+                m_UsableSlots.Value = Mathf.Clamp(usable, 0, Capacity);
+        }
 
         public ItemStack Get(int index) => index >= 0 && index < Capacity ? m_Slots[index] : ItemStack.Empty;
 
@@ -121,7 +142,7 @@ namespace ProteinUnderground.Economy
                 return;
             var from = Snapshot();
             var to = target.Snapshot();
-            if (!InventoryRules.TryMove(from, slot, to, state.Now, SpoilRate, target.SpoilRate, state.Catalog))
+            if (!InventoryRules.TryMove(from, slot, to, state.Now, SpoilRate, target.SpoilRate, state.Catalog, target.UsableSlots))
                 return;
             ServerApply(from);
             target.ServerApply(to);

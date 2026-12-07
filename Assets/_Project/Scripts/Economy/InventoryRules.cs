@@ -35,18 +35,23 @@ namespace ProteinUnderground.Economy
         }
 
         /// <summary>Adds the whole quantity or nothing. Fills matching stacks first, then empty slots.</summary>
+        /// <param name="usable">Only the first this many slots take goods (-1: all). A container holding more than that
+        /// (a backpack after its owner lost their gains) takes nothing until it is back under the limit.</param>
         public static bool TryAdd(ItemStack[] slots, int productIndex, int quantity, double spoilAt, double now, ProductCatalog catalog,
-            int cover = 0)
+            int cover = 0, int usable = -1)
         {
             var product = catalog.Get(productIndex);
             if (product == null || quantity <= 0)
                 return false;
+            if (IsOverloaded(slots, usable, catalog))
+                return false;
+            var limit = usable < 0 ? slots.Length : Math.Min(usable, slots.Length);
 
             var work = (ItemStack[])slots.Clone();
             var incoming = ItemStack.Create(productIndex, quantity, spoilAt, cover);
             var remaining = quantity;
 
-            for (var i = 0; i < work.Length && remaining > 0; i++)
+            for (var i = 0; i < limit && remaining > 0; i++)
             {
                 if (!CanMerge(work[i], incoming, now))
                     continue;
@@ -60,9 +65,9 @@ namespace ProteinUnderground.Economy
             }
 
             var used = UsedCapacity(work, catalog);
-            for (var i = 0; i < work.Length && remaining > 0; i++)
+            for (var i = 0; i < limit && remaining > 0; i++)
             {
-                if (!work[i].IsEmpty || used + product.SlotSize > work.Length)
+                if (!work[i].IsEmpty || used + product.SlotSize > limit)
                     continue;
                 var moved = Math.Min(product.MaxStack, remaining);
                 work[i] = ItemStack.Create(productIndex, moved, spoilAt, cover);
@@ -76,22 +81,36 @@ namespace ProteinUnderground.Economy
             return true;
         }
 
-        public static bool CanAdd(ItemStack[] slots, int productIndex, int quantity, double spoilAt, double now, ProductCatalog catalog) =>
-            TryAdd((ItemStack[])slots.Clone(), productIndex, quantity, spoilAt, now, catalog);
+        public static bool CanAdd(ItemStack[] slots, int productIndex, int quantity, double spoilAt, double now, ProductCatalog catalog,
+            int usable = -1) =>
+            TryAdd((ItemStack[])slots.Clone(), productIndex, quantity, spoilAt, now, catalog, 0, usable);
+
+        /// <summary>Holds more than its usable slots allow: goods in a locked slot, or more capacity used than usable.</summary>
+        public static bool IsOverloaded(ItemStack[] slots, int usable, ProductCatalog catalog)
+        {
+            if (usable < 0 || usable >= slots.Length)
+                return false;
+            for (var i = usable; i < slots.Length; i++)
+            {
+                if (!slots[i].IsEmpty)
+                    return true;
+            }
+            return UsedCapacity(slots, catalog) > usable;
+        }
 
         /// <summary>
         /// Moves the whole stack in <paramref name="fromIndex"/> into another container, rescaling its
         /// spoil time to the target's spoil rate. All or nothing.
         /// </summary>
         public static bool TryMove(ItemStack[] from, int fromIndex, ItemStack[] to, double now,
-            float fromRate, float toRate, ProductCatalog catalog)
+            float fromRate, float toRate, ProductCatalog catalog, int toUsable = -1)
         {
             if (fromIndex < 0 || fromIndex >= from.Length || from[fromIndex].IsEmpty)
                 return false;
 
             var stack = from[fromIndex];
             var spoilAt = Spoilage.Rebase(stack.SpoilAt, now, fromRate, toRate);
-            if (!TryAdd(to, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover))
+            if (!TryAdd(to, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, toUsable))
                 return false;
             from[fromIndex] = ItemStack.Empty;
             return true;

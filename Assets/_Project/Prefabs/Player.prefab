@@ -407,6 +407,7 @@ GameObject:
   - component: {fileID: 7971454994082893102}
   - component: {fileID: 4339177642111429658}
   - component: {fileID: 6238348105130141269}
+  - component: {fileID: 67146964728939362}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -444,7 +445,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1081057047
+  GlobalObjectIdHash: 3021895063
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -590,6 +591,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   m_Kind: 0
   m_DisplayName: Backpack
+  m_LockedExtraSlots: 2
 --- !u!114 &4339177642111429658
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -620,6 +622,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1e648778d2e6e2408e4a9b82a1d6a40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Law.PlayerHeat
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &67146964728939362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7883498535999258126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc051569114f1e046882a267d17f7b20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Gains.PlayerMuscle
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &8109479073077529685
 GameObject:

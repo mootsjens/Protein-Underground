@@ -160,6 +160,8 @@ namespace ProteinUnderground.Editor
                 var backpackSo = new SerializedObject(backpack);
                 backpackSo.FindProperty("m_Kind").enumValueIndex = (int)ContainerKind.Backpack;
                 backpackSo.FindProperty("m_DisplayName").stringValue = "Backpack";
+                // Milestone 7: two extra slots that only open up while the player is Toned.
+                backpackSo.FindProperty("m_LockedExtraSlots").intValue = 2;
                 backpackSo.ApplyModifiedPropertiesWithoutUndo();
 
                 var interactor = root.AddComponent<PlayerInteractor>();
@@ -169,6 +171,9 @@ namespace ProteinUnderground.Editor
 
                 // Milestone 5: personal heat, searches and jail state (written by the host).
                 root.AddComponent<Law.PlayerHeat>();
+
+                // Milestone 7: muscle (Noodle or Toned), written by the host.
+                root.AddComponent<Gains.PlayerMuscle>();
 
                 // Saving over the same path keeps the prefab's GUID, so references survive rebuilds.
                 return PrefabUtility.SaveAsPrefabAsset(root, k_PlayerPrefabPath);

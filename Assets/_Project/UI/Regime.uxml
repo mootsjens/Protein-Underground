@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="Regime.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="muscleHud" class="muscle-hud hidden" picking-mode="Ignore">
+            <ui:VisualElement class="muscle-box" picking-mode="Ignore">
+                <ui:VisualElement class="muscle-head" picking-mode="Ignore">
+                    <ui:Label name="muscleStage" text="NOODLE" class="muscle-stage" picking-mode="Ignore" />
+                    <ui:Label name="muscleValue" text="0/50" class="muscle-value" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="muscle-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="muscleFill" class="muscle-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="muscleHint" text="" class="muscle-hint" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="trainingLabel" text="" class="training-label hidden" picking-mode="Ignore" />
+            <ui:Label name="muscleNotice" text="" class="muscle-notice hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="broadcastPanel" class="broadcast-backdrop hidden">
+            <ui:VisualElement class="tv">
+                <ui:VisualElement class="tv-top">
+                    <ui:Label text="● LIVE" class="tv-live" />
+                    <ui:Label name="broadcastHeader" text="MINISTRY OF NUTRITION" class="tv-header" />
+                </ui:VisualElement>
+                <ui:VisualElement class="tv-body">
+                    <ui:VisualElement class="portrait">
+                        <ui:VisualElement class="portrait-crown">
+                            <ui:VisualElement class="leaf leaf--1" />
+                            <ui:VisualElement class="leaf leaf--2" />
+                            <ui:VisualElement class="leaf leaf--3" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="portrait-face">
+                            <ui:VisualElement class="portrait-glasses">
+                                <ui:VisualElement class="lens" />
+                                <ui:VisualElement class="lens" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="portrait-mouth" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="portrait-collar" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="tv-text">
+                        <ui:Label name="broadcastName" text="Chancellor Verdana Kale" class="tv-name" />
+                        <ui:Label name="broadcastTitle" text="DECREE" class="tv-title" />
+                        <ui:Label name="broadcastText" text="" class="tv-speech" />
+                        <ui:Label name="broadcastEffects" text="" class="tv-effects" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="broadcastSlogan" text="OBEY" class="tv-slogan" />
+                <ui:Button name="broadcastButton" text="UNDERSTOOD, CHANCELLOR" class="game-button tv-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

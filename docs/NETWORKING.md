@@ -76,6 +76,33 @@ The host keeps a `DayLedger` (cash in and out, deals, missed orders, arrests) an
 `DayRules`, `DayLedger` and `SaveRules` are plain C# with Edit Mode tests. The save is JSON in one slot with a version
 number: `FromJson` turns down saves from a newer or unknown version, and the menu then hides **Continue**.
 
+## Who writes what (milestone 7)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Active decrees (indices into `RegimeSettings.Decrees`, oldest first), the last decree picked, recent arrests | `RegimeDirector` (scene) | host | — |
+| What the team did since the last decree (units sold, covers packed, curfew breaks, deals, arrests) | `RegimeDirector` (host memory and the save) | host | — |
+| The Chancellor's broadcast | `RegimeDirector` | host | — (one-shot `BroadcastRpc` to everyone; each client shows it once no other panel is open) |
+| Muscle, Noodle or Toned, training and when the set ends | `PlayerMuscle` (player prefab) | host | `TrainRpc` (within reach of the crate bench; pressing again stops the set), `EatRpc` (F: one unit from your own backpack), answered by `AnswerRpc` to that player only |
+| Usable backpack slots (6, or 8 when Toned) | `InventoryContainer` on the player | host | — |
+| Decree effects, slogans on the billboards and the Ministry TV, the sun and street lamps | every peer | worked out locally from synced state (active decrees, district heat, the shared clock) | — |
+
+At the end of every third day (`RegimeSettings.DecreeEveryDays`) the host picks a decree by weight: each decree has
+a base weight plus a weight per thing the team did that it reacts to (eggs sold for the Hen Registration Act, curfew
+breaks for the Early Curfew Order, and so on). The same decree never comes twice in a row and an active one is never
+picked again. At most three are in force; enacting a fourth expires the oldest. `RegimeModifiers` combines the active
+decrees on every peer, and the host reads it when it decides a price, a daily limit, a search chance, a fine, a pack
+fee, the curfew hour or whether the decree officer (Officer Turnip) is on duty. Clients use the same numbers only to
+show them.
+
+Muscle rises by training at the crate bench in the garage (a 30-minute set gives 8) and a little by eating your own
+eggs or milk, and decays slowly. It turns Toned at 50 and drops back to Noodle below 44. Toned gives two extra backpack
+slots, a faster sprint and better deals, but officers grow suspicious faster when they see contraband. A player who
+drops back to Noodle keeps whatever is in the extra slots, but picks nothing new up until it is moved out. All the
+numbers live in `Data/MuscleSettings.asset`, `Data/Regime/RegimeSettings.asset` and the six `Decree_*.asset` files.
+`RegimeRules`, `RegimeModifiers` and `MuscleRules` are plain C# with Edit Mode tests. Save version 2 adds the decrees,
+the activity and each player's muscle; version 1 saves still load.
+
 ## Installed version
 
 - Unity Editor: 6000.6.12f1

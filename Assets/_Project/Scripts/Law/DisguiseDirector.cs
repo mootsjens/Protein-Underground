@@ -46,6 +46,18 @@ namespace ProteinUnderground.Law
         public static event Action<CoverRequestResult, int, int> RequestAnswered;
         /// <summary>Raised on every peer when the Ministry starts noticing a cover.</summary>
         public static event Action<int> CoverFlagged;
+        /// <summary>Host only: stacks packed at the workbench.</summary>
+        public static event Action<int> ServerPacked;
+
+        /// <summary>What a bundle of a cover costs right now (decrees can raise it).</summary>
+        public int BundlePrice(int index)
+        {
+            var cover = GetCover(index);
+            return cover == null ? 0 : Regime.RegimeModifiers.ScaledPrice(cover.Price * cover.BundleSize, Regime.RegimeDirector.Modifiers.CoverPriceMultiplier(cover));
+        }
+
+        /// <summary>The blender licence: dollars per stack packed (0 without the decree).</summary>
+        public int PackFeePerStack => Regime.RegimeDirector.Modifiers.PackFeePerStack;
 
         void Awake()
         {
@@ -131,7 +143,7 @@ namespace ProteinUnderground.Law
             else if (coverIndex < m_Stalls.Length && m_Stalls[coverIndex] != null &&
                      !InteractionRules.IsClientInRange(NetworkManager, sender, m_Stalls[coverIndex].position))
                 result = CoverRequestResult.TooFar;
-            else if (!state.TrySpend(cover.Price * cover.BundleSize))
+            else if (!state.TrySpend(BundlePrice(coverIndex)))
                 result = CoverRequestResult.NotEnoughCash;
             else
             {
@@ -176,15 +188,22 @@ namespace ProteinUnderground.Law
                 packed += uses[i];
             if (packed == 0)
                 return CoverRequestResult.NothingToPack;
+            var fee = packed * PackFeePerStack;
+            if (fee > 0 && !state.TrySpend(fee))
+            {
+                packed = 0;
+                return CoverRequestResult.NotEnoughCash;
+            }
 
             backpack.ServerApply(slots);
+            ServerPacked?.Invoke(packed);
             for (var i = 0; i < uses.Length; i++)
             {
                 if (uses[i] == 0)
                     continue;
                 m_Stock[i] = stock[i];
                 var before = m_Flags[i];
-                var after = DisguiseRules.AddUses(before, uses[i], m_Covers[i].FlagPerUse);
+                var after = DisguiseRules.AddUses(before, uses[i], m_Covers[i].FlagPerUse * Regime.RegimeDirector.Modifiers.FlagMultiplier(m_Covers[i]));
                 m_Flags[i] = after;
                 if (DisguiseRules.CrossedWarning(before, after, m_Covers[i].WarningLevel))
                     CoverFlaggedRpc(i);

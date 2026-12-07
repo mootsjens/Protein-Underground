@@ -129,7 +129,7 @@ namespace ProteinUnderground.Editor
 
         // ------------------------------------------------------------------ data
 
-        static T LoadOrCreate<T>(string path, System.Action<T> initialise) where T : ScriptableObject
+        internal static T LoadOrCreate<T>(string path, System.Action<T> initialise) where T : ScriptableObject
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset != null)
@@ -140,7 +140,7 @@ namespace ProteinUnderground.Editor
             return asset;
         }
 
-        static void SetArray(SerializedProperty property, params Object[] values)
+        internal static void SetArray(SerializedProperty property, params Object[] values)
         {
             property.arraySize = values.Length;
             for (var i = 0; i < values.Length; i++)
@@ -149,7 +149,7 @@ namespace ProteinUnderground.Editor
 
         // ------------------------------------------------------------------ scene objects
 
-        static OfficerNpc BuildOfficer(Transform parent, string displayName, bool post, bool reserve, float postYaw, Vector3 station,
+        internal static OfficerNpc BuildOfficer(Transform parent, string displayName, bool post, bool reserve, float postYaw, Vector3 station,
             Vector3[] route)
         {
             var uniform = LoadOrCreateMaterial("GB_Officer", new Color(0.62f, 0.88f, 0.64f));
@@ -292,7 +292,7 @@ namespace ProteinUnderground.Editor
 
         // ------------------------------------------------------------------ helpers
 
-        static Material LoadOrCreateMaterial(string name, Color color)
+        internal static Material LoadOrCreateMaterial(string name, Color color)
         {
             var path = $"{k_ArtFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -307,7 +307,7 @@ namespace ProteinUnderground.Editor
             return material;
         }
 
-        static GameObject Part(Transform parent, PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
+        internal static GameObject Part(Transform parent, PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
@@ -319,7 +319,7 @@ namespace ProteinUnderground.Editor
             return go;
         }
 
-        static TextMesh Label(Transform parent, string text, Vector3 localPosition, float characterSize, Color color)
+        internal static TextMesh Label(Transform parent, string text, Vector3 localPosition, float characterSize, Color color)
         {
             var go = new GameObject("Label");
             go.transform.SetParent(parent, false);

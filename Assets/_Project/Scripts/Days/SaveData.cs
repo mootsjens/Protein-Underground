@@ -10,7 +10,8 @@ namespace ProteinUnderground.Days
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 1;
+        /// <summary>2: decrees and muscle (milestone 7). Version 1 saves still load; those values start fresh.</summary>
+        public const int CurrentVersion = 2;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -23,6 +24,13 @@ namespace ProteinUnderground.Days
         public List<int> VendorTrust = new List<int>();
         public List<int> CoverStock = new List<int>();
         public List<float> CoverFlags = new List<float>();
+
+        // The regime (version 2).
+        public List<string> ActiveDecrees = new List<string>();
+        public string LastDecree = string.Empty;
+        public Regime.TeamActivity Activity = new Regime.TeamActivity();
+        public int ArrestsToday;
+        public int ArrestsYesterday;
     }
 
     [Serializable]
@@ -33,6 +41,9 @@ namespace ProteinUnderground.Days
         public bool Jailed;
         public double ReleaseAt;
         public List<StackSave> Backpack = new List<StackSave>();
+        // Gains (version 2).
+        public float Muscle;
+        public bool Toned;
     }
 
     [Serializable]

@@ -281,5 +281,12 @@ namespace ProteinUnderground.Tests
             ancient.Version = 0;
             Assert.IsNull(SaveRules.FromJson(SaveRules.ToJson(ancient)));
         }
+
+        [Test]
+        public void ClockFormat_WakeTimeShowsAsSevenSharp()
+        {
+            for (var day = 1; day < 40; day++)
+                Assert.AreEqual($"Day {day + 1}  07:00", GameClock.Format(DayRules.NextWake(day, m_Settings)));
+        }
     }
 }

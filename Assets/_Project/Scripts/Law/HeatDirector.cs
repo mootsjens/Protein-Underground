@@ -157,6 +157,7 @@ namespace ProteinUnderground.Law
             m_CurfewCooldownUntil[clientId] = Time.time + cooldownSeconds;
             ServerAddHeat(player, m_Settings.CurfewHeat);
             NoticeRpc(clientId, LawNotice.CurfewSeen, clientId);
+            ServerCurfewBroken?.Invoke(clientId);
             return true;
         }
 
@@ -164,6 +165,9 @@ namespace ProteinUnderground.Law
 
         /// <summary>Host only: a player was arrested (for the day's summary).</summary>
         public static event Action<ulong> ServerArrested;
+
+        /// <summary>Host only: an officer reported a player out after curfew.</summary>
+        public static event Action<ulong> ServerCurfewBroken;
 
         /// <summary>Host: releases everyone whose jail time is up and sends them home instead of to the jail door.</summary>
         public void ServerReleaseDueToHome(double now, Func<PlayerHeat, (Vector3 position, float yaw)> home)
@@ -246,7 +250,7 @@ namespace ProteinUnderground.Law
             if (outcome.Caught)
             {
                 backpack.ServerApply(slots);
-                fine = SearchRules.Fine(state.Cash, m_Settings);
+                fine = SearchRules.Fine(state.Cash, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier);
                 state.TrySpend(fine);
                 ServerAddHeat(target, m_Settings.FailedSearchHeat);
                 verdict = SearchVerdict.Caught;
@@ -404,7 +408,8 @@ namespace ProteinUnderground.Law
 
                 var backpack = FindBackpack(player.NetworkObject);
                 var slots = backpack != null ? backpack.Snapshot() : new ItemStack[0];
-                var chance = SearchRules.CheckpointChance(player.Heat, slots, CurrentProtections(), m_Settings);
+                var chance = SearchRules.CheckpointChance(player.Heat, slots, CurrentProtections(), m_Settings,
+                    Regime.RegimeDirector.Modifiers.SearchMultipliers(GameState.Instance != null ? GameState.Instance.Catalog : null));
                 if (m_CheckpointOfficer != null && UnityEngine.Random.value < chance &&
                     ServerStartSearch(player, m_CheckpointOfficer, SearchKind.Checkpoint))
                     continue;

@@ -142,20 +142,22 @@ namespace ProteinUnderground.Law
 
         /// <summary>Chance (0-1) that the checkpoint officer searches a player walking through the gate.</summary>
         /// <param name="protection">Effective protection of each cover right now (index = cover index).</param>
-        public static float CheckpointChance(float heat, ItemStack[] slots, float[] protection, HeatSettings s)
+        /// <param name="productMultiplier">Decree search multiplier per product index (null: none).</param>
+        public static float CheckpointChance(float heat, ItemStack[] slots, float[] protection, HeatSettings s, float[] productMultiplier = null)
         {
             var chance = s.CheckpointBaseChance + HeatRules.Clamp(heat) * s.CheckpointChancePerHeat;
             foreach (var stack in slots)
             {
                 if (stack.IsEmpty)
                     continue;
+                var m = productMultiplier != null && stack.ProductIndex < productMultiplier.Length ? productMultiplier[stack.ProductIndex] : 1f;
                 if (!stack.IsDisguised)
                 {
-                    chance += stack.Quantity * s.CheckpointChancePerUnit;
+                    chance += stack.Quantity * s.CheckpointChancePerUnit * m;
                     continue;
                 }
                 var p = stack.CoverIndex < protection.Length ? protection[stack.CoverIndex] : 0f;
-                chance += stack.Quantity * s.CheckpointChancePerDisguisedUnit * (1f - p);
+                chance += stack.Quantity * s.CheckpointChancePerDisguisedUnit * (1f - p) * m;
             }
             return Mathf.Clamp(chance, 0f, s.CheckpointMaxChance);
         }
@@ -202,11 +204,13 @@ namespace ProteinUnderground.Law
         }
 
         /// <summary>A share of the team's cash, at least the minimum, never more than the team has.</summary>
-        public static int Fine(int cash, HeatSettings s)
+        /// <param name="multiplier">From decrees (friendlier officers fine less).</param>
+        public static int Fine(int cash, HeatSettings s, float multiplier = 1f)
         {
             if (cash <= 0)
                 return 0;
             var fine = Math.Max(s.MinimumFine, (int)Math.Floor(cash * (double)s.FineShare));
+            fine = (int)Math.Round(fine * Math.Max(0f, multiplier));
             return Math.Min(cash, fine);
         }
 

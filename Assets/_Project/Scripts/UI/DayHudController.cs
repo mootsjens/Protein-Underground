@@ -107,7 +107,7 @@ namespace ProteinUnderground.UI
             {
                 // The jail panel already says when you get out; no banner on top of it.
             }
-            else if (DayRules.IsCurfew(now, s))
+            else if (DayRules.IsCurfew(now, s, director.CurfewHour))
             {
                 var safe = local != null && director.IsSafe(local.transform.position);
                 var end = (DayRules.EndOfDay(DayRules.GameDay(now, s), s) - now) * 24.0;
@@ -119,9 +119,10 @@ namespace ProteinUnderground.UI
             }
             else
             {
-                var untilCurfew = s.CurfewHour - hour;
+                var curfewHour = director.CurfewHour;
+                var untilCurfew = curfewHour - hour;
                 if (untilCurfew > 0 && untilCurfew <= 1.0)
-                    text = $"Curfew at {s.CurfewHour:00}:00 (in {JailRules.FormatTimeLeft(untilCurfew / 24.0)})";
+                    text = $"Curfew at {Mathf.FloorToInt(curfewHour):00}:{Mathf.RoundToInt(curfewHour % 1f * 60f):00} (in {JailRules.FormatTimeLeft(untilCurfew / 24.0)})";
             }
             SetVisible(m_Banner, text != null);
             if (text == null)

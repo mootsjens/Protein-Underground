@@ -1,5 +1,7 @@
+using ProteinUnderground.Days;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Player;
+using ProteinUnderground.Regime;
 using ProteinUnderground.Sales;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,11 +20,11 @@ namespace ProteinUnderground.UI
         const string k_Hidden = "hidden";
         const float k_NotificationSeconds = 5f;
 
-        enum Tab { Messages, Contacts }
+        enum Tab { Messages, Contacts, Decrees }
 
         VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel;
         Label m_NotificationTitle, m_NotificationText, m_PhoneClock;
-        Button m_MessagesTab, m_ContactsTab, m_CloseButton;
+        Button m_MessagesTab, m_ContactsTab, m_DecreesTab, m_CloseButton;
         ScrollView m_Scroll;
 
         InputAction m_ToggleAction, m_CloseAction;
@@ -45,11 +47,15 @@ namespace ProteinUnderground.UI
             m_PhoneClock = root.Q<Label>("phoneClock");
             m_MessagesTab = root.Q<Button>("messagesTab");
             m_ContactsTab = root.Q<Button>("contactsTab");
+            m_DecreesTab = root.Q<Button>("decreesTab");
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
             m_MessagesTab.clicked += ShowMessages;
             m_ContactsTab.clicked += ShowContacts;
+            if (m_DecreesTab != null)
+                m_DecreesTab.clicked += ShowDecrees;
+            RegimeDirector.Changed += MarkDirty;
             m_CloseButton.clicked += Close;
             SalesDirector.MessageReceived += OnMessageReceived;
             SalesDirector.DealResolved += OnDealResolved;
@@ -69,6 +75,9 @@ namespace ProteinUnderground.UI
             Close();
             m_MessagesTab.clicked -= ShowMessages;
             m_ContactsTab.clicked -= ShowContacts;
+            if (m_DecreesTab != null)
+                m_DecreesTab.clicked -= ShowDecrees;
+            RegimeDirector.Changed -= MarkDirty;
             m_CloseButton.clicked -= Close;
             SalesDirector.MessageReceived -= OnMessageReceived;
             SalesDirector.DealResolved -= OnDealResolved;
@@ -168,6 +177,12 @@ namespace ProteinUnderground.UI
             m_Dirty = true;
         }
 
+        void ShowDecrees()
+        {
+            m_Tab = Tab.Decrees;
+            m_Dirty = true;
+        }
+
         // ---------------------------------------------------------------- notifications
 
         void OnMessageReceived(PhoneMessage message)
@@ -231,12 +246,16 @@ namespace ProteinUnderground.UI
             m_Dirty = false;
             m_MessagesTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Messages);
             m_ContactsTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Contacts);
+            if (m_DecreesTab != null)
+                m_DecreesTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Decrees);
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
             if (m_Tab == Tab.Messages)
                 BuildMessages(director, state);
-            else
+            else if (m_Tab == Tab.Contacts)
                 BuildContacts(director);
+            else
+                BuildDecrees(state);
             m_Scroll.scrollOffset = scroll;
         }
 
@@ -376,6 +395,41 @@ namespace ProteinUnderground.UI
                 var bio = new Label("Keep your customers happy and they'll pass your number on.");
                 bio.AddToClassList("contact-bio");
                 box.Add(bio);
+                m_Scroll.Add(box);
+            }
+        }
+
+        void BuildDecrees(GameState state)
+        {
+            var regime = RegimeDirector.Instance;
+            if (regime == null || !regime.IsSpawned)
+            {
+                AddEmpty("No signal from the Ministry.");
+                return;
+            }
+            var day = GameClock.DayNumber(state.Now);
+            var next = new Label($"Next decree: end of day {regime.NextDecreeDay(day)} (decrees in force: {regime.ActiveCount}/{(regime.Settings != null ? regime.Settings.MaxActive : 3)})");
+            next.AddToClassList("message-time");
+            m_Scroll.Add(next);
+            var decrees = regime.ActiveDecrees();
+            if (decrees.Count == 0)
+            {
+                AddEmpty("No decrees yet. The Chancellor is watching what you do.");
+                return;
+            }
+            var normalCurfew = DayDirector.Instance != null && DayDirector.Instance.Settings != null ? DayDirector.Instance.Settings.CurfewHour : 21f;
+            for (var i = decrees.Count - 1; i >= 0; i--)
+            {
+                var decree = decrees[i];
+                var box = new VisualElement();
+                box.AddToClassList("contact");
+                box.style.borderLeftColor = new Color(0.45f, 0.75f, 0.35f);
+                var name = new Label(decree.DisplayName + (i == 0 && decrees.Count >= (regime.Settings != null ? regime.Settings.MaxActive : 3) ? "   (expires next)" : string.Empty));
+                name.AddToClassList("contact-name");
+                box.Add(name);
+                var effects = new Label("· " + string.Join("\n· ", RegimeModifiers.Describe(decree, normalCurfew)));
+                effects.AddToClassList("contact-bio");
+                box.Add(effects);
                 m_Scroll.Add(box);
             }
         }

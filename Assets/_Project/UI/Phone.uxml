@@ -23,6 +23,7 @@
                 <ui:VisualElement class="phone-tabs">
                     <ui:Button name="messagesTab" text="MESSAGES" class="phone-tab phone-tab--active" />
                     <ui:Button name="contactsTab" text="CONTACTS" class="phone-tab" />
+                    <ui:Button name="decreesTab" text="DECREES" class="phone-tab" />
                 </ui:VisualElement>
                 <ui:ScrollView name="phoneScroll" class="phone-scroll" />
                 <ui:Button name="phoneCloseButton" text="PUT AWAY (Tab / Esc)" class="game-button phone-close" />
