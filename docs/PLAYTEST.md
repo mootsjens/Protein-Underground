@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.1-greybox)
+# Protein Underground playtest (0.1.2-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, disguise it, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.1-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.2-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.1-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.2-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
