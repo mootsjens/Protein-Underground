@@ -42,6 +42,9 @@ CATEGORIES = {
     "building":   (8000,     2048,    True),
 }
 LOD_RATIOS = (0.5, 0.2)
+# Objects named Keep_... in the source (exact shapes a prep script added, like flat shelf boards) skip the clean-up and
+# the decimation: they are moved and scaled with the model, then joined into it before the bake.
+KEEP_PREFIX = "Keep_"
 
 
 def log(message):
@@ -78,11 +81,14 @@ def import_source(path):
 
 
 def join_meshes(name):
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.name.startswith(KEEP_PREFIX)]
     if not meshes:
         raise SystemExit("The source has no mesh.")
     select_only(meshes)
     bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    keep = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.name.startswith(KEEP_PREFIX)]
+    for o in keep:
+        o.parent = None
     for o in list(bpy.context.scene.objects):
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
@@ -222,6 +228,15 @@ def bake_colour(high, low, size, image_path, extent):
     scene.render.bake.max_ray_distance = extent * 0.08
     scene.render.bake.margin = 8
     high.hide_render = False
+    # A diffuse-colour bake reads black on metal: some tools export everything with Metallic 1. We want the albedo.
+    for slot in high.material_slots:
+        if slot.material and slot.material.use_nodes:
+            for node in slot.material.node_tree.nodes:
+                if node.type == "BSDF_PRINCIPLED":
+                    metallic = node.inputs["Metallic"]
+                    for link in list(metallic.links):
+                        slot.material.node_tree.links.remove(link)
+                    metallic.default_value = 0.0
     select_only([high, low], active=low)
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"COLOR"}, use_selected_to_active=True)
     image.filepath_raw = image_path
@@ -231,7 +246,7 @@ def bake_colour(high, low, size, image_path, extent):
     return image
 
 
-def place(obj, cfg):
+def place(obj, cfg, keep=()):
     """Scale to the target size, front towards -Y (via rotate_z), origin at the bottom centre."""
     if cfg.get("rotate_z"):
         # On the mesh data: glTF imports use quaternion rotation, where rotation_euler does nothing.
@@ -244,10 +259,13 @@ def place(obj, cfg):
     else:
         scale = 1.0
     centre = Vector(((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, lo.z))
-    for v in obj.data.vertices:
-        v.co = (v.co - centre) * scale
-    obj.location = (0.0, 0.0, 0.0)
-    obj.data.update()
+    for o in [obj] + list(keep):
+        if o is not obj and cfg.get("rotate_z"):
+            o.data.transform(Matrix.Rotation(math.radians(cfg["rotate_z"]), 4, "Z"))
+        for v in o.data.vertices:
+            v.co = (v.co - centre) * scale
+        o.location = (0.0, 0.0, 0.0)
+        o.data.update()
     return scale
 
 
@@ -286,13 +304,14 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import_source(os.path.join(src_dir, cfg["source"]))
     obj = join_meshes(name)
+    keep = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.name.startswith(KEEP_PREFIX)]
     dims_before, _, _ = size_of(obj)
     tris_before = triangles(obj)
     log(f"imported {cfg['source']}: {tris_before} triangles, size {tuple(round(d, 3) for d in dims_before)}")
 
     # Clean first (distances relative to the size), so specks don't count towards the size and origin; then into metres.
     clean(obj, merge_distance=max(dims_before) * 0.0005)
-    place(obj, cfg)
+    place(obj, cfg, keep)
 
     bake_mode = cfg.get("bake", "auto")
     do_bake = bake_mode == "always" or (bake_mode == "auto" and has_colour(obj))
@@ -303,11 +322,21 @@ def main():
         high.name = f"{name}_High"
         bpy.context.scene.collection.objects.link(high)
         colour_from_attribute(high)
+        for o in keep:  # the exact parts are bake sources too
+            part = o.copy()
+            part.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(part)
+            select_only([high, part], active=high)
+            bpy.ops.object.join()
 
     dims, _, _ = size_of(obj)
     extent = max(dims)
     decimate(obj, budget)
     normals(obj)
+    if keep:
+        select_only([obj] + keep, active=obj)
+        bpy.ops.object.join()
+        log(f"joined {len(keep)} exact part(s): {triangles(obj)} triangles")
 
     image_name = None
     if do_bake:

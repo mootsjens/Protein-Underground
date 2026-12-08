@@ -138,6 +138,18 @@ It:
 8. Exports `<Name>.fbx` and `<Name>_Albedo.png` to `Assets/_Project/Art/Models/<Name>/`, writes `<Name>_report.json`
    there (triangles before and after, size, texture), and saves `<Name>_clean.blend` next to the source.
 
+**Parts that must stay sharp (0.1.10).** Objects whose names start with `Keep_` are left out of the join, clean-up and
+decimation: they are moved and scaled with the model, used as bake sources too, and joined in after decimation. Use this
+for thin, straight parts that decimation would eat (shelf boards, posts). Before baking, every material's Metallic is set
+to 0, because a diffuse bake of a fully metallic material comes out black.
+
+**The workbench (0.1.10).** The owner's `workbench.fbx` is `Art/Source/Workbench/workbench_raw.fbx`.
+`prep_workbench.py` (run headless in Blender, no arguments) keeps only the bench mesh, stands it upright and squares
+it up, cuts away the boxes, the scale and the tape dispenser that were modelled onto it, adds plain `Keep_Boards`
+(4 shelves and a middle post), and saves `workbench_prepped.blend` and `shelves.json` (the shelf heights the bench
+shelf's props stand on). Then the optimiser runs on `model.json` as usual: 699,942 triangles (279,322 after the cut)
+became 3,072, with a 1024 px texture. `<Name>_clean.blend` is not committed; the optimiser makes it again.
+
 `Tools/ArtPipeline/make_test_mesh.py` makes a fake image-to-3D model to test it on (a lumpy textured crate of about
 200,000 triangles with floating specks, 37 times too big and turned):
 

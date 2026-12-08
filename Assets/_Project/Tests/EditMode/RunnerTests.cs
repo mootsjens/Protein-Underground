@@ -297,7 +297,7 @@ namespace ProteinUnderground.Tests
             var data = new SaveData { Version = SaveData.CurrentVersion, WageTin = 85, RunnersPackedOnly = false, RunnerOffers = 0b1010 };
             data.Runners = new List<RunnerSave> { new RunnerSave { Customer = 3, UnpaidDays = 1, Auto = false, JailedUntil = 4.5, OffDuty = true } };
             var loaded = SaveRules.FromJson(SaveRules.ToJson(data));
-            Assert.That(loaded.Version, Is.EqualTo(4));
+            Assert.That(loaded.Version, Is.EqualTo(SaveData.CurrentVersion));
             Assert.That(loaded.WageTin, Is.EqualTo(85));
             Assert.That(loaded.RunnersPackedOnly, Is.False);
             Assert.That(loaded.RunnerOffers, Is.EqualTo(0b1010));

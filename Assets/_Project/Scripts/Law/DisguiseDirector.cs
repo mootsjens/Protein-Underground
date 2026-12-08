@@ -329,6 +329,7 @@ namespace ProteinUnderground.Law
             if (check != PackResult.Ok)
                 return ToAnswer(check);
 
+            var packedProduct = slots[slot].ProductIndex;
             var fee = ruined ? 0 : PackFeePerStack;
             if (fee > 0 && state.Cash < fee)
                 return CoverRequestResult.NotEnoughCash;
@@ -343,6 +344,7 @@ namespace ProteinUnderground.Law
                 return CoverRequestResult.UnitRuined;
 
             ServerPacked?.Invoke(1);
+            Bench.BenchShelf.Instance?.ServerAfterPack(sender, backpack, packedProduct, coverIndex);
             var before = m_Flags[coverIndex];
             var after = DisguiseRules.AddUses(before, 1, cover.FlagPerUse * Regime.RegimeDirector.Modifiers.FlagMultiplier(cover));
             m_Flags[coverIndex] = after;

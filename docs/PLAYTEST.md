@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.9-greybox)
+# Protein Underground playtest (0.1.10-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.9-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.10-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.9-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.10-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -54,6 +54,14 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.10: a real workbench with a shelf
+
+The grey block in the garage is now a proper wooden workbench (two of them side by side, so both packing spots still fit). Packing works exactly as before, on top.
+
+**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew. Only packed goods go on it, and they spoil as fast as in your backpack (the fridge is still the place to keep things fresh). The shelves under the bench start bare; every packed unit you put on it shows up as a tofu box, an oat milk carton or a kale smoothie bag, so a busy crew's bench fills up.
+
+**Finished packs.** In the shelf's window, the button at the bottom left chooses where finished packs go: **into your backpack** (the default) or **onto this shelf**. With the shelf on, each unit you pack at the garage bench goes straight onto it, if there's room. Runners take stock from the fridge first and then from the bench shelf.
 
 ## New in 0.1.9: hired help
 
@@ -146,6 +154,7 @@ Answer as many as you like. Short answers are fine.
 15. Did your street rank and Big Ron's loan give you something to aim for? Did you pay him back by day 7, and what did you buy first on the upgrade board?
 16. Was whey worth the trip to Dmitri and the extra heat? Did you ever get dusty, and did the officers seem to notice?
 17. Did you hire a runner? Who, and was it worth the wage? Did a runner ever get caught, skim your cash or quit, and did it feel fair? Did you trust auto mode or send them yourself?
-18. If you could add or change one thing, what would it be?
+18. Did you use the bench shelf? Did packs going straight onto it help, and did the shelves filling up feel rewarding?
+19. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

@@ -28,7 +28,7 @@ namespace ProteinUnderground.UI
 
         VisualElement m_Hud, m_BackpackBar, m_ShopPanel, m_ShopOffers, m_StoragePanel, m_StorageLeft, m_StorageRight;
         Label m_Clock, m_Cash, m_Prompt, m_Toast, m_ShopTitle, m_ShopTrust, m_ShopDialogue, m_ShopCash, m_StorageMessage, m_StorageRightTitle;
-        Button m_ShopClose, m_StorageClose;
+        Button m_ShopClose, m_StorageClose, m_ShelfToggle;
 
         readonly List<VisualElement> m_MiniSlots = new List<VisualElement>();
         readonly List<OfferRow> m_OfferRows = new List<OfferRow>();
@@ -73,6 +73,19 @@ namespace ProteinUnderground.UI
             m_StorageRight = root.Q("storageRight");
             m_StorageRightTitle = root.Q<Label>("storageRightTitle");
             m_StorageMessage = root.Q<Label>("storageMessage");
+            // The bench shelf's "finished packs go here" switch (0.1.10), shown only for the shelf.
+            m_ShelfToggle = new Button(() =>
+            {
+                var shelf = Bench.BenchShelf.Instance;
+                if (shelf != null)
+                    shelf.RequestFinishedToShelf(!shelf.FinishedToShelf);
+            });
+            m_ShelfToggle.AddToClassList("store-slot");
+            m_ShelfToggle.style.width = 230;
+            m_ShelfToggle.style.minHeight = 0;
+            m_ShelfToggle.style.whiteSpace = WhiteSpace.Normal;
+            m_StorageMessage.parent.Insert(m_StorageMessage.parent.IndexOf(m_StorageMessage), m_ShelfToggle);
+            SetVisible(m_ShelfToggle, false);
             m_StorageClose = root.Q<Button>("storageCloseButton");
 
             m_ShopClose.clicked += ClosePanels;
@@ -328,6 +341,9 @@ namespace ProteinUnderground.UI
                 var factor = 1f / Mathf.Max(0.0001f, GameState.Instance.Settings.FridgeSpoilRate);
                 m_StorageMessage.text = $"Food keeps {factor:0.#}x longer in here.";
             }
+            if (container.Kind == ContainerKind.Shelf)
+                m_StorageMessage.text = "Packed goods only. They spoil as fast as in your backpack.";
+            SetVisible(m_ShelfToggle, container.Kind == ContainerKind.Shelf);
             m_StorageLeft.Clear();
             m_StorageRight.Clear();
             m_LeftButtons.Clear();
@@ -354,6 +370,10 @@ namespace ProteinUnderground.UI
             }
             for (var i = 0; i < m_RightButtons.Count; i++)
                 ApplySlot(m_RightButtons[i], m_Storage.Get(i), m_Storage.SpoilRate, state, now);
+            if (m_Storage.Kind == ContainerKind.Shelf && Bench.BenchShelf.Instance != null)
+                m_ShelfToggle.text = Bench.BenchShelf.Instance.FinishedToShelf
+                    ? "FINISHED PACKS: ONTO THIS SHELF (click: into your backpack)"
+                    : "FINISHED PACKS: INTO YOUR BACKPACK (click: onto this shelf)";
         }
 
         void EnsureSlotButtons(VisualElement parent, List<Button> buttons, int count, bool fromBackpack)
@@ -450,6 +470,11 @@ namespace ProteinUnderground.UI
             {
                 source.RequestDiscard(index);
                 m_StorageMessage.text = "Into the bin. The regime would be proud.";
+                return;
+            }
+            if (!target.Accepts(stack))
+            {
+                m_StorageMessage.text = $"Only packed goods go on the {target.DisplayName.ToLowerInvariant()}. Pack them at the bench first.";
                 return;
             }
             var probe = target.Snapshot();

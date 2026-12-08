@@ -289,3 +289,26 @@ in `RunnerTests`.
 - **Saves** are version 4. `SaveData` gains `Runners` (customer, unpaid days, auto, jail time, off duty), `WageTin`,
   `RunnersPackedOnly` and `RunnerOffers`. A version 3 save loads with no runners, an empty tin and packed-only on
   (`RunnerRules.Migrate`). Jobs in progress are not saved: the day end already cleared them.
+
+## The bench shelf (0.1.10)
+
+The garage workbench is now the owner's model (`Art/Models/Workbench`, two copies under `GarageBench`), with a shared
+shelf underneath: the in-scene NetworkObject `BenchShelf`. Its tuning is `Data/Bench/BenchShelfSettings.asset` (slots,
+units per prop, prop jitter, packing range). The rules are pure C# in `BenchShelfRules` with Edit Mode tests in
+`BenchShelfTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| The shelf's slots (`InventoryContainer`, kind `Shelf`, 12 slots, packed goods only) | Host: `MoveRpc` like the fridge, packing, runners | The storage panel (`RequestMove`, range-checked); a move of unpacked goods onto it is refused by the host (`Accepts`) |
+| `FinishedToShelf` (`NetworkVariable<bool>`) | Host | `RequestFinishedToShelf(bool)` from the shelf panel (range-checked) |
+
+- **Packing.** After `DisguiseDirector.ServerPackUnit` packs a unit, it calls `BenchShelf.ServerAfterPack`: if the flag is
+  on and the packer is within `PackingRange` of the garage bench, the finished stack moves from their backpack onto the
+  shelf (`BenchShelfRules.SendToShelf`). If the shelf is full, it stays in the backpack. Edda's table is out of range.
+- **Props are presentation only.** `BenchShelfView` (a plain MonoBehaviour on every peer) listens to the container's
+  synced slots and shows one placeholder prop per `UnitsPerProp` units at 48 anchors on the shelves, in slot order,
+  with the cover deciding the prop. Nothing about the props is synced or saved; the jitter is seeded per anchor so every
+  peer sees the same bench.
+- **Runners** take an order's goods from the fridge first, then from the bench shelf (`RunnerDirector.Stores`).
+- **Saves** are version 5. `SaveData` gains `BenchShelf` (the slots) and `BenchFinishedToShelf`. A version 4 save loads
+  with an empty shelf and finished packs going into the backpack (`BenchShelfRules.Migrate`).

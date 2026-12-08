@@ -47,3 +47,7 @@ crashlytics-build.properties
 /[Aa]ssets/_Project/[Rr]esources/build_info.txt
 /[Aa]ssets/_Project/[Rr]esources/build_info.txt.meta
 /[Aa]ssets/_Project/[Rr]esources.meta
+
+# Optimiser by-products (made again by Tools/ArtPipeline/optimize_model.py)
+Art/Source/**/*_clean.blend
+*.blend1

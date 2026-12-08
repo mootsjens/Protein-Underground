@@ -14,7 +14,7 @@ namespace ProteinUnderground.Days
         /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8). 4: hired runners and the wage tin (0.1.9).
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -51,6 +51,10 @@ namespace ProteinUnderground.Days
         public int WageTin;
         public bool RunnersPackedOnly = true;
         public long RunnerOffers;
+
+        // Bench shelf (0.1.10, version 5)
+        public List<StackSave> BenchShelf = new List<StackSave>();
+        public bool BenchFinishedToShelf;
     }
 
     /// <summary>A hired runner (0.1.9): the customer who works for the crew.</summary>

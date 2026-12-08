@@ -8,6 +8,8 @@ namespace ProteinUnderground.Economy
     {
         Backpack,
         Fridge,
+        /// <summary>An open shelf (the garage bench shelf, 0.1.10): normal spoiling.</summary>
+        Shelf,
     }
 
     /// <summary>
@@ -21,11 +23,19 @@ namespace ProteinUnderground.Economy
         [SerializeField] string m_DisplayName = "Backpack";
         [Tooltip("Extra slots that exist but stay locked until they are unlocked (a Toned player's backpack).")]
         [SerializeField] int m_LockedExtraSlots;
+        [Tooltip("Slots for a container other than the backpack or the fridge (0: the game settings decide).")]
+        [SerializeField] int m_SlotCount;
+        [Tooltip("Only packed (disguised) goods may go in.")]
+        [SerializeField] bool m_PackedOnly;
 
         NetworkList<ItemStack> m_Slots;
         readonly NetworkVariable<int> m_UsableSlots = new NetworkVariable<int>(-1);
 
         public ContainerKind Kind => m_Kind;
+        public bool PackedOnly => m_PackedOnly;
+
+        /// <summary>Whether this stack may go in (a packed-only shelf refuses raw goods and empty wrappers).</summary>
+        public bool Accepts(ItemStack stack) => !m_PackedOnly || stack.IsDisguised;
         public string DisplayName => m_DisplayName;
         /// <summary>Every slot, locked ones included.</summary>
         public int Capacity => m_Slots != null ? m_Slots.Count : 0;
@@ -79,6 +89,8 @@ namespace ProteinUnderground.Economy
 
         int ConfiguredCapacity()
         {
+            if (m_SlotCount > 0)
+                return m_SlotCount;
             var settings = GameState.Instance != null ? GameState.Instance.Settings : null;
             if (settings == null)
                 return m_Kind == ContainerKind.Fridge ? 12 : 6;
@@ -149,7 +161,7 @@ namespace ProteinUnderground.Economy
             if (!targetRef.TryGet(out var targetObject))
                 return;
             var target = targetObject.GetComponent<InventoryContainer>();
-            if (target == null || target == this || !CanBeUsedBy(sender) || !target.CanBeUsedBy(sender))
+            if (target == null || target == this || !CanBeUsedBy(sender) || !target.CanBeUsedBy(sender) || !target.Accepts(Get(slot)))
                 return;
 
             var state = GameState.Instance;

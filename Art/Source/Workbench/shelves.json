@@ -1,0 +1,24 @@
+{
+  "note": "Normalised 0..1 over the bench's size in Blender axes (x length, y depth, z height). Written by prep_workbench.py.",
+  "shelf_tops": [
+    0.1484,
+    0.3774,
+    0.5535,
+    0.7421
+  ],
+  "shelf_clear_to": [
+    0.3522,
+    0.5283,
+    0.717,
+    0.9371
+  ],
+  "inner_x": [
+    0.055,
+    0.935
+  ],
+  "post_x": 0.69,
+  "inner_y": [
+    0.035,
+    0.965
+  ]
+}
