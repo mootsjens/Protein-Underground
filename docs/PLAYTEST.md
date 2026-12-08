@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.6-greybox)
+# Protein Underground playtest (0.1.7-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.6-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.7-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.6-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.7-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,10 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New in 0.1.7: Edda's kitchen
+
+Edda's packing table has moved from the barn wall into her farmhouse. Walk in through the open front door (it faces the farm gate): the table with spots C and D stands against the far wall, and her crates of empty wrappers are by the south wall. Inside, officers can't see you packing, so it's the safest place to pack before the checkpoint. The phone map calls it EDDA'S KITCHEN. As Edda puts it: "Not in the barn, dear. The hens talk."
+
 ## New in 0.1.6: sell to anyone, a map, and texts by person
 
 **Fixed: "I can't sell to customers who want to buy."** Two things got in the way. An unanswered order lapsed after two in-game hours (under two real minutes) and the pop-up only showed for 5 seconds, so orders disappeared while you were busy at Edda's. And a customer walking to the meeting spot turned back if an officer was anywhere within about 30 m of *them*, even a street away, and their text ("Abort. ABORT.") read as if the deal was off. It wasn't: they came back later, but nothing said so. Now you have three in-game hours to answer, with one reminder half-way; customers only check for officers once they are within 12 m of the spot (and "paranoid" ones look 20 m, not 30); and a spooked customer's text says when they'll be back and that the deal is still on.
@@ -67,16 +71,16 @@ On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goo
 - Everyone has secret tastes, a budget and an opinion of the regime. Offering something they don't like, or a greedy price, makes a no (or worse) more likely, and so does an officer watching. Each person needs a couple of hours before they'll hear another offer.
 - Offering to an **officer** gets you searched on the spot. Please try it once.
 
-**The phone's new MAP tab** shows the town and Edda's farm from above, with you, your friends, the garage, Edda's farm and back table, the checkpoint, the fence gap and the jail. Officers are not on it. Accepted orders show as yellow dots with the customer's name and time. Pick one (on the map tab, or **SHOW ON MAP** in the conversation) to set a waypoint: a yellow beacon at the spot and a marker on your screen that points the way.
+**The phone's new MAP tab** shows the town and Edda's farm from above, with you, your friends, the garage, Edda's farm and her kitchen, the checkpoint, the fence gap and the jail. Officers are not on it. Accepted orders show as yellow dots with the customer's name and time. Pick one (on the map tab, or **SHOW ON MAP** in the conversation) to set a waypoint: a yellow beacon at the spot and a marker on your screen that points the way.
 
 **Texts are grouped by person**, like a real phone. TEXTS lists your conversations, newest first, with unread badges. Open one to see the chat and answer orders right in it (accept, ask for 10% or 25% more, or decline). Big Ron has his own conversation. Esc (or **B**) goes back to the list.
 
-## Packing goods (new in 0.1.4, back table in 0.1.5)
+## Packing goods (new in 0.1.4, at Edda's since 0.1.5, in her kitchen since 0.1.7)
 
 Carrying empty packaging fools nobody: an officer takes any protein that isn't packed. And now you pack it yourself, by hand.
 
 - Buy **empty tofu boxes** (for eggs) and **empty oat milk cartons** (for milk) at the crates in the garage. A bundle of 10 costs $10 and goes into your backpack. Each unit needs one: a dozen eggs per tofu box, a litre of milk per carton.
-- **Where to pack:** at the garage workbench (spots A and B), or at **Granny Edda's back table** by the west wall of her barn (spots C and D), so you can pack *before* the checkpoint. A good run: buy empty wrappers in the garage, walk out through the checkpoint (empty wrappers are legal), buy eggs and milk from Edda, pack them at her back table, and walk back in with everything packed. Forgot the wrappers? Edda sells them too, at $1.50 each instead of $1. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
+- **Where to pack:** at the garage workbench (spots A and B), or in **Granny Edda's kitchen**: walk in through the open door of her farmhouse (spots C and D at the table by the far wall, her wrapper crates by the south wall), so you can pack *before* the checkpoint. A good run: buy empty wrappers in the garage, walk out through the checkpoint (empty wrappers are legal), buy eggs and milk from Edda, pack them in her kitchen, and walk back in with everything packed. Forgot the wrappers? Edda sells them too, at $1.50 each instead of $1. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
 - At a packing spot, press **E**. Two friends can pack side by side. The view drops onto the bench and you get a hand: the mouse, or the left stick with **A** to grab.
 - **Milk:** grab the bottle and drag up to tilt it (or squeeze **RT**). Fill the carton to the line. Pour too hard and you spill; stop short and the carton crumples. Then fold the two side flaps in, then the top (top first and it's crooked), drag along the top to seal it, and, if you like, stamp it BEST BEFORE: NEVER while the stamp is straight (**Space** / **Y** skips).
 - **Eggs:** drag the 12 eggs one by one into the foam tray inside the tofu box. Move slowly: dropping an egg fast, or swinging it around, cracks it. Wipe up yolk with the blue cloth. Six cracks and the dozen is ruined (the box is kept). Then slide the silken tofu over the eggs, circle the box to wrap it in cling film, and press the SILKEN TOFU label on while it's straight.
@@ -102,6 +106,7 @@ Answer as many as you like. Short answers are fine.
 11. Which sound or effect (cash pop-up, checkpoint drumroll, sad trombone, siren) did you notice most? Was any of them annoying?
 12. Did you try selling to strangers? Did the cheap, fair and greedy prices feel like a real choice, and did getting reported feel fair?
 13. Did the map and the waypoint help you find meeting spots? Did you ever miss an order or a customer, and why?
-14. If you could add or change one thing, what would it be?
+14. Did you find Edda's kitchen on your own? Did packing there feel safer than the garage?
+15. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

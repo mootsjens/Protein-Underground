@@ -211,3 +211,11 @@ on each client, and read state is local. No new network state.
 **The selling fix.** Unanswered orders now lapse after `SalesSettings.ResponseHours` (raised to 3) with one reminder at
 `ReminderShare`; customers only check for watchers within `SpookCheckRadius` (12 m) of the spot; a spooked customer comes back
 at `SalesRules.SpookedBackAt`, which the host sends in the text so the player knows the deal is still on.
+
+## Edda's kitchen (0.1.7)
+
+Level change only, no new network state. The greybox farmhouse is a hollow shell (`GreyboxBuilder.BuildFarmhouse`: walls,
+a doorway in the north wall, floor, ceiling and a lamp), so the baked NavMesh now covers its interior. Packing spots C and D
+(`DisguiseDirector.m_PackingSpots` indexes 2 and 3) and Edda's wrapper crates (`m_FarmStalls`) moved inside, so the host's
+range checks follow them automatically. Officers' line of sight is a physics linecast, so the walls hide anyone packing in
+there. Leaving the packing view restores the position the player had when they started, which is inside the kitchen.

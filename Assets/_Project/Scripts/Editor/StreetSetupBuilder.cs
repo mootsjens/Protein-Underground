@@ -44,7 +44,7 @@ namespace ProteinUnderground.Editor
         {
             ("GARAGE", new Vector3(15f, 0f, 0f), new Color(0.35f, 0.75f, 1f)),
             ("EDDA'S FARM", new Vector3(38f, 0f, -152f), new Color(0.6f, 0.85f, 0.35f)),
-            ("BACK TABLE", new Vector3(31.5f, 0f, -141f), new Color(0.6f, 0.85f, 0.35f)),
+            ("EDDA'S KITCHEN", new Vector3(17f, 0f, -142.5f), new Color(0.6f, 0.85f, 0.35f)),
             ("CHECKPOINT", new Vector3(0f, 0f, -64f), new Color(0.95f, 0.4f, 0.35f)),
             ("FENCE GAP", new Vector3(64f, 0f, 40f), new Color(0.95f, 0.85f, 0.4f)),
             ("JAIL", new Vector3(-47f, 0f, 40f), new Color(0.75f, 0.75f, 0.8f)),

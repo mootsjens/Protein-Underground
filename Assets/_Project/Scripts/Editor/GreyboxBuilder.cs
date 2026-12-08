@@ -358,14 +358,13 @@ namespace ProteinUnderground.Editor
 
             Box(group, "Yard", c + new Vector3(0f, 0.01f, 0f), new Vector3(40f, 0.02f, 40f), "Dirt");
 
-            // Farmhouse with a simple gable roof.
-            var house = Box(group, "Farmhouse", c + new Vector3(-10f, 3f, 8f), new Vector3(10f, 6f, 8f), "Farmhouse");
+            // Farmhouse with a simple gable roof. Since 0.1.7 it is hollow: a doorway in the north wall (towards town)
+            // leads into Edda's kitchen, where her packing table stands out of sight.
+            BuildFarmhouse(group, c + new Vector3(-10f, 0f, 8f));
             var roofL = Box(group, "HouseRoof_L", c + new Vector3(-10f, 7.1f, 6.1f), new Vector3(10.6f, 0.3f, 5.6f), "Roof");
             roofL.transform.rotation = Quaternion.Euler(-35f, 0f, 0f);
             var roofR = Box(group, "HouseRoof_R", c + new Vector3(-10f, 7.1f, 9.9f), new Vector3(10.6f, 0.3f, 5.6f), "Roof");
             roofR.transform.rotation = Quaternion.Euler(35f, 0f, 0f);
-            Box(house.transform, "Door", Vector3.zero, Vector3.one, "Wood", local: true,
-                localPosition: new Vector3(0.25f, -0.31f, 0.505f), localScale: new Vector3(0.14f, 0.38f, 0.02f));
 
             // Big red barn.
             Box(group, "Barn", c + new Vector3(10f, 4f, 6f), new Vector3(14f, 8f, 10f), "Barn");
@@ -388,6 +387,43 @@ namespace ProteinUnderground.Editor
             FenceLine(fence, c + new Vector3(half, 0f, -half), c + new Vector3(half, 0f, half));
             FenceLine(fence, c + new Vector3(-half, 0f, half), c + new Vector3(-gateHalf, 0f, half));
             FenceLine(fence, c + new Vector3(gateHalf, 0f, half), c + new Vector3(half, 0f, half));
+        }
+
+        /// <summary>Edda's house as a shell: 10 x 8 m, walls 6 m high, a 3.4 m ceiling, a doorway in the north wall.</summary>
+        static void BuildFarmhouse(Transform parent, Vector3 floor)
+        {
+            var house = Group(parent, "Farmhouse");
+            const float halfWidth = 5f, halfDepth = 4f, height = 6f, wall = 0.2f;
+            const float doorX = 2.5f, doorHalf = 0.8f, doorHeight = 2.4f;
+            var y = height * 0.5f;
+            Box(house, "Wall_S", floor + new Vector3(0f, y, -halfDepth + wall * 0.5f), new Vector3(halfWidth * 2f, height, wall), "Farmhouse");
+            Box(house, "Wall_W", floor + new Vector3(-halfWidth + wall * 0.5f, y, 0f), new Vector3(wall, height, halfDepth * 2f), "Farmhouse");
+            Box(house, "Wall_E", floor + new Vector3(halfWidth - wall * 0.5f, y, 0f), new Vector3(wall, height, halfDepth * 2f), "Farmhouse");
+            // The north wall in three pieces around the doorway.
+            var north = halfDepth - wall * 0.5f;
+            var westEnd = doorX - doorHalf;
+            var eastStart = doorX + doorHalf;
+            Box(house, "Wall_N_West", floor + new Vector3((-halfWidth + westEnd) * 0.5f, y, north), new Vector3(westEnd + halfWidth, height, wall), "Farmhouse");
+            Box(house, "Wall_N_East", floor + new Vector3((eastStart + halfWidth) * 0.5f, y, north), new Vector3(halfWidth - eastStart, height, wall), "Farmhouse");
+            Box(house, "Wall_N_OverDoor", floor + new Vector3(doorX, (doorHeight + height) * 0.5f, north), new Vector3(doorHalf * 2f, height - doorHeight, wall), "Farmhouse");
+            Box(house, "DoorFrame", floor + new Vector3(doorX, doorHeight + 0.06f, north + 0.12f), new Vector3(doorHalf * 2f + 0.3f, 0.12f, 0.06f), "Wood");
+            // The door stands open, swung in against the wall on the west side of the doorway.
+            Box(house, "Door", floor + new Vector3(westEnd + 0.05f, doorHeight * 0.5f, north - wall * 0.5f - doorHalf), new Vector3(0.08f, doorHeight - 0.05f, doorHalf * 2f), "Wood");
+            Box(house, "Floor", floor + new Vector3(0f, 0.05f, 0f), new Vector3(halfWidth * 2f - wall * 2f, 0.1f, halfDepth * 2f - wall * 2f), "Wood");
+            Box(house, "Ceiling", floor + new Vector3(0f, 3.4f, 0f), new Vector3(halfWidth * 2f, 0.2f, halfDepth * 2f), "Farmhouse");
+            // A little kitchen along the east wall: stove, cupboard and a table.
+            Box(house, "Stove", floor + new Vector3(halfWidth - 0.6f, 0.55f, -1.6f), new Vector3(0.8f, 0.9f, 0.8f), "Accent");
+            Box(house, "Cupboard", floor + new Vector3(halfWidth - 0.45f, 1.1f, 0.4f), new Vector3(0.5f, 2f, 1.6f), "Wood");
+            Box(house, "KitchenTable", floor + new Vector3(1.8f, 0.5f, -1.8f), new Vector3(1.4f, 0.8f, 1f), "Crate");
+            // Warm light, because the house is closed and would be pitch dark.
+            var lamp = new GameObject("KitchenLamp").AddComponent<Light>();
+            lamp.transform.SetParent(house, false);
+            lamp.transform.position = floor + new Vector3(0f, 3f, 0f);
+            lamp.type = LightType.Point;
+            lamp.range = 9f;
+            lamp.intensity = 2.5f;
+            lamp.color = new Color(1f, 0.85f, 0.6f);
+            lamp.shadows = LightShadows.None;
         }
 
         static void FenceLine(Transform parent, Vector3 from, Vector3 to)
