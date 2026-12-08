@@ -1,10 +1,11 @@
 using ProteinUnderground.Economy;
 using ProteinUnderground.Interaction;
+using ProteinUnderground.Runners;
 using UnityEngine;
 
 namespace ProteinUnderground.Law
 {
-    /// <summary>The jail front desk: pay bail for a jailed friend.</summary>
+    /// <summary>The jail front desk: pay bail for a jailed friend, or (0.1.9) for a jailed runner.</summary>
     public class JailDesk : MonoBehaviour, IInteractable
     {
         PlayerHeat Prisoner
@@ -20,6 +21,22 @@ namespace ProteinUnderground.Law
             }
         }
 
+        static int JailedRunner
+        {
+            get
+            {
+                var runners = RunnerDirector.Instance;
+                if (runners == null || !runners.IsSpawned)
+                    return -1;
+                for (var i = 0; i < runners.Count; i++)
+                {
+                    if (runners.Get(i).Status == RunnerStatus.Jailed)
+                        return runners.Get(i).CustomerIndex;
+                }
+                return -1;
+            }
+        }
+
         public bool CanInteract => HeatDirector.Instance != null && HeatDirector.Instance.IsSpawned && PlayerHeat.Local != null
                                    && !PlayerHeat.Local.IsJailed;
 
@@ -29,9 +46,12 @@ namespace ProteinUnderground.Law
             {
                 var prisoner = Prisoner;
                 var bail = HeatDirector.Instance != null ? HeatDirector.Instance.Settings.Bail : 0;
-                return prisoner != null
-                    ? $"Pay bail for {prisoner.DisplayName} (${bail})"
-                    : "Front desk: \"Nobody to bail out. Yet.\"";
+                if (prisoner != null)
+                    return $"Pay bail for {prisoner.DisplayName} (${bail})";
+                var runner = JailedRunner;
+                if (runner >= 0)
+                    return $"Pay bail for {RunnerDirector.Name(runner)}, your runner (${RunnerDirector.Instance.Settings.Bail})";
+                return "Front desk: \"Nobody to bail out. Yet.\"";
             }
         }
 
@@ -39,7 +59,13 @@ namespace ProteinUnderground.Law
         {
             var prisoner = Prisoner;
             if (prisoner != null)
+            {
                 HeatDirector.Instance.RequestBail(prisoner.OwnerClientId);
+                return;
+            }
+            var runner = JailedRunner;
+            if (runner >= 0)
+                RunnerDirector.Instance.RequestBail(runner);
         }
     }
 }

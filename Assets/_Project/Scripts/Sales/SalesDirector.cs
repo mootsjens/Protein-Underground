@@ -370,7 +370,7 @@ namespace ProteinUnderground.Sales
 
             for (var c = 0; c < m_Roster.Count && open < m_Settings.MaxOpenOrders; c++)
             {
-                if (!GetCustomerState(c).Known || now < m_NextOrderAt[c] || HasOpenOrder(c))
+                if (!GetCustomerState(c).Known || now < m_NextOrderAt[c] || HasOpenOrder(c) || Runners.RunnerDirector.IsEmployed(c))
                     continue;
                 var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
                 var id = m_LastOrderId.Value + 1;
@@ -610,6 +610,83 @@ namespace ProteinUnderground.Sales
                 }
             }
             return best;
+        }
+
+        // ================================================================ runners (0.1.9, host)
+
+        /// <summary>Host: a text from a customer about running for the crew (an offer).</summary>
+        public void ServerAddRunnerMessage(int customerIndex, MessageKind kind, int value)
+        {
+            if (IsServer)
+                ServerAddMessage(customerIndex, kind, 0, value);
+        }
+
+        /// <summary>Host: loyalty changes for a runner who is fired or quits.</summary>
+        public void ServerChangeLoyaltyBy(int customerIndex, int delta)
+        {
+            if (IsServer)
+                ServerChangeLoyalty(customerIndex, delta);
+        }
+
+        /// <summary>Host: a customer was hired as a runner; their open orders are called off without hard feelings.</summary>
+        public void ServerCancelOpenOrders(int customerIndex)
+        {
+            if (!IsServer)
+                return;
+            for (var i = 0; i < m_Orders.Count; i++)
+            {
+                var order = m_Orders[i];
+                if (order.CustomerIndex != customerIndex || !order.IsOpen)
+                    continue;
+                order.State = OrderState.Declined;
+                m_Orders[i] = order;
+            }
+        }
+
+        /// <summary>Host: a fired runner starts ordering again after a while.</summary>
+        public void ServerResumeOrders(int customerIndex)
+        {
+            if (IsServer && customerIndex >= 0 && customerIndex < m_NextOrderAt.Length && GameState.Instance != null)
+                m_NextOrderAt[customerIndex] = GameState.Instance.Now + SalesRules.Hours(m_Settings.BaseHoursBetweenOrders);
+        }
+
+        /// <summary>
+        /// Host: a runner hands over an order at the meeting spot from what they carry. On Ok the carried stock is taken,
+        /// the order is done and <paramref name="payment"/> is the cash the runner now carries back.
+        /// </summary>
+        public DealResult ServerRunnerDeal(int orderId, ItemStack[] carried, Vector3 runnerPosition, ulong suspicionKey, out int payment)
+        {
+            payment = 0;
+            var state = GameState.Instance;
+            var index = FindOrderIndex(orderId);
+            if (!IsServer || state == null || index < 0)
+                return DealResult.NoSuchOrder;
+            var order = m_Orders[index];
+            var now = state.Now;
+            var spot = SpotPosition(order);
+            var distance = Vector2.Distance(new Vector2(runnerPosition.x, runnerPosition.z), new Vector2(spot.x, spot.z));
+            var npc = CustomerNpc.Find(order.CustomerIndex);
+            var result = SalesRules.ValidateDeal(order, now, m_Settings, distance, npc != null && npc.IsAtMeetingFor(order.Id), carried,
+                state.Catalog);
+            if (result != DealResult.Ok)
+                return result;
+            var packedQuality = Progress.ProgressRules.PackedQuality(carried, order.ProductIndex, order.Quantity, now);
+            if (!SalesRules.TryCompleteDeal(ref order, carried, now, Spoilage.NormalRate, state.Catalog, m_Settings, out var outcome))
+                return DealResult.MissingStock;
+
+            m_Orders[index] = order;
+            payment = outcome.Payment;
+            ServerDealDone?.Invoke();
+            ServerSold?.Invoke(order.ProductIndex, order.Quantity, NetworkManager.ServerClientId);
+            var customerState = m_CustomerStates[order.CustomerIndex];
+            customerState.Deals++;
+            m_CustomerStates[order.CustomerIndex] = customerState;
+            ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
+            ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
+            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
+            if (Law.HeatDirector.Instance != null)
+                Law.HeatDirector.Instance.ServerReportRunnerDeal(suspicionKey, runnerPosition, state.Catalog.Get(order.ProductIndex)?.HeatWeight ?? 1f);
+            return DealResult.Ok;
         }
 
         // ================================================================ debug (host)

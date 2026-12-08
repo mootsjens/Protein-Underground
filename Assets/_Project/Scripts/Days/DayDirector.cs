@@ -255,6 +255,10 @@ namespace ProteinUnderground.Days
             var state = GameState.Instance;
             var now = state.Now;
 
+            // Runners drop off what they carry first, so the cash counts today.
+            if (Runners.RunnerDirector.Instance != null)
+                Runners.RunnerDirector.Instance.ServerOnDayEnding();
+
             var spoiled = 0;
             foreach (var container in AllContainers())
                 spoiled += DayRules.CountSpoiledBetween(container.Snapshot(), m_Ledger.StartedAt, now);
@@ -296,6 +300,9 @@ namespace ProteinUnderground.Days
             // Every few days the Chancellor reacts to what the team did, on air, the morning after.
             if (Regime.RegimeDirector.Instance != null)
                 Regime.RegimeDirector.Instance.ServerOnDayEnded(m_Ledger.Day);
+            // Morning wages for the runners, from the garage wage tin.
+            if (Runners.RunnerDirector.Instance != null)
+                Runners.RunnerDirector.Instance.ServerOnNewDay();
             OpenLedger();
             ServerSave();
         }
@@ -395,6 +402,9 @@ namespace ProteinUnderground.Days
             if (Progress.ProgressDirector.Instance != null)
                 Progress.ProgressDirector.Instance.ServerCapture(data);
 
+            if (Runners.RunnerDirector.Instance != null)
+                Runners.RunnerDirector.Instance.ServerCapture(data);
+
             var disguises = DisguiseDirector.Instance;
             for (var i = 0; i < disguises.CoverCount; i++)
                 data.CoverFlags.Add(disguises.Flag(i));
@@ -430,6 +440,8 @@ namespace ProteinUnderground.Days
                 SalesDirector.Instance.ServerLoadCustomers(data.Customers
                     .Select(c => new CustomerState { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven })
                     .ToList());
+                if (Runners.RunnerDirector.Instance != null)
+                    Runners.RunnerDirector.Instance.ServerLoad(data);
 
                 var vendors = Vendors().ToList();
                 for (var i = 0; i < vendors.Count && i < data.VendorTrust.Count; i++)

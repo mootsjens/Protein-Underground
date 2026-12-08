@@ -42,3 +42,13 @@ MonoBehaviour:
   AnnoyedLine: Bro. I waited. My pump is GONE.
   LateLine: Late, bro. I did forty push-ups while I waited.
   SpookedLine: Bro, someone's watching. Abort. ABORT.
+  CanRun: 1
+  RunnerSpeed: 0.45
+  RunnerStealth: 0.15
+  RunnerHonesty: 0.75
+  RunnerWage: 30
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1.2
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: Bro. BRO. Let me run for you. I need the cardio and you need the muscle. Literally.
+  RunnerQuirk: Strong, loud, impossible to miss. Carries anything.

@@ -36,3 +36,13 @@ MonoBehaviour:
   AnnoyedLine: Missed you. Ate a kale bar. Never again.
   LateLine: You're late. My gains were shrinking.
   SpookedLine: Eyes on us. I'm going back to bed.
+  CanRun: 1
+  RunnerSpeed: 0.4
+  RunnerStealth: 0.75
+  RunnerHonesty: 0.85
+  RunnerWage: 25
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 0.9
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: I've walked past the Ministry every night for eleven years and nobody has looked at me once. I could carry things for you.
+  RunnerQuirk: Night-shift ninja. Knows every back door of the Ministry.

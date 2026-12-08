@@ -36,3 +36,13 @@ MonoBehaviour:
   AnnoyedLine: I waited mindfully. Then less mindfully.
   LateLine: You're late. My gains were shrinking.
   SpookedLine: Bad energy over there. I'll float away now.
+  CanRun: 1
+  RunnerSpeed: 0.5
+  RunnerStealth: 0.8
+  RunnerHonesty: 0.7
+  RunnerWage: 25
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 0.8
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: The universe told me to help you. Also my lentil classes don't pay. I'll deliver, mindfully.
+  RunnerQuirk: Breathes calmly through any search. Namaste-ly stealthy.

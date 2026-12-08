@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.8-greybox)
+# Protein Underground playtest (0.1.9-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.8-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.9-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.8-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.9-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -39,10 +39,10 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 |---|---|---|
 | Move or look | WASD and the mouse | Both sticks |
 | Sprint, jump, crouch | Shift, Space, Ctrl/C | Left stick press, A, B |
-| Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash | E | X / Square |
+| Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash, wage tin | E | X / Square |
 | Eat or drink one of your own goods | F | D-pad up |
 | Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
-| Burner phone (texts, map, contacts, decrees, rank) | Tab | View / Select |
+| Burner phone (texts, map, contacts, decrees, rank, crew) | Tab | View / Select |
 | Pause | Esc | Start / Menu |
 
 With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out (out of a conversation first, then out of the phone), and d-pad left/right moves a volume slider.
@@ -54,6 +54,22 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.9: hired help
+
+Your best customers can now work for you as **runners** who deliver orders while you pack, shop or hide.
+
+**Getting runners.** Once the crew is a **Hustler**, any customer whose loyalty reaches 60 texts you an offer to run for you. Open their text and press **HIRE**; a few ask a small signing fee. A Hustler crew can have one runner and a Supplier crew two. While a customer works for you they stop ordering. Fire them from the phone (no refund) and they go back to being a customer, a little less loyal.
+
+**Every runner is different.** Each one has speed, stealth and honesty, shown as dots. Priya is the fastest. Officer Gary (off duty) is almost never stopped, but if he is caught, the scandal brings a lot of heat. Granny Mildred is slow, but nobody searches a granny. Kevin is cheap and sometimes keeps some of the cash. Find out about the rest yourself.
+
+**Paying them.** There's a **wage tin** on the shelf on the garage's north wall (press **E**). Put money in or take it out; it shows what's inside and tomorrow's wages. Each morning every runner takes their wage from the tin. If the tin can't pay, that runner stays home and texts you a complaint, and after **3 unpaid days in a row** they quit.
+
+**Sending them out.** On the phone's new **CREW** tab you see each runner and what they're doing, and you can switch **AUTO** on or off, **CALL BACK** a runner or **FIRE** them. An accepted order has a **SEND RUNNER** button. On auto, a runner takes accepted orders nobody else is doing, about an hour and a half before the window opens. The runner walks to the garage fridge, takes the goods, meets the customer and brings the cash to the **CASH DROP** crate by the fridge. The money only counts once it's in the crate. By default runners take **packed goods only**; the CREW tab can let them take unpacked goods too, which is riskier.
+
+**Risk.** Runners show on the phone map and text you as they go. They steer away from officers a little, the stealthy ones more. Officers can still stop and search them: unpacked goods are spotted fastest, packed goods less, and cash hardly at all. A caught runner loses the goods and cash, sits in a cell for a day and raises the district's heat. You can bail them out for $60 at the jail desk.
+
+A recruiter for packers and chemists comes in a later update. For now, runners only deliver.
 
 ## New in 0.1.8: street rank, Big Ron's loan, whey and upgrades
 
@@ -129,6 +145,7 @@ Answer as many as you like. Short answers are fine.
 14. Did you find Edda's kitchen on your own? Did packing there feel safer than the garage?
 15. Did your street rank and Big Ron's loan give you something to aim for? Did you pay him back by day 7, and what did you buy first on the upgrade board?
 16. Was whey worth the trip to Dmitri and the extra heat? Did you ever get dusty, and did the officers seem to notice?
-17. If you could add or change one thing, what would it be?
+17. Did you hire a runner? Who, and was it worth the wage? Did a runner ever get caught, skim your cash or quit, and did it feel fair? Did you trust auto mode or send them yourself?
+18. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

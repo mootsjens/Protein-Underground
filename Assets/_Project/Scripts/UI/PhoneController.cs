@@ -25,7 +25,7 @@ namespace ProteinUnderground.UI
         const float k_MapHeight = 470f;
         static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
 
-        enum Tab { Messages, Map, Contacts, Decrees, Rank }
+        enum Tab { Messages, Map, Contacts, Decrees, Rank, Crew }
 
         [Tooltip("The area the map tab shows.")]
         [SerializeField] MapSettings m_MapSettings;
@@ -34,7 +34,7 @@ namespace ProteinUnderground.UI
 
         VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel, m_WaypointMarker;
         Label m_NotificationTitle, m_NotificationText, m_PhoneClock, m_PhoneHint, m_WaypointLabel;
-        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CloseButton;
+        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CrewTab, m_CloseButton;
         ScrollView m_Scroll;
 
         InputAction m_ToggleAction, m_CloseAction;
@@ -49,6 +49,7 @@ namespace ProteinUnderground.UI
         // Live map markers (moved every frame while the map is open).
         VisualElement m_MapFrame, m_MeMarker;
         readonly List<(VisualElement marker, PlayerHeat player)> m_FriendMarkers = new List<(VisualElement, PlayerHeat)>();
+        readonly List<(VisualElement marker, int customer)> m_RunnerMarkers = new List<(VisualElement, int)>();
 
         static PhoneController s_Instance;
 
@@ -72,6 +73,7 @@ namespace ProteinUnderground.UI
             m_ContactsTab = root.Q<Button>("contactsTab");
             m_DecreesTab = root.Q<Button>("decreesTab");
             m_RankTab = root.Q<Button>("rankTab");
+            m_CrewTab = root.Q<Button>("crewTab");
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
@@ -84,6 +86,9 @@ namespace ProteinUnderground.UI
             if (m_RankTab != null)
                 m_RankTab.clicked += ShowRank;
             RegimeDirector.Changed += MarkDirty;
+            if (m_CrewTab != null)
+                m_CrewTab.clicked += ShowCrew;
+            Runners.RunnerDirector.Changed += MarkDirty;
             m_CloseButton.clicked += Close;
             SalesDirector.MessageReceived += OnMessageReceived;
             SalesDirector.DealResolved += OnDealResolved;
@@ -110,6 +115,9 @@ namespace ProteinUnderground.UI
             if (m_RankTab != null)
                 m_RankTab.clicked -= ShowRank;
             RegimeDirector.Changed -= MarkDirty;
+            if (m_CrewTab != null)
+                m_CrewTab.clicked -= ShowCrew;
+            Runners.RunnerDirector.Changed -= MarkDirty;
             m_CloseButton.clicked -= Close;
             SalesDirector.MessageReceived -= OnMessageReceived;
             SalesDirector.DealResolved -= OnDealResolved;
@@ -290,6 +298,12 @@ namespace ProteinUnderground.UI
         void ShowRank()
         {
             m_Tab = Tab.Rank;
+            m_Dirty = true;
+        }
+
+        void ShowCrew()
+        {
+            m_Tab = Tab.Crew;
             m_Dirty = true;
         }
 
@@ -484,11 +498,13 @@ namespace ProteinUnderground.UI
             m_ContactsTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Contacts);
             m_DecreesTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Decrees);
             m_RankTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Rank);
+            m_CrewTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Crew);
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
             m_MapFrame = null;
             m_MeMarker = null;
             m_FriendMarkers.Clear();
+            m_RunnerMarkers.Clear();
             switch (m_Tab)
             {
                 case Tab.Messages:
@@ -505,6 +521,9 @@ namespace ProteinUnderground.UI
                     break;
                 case Tab.Rank:
                     BuildRank(state);
+                    break;
+                case Tab.Crew:
+                    BuildCrew(director, state);
                     break;
                 default:
                     BuildDecrees(state);
@@ -689,6 +708,8 @@ namespace ProteinUnderground.UI
                         AddOrderCard(bubble, director, order);
                     else if (message.Kind == MessageKind.Spooked && director.TryGetOrder(message.OrderId, out var spooked) && spooked.State == OrderState.Accepted)
                         AddOrderCard(bubble, director, spooked);
+                    else if (message.Kind == MessageKind.RunnerOffer)
+                        AddRunnerOfferCard(bubble, message.CustomerIndex);
                 }
                 var time = new Label($"Day {GameClock.DayNumber(times[item])}, {SalesText.Clock(times[item])}");
                 time.AddToClassList("bubble-time");
@@ -730,6 +751,7 @@ namespace ProteinUnderground.UI
                         m_Tab = Tab.Map;
                         m_Dirty = true;
                     }, true));
+                    AddRunnerButton(row, order);
                     card.Add(row);
                     break;
                 case OrderState.Completed:
@@ -806,6 +828,21 @@ namespace ProteinUnderground.UI
                     continue;
                 var marker = AddPin(frame, PhoneMap.ToMap(player.transform.position, s), player.DisplayName, new Color(0.47f, 0.9f, 0.55f), "map-pin--friend", null);
                 m_FriendMarkers.Add((marker, player));
+            }
+            // Hired runners (0.1.9): small orange squares.
+            var runners = Runners.RunnerDirector.Instance;
+            if (runners != null && runners.IsSpawned)
+            {
+                for (var i = 0; i < runners.Count; i++)
+                {
+                    var c = runners.Get(i).CustomerIndex;
+                    var npc = CustomerNpc.Find(c);
+                    if (npc == null)
+                        continue;
+                    var marker = AddPin(frame, PhoneMap.ToMap(npc.transform.position, s), Runners.RunnerDirector.Name(c), new Color(1f, 0.59f, 0.27f),
+                        "map-pin--runner", null);
+                    m_RunnerMarkers.Add((marker, c));
+                }
             }
             m_MeMarker = new VisualElement { pickingMode = PickingMode.Ignore };
             m_MeMarker.AddToClassList("map-pin");
@@ -889,6 +926,12 @@ namespace ProteinUnderground.UI
                 if (player != null)
                     Place(marker, PhoneMap.ToMap(player.transform.position, m_MapSettings));
             }
+            foreach (var (marker, customer) in m_RunnerMarkers)
+            {
+                var npc = CustomerNpc.Find(customer);
+                if (npc != null)
+                    Place(marker, PhoneMap.ToMap(npc.transform.position, m_MapSettings));
+            }
         }
 
         // ---------------------------------------------------------------- contacts and decrees
@@ -967,6 +1010,142 @@ namespace ProteinUnderground.UI
             text.enableRichText = true;
             box.Add(text);
             m_Scroll.Add(box);
+        }
+
+        // ---------------------------------------------------------------- runners (0.1.9)
+
+        static string HireLabel(Runners.RunnerDirector runners, int fee)
+        {
+            if (runners.Count >= runners.MaxRunners)
+                return runners.MaxRunners <= 0 ? "NEEDS A HIGHER RANK" : "CREW FULL";
+            return fee > 0 ? $"HIRE (${fee})" : "HIRE";
+        }
+
+        void AddRunnerOfferCard(VisualElement bubble, int customerIndex)
+        {
+            var runners = Runners.RunnerDirector.Instance;
+            var customer = Runners.RunnerDirector.Customer(customerIndex);
+            if (runners == null || !runners.IsSpawned || customer == null)
+                return;
+            var card = new VisualElement();
+            card.AddToClassList("order-card");
+            var status = new Label();
+            status.AddToClassList("order-status");
+            card.Add(status);
+            if (Runners.RunnerDirector.IsEmployed(customerIndex))
+            {
+                status.text = "WORKS FOR YOU";
+                status.AddToClassList("order-status--done");
+            }
+            else if (!runners.HasOffered(customerIndex))
+            {
+                status.text = "Offer withdrawn";
+                status.AddToClassList("order-status--bad");
+            }
+            else
+            {
+                status.text = $"{Runners.RunnerText.Traits(customer)}\n{customer.RunnerQuirk}\nRunners: {runners.Count}/{runners.MaxRunners}";
+                var row = new VisualElement();
+                row.AddToClassList("order-buttons");
+                var fee = customer.RunnerSigningFee;
+                row.Add(OrderButton(HireLabel(runners, fee), "order-button--accept", () => runners.RequestHire(customerIndex),
+                    runners.Count < runners.MaxRunners));
+                card.Add(row);
+            }
+            bubble.Add(card);
+        }
+
+        static void AddRunnerButton(VisualElement row, Order order)
+        {
+            var runners = Runners.RunnerDirector.Instance;
+            if (runners == null || !runners.IsSpawned || runners.Count == 0)
+                return;
+            var on = runners.RunnerOnOrder(order.Id);
+            if (on >= 0)
+            {
+                row.Add(OrderButton($"RUNNER: {Runners.RunnerDirector.Name(runners.Get(on).CustomerIndex)}", null, null, false));
+                return;
+            }
+            row.Add(OrderButton("SEND RUNNER", "order-button--accept", () => runners.RequestSend(order.Id), runners.FreeRunner() >= 0));
+        }
+
+        void BuildCrew(SalesDirector director, GameState state)
+        {
+            var runners = Runners.RunnerDirector.Instance;
+            if (runners == null || !runners.IsSpawned || runners.Settings == null)
+            {
+                AddEmpty("No crew yet. Just you and your conscience.");
+                return;
+            }
+            var s = runners.Settings;
+            var header = new Label($"Runners: {runners.Count}/{runners.MaxRunners}  ·  wage tin: ${runners.Tin}  ·  tomorrow's wages: ${runners.TomorrowsWages()}");
+            header.AddToClassList("message-time");
+            m_Scroll.Add(header);
+            var packed = new Button(() => runners.RequestPackedOnly(!runners.PackedOnly))
+            {
+                text = runners.PackedOnly ? "RUNNERS TAKE: PACKED GOODS ONLY" : "RUNNERS TAKE: ANYTHING (RISKY)",
+            };
+            packed.AddToClassList("map-row");
+            m_Scroll.Add(packed);
+
+            if (runners.Count == 0)
+            {
+                AddNote($"Loyal customers (loyalty {s.OfferLoyalty}+) text an offer to run for you once the crew is a Hustler. " +
+                        "Hire them from that text. Runners take stock from the garage fridge, deliver accepted orders and bring the cash " +
+                        "to the cash drop. Their wages come from the wage tin in the garage every morning.");
+            }
+            for (var i = 0; i < runners.Count; i++)
+            {
+                var r = runners.Get(i);
+                var customer = Runners.RunnerDirector.Customer(r.CustomerIndex);
+                if (customer == null)
+                    continue;
+                var c = r.CustomerIndex;
+                var box = new VisualElement();
+                box.AddToClassList("contact");
+                box.style.borderLeftColor = customer.Color;
+                var name = new Label($"{customer.DisplayName}  ·  ${customer.RunnerWage} a day");
+                name.AddToClassList("contact-name");
+                box.Add(name);
+                var bio = new Label($"{Runners.RunnerText.Traits(customer)}\n{customer.RunnerQuirk}\nNow: {Runners.RunnerText.Status(r)}");
+                bio.AddToClassList("contact-bio");
+                box.Add(bio);
+                var buttons = new VisualElement();
+                buttons.AddToClassList("crew-buttons");
+                buttons.Add(OrderButton(r.Auto ? "AUTO: ON" : "AUTO: OFF", null, () => runners.RequestAuto(c, !r.Auto), true));
+                if (r.OnJob)
+                    buttons.Add(OrderButton("CALL BACK", null, () => runners.RequestCallBack(c), true));
+                buttons.Add(OrderButton("FIRE", "order-button--decline", () => runners.RequestFire(c), true));
+                box.Add(buttons);
+                m_Scroll.Add(box);
+            }
+
+            // Offers not taken up yet.
+            for (var c = 0; c < director.Roster.Count; c++)
+            {
+                if (!runners.HasOffered(c) || Runners.RunnerDirector.IsEmployed(c))
+                    continue;
+                var customer = director.Roster.Get(c);
+                var index = c;
+                var box = new VisualElement();
+                box.AddToClassList("contact");
+                box.style.borderLeftColor = new Color(0.6f, 0.6f, 0.6f);
+                var name = new Label($"{customer.DisplayName} wants to run for you  ·  ${customer.RunnerWage} a day");
+                name.AddToClassList("contact-name");
+                box.Add(name);
+                var bio = new Label($"{Runners.RunnerText.Traits(customer)}\n{customer.RunnerQuirk}");
+                bio.AddToClassList("contact-bio");
+                box.Add(bio);
+                var buttons = new VisualElement();
+                buttons.AddToClassList("crew-buttons");
+                var fee = customer.RunnerSigningFee;
+                buttons.Add(OrderButton(HireLabel(runners, fee), "order-button--accept", () => runners.RequestHire(index),
+                    runners.Count < runners.MaxRunners));
+                box.Add(buttons);
+                m_Scroll.Add(box);
+            }
+            AddNote($"Auto: the runner takes accepted orders nobody else is on, about {s.AutoLeadHours:0.#} hours before they start. " +
+                    "SEND RUNNER on an order sends a free runner straight away. A hired customer stops ordering until you fire them.");
         }
 
         void BuildDecrees(GameState state)

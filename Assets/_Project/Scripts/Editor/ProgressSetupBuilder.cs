@@ -574,7 +574,7 @@ namespace ProteinUnderground.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void AddTip(SerializedProperty list, float hour, string text)
+        internal static void AddTip(SerializedProperty list, float hour, string text)
         {
             for (var i = 0; i < list.arraySize; i++)
             {

@@ -107,6 +107,13 @@ namespace ProteinUnderground.Sales
             if (director == null || state == null || !state.IsSpawned || definition == null || !m_Agent.isOnNavMesh)
                 return;
 
+            // 0.1.9: a customer who works for the crew is walked by the runner director instead.
+            if (Runners.RunnerDirector.ServerDrive(this, m_Agent))
+            {
+                LeaveMeeting();
+                return;
+            }
+
             var now = state.Now;
             if (now >= m_SpookedUntil && director.TryGetMeetingOrder(m_CustomerIndex, now, out var order))
             {
@@ -230,6 +237,8 @@ namespace ProteinUnderground.Sales
         {
             get
             {
+                if (Runners.RunnerDirector.IsEmployed(m_CustomerIndex))
+                    return $"{OfferName} (your runner): {Runners.RunnerText.Status(m_CustomerIndex)}";
                 if (!HasDealHere || !CurrentOrder(out var order))
                     return $"Offer {OfferName} something";
                 var state = GameState.Instance;
@@ -241,6 +250,8 @@ namespace ProteinUnderground.Sales
 
         public void Interact()
         {
+            if (Runners.RunnerDirector.IsEmployed(m_CustomerIndex))
+                return;
             var director = SalesDirector.Instance;
             var state = GameState.Instance;
             if (!HasDealHere)

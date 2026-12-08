@@ -36,3 +36,13 @@ MonoBehaviour:
   AnnoyedLine: I ran there and back twice. You never came.
   LateLine: You're late. My gains were shrinking.
   SpookedLine: Someone's watching. I'm out of here. Fast.
+  CanRun: 1
+  RunnerSpeed: 1
+  RunnerStealth: 0.5
+  RunnerHonesty: 0.9
+  RunnerWage: 35
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: Nobody needs to know I can do the hundred in eleven seconds. But your customers could get their orders in eleven seconds.
+  RunnerQuirk: The fastest legs in the district. Nobody must know.

@@ -40,3 +40,13 @@ MonoBehaviour:
   AnnoyedLine: I waited in the cold, dear. I'm 82.
   LateLine: Fashionably late. My late husband was the same.
   SpookedLine: There's a nosy one about. Another time, dear.
+  CanRun: 1
+  RunnerSpeed: 0.12
+  RunnerStealth: 0.6
+  RunnerHonesty: 1
+  RunnerWage: 20
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 0.2
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: Dear, I walk to the shops every day anyway. Put a few things in my trolley. Nobody looks in a granny's trolley.
+  RunnerQuirk: Slow as a Sunday. Nobody searches a granny.

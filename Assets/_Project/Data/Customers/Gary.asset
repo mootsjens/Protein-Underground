@@ -37,3 +37,13 @@ MonoBehaviour:
   AnnoyedLine: I stood in an alley for an hour. In my own district. Embarrassing.
   LateLine: Late. I'd write you up, but I'm off duty.
   SpookedLine: Colleague nearby. I was never here. Neither were you.
+  CanRun: 1
+  RunnerSpeed: 0.4
+  RunnerStealth: 0.95
+  RunnerHonesty: 0.65
+  RunnerWage: 40
+  RunnerSigningFee: 20
+  RunnerNoticeMultiplier: 0.3
+  RunnerCaughtHeatMultiplier: 3
+  RunnerPitch: Look. My colleagues never search a colleague. For a fair wage I could... deliver. Off duty. Obviously.
+  RunnerQuirk: 'Officers wave him through. If he''s ever caught: front-page scandal, huge heat.'

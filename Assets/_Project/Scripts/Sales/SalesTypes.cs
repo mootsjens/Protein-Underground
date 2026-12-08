@@ -49,6 +49,8 @@ namespace ProteinUnderground.Sales
         StreetContact,
         /// <summary>0.1.6: a citizen you sold to passed your number on. Value: the citizen index.</summary>
         StreetReferral,
+        /// <summary>0.1.9: a loyal customer offers to run deliveries for the crew. Value: the signing fee.</summary>
+        RunnerOffer,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>

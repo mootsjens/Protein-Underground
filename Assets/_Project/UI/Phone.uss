@@ -109,8 +109,9 @@
 .phone-tab {
     flex-grow: 1;
     height: 40px;
-    margin: 0 3px;
-    font-size: 13px;
+    margin: 0 2px;
+    padding: 0 2px;
+    font-size: 12px;
     border-width: 0;
     border-radius: 8px;
     color: rgb(200, 210, 190);
@@ -495,6 +496,21 @@
 
 .map-pin--friend {
     background-color: rgb(120, 230, 140);
+}
+
+.map-pin--runner {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: rgb(20, 20, 20);
+    background-color: rgb(255, 150, 70);
+}
+
+.crew-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 4px;
 }
 
 .map-row {

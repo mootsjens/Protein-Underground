@@ -251,3 +251,41 @@ One new in-scene NetworkObject, `ProgressDirector` (under the `Progress` root), 
   orders until the crew is a Hustler; Dmitri's `VendorDefinition.RequiredRank` refuses to sell before that.
 - **Saves** are version 3. `SaveData` gains the reputation, loan, upgrades, permit day and whether Dmitri has texted. A
   version 2 save loads with the full $500 owed and at least `MigratedDaysToPay` days to pay (`ProgressRules.MigrateLoan`).
+
+## Hired help: runners (0.1.9)
+
+One new in-scene NetworkObject, `RunnerDirector` (under the `Runners` root), owns the crew's runners. Its tuning is
+`Data/Runners/RunnerSettings.asset` (max runners by rank, the offer loyalty, walking, noticing, searches, jail, bail,
+skimming and all the runner texts). Each customer's runner traits (speed, stealth, honesty, wage, signing fee, notice and
+caught-heat multipliers) live on their `CustomerDefinition`. The rules are pure C# in `RunnerRules` with Edit Mode tests
+in `RunnerTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| `Runners` (`NetworkList<RunnerState>`: customer, status, order, unpaid days, jail time, auto, what they carry) | Host: the hire, fire, send and bail requests, and the per-runner state machine in `ServerDrive` | `RequestHire`, `RequestFire`, `RequestSend(orderId)`, `RequestCallBack`, `RequestAuto`, `RequestBail` (at the jail desk, range-checked) |
+| `Tin` (the wage tin) | Host: `RequestTin` and the morning wages | `RequestTin(amount)` at the tin (range-checked; 0 or less takes it all out) |
+| `PackedOnly` | Host | `RequestPackedOnly(bool)` from the CREW tab |
+| `Offered` (a bitmask over the roster: who has offered to run) | Host: the once-a-second offer check, hiring and firing | Never directly |
+
+- **Runners are the customers' own NPCs.** `CustomerNpc.Update` hands its `NavMeshAgent` to `RunnerDirector.ServerDrive`
+  on the host while the customer is employed; the NPC's transform is already synced, so clients see the runner walk.
+  `SalesDirector` skips employed customers when it makes orders and declines their open orders when they're hired.
+- **Goods and cash stay on the host.** What a runner carries (`ItemStack[]`) and any skimmed cash live in a host-only
+  `Brain`; only the product, quantity and cash are copied into `RunnerState` for the phone. The deal goes through
+  `SalesDirector.ServerRunnerDeal`, which uses the same validation and payment rules as a player's deal. The cash reaches
+  `GameState` only when the runner drops it at the cash drop (`AddCash`); anything not delivered goes back in the fridge.
+- **Officers.** `OfficerNpc.Watch` asks `RunnerDirector.ServerTargets` for runners carrying something and raises its
+  suspicion with `RunnerRules.NoticeMultiplier` (raw goods, packed goods or cash, stealth, the runner's own multiplier).
+  Runner suspicion uses keys from `RunnerRules.SuspicionKey` (2^40 plus the customer index), far above any client id.
+  A chase that reaches a runner calls `ServerStartRunnerSearch`; the outcome (`RunnerRules.Search`: talked out, clean,
+  cash taken, caught) is resolved by the host after the search time. Caught runners go to the jail cell for
+  `JailHours` and add `CaughtDistrictHeat` times their multiplier to the district heat (`HeatDirector.ServerAddDistrictHeat`).
+- **Days.** `DayDirector` calls `ServerOnDayEnding` before the ledger closes (runners on a job put their goods back) and
+  `ServerOnNewDay` before the save: wages come out of the tin, unpaid runners stay home, and three unpaid days in a row
+  make them quit (back to a customer with less loyalty).
+- **Texts and answers.** Runner updates go to everyone as `TextRpc` and land in the phone as local texts from
+  "{name} (runner)". Offers are ordinary customer messages (`MessageKind.RunnerOffer`) with a HIRE button. Answers to a
+  request (hired, crew full, too far, no cash) go back to the sender only through `Answered`.
+- **Saves** are version 4. `SaveData` gains `Runners` (customer, unpaid days, auto, jail time, off duty), `WageTin`,
+  `RunnersPackedOnly` and `RunnerOffers`. A version 3 save loads with no runners, an empty tin and packed-only on
+  (`RunnerRules.Migrate`). Jobs in progress are not saved: the day end already cleared them.

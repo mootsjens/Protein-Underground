@@ -52,6 +52,9 @@ namespace ProteinUnderground.Law
         int m_Waypoint;
         PlayerHeat m_Target;
         float m_ChaseStartedAt;
+        // 0.1.9: the runner (customer index) this officer is chasing or searching, or -1.
+        int m_RunnerTarget = -1;
+        readonly List<Runners.RunnerTarget> m_RunnerTargets = new List<Runners.RunnerTarget>();
 
         public static IReadOnlyList<OfficerNpc> All => s_All;
         public string DisplayName => m_DisplayName;
@@ -267,17 +270,105 @@ namespace ProteinUnderground.Law
                     suspect = player;
                 }
             }
-            SetAlert(highest);
+            // 0.1.9: hired runners carrying goods or cash. Stealthy ones (and grannies) take much longer to notice.
+            var runnerSuspect = -1;
+            var runnerHighest = 0f;
+            var runners = Runners.RunnerDirector.Instance;
+            if (runners != null)
+            {
+                runners.ServerTargets(m_RunnerTargets);
+                foreach (var target in m_RunnerTargets)
+                {
+                    m_Suspicion.TryGetValue(target.Key, out var suspicion);
+                    var before = suspicion;
+                    var sees = !target.Busy && target.Multiplier > 0f && CanSee(target.Position + Vector3.up * 1.2f);
+                    suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, baseMultiplier * target.Multiplier, settings);
+                    if (before >= 1f && !target.Busy)
+                        suspicion = 1f; // seen doing a deal
+                    m_Suspicion[target.Key] = suspicion;
+                    if (!target.Busy && suspicion > runnerHighest)
+                    {
+                        runnerHighest = suspicion;
+                        runnerSuspect = target.CustomerIndex;
+                    }
+                }
+            }
+
+            SetAlert(Mathf.Max(highest, runnerHighest));
             if (suspect != null && highest >= 1f)
             {
                 m_Target = suspect;
+                m_RunnerTarget = -1;
+                m_ChaseStartedAt = Time.time;
+                m_Mode.Value = OfficerMode.Chase;
+            }
+            else if (runnerSuspect >= 0 && runnerHighest >= 1f)
+            {
+                m_Target = null;
+                m_RunnerTarget = runnerSuspect;
                 m_ChaseStartedAt = Time.time;
                 m_Mode.Value = OfficerMode.Chase;
             }
         }
 
+        void ChaseRunner(HeatSettings settings)
+        {
+            var runners = Runners.RunnerDirector.Instance;
+            if (runners == null || !runners.ServerTryGetTarget(m_RunnerTarget, out var position, out var busy) || busy)
+            {
+                StopChase();
+                return;
+            }
+            var key = Runners.RunnerRules.SuspicionKey(m_RunnerTarget);
+            var days = Days.DayDirector.Instance;
+            if (days != null && days.IsSafe(position))
+            {
+                m_Suspicion[key] = 0f;
+                StopChase();
+                return;
+            }
+            if (Time.time - m_ChaseStartedAt > settings.ChaseGiveUpSeconds)
+            {
+                m_Suspicion[key] = 0.5f;
+                StopChase();
+                return;
+            }
+            if (FlatDistance(transform.position, position) <= settings.SearchDistance)
+            {
+                if (m_Agent.hasPath)
+                    m_Agent.ResetPath();
+                if (!runners.ServerStartRunnerSearch(m_RunnerTarget, this))
+                    StopChase();
+                return;
+            }
+            GoTo(position, 0.3f);
+        }
+
+        /// <summary>Host (0.1.9): this officer stops a runner and searches them; the runner director ends it.</summary>
+        public void ServerBeginRunnerSearch(int customerIndex, Vector3 position)
+        {
+            if (!IsServer)
+                return;
+            m_Target = null;
+            m_RunnerTarget = customerIndex;
+            if (m_Agent.isOnNavMesh)
+            {
+                if (m_Agent.hasPath)
+                    m_Agent.ResetPath();
+                m_Agent.velocity = Vector3.zero;
+                m_Agent.isStopped = true;
+            }
+            m_Mode.Value = OfficerMode.Search;
+            Face(position);
+        }
+
         void Chase(HeatDirector director, HeatSettings settings)
         {
+            if (m_RunnerTarget >= 0)
+            {
+                ChaseRunner(settings);
+                return;
+            }
             if (m_Target == null || !m_Target.IsSpawned || m_Target.IsJailed)
             {
                 StopChase();
@@ -314,6 +405,7 @@ namespace ProteinUnderground.Law
         void StopChase()
         {
             m_Target = null;
+            m_RunnerTarget = -1;
             m_Mode.Value = OfficerMode.Patrol;
         }
 
@@ -321,6 +413,7 @@ namespace ProteinUnderground.Law
         {
             m_Suspicion.Clear();
             m_Target = null;
+            m_RunnerTarget = -1;
             SetAlert(0f);
         }
 
@@ -365,6 +458,9 @@ namespace ProteinUnderground.Law
             if (m_Target != null)
                 m_Suspicion[m_Target.OwnerClientId] = 0f;
             m_Target = null;
+            if (m_RunnerTarget >= 0)
+                m_Suspicion[Runners.RunnerRules.SuspicionKey(m_RunnerTarget)] = 0f;
+            m_RunnerTarget = -1;
             if (m_Agent.isOnNavMesh)
                 m_Agent.isStopped = false;
             SetAlert(0f);

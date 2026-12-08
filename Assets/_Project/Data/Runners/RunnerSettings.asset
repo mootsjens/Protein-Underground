@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 241fde509e5e0b84a86203c2efd90d96, type: 3}
+  m_Name: RunnerSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Runners.RunnerSettings
+  MaxRunnersByRank: 000000000100000002000000i
+  OfferLoyalty: 60
+  OfferRank: 1
+  FireLoyaltyLoss: 10
+  QuitLoyaltyLoss: 20
+  UnpaidDaysToQuit: 3
+  DepositAmounts: 140000003200000064000000i
+  BaseWalkSpeed: 2.2
+  SpeedPerTrait: 2
+  AutoLeadHours: 1.5
+  DetourRadius: 14
+  DetourSeconds: 6
+  NoticeAtNoStealth: 1.4
+  NoticeAtFullStealth: 0.35
+  PackedNoticeFactor: 0.35
+  CashNoticeFactor: 0.15
+  TalkOutAtFullStealth: 0.45
+  CaughtDistrictHeat: 6
+  JailHours: 24
+  Bail: 60
+  SkimChanceAtNoHonesty: 0.8
+  SkimMaxShare: 0.25
+  HiredLines:
+  - Deal. I'll hang around the garage. Fill the wage tin, boss.
+  PickupLines:
+  - Picked up {amount}. Heading to {customer}.
+  - Got {amount} from the fridge. On my way to {spot}.
+  NoStockLines:
+  - Fridge doesn't have {amount} I'm allowed to take. Can't do {customer}'s order.
+  DetourLines:
+  - '{officer} nearby. Taking the long way.'
+  - Green uniform ahead. Pretending to tie my shoe.
+  HandoverLines:
+  - Handed {customer} the goods. Heading back with ${cash}.
+  DoneLines:
+  - Done. ${cash} in the cash drop.
+  SkimmedDoneLines:
+  - Done. ${cash} in the cash drop... most of it.
+  - Done. ${cash} in the drop. Prices are up, you know how it is.
+  CancelledLines:
+  - '{customer}''s deal is off. Bringing the stock back.'
+  TalkedOutLines:
+  - '{officer} stopped me. Told him I''m collecting for the kale charity. He let me go.'
+  CaughtLines:
+  - Busted. {officer} took everything. I'm in a cell. Bail's ${wage} at the jail desk.
+  CashTakenLines:
+  - '{officer} took the cash as ''undeclared lentil money''. Sorry boss.'
+  UnpaidLines:
+  - No wage in the tin, no work. I'm staying home today.
+  - The tin's empty. I have bills. Kale bills.
+  QuitLines:
+  - Three days without pay. I quit. Don't text me. Unless it's an order.
+  FiredLines:
+  - Fine. I'll go back to buying. Hope you miss me.
+  BailedLines:
+  - Out. Thanks for the bail. Back at the garage.

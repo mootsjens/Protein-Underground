@@ -18,7 +18,7 @@ namespace ProteinUnderground.UI
         const string k_Hidden = "hidden";
         const float k_BannerSeconds = 6f;
 
-        enum Mode { None, Loan, Board }
+        enum Mode { None, Loan, Board, Tin }
 
         static ProgressUIController s_Instance;
 
@@ -37,6 +37,8 @@ namespace ProteinUnderground.UI
         public static void OpenLoan() => s_Instance?.Open(Mode.Loan);
 
         public static void OpenBoard() => s_Instance?.Open(Mode.Board);
+
+        public static void OpenTin() => s_Instance?.Open(Mode.Tin);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => s_Instance = null;
@@ -67,6 +69,8 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached += OnRankReached;
             ProgressDirector.Answered += OnAnswered;
             ProgressDirector.UpgradeBought += OnUpgradeBought;
+            Runners.RunnerDirector.Changed += OnChanged;
+            Runners.RunnerDirector.Answered += OnRunnerAnswered;
         }
 
         void OnDisable()
@@ -77,6 +81,8 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached -= OnRankReached;
             ProgressDirector.Answered -= OnAnswered;
             ProgressDirector.UpgradeBought -= OnUpgradeBought;
+            Runners.RunnerDirector.Changed -= OnChanged;
+            Runners.RunnerDirector.Answered -= OnRunnerAnswered;
             if (m_Mode != Mode.None)
                 Close();
             if (s_Instance == this)
@@ -256,6 +262,8 @@ namespace ProteinUnderground.UI
             m_Rows.Clear();
             if (m_Mode == Mode.Loan)
                 BuildLoan(director, state);
+            else if (m_Mode == Mode.Tin)
+                BuildTin(state);
             else
                 BuildBoard(director, state);
             m_Rows.schedule.Execute(() => RestoreFocus(focusedText));
@@ -281,6 +289,41 @@ namespace ProteinUnderground.UI
             AddRow(all >= director.LoanOwed ? "Pay it all back" : "Pay everything you've got",
                 all >= director.LoanOwed ? "Clear the debt. Unlocks the first row of the upgrade board." : "Every dollar the crew has right now.",
                 $"PAY ${all}", all > 0, () => director.RequestPayLoan(all));
+        }
+
+        void BuildTin(GameState state)
+        {
+            var runners = Runners.RunnerDirector.Instance;
+            m_PanelTitle.text = "WAGE TIN";
+            if (runners == null || runners.Settings == null)
+            {
+                m_PanelSubtitle.text = "An empty biscuit tin. Somebody ate the biscuits.";
+                return;
+            }
+            var wages = runners.TomorrowsWages();
+            m_PanelSubtitle.text = (runners.Count > 0
+                                       ? $"Every morning each runner takes their wage from this tin. No wage, no work; three days unpaid and they quit.\n\n"
+                                       : "Hired runners take their wages from this tin every morning. Loyal customers offer to run for you once you're a Hustler.\n\n")
+                                   + $"In the tin: ${runners.Tin}  ·  tomorrow's wages: ${wages}  ·  crew cash: ${state.Cash}";
+            foreach (var amount in runners.Settings.DepositAmounts)
+                AddRow($"Put in ${amount}", "From the crew's cash.", $"PUT IN ${amount}", state.Cash >= amount, () => runners.RequestTin(amount));
+            var shortfall = Mathf.Max(0, wages - runners.Tin);
+            if (shortfall > 0)
+                AddRow("Cover tomorrow's wages", $"Tops the tin up to ${wages}.", $"PUT IN ${shortfall}", state.Cash >= shortfall,
+                    () => runners.RequestTin(shortfall));
+            AddRow("Take it all out", "Back into the crew's cash.", $"TAKE ${runners.Tin}", runners.Tin > 0, () => runners.RequestTin(0));
+        }
+
+        void OnRunnerAnswered(Runners.RunnerAnswer answer, string value)
+        {
+            var text = Runners.RunnerText.Answer(answer, value, out var bad);
+            if (m_Mode == Mode.Tin)
+            {
+                m_PanelStatus.text = text;
+                m_Dirty = true;
+            }
+            else
+                PhoneController.Toast("Crew", text, bad);
         }
 
         void BuildBoard(ProgressDirector director, GameState state)

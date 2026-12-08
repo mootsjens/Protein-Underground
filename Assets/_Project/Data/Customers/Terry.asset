@@ -35,3 +35,13 @@ MonoBehaviour:
   AnnoyedLine: I waited! Then I panicked and went home. Sorry. Not sorry. Sorry.
   LateLine: You're late. My gains were shrinking.
   SpookedLine: Someone saw me. I'm sweating. I'm leaving. Sorry!
+  CanRun: 1
+  RunnerSpeed: 0.5
+  RunnerStealth: 0.25
+  RunnerHonesty: 0.95
+  RunnerWage: 20
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1.3
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: I need extra money for the team's new kit. I'll do it. I'll be very calm. Very, very calm.
+  RunnerQuirk: Honest to a fault. Sweats when an officer looks at him.

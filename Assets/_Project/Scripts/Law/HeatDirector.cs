@@ -153,6 +153,31 @@ namespace ProteinUnderground.Law
                 NoticeRpc(clientId, LawNotice.DealSeen, clientId);
         }
 
+        /// <summary>Host (0.1.9): district heat that belongs to no player, for example a runner caught by an officer.</summary>
+        public void ServerAddDistrictHeat(float amount)
+        {
+            if (IsServer && amount > 0f)
+                m_DistrictHeat.Value = HeatRules.Add(m_DistrictHeat.Value, amount);
+        }
+
+        /// <summary>Host (0.1.9): a runner finished a deal. It warms up the district, and officers who see it get suspicious of the runner.</summary>
+        public void ServerReportRunnerDeal(ulong suspicionKey, Vector3 position, float heatScale = 1f)
+        {
+            if (!IsServer)
+                return;
+            var seen = false;
+            foreach (var officer in OfficerNpc.All)
+            {
+                if (officer == null || !officer.IsOnDuty || !officer.CanSee(position + Vector3.up * 1.2f))
+                    continue;
+                seen = true;
+                officer.ServerAddSuspicion(suspicionKey, m_Settings.DealSeenSuspicion);
+            }
+            ServerAddDistrictHeat(HeatRules.DistrictGain(m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f), m_Settings));
+        }
+
+        public static float[] ProtectionsNow() => CurrentProtections();
+
         /// <summary>Host hook for milestone 6: a player was seen out after curfew.</summary>
         /// <param name="cooldownSeconds">Real seconds before the same player is reported again.</param>
         /// <returns>True when the break was counted (not still in the cooldown).</returns>

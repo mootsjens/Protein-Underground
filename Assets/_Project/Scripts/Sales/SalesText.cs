@@ -60,6 +60,10 @@ namespace ProteinUnderground.Sales
                 case MessageKind.Referral:
                     var referrer = roster.Get(message.Value);
                     return customer.IntroLine.Replace("{referrer}", referrer != null ? referrer.DisplayName : "A friend");
+                case MessageKind.RunnerOffer:
+                    return customer.RunnerPitch + (message.Value > 0
+                        ? $" (Signing fee: ${message.Value}. Wage: ${customer.RunnerWage} a day.)"
+                        : $" (No signing fee. Wage: ${customer.RunnerWage} a day.)");
                 default: return string.Empty;
             }
         }

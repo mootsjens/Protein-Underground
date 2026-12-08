@@ -11,10 +11,10 @@ namespace ProteinUnderground.Days
     public class SaveData
     {
         /// <summary>
-        /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8).
+        /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8). 4: hired runners and the wage tin (0.1.9).
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -45,6 +45,23 @@ namespace ProteinUnderground.Days
         public int Upgrades;
         public int PermitUsedDay;
         public bool DmitriTexted;
+
+        // Runners (version 4).
+        public List<RunnerSave> Runners = new List<RunnerSave>();
+        public int WageTin;
+        public bool RunnersPackedOnly = true;
+        public long RunnerOffers;
+    }
+
+    /// <summary>A hired runner (0.1.9): the customer who works for the crew.</summary>
+    [Serializable]
+    public class RunnerSave
+    {
+        public int Customer;
+        public int UnpaidDays;
+        public bool Auto = true;
+        public double JailedUntil;
+        public bool OffDuty;
     }
 
     [Serializable]

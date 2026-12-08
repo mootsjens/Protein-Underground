@@ -38,3 +38,13 @@ MonoBehaviour:
   AnnoyedLine: waited ages. ate a cracker instead. sad.
   LateLine: u came. late. but u came.
   SpookedLine: someone's looking. pretending to read Kant. bye.
+  CanRun: 1
+  RunnerSpeed: 0.6
+  RunnerStealth: 0.4
+  RunnerHonesty: 0.25
+  RunnerWage: 15
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: What is ownership, really? Anyway, I'll run your stuff for fifteen a day. Cash. Mostly yours.
+  RunnerQuirk: Cheap. Philosophically flexible about whose cash is whose.
