@@ -19,9 +19,10 @@ MonoBehaviour:
   WantedProducts:
   - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
   - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
   MinQuantity: 1
   MaxQuantity: 3
-  BudgetPerOrder: 55
+  BudgetPerOrder: 90
   Paranoia: 0.9
   HaggleTolerance: 0.2
   RegimeLoyalty: 0.7

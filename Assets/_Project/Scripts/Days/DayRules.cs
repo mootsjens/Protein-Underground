@@ -79,6 +79,12 @@ namespace ProteinUnderground.Days
         public int LoyaltyChange;
         public int NewCustomers;
         public int Arrests;
+        // 0.1.8: reputation and Big Ron's loan.
+        public int ReputationStart;
+        public int ReputationEnd;
+        public int LoanOwed;
+        public int LoanDueDay;
+        public int LoanInterest;
 
         public int Profit => Earned - Spent;
 
@@ -97,13 +103,19 @@ namespace ProteinUnderground.Days
             serializer.SerializeValue(ref LoyaltyChange);
             serializer.SerializeValue(ref NewCustomers);
             serializer.SerializeValue(ref Arrests);
+            serializer.SerializeValue(ref ReputationStart);
+            serializer.SerializeValue(ref ReputationEnd);
+            serializer.SerializeValue(ref LoanOwed);
+            serializer.SerializeValue(ref LoanDueDay);
+            serializer.SerializeValue(ref LoanInterest);
         }
 
         public bool Equals(DaySummary o) =>
             Day == o.Day && EndedBySleep == o.EndedBySleep && Earned == o.Earned && Spent == o.Spent && CashAtEnd == o.CashAtEnd
             && Deals == o.Deals && Missed == o.Missed && Spoiled == o.Spoiled && DistrictHeatStart.Equals(o.DistrictHeatStart)
             && DistrictHeatEnd.Equals(o.DistrictHeatEnd) && LoyaltyChange == o.LoyaltyChange && NewCustomers == o.NewCustomers
-            && Arrests == o.Arrests;
+            && Arrests == o.Arrests && ReputationStart == o.ReputationStart && ReputationEnd == o.ReputationEnd && LoanOwed == o.LoanOwed
+            && LoanDueDay == o.LoanDueDay && LoanInterest == o.LoanInterest;
 
         public override bool Equals(object obj) => obj is DaySummary o && Equals(o);
         public override int GetHashCode() => HashCode.Combine(Day, Earned, Spent, Deals, Missed, Spoiled, Arrests);

@@ -16,6 +16,8 @@ namespace ProteinUnderground.Law
         CurfewSeen,
         /// <summary>A search found a pile of empty wrappers (other = the officer line index).</summary>
         LooseWrappers,
+        /// <summary>The forged permit was shown at the checkpoint (once a day).</summary>
+        PermitShown,
     }
 
     /// <summary>
@@ -44,6 +46,8 @@ namespace ProteinUnderground.Law
             public OfficerNpc Officer;
             public SearchKind Kind;
             public float EndsAt;
+            /// <summary>The forged permit was shown: the search treats the player as low heat.</summary>
+            public bool Permit;
         }
 
         readonly List<Search> m_Searches = new List<Search>();
@@ -131,7 +135,7 @@ namespace ProteinUnderground.Law
         }
 
         /// <summary>Host: a player finished a deal at a position. Officers who see it get very suspicious.</summary>
-        public void ServerReportDeal(ulong clientId, Vector3 position)
+        public void ServerReportDeal(ulong clientId, Vector3 position, float heatScale = 1f)
         {
             var player = FindPlayer(clientId);
             if (!IsServer || player == null)
@@ -144,7 +148,7 @@ namespace ProteinUnderground.Law
                 seen = true;
                 officer.ServerAddSuspicion(clientId, m_Settings.DealSeenSuspicion);
             }
-            ServerAddHeat(player, m_Settings.DealHeat + (seen ? m_Settings.DealSeenHeat : 0f));
+            ServerAddHeat(player, m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f));
             if (seen)
                 NoticeRpc(clientId, LawNotice.DealSeen, clientId);
         }
@@ -223,14 +227,14 @@ namespace ProteinUnderground.Law
             return false;
         }
 
-        public bool ServerStartSearch(PlayerHeat target, OfficerNpc officer, SearchKind kind)
+        public bool ServerStartSearch(PlayerHeat target, OfficerNpc officer, SearchKind kind, bool permit = false)
         {
             if (!IsServer || target == null || officer == null || target.IsBusy || IsSearching(officer))
                 return false;
             var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.SearchLines.Length));
             target.ServerStartSearch(officer.transform.position, kind, line);
             officer.ServerBeginSearch(target);
-            m_Searches.Add(new Search { Target = target, Officer = officer, Kind = kind, EndsAt = Time.time + m_Settings.SearchSeconds });
+            m_Searches.Add(new Search { Target = target, Officer = officer, Kind = kind, EndsAt = Time.time + m_Settings.SearchSeconds, Permit = permit });
             return true;
         }
 
@@ -246,7 +250,7 @@ namespace ProteinUnderground.Law
                 return;
             }
 
-            var heatBefore = target.Heat;
+            var heatBefore = search.Permit ? 0f : target.Heat; // the permit says "model citizen"
             var slots = backpack.Snapshot();
             var contraband = ContrabandMask();
             var tooManyWrappers = SearchRules.TooManyWrappers(slots, contraband, m_Settings);
@@ -422,10 +426,18 @@ namespace ProteinUnderground.Law
 
                 var backpack = FindBackpack(player.NetworkObject);
                 var slots = backpack != null ? backpack.Snapshot() : new ItemStack[0];
-                var chance = SearchRules.CheckpointChance(player.Heat, slots, CurrentProtections(), m_Settings,
-                    Regime.RegimeDirector.Modifiers.SearchMultipliers(GameState.Instance != null ? GameState.Instance.Catalog : null), ContrabandMask());
+                var multipliers = Regime.RegimeDirector.Modifiers.SearchMultipliers(GameState.Instance != null ? GameState.Instance.Catalog : null);
+                var chance = SearchRules.CheckpointChance(player.Heat, slots, CurrentProtections(), m_Settings, multipliers, ContrabandMask());
+                // The forged permit (an upgrade): once a day, the first check where it helps treats the player as low heat.
+                var lowHeatChance = SearchRules.CheckpointChance(0f, slots, CurrentProtections(), m_Settings, multipliers, ContrabandMask());
+                var permit = lowHeatChance < chance && Progress.ProgressDirector.Instance != null && Progress.ProgressDirector.Instance.ServerTryUsePermit();
+                if (permit)
+                {
+                    chance = lowHeatChance;
+                    NoticeRpc(id, LawNotice.PermitShown, id);
+                }
                 if (m_CheckpointOfficer != null && UnityEngine.Random.value < chance &&
-                    ServerStartSearch(player, m_CheckpointOfficer, SearchKind.Checkpoint))
+                    ServerStartSearch(player, m_CheckpointOfficer, SearchKind.Checkpoint, permit))
                     continue;
                 NoticeRpc(id, LawNotice.WavedThrough, id);
             }

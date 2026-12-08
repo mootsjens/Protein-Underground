@@ -25,7 +25,7 @@ namespace ProteinUnderground.UI
         const float k_MapHeight = 470f;
         static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
 
-        enum Tab { Messages, Map, Contacts, Decrees }
+        enum Tab { Messages, Map, Contacts, Decrees, Rank }
 
         [Tooltip("The area the map tab shows.")]
         [SerializeField] MapSettings m_MapSettings;
@@ -34,7 +34,7 @@ namespace ProteinUnderground.UI
 
         VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel, m_WaypointMarker;
         Label m_NotificationTitle, m_NotificationText, m_PhoneClock, m_PhoneHint, m_WaypointLabel;
-        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_CloseButton;
+        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CloseButton;
         ScrollView m_Scroll;
 
         InputAction m_ToggleAction, m_CloseAction;
@@ -71,6 +71,7 @@ namespace ProteinUnderground.UI
             m_MapTab = root.Q<Button>("mapTab");
             m_ContactsTab = root.Q<Button>("contactsTab");
             m_DecreesTab = root.Q<Button>("decreesTab");
+            m_RankTab = root.Q<Button>("rankTab");
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
@@ -80,6 +81,8 @@ namespace ProteinUnderground.UI
             m_ContactsTab.clicked += ShowContacts;
             if (m_DecreesTab != null)
                 m_DecreesTab.clicked += ShowDecrees;
+            if (m_RankTab != null)
+                m_RankTab.clicked += ShowRank;
             RegimeDirector.Changed += MarkDirty;
             m_CloseButton.clicked += Close;
             SalesDirector.MessageReceived += OnMessageReceived;
@@ -104,6 +107,8 @@ namespace ProteinUnderground.UI
             m_ContactsTab.clicked -= ShowContacts;
             if (m_DecreesTab != null)
                 m_DecreesTab.clicked -= ShowDecrees;
+            if (m_RankTab != null)
+                m_RankTab.clicked -= ShowRank;
             RegimeDirector.Changed -= MarkDirty;
             m_CloseButton.clicked -= Close;
             SalesDirector.MessageReceived -= OnMessageReceived;
@@ -279,6 +284,12 @@ namespace ProteinUnderground.UI
         void ShowDecrees()
         {
             m_Tab = Tab.Decrees;
+            m_Dirty = true;
+        }
+
+        void ShowRank()
+        {
+            m_Tab = Tab.Rank;
             m_Dirty = true;
         }
 
@@ -472,6 +483,7 @@ namespace ProteinUnderground.UI
             m_MapTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Map);
             m_ContactsTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Contacts);
             m_DecreesTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Decrees);
+            m_RankTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Rank);
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
             m_MapFrame = null;
@@ -490,6 +502,9 @@ namespace ProteinUnderground.UI
                     break;
                 case Tab.Contacts:
                     BuildContacts(director);
+                    break;
+                case Tab.Rank:
+                    BuildRank(state);
                     break;
                 default:
                     BuildDecrees(state);
@@ -934,6 +949,24 @@ namespace ProteinUnderground.UI
                 box.Add(bio);
                 m_Scroll.Add(box);
             }
+        }
+
+        void BuildRank(GameState state)
+        {
+            var progress = Progress.ProgressDirector.Instance;
+            if (progress == null || !progress.IsSpawned || progress.Settings == null)
+            {
+                AddEmpty("Nobody on the street knows your name yet.");
+                return;
+            }
+            var box = new VisualElement();
+            box.AddToClassList("contact");
+            box.style.borderLeftColor = new Color(1f, 0.84f, 0.43f);
+            var text = new Label(ProgressUIController.RankTabText(progress, state));
+            text.AddToClassList("contact-bio");
+            text.enableRichText = true;
+            box.Add(text);
+            m_Scroll.Add(box);
         }
 
         void BuildDecrees(GameState state)

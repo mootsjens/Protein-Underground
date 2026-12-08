@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.7-greybox)
+# Protein Underground playtest (0.1.8-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.7-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.8-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.7-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.8-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -39,10 +39,10 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 |---|---|---|
 | Move or look | WASD and the mouse | Both sticks |
 | Sprint, jump, crouch | Shift, Space, Ctrl/C | Left stick press, A, B |
-| Use, talk, buy, deal, train, sleep, offer goods to anyone | E | X / Square |
+| Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash | E | X / Square |
 | Eat or drink one of your own goods | F | D-pad up |
 | Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
-| Burner phone (texts, map, contacts, decrees) | Tab | View / Select |
+| Burner phone (texts, map, contacts, decrees, rank) | Tab | View / Select |
 | Pause | Esc | Start / Menu |
 
 With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out (out of a conversation first, then out of the phone), and d-pad left/right moves a volume slider.
@@ -54,6 +54,26 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.8: street rank, Big Ron's loan, whey and upgrades
+
+This update gives you goals beyond tomorrow's orders.
+
+**Street rank.** Every deal makes your name, with extra for being on time, packing neatly (85+) and happy customers. Street sales count too; an arrest costs you. The box above your muscle bar shows your rank and how far it is to the next one: **Scrawny**, then **Hustler** at 60 reputation, then **Supplier** at 200. Each rank-up gets a banner and a word from the Ministry. The phone has a new **RANK** tab with what each rank unlocks and a short goals list. The end-of-day summary shows your rank too.
+
+**Big Ron's loan.** Big Ron fronted you $500 to get started, and he'd like it back by the end of **day 7**. Pay at the envelope pinned next to the upgrade board in the garage (press **E**). Part payments are fine, and the whole crew's cash counts. Miss the deadline and he adds 10%, sends a guilt trip and gives you three more days. It's never game over. Paying it off earns reputation and opens the first upgrades.
+
+**Whey from Dmitri.** Reach Hustler and a trucker called Dmitri texts you. His truck is at the **old rail yard east of the wall** (DMITRI'S TRUCK on the map). Whey tubs cost $18 and sell for about $40 on the street. They never spoil, but carrying whey draws more heat. Gym types (Brock, Priya, Gary, and some citizens) want it.
+
+**Kale smoothie bags.** Whey goes into kale smoothie bags: buy them at the garage crates or at Dmitri's truck. Packing is new: grab the scoop, dip it into the tub, and hold it over the scale to pour (let go to stop). Aim for 500 g, then click the pan (or **Space** / **Y**) to tip it into the bag. Drag along the top to heat-seal it, then click the label while it's straight. **Move a full scoop gently.** Swing it and powder goes everywhere: the bag scores lower, and a big spill leaves you **dusty**. Officers notice dusty people much faster, even with nothing on them. Wash it off at the sink in the garage or in Edda's kitchen, or wait a few hours.
+
+**The garage upgrade board.** Next to Big Ron's envelope. Upgrades are shared by the whole crew, saved, and paid from crew cash:
+
+- **Second-hand fridge** ($150, after the loan): the garage fridge keeps goods fresh twice as long.
+- **Bigger backpack** ($200, after the loan): two more slots for everyone.
+- **Lookout Lenny** ($180, Hustler): he texts when an officer comes near the garage.
+- **Third packing spot** ($220, Hustler): a new spot X at the side table in the garage.
+- **Forged permit** ($350, Supplier): once a day at the checkpoint, the guard treats you as a model citizen (as if your heat were zero), so you are searched less often and more gently.
 
 ## New in 0.1.7: Edda's kitchen
 
@@ -98,7 +118,7 @@ Answer as many as you like. Short answers are fine.
 3. When were you confused? What did you try that didn't work?
 4. When were you bored or waiting with nothing to do?
 5. How did the checkpoint feel the first time you walked through it with protein? Tense, unfair, or didn't you notice?
-6. Was packing fun, or a chore after a while? Which was better, the milk or the eggs, and did the grades change how careful you were?
+6. Was packing fun, or a chore after a while? Which was best: the milk, the eggs or the whey powder? Did the grades change how careful you were?
 7. Did you ever feel short of money or short of stock? Which one, and when?
 8. (Co-op) Did playing together lead to stories, like a rescue, a blame game or a perfect handoff? Tell us one.
 9. (Co-op) Did anyone end up with nothing to do?
@@ -107,6 +127,8 @@ Answer as many as you like. Short answers are fine.
 12. Did you try selling to strangers? Did the cheap, fair and greedy prices feel like a real choice, and did getting reported feel fair?
 13. Did the map and the waypoint help you find meeting spots? Did you ever miss an order or a customer, and why?
 14. Did you find Edda's kitchen on your own? Did packing there feel safer than the garage?
-15. If you could add or change one thing, what would it be?
+15. Did your street rank and Big Ron's loan give you something to aim for? Did you pay him back by day 7, and what did you buy first on the upgrade board?
+16. Was whey worth the trip to Dmitri and the extra heat? Did you ever get dusty, and did the officers seem to notice?
+17. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

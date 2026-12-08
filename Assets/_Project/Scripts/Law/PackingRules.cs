@@ -11,6 +11,8 @@ namespace ProteinUnderground.Law
         Carton,
         /// <summary>Nest the eggs, cover them with tofu, cling film, label (eggs into tofu boxes).</summary>
         Box,
+        /// <summary>Scoop powder onto a scale, pour it into a bag, heat-seal it, label it (whey into kale smoothie bags).</summary>
+        Powder,
     }
 
     public enum PackResult : byte
@@ -51,6 +53,19 @@ namespace ProteinUnderground.Law
         public float LabelError;
     }
 
+    /// <summary>How a bag of powder was packed (from the minigame).</summary>
+    public struct PowderPack
+    {
+        /// <summary>Grams that ended up in the bag.</summary>
+        public float Grams;
+        /// <summary>Grams spilled on the bench and on you.</summary>
+        public float Spilled;
+        /// <summary>Share of the top heat-sealed (0-1).</summary>
+        public float SealCoverage;
+        /// <summary>How crooked the label was (0 = straight, 1 = worst).</summary>
+        public float LabelError;
+    }
+
     /// <summary>Scores, grades, practice and the host's checks for packing at the workbench (pure).</summary>
     public static class PackingRules
     {
@@ -74,6 +89,17 @@ namespace ProteinUnderground.Law
             score -= Mathf.Max(0, p.Cracked) * s.CrackPenalty;
             score -= Mathf.Max(0, p.UnwipedDrips) * s.DripPenalty;
             score -= Mathf.Clamp01(p.LabelError) * s.LabelPenalty;
+            return Clamp(score);
+        }
+
+        public static int PowderScore(in PowderPack p, PackingSettings s)
+        {
+            var score = (float)s.PowderBaseScore;
+            var off = Mathf.Max(0f, Mathf.Abs(p.Grams - s.TargetGrams) - s.GramsTolerance);
+            score -= off * s.PenaltyPerGramOff;
+            score -= Mathf.Max(0f, p.Spilled) * s.PenaltyPerGramSpilled;
+            score -= (1f - Mathf.Clamp01(p.SealCoverage)) * s.PowderSealPenalty;
+            score -= Mathf.Clamp01(p.LabelError) * s.PowderLabelPenalty;
             return Clamp(score);
         }
 

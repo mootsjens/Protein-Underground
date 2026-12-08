@@ -30,6 +30,16 @@ MonoBehaviour:
   FilmTurns: 2.5
   LabelPenalty: 15
   EggBaseScore: 100
+  TargetGrams: 500
+  GramsTolerance: 15
+  ScoopGrams: 90
+  PowderPourRate: 140
+  PowderSpillSpeed: 0.8
+  PenaltyPerGramOff: 0.35
+  PenaltyPerGramSpilled: 0.8
+  PowderSealPenalty: 30
+  PowderLabelPenalty: 15
+  PowderBaseScore: 100
   WobbleDegrees: 25
   WobbleSpeed: 1.6
   PracticeUnits: 10

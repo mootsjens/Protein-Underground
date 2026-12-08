@@ -196,7 +196,8 @@ namespace ProteinUnderground.Law
         public void RequestStartPack(int spot) => StartPackRpc(spot);
 
         /// <summary>One unit from <paramref name="slot"/> finished in the minigame, with its quality (1-100).</summary>
-        public void RequestPackUnit(int slot, int coverIndex, int quality, bool ruined) => PackUnitRpc(slot, coverIndex, quality, ruined);
+        public void RequestPackUnit(int slot, int coverIndex, int quality, bool ruined, float spilledGrams = 0f) =>
+            PackUnitRpc(slot, coverIndex, quality, ruined, spilledGrams);
 
         public void RequestEndPack() => EndPackRpc();
 
@@ -241,10 +242,14 @@ namespace ProteinUnderground.Law
         }
 
         [Rpc(SendTo.Server)]
-        void PackUnitRpc(int slot, int coverIndex, int quality, bool ruined, RpcParams rpcParams = default)
+        void PackUnitRpc(int slot, int coverIndex, int quality, bool ruined, float spilledGrams, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
             var result = ServerPackUnit(sender, slot, coverIndex, quality, ruined);
+            // A big powder spill leaves the packer dusty, packed or not.
+            var cover = GetCover(coverIndex);
+            if (cover != null && cover.Style == PackStyle.Powder && result != CoverRequestResult.TooFast && result != CoverRequestResult.Invalid)
+                Progress.ProgressDirector.Instance?.ServerOnPowderSpilled(sender, spilledGrams);
             Answer(sender, result, coverIndex, result == CoverRequestResult.UnitPacked ? Mathf.Clamp(quality, 1, 100) : 0);
         }
 
@@ -268,6 +273,13 @@ namespace ProteinUnderground.Law
 
         // ================================================================ packing (host)
 
+        /// <summary>False for the third garage spot until the crew buys it on the upgrade board.</summary>
+        public bool SpotUnlocked(int spot)
+        {
+            var bench = GetSpot(spot) != null ? GetSpot(spot).GetComponentInChildren<PackingBench>(true) : null;
+            return bench == null || bench.Unlocked;
+        }
+
         bool AtSpot(ulong clientId, int spot) =>
             GetSpot(spot) != null && InteractionRules.IsClientInRange(NetworkManager, clientId, GetSpot(spot).position);
 
@@ -280,6 +292,8 @@ namespace ProteinUnderground.Law
                 return CoverRequestResult.Invalid;
             if (!AtSpot(sender, spot))
                 return CoverRequestResult.TooFar;
+            if (!SpotUnlocked(spot))
+                return CoverRequestResult.Invalid;
             if (player.IsBusy || m_Jobs.ContainsKey(sender))
                 return CoverRequestResult.Busy;
             if (m_SpotOwners[spot] != k_Free)

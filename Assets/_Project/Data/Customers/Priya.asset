@@ -18,9 +18,10 @@ MonoBehaviour:
   Color: {r: 0.95, g: 0.85, b: 0.2, a: 1}
   WantedProducts:
   - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
   MinQuantity: 2
   MaxQuantity: 4
-  BudgetPerOrder: 70
+  BudgetPerOrder: 100
   Paranoia: 0.6
   HaggleTolerance: 0.6
   RegimeLoyalty: 0.1

@@ -36,5 +36,10 @@ namespace ProteinUnderground.Economy
         [TextArea] public string DailyLimitLine = "That's all for today.";
         [TextArea] public string BackpackFullLine = "Your bag is full.";
         [TextArea] public string TooFarLine = "Come closer, I can't hear you.";
+
+        [Header("Who they deal with")]
+        [Tooltip("The crew must reach this street rank (index into the progress settings' ranks) before this vendor sells.")]
+        [Min(0)] public int RequiredRank;
+        [TextArea] public string LockedLine = "I don't know you.";
     }
 }

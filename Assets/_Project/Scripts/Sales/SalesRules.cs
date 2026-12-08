@@ -48,12 +48,21 @@ namespace ProteinUnderground.Sales
         /// <summary>Builds a pending order. False when the customer wants nothing the catalog sells.</summary>
         public static bool TryCreateOrder(int id, int customerIndex, CustomerDefinition customer, ProductCatalog catalog,
             double now, int spotIndex, SalesSettings s, float productRoll, float quantityRoll, float priceRoll, float leadRoll,
-            out Order order)
+            out Order order, Predicate<ProductDefinition> isAvailable = null)
         {
             order = default;
             if (customer == null || customer.WantedProducts.Count == 0)
                 return false;
-            var product = customer.WantedProducts[Pick(customer.WantedProducts.Count, productRoll)];
+            // Products not unlocked yet (whey before Dmitri) are left out; a customer who only wants those orders nothing.
+            var wanted = new List<ProductDefinition>(customer.WantedProducts.Count);
+            foreach (var candidate in customer.WantedProducts)
+            {
+                if (candidate != null && (isAvailable == null || isAvailable(candidate)))
+                    wanted.Add(candidate);
+            }
+            if (wanted.Count == 0)
+                return false;
+            var product = wanted[Pick(wanted.Count, productRoll)];
             var productIndex = catalog.IndexOf(product);
             if (productIndex < 0)
                 return false;

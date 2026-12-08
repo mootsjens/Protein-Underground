@@ -11,6 +11,8 @@ namespace ProteinUnderground.Economy
         DailyLimitReached,
         BackpackFull,
         TooFarAway,
+        /// <summary>The vendor does not deal with the crew yet (their rank is too low).</summary>
+        Locked,
     }
 
     /// <summary>Everything the host needs to decide a purchase, gathered in one place.</summary>

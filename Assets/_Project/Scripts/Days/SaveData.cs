@@ -10,8 +10,11 @@ namespace ProteinUnderground.Days
     [Serializable]
     public class SaveData
     {
-        /// <summary>2: decrees and muscle (milestone 7). Version 1 saves still load; those values start fresh.</summary>
-        public const int CurrentVersion = 2;
+        /// <summary>
+        /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8).
+        /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
+        /// </summary>
+        public const int CurrentVersion = 3;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -32,6 +35,16 @@ namespace ProteinUnderground.Days
         public Regime.TeamActivity Activity = new Regime.TeamActivity();
         public int ArrestsToday;
         public int ArrestsYesterday;
+
+        // Progress (version 3).
+        public int Reputation;
+        public int LoanOwed;
+        public int LoanDueDay;
+        public bool LoanPaidOff;
+        public int LoanMissed;
+        public int Upgrades;
+        public int PermitUsedDay;
+        public bool DmitriTexted;
     }
 
     [Serializable]

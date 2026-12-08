@@ -29,6 +29,11 @@ namespace ProteinUnderground.Economy
         public Color UiColor = Color.white;
         [Tooltip("Banned goods: officers confiscate it, it can be eaten and it needs a wrapper to pass a search. Off for harmless things like empty wrappers.")]
         public bool IsContraband = true;
+        [Tooltip("Heat from a deal in this product is multiplied by this (whey draws more attention than eggs).")]
+        [Min(0f)] public float HeatWeight = 1f;
+
+        /// <summary>Shelf lives this long count as never spoiling (whey).</summary>
+        public bool NeverSpoils => ShelfLifeDays >= 1000f;
 
         public string SpoiledName => $"Spoiled {DisplayName.ToLowerInvariant()}";
 

@@ -22,6 +22,7 @@ namespace ProteinUnderground.Editor
     public static class NetworkSetupBuilder
     {
         const string k_PlayerPrefabPath = "Assets/_Project/Prefabs/Player.prefab";
+        const string k_DustMaterialPath = "Assets/_Project/Art/Greybox/Player_Dust.mat";
         const string k_PlayerMaterialPath = "Assets/_Project/Art/Greybox/GB_Player.mat";
         const string k_PanelSettingsPath = "Assets/_Project/UI/GamePanelSettings.asset";
         const string k_MenuUxmlPath = "Assets/_Project/UI/GameMenu.uxml";
@@ -160,8 +161,8 @@ namespace ProteinUnderground.Editor
                 var backpackSo = new SerializedObject(backpack);
                 backpackSo.FindProperty("m_Kind").enumValueIndex = (int)ContainerKind.Backpack;
                 backpackSo.FindProperty("m_DisplayName").stringValue = "Backpack";
-                // Milestone 7: two extra slots that only open up while the player is Toned.
-                backpackSo.FindProperty("m_LockedExtraSlots").intValue = 2;
+                // Milestone 7: two extra slots that only open up while the player is Toned; 0.1.8: two more for the bigger backpack upgrade.
+                backpackSo.FindProperty("m_LockedExtraSlots").intValue = 4;
                 backpackSo.ApplyModifiedPropertiesWithoutUndo();
 
                 var interactor = root.AddComponent<PlayerInteractor>();
@@ -174,6 +175,28 @@ namespace ProteinUnderground.Editor
 
                 // Milestone 7: muscle (Noodle or Toned), written by the host.
                 root.AddComponent<Gains.PlayerMuscle>();
+
+                // 0.1.8: a white coat of spilled whey (shown while the host says the player is dusty).
+                var dustMaterial = AssetDatabase.LoadAssetAtPath<Material>(k_DustMaterialPath);
+                if (dustMaterial == null)
+                {
+                    dustMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    dustMaterial.SetColor("_BaseColor", new Color(0.97f, 0.96f, 0.9f));
+                    dustMaterial.SetFloat("_Smoothness", 0f);
+                    AssetDatabase.CreateAsset(dustMaterial, k_DustMaterialPath);
+                }
+                var dust = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                dust.name = "DustCoat";
+                Object.DestroyImmediate(dust.GetComponent<Collider>());
+                dust.transform.SetParent(body.transform, false);
+                dust.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+                dust.transform.localScale = new Vector3(1.06f, 0.8f, 1.06f);
+                dust.GetComponent<MeshRenderer>().sharedMaterial = dustMaterial;
+                dust.SetActive(false);
+                var playerDust = root.AddComponent<Progress.PlayerDust>();
+                var dustSo = new SerializedObject(playerDust);
+                dustSo.FindProperty("m_Coat").objectReferenceValue = dust;
+                dustSo.ApplyModifiedPropertiesWithoutUndo();
 
                 // Saving over the same path keeps the prefab's GUID, so references survive rebuilds.
                 return PrefabUtility.SaveAsPrefabAsset(root, k_PlayerPrefabPath);

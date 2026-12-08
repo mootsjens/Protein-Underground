@@ -118,6 +118,8 @@ namespace ProteinUnderground.Economy
                 return PurchaseResult.InvalidProduct;
             if (!InteractionRules.IsClientInRange(NetworkManager, sender, transform.position))
                 return PurchaseResult.TooFarAway;
+            if (!Progress.ProgressDirector.HasRank(m_Vendor.RequiredRank))
+                return PurchaseResult.Locked;
 
             var backpack = FindBackpack(sender);
             if (backpack == null)
@@ -189,6 +191,7 @@ namespace ProteinUnderground.Economy
                 case PurchaseResult.DailyLimitReached: return m_Vendor.DailyLimitLine;
                 case PurchaseResult.BackpackFull: return m_Vendor.BackpackFullLine;
                 case PurchaseResult.TooFarAway: return m_Vendor.TooFarLine;
+                case PurchaseResult.Locked: return m_Vendor.LockedLine;
                 default: return "Hm?";
             }
         }

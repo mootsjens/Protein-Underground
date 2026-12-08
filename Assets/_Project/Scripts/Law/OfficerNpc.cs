@@ -238,8 +238,11 @@ namespace ProteinUnderground.Law
                 }
                 // Wrapping goods in plain sight is even more suspicious than carrying them.
                 var wrapping = seesPlayer && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(id);
-                var sees = seesPlayer && (wrapping || HeatDirector.CarriesUndisguised(player));
-                var multiplier = baseMultiplier;
+                var carrying = wrapping || HeatDirector.CarriesUndisguised(player);
+                // Covered in spilled whey: nobody in this town has ever been that white. Suspicious even empty-handed.
+                var dust = Progress.ProgressDirector.DustSuspicionMultiplier(id);
+                var sees = seesPlayer && (carrying || dust > 1f);
+                var multiplier = baseMultiplier * dust;
                 if (wrapping)
                     multiplier *= settings.WrapSeenSuspicionMultiplier;
                 if (sees)
@@ -253,7 +256,7 @@ namespace ProteinUnderground.Law
                 }
                 suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, multiplier, settings);
                 m_Suspicion[id] = suspicion;
-                if (sees)
+                if (sees && carrying)
                     director.ServerAddHeat(player, (wrapping ? settings.WrapSeenHeatPerSecond : settings.ContrabandSeenHeatPerSecond) * dt);
                 // A full bar (for example from seeing a deal) sends the officer over even if it is fading.
                 if (before >= 1f)

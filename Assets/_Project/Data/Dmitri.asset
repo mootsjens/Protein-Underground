@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25af664cdd0f1484ebf001f08ed6dc02, type: 3}
+  m_Name: Dmitri
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Economy.VendorDefinition
+  DisplayName: Dmitri
+  Offers:
+  - Product: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+    BaseDailyLimit: 3
+    DailyLimitPerTrust: 0.5
+    MaxDailyLimit: 10
+  StartingTrust: 0
+  TrustPerPurchase: 1
+  MaxTrust: 20
+  GreetingLines:
+  - Ah, my friend. Whey, best in the East. Do not ask which East.
+  - Tubs fresh from the truck. Never spoils. Like my love for my mother.
+  - You want gains? I have gains. In tubs. Vanilla only, I am not a magician.
+  ThanksLines:
+  - Pleasure. Put it in kale bags. Nobody looks twice at kale.
+  - Go. Walk careful. Scoop careful. Powder on your shirt is a confession.
+  - Good. Tell your friends. Do not tell your friends.
+  NotEnoughMoneyLine: No money, no whey. Is simple economics.
+  DailyLimitLine: Truck is empty today, friend. Tomorrow, more.
+  BackpackFullLine: Your bag is full. Make room for gains.
+  TooFarLine: Come closer. I do not shout. Trees have ears.
+  RequiredRank: 1
+  LockedLine: Who are you? I don't know you. Come back when the street says your name.

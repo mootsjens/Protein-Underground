@@ -58,6 +58,27 @@ namespace ProteinUnderground.Law
         public float LabelPenalty = 15f;
         [Range(0, 100)] public int EggBaseScore = 100;
 
+        [Header("Powder (whey into kale smoothie bags)")]
+        [Tooltip("Grams one bag should hold.")]
+        [Min(10f)] public float TargetGrams = 500f;
+        [Tooltip("How far from the target still counts as spot on.")]
+        [Min(0f)] public float GramsTolerance = 15f;
+        [Tooltip("Grams in one full scoop (a shaky hand drops some on the way).")]
+        [Min(1f)] public float ScoopGrams = 90f;
+        [Tooltip("Grams per second poured from a tilted scoop at full tilt.")]
+        [Min(1f)] public float PowderPourRate = 140f;
+        [Tooltip("Moving a full scoop faster than this (metres per second on the bench, smoothed) spills powder.")]
+        [Min(0.1f)] public float PowderSpillSpeed = 0.8f;
+        [Tooltip("Score lost per gram away from the target (beyond the tolerance).")]
+        public float PenaltyPerGramOff = 0.35f;
+        [Tooltip("Score lost per gram spilled.")]
+        public float PenaltyPerGramSpilled = 0.8f;
+        [Tooltip("Score lost for an unsealed top (times the share left unsealed).")]
+        public float PowderSealPenalty = 30f;
+        [Tooltip("Score lost for a label at the worst angle.")]
+        public float PowderLabelPenalty = 15f;
+        [Range(0, 100)] public int PowderBaseScore = 100;
+
         [Header("Wobble (stamp and label)")]
         [Tooltip("Largest wobble angle in degrees.")]
         public float WobbleDegrees = 25f;

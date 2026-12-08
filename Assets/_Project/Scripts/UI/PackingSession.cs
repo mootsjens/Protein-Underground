@@ -19,7 +19,7 @@ namespace ProteinUnderground.UI
     /// score (<see cref="PackingRules"/>) and is sent to the host, which checks it and packs it.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class PackingSession : MonoBehaviour
+    public partial class PackingSession : MonoBehaviour
     {
         const float k_HandSpeed = 0.9f; // screen heights per second at full stick
         const float k_ResultSeconds = 2.2f;
@@ -40,10 +40,12 @@ namespace ProteinUnderground.UI
         [SerializeField] Material m_ClothMat;
         [SerializeField] Material m_Ink;
         [SerializeField] Material m_EggCarton;
+        [SerializeField] Material m_Powder;
+        [SerializeField] Material m_KaleBag;
 
         enum Phase { Idle, Asking, Packing, Sending, Result }
 
-        enum Step { Pour, Fold, Seal, Stamp, Nest, Tofu, Film, Label }
+        enum Step { Pour, Fold, Seal, Stamp, Nest, Tofu, Film, Label, Weigh, Tip, HeatSeal, BagLabel }
 
         static PackingSession s_Instance;
 
@@ -303,11 +305,13 @@ namespace ProteinUnderground.UI
             m_ResultBox.style.display = DisplayStyle.None;
             // Eggs are packed from straight above; a carton is watched from the front, to see the fill line.
             var spot = m_Root.parent;
-            var carton = m_Cover.Style == PackStyle.Carton;
+            var carton = m_Cover.Style != PackStyle.Box; // powder is weighed from the front too, to read the scale
             m_Camera.transform.position = spot.TransformPoint(carton ? new Vector3(0f, 0.36f, 0.44f) : new Vector3(0f, 0.6f, 0.36f));
             m_Camera.transform.LookAt(spot.TransformPoint(carton ? new Vector3(0f, 0.09f, -0.05f) : new Vector3(0f, 0f, -0.02f)));
             if (m_Cover.Style == PackStyle.Carton)
                 BuildMilk();
+            else if (m_Cover.Style == PackStyle.Powder)
+                BuildPowder();
             else
                 BuildEggs();
             UpdateStatus();
@@ -363,7 +367,7 @@ namespace ProteinUnderground.UI
             return go;
         }
 
-        void Text(Transform parent, string text, Vector3 position, float size, Color color, bool flat = true)
+        TextMesh Text(Transform parent, string text, Vector3 position, float size, Color color, bool flat = true)
         {
             var go = new GameObject("Text");
             go.transform.SetParent(parent, false);
@@ -379,6 +383,7 @@ namespace ProteinUnderground.UI
             mesh.color = color;
             mesh.text = text;
             go.GetComponent<MeshRenderer>().sharedMaterial = m_Font.material;
+            return mesh;
         }
 
         // ================================================================ milk
@@ -883,11 +888,11 @@ namespace ProteinUnderground.UI
 
         // ================================================================ sending and results
 
-        void Send(int score, bool ruined)
+        void Send(int score, bool ruined, float spilledGrams = 0f)
         {
             m_Phase = Phase.Sending;
             m_Carried = null;
-            DisguiseDirector.Instance?.RequestPackUnit(m_Slot, m_CoverIndex, score, ruined);
+            DisguiseDirector.Instance?.RequestPackUnit(m_Slot, m_CoverIndex, score, ruined, spilledGrams);
         }
 
         void ShowResult(int score, bool ruined)
@@ -942,6 +947,8 @@ namespace ProteinUnderground.UI
             var hit = pressed || held ? PickUnderCursor() : null;
             if (m_Cover.Style == PackStyle.Carton)
                 UpdateMilk(pressed, held, released, hit);
+            else if (m_Cover.Style == PackStyle.Powder)
+                UpdatePowder(pressed, held, released, hit);
             else
                 UpdateEggs(pressed, held, released, hit);
         }
@@ -1153,6 +1160,8 @@ namespace ProteinUnderground.UI
                 : $"practice {practiced}/{(m_Settings != null ? m_Settings.PracticeUnits : 10)}";
             var extra = m_Cover.Style == PackStyle.Carton
                 ? $"fill {Mathf.RoundToInt(m_Milk.Fill * 100f)}%{(m_Milk.Spilled > 0.005f ? $" · spilled {Mathf.RoundToInt(m_Milk.Spilled * 100f)}%" : string.Empty)}"
+                : m_Cover.Style == PackStyle.Powder
+                ? $"on the scale {Mathf.RoundToInt(m_ScaleGrams)} g{(m_PowderPack.Spilled > 0.5f ? $" · spilled {Mathf.RoundToInt(m_PowderPack.Spilled)} g" : string.Empty)}"
                 : $"eggs left {m_EggsLeft} · cracked {m_EggResult.Cracked}{(m_Drips.Count > 0 ? $" · yolk drips {m_Drips.Count}" : string.Empty)}";
             var flash = Time.unscaledTime < m_FlashUntil ? $"   ·   {m_FlashText}" : string.Empty;
             m_Status.text = $"Packed this visit: {m_UnitsDone}   ·   {extra}   ·   {practice}{flash}";

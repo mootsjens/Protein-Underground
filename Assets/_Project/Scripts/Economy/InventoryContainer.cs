@@ -46,7 +46,7 @@ namespace ProteinUnderground.Economy
                 if (m_Kind != ContainerKind.Fridge)
                     return Spoilage.NormalRate;
                 var settings = GameState.Instance != null ? GameState.Instance.Settings : null;
-                return settings != null ? settings.FridgeSpoilRate : 0.25f;
+                return (settings != null ? settings.FridgeSpoilRate : 0.25f) * Progress.ProgressDirector.FridgeMultiplier;
             }
         }
 
@@ -106,6 +106,21 @@ namespace ProteinUnderground.Economy
         }
 
         /// <summary>Server only. Writes back the slots that differ.</summary>
+        /// <summary>Host: the spoil rate changed (a better fridge): every stack keeps the fresh days it has left.</summary>
+        public void ServerRebase(float fromRate, float toRate, double now)
+        {
+            if (!IsServer)
+                return;
+            for (var i = 0; i < m_Slots.Count; i++)
+            {
+                var stack = m_Slots[i];
+                if (stack.IsEmpty || Spoilage.IsSpoiled(stack, now))
+                    continue;
+                stack.SpoilAt = Spoilage.Rebase(stack.SpoilAt, now, fromRate, toRate);
+                m_Slots[i] = stack;
+            }
+        }
+
         public void ServerApply(ItemStack[] slots)
         {
             if (!IsServer || slots.Length != Capacity)

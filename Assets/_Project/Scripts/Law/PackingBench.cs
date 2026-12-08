@@ -14,10 +14,16 @@ namespace ProteinUnderground.Law
         [SerializeField] int m_Spot;
         [Tooltip("Shown and animated while another player packs here.")]
         [SerializeField] Transform m_BusyMarker;
+        [Tooltip("Only usable once the crew buys the extra packing spot on the upgrade board.")]
+        [SerializeField] bool m_NeedsUpgrade;
+        [Tooltip("Hidden until the spot is unlocked (the table top, the label).")]
+        [SerializeField] GameObject[] m_UnlockedVisuals = new GameObject[0];
 
         public int Spot => m_Spot;
 
-        public bool CanInteract => DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsSpawned
+        public bool Unlocked => !m_NeedsUpgrade || Progress.ProgressDirector.Has(Progress.UpgradeEffect.PackingSpot);
+
+        public bool CanInteract => Unlocked && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsSpawned
                                    && InventoryContainer.LocalBackpack != null && !UI.PackingSession.IsPacking;
 
         public string InteractionText
@@ -57,6 +63,15 @@ namespace ProteinUnderground.Law
 
         void Update()
         {
+            if (m_NeedsUpgrade)
+            {
+                var unlocked = Unlocked;
+                foreach (var visual in m_UnlockedVisuals)
+                {
+                    if (visual != null && visual.activeSelf != unlocked)
+                        visual.SetActive(unlocked);
+                }
+            }
             if (m_BusyMarker == null)
                 return;
             var director = DisguiseDirector.Instance;

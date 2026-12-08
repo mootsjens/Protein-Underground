@@ -258,6 +258,7 @@ namespace ProteinUnderground.Sales
             var result = SalesRules.ValidateDeal(order, now, m_Settings, distance, customerThere, slots, state.Catalog);
             if (result != DealResult.Ok)
                 return result;
+            var packedQuality = Progress.ProgressRules.PackedQuality(slots, order.ProductIndex, order.Quantity, now);
             if (!SalesRules.TryCompleteDeal(ref order, slots, now, backpack.SpoilRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
 
@@ -283,10 +284,11 @@ namespace ProteinUnderground.Sales
             m_CustomerStates[order.CustomerIndex] = customerState;
             ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
+            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
             if (Law.HeatDirector.Instance != null)
-                Law.HeatDirector.Instance.ServerReportDeal(sender, playerPosition);
+                Law.HeatDirector.Instance.ServerReportDeal(sender, playerPosition, state.Catalog.Get(order.ProductIndex)?.HeatWeight ?? 1f);
             return DealResult.Ok;
         }
 
@@ -373,7 +375,8 @@ namespace ProteinUnderground.Sales
                 var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
-                        UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order))
+                        UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
+                        Progress.ProgressDirector.IsProductAvailable))
                 {
                     m_NextOrderAt[c] = double.MaxValue;
                     continue;
@@ -523,8 +526,9 @@ namespace ProteinUnderground.Sales
                     ServerDealDone?.Invoke();
                     ServerSold?.Invoke(productIndex, quantity, sender);
                     if (lawDirector != null)
-                        lawDirector.ServerReportDeal(sender, playerPosition);
+                        lawDirector.ServerReportDeal(sender, playerPosition, product.HeatWeight);
                     ServerAfterStreetSale(customerIndex, citizen);
+                    Progress.ProgressDirector.Instance?.ServerOnStreetSale();
                     break;
                 case OfferOutcome.DeclinedAnnoyed:
                     if (lawDirector != null && heat != null)

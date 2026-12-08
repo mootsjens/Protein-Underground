@@ -175,12 +175,38 @@ namespace ProteinUnderground.UI
             if (summary.NewCustomers > 0)
                 AddRow("New customers", summary.NewCustomers.ToString(), 1);
             AddRow("Arrests", summary.Arrests.ToString(), summary.Arrests > 0 ? -1 : 0);
+            // 0.1.8: street rank and Big Ron's loan.
+            var progress = Progress.ProgressDirector.Instance;
+            if (progress != null && progress.Settings != null)
+            {
+                var ranks = progress.Settings.Ranks;
+                var gained = summary.ReputationEnd - summary.ReputationStart;
+                var rankBefore = Progress.ProgressRules.RankFor(summary.ReputationStart, ranks);
+                var rankAfter = Progress.ProgressRules.RankFor(summary.ReputationEnd, ranks);
+                var next = Progress.ProgressRules.NextThreshold(summary.ReputationEnd, ranks);
+                var bar = Bar(Progress.ProgressRules.RankProgress(summary.ReputationEnd, ranks));
+                AddRow(rankAfter > rankBefore ? "Street rank (RANK UP!)" : "Street rank",
+                    $"{Progress.ProgressRules.RankName(rankAfter, ranks)} {bar} {summary.ReputationEnd}{(next >= 0 ? "/" + next : string.Empty)} rep ({(gained >= 0 ? "+" : "")}{gained})",
+                    gained > 0 ? 1 : gained < 0 ? -1 : 0);
+                if (summary.LoanOwed > 0)
+                    AddRow(summary.LoanInterest > 0 ? $"Big Ron's loan (missed! +${summary.LoanInterest} interest)" : "Big Ron's loan",
+                        $"${summary.LoanOwed} by end of day {summary.LoanDueDay}", summary.LoanInterest > 0 ? -1 : 0);
+                else
+                    AddRow("Big Ron's loan", "paid off", 1);
+            }
             m_SummaryButton.text = $"START DAY {summary.Day + 1}";
 
             SetVisible(m_SummaryPanel, true);
             m_SummaryShown = true;
             m_SummaryUntil = Time.unscaledTime + (director != null ? director.Settings.SummarySeconds : 25f);
             PanelState.TryOpen(this);
+        }
+
+        /// <summary>A small text progress bar.</summary>
+        static string Bar(float fraction)
+        {
+            var filled = Mathf.Clamp(Mathf.RoundToInt(fraction * 8f), 0, 8);
+            return "[" + new string('|', filled) + new string('.', 8 - filled) + "]";
         }
 
         void AddRow(string label, string value, int mood)

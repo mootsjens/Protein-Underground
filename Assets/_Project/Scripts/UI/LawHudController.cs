@@ -311,6 +311,9 @@ namespace ProteinUnderground.UI
                     var officer = NearestOfficer(HeatDirector.Instance != null ? HeatDirector.Instance.CheckpointBounds.center : Vector3.zero);
                     Push($"{(officer != null ? officer.DisplayName : "The guard")} waves you through. \"Eat your greens.\"", false);
                     break;
+                case LawNotice.PermitShown when local:
+                    Push("You flash the forged permit. The guard squints at the stamp. \"Model citizen. Carry on.\"", false);
+                    break;
                 case LawNotice.Fled when local:
                     Push($"You gave the officer the slip. Heat +{Mathf.RoundToInt(settings != null ? settings.FledHeat : 0)}.", true);
                     break;

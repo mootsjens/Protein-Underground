@@ -110,7 +110,7 @@
     flex-grow: 1;
     height: 40px;
     margin: 0 3px;
-    font-size: 14px;
+    font-size: 13px;
     border-width: 0;
     border-radius: 8px;
     color: rgb(200, 210, 190);

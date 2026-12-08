@@ -219,3 +219,35 @@ a doorway in the north wall, floor, ceiling and a lamp), so the baked NavMesh no
 (`DisguiseDirector.m_PackingSpots` indexes 2 and 3) and Edda's wrapper crates (`m_FarmStalls`) moved inside, so the host's
 range checks follow them automatically. Officers' line of sight is a physics linecast, so the walls hide anyone packing in
 there. Leaving the packing view restores the position the player had when they started, which is inside the kitchen.
+
+## Street rank, Big Ron's loan, whey and upgrades (0.1.8)
+
+One new in-scene NetworkObject, `ProgressDirector` (under the `Progress` root), owns all of it. Its tuning is
+`Data/Progress/ProgressSettings.asset` (ranks, reputation per event, the loan, dust, the lookout) and one
+`UpgradeDefinition` asset per upgrade; the rules are pure C# in `ProgressRules` with Edit Mode tests in `ProgressTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| `Reputation` (the rank is derived from it) | Host: `ServerOnDeal`, `ServerOnStreetSale`, arrests, paying off the loan | Never directly |
+| `LoanOwed`, `LoanDueDay`, `LoanPaidOff`, `LoanMissed` | Host: `RequestPayLoan` and the day-end deadline check | `RequestPayLoan(amount)` at the envelope (range-checked) |
+| `Upgrades` (a bitmask over the settings' upgrade list) | Host: `RequestBuyUpgrade` | `RequestBuyUpgrade(index)` at the board (range-checked; rank, loan and cash checked by `ProgressRules.CanBuy`) |
+| `PermitUsedDay` | Host: the checkpoint check in `HeatDirector` | Never directly |
+| Dust (`NetworkList<DustEntry>`: client id and the game time it wears off) | Host: a powder spill reported with a packed unit, a sink wash, the end of the day | `RequestWash()` at a sink (range-checked) |
+
+- **Deals.** `SalesDirector` tells the director about each completed deal with whether it was late, the worst packing grade
+  among the units it took (`ProgressRules.PackedQuality`) and the loyalty change. Street sales and arrests do the same.
+- **The day end.** `DayDirector` calls `ServerOnDayEnded` after the ledger closes: it checks Big Ron's deadline (interest,
+  a new due day, a guilt-trip text to the crew) and fills the new `DaySummary` fields (reputation start and end, the loan),
+  which travel in the existing summary RPC.
+- **Texts.** Rank-ups go to everyone as `RankUpRpc` (the banner); Dmitri's introduction, Big Ron's guilt trips and Lookout
+  Lenny go to everyone as `CrewTextRpc` and land in the phone as local texts. Answers to a request (paid, too far, no cash)
+  go back to the sender only.
+- **Effects** are read where they apply, on the host: the fridge's spoil rate (`InventoryContainer`; buying the fridge
+  rebases the stacks' spoil times), backpack slots (`PlayerMuscle.ServerApplyBackpackSlots`), the locked packing spot
+  (`DisguiseDirector.SpotUnlocked`, and `PackingBench` hides it locally), the permit (`HeatDirector`) and dust
+  (`OfficerNpc` multiplies its suspicion by `DustSuspicionMultiplier`, and a dusty player is noticed even with nothing on
+  them). `PlayerDust` shows the white coat on every client from the synced list.
+- **Whey** is product 4 and the kale smoothie bag is cover 2. `ProgressDirector.IsProductAvailable` keeps whey out of
+  orders until the crew is a Hustler; Dmitri's `VendorDefinition.RequiredRank` refuses to sell before that.
+- **Saves** are version 3. `SaveData` gains the reputation, loan, upgrades, permit day and whether Dmitri has texted. A
+  version 2 save loads with the full $500 owed and at least `MigratedDaysToPay` days to pay (`ProgressRules.MigrateLoan`).

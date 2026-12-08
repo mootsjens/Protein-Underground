@@ -260,6 +260,9 @@ namespace ProteinUnderground.Days
                 spoiled += DayRules.CountSpoiledBetween(container.Snapshot(), m_Ledger.StartedAt, now);
             CustomerTotals(out var loyalty, out var known);
             var summary = m_Ledger.Close(bySleep, state.Cash, HeatDirector.Instance.DistrictHeat, loyalty, known, spoiled);
+            // Big Ron's deadline is checked as the day closes, so the summary shows what is owed now.
+            if (Progress.ProgressDirector.Instance != null)
+                Progress.ProgressDirector.Instance.ServerOnDayEnded(summary.Day, ref summary);
             SummaryRpc(summary);
             // A set of reps counts up to bedtime.
             foreach (var muscle in Gains.PlayerMuscle.All)
@@ -389,6 +392,9 @@ namespace ProteinUnderground.Days
             if (Regime.RegimeDirector.Instance != null)
                 Regime.RegimeDirector.Instance.ServerCapture(data);
 
+            if (Progress.ProgressDirector.Instance != null)
+                Progress.ProgressDirector.Instance.ServerCapture(data);
+
             var disguises = DisguiseDirector.Instance;
             for (var i = 0; i < disguises.CoverCount; i++)
                 data.CoverFlags.Add(disguises.Flag(i));
@@ -413,6 +419,9 @@ namespace ProteinUnderground.Days
                 if (Regime.RegimeDirector.Instance != null)
                     Regime.RegimeDirector.Instance.ServerLoad(data);
                 HeatDirector.Instance.ServerDebugSetDistrictHeat(data.DistrictHeat);
+                // Before the fridge: buying the fridge upgrade rebases what is in it, and the saved fridge is already right.
+                if (Progress.ProgressDirector.Instance != null)
+                    Progress.ProgressDirector.Instance.ServerLoad(data);
 
                 var fridge = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Fridge);
                 if (fridge != null)

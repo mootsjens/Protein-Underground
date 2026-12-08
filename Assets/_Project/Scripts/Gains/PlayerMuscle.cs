@@ -294,13 +294,16 @@ namespace ProteinUnderground.Gains
                 RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
         }
 
+        /// <summary>Host: usable backpack slots from muscle and the crew's bigger-backpack upgrade.</summary>
+        public void ServerApplyBackpackSlots() => ApplyBackpackSlots();
+
         void ApplyBackpackSlots()
         {
             var s = Settings;
             var backpack = HeatDirector.FindBackpack(NetworkObject);
             if (s == null || backpack == null || !backpack.IsSpawned || backpack.Capacity == 0)
                 return;
-            var usable = MuscleRules.BackpackSlots(m_Stage.Value, backpack.BaseSlots, s);
+            var usable = Mathf.Min(backpack.Capacity, MuscleRules.BackpackSlots(m_Stage.Value, backpack.BaseSlots, s) + Progress.ProgressDirector.ExtraBackpackSlots);
             if (backpack.UsableSlots != usable)
                 backpack.ServerSetUsableSlots(usable);
         }
