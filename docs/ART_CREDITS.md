@@ -4,7 +4,7 @@ Every model in the game must be safe to sell. Each one is listed here when it go
 
 | Model | In the game as | Source tool | Plan or licence | Added |
 |---|---|---|---|---|
-| Workbench | `Assets/_Project/Art/Models/Workbench` (garage workbench, two copies) | Supplied by the owner as `workbench.fbx` (88 MB, about 700,000 triangles, 4096 px textures); looks like an image-to-3D export. | **MIT** (confirmed by the owner, 2026-12-08): commercial use allowed; keep the MIT copyright and licence notice with the game | 2026-12-08, 0.1.10 |
+| Workbench | `Assets/_Project/Art/Models/Workbench` (garage workbench, two copies) | Supplied by the owner as `workbench.fbx` (88 MB, about 700,000 triangles, 4096 px textures); made from an image with ComfyUI's native TRELLIS.2 pipeline (with Pixal3D). | **MIT** (TRELLIS.2 code and weights; confirmed by the owner, 2026-12-08). ComfyUI's implementation replaces the original pipeline's non-commercial nvdiffrast and nvdiffrec parts, so the generated model can be used commercially. The licence covers the tool, not the model, so no notice has to ship with the game. Pixal3D's licence is not recorded | 2026-12-08, 0.1.10 |
 
 Placeholders built in code (the bench shelf's tofu boxes, oat milk cartons and kale smoothie bags, and the greybox) are
 the project's own work.
