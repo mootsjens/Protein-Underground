@@ -45,7 +45,7 @@ namespace ProteinUnderground.UI
 
         enum Phase { Idle, Asking, Packing, Sending, Result }
 
-        enum Step { Pour, Fold, Seal, Stamp, Nest, Tofu, Film, Label, Weigh, Tip, HeatSeal, BagLabel }
+        enum Step { Pour, Fold, Seal, Stamp, Nest, Tofu, Film, Label, Weigh, Tip, HeatSeal, BagLabel, Scrape }
 
         static PackingSession s_Instance;
 
@@ -75,6 +75,7 @@ namespace ProteinUnderground.UI
         float m_PhaseUntil;
         float m_StepStart;
         int m_UnitsDone;
+        bool m_StorePackaging; // this unit goes into store-bought packaging (silken tofu: scoop it out first)
 
         // view
         Camera m_PlayerCamera;
@@ -118,6 +119,12 @@ namespace ProteinUnderground.UI
         int m_EggsLeft;
         EggPack m_EggResult;
         float m_FilmTurns, m_LastAngle;
+        // store-bought silken tofu (0.1.11): the cups are scooped out of a real block first
+        float[] m_TofuScoop = new float[12];
+        bool[] m_Torn = new bool[12];
+        readonly List<Transform> m_Hollows = new List<Transform>();
+        Transform m_Spoon;
+        float m_NextScoopTick;
         bool m_Circling;
         float m_NextTape;
 
@@ -285,7 +292,9 @@ namespace ProteinUnderground.UI
             }
             var slots = backpack.Snapshot();
             var covers = director.CoverProducts(state.Catalog);
-            m_Slot = DisguiseRules.NextWrappable(slots, covers, director.WrapperProducts(state.Catalog), state.Now, director.WrapperSlots(m_Spot));
+            var storeWrappers = director.StoreWrapperProducts(state.Catalog);
+            var wrapperSlots = director.WrapperSlots(m_Spot);
+            m_Slot = DisguiseRules.NextWrappable(slots, covers, director.WrapperProducts(state.Catalog), state.Now, wrapperSlots, storeWrappers);
             if (m_Slot < 0)
             {
                 Leave(true);
@@ -294,6 +303,7 @@ namespace ProteinUnderground.UI
             }
             m_CoverIndex = DisguiseRules.CoverFor(slots[m_Slot].ProductIndex, covers);
             m_Cover = director.GetCover(m_CoverIndex);
+            m_StorePackaging = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, m_CoverIndex, storeWrappers);
             m_Practice = PackingRules.PracticeScale(PlayerPrefs.GetInt(k_PracticeKey + m_Cover.Id, 0), m_Settings);
             var product = state.Catalog.Get(slots[m_Slot].ProductIndex);
             m_Title.text = $"PACKING {product?.DisplayName.ToUpperInvariant()} INTO {m_Cover.PluralName.ToUpperInvariant()}";
@@ -325,6 +335,8 @@ namespace ProteinUnderground.UI
             m_Eggs.Clear();
             m_EggHome.Clear();
             m_Cups.Clear();
+            m_Hollows.Clear();
+            m_Spoon = null;
             m_Drips.Clear();
             m_SealDots.Clear();
             m_Carried = null;
@@ -650,11 +662,25 @@ namespace ProteinUnderground.UI
             Prop(PrimitiveType.Cube, "WallR", m_TofuBoxRoot, new Vector3(0.08f, 0.025f, 0f), new Vector3(0.004f, 0.05f, 0.21f), m_TofuBox, false);
             Prop(PrimitiveType.Cube, "WallF", m_TofuBoxRoot, new Vector3(0f, 0.025f, -0.105f), new Vector3(0.16f, 0.05f, 0.004f), m_TofuBox, false);
             Prop(PrimitiveType.Cube, "WallB", m_TofuBoxRoot, new Vector3(0f, 0.025f, 0.105f), new Vector3(0.16f, 0.05f, 0.004f), m_TofuBox, false);
-            Prop(PrimitiveType.Cube, "Foam", m_TofuBoxRoot, new Vector3(0f, 0.009f, 0f), new Vector3(0.15f, 0.006f, 0.2f), m_Foam, false);
+            m_TofuScoop = new float[12];
+            m_Torn = new bool[12];
+            if (m_StorePackaging)
+                Prop(PrimitiveType.Cube, "TofuBlock", m_TofuBoxRoot, new Vector3(0f, 0.021f, 0f), new Vector3(0.15f, 0.03f, 0.2f), m_Tofu, false);
+            else
+                Prop(PrimitiveType.Cube, "Foam", m_TofuBoxRoot, new Vector3(0f, 0.009f, 0f), new Vector3(0.15f, 0.006f, 0.2f), m_Foam, false);
             for (var row = 0; row < 4; row++)
             {
                 for (var col = 0; col < 3; col++)
                 {
+                    if (m_StorePackaging)
+                    {
+                        // A hollow in the top of the tofu, growing as it is scooped out.
+                        var hollow = new Vector3((col - 1f) * 0.045f, k_TofuTop + 0.0005f, (row - 1.5f) * 0.045f);
+                        var h = Prop(PrimitiveType.Cylinder, "Hollow", m_TofuBoxRoot, hollow, new Vector3(0.001f, 0.001f, 0.001f), m_Foam, false);
+                        m_Hollows.Add(h);
+                        m_Cups.Add(k_TofuBoxPos + new Vector3(hollow.x, k_TofuTop - 0.006f, hollow.z));
+                        continue;
+                    }
                     var cup = new Vector3((col - 1f) * 0.045f, 0.012f, (row - 1.5f) * 0.045f);
                     Prop(PrimitiveType.Cylinder, "Cup", m_TofuBoxRoot, cup, new Vector3(0.034f, 0.001f, 0.034f), m_Yolk, false)
                         .GetComponent<Renderer>().sharedMaterial = m_EggCarton;
@@ -674,7 +700,74 @@ namespace ProteinUnderground.UI
             Text(m_LabelTool, "SILKEN TOFU", new Vector3(0f, 0.002f, 0f), 0.0042f, new Color(0.15f, 0.42f, 0.15f));
             m_LabelTool.gameObject.SetActive(false);
 
+            if (m_StorePackaging)
+            {
+                m_Spoon = Prop(PrimitiveType.Cube, "Spoon", null, k_TofuBoxPos + new Vector3(0f, 0.08f, -0.15f), new Vector3(0.022f, 0.006f, 0.07f), m_BottleMat, false);
+                SetStep(Step.Scrape, "SCOOP: hold and sweep the spoon over the 12 egg spots in the silken tofu until each hole is deep enough. " +
+                                     "Not too long, or you're through the bottom!");
+                return;
+            }
             SetStep(Step.Nest, "NEST: drag each egg into a cup of the foam tray. Slowly! Wipe up any yolk with the cloth.");
+        }
+
+        const float k_TofuTop = 0.036f;
+
+        void UpdateScrape(bool held)
+        {
+            var s = m_Settings;
+            var point = BenchPoint(k_TofuTop);
+            if (m_Spoon != null)
+                m_Spoon.localPosition = Vector3.Lerp(m_Spoon.localPosition, point + new Vector3(0f, held ? 0.004f : 0.03f, -0.03f), Time.deltaTime * 25f);
+            if (held)
+            {
+                var cup = -1;
+                var best = 0.026f;
+                for (var i = 0; i < m_Cups.Count; i++)
+                {
+                    var d = new Vector2(m_Cups[i].x - point.x, m_Cups[i].z - point.z).magnitude;
+                    if (d <= best)
+                    {
+                        best = d;
+                        cup = i;
+                    }
+                }
+                if (cup >= 0)
+                {
+                    m_TofuScoop[cup] += Time.deltaTime / Mathf.Max(0.05f, s.ScrapeSecondsPerCup);
+                    if (Time.time >= m_NextScoopTick)
+                    {
+                        m_NextScoopTick = Time.time + 0.22f;
+                        GameAudio.PlayLocal(SoundId.UiClick);
+                    }
+                    if (!m_Torn[cup] && m_TofuScoop[cup] >= s.ScrapeTearAt * m_Practice)
+                    {
+                        m_Torn[cup] = true;
+                        m_EggResult.TornCups++;
+                        Flash("Through the bottom! That one will show.");
+                        GameAudio.PlayLocal(SoundId.DealFailed);
+                    }
+                }
+            }
+            var done = 0;
+            for (var i = 0; i < m_Hollows.Count; i++)
+            {
+                var depth = Mathf.Clamp01(m_TofuScoop[i]);
+                if (depth >= 1f)
+                    done++;
+                // The hollow widens as it is scooped; done ones go darker, torn ones show the box through the tofu.
+                m_Hollows[i].localScale = new Vector3(0.036f * Mathf.Sqrt(depth), 0.001f, 0.036f * Mathf.Sqrt(depth));
+                var mat = m_Torn[i] ? m_TofuBox : depth >= 1f ? m_EggCarton : m_Foam;
+                var r = m_Hollows[i].GetComponent<Renderer>();
+                if (r.sharedMaterial != mat)
+                    r.sharedMaterial = mat;
+            }
+            m_Instruction.text = $"SCOOP: hold and sweep the spoon over the egg spots in the tofu. {done}/12 deep enough" +
+                                 (m_EggResult.TornCups > 0 ? $" · {m_EggResult.TornCups} through the bottom" : string.Empty);
+            if (done < m_Hollows.Count || held)
+                return;
+            if (m_Spoon != null)
+                m_Spoon.gameObject.SetActive(false);
+            SetStep(Step.Nest, "NEST: drag each egg into a hollow in the tofu. Slowly! Wipe up any yolk with the cloth.");
         }
 
         void UpdateEggs(bool pressed, bool held, bool released, Transform hit)
@@ -686,6 +779,9 @@ namespace ProteinUnderground.UI
 
             switch (m_Step)
             {
+                case Step.Scrape:
+                    UpdateScrape(held);
+                    break;
                 case Step.Nest:
                 {
                     if (pressed && m_Carried == null && hit != null && m_Eggs.Contains(hit) && !IsPlaced(hit))
@@ -704,7 +800,7 @@ namespace ProteinUnderground.UI
                     var egg = m_Carried;
                     m_Carried = null;
                     // Where the hand points on the tray itself (not at carrying height, which is off by the parallax).
-                    var cup = NearestFreeCup(BenchPoint(0.012f), 0.035f);
+                    var cup = NearestFreeCup(BenchPoint(m_StorePackaging ? k_TofuTop : 0.012f), 0.035f);
                     if (cup < 0)
                     {
                         egg.localPosition = m_EggHome[m_Eggs.IndexOf(egg)]; // put back in the carton
@@ -736,7 +832,7 @@ namespace ProteinUnderground.UI
                     flat.y = 0f;
                     if (flat.magnitude < 0.06f)
                     {
-                        m_TofuSlab.localPosition = k_TofuBoxPos + new Vector3(0f, 0.042f, 0f);
+                        m_TofuSlab.localPosition = k_TofuBoxPos + new Vector3(0f, m_StorePackaging ? 0.07f : 0.042f, 0f);
                         m_Pickable.Remove(m_TofuSlab.GetComponent<Collider>());
                         GameAudio.PlayLocal(SoundId.UiClick);
                         m_EggResult.UnwipedDrips = m_Drips.Count;
@@ -854,9 +950,12 @@ namespace ProteinUnderground.UI
         void AfterNest()
         {
             m_TofuSlab.gameObject.SetActive(true);
+            if (m_StorePackaging)
+                m_TofuSlab.localScale = new Vector3(0.14f, 0.012f, 0.19f); // the scooped-out tofu, pressed flat
+            var what = m_StorePackaging ? "the scooped-out tofu" : "the silken tofu";
             SetStep(Step.Tofu, m_Drips.Count > 0
-                ? "TOFU: wipe the yolk with the cloth, then drag the silken tofu over the eggs."
-                : "TOFU: drag the slab of silken tofu over the eggs, so a glance shows only tofu.");
+                ? $"TOFU: wipe the yolk with the cloth, then press {what} back over the eggs."
+                : $"TOFU: press {what} back over the eggs, so a glance shows only tofu.");
         }
 
 
@@ -912,6 +1011,9 @@ namespace ProteinUnderground.UI
             var grade = PackingRules.GradeFor(score, m_Settings);
             m_ResultGrade.text = $"{grade.Name.ToUpperInvariant()}  {score}/100";
             m_ResultLine.text = m_Cover.Style == PackStyle.Carton && !string.IsNullOrEmpty(grade.CartonLine) ? grade.CartonLine : grade.Line;
+            var bonus = DisguiseDirector.Instance != null ? DisguiseDirector.Instance.StorePackBonus : 0;
+            if (m_StorePackaging && bonus > 0)
+                m_ResultLine.text += $"\nStore-bought packaging: +{bonus}.";
             GameAudio.PlayLocal(score >= 85 ? SoundId.SearchClean : SoundId.PackTape);
         }
 

@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.10-greybox)
+# Protein Underground playtest (0.1.11-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.10-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.11-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.10-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.11-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,11 +55,21 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New in 0.1.11: real groceries as packaging
+
+**The Green Leaf Co-op.** A health-food shop on Main Street (east side, just south of the billboard; **CO-OP** on the phone map) sells **silken tofu**, **oat milk** and **kale smoothies**, 5 at a time. It's legal, but dearer than the crates' empty wrappers. Buying more than 20 items in one day gets you noticed: Cashier Fern talks, and every extra item adds a little heat.
+
+**Pour it out.** Oat milk and kale smoothies are full. Take them to a **sink** (the one by the garage door, or Edda's kitchen) and press **E**: you pour 5 out at a time (*glug glug*) and keep the rinsed cartons and bags. Silken tofu needs no pouring.
+
+**Packing with real food.** Put rinsed cartons, rinsed kale bags or silken tofu on the bench shelf. The bench uses store-bought packaging first, and it fools officers better: **+20 packing quality**. Eggs packed in silken tofu get a new first step: **scoop** 12 holes in the tofu with the spoon (hold and sweep over each spot), then nest the eggs in the holes. Scoop too long and you go through the bottom, which costs points.
+
+**The crates stay** as the cheap, risky option: their empty wrappers still work, with no bonus.
+
 ## New in 0.1.10: a real workbench with a shelf
 
 The grey block in the garage is now a proper wooden workbench on an iron frame (one bench; packing spots A and B are both on its top, so two people can still pack side by side).
 
-**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew, for **empty packaging only** (tofu boxes, oat-milk cartons, kale bags). No raw or packed goods. The shelves start bare and fill up with boxes, cartons and bags as you stock them.
+**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew, for **packaging only** (empty tofu boxes, oat-milk cartons and kale bags from the crates; rinsed cartons and bags and silken tofu from the co-op). No raw or packed goods. The shelves start bare and fill up with boxes, cartons and bags as you stock them.
 
 **The garage bench packs from the shelf.** At spots A and B, packing uses the empty packaging stored on the bench shelf, not the wrappers in your backpack. With nothing on the shelf the bench can't be used, so buy wrappers at the crates and put them on the shelf first. Finished packs go into your backpack as before. Edda's kitchen and spot X still use the wrappers you carry.
 

@@ -33,6 +33,20 @@ namespace ProteinUnderground.Law
         [Tooltip("How many empty wrappers one purchase gives.")]
         [Min(1)] public int BundleSize = 10;
 
+        [Header("From the grocery store (0.1.11)")]
+        [Tooltip("What the Green Leaf Co-op sells for this cover: a full product (oat milk, silken tofu, a kale smoothie). Legal.")]
+        public ProductDefinition Grocery;
+        [Tooltip("The store-bought packaging you pack with: the rinsed carton or bag the sink turns the grocery into, or the grocery " +
+                 "itself when nothing needs pouring out (silken tofu: the eggs go under it).")]
+        public ProductDefinition StoreWrapper;
+        [Tooltip("Price of one grocery at the co-op.")]
+        [Min(0)] public int GroceryPrice = 2;
+        [Tooltip("How many groceries one purchase gives.")]
+        [Min(1)] public int GroceryBundle = 5;
+
+        /// <summary>Whether the grocery has to be poured out at a sink before it is packaging.</summary>
+        public bool NeedsPouring => Grocery != null && StoreWrapper != null && Grocery != StoreWrapper;
+
         [Header("Protection")]
         [Tooltip("Chance that a searching officer misses a stack in this cover while it is not flagged.")]
         [Range(0f, 1f)] public float Protection = 0.85f;

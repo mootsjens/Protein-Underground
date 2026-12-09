@@ -1,6 +1,6 @@
 # Audio credits and licences
 
-Every sound in Protein Underground 0.1.10-greybox was **synthesised by the project's own code**, so there are no third-party recordings, samples, sound packs or music. Nothing needs attribution, and nothing restricts commercial release, including on Steam.
+Every sound in Protein Underground 0.1.11-greybox was **synthesised by the project's own code**, so there are no third-party recordings, samples, sound packs or music. Nothing needs attribution, and nothing restricts commercial release, including on Steam.
 
 - **Source:** `Assets/_Project/Scripts/Audio/SoundSynth.cs`. It uses oscillators, seeded noise, envelopes and simple filters, all written for this project.
 - **Generated files:** `Assets/_Project/Audio/Generated/*.wav`. The menu **Protein Underground > Set Up Feel and Feedback (Milestone 9)** writes them. They are deterministic: the same code always produces the same files.
@@ -24,6 +24,7 @@ Every sound in Protein Underground 0.1.10-greybox was **synthesised by the proje
 | Broadcast.wav | Ministry fanfare for the Chancellor's broadcast | SFX | SoundSynth (procedural) | Project-owned |
 | PackTape.wav | Parcel tape and cling film while goods are packed at the workbench | SFX | SoundSynth (procedural) | Project-owned |
 | TvJingle.wav | State TV ident from the Ministry TV in the square (3D) | SFX | SoundSynth (procedural) | Project-owned |
+| Glug.wav | Oat milk and kale smoothies poured out at a sink | SFX | SoundSynth (procedural) | Project-owned |
 | GymGrunt.wav | Effort grunt at the crate gym | Voice | SoundSynth (procedural) | Project-owned |
 | OfficerHalt.wav | Officer's "Halt!" bark when a search starts (3D) | Voice | SoundSynth (procedural) | Project-owned |
 | MusicLoop.wav | 10-second sneaky minor groove at 96 BPM; loops | Music | SoundSynth (procedural) | Project-owned |

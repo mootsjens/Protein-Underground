@@ -25,6 +25,7 @@ namespace ProteinUnderground.Audio
         OfficerHalt,
         MusicLoop,
         TvJingle,
+        Glug,
     }
 
     /// <summary>The mixer group (and volume slider) a sound belongs to. Master is above all four.</summary>

@@ -188,7 +188,8 @@ namespace ProteinUnderground.UI
                 slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.Short : wrapperOf != null ? wrapperOf.Short : product.DisplayName;
                 slot.Q<Label>("tag").text = product == null || spoiled ? string.Empty
                     : cover != null ? $"({product.DisplayName.ToLowerInvariant()}) {stack.PackQuality}"
-                    : wrapperOf != null ? "empty"
+                    : wrapperOf != null ? (product == wrapperOf.StoreWrapper ? (wrapperOf.NeedsPouring ? "rinsed" : "store") : "empty")
+                    : ToPour(product) != null ? "pour out"
                     : risky ? "RISKY" : string.Empty;
                 slot.Q<Label>("qty").text = product == null ? string.Empty : stack.Quantity.ToString();
                 slot.style.borderBottomColor = product != null && !spoiled ? product.UiColor : new StyleColor(StyleKeyword.Null);
@@ -329,7 +330,7 @@ namespace ProteinUnderground.UI
                 m_StorageMessage.text = $"Food keeps {factor:0.#}x longer in here.";
             }
             if (container.Kind == ContainerKind.Shelf)
-                m_StorageMessage.text = "Empty packaging only. The garage bench packs with what is stored here.";
+                m_StorageMessage.text = "Packaging only: crate wrappers, rinsed cartons, silken tofu. The garage bench packs with what is stored here.";
             m_StorageLeft.Clear();
             m_StorageRight.Clear();
             m_LeftButtons.Clear();
@@ -402,7 +403,16 @@ namespace ProteinUnderground.UI
             if (wrapperOf != null)
             {
                 var forWhat = wrapperOf.Product != null ? wrapperOf.Product.DisplayName.ToLowerInvariant() : "goods";
-                button.text = $"Empty {wrapperOf.PluralName}\n{units}\nfor packing {forWhat}";
+                var bonus = Law.DisguiseDirector.Instance != null ? Law.DisguiseDirector.Instance.StorePackBonus : 0;
+                button.text = product == wrapperOf.StoreWrapper
+                    ? $"{product.DisplayName}\n{units}\nreal packaging: +{bonus}"
+                    : $"Empty {wrapperOf.PluralName}\n{units}\nfor packing {forWhat}";
+                button.style.borderLeftColor = product.UiColor;
+                return;
+            }
+            if (ToPour(product) != null)
+            {
+                button.text = $"{product.DisplayName}\n{units}\npour out at a sink";
                 button.style.borderLeftColor = product.UiColor;
                 return;
             }
@@ -430,6 +440,10 @@ namespace ProteinUnderground.UI
         static Law.CoverDefinition WrapperCover(ProductDefinition product) =>
             Law.DisguiseDirector.Instance != null ? Law.DisguiseDirector.Instance.CoverOfWrapper(product) : null;
 
+        /// <summary>The cover whose grocery this is, while it still has to be poured out (oat milk), or null.</summary>
+        static Law.CoverDefinition ToPour(ProductDefinition product) =>
+            Law.DisguiseDirector.Instance != null ? Law.DisguiseDirector.Instance.CoverToPour(product) : null;
+
         /// <summary>Game time left, in days and hours.</summary>
         static string FormatDuration(double days)
         {
@@ -456,7 +470,10 @@ namespace ProteinUnderground.UI
             }
             if (!target.Accepts(stack))
             {
-                m_StorageMessage.text = $"Only empty packaging goes on the {target.DisplayName.ToLowerInvariant()}: tofu boxes, oat-milk cartons, kale bags.";
+                var refused = state.Catalog.Get(stack.ProductIndex);
+                m_StorageMessage.text = ToPour(refused) != null
+                    ? $"Pour the {refused.DisplayName.ToLowerInvariant()} out at the sink first: only the rinsed cartons go on the {target.DisplayName.ToLowerInvariant()}."
+                    : $"Only packaging goes on the {target.DisplayName.ToLowerInvariant()}: tofu boxes, oat-milk cartons, kale bags, silken tofu.";
                 return;
             }
             var probe = target.Snapshot();

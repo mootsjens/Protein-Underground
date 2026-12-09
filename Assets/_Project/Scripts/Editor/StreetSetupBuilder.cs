@@ -48,6 +48,7 @@ namespace ProteinUnderground.Editor
             ("CHECKPOINT", new Vector3(0f, 0f, -64f), new Color(0.95f, 0.4f, 0.35f)),
             ("FENCE GAP", new Vector3(64f, 0f, 40f), new Color(0.95f, 0.85f, 0.4f)),
             ("JAIL", new Vector3(-47f, 0f, 40f), new Color(0.75f, 0.75f, 0.8f)),
+            ("CO-OP", new Vector3(6f, 0f, 35.5f), new Color(0.55f, 0.85f, 0.5f)), // 0.1.11: the Green Leaf Co-op (GrocerySetupBuilder)
         };
 
         [MenuItem("Protein Underground/Set Up Street Sales and Phone Map (0.1.6)", priority = 8)]

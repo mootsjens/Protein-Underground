@@ -312,3 +312,24 @@ wrappers per prop, prop jitter). The rules are pure C# in `BenchShelfRules`, plu
   with the packaging kind deciding the prop. Nothing about the props is synced or saved; the jitter is seeded per anchor
   so every peer sees the same bench.
 - **Saves** are version 5. `SaveData` gains `BenchShelf` (the slots). A version 4 save loads with an empty shelf.
+
+## Groceries (0.1.11)
+
+The Green Leaf Co-op (`GrocerySetupBuilder`, root `GreenLeafCoop` on Main Street) sells each cover's `Grocery` product. A
+cover's `StoreWrapper` is the packaging that grocery becomes: silken tofu is its own wrapper; oat milk and kale smoothies
+must be poured out at a sink first (`CoverDefinition.NeedsPouring`). Tuning is `Data/Grocery/GrocerySettings.asset`; the
+five products are in `Data/Grocery` and appended to the catalog (saved slots refer to products by index, so no save
+version bump). The rules are pure C# in `GroceryRules` plus an optional `storeWrapperProduct` on `DisguiseRules` and
+`PackingRules`, with Edit Mode tests in `GroceryTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Groceries in the backpack | Host: `DisguiseDirector.ServerBuyGrocery` | `GroceryStall.Interact` → `RequestBuyGrocery(cover)` (range-checked against the stall, cash spent on the host) |
+| Groceries bought today, per client | Host only (`m_BoughtToday`, not synced or saved) | Past `FreeUnitsPerDay` the host adds heat to the buyer (`HeatDirector.ServerAddHeat`) |
+| Poured cartons | Host: `ServerPour` | The garage or kitchen `Sink` → `RequestPour()` (range-checked against `m_Sinks`, one pour per `PourCooldownSeconds`) |
+| Store-packaging bonus | Host: `ServerPackUnit` adds `StorePackQualityBonus` when `UsesStorePackaging` held before `Apply` | The packing view shows it from the same synced slots; the answer carries the real quality |
+
+- **Store packaging first.** `PackingRules.Apply` takes the store wrapper before the crate wrapper. The bench shelf
+  accepts store wrappers (`BenchShelfRules.IsPackaging`) but refuses unpoured drinks.
+- **Scooping the tofu** is presentation plus score: the packing view's `Scrape` step is local, and torn cups lower the
+  egg score (`EggPack.TornCups`) the client sends like every other packing score.

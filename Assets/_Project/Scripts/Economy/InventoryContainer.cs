@@ -42,7 +42,7 @@ namespace ProteinUnderground.Economy
             var director = Law.DisguiseDirector.Instance;
             var state = GameState.Instance;
             return director != null && state != null
-                   && Bench.BenchShelfRules.IsPackaging(stack, director.WrapperProducts(state.Catalog));
+                   && Bench.BenchShelfRules.IsPackaging(stack, director.WrapperProducts(state.Catalog), director.StoreWrapperProducts(state.Catalog));
         }
         public string DisplayName => m_DisplayName;
         /// <summary>Every slot, locked ones included.</summary>

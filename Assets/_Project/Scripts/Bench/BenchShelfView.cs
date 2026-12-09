@@ -64,7 +64,7 @@ namespace ProteinUnderground.Bench
             var state = GameState.Instance;
             var covers = m_Container != null && m_Container.IsSpawned && director != null && state != null
                 ? BenchShelfRules.PropCovers(m_Container.Snapshot(), m_Places.Length, m_Settings != null ? m_Settings.UnitsPerProp : 1,
-                    director.WrapperProducts(state.Catalog))
+                    director.WrapperProducts(state.Catalog), director.StoreWrapperProducts(state.Catalog))
                 : new int[0];
             for (var i = 0; i < m_Places.Length; i++)
             {

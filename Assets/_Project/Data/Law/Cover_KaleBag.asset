@@ -23,6 +23,10 @@ MonoBehaviour:
   Price: 2
   FarmPrice: 1.5
   BundleSize: 10
+  Grocery: {fileID: 11400000, guid: 7f3ced55d64dada4eabcec6063226f39, type: 2}
+  StoreWrapper: {fileID: 11400000, guid: 9fa40d5e8a8596e48b1068ecffffb6ae, type: 2}
+  GroceryPrice: 3
+  GroceryBundle: 5
   Protection: 0.85
   FlaggedProtectionLoss: 0.8
   FlagPerUse: 5

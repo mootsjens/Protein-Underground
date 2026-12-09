@@ -39,6 +39,7 @@ namespace ProteinUnderground.Audio
                 SoundId.OfficerHalt => Halt(),
                 SoundId.MusicLoop => MusicLoop(),
                 SoundId.TvJingle => TvJingle(),
+                SoundId.Glug => Glug(),
                 _ => new float[SampleRate / 10],
             };
             if (!IsLoop(id))
@@ -260,6 +261,34 @@ namespace ProteinUnderground.Audio
                 s[i] = Noise(rng) * grain * Env(t, 0.55f, 0.02f, 0.12f);
             }
             return BandPass(s, 3200f, 1.4f);
+        }
+
+        static float[] Glug()
+        {
+            // Oat milk down the drain: bubbles that each pop upward in pitch, over a soft gurgling wash.
+            var s = Buffer(0.9f);
+            var rng = new Random(11);
+            for (var i = 0; i < s.Length; i++)
+            {
+                var t = i / (float)SampleRate;
+                s[i] = Noise(rng) * 0.12f * Env(t, 0.9f, 0.05f, 0.3f);
+            }
+            s = BandPass(s, 600f, 1.2f);
+            float[] at = { 0.02f, 0.16f, 0.27f, 0.41f, 0.5f, 0.63f, 0.74f };
+            for (var b = 0; b < at.Length; b++)
+            {
+                var first = Index(at[b]);
+                var length = 0.07f + 0.02f * (b % 3);
+                var f0 = 180f + 40f * (b % 4);
+                var phase = 0f;
+                for (int i = first, end = Index(at[b] + length); i < end && i < s.Length; i++)
+                {
+                    var t = (i - first) / (float)SampleRate;
+                    phase += (f0 * (1f + 2.2f * t / length)) / SampleRate; // a bubble rises in pitch as it collapses
+                    s[i] += 0.7f * Sine(phase) * Env(t, length, 0.004f, 0.03f);
+                }
+            }
+            return s;
         }
 
         static float[] Grunt() => Voice(0.45f, 150f, 105f, 650f, 1080f);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProteinUnderground.Audio;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.Player;
@@ -383,6 +384,27 @@ namespace ProteinUnderground.UI
                     break;
                 case CoverRequestResult.Busy:
                     Push("You're busy.", true);
+                    break;
+                case CoverRequestResult.GroceryBought:
+                case CoverRequestResult.GroceryNoticed:
+                {
+                    var g = disguises != null ? disguises.GrocerySettings : null;
+                    var noticed = result == CoverRequestResult.GroceryNoticed;
+                    var lines = g == null ? null : noticed ? g.NoticedLines : g.ThanksLines;
+                    var line = lines != null && lines.Length > 0 ? $"{g.CashierName}: \"{lines[Random.Range(0, lines.Length)]}\" " : string.Empty;
+                    var what = cover != null && cover.Grocery != null ? cover.Grocery.DisplayName.ToLowerInvariant() : "groceries";
+                    var next = cover != null && cover.NeedsPouring ? "Pour it out at the sink in the garage (by the door) or in Edda's kitchen (E)." : "Put it on the bench shelf to pack eggs under it.";
+                    Push($"{line}Bought {count} {what}. {next}{(noticed ? " Buying this much gets noticed: your heat went up." : string.Empty)}", noticed);
+                    if (!noticed)
+                        GameAudio.PlayLocal(SoundId.CashOut);
+                    break;
+                }
+                case CoverRequestResult.Poured:
+                    GameAudio.PlayLocal(SoundId.Glug);
+                    Push($"Glug glug. Poured out {count}: the rinsed cartons are in your backpack. Put them on the bench shelf to pack with.", false);
+                    break;
+                case CoverRequestResult.NothingToPour:
+                    Push("Nothing to pour out. Oat milk and kale smoothies come from the Green Leaf Co-op in town.", true);
                     break;
             }
         }

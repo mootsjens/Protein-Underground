@@ -57,6 +57,12 @@ namespace ProteinUnderground.Law
         [Tooltip("Score lost for a label at the worst angle (scaled by how crooked it is).")]
         public float LabelPenalty = 15f;
         [Range(0, 100)] public int EggBaseScore = 100;
+        [Tooltip("Store-bought silken tofu (0.1.11): real seconds of scooping that hollow out one cup.")]
+        [Min(0.05f)] public float ScrapeSecondsPerCup = 0.45f;
+        [Tooltip("Scooping on past this share of a cup goes right through the tofu (1.8 = 80% too long).")]
+        [Min(1.05f)] public float ScrapeTearAt = 1.8f;
+        [Tooltip("Points off per cup scooped right through.")]
+        public float TornCupPenalty = 4f;
 
         [Header("Powder (whey into kale smoothie bags)")]
         [Tooltip("Grams one bag should hold.")]

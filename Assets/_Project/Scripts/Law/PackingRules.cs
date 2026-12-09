@@ -49,6 +49,8 @@ namespace ProteinUnderground.Law
     {
         public int Cracked;
         public int UnwipedDrips;
+        /// <summary>Cups scooped right through the silken tofu (store-bought tofu only, 0.1.11).</summary>
+        public int TornCups;
         /// <summary>How crooked the label was (0 = straight, 1 = worst).</summary>
         public float LabelError;
     }
@@ -88,6 +90,7 @@ namespace ProteinUnderground.Law
             var score = (float)s.EggBaseScore;
             score -= Mathf.Max(0, p.Cracked) * s.CrackPenalty;
             score -= Mathf.Max(0, p.UnwipedDrips) * s.DripPenalty;
+            score -= Mathf.Max(0, p.TornCups) * s.TornCupPenalty;
             score -= Mathf.Clamp01(p.LabelError) * s.LabelPenalty;
             return Clamp(score);
         }
@@ -158,7 +161,7 @@ namespace ProteinUnderground.Law
         /// goods of the cover's product, there is an empty wrapper for it, and it didn't take impossibly little time.
         /// </summary>
         public static PackResult Validate(ItemStack[] slots, int slot, int coverIndex, int[] coverProduct, int[] wrapperProduct,
-            bool atBench, float secondsTaken, float minSeconds, double now, ItemStack[] wrapperSlots = null)
+            bool atBench, float secondsTaken, float minSeconds, double now, ItemStack[] wrapperSlots = null, int[] storeWrapperProduct = null)
         {
             if (!atBench)
                 return PackResult.NotAtBench;
@@ -169,7 +172,8 @@ namespace ProteinUnderground.Law
                 return PackResult.AlreadyWrapped;
             if (Spoilage.IsSpoiled(slots[slot], now))
                 return PackResult.Spoiled;
-            if (coverIndex >= wrapperProduct.Length || DisguiseRules.CountUnits(wrapperSlots ?? slots, wrapperProduct[coverIndex]) < 1)
+            if (coverIndex >= wrapperProduct.Length
+                || DisguiseRules.PackagingUnits(wrapperSlots ?? slots, coverIndex, wrapperProduct, storeWrapperProduct) < 1)
                 return PackResult.NoWrapper;
             if (secondsTaken < minSeconds)
                 return PackResult.TooFast;
@@ -181,10 +185,11 @@ namespace ProteinUnderground.Law
         /// stack with this quality (merging with packed units of the same cover). A ruined unit is thrown away and
         /// keeps its wrapper. Changes nothing unless the result is <see cref="PackResult.Ok"/> or <see cref="PackResult.Ruined"/>.
         /// With <paramref name="wrapperSlots"/> (the bench shelf at the garage bench, 0.1.10) the wrapper comes from there
-        /// instead of from <paramref name="slots"/>.
+        /// instead of from <paramref name="slots"/>. Store-bought packaging (<paramref name="storeWrapperProduct"/>, 0.1.11) is used
+        /// first when there is any, and adds <paramref name="storeBonus"/> to the quality: real tofu on top fools more officers.
         /// </summary>
         public static PackResult Apply(ItemStack[] slots, int slot, int coverIndex, int wrapperProduct, int quality, bool ruined,
-            double now, ProductCatalog catalog, int usable = -1, ItemStack[] wrapperSlots = null)
+            double now, ProductCatalog catalog, int usable = -1, ItemStack[] wrapperSlots = null, int storeWrapperProduct = -1, int storeBonus = 0)
         {
             var work = (ItemStack[])slots.Clone();
             var wrapperWork = wrapperSlots != null ? (ItemStack[])wrapperSlots.Clone() : work;
@@ -198,7 +203,9 @@ namespace ProteinUnderground.Law
                 Array.Copy(work, slots, slots.Length);
                 return PackResult.Ruined;
             }
-            if (!TakeOne(wrapperWork, wrapperProduct))
+            if (storeWrapperProduct >= 0 && TakeOne(wrapperWork, storeWrapperProduct))
+                quality += Mathf.Max(0, storeBonus);
+            else if (!TakeOne(wrapperWork, wrapperProduct))
                 return PackResult.NoWrapper;
             if (!InventoryRules.TryAdd(work, unit.ProductIndex, 1, unit.SpoilAt, now, catalog, coverIndex + 1, usable, Mathf.Clamp(quality, 1, 100)))
                 return PackResult.NoRoom;

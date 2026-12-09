@@ -30,6 +30,9 @@ MonoBehaviour:
   FilmTurns: 2.5
   LabelPenalty: 15
   EggBaseScore: 100
+  ScrapeSecondsPerCup: 0.45
+  ScrapeTearAt: 1.8
+  TornCupPenalty: 4
   TargetGrams: 500
   GramsTolerance: 15
   ScoopGrams: 90

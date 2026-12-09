@@ -31,6 +31,16 @@ namespace ProteinUnderground.Law
         TooFast,
         /// <summary>The packing session is over (left, moved away, searched or disconnected).</summary>
         PackEnded,
+        /// <summary>Groceries bought at the co-op (index = cover, count = units).</summary>
+        GroceryBought,
+        /// <summary>Groceries bought, past the day's free amount: the cashier remarks on it and it adds heat.</summary>
+        GroceryNoticed,
+        /// <summary>Groceries poured out at the sink (count = units).</summary>
+        Poured,
+        /// <summary>Nothing in the backpack needs pouring out.</summary>
+        NothingToPour,
+        /// <summary>Asked again too soon (the sink is still glugging).</summary>
+        Wait,
     }
 
     /// <summary>
@@ -53,6 +63,12 @@ namespace ProteinUnderground.Law
         [Tooltip("The packing spots (garage workbench, Edda's back table), one player each.")]
         [SerializeField] Transform[] m_PackingSpots = new Transform[0];
         [SerializeField] PackingSettings m_PackingSettings;
+        [Header("Groceries (0.1.11)")]
+        [SerializeField] GrocerySettings m_GrocerySettings;
+        [Tooltip("The co-op's displays, by cover index (for the host's distance check).")]
+        [SerializeField] Transform[] m_GroceryStalls = new Transform[0];
+        [Tooltip("Sinks where groceries are poured out.")]
+        [SerializeField] Transform[] m_Sinks = new Transform[0];
 
         NetworkList<float> m_Flags;
         NetworkList<ulong> m_SpotOwners;
@@ -67,10 +83,16 @@ namespace ProteinUnderground.Law
 
         readonly Dictionary<ulong, PackJob> m_Jobs = new Dictionary<ulong, PackJob>();
         readonly List<ulong> m_Ended = new List<ulong>();
+        // Host: groceries each player bought today (key: client), and when each may pour again.
+        readonly Dictionary<ulong, (int day, int units)> m_BoughtToday = new Dictionary<ulong, (int, int)>();
+        readonly Dictionary<ulong, float> m_PourReadyAt = new Dictionary<ulong, float>();
 
         public static DisguiseDirector Instance { get; private set; }
 
         public PackingSettings PackingSettings => m_PackingSettings;
+        public GrocerySettings GrocerySettings => m_GrocerySettings;
+        /// <summary>Quality added to a unit packed in store-bought packaging.</summary>
+        public int StorePackBonus => m_GrocerySettings != null ? m_GrocerySettings.StorePackQualityBonus : 0;
         public int CoverCount => m_Covers.Length;
         public CoverDefinition GetCover(int index) => index >= 0 && index < m_Covers.Length ? m_Covers[index] : null;
         public float Flag(int index) => index >= 0 && index < m_Flags.Count ? m_Flags[index] : 0f;
@@ -174,17 +196,55 @@ namespace ProteinUnderground.Law
             return result;
         }
 
-        /// <summary>The cover whose empty wrapper is this product, or null.</summary>
+        /// <summary>Each cover's store-bought packaging product by cover index (0.1.11); -1 if none.</summary>
+        public int[] StoreWrapperProducts(ProductCatalog catalog)
+        {
+            var result = new int[m_Covers.Length];
+            for (var i = 0; i < result.Length; i++)
+                result[i] = m_Covers[i] != null && m_Covers[i].StoreWrapper != null && catalog != null ? catalog.IndexOf(m_Covers[i].StoreWrapper) : -1;
+            return result;
+        }
+
+        /// <summary>Each cover's grocery (what the co-op sells) by cover index (0.1.11); -1 if none.</summary>
+        public int[] GroceryProducts(ProductCatalog catalog)
+        {
+            var result = new int[m_Covers.Length];
+            for (var i = 0; i < result.Length; i++)
+                result[i] = m_Covers[i] != null && m_Covers[i].Grocery != null && catalog != null ? catalog.IndexOf(m_Covers[i].Grocery) : -1;
+            return result;
+        }
+
+        /// <summary>The cover whose packaging (empty wrapper or store-bought) this product is, or null.</summary>
         public CoverDefinition CoverOfWrapper(ProductDefinition product)
         {
             if (product == null)
                 return null;
             foreach (var cover in m_Covers)
             {
-                if (cover != null && cover.Wrapper == product)
+                if (cover != null && (cover.Wrapper == product || cover.StoreWrapper == product))
                     return cover;
             }
             return null;
+        }
+
+        /// <summary>The cover whose grocery this product is, when it still has to be poured out (oat milk), or null.</summary>
+        public CoverDefinition CoverToPour(ProductDefinition product)
+        {
+            if (product == null)
+                return null;
+            foreach (var cover in m_Covers)
+            {
+                if (cover != null && cover.NeedsPouring && cover.Grocery == product)
+                    return cover;
+            }
+            return null;
+        }
+
+        /// <summary>What a purchase of a cover's groceries costs.</summary>
+        public int GroceryBundlePrice(int index)
+        {
+            var cover = GetCover(index);
+            return cover == null ? 0 : cover.GroceryPrice * cover.GroceryBundle;
         }
 
         // ================================================================ requests
@@ -200,6 +260,85 @@ namespace ProteinUnderground.Law
             PackUnitRpc(slot, coverIndex, quality, ruined, spilledGrams);
 
         public void RequestEndPack() => EndPackRpc();
+
+        /// <summary>Buys a bundle of a cover's groceries at the co-op (0.1.11).</summary>
+        public void RequestBuyGrocery(int coverIndex) => BuyGroceryRpc(coverIndex);
+
+        /// <summary>Pours out groceries from the backpack at a sink (0.1.11).</summary>
+        public void RequestPour() => PourRpc();
+
+        [Rpc(SendTo.Server)]
+        void BuyGroceryRpc(int coverIndex, RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var result = ServerBuyGrocery(sender, coverIndex, out var count);
+            Answer(sender, result, coverIndex, count);
+        }
+
+        CoverRequestResult ServerBuyGrocery(ulong sender, int coverIndex, out int count)
+        {
+            count = 0;
+            var cover = GetCover(coverIndex);
+            var state = GameState.Instance;
+            var backpack = FindBackpack(sender);
+            if (cover == null || cover.Grocery == null || state == null || backpack == null || m_GrocerySettings == null)
+                return CoverRequestResult.Invalid;
+            if (coverIndex >= m_GroceryStalls.Length || m_GroceryStalls[coverIndex] == null)
+                return CoverRequestResult.Invalid;
+            if (!InteractionRules.IsClientInRange(NetworkManager, sender, m_GroceryStalls[coverIndex].position))
+                return CoverRequestResult.TooFar;
+            var slots = backpack.Snapshot();
+            var spoilAt = Spoilage.SpoilTimeForNew(state.Now, cover.Grocery.ShelfLifeDays, backpack.SpoilRate);
+            if (!InventoryRules.TryAdd(slots, state.Catalog.IndexOf(cover.Grocery), cover.GroceryBundle, spoilAt, state.Now, state.Catalog, 0, backpack.UsableSlots))
+                return CoverRequestResult.NoRoom;
+            if (!state.TrySpend(GroceryBundlePrice(coverIndex)))
+                return CoverRequestResult.NotEnoughCash;
+            backpack.ServerApply(slots);
+            count = cover.GroceryBundle;
+
+            var day = state.Day;
+            var before = m_BoughtToday.TryGetValue(sender, out var bought) && bought.day == day ? bought.units : 0;
+            m_BoughtToday[sender] = (day, before + count);
+            if (!GroceryRules.Noticed(before, count, m_GrocerySettings))
+                return CoverRequestResult.GroceryBought;
+            HeatDirector.Instance?.ServerAddHeat(HeatDirector.FindPlayer(sender), GroceryRules.BuyHeat(before, count, m_GrocerySettings));
+            return CoverRequestResult.GroceryNoticed;
+        }
+
+        [Rpc(SendTo.Server)]
+        void PourRpc(RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var result = ServerPour(sender, out var count);
+            Answer(sender, result, 0, count);
+        }
+
+        CoverRequestResult ServerPour(ulong sender, out int count)
+        {
+            count = 0;
+            var state = GameState.Instance;
+            var backpack = FindBackpack(sender);
+            if (state == null || backpack == null || m_GrocerySettings == null)
+                return CoverRequestResult.Invalid;
+            var atSink = false;
+            foreach (var sink in m_Sinks)
+                atSink |= sink != null && InteractionRules.IsClientInRange(NetworkManager, sender, sink.position);
+            if (!atSink)
+                return CoverRequestResult.TooFar;
+            if (m_PourReadyAt.TryGetValue(sender, out var readyAt) && Time.time < readyAt)
+                return CoverRequestResult.Wait;
+            var slots = backpack.Snapshot();
+            var groceries = GroceryProducts(state.Catalog);
+            var storeWrappers = StoreWrapperProducts(state.Catalog);
+            if (GroceryRules.Pourable(slots, groceries, storeWrappers) <= 0)
+                return CoverRequestResult.NothingToPour;
+            count = GroceryRules.Pour(slots, groceries, storeWrappers, m_GrocerySettings.PourUnitsPerUse, state.Now, state.Catalog, backpack.UsableSlots);
+            if (count <= 0)
+                return CoverRequestResult.NoRoom;
+            backpack.ServerApply(slots);
+            m_PourReadyAt[sender] = Time.time + m_GrocerySettings.PourCooldownSeconds;
+            return CoverRequestResult.Poured;
+        }
 
         [Rpc(SendTo.Server)]
         void BuyRpc(int coverIndex, bool atFarm, RpcParams rpcParams = default)
@@ -245,7 +384,7 @@ namespace ProteinUnderground.Law
         void PackUnitRpc(int slot, int coverIndex, int quality, bool ruined, float spilledGrams, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            var result = ServerPackUnit(sender, slot, coverIndex, quality, ruined);
+            var result = ServerPackUnit(sender, slot, coverIndex, ref quality, ruined);
             // A big powder spill leaves the packer dusty, packed or not.
             var cover = GetCover(coverIndex);
             if (cover != null && cover.Style == PackStyle.Powder && result != CoverRequestResult.TooFast && result != CoverRequestResult.Invalid)
@@ -314,11 +453,12 @@ namespace ProteinUnderground.Law
             var covers = CoverProducts(state.Catalog);
             var wrappers = WrapperProducts(state.Catalog);
             var wrapperSlots = WrapperSlots(spot);
-            if (DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now, wrapperSlots) < 0)
+            var storeWrappers = StoreWrapperProducts(state.Catalog);
+            if (DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now, wrapperSlots, storeWrappers) < 0)
             {
                 for (var i = 0; i < slots.Length; i++)
                 {
-                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots) == DisguiseRules.WrapCheck.NeedWrappers)
+                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots, storeWrappers) == DisguiseRules.WrapCheck.NeedWrappers)
                         return CoverRequestResult.NeedWrappers;
                 }
                 return CoverRequestResult.NothingToPack;
@@ -328,7 +468,7 @@ namespace ProteinUnderground.Law
             return CoverRequestResult.PackStarted;
         }
 
-        CoverRequestResult ServerPackUnit(ulong sender, int slot, int coverIndex, int quality, bool ruined)
+        CoverRequestResult ServerPackUnit(ulong sender, int slot, int coverIndex, ref int quality, bool ruined)
         {
             var state = GameState.Instance;
             var backpack = FindBackpack(sender);
@@ -338,15 +478,18 @@ namespace ProteinUnderground.Law
             var slots = backpack.Snapshot();
             var wrappers = WrapperProducts(state.Catalog);
             var wrapperSlots = WrapperSlots(job.Spot);
+            var storeWrappers = StoreWrapperProducts(state.Catalog);
             var check = PackingRules.Validate(slots, slot, coverIndex, CoverProducts(state.Catalog), wrappers,
-                AtSpot(sender, job.Spot), Time.time - job.LastUnitAt, cover.MinPackSeconds, state.Now, wrapperSlots);
+                AtSpot(sender, job.Spot), Time.time - job.LastUnitAt, cover.MinPackSeconds, state.Now, wrapperSlots, storeWrappers);
             if (check != PackResult.Ok)
                 return ToAnswer(check);
 
             var fee = ruined ? 0 : PackFeePerStack;
             if (fee > 0 && state.Cash < fee)
                 return CoverRequestResult.NotEnoughCash;
-            var applied = PackingRules.Apply(slots, slot, coverIndex, wrappers[coverIndex], quality, ruined, state.Now, state.Catalog, backpack.UsableSlots, wrapperSlots);
+            var storeUsed = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, coverIndex, storeWrappers);
+            var applied = PackingRules.Apply(slots, slot, coverIndex, wrappers[coverIndex], quality, ruined, state.Now, state.Catalog, backpack.UsableSlots,
+                wrapperSlots, DisguiseRules.StoreWrapperOf(coverIndex, storeWrappers), StorePackBonus);
             if (applied != PackResult.Ok && applied != PackResult.Ruined)
                 return ToAnswer(applied);
             if (fee > 0 && !state.TrySpend(fee))
@@ -357,6 +500,8 @@ namespace ProteinUnderground.Law
             job.LastUnitAt = Time.time;
             if (applied == PackResult.Ruined)
                 return CoverRequestResult.UnitRuined;
+            if (storeUsed)
+                quality += StorePackBonus; // as Apply stored it: the answer shows the unit's real quality
 
             ServerPacked?.Invoke(1);
             var before = m_Flags[coverIndex];

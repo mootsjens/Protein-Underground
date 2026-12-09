@@ -7,17 +7,20 @@ namespace ProteinUnderground.Bench
     /// <summary>Pure rules for the garage bench shelf (0.1.10): what it takes and how full it looks.</summary>
     public static class BenchShelfRules
     {
-        /// <summary>The shelf takes empty packaging only: a wrapper product (<paramref name="wrapperProducts"/> by cover
-        /// index), never raw or packed goods.</summary>
-        public static bool IsPackaging(ItemStack stack, int[] wrapperProducts) =>
-            !stack.IsEmpty && !stack.IsDisguised && CoverOfWrapper(stack.ProductIndex, wrapperProducts) >= 0;
+        /// <summary>The shelf takes packaging only: a wrapper product (<paramref name="wrapperProducts"/> by cover index) or
+        /// store-bought packaging (<paramref name="storeWrapperProducts"/>: rinsed cartons, silken tofu; 0.1.11), never goods.</summary>
+        public static bool IsPackaging(ItemStack stack, int[] wrapperProducts, int[] storeWrapperProducts = null) =>
+            !stack.IsEmpty && !stack.IsDisguised && CoverOfWrapper(stack.ProductIndex, wrapperProducts, storeWrapperProducts) >= 0;
 
-        /// <summary>The cover whose empty wrapper is this product, or -1.</summary>
-        public static int CoverOfWrapper(int productIndex, int[] wrapperProducts)
+        /// <summary>The cover whose packaging (crate wrapper or store-bought) this product is, or -1.</summary>
+        public static int CoverOfWrapper(int productIndex, int[] wrapperProducts, int[] storeWrapperProducts = null)
         {
-            if (wrapperProducts == null || productIndex < 0)
+            if (productIndex < 0)
                 return -1;
-            return Array.IndexOf(wrapperProducts, productIndex);
+            var cover = wrapperProducts != null ? Array.IndexOf(wrapperProducts, productIndex) : -1;
+            if (cover < 0 && storeWrapperProducts != null)
+                cover = Array.IndexOf(storeWrapperProducts, productIndex);
+            return cover;
         }
 
         /// <summary>How many props the shelves show for this many units: one per <paramref name="unitsPerProp"/>
@@ -35,16 +38,16 @@ namespace ProteinUnderground.Bench
         /// each stack giving its share of props. Anything else and empty slots show nothing. Length is at most
         /// <paramref name="places"/>.
         /// </summary>
-        public static int[] PropCovers(ItemStack[] slots, int places, int unitsPerProp, int[] wrapperProducts)
+        public static int[] PropCovers(ItemStack[] slots, int places, int unitsPerProp, int[] wrapperProducts, int[] storeWrapperProducts = null)
         {
             var units = new List<int>(); // the cover of each unit of packaging, in slot order
             if (slots != null)
             {
                 foreach (var stack in slots)
                 {
-                    if (!IsPackaging(stack, wrapperProducts))
+                    if (!IsPackaging(stack, wrapperProducts, storeWrapperProducts))
                         continue;
-                    var cover = CoverOfWrapper(stack.ProductIndex, wrapperProducts);
+                    var cover = CoverOfWrapper(stack.ProductIndex, wrapperProducts, storeWrapperProducts);
                     for (var u = 0; u < stack.Quantity; u++)
                         units.Add(cover);
                 }

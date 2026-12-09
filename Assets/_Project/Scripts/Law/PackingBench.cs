@@ -45,20 +45,25 @@ namespace ProteinUnderground.Law
                 var covers = director.CoverProducts(state.Catalog);
                 var wrappers = director.WrapperProducts(state.Catalog);
                 var wrapperSlots = director.WrapperSlots(m_Spot);
-                var next = DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now, wrapperSlots);
+                var storeWrappers = director.StoreWrapperProducts(state.Catalog);
+                var next = DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now, wrapperSlots, storeWrappers);
                 if (next >= 0)
                 {
                     var product = state.Catalog.Get(slots[next].ProductIndex);
-                    var cover = director.GetCover(DisguiseRules.CoverFor(slots[next].ProductIndex, covers));
+                    var coverIndex = DisguiseRules.CoverFor(slots[next].ProductIndex, covers);
+                    var cover = director.GetCover(coverIndex);
+                    var store = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, coverIndex, storeWrappers) && cover?.StoreWrapper != null
+                        ? $" (store-bought {cover.StoreWrapper.DisplayName.ToLowerInvariant()}: +{director.StorePackBonus})"
+                        : string.Empty;
                     var fee = director.PackFeePerStack;
                     var licence = fee > 0 ? $" (blender licence: ${fee} a unit)" : string.Empty;
-                    return $"Pack {product?.DisplayName.ToLowerInvariant()} into {cover?.PluralName}{licence}";
+                    return $"Pack {product?.DisplayName.ToLowerInvariant()} into {cover?.PluralName}{store}{licence}";
                 }
                 for (var i = 0; i < slots.Length; i++)
                 {
-                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots) == DisguiseRules.WrapCheck.NeedWrappers)
+                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots, storeWrappers) == DisguiseRules.WrapCheck.NeedWrappers)
                         return wrapperSlots != null
-                            ? "Packing bench: no empty packaging on the bench shelf (put some on the shelves below)"
+                            ? "Packing bench: no packaging on the bench shelf (put tofu boxes, cartons or silken tofu on the shelves below)"
                             : "Packing bench: no empty wrappers (buy them at the crates)";
                 }
                 return "Packing bench: nothing to pack";
