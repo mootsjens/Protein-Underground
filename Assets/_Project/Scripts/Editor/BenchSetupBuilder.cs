@@ -29,7 +29,8 @@ namespace ProteinUnderground.Editor
         static readonly Vector3 k_BenchCentre = new Vector3(20.8f, 0f, 3f);
         const float k_BenchYaw = 270f;       // the model's front (+Z) faces into the room (-X)
         const float k_PropSpacing = 0.19f;   // metres between prop places along a shelf
-        const float k_FrontRow = 0.24f;      // normalised depth of the row of props (0 = front edge)
+        const float k_FrontRow = 0.24f;
+        const float k_ZoneMargin = 0.04f;    // how far the shelf and packing zones reach past the bench's solid collider      // normalised depth of the row of props (0 = front edge)
 
         const string k_Tip = "The garage workbench packs with the empty packaging on its shelves, not what is in your backpack. " +
                              "Walk up to the shelves under the bench, press E and put your tofu boxes, oat-milk cartons or kale bags on them first.";
@@ -41,6 +42,7 @@ namespace ProteinUnderground.Editor
         class Shelves
         {
             public float[] shelf_tops;
+            public float[] shelf_clear_to;
             public float[] inner_x;
             public float post_x;
         }
@@ -109,15 +111,17 @@ namespace ProteinUnderground.Editor
             var stso = new SerializedObject(storage);
             stso.FindProperty("m_Verb").stringValue = "Open the";
             stso.ApplyModifiedPropertiesWithoutUndo();
-            // The trigger covers the front of the shelves, just in front of the benches' own colliders, below the top.
-            var depth = size.z;
+            // Two zones wrap the bench, each a little bigger than its solid collider so the look ray meets them first:
+            // everything under the top (front, ends, back, down to the floor) opens the shelf, and the top slab and the
+            // space above it pack. The root is not turned: world x runs across the bench (front at -x), z along it.
+            var slabUnderside = shelves.shelf_clear_to[shelves.shelf_clear_to.Length - 1] * size.y;
             var trigger = shelfGo.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
-            trigger.center = new Vector3(-depth * 0.5f + 0.2f, 0.47f, 0f);
-            trigger.size = new Vector3(0.46f, 0.84f, size.x - 0.1f);
+            trigger.center = new Vector3(0f, slabUnderside * 0.5f, 0f);
+            trigger.size = new Vector3(size.z + 2f * k_ZoneMargin, slabUnderside, size.x + 2f * k_ZoneMargin);
 
-            // Both packing spots share the one bench: a quarter of its length either side of the middle. Their triggers start
-            // just above the bench top and stay over it, so looking at the shelves finds the shelf.
+            // Both packing spots share the one bench: a quarter of its length either side of the middle. Each one's trigger
+            // is its half of the top: from the underside of the slab (so its edge counts) up to above eye height.
             foreach (var bench in Object.FindObjectsByType<PackingBench>(FindObjectsInactive.Include))
             {
                 if (!bench.name.StartsWith("PackSpot_"))
@@ -142,12 +146,15 @@ namespace ProteinUnderground.Editor
                 var box = bench.GetComponent<BoxCollider>();
                 if (box == null)
                     continue;
-                var bottom = 1.05f - bench.transform.position.y;
-                const float top = 1.6f;
-                box.center = new Vector3(box.center.x, (bottom + top) * 0.5f, box.center.z);
-                // No deeper than the bench (local z runs across it), so it does not reach out over the shelves.
-                // Across the bench (local x) each spot gets its half, so the two triggers do not overlap.
-                box.size = new Vector3(Mathf.Min(box.size.x, size.x * 0.5f - 0.04f), top - bottom, Mathf.Min(box.size.z, 1.0f));
+                var bottom = k_BenchCentre.y + slabUnderside;
+                const float top = 1.7f;
+                var endZ = k_BenchCentre.z + (spotIndex == 0 ? -1f : 1f) * (size.x * 0.5f + k_ZoneMargin);
+                var worldMin = new Vector3(k_BenchCentre.x - size.z * 0.5f - k_ZoneMargin, bottom, Mathf.Min(endZ, k_BenchCentre.z));
+                var worldMax = new Vector3(k_BenchCentre.x + size.z * 0.5f + k_ZoneMargin, top, Mathf.Max(endZ, k_BenchCentre.z));
+                // The spot is turned a quarter round, so its local box is the world box with its axes swapped.
+                box.center = bench.transform.InverseTransformPoint((worldMin + worldMax) * 0.5f);
+                var localSize = bench.transform.InverseTransformVector(worldMax - worldMin);
+                box.size = new Vector3(Mathf.Abs(localSize.x), Mathf.Abs(localSize.y), Mathf.Abs(localSize.z));
                 EditorUtility.SetDirty(box);
             }
 

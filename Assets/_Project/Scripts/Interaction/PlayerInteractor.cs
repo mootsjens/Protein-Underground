@@ -15,6 +15,8 @@ namespace ProteinUnderground.Interaction
         [SerializeField] float m_Range = 3f;
         [SerializeField] LayerMask m_Mask = ~0;
 
+        static readonly RaycastHit[] s_Hits = new RaycastHit[16];
+
         InputAction m_InteractAction;
         IInteractable m_Target;
 
@@ -69,9 +71,22 @@ namespace ProteinUnderground.Interaction
             if (cam == null)
                 return null;
             var ray = new Ray(cam.transform.position, cam.transform.forward);
-            if (!Physics.Raycast(ray, out var hit, m_Range, m_Mask, QueryTriggerInteraction.Collide))
+            // The camera sits inside the player's own capsule, and looking steeply down (at low shelves) the ray can meet it:
+            // take the nearest hit that is not part of this player.
+            var count = Physics.RaycastNonAlloc(ray, s_Hits, m_Range, m_Mask, QueryTriggerInteraction.Collide);
+            Collider nearest = null;
+            var nearestDistance = float.MaxValue;
+            for (var i = 0; i < count; i++)
+            {
+                var c = s_Hits[i].collider;
+                if (c.transform.root == transform.root || s_Hits[i].distance >= nearestDistance)
+                    continue;
+                nearest = c;
+                nearestDistance = s_Hits[i].distance;
+            }
+            if (nearest == null)
                 return null;
-            var interactable = hit.collider.GetComponentInParent<IInteractable>();
+            var interactable = nearest.GetComponentInParent<IInteractable>();
             return interactable != null && interactable.CanInteract ? interactable : null;
         }
 
