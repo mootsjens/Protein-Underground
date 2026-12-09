@@ -2,25 +2,25 @@
   "name": "Workbench",
   "source": "workbench_prepped.blend",
   "category": "furniture",
-  "triangles_before": 279322,
+  "triangles_before": 109016,
   "triangles_after": [
-    3072,
-    2095,
-    2095
+    3083,
+    1540,
+    616
   ],
   "budget": 3000,
   "size_before": [
     0.0079,
-    0.0041,
-    0.0045
+    0.0039,
+    0.0042
   ],
   "size_metres": [
-    1.754,
-    0.898,
-    0.996
+    1.793,
+    0.908,
+    0.999
   ],
   "texture": "Workbench_Albedo.png (1024px)",
   "fbx": "Assets/_Project/Art/Models/Workbench/Workbench.fbx",
-  "seconds": 4.7,
+  "seconds": 2.7,
   "blender": "5.3.0"
 }

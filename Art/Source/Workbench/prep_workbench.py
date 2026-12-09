@@ -9,9 +9,10 @@ scale and a tape dispenser on the top. This script:
 
 1. keeps only the bench mesh, stands it upright (the dominant flat faces become horizontal) and squares it up (smallest
    footprint), long side along X;
-2. cuts away the clutter: everything above the top surface, and everything inside the shelf bays (the boxes and the old,
-   lumpy shelf boards), keeping the legs, the middle post, the rails and the top;
-3. adds four clean, flat shelf boards and the middle posts (front and back) in a wood colour, so the shelves are empty and the game can put its own goods on them;
+2. cuts away the clutter: everything above the underside of the top (the clutter and the scanned top itself, which was
+   lumpy and full of holes), and everything inside the shelf bays (the boxes and the old, lumpy shelf boards), keeping
+   the legs, the middle post and the rails;
+3. adds a clean, flat top where the scanned one was, four clean, flat shelf boards and the middle posts (front and back) in a wood colour, so the shelves are empty and the game can put its own goods on them;
 4. saves workbench_prepped.blend, which model.json feeds to the optimiser, and shelves.json with the shelf heights and
    inner extents (normalised 0..1 over the prepped bench), which the Unity setup uses for its prop anchors.
 """
@@ -96,7 +97,7 @@ def cut_clutter(obj, mn, ext):
     for f in bm.faces:
         c = (Vector(f.calc_center_median()) - Vector(mn))
         u = (c.x / ext[0], c.y / ext[1], c.z / ext[2])
-        if u[2] > CLUTTER_ABOVE:
+        if u[2] > SLAB_UNDERSIDE:  # the clutter on top, and the scanned top itself (lumpy, with holes): replaced by Keep_Top
             doomed.append(f)
             continue
         inside = (INNER_X[0] < u[0] < INNER_X[1] and INNER_Y[0] < u[1] < INNER_Y[1]
@@ -150,6 +151,31 @@ def add_boards(obj, mn, ext):
     boards.data.update()
 
 
+def add_top(mn, ext, top_xy):
+    """A clean, flat bench top (a Keep_ box, so the optimiser keeps it exact) where the scanned one was."""
+    (x0, x1), (y0, y1) = top_xy
+    z0, z1 = mn[2] + SLAB_UNDERSIDE * ext[2], mn[2] + TOP_SURFACE * ext[2]
+    top = bpy.data.objects.new("Keep_Top", bpy.data.meshes.new("Keep_Top"))
+    bpy.context.scene.collection.objects.link(top)
+    top.data.materials.append(bpy.data.materials["Workbench_Board"])
+    bm = bmesh.new()
+    cube = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+    bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=cube)
+    bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), verts=cube)
+    bm.to_mesh(top.data)
+    bm.free()
+    top.data.update()
+
+
+def top_extent(obj, mn, ext):
+    """The scanned top's footprint (x and y, ignoring stray specks), measured before it is cut away."""
+    vs = verts(obj.data)
+    band = vs[(vs[:, 2] - mn[2]) / ext[2] > SLAB_UNDERSIDE + 0.01]
+    band = band[(band[:, 2] - mn[2]) / ext[2] < TOP_SURFACE]
+    return ((float(np.percentile(band[:, 0], 0.5)), float(np.percentile(band[:, 0], 99.5))),
+            (float(np.percentile(band[:, 1], 0.5)), float(np.percentile(band[:, 1], 99.5))))
+
+
 def main():
     obj = oriented_mesh()
     # The source wires its texture alpha into the shader; Cycles then sees through it and the colour bake comes out black.
@@ -160,8 +186,10 @@ def main():
                     mat.node_tree.links.remove(link)
     vs = verts(obj.data)
     mn, ext = vs.min(0), vs.max(0) - vs.min(0)
+    top_xy = top_extent(obj, mn, ext)
     cut_clutter(obj, mn, ext)
     add_boards(obj, mn, ext)
+    add_top(mn, ext, top_xy)
     obj.name = "Workbench"
     # Shelf data, normalised over the prepped bench (its height now ends at the top surface).
     height = TOP_SURFACE

@@ -140,15 +140,16 @@ It:
 
 **Parts that must stay sharp (0.1.10).** Objects whose names start with `Keep_` are left out of the join, clean-up and
 decimation: they are moved and scaled with the model, used as bake sources too, and joined in after decimation. Use this
-for thin, straight parts that decimation would eat (shelf boards, posts). Before baking, every material's Metallic is set
+for thin, straight parts that decimation would eat (shelf boards, posts) or that the scan got wrong (a bench top). The
+model's size and origin count them too. Before baking, every material's Metallic is set
 to 0, because a diffuse bake of a fully metallic material comes out black.
 
 **The workbench (0.1.10).** The owner's `workbench.fbx` is `Art/Source/Workbench/workbench_raw.fbx`.
 `prep_workbench.py` (run headless in Blender, no arguments) keeps only the bench mesh, stands it upright and squares
-it up, cuts away the boxes, the scale and the tape dispenser that were modelled onto it, adds plain `Keep_Boards`
-(4 shelves and a middle post), and saves `workbench_prepped.blend` and `shelves.json` (the shelf heights the bench
-shelf's props stand on). Then the optimiser runs on `model.json` as usual: 699,942 triangles (279,322 after the cut)
-became 3,072, with a 1024 px texture. `<Name>_clean.blend` is not committed; the optimiser makes it again.
+it up, cuts away the boxes, the scale and the tape dispenser that were modelled onto it and the scanned top (lumpy and
+full of holes), adds plain `Keep_Boards` (4 shelves and a middle post) and a flat `Keep_Top`, and saves `workbench_prepped.blend` and `shelves.json` (the shelf heights the bench
+shelf's props stand on). Then the optimiser runs on `model.json` as usual: 699,942 triangles (109,016 after the cut)
+became 3,083 (LODs 1,540 and 616), with a 1024 px texture. `<Name>_clean.blend` is not committed; the optimiser makes it again.
 
 **New colours on the same model (0.1.10).** The source's own texture had the old boxes and tools painted into it, so
 the bake came out as dark camouflage. `Art/Source/Workbench/retexture_workbench.py` (run headless, no arguments) keeps

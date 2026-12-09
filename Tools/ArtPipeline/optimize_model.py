@@ -248,10 +248,16 @@ def bake_colour(high, low, size, image_path, extent):
 
 def place(obj, cfg, keep=()):
     """Scale to the target size, front towards -Y (via rotate_z), origin at the bottom centre."""
+    parts = [obj] + list(keep)
     if cfg.get("rotate_z"):
         # On the mesh data: glTF imports use quaternion rotation, where rotation_euler does nothing.
-        obj.data.transform(Matrix.Rotation(math.radians(cfg["rotate_z"]), 4, "Z"))
-    dims, lo, hi = size_of(obj)
+        for o in parts:
+            o.data.transform(Matrix.Rotation(math.radians(cfg["rotate_z"]), 4, "Z"))
+    # The size and origin count the Keep_ parts too: they can be the top of the model (a rebuilt bench top).
+    bounds = [size_of(o) for o in parts]
+    lo = Vector((min(b[1].x for b in bounds), min(b[1].y for b in bounds), min(b[1].z for b in bounds)))
+    hi = Vector((max(b[2].x for b in bounds), max(b[2].y for b in bounds), max(b[2].z for b in bounds)))
+    dims = hi - lo
     if cfg.get("target_height"):
         scale = cfg["target_height"] / max(dims.z, 1e-6)
     elif cfg.get("target_size"):
@@ -259,9 +265,7 @@ def place(obj, cfg, keep=()):
     else:
         scale = 1.0
     centre = Vector(((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, lo.z))
-    for o in [obj] + list(keep):
-        if o is not obj and cfg.get("rotate_z"):
-            o.data.transform(Matrix.Rotation(math.radians(cfg["rotate_z"]), 4, "Z"))
+    for o in parts:
         for v in o.data.vertices:
             v.co = (v.co - centre) * scale
         o.location = (0.0, 0.0, 0.0)
