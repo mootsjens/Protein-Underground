@@ -63,8 +63,8 @@ namespace ProteinUnderground.Law
                 {
                     if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots, storeWrappers) == DisguiseRules.WrapCheck.NeedWrappers)
                         return wrapperSlots != null
-                            ? "Packing bench: no packaging on the bench shelf (put tofu boxes, cartons or silken tofu on the shelves below)"
-                            : "Packing bench: no empty wrappers (buy them at the crates)";
+                            ? "Packing bench: no packaging on the bench shelf (put silken tofu, rinsed cartons or kale bags on the shelves below)"
+                            : "Packing bench: no packaging (buy silken tofu or oat milk at the Green Leaf Co-op)";
                 }
                 return "Packing bench: nothing to pack";
             }

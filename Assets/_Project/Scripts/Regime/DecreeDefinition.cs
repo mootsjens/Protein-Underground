@@ -35,7 +35,7 @@ namespace ProteinUnderground.Regime
         public CoverDefinition Cover;
         [Tooltip("The Ministry flag added per packed stack is multiplied by this.")]
         [Min(0f)] public float FlagPerUseMultiplier = 1f;
-        [Tooltip("The cover's price at the crate is multiplied by this.")]
+        [Tooltip("The price of the cover's groceries at the co-op is multiplied by this.")]
         [Min(0.1f)] public float PriceMultiplier = 1f;
     }
 

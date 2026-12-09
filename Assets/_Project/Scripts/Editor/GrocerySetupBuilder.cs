@@ -13,7 +13,7 @@ namespace ProteinUnderground.Editor
     /// 0.1.11: runs the 0.1.10 setup, then adds real groceries to pack with. The Green Leaf Co-op on Main Street sells silken tofu,
     /// oat milk and kale smoothies (legal, dearer than the crates' empty wrappers). The sinks pour the drinks out, leaving rinsed
     /// cartons and bags; silken tofu is packed as it is, with holes scooped out for the eggs. Store-bought packaging fools officers
-    /// better. The crates stay as the cheap, risky option.
+    /// better. (0.1.12 removed the crates of empty wrappers: see <see cref="NoCratesSetupBuilder"/>.)
     /// </summary>
     public static class GrocerySetupBuilder
     {
@@ -27,9 +27,9 @@ namespace ProteinUnderground.Editor
         static readonly Vector3 k_ShopFront = new Vector3(7f, 0f, 35.5f); // just south of the REAL CITIZENS billboard
         const float k_ShopYaw = -90f;
 
-        const string k_Tip = "Store-bought beats crate-bought. The Green Leaf Co-op on Main Street sells real silken tofu, oat milk and kale smoothies. " +
-                             "Pour the drinks out at a sink and keep the cartons; scoop holes in the tofu and nest the eggs under it. Real food on top " +
-                             "fools officers better. Don't buy the whole shop in one day: the cashier talks.";
+        internal const string OldTipStart = "Store-bought beats crate-bought.";
+        const string k_Tip = "Don't buy the whole Green Leaf Co-op in one day: past 20 items Cashier Fern starts talking, and talk is heat. " +
+                             "At the bench, scoop the tofu gently: go through the bottom and the eggs show.";
 
         [MenuItem("Protein Underground/Set Up Grocery Store (0.1.11)", priority = 13)]
         public static void SetupMenu()

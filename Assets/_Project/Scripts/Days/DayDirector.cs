@@ -422,6 +422,14 @@ namespace ProteinUnderground.Days
             m_Applying = true;
             try
             {
+                // 0.1.12: the crates are gone, so their empty wrappers become the store-bought packaging they stood for.
+                if (data.Version < 6 && DisguiseDirector.Instance != null && DisguiseDirector.Instance.CratesRetired)
+                {
+                    DisguiseDirector.Instance.CrateToStore(GameState.Instance.Catalog, out var from, out var to);
+                    var swapped = SaveRules.ReplaceProducts(data, from, to);
+                    if (swapped > 0)
+                        Debug.Log($"Older save: {swapped} crate wrappers became store-bought packaging.");
+                }
                 GameState.Instance.ServerLoad(data.Time, data.Cash);
                 HeatDirector.Instance.ServerResetDecay(); // the clock just jumped to the saved time; that is not time passing
                 foreach (var muscle in Gains.PlayerMuscle.All)

@@ -330,7 +330,7 @@ namespace ProteinUnderground.UI
                 m_StorageMessage.text = $"Food keeps {factor:0.#}x longer in here.";
             }
             if (container.Kind == ContainerKind.Shelf)
-                m_StorageMessage.text = "Packaging only: crate wrappers, rinsed cartons, silken tofu. The garage bench packs with what is stored here.";
+                m_StorageMessage.text = "Packaging only: silken tofu, rinsed cartons and kale bags. The garage bench packs with what is stored here.";
             m_StorageLeft.Clear();
             m_StorageRight.Clear();
             m_LeftButtons.Clear();
@@ -473,7 +473,7 @@ namespace ProteinUnderground.UI
                 var refused = state.Catalog.Get(stack.ProductIndex);
                 m_StorageMessage.text = ToPour(refused) != null
                     ? $"Pour the {refused.DisplayName.ToLowerInvariant()} out at the sink first: only the rinsed cartons go on the {target.DisplayName.ToLowerInvariant()}."
-                    : $"Only packaging goes on the {target.DisplayName.ToLowerInvariant()}: tofu boxes, oat-milk cartons, kale bags, silken tofu.";
+                    : $"Only packaging goes on the {target.DisplayName.ToLowerInvariant()}: silken tofu, rinsed oat-milk cartons, rinsed kale bags.";
                 return;
             }
             var probe = target.Snapshot();

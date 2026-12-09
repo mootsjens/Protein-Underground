@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.11-greybox)
+# Protein Underground playtest (0.1.12-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.11-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.12-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.11-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.12-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,10 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New in 0.1.12: the crates are gone
+
+The crates of empty wrappers (in the garage, in Edda's kitchen and at Dmitri's truck) have been removed. All packaging now comes from the **Green Leaf Co-op**: silken tofu for eggs, oat milk (poured out) for milk, kale smoothies (poured out) for whey. Empty tofu boxes, cartons or bags you had in an older save turn into silken tofu, rinsed cartons and rinsed kale bags when it loads, one for one. Chancellor decrees that raised wrapper prices now raise the co-op's prices.
+
 ## New in 0.1.11: real groceries as packaging
 
 **The Green Leaf Co-op.** A health-food shop on Main Street (east side, just south of the billboard; **CO-OP** on the phone map) sells **silken tofu**, **oat milk** and **kale smoothies**, 5 at a time. It's legal, but dearer than the crates' empty wrappers. Buying more than 20 items in one day gets you noticed: Cashier Fern talks, and every extra item adds a little heat.
@@ -63,15 +67,15 @@ On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goo
 
 **Packing with real food.** Put rinsed cartons, rinsed kale bags or silken tofu on the bench shelf. The bench uses store-bought packaging first, and it fools officers better: **+20 packing quality**. Eggs packed in silken tofu get a new first step: **scoop** 12 holes in the tofu with the spoon (hold and sweep over each spot), then nest the eggs in the holes. Scoop too long and you go through the bottom, which costs points.
 
-**The crates stay** as the cheap, risky option: their empty wrappers still work, with no bonus.
+*(0.1.12: the crates of empty wrappers are gone, so the co-op is the only place to get packaging.)*
 
 ## New in 0.1.10: a real workbench with a shelf
 
 The grey block in the garage is now a proper wooden workbench on an iron frame (one bench; packing spots A and B are both on its top, so two people can still pack side by side).
 
-**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew, for **packaging only** (empty tofu boxes, oat-milk cartons and kale bags from the crates; rinsed cartons and bags and silken tofu from the co-op). No raw or packed goods. The shelves start bare and fill up with boxes, cartons and bags as you stock them.
+**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew, for **packaging only** (silken tofu and rinsed cartons and kale bags from the co-op). No raw or packed goods. The shelves start bare and fill up with boxes, cartons and bags as you stock them.
 
-**The garage bench packs from the shelf.** At spots A and B, packing uses the empty packaging stored on the bench shelf, not the wrappers in your backpack. With nothing on the shelf the bench can't be used, so buy wrappers at the crates and put them on the shelf first. Finished packs go into your backpack as before. Edda's kitchen and spot X still use the wrappers you carry.
+**The garage bench packs from the shelf.** At spots A and B, packing uses the empty packaging stored on the bench shelf, not the wrappers in your backpack. With nothing on the shelf the bench can't be used, so buy packaging at the co-op and put it on the shelf first. Finished packs go into your backpack as before. Edda's kitchen and spot X still use the wrappers you carry.
 
 ## New in 0.1.9: hired help
 
@@ -133,8 +137,8 @@ Edda's packing table has moved from the barn wall into her farmhouse. Walk in th
 
 Carrying empty packaging fools nobody: an officer takes any protein that isn't packed. And now you pack it yourself, by hand.
 
-- Buy **empty tofu boxes** (for eggs) and **empty oat milk cartons** (for milk) at the crates in the garage. A bundle of 10 costs $10 and goes into your backpack. Each unit needs one: a dozen eggs per tofu box, a litre of milk per carton.
-- **Where to pack:** at the garage workbench (spots A and B, which pack with the empty packaging stored on the bench shelf below them), or in **Granny Edda's kitchen**: walk in through the open door of her farmhouse (spots C and D at the table by the far wall, her wrapper crates by the south wall), so you can pack *before* the checkpoint. A good run: buy empty wrappers in the garage, walk out through the checkpoint (empty wrappers are legal), buy eggs and milk from Edda, pack them in her kitchen, and walk back in with everything packed. Forgot the wrappers? Edda sells them too, at $1.50 each instead of $1. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
+- Buy **silken tofu** (for eggs) and **oat milk** (for milk) at the Green Leaf Co-op on Main Street (since 0.1.12; the old wrapper crates are gone). Pour the oat milk out at a sink to get the cartons. Each unit needs one: a dozen eggs per block of tofu, a litre of milk per carton.
+- **Where to pack:** at the garage workbench (spots A and B, which pack with the empty packaging stored on the bench shelf below them), or in **Granny Edda's kitchen**: walk in through the open door of her farmhouse (spots C and D at the table by the far wall), so you can pack *before* the checkpoint. A good run: buy and pour your packaging, walk out through the checkpoint (groceries are legal), buy eggs and milk from Edda, pack them in her kitchen, and walk back in with everything packed. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
 - At a packing spot, press **E**. Two friends can pack side by side. The view drops onto the bench and you get a hand: the mouse, or the left stick with **A** to grab.
 - **Milk:** grab the bottle and drag up to tilt it (or squeeze **RT**). Fill the carton to the line. Pour too hard and you spill; stop short and the carton crumples. Then fold the two side flaps in, then the top (top first and it's crooked), drag along the top to seal it, and, if you like, stamp it BEST BEFORE: NEVER while the stamp is straight (**Space** / **Y** skips).
 - **Eggs:** drag the 12 eggs one by one into the foam tray inside the tofu box. Move slowly: dropping an egg fast, or swinging it around, cracks it. Wipe up yolk with the blue cloth. Six cracks and the dozen is ruined (the box is kept). Then slide the silken tofu over the eggs, circle the box to wrap it in cling film, and press the SILKEN TOFU label on while it's straight.

@@ -45,8 +45,8 @@ namespace ProteinUnderground.Law
 
     /// <summary>
     /// Host-owned disguise state: the Ministry's flag level for each cover, and who is packing at which spot of
-    /// the garage workbench. Empty wrappers (tofu boxes, oat-milk cartons) are ordinary backpack items bought at
-    /// the crates. Packing is a minigame each player runs on their own machine (<see cref="UI.PackingSession"/>);
+    /// the garage workbench. Packaging (silken tofu, rinsed oat-milk cartons and kale bags from the Green Leaf Co-op; the crates
+    /// of empty wrappers were retired in 0.1.12) is ordinary backpack items. Packing is a minigame each player runs on their own machine (<see cref="UI.PackingSession"/>);
     /// it sends one request per finished unit with its quality, and the host checks it (at the bench, the goods
     /// and a wrapper are there, not impossibly fast) before turning the unit into a packed one.
     /// </summary>
@@ -187,13 +187,35 @@ namespace ProteinUnderground.Law
             return result;
         }
 
-        /// <summary>Each cover's empty-wrapper product by cover index; -1 if unknown.</summary>
+        /// <summary>True once the crates are gone (0.1.12): crate wrappers no longer pack, only store-bought packaging does.</summary>
+        public bool CratesRetired => m_GrocerySettings != null && m_GrocerySettings.CratesRetired;
+
+        /// <summary>Each cover's empty-wrapper product by cover index; -1 if unknown, and all -1 once the crates are retired.</summary>
         public int[] WrapperProducts(ProductCatalog catalog)
         {
             var result = new int[m_Covers.Length];
             for (var i = 0; i < result.Length; i++)
-                result[i] = m_Covers[i] != null && m_Covers[i].Wrapper != null && catalog != null ? catalog.IndexOf(m_Covers[i].Wrapper) : -1;
+                result[i] = !CratesRetired && m_Covers[i] != null && m_Covers[i].Wrapper != null && catalog != null ? catalog.IndexOf(m_Covers[i].Wrapper) : -1;
             return result;
+        }
+
+        /// <summary>
+        /// For converting older saves (0.1.12): each cover's crate wrapper and the store-bought packaging that replaces it, as
+        /// product indices (pairs with no store packaging are left out).
+        /// </summary>
+        public void CrateToStore(ProductCatalog catalog, out int[] from, out int[] to)
+        {
+            var f = new System.Collections.Generic.List<int>();
+            var t = new System.Collections.Generic.List<int>();
+            foreach (var cover in m_Covers)
+            {
+                if (catalog == null || cover == null || cover.Wrapper == null || cover.StoreWrapper == null)
+                    continue;
+                f.Add(catalog.IndexOf(cover.Wrapper));
+                t.Add(catalog.IndexOf(cover.StoreWrapper));
+            }
+            from = f.ToArray();
+            to = t.ToArray();
         }
 
         /// <summary>Each cover's store-bought packaging product by cover index (0.1.11); -1 if none.</summary>
@@ -244,7 +266,8 @@ namespace ProteinUnderground.Law
         public int GroceryBundlePrice(int index)
         {
             var cover = GetCover(index);
-            return cover == null ? 0 : cover.GroceryPrice * cover.GroceryBundle;
+            return cover == null ? 0 : Regime.RegimeModifiers.ScaledPrice(cover.GroceryPrice * cover.GroceryBundle,
+                Regime.RegimeDirector.Modifiers.CoverPriceMultiplier(cover));
         }
 
         // ================================================================ requests
@@ -354,7 +377,7 @@ namespace ProteinUnderground.Law
             var cover = GetCover(coverIndex);
             var state = GameState.Instance;
             var backpack = FindBackpack(sender);
-            if (cover == null || cover.Wrapper == null || state == null || backpack == null)
+            if (cover == null || cover.Wrapper == null || state == null || backpack == null || CratesRetired)
                 return CoverRequestResult.Invalid;
             var stalls = atFarm ? m_FarmStalls : m_Stalls;
             if (coverIndex >= stalls.Length || stalls[coverIndex] == null)

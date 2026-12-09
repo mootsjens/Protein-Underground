@@ -12,9 +12,10 @@ namespace ProteinUnderground.Days
     {
         /// <summary>
         /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8). 4: hired runners and the wage tin (0.1.9).
+        /// 5: the bench shelf (0.1.10). 6: the crates are gone (0.1.12): crate wrappers in older saves become store-bought packaging.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -128,6 +129,45 @@ namespace ProteinUnderground.Days
                     slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality);
             }
             return slots;
+        }
+
+        /// <summary>
+        /// 0.1.12: swaps product <paramref name="from"/>[i] for <paramref name="to"/>[i] in every saved stack (fridge, bench shelf,
+        /// every backpack), unit for unit. Used to turn the retired crate wrappers in a version 5 or older save into their
+        /// store-bought equivalents. Returns the units changed.
+        /// </summary>
+        public static int ReplaceProducts(SaveData data, int[] from, int[] to)
+        {
+            if (data == null || from == null || to == null)
+                return 0;
+            var changed = 0;
+            void Swap(List<StackSave> stacks)
+            {
+                if (stacks == null)
+                    return;
+                foreach (var s in stacks)
+                {
+                    if (s == null || s.Product < 0 || s.Cover != 0)
+                        continue; // packed goods keep their product: only loose packaging is swapped
+                    for (var i = 0; i < from.Length && i < to.Length; i++)
+                    {
+                        if (from[i] >= 0 && to[i] >= 0 && s.Product == from[i])
+                        {
+                            s.Product = to[i];
+                            changed += s.Quantity;
+                            break;
+                        }
+                    }
+                }
+            }
+            Swap(data.Fridge);
+            Swap(data.BenchShelf);
+            if (data.Players != null)
+            {
+                foreach (var player in data.Players)
+                    Swap(player?.Backpack);
+            }
+            return changed;
         }
 
         public static string ToJson(SaveData data) => JsonUtility.ToJson(data, true);

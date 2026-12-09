@@ -376,8 +376,8 @@ namespace ProteinUnderground.UI
                     break;
                 case CoverRequestResult.NeedWrappers:
                     Push(DisguiseDirector.Instance != null && DisguiseDirector.Instance.UsesBenchShelf(PackingSession.LastSpot)
-                        ? "The bench shelf has no empty packaging for that: one per unit. Put tofu boxes, oat-milk cartons or kale bags on the shelves under the bench (E)."
-                        : "No empty wrappers: one per unit. Eggs go in tofu boxes, milk in oat-milk cartons (buy them at the crates).", true);
+                        ? "The bench shelf has no packaging for that: one per unit. Put silken tofu, rinsed oat-milk cartons or kale bags on the shelves under the bench (E)."
+                        : "No packaging: one per unit. Eggs go under silken tofu, milk in rinsed oat-milk cartons (Green Leaf Co-op, Main Street).", true);
                     break;
                 case CoverRequestResult.SpotTaken:
                     Push("Someone is already packing there. Try the other end of the bench.", true);

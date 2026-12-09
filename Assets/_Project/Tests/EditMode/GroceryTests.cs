@@ -157,6 +157,42 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void OlderSaves_TurnCrateWrappersIntoStorePackaging_AndLeavePackedGoodsAlone()
+        {
+            var data = new Days.SaveData();
+            data.Fridge.Add(new Days.StackSave { Product = k_TofuBoxes, Quantity = 4 });
+            data.Fridge.Add(new Days.StackSave { Product = k_Eggs, Quantity = 2, Cover = k_Tofu + 1, Quality = 80 });
+            data.BenchShelf.Add(new Days.StackSave { Product = k_TofuBoxes, Quantity = 6 });
+            data.BenchShelf.Add(new Days.StackSave());
+            data.Players.Add(new Days.PlayerSave { Backpack = { new Days.StackSave { Product = k_TofuBoxes, Quantity = 1 }, null } });
+
+            Assert.That(Days.SaveRules.ReplaceProducts(data, new[] { k_TofuBoxes, -1 }, new[] { k_SilkenTofu, k_RinsedCartons }), Is.EqualTo(11));
+            Assert.That(data.Fridge[0].Product, Is.EqualTo(k_SilkenTofu));
+            Assert.That(data.Fridge[0].Quantity, Is.EqualTo(4), "unit for unit");
+            Assert.That(data.Fridge[1].Product, Is.EqualTo(k_Eggs), "packed eggs stay eggs");
+            Assert.That(data.BenchShelf[0].Product, Is.EqualTo(k_SilkenTofu));
+            Assert.That(data.BenchShelf[1].Product, Is.EqualTo(-1));
+            Assert.That(data.Players[0].Backpack[0].Product, Is.EqualTo(k_SilkenTofu));
+        }
+
+        [Test]
+        public void WithoutCrateWrappers_OnlyStorePackagingPacks()
+        {
+            var none = new[] { -1, -1 };
+            var slots = InventoryRules.CreateEmpty(4);
+            slots[0] = Raw(k_Eggs, 1);
+            slots[1] = Stack(k_TofuBoxes, 3); // an old crate box: no longer packaging
+            Assert.That(DisguiseRules.CheckWrap(slots, 0, k_CoverProducts, none, k_Now, out _, null, k_StoreWrappers),
+                Is.EqualTo(DisguiseRules.WrapCheck.NeedWrappers));
+            Assert.That(BenchShelfRules.IsPackaging(Stack(k_TofuBoxes, 3), none, k_StoreWrappers), Is.False);
+            slots[2] = Stack(k_SilkenTofu, 1);
+            Assert.That(DisguiseRules.CheckWrap(slots, 0, k_CoverProducts, none, k_Now, out _, null, k_StoreWrappers),
+                Is.EqualTo(DisguiseRules.WrapCheck.Ok));
+            Assert.That(PackingRules.Apply(slots, 0, k_Tofu, -1, 70, false, k_Now, m_Catalog, -1, null, k_SilkenTofu, 20), Is.EqualTo(PackResult.Ok));
+            Assert.That(DisguiseRules.CountUnits(slots, k_TofuBoxes), Is.EqualTo(3), "the crate boxes were not used");
+        }
+
+        [Test]
         public void ScoopingThroughTheTofu_CostsPoints()
         {
             var clean = PackingRules.EggScore(new EggPack(), m_Packing);

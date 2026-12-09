@@ -6,7 +6,7 @@ namespace ProteinUnderground.Law
 {
     /// <summary>
     /// A display at the Green Leaf Co-op (0.1.11): buys a bundle of a cover's groceries (silken tofu, oat milk, kale smoothies) into
-    /// your backpack. Legal, dearer than the crates' empty wrappers, and the packaging fools officers better. Buying a lot in one day
+    /// your backpack. Legal, the only packaging since the crates went (0.1.12), and it fools officers better. Buying a lot in one day
     /// gets the cashier talking (and adds heat).
     /// </summary>
     public class GroceryStall : MonoBehaviour, IInteractable

@@ -6,7 +6,7 @@ namespace ProteinUnderground.Bench
 {
     /// <summary>
     /// The garage bench shelf (0.1.10): a shared <see cref="InventoryContainer"/> under the workbench that holds empty
-    /// packaging only (tofu boxes, oat-milk cartons, kale bags). The garage workbench packs with the packaging stored
+    /// packaging only (silken tofu, rinsed oat-milk cartons and kale bags since 0.1.12). The garage workbench packs with the packaging stored
     /// here, not with what is in the packer's backpack, so the bench is only usable once someone has stocked it.
     /// The host writes the slots (moves, packing); clients send requests through the container.
     /// </summary>

@@ -333,3 +333,15 @@ version bump). The rules are pure C# in `GroceryRules` plus an optional `storeWr
   accepts store wrappers (`BenchShelfRules.IsPackaging`) but refuses unpoured drinks.
 - **Scooping the tofu** is presentation plus score: the packing view's `Scrape` step is local, and torn cups lower the
   egg score (`EggPack.TornCups`) the client sends like every other packing score.
+
+## No more crates (0.1.12)
+
+`NoCratesSetupBuilder` removes every `CoverStall` (garage, Edda's kitchen, Dmitri's truck) and empties
+`DisguiseDirector.m_Stalls`/`m_FarmStalls`. `GrocerySettings.CratesRetired` makes `WrapperProducts` return -1 for every cover,
+so only store packaging counts in `CheckWrap`, `Apply` and the bench shelf, and `ServerBuy` refuses. The crate wrapper
+products stay in the catalog so product indices don't move.
+
+- **Saves** are version 6. On load, before anything is applied, the host turns loose crate wrappers in a version 5 or
+  older save (fridge, bench shelf, every backpack) into the cover's store packaging, unit for unit
+  (`SaveRules.ReplaceProducts`, `DisguiseDirector.CrateToStore`). Packed goods are not touched.
+- Decree `PriceMultiplier`s on a cover now scale the co-op's price (`GroceryBundlePrice`).

@@ -15,6 +15,10 @@ namespace ProteinUnderground.Law
         [Tooltip("Personal heat for each grocery bought past the free amount.")]
         [Min(0f)] public float HeatPerExtraUnit = 0.8f;
 
+        [Header("The crates (0.1.12)")]
+        [Tooltip("The crates of empty wrappers are gone: only store-bought packaging packs. Crate wrappers in older saves turn into their store-bought equivalents.")]
+        public bool CratesRetired = true;
+
         [Header("The sink")]
         [Tooltip("Groceries poured out with one press of E at the sink.")]
         [Min(1)] public int PourUnitsPerUse = 5;
