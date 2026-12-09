@@ -25,17 +25,25 @@ namespace ProteinUnderground.Economy
         [SerializeField] int m_LockedExtraSlots;
         [Tooltip("Slots for a container other than the backpack or the fridge (0: the game settings decide).")]
         [SerializeField] int m_SlotCount;
-        [Tooltip("Only packed (disguised) goods may go in.")]
-        [SerializeField] bool m_PackedOnly;
+        [Tooltip("Only empty packaging (wrappers) may go in: the garage bench shelf.")]
+        [SerializeField] bool m_PackagingOnly;
 
         NetworkList<ItemStack> m_Slots;
         readonly NetworkVariable<int> m_UsableSlots = new NetworkVariable<int>(-1);
 
         public ContainerKind Kind => m_Kind;
-        public bool PackedOnly => m_PackedOnly;
+        public bool PackagingOnly => m_PackagingOnly;
 
-        /// <summary>Whether this stack may go in (a packed-only shelf refuses raw goods and empty wrappers).</summary>
-        public bool Accepts(ItemStack stack) => !m_PackedOnly || stack.IsDisguised;
+        /// <summary>Whether this stack may go in (the bench shelf takes empty packaging only, no goods).</summary>
+        public bool Accepts(ItemStack stack)
+        {
+            if (!m_PackagingOnly)
+                return true;
+            var director = Law.DisguiseDirector.Instance;
+            var state = GameState.Instance;
+            return director != null && state != null
+                   && Bench.BenchShelfRules.IsPackaging(stack, director.WrapperProducts(state.Catalog));
+        }
         public string DisplayName => m_DisplayName;
         /// <summary>Every slot, locked ones included.</summary>
         public int Capacity => m_Slots != null ? m_Slots.Count : 0;

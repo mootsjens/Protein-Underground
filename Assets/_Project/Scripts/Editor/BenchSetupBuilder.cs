@@ -13,8 +13,8 @@ namespace ProteinUnderground.Editor
 {
     /// <summary>
     /// 0.1.10: runs the 0.1.9 setup, then swaps the greybox garage workbench for the real model (two benches end to end,
-    /// one per packing spot) and adds the bench shelf: a shared, packed-only container under the benches whose goods show
-    /// up as props on the shelves.
+    /// one per packing spot) and adds the bench shelf: a shared container under the benches for empty packaging, which the
+    /// bench spots pack with, and which shows up as props on the shelves.
     /// </summary>
     public static class BenchSetupBuilder
     {
@@ -31,8 +31,11 @@ namespace ProteinUnderground.Editor
         const float k_PropSpacing = 0.19f;   // metres between prop places along a shelf
         const float k_FrontRow = 0.24f;      // normalised depth of the row of props (0 = front edge)
 
-        const string k_Tip = "Packed goods can live on the garage workbench shelf now: walk up to the shelves under the bench and press E. " +
-                             "Packed only, and they spoil like in your backpack, but runners will take from it too. Tick 'finished packs onto this shelf' and packing fills it for you.";
+        const string k_Tip = "The garage workbench packs with the empty packaging on its shelves, not what is in your backpack. " +
+                             "Walk up to the shelves under the bench, press E and put your tofu boxes, oat-milk cartons or kale bags on them first.";
+        // The first 0.1.10 build's tip, from before the shelf held packaging; removed when setting up again.
+        const string k_OldTip = "Packed goods can live on the garage workbench shelf now: walk up to the shelves under the bench and press E. " +
+                                "Packed only, and they spoil like in your backpack, but runners will take from it too. Tick 'finished packs onto this shelf' and packing fills it for you.";
 
         [System.Serializable]
         class Shelves
@@ -57,6 +60,11 @@ namespace ProteinUnderground.Editor
             if (!AssetDatabase.IsValidFolder(k_BenchFolder))
                 AssetDatabase.CreateFolder(k_DataFolder, "Bench");
             var settings = HeatSetupBuilder.LoadOrCreate<BenchShelfSettings>($"{k_BenchFolder}/BenchShelfSettings.asset", _ => { });
+            if (settings.UnitsPerProp == 1)
+            {
+                settings.UnitsPerProp = 3; // the shelf now holds packaging in bundles of 10, not single packed units
+                EditorUtility.SetDirty(settings);
+            }
             var modelReport = ModelImportPipeline.Make(k_ModelName);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(k_PrefabPath);
             if (prefab == null)
@@ -95,7 +103,7 @@ namespace ProteinUnderground.Editor
             cso.FindProperty("m_Kind").enumValueIndex = (int)ContainerKind.Shelf;
             cso.FindProperty("m_DisplayName").stringValue = "bench shelf";
             cso.FindProperty("m_SlotCount").intValue = settings.Slots;
-            cso.FindProperty("m_PackedOnly").boolValue = true;
+            cso.FindProperty("m_PackagingOnly").boolValue = true;
             cso.ApplyModifiedPropertiesWithoutUndo();
             var shelf = shelfGo.AddComponent<BenchShelf>();
             var sso = new SerializedObject(shelf);
@@ -117,6 +125,9 @@ namespace ProteinUnderground.Editor
             {
                 if (!bench.name.StartsWith("PackSpot_"))
                     continue;
+                var benchSo = new SerializedObject(bench);
+                benchSo.FindProperty("m_UsesBenchShelf").boolValue = true; // packs with the shelf's packaging
+                benchSo.ApplyModifiedPropertiesWithoutUndo();
                 var box = bench.GetComponent<BoxCollider>();
                 if (box == null)
                     continue;
@@ -152,8 +163,8 @@ namespace ProteinUnderground.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            return $"{runnerReport} Bench set up: {modelReport} Two benches ({size.x:0.00} m each), a {settings.Slots}-slot packed-only " +
-                   $"bench shelf, {places.Count} prop places on the shelves.";
+            return $"{runnerReport} Bench set up: {modelReport} Two benches ({size.x:0.00} m each), a {settings.Slots}-slot packaging-only " +
+                   $"bench shelf the bench spots pack from, {places.Count} prop places on the shelves.";
         }
 
         /// <summary>Length (x), height (y) and depth (z) of the model in its own axes.</summary>
@@ -251,7 +262,13 @@ namespace ProteinUnderground.Editor
             if (hints == null)
                 return;
             var so = new SerializedObject(hints);
-            ProgressSetupBuilder.AddTip(so.FindProperty("m_Hints"), 10.4f, k_Tip);
+            var list = so.FindProperty("m_Hints");
+            for (var i = list.arraySize - 1; i >= 0; i--)
+            {
+                if (list.GetArrayElementAtIndex(i).FindPropertyRelative("Text").stringValue == k_OldTip)
+                    list.DeleteArrayElementAtIndex(i);
+            }
+            ProgressSetupBuilder.AddTip(list, 10.4f, k_Tip);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }

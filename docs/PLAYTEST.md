@@ -57,11 +57,11 @@ On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goo
 
 ## New in 0.1.10: a real workbench with a shelf
 
-The grey block in the garage is now a proper wooden workbench (two of them side by side, so both packing spots still fit). Packing works exactly as before, on top.
+The grey block in the garage is now a proper wooden workbench on an iron frame (two of them side by side, so both packing spots still fit).
 
-**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew. Only packed goods go on it, and they spoil as fast as in your backpack (the fridge is still the place to keep things fresh). The shelves under the bench start bare; every packed unit you put on it shows up as a tofu box, an oat milk carton or a kale smoothie bag, so a busy crew's bench fills up.
+**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew, for **empty packaging only** (tofu boxes, oat-milk cartons, kale bags). No raw or packed goods. The shelves start bare and fill up with boxes, cartons and bags as you stock them.
 
-**Finished packs.** In the shelf's window, the button at the bottom left chooses where finished packs go: **into your backpack** (the default) or **onto this shelf**. With the shelf on, each unit you pack at the garage bench goes straight onto it, if there's room. Runners take stock from the fridge first and then from the bench shelf.
+**The garage bench packs from the shelf.** At spots A and B, packing uses the empty packaging stored on the bench shelf, not the wrappers in your backpack. With nothing on the shelf the bench can't be used, so buy wrappers at the crates and put them on the shelf first. Finished packs go into your backpack as before. Edda's kitchen and spot X still use the wrappers you carry.
 
 ## New in 0.1.9: hired help
 
@@ -124,7 +124,7 @@ Edda's packing table has moved from the barn wall into her farmhouse. Walk in th
 Carrying empty packaging fools nobody: an officer takes any protein that isn't packed. And now you pack it yourself, by hand.
 
 - Buy **empty tofu boxes** (for eggs) and **empty oat milk cartons** (for milk) at the crates in the garage. A bundle of 10 costs $10 and goes into your backpack. Each unit needs one: a dozen eggs per tofu box, a litre of milk per carton.
-- **Where to pack:** at the garage workbench (spots A and B), or in **Granny Edda's kitchen**: walk in through the open door of her farmhouse (spots C and D at the table by the far wall, her wrapper crates by the south wall), so you can pack *before* the checkpoint. A good run: buy empty wrappers in the garage, walk out through the checkpoint (empty wrappers are legal), buy eggs and milk from Edda, pack them in her kitchen, and walk back in with everything packed. Forgot the wrappers? Edda sells them too, at $1.50 each instead of $1. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
+- **Where to pack:** at the garage workbench (spots A and B, which pack with the empty packaging stored on the bench shelf below them), or in **Granny Edda's kitchen**: walk in through the open door of her farmhouse (spots C and D at the table by the far wall, her wrapper crates by the south wall), so you can pack *before* the checkpoint. A good run: buy empty wrappers in the garage, walk out through the checkpoint (empty wrappers are legal), buy eggs and milk from Edda, pack them in her kitchen, and walk back in with everything packed. Forgot the wrappers? Edda sells them too, at $1.50 each instead of $1. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
 - At a packing spot, press **E**. Two friends can pack side by side. The view drops onto the bench and you get a hand: the mouse, or the left stick with **A** to grab.
 - **Milk:** grab the bottle and drag up to tilt it (or squeeze **RT**). Fill the carton to the line. Pour too hard and you spill; stop short and the carton crumples. Then fold the two side flaps in, then the top (top first and it's crooked), drag along the top to seal it, and, if you like, stamp it BEST BEFORE: NEVER while the stamp is straight (**Space** / **Y** skips).
 - **Eggs:** drag the 12 eggs one by one into the foam tray inside the tofu box. Move slowly: dropping an egg fast, or swinging it around, cracks it. Wipe up yolk with the blue cloth. Six cracks and the dozen is ruined (the box is kept). Then slide the silken tofu over the eggs, circle the box to wrap it in cling film, and press the SILKEN TOFU label on while it's straight.
@@ -154,7 +154,7 @@ Answer as many as you like. Short answers are fine.
 15. Did your street rank and Big Ron's loan give you something to aim for? Did you pay him back by day 7, and what did you buy first on the upgrade board?
 16. Was whey worth the trip to Dmitri and the extra heat? Did you ever get dusty, and did the officers seem to notice?
 17. Did you hire a runner? Who, and was it worth the wage? Did a runner ever get caught, skim your cash or quit, and did it feel fair? Did you trust auto mode or send them yourself?
-18. Did you use the bench shelf? Did packs going straight onto it help, and did the shelves filling up feel rewarding?
+18. Did stocking the bench shelf with packaging before packing feel natural or like a chore? Did the shelves filling up feel rewarding?
 19. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

@@ -108,10 +108,12 @@ namespace ProteinUnderground.Law
 
         /// <summary>
         /// Whether the stack in <paramref name="slot"/> can be packed: fresh, not packed yet, a cover exists for
-        /// its product and the backpack holds at least one empty wrapper of that cover (one per unit packed).
+        /// its product and there is at least one empty wrapper of that cover (one per unit packed): in the backpack, or in
+        /// <paramref name="wrapperSlots"/> when given (the garage bench packs from the bench shelf, 0.1.10).
         /// <paramref name="wrapperProduct"/> holds each cover's wrapper product index.
         /// </summary>
-        public static WrapCheck CheckWrap(ItemStack[] slots, int slot, int[] coverProduct, int[] wrapperProduct, double now, out int coverIndex)
+        public static WrapCheck CheckWrap(ItemStack[] slots, int slot, int[] coverProduct, int[] wrapperProduct, double now, out int coverIndex,
+            ItemStack[] wrapperSlots = null)
         {
             coverIndex = -1;
             if (slot < 0 || slot >= slots.Length || slots[slot].IsEmpty)
@@ -124,15 +126,15 @@ namespace ProteinUnderground.Law
             coverIndex = CoverFor(stack.ProductIndex, coverProduct);
             if (coverIndex < 0 || coverIndex >= wrapperProduct.Length || wrapperProduct[coverIndex] < 0)
                 return WrapCheck.NoCover;
-            return CountUnits(slots, wrapperProduct[coverIndex]) >= 1 ? WrapCheck.Ok : WrapCheck.NeedWrappers;
+            return CountUnits(wrapperSlots ?? slots, wrapperProduct[coverIndex]) >= 1 ? WrapCheck.Ok : WrapCheck.NeedWrappers;
         }
 
         /// <summary>The first stack that could be packed right now, or -1.</summary>
-        public static int NextWrappable(ItemStack[] slots, int[] coverProduct, int[] wrapperProduct, double now)
+        public static int NextWrappable(ItemStack[] slots, int[] coverProduct, int[] wrapperProduct, double now, ItemStack[] wrapperSlots = null)
         {
             for (var i = 0; i < slots.Length; i++)
             {
-                if (CheckWrap(slots, i, coverProduct, wrapperProduct, now, out _) == WrapCheck.Ok)
+                if (CheckWrap(slots, i, coverProduct, wrapperProduct, now, out _, wrapperSlots) == WrapCheck.Ok)
                     return i;
             }
             return -1;

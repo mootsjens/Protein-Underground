@@ -158,7 +158,7 @@ namespace ProteinUnderground.Law
         /// goods of the cover's product, there is an empty wrapper for it, and it didn't take impossibly little time.
         /// </summary>
         public static PackResult Validate(ItemStack[] slots, int slot, int coverIndex, int[] coverProduct, int[] wrapperProduct,
-            bool atBench, float secondsTaken, float minSeconds, double now)
+            bool atBench, float secondsTaken, float minSeconds, double now, ItemStack[] wrapperSlots = null)
         {
             if (!atBench)
                 return PackResult.NotAtBench;
@@ -169,7 +169,7 @@ namespace ProteinUnderground.Law
                 return PackResult.AlreadyWrapped;
             if (Spoilage.IsSpoiled(slots[slot], now))
                 return PackResult.Spoiled;
-            if (coverIndex >= wrapperProduct.Length || DisguiseRules.CountUnits(slots, wrapperProduct[coverIndex]) < 1)
+            if (coverIndex >= wrapperProduct.Length || DisguiseRules.CountUnits(wrapperSlots ?? slots, wrapperProduct[coverIndex]) < 1)
                 return PackResult.NoWrapper;
             if (secondsTaken < minSeconds)
                 return PackResult.TooFast;
@@ -180,11 +180,14 @@ namespace ProteinUnderground.Law
         /// Packs one unit from <paramref name="slot"/>: uses one empty wrapper and puts the unit back as a packed
         /// stack with this quality (merging with packed units of the same cover). A ruined unit is thrown away and
         /// keeps its wrapper. Changes nothing unless the result is <see cref="PackResult.Ok"/> or <see cref="PackResult.Ruined"/>.
+        /// With <paramref name="wrapperSlots"/> (the bench shelf at the garage bench, 0.1.10) the wrapper comes from there
+        /// instead of from <paramref name="slots"/>.
         /// </summary>
         public static PackResult Apply(ItemStack[] slots, int slot, int coverIndex, int wrapperProduct, int quality, bool ruined,
-            double now, ProductCatalog catalog, int usable = -1)
+            double now, ProductCatalog catalog, int usable = -1, ItemStack[] wrapperSlots = null)
         {
             var work = (ItemStack[])slots.Clone();
+            var wrapperWork = wrapperSlots != null ? (ItemStack[])wrapperSlots.Clone() : work;
             var unit = work[slot];
             unit.Quantity = 1;
             var rest = work[slot];
@@ -195,11 +198,13 @@ namespace ProteinUnderground.Law
                 Array.Copy(work, slots, slots.Length);
                 return PackResult.Ruined;
             }
-            if (!TakeOne(work, wrapperProduct))
+            if (!TakeOne(wrapperWork, wrapperProduct))
                 return PackResult.NoWrapper;
             if (!InventoryRules.TryAdd(work, unit.ProductIndex, 1, unit.SpoilAt, now, catalog, coverIndex + 1, usable, Mathf.Clamp(quality, 1, 100)))
                 return PackResult.NoRoom;
             Array.Copy(work, slots, slots.Length);
+            if (wrapperSlots != null)
+                Array.Copy(wrapperWork, wrapperSlots, wrapperSlots.Length);
             return PackResult.Ok;
         }
 

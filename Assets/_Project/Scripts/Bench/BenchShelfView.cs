@@ -5,8 +5,8 @@ using UnityEngine;
 namespace ProteinUnderground.Bench
 {
     /// <summary>
-    /// Local presentation: puts a prop on the workbench shelves for the packed goods in the bench shelf container, so the
-    /// shelves are bare when it is empty and fill up as goods go in. Every client builds this from the synced slots.
+    /// Local presentation: puts a prop on the workbench shelves for the empty packaging in the bench shelf container, so the
+    /// shelves are bare when it is empty and fill up as packaging goes in. Every client builds this from the synced slots.
     /// The places are child transforms in fill order; the props are per cover (tofu box, oat-milk carton, kale bag).
     /// </summary>
     public class BenchShelfView : MonoBehaviour
@@ -47,10 +47,24 @@ namespace ProteinUnderground.Bench
                 m_Container.Changed -= Refresh;
         }
 
+        float m_NextCheck;
+
+        // A slow re-check as well: on a client the container can sync before the packaging list (the director) is there.
+        void Update()
+        {
+            if (Time.unscaledTime < m_NextCheck)
+                return;
+            m_NextCheck = Time.unscaledTime + 1f;
+            Refresh();
+        }
+
         public void Refresh()
         {
-            var covers = m_Container != null && m_Container.IsSpawned
-                ? BenchShelfRules.PropCovers(m_Container.Snapshot(), m_Places.Length, m_Settings != null ? m_Settings.UnitsPerProp : 1)
+            var director = Law.DisguiseDirector.Instance;
+            var state = GameState.Instance;
+            var covers = m_Container != null && m_Container.IsSpawned && director != null && state != null
+                ? BenchShelfRules.PropCovers(m_Container.Snapshot(), m_Places.Length, m_Settings != null ? m_Settings.UnitsPerProp : 1,
+                    director.WrapperProducts(state.Catalog))
                 : new int[0];
             for (var i = 0; i < m_Places.Length; i++)
             {

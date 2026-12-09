@@ -606,13 +606,16 @@ namespace ProteinUnderground.Runners
                     }
                     if (m_Fridge == null || !WalkTo(agent, position, m_Fridge.transform.position, k_ArriveDistance + 0.6f))
                         return;
-                    if (!ServerTakeStock(order, now, out var carried))
+                    var fridge = m_Fridge.Snapshot();
+                    if (!RunnerRules.TryTakeForOrder(fridge, order.ProductIndex, order.Quantity, now, m_PackedOnly.Value, m_Fridge.SpoilRate,
+                            out var carried))
                     {
                         ServerText(r.CustomerIndex, Line(m_Settings.NoStockLines, r.CustomerIndex, order));
                         brain.SkipOrderId = order.Id;
                         SetState(i, s => { s.OrderId = 0; s.Status = RunnerStatus.Idle; return s; });
                         return;
                     }
+                    m_Fridge.ServerApply(fridge);
                     brain.Carried = carried;
                     brain.Skim = 0;
                     SetCarry(i, brain, 0);
@@ -692,47 +695,14 @@ namespace ProteinUnderground.Runners
                 var order = sales.GetOrderAt(o);
                 if (order.Id == brain.SkipOrderId || !RunnerRules.AutoTakes(order, now, RunnerOnOrder(order.Id) >= 0, m_Settings))
                     continue;
-                // Only jobs the fridge or the bench shelf can cover, so empty stores do not send them back and forth.
-                if (!ServerHasStock(order, now))
+                // Only jobs the fridge can cover, so an empty fridge does not send them back and forth.
+                if (m_Fridge == null || !RunnerRules.TryTakeForOrder(m_Fridge.Snapshot(), order.ProductIndex, order.Quantity, now,
+                        m_PackedOnly.Value, m_Fridge.SpoilRate, out _))
                     continue;
                 ServerAssign(i, order.Id);
                 return true;
             }
             return false;
-        }
-
-        /// <summary>Host: takes an order's goods from the fridge, or else from the bench shelf next to it (0.1.10).</summary>
-        bool ServerTakeStock(in Order order, double now, out ItemStack[] carried)
-        {
-            carried = Array.Empty<ItemStack>();
-            foreach (var store in Stores())
-            {
-                var slots = store.Snapshot();
-                if (!RunnerRules.TryTakeForOrder(slots, order.ProductIndex, order.Quantity, now, m_PackedOnly.Value, store.SpoilRate, out carried))
-                    continue;
-                store.ServerApply(slots);
-                return true;
-            }
-            return false;
-        }
-
-        bool ServerHasStock(in Order order, double now)
-        {
-            foreach (var store in Stores())
-            {
-                if (RunnerRules.TryTakeForOrder(store.Snapshot(), order.ProductIndex, order.Quantity, now, m_PackedOnly.Value, store.SpoilRate, out _))
-                    return true;
-            }
-            return false;
-        }
-
-        IEnumerable<InventoryContainer> Stores()
-        {
-            if (m_Fridge != null)
-                yield return m_Fridge;
-            var shelf = Bench.BenchShelf.Instance;
-            if (shelf != null && shelf.IsSpawned)
-                yield return shelf.Container;
         }
 
         static ItemStack[] Compact(ItemStack[] stacks)

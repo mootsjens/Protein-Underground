@@ -280,6 +280,18 @@ namespace ProteinUnderground.Law
             return bench == null || bench.Unlocked;
         }
 
+        /// <summary>Whether this spot is on the garage workbench, which packs with the wrappers on the bench shelf (0.1.10).</summary>
+        public bool UsesBenchShelf(int spot)
+        {
+            var bench = GetSpot(spot) != null ? GetSpot(spot).GetComponentInChildren<PackingBench>(true) : null;
+            var shelf = Bench.BenchShelf.Instance;
+            return bench != null && bench.UsesBenchShelf && shelf != null && shelf.IsSpawned;
+        }
+
+        /// <summary>Where a spot's empty wrappers come from: the bench shelf's slots for the garage workbench, else null
+        /// (the packer's own backpack).</summary>
+        public ItemStack[] WrapperSlots(int spot) => UsesBenchShelf(spot) ? Bench.BenchShelf.Instance.Container.Snapshot() : null;
+
         bool AtSpot(ulong clientId, int spot) =>
             GetSpot(spot) != null && InteractionRules.IsClientInRange(NetworkManager, clientId, GetSpot(spot).position);
 
@@ -301,11 +313,12 @@ namespace ProteinUnderground.Law
             var slots = backpack.Snapshot();
             var covers = CoverProducts(state.Catalog);
             var wrappers = WrapperProducts(state.Catalog);
-            if (DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now) < 0)
+            var wrapperSlots = WrapperSlots(spot);
+            if (DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now, wrapperSlots) < 0)
             {
                 for (var i = 0; i < slots.Length; i++)
                 {
-                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _) == DisguiseRules.WrapCheck.NeedWrappers)
+                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots) == DisguiseRules.WrapCheck.NeedWrappers)
                         return CoverRequestResult.NeedWrappers;
                 }
                 return CoverRequestResult.NothingToPack;
@@ -324,27 +337,28 @@ namespace ProteinUnderground.Law
                 return CoverRequestResult.Invalid;
             var slots = backpack.Snapshot();
             var wrappers = WrapperProducts(state.Catalog);
+            var wrapperSlots = WrapperSlots(job.Spot);
             var check = PackingRules.Validate(slots, slot, coverIndex, CoverProducts(state.Catalog), wrappers,
-                AtSpot(sender, job.Spot), Time.time - job.LastUnitAt, cover.MinPackSeconds, state.Now);
+                AtSpot(sender, job.Spot), Time.time - job.LastUnitAt, cover.MinPackSeconds, state.Now, wrapperSlots);
             if (check != PackResult.Ok)
                 return ToAnswer(check);
 
-            var packedProduct = slots[slot].ProductIndex;
             var fee = ruined ? 0 : PackFeePerStack;
             if (fee > 0 && state.Cash < fee)
                 return CoverRequestResult.NotEnoughCash;
-            var applied = PackingRules.Apply(slots, slot, coverIndex, wrappers[coverIndex], quality, ruined, state.Now, state.Catalog, backpack.UsableSlots);
+            var applied = PackingRules.Apply(slots, slot, coverIndex, wrappers[coverIndex], quality, ruined, state.Now, state.Catalog, backpack.UsableSlots, wrapperSlots);
             if (applied != PackResult.Ok && applied != PackResult.Ruined)
                 return ToAnswer(applied);
             if (fee > 0 && !state.TrySpend(fee))
                 return CoverRequestResult.NotEnoughCash;
             backpack.ServerApply(slots);
+            if (wrapperSlots != null && applied == PackResult.Ok)
+                Bench.BenchShelf.Instance.Container.ServerApply(wrapperSlots);
             job.LastUnitAt = Time.time;
             if (applied == PackResult.Ruined)
                 return CoverRequestResult.UnitRuined;
 
             ServerPacked?.Invoke(1);
-            Bench.BenchShelf.Instance?.ServerAfterPack(sender, backpack, packedProduct, coverIndex);
             var before = m_Flags[coverIndex];
             var after = DisguiseRules.AddUses(before, 1, cover.FlagPerUse * Regime.RegimeDirector.Modifiers.FlagMultiplier(cover));
             m_Flags[coverIndex] = after;

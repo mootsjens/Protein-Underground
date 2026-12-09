@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: BenchShelfSettings
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Bench.BenchShelfSettings
   Slots: 12
-  UnitsPerProp: 1
+  UnitsPerProp: 3
   PropJitterDegrees: 10
   PropJitterMetres: 0.02
-  PackingRange: 6

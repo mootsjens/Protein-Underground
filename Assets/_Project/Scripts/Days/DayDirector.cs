@@ -388,7 +388,6 @@ namespace ProteinUnderground.Days
             var shelf = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Shelf);
             if (shelf != null)
                 data.BenchShelf = SaveRules.FromSlots(shelf.Snapshot());
-            data.BenchFinishedToShelf = Bench.BenchShelf.Instance != null && Bench.BenchShelf.Instance.FinishedToShelf;
 
             var sales = SalesDirector.Instance;
             for (var i = 0; i < sales.CustomerCount; i++)
@@ -443,9 +442,6 @@ namespace ProteinUnderground.Days
                 var shelf = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Shelf);
                 if (shelf != null)
                     shelf.ServerApply(SaveRules.ToSlots(data.BenchShelf, shelf.Capacity));
-                var finishedToShelf = data.BenchFinishedToShelf;
-                Bench.BenchShelfRules.Migrate(data.Version, ref finishedToShelf);
-                Bench.BenchShelf.Instance?.ServerLoad(finishedToShelf);
 
                 SalesDirector.Instance.ServerLoadCustomers(data.Customers
                     .Select(c => new CustomerState { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven })

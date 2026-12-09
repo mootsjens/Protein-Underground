@@ -294,21 +294,21 @@ in `RunnerTests`.
 
 The garage workbench is now the owner's model (`Art/Models/Workbench`, two copies under `GarageBench`), with a shared
 shelf underneath: the in-scene NetworkObject `BenchShelf`. Its tuning is `Data/Bench/BenchShelfSettings.asset` (slots,
-units per prop, prop jitter, packing range). The rules are pure C# in `BenchShelfRules` with Edit Mode tests in
-`BenchShelfTests`.
+wrappers per prop, prop jitter). The rules are pure C# in `BenchShelfRules`, plus an optional `wrapperSlots` argument on
+`DisguiseRules.CheckWrap`/`NextWrappable` and `PackingRules.Validate`/`Apply`, with Edit Mode tests in `BenchShelfTests`.
 
 | Value | Writer | How clients change it |
 |---|---|---|
-| The shelf's slots (`InventoryContainer`, kind `Shelf`, 12 slots, packed goods only) | Host: `MoveRpc` like the fridge, packing, runners | The storage panel (`RequestMove`, range-checked); a move of unpacked goods onto it is refused by the host (`Accepts`) |
-| `FinishedToShelf` (`NetworkVariable<bool>`) | Host | `RequestFinishedToShelf(bool)` from the shelf panel (range-checked) |
+| The shelf's slots (`InventoryContainer`, kind `Shelf`, 12 slots, `PackagingOnly`) | Host: `MoveRpc` like the fridge, and packing at the garage bench | The storage panel (`RequestMove`, range-checked); anything but empty packaging is refused by the host (`Accepts` → `BenchShelfRules.IsPackaging`) |
 
-- **Packing.** After `DisguiseDirector.ServerPackUnit` packs a unit, it calls `BenchShelf.ServerAfterPack`: if the flag is
-  on and the packer is within `PackingRange` of the garage bench, the finished stack moves from their backpack onto the
-  shelf (`BenchShelfRules.SendToShelf`). If the shelf is full, it stays in the backpack. Edda's table is out of range.
+- **The garage bench packs from the shelf.** `PackSpot_0` and `PackSpot_1` have `PackingBench.UsesBenchShelf`. For those
+  spots `DisguiseDirector.WrapperSlots(spot)` returns the shelf's slots, and the start check, each unit's validation and
+  `PackingRules.Apply` count and take the wrapper there instead of in the packer's backpack; the host then applies both
+  the backpack and the shelf. With no matching packaging on the shelf the answer is `NeedWrappers`, so the bench can't be
+  used. Other spots (Edda's kitchen, spot X) still use the backpack's wrappers. Clients read the same synced slots for
+  the prompt and the packing view.
 - **Props are presentation only.** `BenchShelfView` (a plain MonoBehaviour on every peer) listens to the container's
-  synced slots and shows one placeholder prop per `UnitsPerProp` units at 48 anchors on the shelves, in slot order,
-  with the cover deciding the prop. Nothing about the props is synced or saved; the jitter is seeded per anchor so every
-  peer sees the same bench.
-- **Runners** take an order's goods from the fridge first, then from the bench shelf (`RunnerDirector.Stores`).
-- **Saves** are version 5. `SaveData` gains `BenchShelf` (the slots) and `BenchFinishedToShelf`. A version 4 save loads
-  with an empty shelf and finished packs going into the backpack (`BenchShelfRules.Migrate`).
+  synced slots and shows one placeholder prop per `UnitsPerProp` wrappers at 48 anchors on the shelves, in slot order,
+  with the packaging kind deciding the prop. Nothing about the props is synced or saved; the jitter is seeded per anchor
+  so every peer sees the same bench.
+- **Saves** are version 5. `SaveData` gains `BenchShelf` (the slots). A version 4 save loads with an empty shelf.

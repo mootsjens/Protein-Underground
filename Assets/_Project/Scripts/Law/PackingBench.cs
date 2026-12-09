@@ -18,8 +18,11 @@ namespace ProteinUnderground.Law
         [SerializeField] bool m_NeedsUpgrade;
         [Tooltip("Hidden until the spot is unlocked (the table top, the label).")]
         [SerializeField] GameObject[] m_UnlockedVisuals = new GameObject[0];
+        [Tooltip("A spot on the garage workbench: packs with the empty packaging stored on the bench shelf (0.1.10), not the backpack's.")]
+        [SerializeField] bool m_UsesBenchShelf;
 
         public int Spot => m_Spot;
+        public bool UsesBenchShelf => m_UsesBenchShelf;
 
         public bool Unlocked => !m_NeedsUpgrade || Progress.ProgressDirector.Has(Progress.UpgradeEffect.PackingSpot);
 
@@ -41,7 +44,8 @@ namespace ProteinUnderground.Law
                 var slots = backpack.Snapshot();
                 var covers = director.CoverProducts(state.Catalog);
                 var wrappers = director.WrapperProducts(state.Catalog);
-                var next = DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now);
+                var wrapperSlots = director.WrapperSlots(m_Spot);
+                var next = DisguiseRules.NextWrappable(slots, covers, wrappers, state.Now, wrapperSlots);
                 if (next >= 0)
                 {
                     var product = state.Catalog.Get(slots[next].ProductIndex);
@@ -52,8 +56,10 @@ namespace ProteinUnderground.Law
                 }
                 for (var i = 0; i < slots.Length; i++)
                 {
-                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _) == DisguiseRules.WrapCheck.NeedWrappers)
-                        return "Packing bench: no empty wrappers (buy them at the crates)";
+                    if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots) == DisguiseRules.WrapCheck.NeedWrappers)
+                        return wrapperSlots != null
+                            ? "Packing bench: no empty packaging on the bench shelf (put some on the shelves below)"
+                            : "Packing bench: no empty wrappers (buy them at the crates)";
                 }
                 return "Packing bench: nothing to pack";
             }

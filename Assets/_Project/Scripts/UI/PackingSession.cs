@@ -51,6 +51,8 @@ namespace ProteinUnderground.UI
 
         /// <summary>True while the local player is at the bench in the packing view (or waiting to get in).</summary>
         public static bool IsPacking => s_Instance != null && s_Instance.m_Phase != Phase.Idle;
+        /// <summary>The spot this player last asked to pack at (-1: none yet).</summary>
+        public static int LastSpot => s_Instance != null ? s_Instance.m_Spot : -1;
 
         /// <summary>Asks the host for a packing spot; the view opens when it agrees.</summary>
         public static void Begin(int spot)
@@ -283,7 +285,7 @@ namespace ProteinUnderground.UI
             }
             var slots = backpack.Snapshot();
             var covers = director.CoverProducts(state.Catalog);
-            m_Slot = DisguiseRules.NextWrappable(slots, covers, director.WrapperProducts(state.Catalog), state.Now);
+            m_Slot = DisguiseRules.NextWrappable(slots, covers, director.WrapperProducts(state.Catalog), state.Now, director.WrapperSlots(m_Spot));
             if (m_Slot < 0)
             {
                 Leave(true);

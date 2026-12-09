@@ -52,9 +52,9 @@ namespace ProteinUnderground.Days
         public bool RunnersPackedOnly = true;
         public long RunnerOffers;
 
-        // Bench shelf (0.1.10, version 5)
+        // Bench shelf (0.1.10, version 5): the empty packaging stored under the garage workbench. Older saves have none,
+        // so it starts empty.
         public List<StackSave> BenchShelf = new List<StackSave>();
-        public bool BenchFinishedToShelf;
     }
 
     /// <summary>A hired runner (0.1.9): the customer who works for the crew.</summary>
