@@ -7,7 +7,8 @@ namespace ProteinUnderground.Interaction
 {
     /// <summary>
     /// Local player only: finds the interactable under the crosshair within reach and uses it
-    /// on E (keyboard) or X / west button (gamepad). The HUD shows <see cref="CurrentPrompt"/>.
+    /// on E (keyboard) or X / west button (gamepad). The HUD shows <see cref="CurrentPrompt"/>. Since 0.1.14 world labels never
+    /// float: the name of what you look at (a person, a sign, a deal spot) joins the prompt when you are close enough.
     /// </summary>
     public class PlayerInteractor : NetworkBehaviour
     {
@@ -19,6 +20,8 @@ namespace ProteinUnderground.Interaction
 
         InputAction m_InteractAction;
         IInteractable m_Target;
+        Collider m_Hit;
+        Vector3 m_HitPoint;
 
         /// <summary>Prompt for the local player, such as "[E] Talk to Granny Edda", or empty.</summary>
         public static string CurrentPrompt { get; private set; } = string.Empty;
@@ -58,8 +61,11 @@ namespace ProteinUnderground.Interaction
             if (!IsSpawned || !IsOwner)
                 return;
 
-            m_Target = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked ? null : FindTarget();
-            CurrentPrompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}" : string.Empty;
+            var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked;
+            m_Target = blocked ? null : FindTarget();
+            var prompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}" : string.Empty;
+            var title = blocked || m_Hit == null ? string.Empty : LabelFor(m_Hit, m_HitPoint);
+            CurrentPrompt = Combine(title, prompt);
 
             if (m_Target != null && m_InteractAction != null && m_InteractAction.WasPressedThisFrame())
                 m_Target.Interact();
@@ -84,10 +90,39 @@ namespace ProteinUnderground.Interaction
                 nearest = c;
                 nearestDistance = s_Hits[i].distance;
             }
+            m_Hit = nearest;
             if (nearest == null)
                 return null;
+            m_HitPoint = s_Hits[System.Array.FindIndex(s_Hits, 0, count, h => h.collider == nearest)].point;
             var interactable = nearest.GetComponentInParent<IInteractable>();
             return interactable != null && interactable.CanInteract ? interactable : null;
+        }
+
+        /// <summary>The label of what was hit: a person's own name, or a sign standing over the spot.</summary>
+        string LabelFor(Collider hit, Vector3 point)
+        {
+            Transform person = null;
+            var agent = hit.GetComponentInParent<UnityEngine.AI.NavMeshAgent>();
+            if (agent != null)
+                person = agent.transform;
+            else
+            {
+                var controller = hit.GetComponentInParent<CharacterController>();
+                if (controller != null)
+                    person = controller.transform;
+            }
+            return NameTag.Find(point, person, transform.root);
+        }
+
+        /// <summary>The label on a line above the prompt, unless the prompt already says it.</summary>
+        static string Combine(string title, string prompt)
+        {
+            if (string.IsNullOrEmpty(title))
+                return prompt;
+            if (string.IsNullOrEmpty(prompt))
+                return title;
+            var first = title.Split(new[] { "  ·  " }, System.StringSplitOptions.None)[0];
+            return prompt.IndexOf(first, System.StringComparison.OrdinalIgnoreCase) >= 0 ? prompt : $"{title}\n{prompt}";
         }
 
         static string KeyLabel()

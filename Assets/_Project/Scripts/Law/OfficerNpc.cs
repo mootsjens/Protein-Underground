@@ -64,7 +64,62 @@ namespace ProteinUnderground.Law
 
         HeatSettings Settings => HeatDirector.Instance != null ? HeatDirector.Instance.Settings : null;
 
-        void Awake() => m_Agent = GetComponent<NavMeshAgent>();
+        void Awake()
+        {
+            m_Agent = GetComponent<NavMeshAgent>();
+            BuildAlertIcon();
+        }
+
+        // ---- the alert mark (0.1.14): a chunky "!" over the officer's head instead of floating text. Yellow and small while
+        // they wonder, bigger as they get sure, red when they've seen you, orange and spinning while they search someone.
+        static readonly int s_BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int s_Color = Shader.PropertyToID("_Color");
+        Transform m_Icon;
+        Renderer[] m_IconParts;
+        MaterialPropertyBlock m_IconBlock;
+
+        void BuildAlertIcon()
+        {
+            m_Icon = new GameObject("AlertIcon").transform;
+            m_Icon.SetParent(transform, false);
+            m_Icon.localPosition = m_Indicator != null ? transform.InverseTransformPoint(m_Indicator.transform.position) : new Vector3(0f, 2.5f, 0f);
+            var bar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            bar.transform.SetParent(m_Icon, false);
+            bar.transform.localPosition = new Vector3(0f, 0.22f, 0f);
+            bar.transform.localScale = new Vector3(0.16f, 0.2f, 0.16f);
+            var dot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            dot.transform.SetParent(m_Icon, false);
+            dot.transform.localPosition = new Vector3(0f, -0.06f, 0f);
+            dot.transform.localScale = new Vector3(0.15f, 0.15f, 0.15f);
+            Destroy(bar.GetComponent<Collider>());
+            Destroy(dot.GetComponent<Collider>());
+            m_IconParts = new[] { bar.GetComponent<Renderer>(), dot.GetComponent<Renderer>() };
+            foreach (var part in m_IconParts)
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            m_IconBlock = new MaterialPropertyBlock();
+            m_Icon.gameObject.SetActive(false);
+        }
+
+        void ShowAlertIcon(bool show, Color color, float scale, bool spin)
+        {
+            if (m_Icon == null)
+                return;
+            if (m_Icon.gameObject.activeSelf != show)
+                m_Icon.gameObject.SetActive(show);
+            if (!show)
+                return;
+            m_IconBlock.SetColor(s_BaseColor, color);
+            m_IconBlock.SetColor(s_Color, color);
+            foreach (var part in m_IconParts)
+                part.SetPropertyBlock(m_IconBlock);
+            var bob = 1f + Mathf.Sin(Time.time * 6f) * 0.06f;
+            m_Icon.localScale = Vector3.one * (scale * bob);
+            var camera = Camera.main;
+            if (spin)
+                m_Icon.rotation = Quaternion.Euler(0f, Time.time * 240f, 0f);
+            else if (camera != null)
+                m_Icon.rotation = Quaternion.LookRotation(m_Icon.position - camera.transform.position, Vector3.up);
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -134,19 +189,25 @@ namespace ProteinUnderground.Law
                 {
                     m_Indicator.text = "SEARCHING";
                     m_Indicator.color = new Color(1f, 0.85f, 0.3f);
+                    ShowAlertIcon(true, new Color(1f, 0.55f, 0.15f), 1.1f, true);
                 }
                 else if (mode == OfficerMode.Chase || alert >= 0.999f)
                 {
                     m_Indicator.text = "!";
                     m_Indicator.color = new Color(1f, 0.3f, 0.25f);
+                    ShowAlertIcon(true, new Color(1f, 0.2f, 0.15f), 1.35f, false);
                 }
                 else if (alert > 0.1f)
                 {
                     m_Indicator.text = alert > 0.5f ? "??" : "?";
                     m_Indicator.color = new Color(1f, 0.85f, 0.3f);
+                    ShowAlertIcon(true, new Color(1f, 0.85f, 0.2f), alert > 0.5f ? 1f : 0.7f, false);
                 }
                 else
+                {
                     m_Indicator.text = string.Empty;
+                    ShowAlertIcon(false, default, 0f, false);
+                }
             }
 
             if (IsServer && IsSpawned && Time.time >= m_NextThink)

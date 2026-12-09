@@ -363,3 +363,14 @@ products stay in the catalog so product indices don't move.
   `CommentGapMinutes`.
 - **Saves** are version 7: `SaveData.PlanSteps`. An older save with any reputation has the first four steps done
   (`GuideRules.Migrate`); paying Ron back always follows the loan.
+
+## The cartoon street (0.1.14)
+
+Presentation only; nothing new is synced. `StreetLookSetupBuilder` repaints the roads, merges the painted lines, patches and
+kerbs into a few static meshes and rebuilds the street lamps (`DayNightLighting.m_Bulbs` points at the new bulbs).
+
+- **Labels.** `NameTag` hides its text and registers itself. Each player's `PlayerInteractor` shows the label of what its
+  crosshair hits (a person's own tag, or the nearest tag over the hit point) above the interaction prompt. Label text is
+  still set the same way (a customer's name follows the customer's synced state).
+- **Officer alert mark.** `OfficerNpc` builds a primitive "!" at runtime and drives it from the synced `Mode` and `Alert`,
+  exactly as the old text was.
