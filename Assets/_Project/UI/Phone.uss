@@ -678,3 +678,37 @@
     border-width: 3px;
     border-color: rgb(255, 235, 120);
 }
+
+/* ---------- Ron's Plan (0.1.13) ---------- */
+.plan-card {
+    margin: 4px 2px 8px 2px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background-color: rgb(52, 44, 26);
+    border-left-width: 4px;
+    border-color: rgb(250, 215, 70);
+}
+
+.plan-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(250, 215, 70);
+    margin-bottom: 4px;
+}
+
+.plan-step {
+    font-size: 14px;
+    white-space: normal;
+    -unity-font-style: normal;
+    color: rgb(170, 175, 160);
+    margin: 1px 0;
+}
+
+.plan-step--done {
+    color: rgb(130, 200, 120);
+}
+
+.plan-step--current {
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+}

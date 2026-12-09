@@ -13,9 +13,10 @@ namespace ProteinUnderground.Days
         /// <summary>
         /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8). 4: hired runners and the wage tin (0.1.9).
         /// 5: the bench shelf (0.1.10). 6: the crates are gone (0.1.12): crate wrappers in older saves become store-bought packaging.
+        /// 7: Ron's Plan (0.1.13); an older save with any reputation has the first four steps done.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -56,6 +57,9 @@ namespace ProteinUnderground.Days
         // Bench shelf (0.1.10, version 5): the empty packaging stored under the garage workbench. Older saves have none,
         // so it starts empty.
         public List<StackSave> BenchShelf = new List<StackSave>();
+
+        // Ron's Plan (0.1.13, version 7): PlanStep flags the crew has done.
+        public int PlanSteps;
     }
 
     /// <summary>A hired runner (0.1.9): the customer who works for the crew.</summary>

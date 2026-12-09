@@ -20,6 +20,8 @@ namespace ProteinUnderground.Economy
 
         /// <summary>Raised on the local client when the player talks to a vendor.</summary>
         public static event Action<VendorNpc> OpenRequested;
+        /// <summary>Host: someone bought goods from a vendor (Ron's Plan).</summary>
+        public static event Action ServerBought;
 
         /// <summary>Raised on the buying client with the host's answer.</summary>
         public event Action<PurchaseResult, int, int> PurchaseResolved;
@@ -158,6 +160,7 @@ namespace ProteinUnderground.Economy
             backpack.ServerApply(slots);
             m_BoughtToday[offerIndex] += quantity;
             m_Trust.Value = VendorRules.TrustAfterPurchase(m_Vendor, m_Trust.Value);
+            ServerBought?.Invoke();
             return PurchaseResult.Ok;
         }
 

@@ -1,0 +1,80 @@
+using NUnit.Framework;
+using ProteinUnderground.Progress;
+
+namespace ProteinUnderground.Tests
+{
+    /// <summary>0.1.13: Ron's Plan and when Big Ron texts which tip.</summary>
+    public class GuideTests
+    {
+        [Test]
+        public void ThePlan_GoesInOrder_AndIsCompleteWithAllFiveSteps()
+        {
+            var plan = PlanStep.None;
+            Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.BuyGoods));
+            plan |= PlanStep.BuyGoods | PlanStep.Pack;
+            Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.GetPackaging), "the first step not done, even if a later one is");
+            Assert.That(GuideRules.DoneCount(plan), Is.EqualTo(2));
+            plan |= PlanStep.GetPackaging | PlanStep.Sell;
+            Assert.That(GuideRules.IsComplete(plan), Is.False);
+            Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.PayRon));
+            plan |= PlanStep.PayRon;
+            Assert.That(GuideRules.IsComplete(plan), Is.True);
+            Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.None));
+        }
+
+        [Test]
+        public void OlderSaves_WithAName_HaveTheBasicsDone()
+        {
+            Assert.That(GuideRules.Migrate(6, 0, 0, false), Is.EqualTo(PlanStep.None), "a crew that never sold anything starts the plan");
+            Assert.That(GuideRules.Migrate(6, 0, 40, false), Is.EqualTo(PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell));
+            Assert.That(GuideRules.Migrate(5, 0, 40, true), Is.EqualTo(GuideRules.All));
+            Assert.That(GuideRules.Migrate(7, (int)PlanStep.BuyGoods, 40, false), Is.EqualTo(PlanStep.BuyGoods), "version 7 keeps what was saved");
+        }
+
+        [Test]
+        public void Tips_ComeWhenUseful_InOrder_AndOnlyOnce()
+        {
+            var o = new GuideObservation { Hour = 8f };
+            long sent = 0;
+            Assert.That(GuideRules.NextTip(o, sent), Is.Null, "nothing to say yet");
+
+            o.CarryingUnpacked = true;
+            Assert.That(GuideRules.NextTip(o, sent), Is.EqualTo(GuideTip.CarryingUnpacked));
+            sent = GuideRules.MarkSent(sent, GuideTip.CarryingUnpacked);
+            Assert.That(GuideRules.NextTip(o, sent), Is.EqualTo(GuideTip.NeedPackaging), "unpacked and nothing to pack with");
+            sent = GuideRules.MarkSent(sent, GuideTip.NeedPackaging);
+            Assert.That(GuideRules.NextTip(o, sent), Is.Null);
+
+            o.HasPourable = true;
+            o.HasStorePackaging = true;
+            Assert.That(GuideRules.NextTip(o, sent), Is.EqualTo(GuideTip.PourItOut));
+            sent = GuideRules.MarkSent(sent, GuideTip.PourItOut);
+            Assert.That(GuideRules.NextTip(o, sent), Is.EqualTo(GuideTip.StockTheShelf));
+            sent = GuideRules.MarkSent(sent, GuideTip.StockTheShelf);
+            Assert.That(GuideRules.WasSent(sent, GuideTip.PourItOut), Is.True);
+            Assert.That(GuideRules.NextTip(o, sent), Is.Null, "each tip once");
+        }
+
+        [Test]
+        public void AfterThePlan_RonStopsTeaching_ButStillWarns()
+        {
+            var o = new GuideObservation { Plan = GuideRules.All, CarryingUnpacked = true, HasPacked = true, PendingOrder = true, Hour = 9f };
+            Assert.That(GuideRules.NextTip(o, 0), Is.EqualTo(GuideTip.PlanDone));
+            var sent = GuideRules.MarkSent(0, GuideTip.PlanDone);
+            Assert.That(GuideRules.NextTip(o, sent), Is.Null, "no teaching tips once the plan is done");
+            o.Heat = 30f;
+            Assert.That(GuideRules.NextTip(o, sent), Is.EqualTo(GuideTip.HeatRising));
+            o.Jailed = true;
+            Assert.That(GuideRules.NextTip(o, sent), Is.EqualTo(GuideTip.Jailed), "jail comes first");
+        }
+
+        [Test]
+        public void OneUnreadTextAtATime_UnlessItHasWaitedLongEnough()
+        {
+            const double now = 1.5;
+            Assert.That(GuideRules.CanSend(0, now, now, 45f), Is.True);
+            Assert.That(GuideRules.CanSend(1, now, now - 10.0 / 1440.0, 45f), Is.False);
+            Assert.That(GuideRules.CanSend(1, now, now - 50.0 / 1440.0, 45f), Is.True);
+        }
+    }
+}

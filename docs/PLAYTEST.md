@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.12-greybox)
+# Protein Underground playtest (0.1.13-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.12-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.13-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.12-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.13-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -54,6 +54,14 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.13: Big Ron shows you the ropes
+
+Big Ron is now your guide. On the first morning he sends three short texts. After that he texts a tip **when it becomes useful**: the first time you carry unpacked goods, buy oat milk that needs pouring, have packaging to stock, pack your first unit, get an order you can fill, make your first sale, see your heat climb, near curfew, land in a cell. Each tip comes once (your PC remembers, even across games), and only one unread text at a time, so they don't pile up.
+
+**Ron's Plan.** Open Big Ron's chat on the phone (Tab, TEXTS): at the bottom is the crew's checklist. Buy from Edda, get packaging at the co-op, pack a unit, sell to a customer, pay back his $500. Steps tick off for the whole crew as anyone does them, and the next one is highlighted.
+
+Once the plan is done, Ron stops teaching and starts commenting: new decrees, rank-ups, a district crawling with officers.
 
 ## New in 0.1.12: the crates are gone
 

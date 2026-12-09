@@ -175,6 +175,26 @@ namespace ProteinUnderground.UI
             Audio.GameAudio.PlayLocal(Audio.SoundId.TextPing);
         }
 
+        /// <summary>Texts from a local sender (Big Ron) this player hasn't read yet.</summary>
+        public static int UnreadFrom(string sender)
+        {
+            var read = s_LastRead.TryGetValue(LocalKey(sender), out var t) ? t : double.NegativeInfinity;
+            var n = 0;
+            foreach (var text in s_LocalTexts)
+            {
+                if (text.Sender == sender && text.Time > read)
+                    n++;
+            }
+            return n;
+        }
+
+        /// <summary>Redraws the phone (Ron's Plan changed).</summary>
+        public static void Refresh()
+        {
+            if (s_Instance != null)
+                s_Instance.m_Dirty = true;
+        }
+
         /// <summary>Shows a pop-up on the HUD (used by the offer panel for answers).</summary>
         public static void Toast(string title, string text, bool bad)
         {
@@ -689,6 +709,7 @@ namespace ProteinUnderground.UI
             header.Add(title);
             m_Scroll.Add(header);
 
+
             if (thread == null)
             {
                 AddEmpty("Nothing here yet.");
@@ -715,6 +736,14 @@ namespace ProteinUnderground.UI
                 time.AddToClassList("bubble-time");
                 bubble.Add(time);
                 m_Scroll.Add(bubble);
+            }
+            // Big Ron's chat ends with Ron's Plan (0.1.13), so it is what you see when the chat opens at its latest text.
+            var hints = BigRonHints.Instance;
+            if (hints != null && key == LocalKey(hints.Sender))
+            {
+                var plan = hints.BuildPlanCard();
+                if (plan != null)
+                    m_Scroll.Add(plan);
             }
             // Reading the thread clears its badge.
             s_LastRead[key] = thread.LastTime;

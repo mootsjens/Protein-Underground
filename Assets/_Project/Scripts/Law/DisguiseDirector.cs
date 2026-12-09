@@ -115,6 +115,8 @@ namespace ProteinUnderground.Law
         public static event Action<int> CoverFlagged;
         /// <summary>Host only: units packed.</summary>
         public static event Action<int> ServerPacked;
+        /// <summary>Host: someone bought groceries at the co-op (Ron's Plan).</summary>
+        public static event Action ServerGroceryBought;
 
         /// <summary>What a bundle of a cover costs right now (decrees can raise it).</summary>
         public int BundlePrice(int index, bool atFarm = false)
@@ -318,6 +320,7 @@ namespace ProteinUnderground.Law
                 return CoverRequestResult.NotEnoughCash;
             backpack.ServerApply(slots);
             count = cover.GroceryBundle;
+            ServerGroceryBought?.Invoke();
 
             var day = state.Day;
             var before = m_BoughtToday.TryGetValue(sender, out var bought) && bought.day == day ? bought.units : 0;

@@ -74,6 +74,8 @@ namespace ProteinUnderground.Progress
         readonly NetworkVariable<int> m_LoanMissed = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_Upgrades = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_PermitUsedDay = new NetworkVariable<int>(-1);
+        // Ron's Plan (0.1.13): the steps of the business the crew has done at least once (PlanStep flags). Host writes, saved.
+        readonly NetworkVariable<int> m_Plan = new NetworkVariable<int>();
         NetworkList<DustEntry> m_Dust;
 
         bool m_DmitriTexted;
@@ -96,6 +98,9 @@ namespace ProteinUnderground.Progress
         public ProgressSettings Settings => m_Settings;
         public int Reputation => m_Reputation.Value;
         public int Rank => m_Settings != null ? ProgressRules.RankFor(m_Reputation.Value, m_Settings.Ranks) : 0;
+
+        /// <summary>Ron's Plan: the steps the crew has done (paying Ron back counts once the loan is paid off).</summary>
+        public PlanStep Plan => (PlanStep)m_Plan.Value | (m_LoanPaidOff.Value ? PlanStep.PayRon : PlanStep.None);
         public int LoanOwed => m_LoanOwed.Value;
         public int LoanDueDay => m_LoanDueDay.Value;
         public bool LoanPaidOff => m_LoanPaidOff.Value;
@@ -159,10 +164,15 @@ namespace ProteinUnderground.Progress
             m_LoanOwed.OnValueChanged += OnIntChanged;
             m_LoanDueDay.OnValueChanged += OnIntChanged;
             m_Upgrades.OnValueChanged += OnIntChanged;
+            m_Plan.OnValueChanged += OnIntChanged;
             m_LoanPaidOff.OnValueChanged += OnBoolChanged;
             m_Dust.OnListChanged += OnDustChanged;
             if (IsServer)
             {
+                VendorNpc.ServerBought += OnServerBoughtGoods;
+                DisguiseDirector.ServerGroceryBought += OnServerBoughtPackaging;
+                DisguiseDirector.ServerPacked += OnServerPacked;
+                Sales.SalesDirector.ServerDealDone += OnServerDealDone;
                 if (m_Settings != null)
                 {
                     m_LoanOwed.Value = m_Settings.LoanAmount;
@@ -179,9 +189,14 @@ namespace ProteinUnderground.Progress
             m_LoanOwed.OnValueChanged -= OnIntChanged;
             m_LoanDueDay.OnValueChanged -= OnIntChanged;
             m_Upgrades.OnValueChanged -= OnIntChanged;
+            m_Plan.OnValueChanged -= OnIntChanged;
             m_LoanPaidOff.OnValueChanged -= OnBoolChanged;
             m_Dust.OnListChanged -= OnDustChanged;
             HeatDirector.ServerArrested -= OnServerArrested;
+            VendorNpc.ServerBought -= OnServerBoughtGoods;
+            DisguiseDirector.ServerGroceryBought -= OnServerBoughtPackaging;
+            DisguiseDirector.ServerPacked -= OnServerPacked;
+            Sales.SalesDirector.ServerDealDone -= OnServerDealDone;
             if (Instance == this)
                 Instance = null;
         }
@@ -189,6 +204,20 @@ namespace ProteinUnderground.Progress
         void OnIntChanged(int previous, int current) => Changed?.Invoke();
         void OnBoolChanged(bool previous, bool current) => Changed?.Invoke();
         void OnDustChanged(NetworkListEvent<DustEntry> change) => Changed?.Invoke();
+
+        // ================================================================ Ron's Plan (host)
+
+        void OnServerBoughtGoods() => ServerCompletePlan(PlanStep.BuyGoods);
+        void OnServerBoughtPackaging() => ServerCompletePlan(PlanStep.GetPackaging);
+        void OnServerPacked(int units) => ServerCompletePlan(PlanStep.Pack);
+        void OnServerDealDone() => ServerCompletePlan(PlanStep.Sell);
+
+        /// <summary>Host: marks a step of Ron's Plan done for the crew.</summary>
+        public void ServerCompletePlan(PlanStep step)
+        {
+            if (IsServer && (m_Plan.Value & (int)step) != (int)step)
+                m_Plan.Value |= (int)step;
+        }
 
         // ================================================================ requests (clients)
 
@@ -472,6 +501,7 @@ namespace ProteinUnderground.Progress
             data.LoanMissed = m_LoanMissed.Value;
             data.Upgrades = m_Upgrades.Value;
             data.PermitUsedDay = m_PermitUsedDay.Value;
+            data.PlanSteps = m_Plan.Value;
             data.DmitriTexted = m_DmitriTexted;
         }
 
@@ -490,6 +520,7 @@ namespace ProteinUnderground.Progress
             m_LoanMissed.Value = Math.Max(0, data.LoanMissed);
             m_PermitUsedDay.Value = data.Version >= 3 ? data.PermitUsedDay : -1;
             m_DmitriTexted = data.DmitriTexted;
+            m_Plan.Value = (int)GuideRules.Migrate(data.Version, data.PlanSteps, data.Reputation, m_LoanPaidOff.Value) & ~(int)PlanStep.PayRon;
             m_Dust.Clear();
             ServerSetUpgrades(data.Upgrades);
             ServerCheckDmitri();

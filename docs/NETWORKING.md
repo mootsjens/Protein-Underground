@@ -345,3 +345,21 @@ products stay in the catalog so product indices don't move.
   older save (fridge, bench shelf, every backpack) into the cover's store packaging, unit for unit
   (`SaveRules.ReplaceProducts`, `DisguiseDirector.CrateToStore`). Packed goods are not touched.
 - Decree `PriceMultiplier`s on a cover now scale the co-op's price (`GroceryBundlePrice`).
+
+## Big Ron, the guide (0.1.13)
+
+`RonGuideSetupBuilder` keeps three day-1 clock texts in `BigRonHints.m_Hints` and moves every other tip to
+`Data/Progress/GuideSettings.asset`. Rules are pure C# in `GuideRules` with Edit Mode tests in `GuideTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Ron's Plan (`ProgressDirector.m_Plan`, `PlanStep` flags) | Host: on `VendorNpc.ServerBought`, `DisguiseDirector.ServerGroceryBought`, `ServerPacked`, `SalesDirector.ServerDealDone`; paying Ron back is read from `LoanPaidOff` | They don't: it follows what the crew does |
+| Which tips a player has had | That player's PC (`PlayerPrefs` `Guide.Sent`), never synced | Ron's tips are local presentation |
+
+- **Tips are local.** `BigRonHints` watches the local backpack, the bench shelf, pending orders, the player's heat, jail
+  and the hour, and `GuideRules.NextTip` picks the first useful tip not yet sent. While a Ron text is unread the next one
+  waits (`GuideRules.CanSend`, up to `PatienceMinutes`). After the plan is complete only warnings and comments come:
+  `RegimeDirector.BroadcastReceived` (decrees), `ProgressDirector.RankReached` and district heat, at most one per
+  `CommentGapMinutes`.
+- **Saves** are version 7: `SaveData.PlanSteps`. An older save with any reputation has the first four steps done
+  (`GuideRules.Migrate`); paying Ron back always follows the loan.
