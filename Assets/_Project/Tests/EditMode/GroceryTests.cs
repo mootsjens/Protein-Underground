@@ -86,6 +86,44 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void PouringByHand_ShowsTheCartonTheHostPoursNext()
+        {
+            var slots = InventoryRules.CreateEmpty(4);
+            slots[0] = Stack(k_SilkenTofu, 5);
+            Assert.That(GroceryRules.NextPour(slots, k_Groceries, k_StoreWrappers), Is.EqualTo(-1), "tofu is never poured");
+            slots[2] = Stack(k_OatMilk, 2);
+            Assert.That(GroceryRules.NextPour(slots, k_Groceries, k_StoreWrappers), Is.EqualTo(k_OatMilk));
+            Assert.That(GroceryRules.Pour(slots, k_Groceries, k_StoreWrappers, 1, k_Now, m_Catalog), Is.EqualTo(1), "one carton per pour");
+            Assert.That(GroceryRules.NextPour(slots, k_Groceries, k_StoreWrappers), Is.EqualTo(k_OatMilk));
+            Assert.That(GroceryRules.Pour(slots, k_Groceries, k_StoreWrappers, 1, k_Now, m_Catalog), Is.EqualTo(1));
+            Assert.That(GroceryRules.NextPour(slots, k_Groceries, k_StoreWrappers), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void PouringByHand_FullCartonsPourEarly_TheLastDropsNeedAFullTip()
+        {
+            m_Settings.PourSecondsAtFullTilt = 1.6f;
+            m_Settings.PourStartTilt = 0.25f;
+            m_Settings.PourEmptyExtraTilt = 0.4f;
+            Assert.That(GroceryRules.PourFlow(0.2f, 1f, 0.1f, m_Settings), Is.EqualTo(0f), "barely tipped: nothing comes out");
+            Assert.That(GroceryRules.PourFlow(0.4f, 1f, 0.1f, m_Settings), Is.GreaterThan(0f), "a full one pours at a small tilt");
+            Assert.That(GroceryRules.PourFlow(0.4f, 0.1f, 0.1f, m_Settings), Is.EqualTo(0f), "a nearly empty one doesn't");
+            Assert.That(GroceryRules.PourFlow(1f, 0.1f, 0.1f, m_Settings), Is.GreaterThan(0f), "tipped right over it does");
+            Assert.That(GroceryRules.PourFlow(1f, 0.05f, 1f, m_Settings), Is.EqualTo(0.05f).Within(1e-5), "never more than is left");
+
+            // Tipped right over the whole time, a full carton empties in about PourSecondsAtFullTilt.
+            var left = 1f;
+            var seconds = 0f;
+            while (left > 0f && seconds < 10f)
+            {
+                left -= GroceryRules.PourFlow(1f, left, 0.02f, m_Settings);
+                seconds += 0.02f;
+            }
+            Assert.That(seconds, Is.EqualTo(1.6f).Within(0.05f));
+            Assert.That(GroceryRules.PourFlow(1f, 1f, 0f, m_Settings), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void TheSink_StopsWhenTheCartonsDoNotFit()
         {
             var slots = InventoryRules.CreateEmpty(2);

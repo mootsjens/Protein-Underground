@@ -54,6 +54,40 @@ namespace ProteinUnderground.Law
             return poured;
         }
 
+        /// <summary>
+        /// The grocery <see cref="Pour"/> would pour out next (the product index), or -1. The sink view shows this one in your hand,
+        /// so what you tip over the drain is what the host turns into a rinsed carton.
+        /// </summary>
+        public static int NextPour(ItemStack[] slots, int[] groceryProduct, int[] storeWrapperProduct)
+        {
+            for (var c = 0; c < groceryProduct.Length; c++)
+            {
+                var grocery = groceryProduct[c];
+                var wrapper = c < storeWrapperProduct.Length ? storeWrapperProduct[c] : -1;
+                if (grocery >= 0 && wrapper >= 0 && grocery != wrapper && DisguiseRules.CountUnits(slots, grocery) > 0)
+                    return grocery;
+            }
+            return -1;
+        }
+
+        /// <summary>
+        /// How much of a carton flows out this frame when it is tipped <paramref name="tilt"/> (0 upright, 1 upside down) with
+        /// <paramref name="left"/> (1 full, 0 empty) inside: a full carton starts pouring at a small tilt, a nearly empty one only
+        /// when tipped right over. Tipped all the way it empties in <see cref="GrocerySettings.PourSecondsAtFullTilt"/>.
+        /// </summary>
+        public static float PourFlow(float tilt, float left, float deltaTime, GrocerySettings s)
+        {
+            if (left <= 0f || deltaTime <= 0f)
+                return 0f;
+            var start = s.PourStartTilt + (1f - Clamp01(left)) * s.PourEmptyExtraTilt;
+            if (tilt <= start)
+                return 0f;
+            var rate = Clamp01((tilt - start) / Math.Max(0.01f, 1f - start));
+            return Math.Min(left, rate * deltaTime / Math.Max(0.05f, s.PourSecondsAtFullTilt));
+        }
+
+        static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
+
         /// <summary>Units of groceries that need pouring out, all kinds together.</summary>
         public static int Pourable(ItemStack[] slots, int[] groceryProduct, int[] storeWrapperProduct)
         {

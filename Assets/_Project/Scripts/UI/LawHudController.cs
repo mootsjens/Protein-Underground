@@ -400,6 +400,8 @@ namespace ProteinUnderground.UI
                     break;
                 }
                 case CoverRequestResult.Poured:
+                    if (SinkSession.IsPouring)
+                        break; // the sink view counts the cartons itself
                     GameAudio.PlayLocal(SoundId.Glug);
                     Push($"Glug glug. Poured out {count}: the rinsed cartons are in your backpack. Put them on the bench shelf to pack with.", false);
                     break;

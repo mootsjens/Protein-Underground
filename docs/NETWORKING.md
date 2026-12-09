@@ -374,3 +374,11 @@ kerbs into a few static meshes and rebuilds the street lamps (`DayNightLighting.
   still set the same way (a customer's name follows the customer's synced state).
 - **Officer alert mark.** `OfficerNpc` builds a primitive "!" at runtime and drives it from the synced `Mode` and `Alert`,
   exactly as the old text was.
+
+## Pouring by hand (0.1.15)
+
+`SinkSession` is local presentation: the tipping, the stream, the splashes and the rinse are drawn only for the pouring
+player. When a carton is empty it sends the same `DisguiseDirector.RequestPour` as before; the host checks range, its
+cooldown (`GrocerySettings.PourCooldownSeconds`, now 0.8 s) and the backpack, and pours `PourUnitsPerUse` (now 1) unit.
+The carton shown is `GroceryRules.NextPour`, the one the host will pour. If the answer arrives before the backpack change,
+the view waits for the change before showing the next carton.

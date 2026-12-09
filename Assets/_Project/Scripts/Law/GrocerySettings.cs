@@ -20,10 +20,20 @@ namespace ProteinUnderground.Law
         public bool CratesRetired = true;
 
         [Header("The sink")]
-        [Tooltip("Groceries poured out with one press of E at the sink.")]
-        [Min(1)] public int PourUnitsPerUse = 5;
-        [Tooltip("Real seconds before the same player can pour again.")]
-        [Min(0f)] public float PourCooldownSeconds = 1.2f;
+        [Tooltip("Groceries the host pours out per request. Since 0.1.15 each carton is tipped out by hand, so one per request.")]
+        [Min(1)] public int PourUnitsPerUse = 1;
+        [Tooltip("Real seconds before the same player can pour again (a hand pour takes longer than this).")]
+        [Min(0f)] public float PourCooldownSeconds = 0.8f;
+
+        [Header("Pouring by hand (0.1.15)")]
+        [Tooltip("Seconds to empty a full carton tipped right over.")]
+        [Min(0.2f)] public float PourSecondsAtFullTilt = 1.6f;
+        [Tooltip("Tilt (0 upright, 1 upside down) where a full carton starts to pour.")]
+        [Range(0f, 0.9f)] public float PourStartTilt = 0.25f;
+        [Tooltip("Extra tilt an almost empty carton needs before the last drops come out.")]
+        [Range(0f, 0.6f)] public float PourEmptyExtraTilt = 0.4f;
+        [Tooltip("Past this tilt it glugs out so fast it splashes the counter (only a mess, nothing is lost).")]
+        [Range(0.5f, 1f)] public float PourSplashTilt = 0.92f;
 
         [Header("Packing")]
         [Tooltip("Quality points added to a unit packed in store-bought packaging (real tofu on top, a carton that smells of oats).")]

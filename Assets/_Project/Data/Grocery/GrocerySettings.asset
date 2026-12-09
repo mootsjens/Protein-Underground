@@ -15,8 +15,12 @@ MonoBehaviour:
   FreeUnitsPerDay: 20
   HeatPerExtraUnit: 0.8
   CratesRetired: 1
-  PourUnitsPerUse: 5
-  PourCooldownSeconds: 1.2
+  PourUnitsPerUse: 1
+  PourCooldownSeconds: 0.8
+  PourSecondsAtFullTilt: 1.6
+  PourStartTilt: 0.25
+  PourEmptyExtraTilt: 0.4
+  PourSplashTilt: 0.92
   StorePackQualityBonus: 20
   CashierName: Cashier Fern
   ThanksLines:

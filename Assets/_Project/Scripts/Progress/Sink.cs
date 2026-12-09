@@ -6,10 +6,11 @@ using UnityEngine;
 namespace ProteinUnderground.Progress
 {
     /// <summary>A sink (garage, Edda's kitchen): washes spilled whey off, and pours out oat milk and kale smoothies from the
-    /// co-op so their rinsed cartons can be packed with (0.1.11).</summary>
+    /// co-op so their rinsed cartons can be packed with (0.1.11). Since 0.1.15 you tip each carton out by hand
+    /// (<see cref="UI.SinkSession"/>).</summary>
     public class Sink : MonoBehaviour, IInteractable
     {
-        public bool CanInteract => ProgressDirector.Instance != null && ProgressDirector.Instance.IsSpawned;
+        public bool CanInteract => ProgressDirector.Instance != null && ProgressDirector.Instance.IsSpawned && !UI.SinkSession.IsPouring;
 
         public string InteractionText
         {
@@ -21,7 +22,7 @@ namespace ProteinUnderground.Progress
                     return "Wash the whey off";
                 var pourable = Pourable(out var per);
                 return pourable > 0
-                    ? $"Pour out {Mathf.Min(pourable, per)} of your {pourable} (oat milk, kale smoothies) and keep the cartons"
+                    ? $"Pour out your {pourable} (oat milk, kale smoothies) by hand and keep the cartons"
                     : "Sink (you're clean; oat milk from the Green Leaf Co-op gets poured out here)";
             }
         }
@@ -30,7 +31,10 @@ namespace ProteinUnderground.Progress
         {
             var manager = NetworkManager.Singleton;
             if (manager != null && !ProgressDirector.IsDusty(manager.LocalClientId) && Pourable(out _) > 0)
-                Law.DisguiseDirector.Instance?.RequestPour();
+            {
+                if (!UI.SinkSession.Begin(transform.parent != null ? transform.parent : transform))
+                    Law.DisguiseDirector.Instance?.RequestPour(); // no sink view in this scene: the old one-press pour
+            }
             else
                 ProgressDirector.Instance?.RequestWash();
         }
