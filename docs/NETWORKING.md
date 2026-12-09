@@ -292,7 +292,7 @@ in `RunnerTests`.
 
 ## The bench shelf (0.1.10)
 
-The garage workbench is now the owner's model (`Art/Models/Workbench`, two copies under `GarageBench`), with a shared
+The garage workbench is now the owner's model (`Art/Models/Workbench`, one copy under `GarageBench`, with packing spots A and B on its top), with its own
 shelf underneath: the in-scene NetworkObject `BenchShelf`. Its tuning is `Data/Bench/BenchShelfSettings.asset` (slots,
 wrappers per prop, prop jitter). The rules are pure C# in `BenchShelfRules`, plus an optional `wrapperSlots` argument on
 `DisguiseRules.CheckWrap`/`NextWrappable` and `PackingRules.Validate`/`Apply`, with Edit Mode tests in `BenchShelfTests`.
@@ -308,7 +308,7 @@ wrappers per prop, prop jitter). The rules are pure C# in `BenchShelfRules`, plu
   used. Other spots (Edda's kitchen, spot X) still use the backpack's wrappers. Clients read the same synced slots for
   the prompt and the packing view.
 - **Props are presentation only.** `BenchShelfView` (a plain MonoBehaviour on every peer) listens to the container's
-  synced slots and shows one placeholder prop per `UnitsPerProp` wrappers at 48 anchors on the shelves, in slot order,
+  synced slots and shows one placeholder prop per `UnitsPerProp` wrappers (4) at 28 anchors on the shelves, in slot order,
   with the packaging kind deciding the prop. Nothing about the props is synced or saved; the jitter is seeded per anchor
   so every peer sees the same bench.
 - **Saves** are version 5. `SaveData` gains `BenchShelf` (the slots). A version 4 save loads with an empty shelf.

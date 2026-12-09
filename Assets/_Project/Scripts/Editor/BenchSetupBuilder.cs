@@ -12,9 +12,9 @@ using UnityEngine;
 namespace ProteinUnderground.Editor
 {
     /// <summary>
-    /// 0.1.10: runs the 0.1.9 setup, then swaps the greybox garage workbench for the real model (two benches end to end,
-    /// one per packing spot) and adds the bench shelf: a shared container under the benches for empty packaging, which the
-    /// bench spots pack with, and which shows up as props on the shelves.
+    /// 0.1.10: runs the 0.1.9 setup, then swaps the greybox garage workbench for the real model (one bench, with both
+    /// packing spots on its top) and adds the bench shelf: a container under the bench for empty packaging, which the bench
+    /// spots pack with, and which shows up as props on the shelves.
     /// </summary>
     public static class BenchSetupBuilder
     {
@@ -62,7 +62,7 @@ namespace ProteinUnderground.Editor
             var settings = HeatSetupBuilder.LoadOrCreate<BenchShelfSettings>($"{k_BenchFolder}/BenchShelfSettings.asset", _ => { });
             if (settings.UnitsPerProp == 1)
             {
-                settings.UnitsPerProp = 3; // the shelf now holds packaging in bundles of 10, not single packed units
+                settings.UnitsPerProp = 4; // the shelf holds packaging in bundles of 10, not single packed units
                 EditorUtility.SetDirty(settings);
             }
             var modelReport = ModelImportPipeline.Make(k_ModelName);
@@ -84,17 +84,13 @@ namespace ProteinUnderground.Editor
             root.position = k_BenchCentre;
 
             var size = BenchSize(prefab);
-            var benches = new List<Transform>();
-            for (var i = 0; i < 2; i++)
-            {
-                var bench = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
-                bench.name = i == 0 ? "Workbench_A" : "Workbench_B";
-                bench.transform.localPosition = new Vector3(0f, 0f, (i == 0 ? -0.5f : 0.5f) * size.x);
-                bench.transform.localRotation = Quaternion.Euler(0f, k_BenchYaw, 0f);
-                benches.Add(bench.transform);
-            }
+            var benchGo = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
+            benchGo.name = "Workbench";
+            benchGo.transform.localPosition = Vector3.zero;
+            benchGo.transform.localRotation = Quaternion.Euler(0f, k_BenchYaw, 0f);
+            var benches = new List<Transform> { benchGo.transform };
 
-            // ---- the shelf container (one, shared by both benches)
+            // ---- the shelf container (the bench's own)
             var shelfGo = new GameObject("BenchShelf");
             shelfGo.transform.SetParent(root, false);
             shelfGo.AddComponent<NetworkObject>();
@@ -118,13 +114,28 @@ namespace ProteinUnderground.Editor
             var trigger = shelfGo.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
             trigger.center = new Vector3(-depth * 0.5f + 0.2f, 0.47f, 0f);
-            trigger.size = new Vector3(0.46f, 0.84f, size.x * 2f);
+            trigger.size = new Vector3(0.46f, 0.84f, size.x - 0.1f);
 
-            // The packing spots' triggers start just above the bench top and stay over it, so looking at the shelves finds the shelf.
+            // Both packing spots share the one bench: a quarter of its length either side of the middle. Their triggers start
+            // just above the bench top and stay over it, so looking at the shelves finds the shelf.
             foreach (var bench in Object.FindObjectsByType<PackingBench>(FindObjectsInactive.Include))
             {
                 if (!bench.name.StartsWith("PackSpot_"))
                     continue;
+                var spotIndex = bench.name == "PackSpot_0" ? 0 : 1;
+                var spotPos = bench.transform.position;
+                spotPos.z = k_BenchCentre.z + (spotIndex == 0 ? -0.25f : 0.25f) * size.x;
+                bench.transform.position = spotPos;
+                var labelText = spotIndex == 0 ? "PACKING SPOT A" : "PACKING SPOT B";
+                foreach (var label in Object.FindObjectsByType<TextMesh>(FindObjectsInactive.Include))
+                {
+                    if (label.text != labelText)
+                        continue;
+                    var labelPos = label.transform.position;
+                    labelPos.z = spotPos.z;
+                    label.transform.position = labelPos;
+                    EditorUtility.SetDirty(label.transform);
+                }
                 var benchSo = new SerializedObject(bench);
                 benchSo.FindProperty("m_UsesBenchShelf").boolValue = true; // packs with the shelf's packaging
                 benchSo.ApplyModifiedPropertiesWithoutUndo();
@@ -135,7 +146,8 @@ namespace ProteinUnderground.Editor
                 const float top = 1.6f;
                 box.center = new Vector3(box.center.x, (bottom + top) * 0.5f, box.center.z);
                 // No deeper than the bench (local z runs across it), so it does not reach out over the shelves.
-                box.size = new Vector3(box.size.x, top - bottom, Mathf.Min(box.size.z, 1.0f));
+                // Across the bench (local x) each spot gets its half, so the two triggers do not overlap.
+                box.size = new Vector3(Mathf.Min(box.size.x, size.x * 0.5f - 0.04f), top - bottom, Mathf.Min(box.size.z, 1.0f));
                 EditorUtility.SetDirty(box);
             }
 
@@ -163,8 +175,8 @@ namespace ProteinUnderground.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            return $"{runnerReport} Bench set up: {modelReport} Two benches ({size.x:0.00} m each), a {settings.Slots}-slot packaging-only " +
-                   $"bench shelf the bench spots pack from, {places.Count} prop places on the shelves.";
+            return $"{runnerReport} Bench set up: {modelReport} One bench ({size.x:0.00} m) with both packing spots, a {settings.Slots}-slot " +
+                   $"packaging-only bench shelf the spots pack from, {places.Count} prop places on the shelves.";
         }
 
         /// <summary>Length (x), height (y) and depth (z) of the model in its own axes.</summary>
@@ -175,8 +187,8 @@ namespace ProteinUnderground.Editor
         }
 
         /// <summary>
-        /// Prop places in fill order: the top shelf first (most visible), then down; along each shelf the two benches
-        /// take turns, so the bench fills evenly. One row along the front of each shelf, clear of the middle post.
+        /// Prop places in fill order: the top shelf first (most visible), then down; along each shelf from one end to
+        /// the other. One row along the front of each shelf, clear of the middle post.
         /// shelves.json is normalised over the source model in Blender axes; the export turned it half round, so the
         /// model's local x runs the other way and its front is +z.
         /// </summary>

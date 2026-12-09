@@ -57,7 +57,7 @@ On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goo
 
 ## New in 0.1.10: a real workbench with a shelf
 
-The grey block in the garage is now a proper wooden workbench on an iron frame (two of them side by side, so both packing spots still fit).
+The grey block in the garage is now a proper wooden workbench on an iron frame (one bench; packing spots A and B are both on its top, so two people can still pack side by side).
 
 **The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew, for **empty packaging only** (tofu boxes, oat-milk cartons, kale bags). No raw or packed goods. The shelves start bare and fill up with boxes, cartons and bags as you stock them.
 

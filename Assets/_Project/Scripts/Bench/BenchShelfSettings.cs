@@ -9,9 +9,9 @@ namespace ProteinUnderground.Bench
         [Tooltip("Slots in the shelf (like the fridge, but empty packaging only).")]
         [Min(1)] public int Slots = 12;
 
-        [Tooltip("Empty wrappers per prop on the shelves (a bundle is 10, a full shelf 120). When there are more props " +
+        [Tooltip("Empty wrappers per prop on the shelves (a bundle is 10, a full shelf 120; the bench has 28 places). When there are more props " +
                  "than places on the shelves, the shelves just look full.")]
-        [Min(1)] public int UnitsPerProp = 3;
+        [Min(1)] public int UnitsPerProp = 4;
 
         [Tooltip("How far a prop may turn from straight, for a lived-in look (degrees, either way).")]
         [Range(0f, 45f)] public float PropJitterDegrees = 10f;
