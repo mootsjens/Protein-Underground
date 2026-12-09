@@ -150,6 +150,13 @@ it up, cuts away the boxes, the scale and the tape dispenser that were modelled 
 shelf's props stand on). Then the optimiser runs on `model.json` as usual: 699,942 triangles (279,322 after the cut)
 became 3,072, with a 1024 px texture. `<Name>_clean.blend` is not committed; the optimiser makes it again.
 
+**New colours on the same model (0.1.10).** The source's own texture had the old boxes and tools painted into it, so
+the bake came out as dark camouflage. `Art/Source/Workbench/retexture_workbench.py` (run headless, no arguments) keeps
+`Workbench_clean.blend` as it is (mesh, UVs and LODs) and paints new textures onto its UVs: wooden planks on the top and
+the shelf boards, dark worn iron on the legs, rails and posts. It also writes `<Name>_MetallicSmooth.png` (red =
+metallic, alpha = smoothness), which `ModelImportPipeline` now imports as data and puts on the material, so the iron
+catches a little light and the wood stays matte.
+
 `Tools/ArtPipeline/make_test_mesh.py` makes a fake image-to-3D model to test it on (a lumpy textured crate of about
 200,000 triangles with floating specks, 37 times too big and turned):
 

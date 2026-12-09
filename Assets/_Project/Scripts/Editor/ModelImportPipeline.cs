@@ -43,15 +43,17 @@ namespace ProteinUnderground.Editor
 
         void OnPreprocessTexture()
         {
-            if (!InModels(assetPath) || !assetPath.EndsWith("_Albedo.png"))
+            var albedo = assetPath.EndsWith("_Albedo.png");
+            var metallic = assetPath.EndsWith("_MetallicSmooth.png"); // red = metallic, alpha = smoothness (data, not colour)
+            if (!InModels(assetPath) || (!albedo && !metallic))
                 return;
             var importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.Default;
-            importer.sRGBTexture = true;
+            importer.sRGBTexture = albedo;
             importer.mipmapEnabled = true;
             importer.maxTextureSize = 2048;
             importer.textureCompression = TextureImporterCompression.Compressed;
-            importer.alphaSource = TextureImporterAlphaSource.None;
+            importer.alphaSource = albedo ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
         }
 
         [System.Serializable]
@@ -105,7 +107,27 @@ namespace ProteinUnderground.Editor
                 material.SetTexture("_BaseMap", albedo);
                 material.SetColor("_BaseColor", Color.white);
             }
-            material.SetFloat("_Smoothness", 0.15f);
+            // Optional metallic (red) and smoothness (alpha) map, e.g. the iron frame of a wooden bench (0.1.10).
+            var metallicPath = $"{folder}/{name}_MetallicSmooth.png";
+            if (AssetImporter.GetAtPath(metallicPath) is TextureImporter metallicImporter && metallicImporter.sRGBTexture)
+            {
+                metallicImporter.sRGBTexture = false; // in case it was imported before this postprocessor knew the name
+                metallicImporter.alphaSource = TextureImporterAlphaSource.FromInput;
+                metallicImporter.SaveAndReimport();
+            }
+            var metallicMap = AssetDatabase.LoadAssetAtPath<Texture2D>(metallicPath);
+            material.SetTexture("_MetallicGlossMap", metallicMap);
+            material.SetFloat("_SmoothnessTextureChannel", 0f);
+            if (metallicMap != null)
+            {
+                material.EnableKeyword("_METALLICSPECGLOSSMAP");
+                material.SetFloat("_Smoothness", 1f); // scales the map's alpha
+            }
+            else
+            {
+                material.DisableKeyword("_METALLICSPECGLOSSMAP");
+                material.SetFloat("_Smoothness", 0.15f);
+            }
             material.enableInstancing = true;
             EditorUtility.SetDirty(material);
 
