@@ -7,13 +7,15 @@ namespace ProteinUnderground.Tests
     public class GuideTests
     {
         [Test]
-        public void ThePlan_GoesInOrder_AndIsCompleteWithAllFiveSteps()
+        public void ThePlan_GoesInOrder_AndIsCompleteWithAllSixSteps()
         {
             var plan = PlanStep.None;
+            Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.MeetRon), "0.1.18: first, meet Big Ron for the loan");
+            plan |= PlanStep.MeetRon;
             Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.BuyGoods));
             plan |= PlanStep.BuyGoods | PlanStep.Pack;
             Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.GetPackaging), "the first step not done, even if a later one is");
-            Assert.That(GuideRules.DoneCount(plan), Is.EqualTo(2));
+            Assert.That(GuideRules.DoneCount(plan), Is.EqualTo(3));
             plan |= PlanStep.GetPackaging | PlanStep.Sell;
             Assert.That(GuideRules.IsComplete(plan), Is.False);
             Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.PayRon));

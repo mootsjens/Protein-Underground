@@ -39,6 +39,7 @@ namespace ProteinUnderground.Progress
         public string PlanTitle = "RON'S PLAN";
         public string[] PlanSteps =
         {
+            "Come and see me for a loan (behind the lock-up, off Cross Street)",
             "Buy eggs or milk from Granny Edda (south, through the checkpoint)",
             "Get packaging at the Green Leaf Co-op (Main Street)",
             "Pack a unit at a packing bench (E)",

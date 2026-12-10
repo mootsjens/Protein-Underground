@@ -18,6 +18,8 @@ namespace ProteinUnderground.Progress
                 var state = GameState.Instance;
                 if (director == null || state == null)
                     return string.Empty;
+                if (!director.LoanTaken)
+                    return "Big Ron's envelope  ·  nothing to pay yet: go and see him first (behind the lock-up, off Cross Street)";
                 return director.LoanPaidOff || director.LoanOwed <= 0
                     ? "Big Ron's envelope (paid off)"
                     : $"Pay Big Ron  ·  ${director.LoanOwed} owed by end of day {director.LoanDueDay}";

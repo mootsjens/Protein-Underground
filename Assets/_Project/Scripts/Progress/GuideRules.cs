@@ -12,6 +12,8 @@ namespace ProteinUnderground.Progress
         Pack = 4,
         Sell = 8,
         PayRon = 16,
+        /// <summary>Meet Big Ron for the loan (0.1.18): the crew starts with nothing.</summary>
+        MeetRon = 32,
     }
 
     /// <summary>Big Ron's teaching texts, in the order he checks them. Each is sent once per player (remembered on their PC).</summary>
@@ -51,8 +53,8 @@ namespace ProteinUnderground.Progress
     /// <summary>Ron's Plan and when Big Ron texts what (pure).</summary>
     public static class GuideRules
     {
-        public static readonly PlanStep[] Steps = { PlanStep.BuyGoods, PlanStep.GetPackaging, PlanStep.Pack, PlanStep.Sell, PlanStep.PayRon };
-        public const PlanStep All = PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell | PlanStep.PayRon;
+        public static readonly PlanStep[] Steps = { PlanStep.MeetRon, PlanStep.BuyGoods, PlanStep.GetPackaging, PlanStep.Pack, PlanStep.Sell, PlanStep.PayRon };
+        public const PlanStep All = PlanStep.MeetRon | PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell | PlanStep.PayRon;
 
         public const float HeatTipAt = 25f;
         public const float CurfewTipHour = 20f;
@@ -89,7 +91,8 @@ namespace ProteinUnderground.Progress
         public static PlanStep Migrate(int version, int saved, int reputation, bool loanPaidOff)
         {
             var plan = version >= 7 ? (PlanStep)saved & All : reputation > 0 ? PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell : PlanStep.None;
-            return loanPaidOff ? plan | PlanStep.PayRon : plan;
+            // Paying Ron back means you met him (0.1.18).
+            return loanPaidOff ? plan | PlanStep.PayRon | PlanStep.MeetRon : plan;
         }
 
         public static bool WasSent(long sent, GuideTip tip) => (sent & (1L << (int)tip)) != 0;

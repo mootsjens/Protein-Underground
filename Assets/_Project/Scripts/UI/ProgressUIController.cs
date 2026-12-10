@@ -162,6 +162,8 @@ namespace ProteinUnderground.UI
         /// <summary>One line about Big Ron's loan (HUD, phone goals).</summary>
         public static string LoanText(ProgressDirector director, int today)
         {
+            if (!director.LoanTaken)
+                return "No money. Meet Big Ron for a loan: behind the lock-up, off Cross Street (MAP).";
             if (director.LoanPaidOff || director.LoanOwed <= 0)
                 return "Big Ron's loan: paid off. Respect.";
             var daysLeft = ProgressRules.DaysLeft(today, director.LoanDueDay);
@@ -209,6 +211,8 @@ namespace ProteinUnderground.UI
                 case ProgressAnswer.UpgradeNoCash: text = "Not enough cash for that."; bad = true; break;
                 case ProgressAnswer.Washed: text = "You scrub the whey off. Clean as a kale leaf."; break;
                 case ProgressAnswer.NotDusty: text = "You wash your hands. Very hygienic. Very suspicious."; break;
+                case ProgressAnswer.LoanTaken: text = $"Big Ron peels off ${value} from a roll the size of a grapefruit. \"Don't spend it on vegetables.\""; break;
+                case ProgressAnswer.LoanAlreadyTaken: text = "\"One loan per customer. I'm generous, not stupid.\""; break;
                 case ProgressAnswer.GotDusty: text = "You're covered in whey! Officers will notice. Wash it off at a sink."; bad = true; break;
                 default: text = "That didn't work."; bad = true; break;
             }
@@ -218,7 +222,8 @@ namespace ProteinUnderground.UI
                 m_Dirty = true;
             }
             else
-                PhoneController.Toast(answer == ProgressAnswer.GotDusty ? "DUSTY" : answer.ToString().StartsWith("Upgrade") ? "Bolt & Brick" : "Home", text, bad);
+                PhoneController.Toast(answer == ProgressAnswer.GotDusty ? "DUSTY" : answer.ToString().StartsWith("Upgrade") ? "Bolt & Brick"
+                    : answer.ToString().StartsWith("Loan") || answer == ProgressAnswer.NothingOwed ? "Big Ron" : "Home", text, bad);
         }
 
         void OnUpgradeBought(int index, string buyer)
@@ -292,7 +297,7 @@ namespace ProteinUnderground.UI
             }
             var all = Mathf.Min(director.LoanOwed, state.Cash);
             AddRow(all >= director.LoanOwed ? "Pay it all back" : "Pay everything you've got",
-                all >= director.LoanOwed ? "Clear the debt. Unlocks the first row of the upgrade board." : "Every dollar the crew has right now.",
+                all >= director.LoanOwed ? "Clear the debt. Opens the Bolt & Brick catalogue." : "Every dollar the crew has right now.",
                 $"PAY ${all}", all > 0, () => director.RequestPayLoan(all));
         }
 

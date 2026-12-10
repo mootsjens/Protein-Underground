@@ -26,6 +26,8 @@ namespace ProteinUnderground.Progress
         Washed,
         NotDusty,
         GotDusty,
+        LoanTaken,
+        LoanAlreadyTaken,
     }
 
     /// <summary>A dusty player and when the dust wears off (game time).</summary>
@@ -57,6 +59,8 @@ namespace ProteinUnderground.Progress
         [SerializeField] ProgressSettings m_Settings;
         [Tooltip("Where Big Ron's envelope hangs in the garage (players pay there).")]
         [SerializeField] Transform m_LoanPoint;
+        [Tooltip("Where Big Ron stands (0.1.18): the crew meets him there for the loan.")]
+        [SerializeField] Transform m_RonPoint;
         [Tooltip("The upgrade corkboard in the garage.")]
         [SerializeField] Transform m_Board;
         [SerializeField] Transform[] m_Sinks = new Transform[0];
@@ -71,6 +75,7 @@ namespace ProteinUnderground.Progress
         readonly NetworkVariable<int> m_LoanOwed = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_LoanDueDay = new NetworkVariable<int>(7);
         readonly NetworkVariable<bool> m_LoanPaidOff = new NetworkVariable<bool>();
+        readonly NetworkVariable<bool> m_LoanTaken = new NetworkVariable<bool>();
         readonly NetworkVariable<int> m_LoanMissed = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_Upgrades = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_PermitUsedDay = new NetworkVariable<int>(-1);
@@ -100,7 +105,11 @@ namespace ProteinUnderground.Progress
         public int Rank => m_Settings != null ? ProgressRules.RankFor(m_Reputation.Value, m_Settings.Ranks) : 0;
 
         /// <summary>Ron's Plan: the steps the crew has done (paying Ron back counts once the loan is paid off).</summary>
-        public PlanStep Plan => (PlanStep)m_Plan.Value | (m_LoanPaidOff.Value ? PlanStep.PayRon : PlanStep.None);
+        public PlanStep Plan => (PlanStep)m_Plan.Value | (m_LoanPaidOff.Value ? PlanStep.PayRon : PlanStep.None)
+                                | (m_LoanTaken.Value ? PlanStep.MeetRon : PlanStep.None);
+        /// <summary>Whether the crew has met Big Ron and taken his loan (0.1.18).</summary>
+        public bool LoanTaken => m_LoanTaken.Value;
+        public Transform RonPoint => m_RonPoint;
         public int LoanOwed => m_LoanOwed.Value;
         public int LoanDueDay => m_LoanDueDay.Value;
         public bool LoanPaidOff => m_LoanPaidOff.Value;
@@ -166,6 +175,7 @@ namespace ProteinUnderground.Progress
             m_Upgrades.OnValueChanged += OnIntChanged;
             m_Plan.OnValueChanged += OnIntChanged;
             m_LoanPaidOff.OnValueChanged += OnBoolChanged;
+            m_LoanTaken.OnValueChanged += OnBoolChanged;
             m_Dust.OnListChanged += OnDustChanged;
             if (IsServer)
             {
@@ -173,11 +183,10 @@ namespace ProteinUnderground.Progress
                 DisguiseDirector.ServerGroceryBought += OnServerBoughtPackaging;
                 DisguiseDirector.ServerPacked += OnServerPacked;
                 Sales.SalesDirector.ServerDealDone += OnServerDealDone;
-                if (m_Settings != null)
-                {
-                    m_LoanOwed.Value = m_Settings.LoanAmount;
-                    m_LoanDueDay.Value = m_Settings.LoanDueDay;
-                }
+                // 0.1.18: nothing is owed until someone meets Big Ron (a save overrides this when it loads).
+                m_LoanTaken.Value = false;
+                m_LoanOwed.Value = 0;
+                m_LoanDueDay.Value = m_Settings != null ? m_Settings.LoanDueDay : 7;
                 HeatDirector.ServerArrested += OnServerArrested;
             }
             Changed?.Invoke();
@@ -191,6 +200,7 @@ namespace ProteinUnderground.Progress
             m_Upgrades.OnValueChanged -= OnIntChanged;
             m_Plan.OnValueChanged -= OnIntChanged;
             m_LoanPaidOff.OnValueChanged -= OnBoolChanged;
+            m_LoanTaken.OnValueChanged -= OnBoolChanged;
             m_Dust.OnListChanged -= OnDustChanged;
             HeatDirector.ServerArrested -= OnServerArrested;
             VendorNpc.ServerBought -= OnServerBoughtGoods;
@@ -222,6 +232,16 @@ namespace ProteinUnderground.Progress
         // ================================================================ requests (clients)
 
         public void RequestPayLoan(int amount) => PayLoanRpc(amount);
+
+        public void RequestTakeLoan() => TakeLoanRpc();
+
+        [Rpc(SendTo.Server)]
+        void TakeLoanRpc(RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var answer = ServerTakeLoan(sender, out var cash);
+            Answer(sender, answer, cash);
+        }
 
         public void RequestBuyUpgrade(int index) => BuyUpgradeRpc(index);
 
@@ -281,6 +301,31 @@ namespace ProteinUnderground.Progress
         }
 
         // ================================================================ host
+
+        ProgressAnswer ServerTakeLoan(ulong sender, out int cash)
+        {
+            cash = 0;
+            var state = GameState.Instance;
+            if (state == null || m_Settings == null)
+                return ProgressAnswer.Invalid;
+            if (m_LoanTaken.Value)
+                return ProgressAnswer.LoanAlreadyTaken;
+            if (m_RonPoint != null && !InteractionRules.IsClientInRange(NetworkManager, sender, m_RonPoint.position))
+                return ProgressAnswer.TooFar;
+            var terms = ProgressRules.TakeLoan(state.Day, m_Settings);
+            m_LoanTaken.Value = true;
+            m_LoanOwed.Value = terms.Owed;
+            m_LoanDueDay.Value = terms.DueDay;
+            m_LoanPaidOff.Value = terms.Owed <= 0;
+            state.AddCash(terms.Cash);
+            cash = terms.Cash;
+            var player = HeatDirector.FindPlayer(sender);
+            var name = player != null ? player.DisplayName : "Someone";
+            CrewTextRpc("Big Ron", m_Settings.LoanTakenText.Replace("{name}", name).Replace("{cash}", terms.Cash.ToString())
+                .Replace("{owed}", terms.Owed.ToString()).Replace("{day}", terms.DueDay.ToString()));
+            Changed?.Invoke();
+            return ProgressAnswer.LoanTaken;
+        }
 
         ProgressAnswer ServerPayLoan(ulong sender, int amount, out int paid)
         {
@@ -498,6 +543,7 @@ namespace ProteinUnderground.Progress
             data.LoanOwed = m_LoanOwed.Value;
             data.LoanDueDay = m_LoanDueDay.Value;
             data.LoanPaidOff = m_LoanPaidOff.Value;
+            data.LoanTaken = m_LoanTaken.Value;
             data.LoanMissed = m_LoanMissed.Value;
             data.Upgrades = m_Upgrades.Value;
             data.PermitUsedDay = m_PermitUsedDay.Value;
@@ -516,7 +562,9 @@ namespace ProteinUnderground.Progress
             m_ReputationAtDayStart = m_Reputation.Value;
             m_LoanOwed.Value = Math.Max(0, owed);
             m_LoanDueDay.Value = due;
-            m_LoanPaidOff.Value = data.LoanPaidOff || (data.Version >= 3 && owed <= 0);
+            // Saves from before 0.1.18 always had the loan.
+            m_LoanTaken.Value = data.Version < 10 || data.LoanTaken || data.LoanPaidOff;
+            m_LoanPaidOff.Value = data.LoanPaidOff || (data.Version >= 3 && m_LoanTaken.Value && owed <= 0);
             m_LoanMissed.Value = Math.Max(0, data.LoanMissed);
             m_PermitUsedDay.Value = data.Version >= 3 ? data.PermitUsedDay : -1;
             m_DmitriTexted = data.DmitriTexted;

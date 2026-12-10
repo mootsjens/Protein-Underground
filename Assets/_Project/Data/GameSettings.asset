@@ -15,7 +15,7 @@ MonoBehaviour:
   RealSecondsPerGameDay: 1200
   StartDay: 1
   StartHour: 7
-  StartingCash: 100
+  StartingCash: 0
   BackpackSlots: 6
   FridgeSlots: 12
   FridgeSpoilRate: 0.25

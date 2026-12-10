@@ -410,3 +410,13 @@ the view waits for the change before showing the next carton.
   it's put up (`PackingBench.Unlocked`).
 - **Saves** are version 9 (`HideoutRules.Migrate`): an older save with progress gets the garage bit and every piece's
   pre-0.1.17 garage pose; one without progress drops its 0.1.16 poses and starts in the lock-up.
+
+## Big Ron's loan (0.1.18)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Loan taken (`ProgressDirector.m_LoanTaken`), owed, due day, crew cash | Host | `TakeLoanRpc` from E on Big Ron (`BigRonNpc`): the host checks range to `m_RonPoint` and that it isn't taken yet, applies `ProgressRules.TakeLoan` (cash in, owed, due day) and texts the crew |
+
+- A new game starts with $0 (`GameSettings.StartingCash`) and nothing owed; `MeetRon` is the first step of Ron's Plan and
+  is derived from the synced flag. Ron turning towards the local player is presentation only.
+- **Saves** are version 10: `SaveData.LoanTaken`. Older saves count as taken.

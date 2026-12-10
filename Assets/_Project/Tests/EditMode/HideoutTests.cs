@@ -63,7 +63,7 @@ namespace ProteinUnderground.Tests
         public void CurrentSave_IsLeftAlone()
         {
             var data = new SaveData { Reputation = 300 };
-            Assert.That(data.Version, Is.EqualTo(9));
+            Assert.That(data.Version, Is.GreaterThanOrEqualTo(9));
             Assert.That(HideoutRules.Migrate(data, k_Garage, k_Pieces), Is.False);
             Assert.That(data.Upgrades, Is.Zero);
             Assert.That(data.Furniture, Is.Empty);

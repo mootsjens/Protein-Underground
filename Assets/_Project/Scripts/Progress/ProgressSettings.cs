@@ -41,8 +41,11 @@ namespace ProteinUnderground.Progress
         [Min(0)] public int ArrestReputationLoss = 8;
 
         [Header("Big Ron's loan")]
+        [Tooltip("What the crew owes Big Ron once he's lent them the money.")]
         [Min(0)] public int LoanAmount = 500;
-        [Tooltip("Pay it all back by the end of this day.")]
+        [Tooltip("What Big Ron actually hands over when you meet him (0.1.18). The rest is 'for his trouble'.")]
+        [Min(0)] public int LoanCash = 200;
+        [Tooltip("Days to pay it all back, counting the day you take it (taken on day 1: due by the end of day 7).")]
         [Min(1)] public int LoanDueDay = 7;
         [Tooltip("Added to what is still owed when a deadline passes (percent, at least $1).")]
         [Min(0f)] public float LateInterestPercent = 10f;
@@ -53,7 +56,10 @@ namespace ProteinUnderground.Progress
         public int LoanPaidReputation = 40;
         [Tooltip("Big Ron's texts when the deadline passes. {owed} = the new amount, {day} = the new deadline day.")]
         [TextArea] public string[] GuiltTrips = new string[0];
-        [TextArea] public string PaidOffText = "Paid in full. I'm not crying, you're crying. The upgrade board is open, kid.";
+        [TextArea] public string PaidOffText = "Paid in full. I'm not crying, you're crying. The Bolt & Brick catalogue is open, kid.";
+        [Tooltip("Big Ron's text to the whole crew when someone takes the loan. {name}, {cash}, {owed}, {day}.")]
+        [TextArea] public string LoanTakenText = "{name} came round. ${cash} in the crew pot, ${owed} back to me by the end of day {day}. " +
+                                                  "The other bit's for my trouble. Pay at my envelope in the lock-up.";
 
         [Header("Upgrades (order is saved: append only)")]
         public List<UpgradeDefinition> Upgrades = new List<UpgradeDefinition>();

@@ -133,6 +133,22 @@ namespace ProteinUnderground.Progress
         }
 
         /// <summary>Called when day <paramref name="endedDay"/> ends. A missed deadline adds interest and moves the deadline.</summary>
+        /// <summary>What meeting Big Ron gives the crew (0.1.18): cash in hand, what they owe and the day it's due.</summary>
+        public struct LoanTerms
+        {
+            public int Cash;
+            public int Owed;
+            public int DueDay;
+        }
+
+        /// <summary>The loan taken on <paramref name="today"/>: due at the end of the LoanDueDay-th day, counting today.</summary>
+        public static LoanTerms TakeLoan(int today, ProgressSettings s) => new LoanTerms
+        {
+            Cash = Math.Max(0, s.LoanCash),
+            Owed = Math.Max(0, s.LoanAmount),
+            DueDay = Math.Max(1, today) + Math.Max(1, s.LoanDueDay) - 1,
+        };
+
         public static DeadlineResult CheckDeadline(int endedDay, int owed, int dueDay, ProgressSettings s)
         {
             var result = new DeadlineResult { Owed = owed, DueDay = dueDay };
