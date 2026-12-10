@@ -1,0 +1,472 @@
+using System.Text;
+using ProteinUnderground.Economy;
+using ProteinUnderground.Player;
+using ProteinUnderground.Progress;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace ProteinUnderground.UI
+{
+    /// <summary>
+    /// Street rank and Big Ron's loan on the HUD (above the muscle box), the rank-up banner, and the two garage panels:
+    /// Big Ron's envelope (pay back the loan) and the upgrade corkboard. Display and requests only; the host decides.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    public class ProgressUIController : MonoBehaviour
+    {
+        const string k_Hidden = "hidden";
+        const float k_BannerSeconds = 6f;
+
+        enum Mode { None, Loan, Board, Tin }
+
+        static ProgressUIController s_Instance;
+
+        VisualElement m_Hud, m_Fill, m_Banner, m_Panel;
+        Label m_RankName, m_RankValue, m_LoanLine, m_DustLine, m_BannerRank, m_BannerSlogan, m_BannerUnlocks;
+        Label m_PanelTitle, m_PanelSubtitle, m_PanelStatus;
+        ScrollView m_Rows;
+        Button m_Close;
+        Mode m_Mode;
+        float m_BannerUntil;
+        float m_NextRefresh;
+        bool m_Dirty;
+        // The crew cash the open panel was built with: when it changes the PAY and BUY buttons need rebuilding.
+        int m_PanelCash = int.MinValue;
+
+        public static void OpenLoan() => s_Instance?.Open(Mode.Loan);
+
+        public static void OpenBoard() => s_Instance?.Open(Mode.Board);
+
+        public static void OpenTin() => s_Instance?.Open(Mode.Tin);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_Instance = null;
+
+        void OnEnable()
+        {
+            s_Instance = this;
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            m_Hud = root.Q("progressHud");
+            m_Fill = root.Q("rankFill");
+            m_RankName = root.Q<Label>("rankName");
+            m_RankValue = root.Q<Label>("rankValue");
+            m_LoanLine = root.Q<Label>("loanLine");
+            m_DustLine = root.Q<Label>("dustLine");
+            m_Banner = root.Q("rankBanner");
+            m_BannerRank = root.Q<Label>("bannerRank");
+            m_BannerSlogan = root.Q<Label>("bannerSlogan");
+            m_BannerUnlocks = root.Q<Label>("bannerUnlocks");
+            m_Panel = root.Q("progressPanel");
+            m_PanelTitle = root.Q<Label>("panelTitle");
+            m_PanelSubtitle = root.Q<Label>("panelSubtitle");
+            m_PanelStatus = root.Q<Label>("panelStatus");
+            m_Rows = root.Q<ScrollView>("panelRows");
+            m_Close = root.Q<Button>("panelClose");
+            if (m_Close != null)
+                m_Close.clicked += Close;
+            ProgressDirector.Changed += OnChanged;
+            ProgressDirector.RankReached += OnRankReached;
+            ProgressDirector.Answered += OnAnswered;
+            ProgressDirector.UpgradeBought += OnUpgradeBought;
+            Runners.RunnerDirector.Changed += OnChanged;
+            Runners.RunnerDirector.Answered += OnRunnerAnswered;
+        }
+
+        void OnDisable()
+        {
+            if (m_Close != null)
+                m_Close.clicked -= Close;
+            ProgressDirector.Changed -= OnChanged;
+            ProgressDirector.RankReached -= OnRankReached;
+            ProgressDirector.Answered -= OnAnswered;
+            ProgressDirector.UpgradeBought -= OnUpgradeBought;
+            Runners.RunnerDirector.Changed -= OnChanged;
+            Runners.RunnerDirector.Answered -= OnRunnerAnswered;
+            if (m_Mode != Mode.None)
+                Close();
+            if (s_Instance == this)
+                s_Instance = null;
+        }
+
+        void OnChanged() => m_Dirty = true;
+
+        // ================================================================ per frame
+
+        void Update()
+        {
+            var director = ProgressDirector.Instance;
+            var state = GameState.Instance;
+            var inGame = director != null && director.IsSpawned && director.Settings != null && state != null && state.IsSpawned
+                         && FirstPersonController.Local != null;
+            if (!inGame)
+            {
+                if (m_Mode != Mode.None)
+                    Close();
+                SetVisible(m_Hud, false);
+                SetVisible(m_Banner, false);
+                return;
+            }
+
+            SetVisible(m_Hud, !PanelState.IsOpen && !PackingSession.IsPacking);
+            if (m_BannerUntil > 0f && Time.unscaledTime > m_BannerUntil)
+            {
+                m_BannerUntil = 0f;
+                SetVisible(m_Banner, false);
+            }
+
+            if (m_Mode != Mode.None)
+            {
+                var keyboard = Keyboard.current;
+                var pad = Gamepad.current;
+                if ((keyboard != null && keyboard.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame))
+                {
+                    Close();
+                    return;
+                }
+            }
+
+            if (Time.unscaledTime < m_NextRefresh && !m_Dirty)
+                return;
+            m_NextRefresh = Time.unscaledTime + 0.25f;
+            RefreshHud(director, state);
+            if (m_Mode != Mode.None && state.Cash != m_PanelCash)
+                m_Dirty = true;
+            if (m_Dirty && m_Mode != Mode.None)
+                RebuildPanel();
+            m_Dirty = false;
+        }
+
+        void RefreshHud(ProgressDirector director, GameState state)
+        {
+            var s = director.Settings;
+            var rank = director.Rank;
+            var rep = director.Reputation;
+            var next = ProgressRules.NextThreshold(rep, s.Ranks);
+            m_RankName.text = ProgressRules.RankName(rank, s.Ranks).ToUpperInvariant();
+            m_RankValue.text = next >= 0 ? $"{rep}/{next} rep" : $"{rep} rep  ·  top rank";
+            m_Fill.style.width = Length.Percent(ProgressRules.RankProgress(rep, s.Ranks) * 100f);
+
+            m_LoanLine.text = LoanText(director, state.Day);
+            var daysLeft = ProgressRules.DaysLeft(state.Day, director.LoanDueDay);
+            m_LoanLine.EnableInClassList("loan-line--late", !director.LoanPaidOff && director.LoanOwed > 0 && daysLeft <= 1);
+            m_LoanLine.EnableInClassList("loan-line--paid", director.LoanPaidOff);
+
+            var local = Unity.Netcode.NetworkManager.Singleton != null ? Unity.Netcode.NetworkManager.Singleton.LocalClientId : 0UL;
+            var dusty = ProgressDirector.IsDusty(local);
+            SetVisible(m_DustLine, dusty);
+            if (dusty)
+                m_DustLine.text = "DUSTY: officers notice you faster. Wash at a sink (lock-up, Edda's kitchen).";
+        }
+
+        /// <summary>One line about Big Ron's loan (HUD, phone goals).</summary>
+        public static string LoanText(ProgressDirector director, int today)
+        {
+            if (!director.LoanTaken)
+                return "No money. Meet Big Ron for a loan: behind the lock-up, off Cross Street (MAP).";
+            if (director.LoanPaidOff || director.LoanOwed <= 0)
+                return "Big Ron's loan: paid off. Respect.";
+            var daysLeft = ProgressRules.DaysLeft(today, director.LoanDueDay);
+            var when = daysLeft <= 1 ? "TODAY" : $"{daysLeft} days left";
+            return $"Big Ron: ${director.LoanOwed} by end of day {director.LoanDueDay} ({when})";
+        }
+
+        // ================================================================ banner and notices
+
+        void OnRankReached(int rank)
+        {
+            var director = ProgressDirector.Instance;
+            var s = director != null ? director.Settings : null;
+            if (s == null || rank < 0 || rank >= s.Ranks.Count)
+                return;
+            var definition = s.Ranks[rank];
+            m_BannerRank.text = definition.Name.ToUpperInvariant();
+            m_BannerSlogan.text = definition.Slogan;
+            m_BannerUnlocks.text = string.IsNullOrEmpty(definition.Unlocks) ? string.Empty : "Unlocked: " + definition.Unlocks.Replace("\n", "  ·  ");
+            SetVisible(m_Banner, true);
+            m_BannerUntil = Time.unscaledTime + k_BannerSeconds;
+            Audio.GameAudio.PlayLocal(Audio.SoundId.TvJingle);
+            m_Dirty = true;
+        }
+
+        void OnAnswered(ProgressAnswer answer, int value)
+        {
+            var director = ProgressDirector.Instance;
+            var upgrade = director != null && director.Settings != null && value >= 0 && value < director.Settings.Upgrades.Count
+                ? director.Settings.Upgrades[value]
+                : null;
+            string text;
+            var bad = false;
+            switch (answer)
+            {
+                case ProgressAnswer.LoanPaid: text = $"You slip ${value} into Big Ron's envelope."; break;
+                case ProgressAnswer.LoanPaidOff: text = $"${value} in the envelope. Big Ron's loan is PAID OFF!"; break;
+                case ProgressAnswer.NothingOwed: text = "You don't owe Big Ron anything. He's almost proud."; break;
+                case ProgressAnswer.NoCash: text = "The crew has no cash to pay with."; bad = true; break;
+                case ProgressAnswer.TooFar: text = "Too far away."; bad = true; break;
+                case ProgressAnswer.UpgradeBought: text = upgrade != null ? BoughtLine(upgrade, "You") : "Bought."; break;
+                case ProgressAnswer.UpgradeAlreadyOwned: text = "The crew already has that."; break;
+                case ProgressAnswer.UpgradeRankTooLow: text = "Your street rank is too low for that."; bad = true; break;
+                case ProgressAnswer.UpgradeLoanNotPaid: text = "Pay off Big Ron's loan first."; bad = true; break;
+                case ProgressAnswer.UpgradeNoCash: text = "Not enough cash for that."; bad = true; break;
+                case ProgressAnswer.Washed: text = "You scrub the whey off. Clean as a kale leaf."; break;
+                case ProgressAnswer.NotDusty: text = "You wash your hands. Very hygienic. Very suspicious."; break;
+                case ProgressAnswer.LoanTaken: text = $"Big Ron peels off ${value} from a roll the size of a grapefruit. \"Don't spend it on vegetables.\""; break;
+                case ProgressAnswer.LoanAlreadyTaken: text = "\"One loan per customer. I'm generous, not stupid.\""; break;
+                case ProgressAnswer.GotDusty: text = "You're covered in whey! Officers will notice. Wash it off at a sink."; bad = true; break;
+                default: text = "That didn't work."; bad = true; break;
+            }
+            if (m_Mode != Mode.None)
+            {
+                m_PanelStatus.text = text;
+                m_Dirty = true;
+            }
+            else
+                PhoneController.Toast(answer == ProgressAnswer.GotDusty ? "DUSTY" : answer.ToString().StartsWith("Upgrade") ? "Bolt & Brick"
+                    : answer.ToString().StartsWith("Loan") || answer == ProgressAnswer.NothingOwed ? "Big Ron" : "Home", text, bad);
+        }
+
+        void OnUpgradeBought(int index, string buyer)
+        {
+            var director = ProgressDirector.Instance;
+            if (director == null || director.Settings == null || index < 0 || index >= director.Settings.Upgrades.Count)
+                return;
+            // The buyer gets their own answer (OnAnswered); everyone else hears it here.
+            var local = Unity.Netcode.NetworkManager.Singleton;
+            if (local != null && local.LocalClient?.PlayerObject != null
+                && local.LocalClient.PlayerObject.GetComponent<PlayerIdentity>()?.DisplayName.Value.ToString() == buyer)
+                return;
+            PhoneController.Toast("Bolt & Brick", BoughtLine(director.Settings.Upgrades[index], buyer), false);
+            m_Dirty = true;
+        }
+
+        // ================================================================ panels
+
+        void Open(Mode mode)
+        {
+            var director = ProgressDirector.Instance;
+            if (director == null || !director.IsSpawned || director.Settings == null || m_Mode != Mode.None || !PanelState.TryOpen(this))
+                return;
+            m_Mode = mode;
+            m_PanelStatus.text = string.Empty;
+            SetVisible(m_Panel, true);
+            RebuildPanel();
+        }
+
+        void Close()
+        {
+            m_Mode = Mode.None;
+            SetVisible(m_Panel, false);
+            PanelState.Close(this);
+        }
+
+        void RebuildPanel()
+        {
+            var director = ProgressDirector.Instance;
+            var state = GameState.Instance;
+            if (director == null || state == null)
+                return;
+            m_PanelCash = state.Cash;
+            var focused = m_Rows.focusController?.focusedElement as Button;
+            var focusedText = focused != null ? focused.text : null;
+            m_Rows.Clear();
+            if (m_Mode == Mode.Loan)
+                BuildLoan(director, state);
+            else if (m_Mode == Mode.Tin)
+                BuildTin(state);
+            else
+                BuildBoard(director, state);
+            m_Rows.schedule.Execute(() => RestoreFocus(focusedText));
+        }
+
+        void BuildLoan(ProgressDirector director, GameState state)
+        {
+            m_PanelTitle.text = "BIG RON'S ENVELOPE";
+            if (director.LoanPaidOff || director.LoanOwed <= 0)
+            {
+                m_PanelSubtitle.text = "\"Paid in full. I always knew you had it in you. Mostly.\"";
+                return;
+            }
+            m_PanelSubtitle.text = $"\"Five hundred to get you started, kid. Pay me back by the end of day {director.LoanDueDay}. " +
+                                   "Bits at a time is fine. Never is not.\"\n\n" +
+                                   $"Owed: ${director.LoanOwed}  ·  crew cash: ${state.Cash}  ·  {LoanText(director, state.Day)}";
+            foreach (var amount in new[] { 50, 100, 250 })
+            {
+                if (amount < director.LoanOwed)
+                    AddRow($"Pay ${amount}", "A token of good faith.", $"PAY ${amount}", state.Cash >= amount, () => director.RequestPayLoan(amount));
+            }
+            var all = Mathf.Min(director.LoanOwed, state.Cash);
+            AddRow(all >= director.LoanOwed ? "Pay it all back" : "Pay everything you've got",
+                all >= director.LoanOwed ? "Clear the debt. Opens the Bolt & Brick catalogue." : "Every dollar the crew has right now.",
+                $"PAY ${all}", all > 0, () => director.RequestPayLoan(all));
+        }
+
+        void BuildTin(GameState state)
+        {
+            var runners = Runners.RunnerDirector.Instance;
+            m_PanelTitle.text = "WAGE TIN";
+            if (runners == null || runners.Settings == null)
+            {
+                m_PanelSubtitle.text = "An empty biscuit tin. Somebody ate the biscuits.";
+                return;
+            }
+            var wages = runners.TomorrowsWages();
+            m_PanelSubtitle.text = (runners.Count > 0
+                                       ? $"Every morning each runner takes their wage from this tin. No wage, no work; three days unpaid and they quit.\n\n"
+                                       : "Hired runners take their wages from this tin every morning. Loyal customers offer to run for you once you're a Hustler.\n\n")
+                                   + $"In the tin: ${runners.Tin}  ·  tomorrow's wages: ${wages}  ·  crew cash: ${state.Cash}";
+            foreach (var amount in runners.Settings.DepositAmounts)
+                AddRow($"Put in ${amount}", "From the crew's cash.", $"PUT IN ${amount}", state.Cash >= amount, () => runners.RequestTin(amount));
+            var shortfall = Mathf.Max(0, wages - runners.Tin);
+            if (shortfall > 0)
+                AddRow("Cover tomorrow's wages", $"Tops the tin up to ${wages}.", $"PUT IN ${shortfall}", state.Cash >= shortfall,
+                    () => runners.RequestTin(shortfall));
+            AddRow("Take it all out", "Back into the crew's cash.", $"TAKE ${runners.Tin}", runners.Tin > 0, () => runners.RequestTin(0));
+        }
+
+        void OnRunnerAnswered(Runners.RunnerAnswer answer, string value)
+        {
+            var text = Runners.RunnerText.Answer(answer, value, out var bad);
+            if (m_Mode == Mode.Tin)
+            {
+                m_PanelStatus.text = text;
+                m_Dirty = true;
+            }
+            else
+                PhoneController.Toast("Crew", text, bad);
+        }
+
+        static string BoughtLine(UpgradeDefinition entry, string buyer) => entry.Kind switch
+        {
+            CatalogueKind.Furniture => $"{buyer} ordered a {entry.DisplayName.ToLowerInvariant()}. It's in a flat-pack box outside the lock-up door: carry it in and put it up (E).",
+            CatalogueKind.Property => $"{buyer} bought {entry.DisplayName.ToLowerInvariant()}! The roller door's up. Carry your stuff over, or fill it with new things.",
+            _ => $"{buyer} bought {entry.DisplayName}.",
+        };
+
+        void BuildBoard(ProgressDirector director, GameState state)
+        {
+            var s = director.Settings;
+            m_PanelTitle.text = "BOLT & BRICK HARDWARE";
+            m_PanelSubtitle.text = $"\"No questions. Some answers.\"  ·  paid from crew cash: ${state.Cash}  ·  rank: {ProgressRules.RankName(director.Rank, s.Ranks)}";
+            for (var i = 0; i < s.Upgrades.Count; i++)
+            {
+                var upgrade = s.Upgrades[i];
+                if (upgrade == null)
+                    continue;
+                var index = i;
+                var result = ProgressRules.CanBuy(s.Upgrades, i, director.UpgradeMask, director.Rank, director.LoanPaidOff, state.Cash);
+                var kind = upgrade.Kind switch
+                {
+                    CatalogueKind.Furniture => "flat-pack, left at your door",
+                    CatalogueKind.Property => "property",
+                    _ => "works at once",
+                };
+                var detail = $"${upgrade.Cost}  ·  {kind}  ·  {upgrade.Description}";
+                switch (result)
+                {
+                    case UpgradeResult.AlreadyOwned:
+                        AddRow(upgrade.DisplayName, detail, "OWNED", false, null, owned: true);
+                        break;
+                    case UpgradeResult.LoanNotPaid:
+                        AddRow(upgrade.DisplayName, detail, "Pay off Big Ron first", false, null);
+                        break;
+                    case UpgradeResult.RankTooLow:
+                        AddRow(upgrade.DisplayName, detail, $"Needs rank {ProgressRules.RankName(upgrade.RequiredRank, s.Ranks)}", false, null);
+                        break;
+                    default:
+                        AddRow(upgrade.DisplayName, detail, $"BUY ${upgrade.Cost}", result == UpgradeResult.Ok, () => director.RequestBuyUpgrade(index));
+                        break;
+                }
+            }
+        }
+
+        void AddRow(string name, string detail, string action, bool enabled, System.Action onClick, bool owned = false)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("progress-row");
+            if (owned)
+                row.AddToClassList("progress-row--owned");
+            var text = new VisualElement();
+            text.AddToClassList("progress-row-text");
+            var nameLabel = new Label(name);
+            nameLabel.AddToClassList("progress-row-name");
+            var detailLabel = new Label(detail);
+            detailLabel.AddToClassList("progress-row-detail");
+            text.Add(nameLabel);
+            text.Add(detailLabel);
+            row.Add(text);
+            if (onClick != null)
+            {
+                var button = new Button(onClick) { text = action };
+                button.AddToClassList("game-button");
+                button.AddToClassList("progress-row-button");
+                button.SetEnabled(enabled);
+                row.Add(button);
+            }
+            else
+            {
+                var stateLabel = new Label(action);
+                stateLabel.AddToClassList("progress-row-state");
+                row.Add(stateLabel);
+            }
+            m_Rows.Add(row);
+        }
+
+        void RestoreFocus(string focusedText)
+        {
+            Button first = null;
+            Button match = null;
+            m_Rows.Query<Button>().ForEach(b =>
+            {
+                if (!b.enabledSelf)
+                    return;
+                first ??= b;
+                if (focusedText != null && b.text == focusedText)
+                    match = b;
+            });
+            var target = match ?? first ?? m_Close;
+            target?.Focus();
+        }
+
+        static void SetVisible(VisualElement element, bool visible)
+        {
+            if (element != null)
+                element.EnableInClassList(k_Hidden, !visible);
+        }
+
+        /// <summary>The Rank tab on the phone: rank, what each rank unlocks, and the crew's goals.</summary>
+        public static string RankTabText(ProgressDirector director, GameState state)
+        {
+            var s = director.Settings;
+            var text = new StringBuilder();
+            var rep = director.Reputation;
+            var next = ProgressRules.NextThreshold(rep, s.Ranks);
+            text.Append($"<b>{ProgressRules.RankName(director.Rank, s.Ranks).ToUpperInvariant()}</b>  ·  {rep} rep");
+            text.Append(next >= 0 ? $"  ·  {next - rep} to {ProgressRules.RankName(director.Rank + 1, s.Ranks)}\n" : "  ·  top rank\n");
+            text.Append("Rep comes from deals (more when on time and packed Neat or better), happy customers and street sales. Arrests cost some.\n\n");
+            text.Append("<b>GOALS</b>\n");
+            text.Append(director.LoanPaidOff ? "✓ " : "• ").Append(LoanText(director, state.Day)).Append('\n');
+            if (next >= 0)
+                text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
+            if (director.Rank >= s.WheyRank)
+                text.Append("• Dmitri sells whey at the old rail yard (east of the wall)\n");
+            var owned = 0;
+            for (var i = 0; i < s.Upgrades.Count; i++)
+            {
+                if (director.Owns(i))
+                    owned++;
+            }
+            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Bolt & Brick catalogue (phone app): {owned}/{s.Upgrades.Count} bought\n\n");
+            text.Append("<b>RANKS</b>\n");
+            for (var i = 0; i < s.Ranks.Count; i++)
+            {
+                var rank = s.Ranks[i];
+                text.Append(i <= director.Rank ? "✓ " : "  ").Append($"<b>{rank.Name}</b> ({rank.Threshold} rep)");
+                if (!string.IsNullOrEmpty(rank.Unlocks))
+                    text.Append(": ").Append(rank.Unlocks.Replace("\n", ", "));
+                text.Append('\n');
+            }
+            return text.ToString();
+        }
+    }
+}

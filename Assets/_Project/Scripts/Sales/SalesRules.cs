@@ -1,0 +1,341 @@
+using System;
+using System.Collections.Generic;
+using ProteinUnderground.Economy;
+
+namespace ProteinUnderground.Sales
+{
+    public enum CounterOutcome
+    {
+        Invalid,
+        Accepted,
+        Refused,
+    }
+
+    public struct DealOutcome
+    {
+        public int Payment;
+        public int Tip;
+        public int LoyaltyDelta;
+        public bool Late;
+    }
+
+    /// <summary>
+    /// Pure selling rules: order creation, answers and counter-offers, timing, deal checks, payment,
+    /// loyalty and referrals. Random numbers come in as 0-1 rolls so every rule is testable.
+    /// </summary>
+    public static class SalesRules
+    {
+        public const int MaxLoyalty = 100;
+
+        public static double Hours(float hours) => hours / 24.0;
+
+        public static double HourOfDay(double gameTime) => (gameTime - Math.Floor(gameTime)) * 24.0;
+
+        public static bool IsOrderingHour(double now, SalesSettings s)
+        {
+            var hour = HourOfDay(now);
+            return hour >= s.OrdersFromHour && hour < s.OrdersUntilHour;
+        }
+
+        /// <summary>Game days until this customer's next order. Loyal customers order more often.</summary>
+        public static double NextOrderDelay(int loyalty, SalesSettings s, float jitterRoll)
+        {
+            var frequency = 1f + Clamp01(loyalty / (float)MaxLoyalty) * s.LoyaltyFrequencyBonus;
+            var jitter = 1f + (Clamp01(jitterRoll) * 2f - 1f) * s.OrderTimeJitter;
+            return Hours(s.BaseHoursBetweenOrders / frequency * jitter);
+        }
+
+        /// <summary>Builds a pending order. False when the customer wants nothing the catalog sells.</summary>
+        /// <summary>Whether a product (catalog index) is up for sale on Flexlist (0.1.19): a bit per index.</summary>
+        public static bool IsListed(int listedMask, int productIndex) =>
+            productIndex >= 0 && productIndex < 31 && (listedMask & (1 << productIndex)) != 0;
+
+        public static int WithListed(int listedMask, int productIndex, bool listed) =>
+            productIndex < 0 || productIndex >= 31 ? listedMask : listed ? listedMask | (1 << productIndex) : listedMask & ~(1 << productIndex);
+
+        /// <summary>Everything listed: what saves from before Flexlist get, so nothing changes for them.</summary>
+        public const int AllListed = int.MaxValue;
+
+        public static bool TryCreateOrder(int id, int customerIndex, CustomerDefinition customer, ProductCatalog catalog,
+            double now, int spotIndex, SalesSettings s, float productRoll, float quantityRoll, float priceRoll, float leadRoll,
+            out Order order, Predicate<ProductDefinition> isAvailable = null)
+        {
+            order = default;
+            if (customer == null || customer.WantedProducts.Count == 0)
+                return false;
+            // Products not unlocked yet (whey before Dmitri) are left out; a customer who only wants those orders nothing.
+            var wanted = new List<ProductDefinition>(customer.WantedProducts.Count);
+            foreach (var candidate in customer.WantedProducts)
+            {
+                if (candidate != null && (isAvailable == null || isAvailable(candidate)))
+                    wanted.Add(candidate);
+            }
+            if (wanted.Count == 0)
+                return false;
+            var product = wanted[Pick(wanted.Count, productRoll)];
+            var productIndex = catalog.IndexOf(product);
+            if (productIndex < 0)
+                return false;
+
+            var minQ = Math.Max(1, customer.MinQuantity);
+            var maxQ = Math.Max(minQ, customer.MaxQuantity);
+            var quantity = minQ + Pick(maxQ - minQ + 1, quantityRoll);
+            var factor = s.MinPriceFactor + (s.MaxPriceFactor - s.MinPriceFactor) * Clamp01(priceRoll);
+            var unitPrice = Math.Max(1, (int)Math.Round(product.BaseSellPrice * factor));
+            // Stay within budget: fewer units first, then a lower price for a single unit.
+            while (quantity > 1 && unitPrice * quantity > customer.BudgetPerOrder)
+                quantity--;
+            var price = Math.Min(unitPrice * quantity, customer.BudgetPerOrder);
+
+            var lead = s.MinLeadHours + (Math.Max(s.MinLeadHours, s.MaxLeadHours) - s.MinLeadHours) * Clamp01(leadRoll);
+            var start = now + Hours(lead);
+            order = new Order
+            {
+                Id = id,
+                CustomerIndex = customerIndex,
+                ProductIndex = productIndex,
+                Quantity = quantity,
+                Price = price,
+                SpotIndex = spotIndex,
+                CreatedAt = now,
+                WindowStart = start,
+                WindowEnd = start + Hours(s.WindowHours),
+                State = OrderState.Pending,
+            };
+            return true;
+        }
+
+        // ---------------------------------------------------------------- answers
+
+        public static float CounterChance(int percent, float haggleTolerance, int loyalty, SalesSettings s) =>
+            Clamp01(s.CounterBaseChance
+                    + (Clamp01(haggleTolerance) - 0.5f) * 2f * s.CounterHaggleWeight * 0.5f
+                    + Clamp01(loyalty / (float)MaxLoyalty) * s.CounterLoyaltyWeight
+                    - percent * s.CounterPenaltyPerPercent);
+
+        public static int PercentFor(OrderResponse response) =>
+            response == OrderResponse.Counter10 ? 10 : response == OrderResponse.Counter25 ? 25 : 0;
+
+        /// <summary>
+        /// A counter-offer on a pending order. Accepted: the price goes up and the order is on.
+        /// Refused: the order stays pending at the old price and cannot be countered again.
+        /// </summary>
+        public static CounterOutcome ResolveCounter(ref Order order, int percent, float haggleTolerance, int loyalty,
+            float roll, SalesSettings s)
+        {
+            if (order.State != OrderState.Pending || order.Countered || percent <= 0)
+                return CounterOutcome.Invalid;
+            order.Countered = true;
+            if (Clamp01(roll) >= CounterChance(percent, haggleTolerance, loyalty, s))
+                return CounterOutcome.Refused;
+            order.Price = (int)Math.Round(order.Price * (1 + percent / 100.0));
+            order.State = OrderState.Accepted;
+            return CounterOutcome.Accepted;
+        }
+
+        public static bool Accept(ref Order order)
+        {
+            if (order.State != OrderState.Pending)
+                return false;
+            order.State = OrderState.Accepted;
+            return true;
+        }
+
+        public static bool Decline(ref Order order)
+        {
+            if (order.State != OrderState.Pending)
+                return false;
+            order.State = OrderState.Declined;
+            return true;
+        }
+
+        /// <summary>Lapses unanswered orders and missed meetings. True when the state changed.</summary>
+        public static bool Expire(ref Order order, double now, SalesSettings s)
+        {
+            if (order.State == OrderState.Pending && now > order.CreatedAt + Hours(s.ResponseHours))
+            {
+                order.State = OrderState.Ignored;
+                return true;
+            }
+            if (order.State == OrderState.Accepted && now > order.WindowEnd + Hours(s.LateGraceHours))
+            {
+                order.State = OrderState.Missed;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>The customer heads out or waits at the spot from shortly before the window until the grace runs out.</summary>
+        public static bool CustomerShouldBeAtMeeting(in Order order, double now, SalesSettings s) =>
+            order.State == OrderState.Accepted
+            && now >= order.WindowStart - Hours(s.TravelLeadHours)
+            && now <= order.WindowEnd + Hours(s.LateGraceHours);
+
+        // ---------------------------------------------------------------- deals
+
+        public static DealResult ValidateDeal(in Order order, double now, SalesSettings s, float playerDistanceToSpot,
+            bool customerAtSpot, ItemStack[] backpack, ProductCatalog catalog)
+        {
+            if (order.Id <= 0)
+                return DealResult.NoSuchOrder;
+            if (order.State != OrderState.Accepted)
+                return DealResult.NotAccepted;
+            if (now < order.WindowStart)
+                return DealResult.TooEarly;
+            if (now > order.WindowEnd + Hours(s.LateGraceHours))
+                return DealResult.TooLate;
+            if (playerDistanceToSpot > s.MeetingRadius)
+                return DealResult.WrongPlace;
+            if (!customerAtSpot)
+                return DealResult.CustomerNotThere;
+            if (CountFresh(backpack, order.ProductIndex, now) < order.Quantity)
+                return CountSpoiled(backpack, order.ProductIndex, now) > 0 ? DealResult.SpoiledStock : DealResult.MissingStock;
+            return catalog.Get(order.ProductIndex) == null ? DealResult.NoSuchOrder : DealResult.Ok;
+        }
+
+        public static int CountFresh(ItemStack[] slots, int productIndex, double now)
+        {
+            var count = 0;
+            foreach (var stack in slots)
+            {
+                if (!stack.IsEmpty && stack.ProductIndex == productIndex && !Spoilage.IsSpoiled(stack, now))
+                    count += stack.Quantity;
+            }
+            return count;
+        }
+
+        public static int CountSpoiled(ItemStack[] slots, int productIndex, double now)
+        {
+            var count = 0;
+            foreach (var stack in slots)
+            {
+                if (!stack.IsEmpty && stack.ProductIndex == productIndex && Spoilage.IsSpoiled(stack, now))
+                    count += stack.Quantity;
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// Removes fresh units, oldest first (so the stock closest to spoiling goes first).
+        /// Returns the average share of shelf life left on what was taken (1 = brand new). All or nothing.
+        /// </summary>
+        public static bool TryTakeFresh(ItemStack[] slots, int productIndex, int quantity, double now, float spoilRate,
+            float shelfLifeDays, out double freshShare)
+        {
+            freshShare = 0;
+            if (quantity <= 0 || CountFresh(slots, productIndex, now) < quantity)
+                return false;
+
+            var remaining = quantity;
+            var freshSum = 0.0;
+            while (remaining > 0)
+            {
+                var best = -1;
+                for (var i = 0; i < slots.Length; i++)
+                {
+                    var stack = slots[i];
+                    if (stack.IsEmpty || stack.ProductIndex != productIndex || Spoilage.IsSpoiled(stack, now))
+                        continue;
+                    if (best < 0 || stack.SpoilAt < slots[best].SpoilAt)
+                        best = i;
+                }
+                var take = Math.Min(remaining, slots[best].Quantity);
+                var share = Spoilage.FreshDaysLeft(slots[best], now, spoilRate) / Math.Max(0.01, shelfLifeDays);
+                freshSum += Math.Min(1.0, share) * take;
+                slots[best].Quantity -= take;
+                if (slots[best].Quantity <= 0)
+                    slots[best] = ItemStack.Empty;
+                remaining -= take;
+            }
+            freshShare = freshSum / quantity;
+            return true;
+        }
+
+        public static int Tip(int price, double freshShare, SalesSettings s)
+        {
+            if (freshShare >= s.VeryFreshShare)
+                return (int)Math.Round(price * (double)s.VeryFreshTip, MidpointRounding.AwayFromZero);
+            if (freshShare >= s.FreshShare)
+                return (int)Math.Round(price * (double)s.FreshTip, MidpointRounding.AwayFromZero);
+            return 0;
+        }
+
+        /// <summary>Completes a validated deal: takes the stock and works out the payment and loyalty change.</summary>
+        public static bool TryCompleteDeal(ref Order order, ItemStack[] backpack, double now, float backpackSpoilRate,
+            ProductCatalog catalog, SalesSettings s, out DealOutcome outcome)
+        {
+            outcome = default;
+            var product = catalog.Get(order.ProductIndex);
+            if (order.State != OrderState.Accepted || product == null)
+                return false;
+            if (!TryTakeFresh(backpack, order.ProductIndex, order.Quantity, now, backpackSpoilRate, product.ShelfLifeDays, out var share))
+                return false;
+
+            var late = now > order.WindowEnd;
+            outcome.Late = late;
+            outcome.Tip = late ? 0 : Tip(order.Price, share, s);
+            outcome.Payment = order.Price + outcome.Tip;
+            outcome.LoyaltyDelta = late ? s.LoyaltyLateDeal : s.LoyaltyOnTimeDeal;
+            order.State = OrderState.Completed;
+            return true;
+        }
+
+        public static int ApplyLoyalty(int loyalty, int delta) => Math.Max(0, Math.Min(MaxLoyalty, loyalty + delta));
+
+        public static int LoyaltyChangeFor(OrderState newState, SalesSettings s)
+        {
+            switch (newState)
+            {
+                case OrderState.Declined: return s.LoyaltyDeclined;
+                case OrderState.Ignored: return s.LoyaltyIgnored;
+                case OrderState.Missed: return s.LoyaltyMissedDeal;
+                default: return 0;
+            }
+        }
+
+        // ---------------------------------------------------------------- referrals
+
+        /// <summary>Indices of this customer's referrals that the loyalty now unlocks and that were not given yet.</summary>
+        public static List<int> NewReferrals(CustomerDefinition customer, int loyalty, int givenMask)
+        {
+            var result = new List<int>();
+            if (customer == null)
+                return result;
+            for (var i = 0; i < customer.Referrals.Count && i < 31; i++)
+            {
+                var referral = customer.Referrals[i];
+                if (referral.Customer != null && (givenMask & (1 << i)) == 0 && loyalty >= referral.LoyaltyThreshold)
+                    result.Add(i);
+            }
+            return result;
+        }
+
+        // ---------------------------------------------------------------- watchers
+
+        public static float WatcherRange(float paranoia, SalesSettings s) =>
+            s.WatcherRangeCalm + (s.WatcherRangeParanoid - s.WatcherRangeCalm) * Clamp01(paranoia);
+
+        public static bool SpotsWatcher(float paranoia, float distance, bool lineOfSight, SalesSettings s) =>
+            lineOfSight && distance <= WatcherRange(paranoia, s);
+
+        /// <summary>
+        /// Customers only watch out near the meeting spot. (Before 0.1.6 they checked on the whole walk, up to 30 m, so a patrol a
+        /// street away scared them off before the player ever saw them.)
+        /// </summary>
+        public static bool WatchesForWatchers(float distanceToSpot, SalesSettings s) => distanceToSpot <= s.SpookCheckRadius;
+
+        /// <summary>When a spooked customer is back at the spot: game time, or the end of the grace if that comes first.</summary>
+        public static double SpookedBackAt(in Order order, double now, SalesSettings s) =>
+            Math.Min(now + Hours(s.SpookedHours), order.WindowEnd + Hours(s.LateGraceHours));
+
+        /// <summary>True once, when an unanswered order has used up the reminder share of its answer time.</summary>
+        public static bool NeedsReminder(in Order order, double now, SalesSettings s) =>
+            order.State == OrderState.Pending && s.ReminderShare > 0f && now >= order.CreatedAt + Hours(s.ResponseHours * s.ReminderShare);
+
+        // ---------------------------------------------------------------- helpers
+
+        static int Pick(int count, float roll) => Math.Min(count - 1, (int)(Clamp01(roll) * count));
+
+        static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
+    }
+}

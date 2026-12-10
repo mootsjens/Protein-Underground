@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Juice.uss" />
+    <ui:VisualElement name="juiceRoot" class="juice-root" picking-mode="Ignore">
+        <ui:VisualElement name="flash" class="juice-flash" picking-mode="Ignore" />
+        <ui:VisualElement name="cashPops" class="cash-pops" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+using ProteinUnderground.Economy;
+using UnityEngine;
+
+namespace ProteinUnderground.Sales
+{
+    /// <summary>A passer-by in the Burrows. What they like, their budget and their loyalty to the regime stay hidden.</summary>
+    [Serializable]
+    public class CitizenProfile
+    {
+        public string DisplayName = "Citizen";
+        public Color Color = Color.gray;
+        public List<ProductDefinition> Likes = new List<ProductDefinition>();
+        [Tooltip("The most they will pay for one offer.")]
+        [Min(1)] public int Budget = 30;
+        [Tooltip("0 = hates the regime, 1 = would report their own gran.")]
+        [Range(0f, 1f)] public float RegimeLoyalty = 0.3f;
+    }
+
+    /// <summary>The wandering citizens (0.1.6). Index matches CitizenNpc.m_CitizenIndex.</summary>
+    [CreateAssetMenu(menuName = "Protein Underground/Citizen Roster", fileName = "CitizenRoster")]
+    public class CitizenRoster : ScriptableObject
+    {
+        public List<CitizenProfile> Citizens = new List<CitizenProfile>();
+
+        public int Count => Citizens.Count;
+        public CitizenProfile Get(int index) => index >= 0 && index < Citizens.Count ? Citizens[index] : null;
+    }
+
+    /// <summary>Anyone a player can walk up to and offer goods to: citizens, customers and (unwisely) officers.</summary>
+    public interface IOfferTarget
+    {
+        Unity.Netcode.NetworkObject NetworkObject { get; }
+        string OfferName { get; }
+        /// <summary>Host only: the hidden facts that decide the answer.</summary>
+        OfferTarget ServerOfferTarget(ProductDefinition product, int productIndex);
+        /// <summary>Host only: index into the customer roster when this is a customer, else -1.</summary>
+        int CustomerIndex { get; }
+    }
+
+    /// <summary>Local: opens the offer panel. The UI listens; the world objects only raise it.</summary>
+    public static class StreetOffer
+    {
+        public static event Action<IOfferTarget> OpenRequested;
+
+        public static void Open(IOfferTarget target) => OpenRequested?.Invoke(target);
+
+        public static bool Likes(List<ProductDefinition> likes, ProductDefinition product) =>
+            product != null && likes != null && likes.Contains(product);
+    }
+}

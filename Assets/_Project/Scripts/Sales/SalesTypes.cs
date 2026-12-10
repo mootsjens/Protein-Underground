@@ -1,0 +1,145 @@
+using System;
+using Unity.Netcode;
+
+namespace ProteinUnderground.Sales
+{
+    public enum OrderState : byte
+    {
+        Pending,
+        Accepted,
+        Completed,
+        Declined,
+        Ignored,
+        Missed,
+    }
+
+    public enum OrderResponse : byte
+    {
+        Accept,
+        Decline,
+        Counter10,
+        Counter25,
+    }
+
+    public enum DealResult : byte
+    {
+        Ok,
+        NoSuchOrder,
+        NotAccepted,
+        TooEarly,
+        TooLate,
+        WrongPlace,
+        CustomerNotThere,
+        MissingStock,
+        SpoiledStock,
+    }
+
+    public enum MessageKind : byte
+    {
+        OrderRequest,
+        CounterAccepted,
+        CounterRefused,
+        DealDone,
+        DealLate,
+        Missed,
+        Ignored,
+        Referral,
+        Spooked,
+        /// <summary>0.1.6: a customer you sold to on the street kept your number.</summary>
+        StreetContact,
+        /// <summary>0.1.6: a citizen you sold to passed your number on. Value: the citizen index.</summary>
+        StreetReferral,
+        /// <summary>0.1.9: a loyal customer offers to run deliveries for the crew. Value: the signing fee.</summary>
+        RunnerOffer,
+    }
+
+    /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>
+    public struct Order : INetworkSerializable, IEquatable<Order>
+    {
+        public int Id;
+        public int CustomerIndex;
+        public int ProductIndex;
+        public int Quantity;
+        public int Price;
+        /// <summary>-1 = the customer's front door, otherwise an index into the scene's meeting spots.</summary>
+        public int SpotIndex;
+        public double CreatedAt;
+        public double WindowStart;
+        public double WindowEnd;
+        public OrderState State;
+        public bool Countered;
+
+        public bool IsOpen => State == OrderState.Pending || State == OrderState.Accepted;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Id);
+            serializer.SerializeValue(ref CustomerIndex);
+            serializer.SerializeValue(ref ProductIndex);
+            serializer.SerializeValue(ref Quantity);
+            serializer.SerializeValue(ref Price);
+            serializer.SerializeValue(ref SpotIndex);
+            serializer.SerializeValue(ref CreatedAt);
+            serializer.SerializeValue(ref WindowStart);
+            serializer.SerializeValue(ref WindowEnd);
+            serializer.SerializeValue(ref State);
+            serializer.SerializeValue(ref Countered);
+        }
+
+        public bool Equals(Order o) =>
+            Id == o.Id && CustomerIndex == o.CustomerIndex && ProductIndex == o.ProductIndex && Quantity == o.Quantity
+            && Price == o.Price && SpotIndex == o.SpotIndex && CreatedAt.Equals(o.CreatedAt) && WindowStart.Equals(o.WindowStart)
+            && WindowEnd.Equals(o.WindowEnd) && State == o.State && Countered == o.Countered;
+
+        public override bool Equals(object obj) => obj is Order o && Equals(o);
+        public override int GetHashCode() => Id;
+        public override string ToString() => $"#{Id} c{CustomerIndex} {Quantity}x#{ProductIndex} ${Price} spot{SpotIndex} {State}";
+    }
+
+    /// <summary>What the team knows about one customer. Index matches the roster.</summary>
+    public struct CustomerState : INetworkSerializable, IEquatable<CustomerState>
+    {
+        public bool Known;
+        public int Loyalty;
+        public int Deals;
+        /// <summary>Bit i set = referral i of this customer has been given.</summary>
+        public int ReferralsGiven;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Known);
+            serializer.SerializeValue(ref Loyalty);
+            serializer.SerializeValue(ref Deals);
+            serializer.SerializeValue(ref ReferralsGiven);
+        }
+
+        public bool Equals(CustomerState o) => Known == o.Known && Loyalty == o.Loyalty && Deals == o.Deals && ReferralsGiven == o.ReferralsGiven;
+        public override bool Equals(object obj) => obj is CustomerState o && Equals(o);
+        public override int GetHashCode() => HashCode.Combine(Known, Loyalty, Deals, ReferralsGiven);
+    }
+
+    /// <summary>A phone text. Only facts are synced; each client writes the words from the customer data.</summary>
+    public struct PhoneMessage : INetworkSerializable, IEquatable<PhoneMessage>
+    {
+        public int CustomerIndex;
+        public MessageKind Kind;
+        public int OrderId;
+        public double Time;
+        /// <summary>Extra number: the tip for DealDone, the referrer's index for Referral.</summary>
+        public int Value;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref CustomerIndex);
+            serializer.SerializeValue(ref Kind);
+            serializer.SerializeValue(ref OrderId);
+            serializer.SerializeValue(ref Time);
+            serializer.SerializeValue(ref Value);
+        }
+
+        public bool Equals(PhoneMessage o) =>
+            CustomerIndex == o.CustomerIndex && Kind == o.Kind && OrderId == o.OrderId && Time.Equals(o.Time) && Value == o.Value;
+        public override bool Equals(object obj) => obj is PhoneMessage o && Equals(o);
+        public override int GetHashCode() => HashCode.Combine(CustomerIndex, Kind, OrderId, Time);
+    }
+}

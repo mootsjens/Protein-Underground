@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 505b05740d1b42241a1baa2237828d34, type: 3}
+  m_Name: Upgrade_extra_spot
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
+  Id: extra_spot
+  DisplayName: Folding packing table
+  Description: 'A wobbly table with its own packing spot. Comes flat-packed: put it up at home and three of you can pack at once.'
+  Cost: 220
+  Tier: 2
+  RequiredRank: 1
+  RequiresLoanPaid: 0
+  Effect: 3
+  Kind: 1
+  Value: 1

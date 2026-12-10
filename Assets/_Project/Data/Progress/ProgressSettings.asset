@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 125c93b27488cf3499914fe59f97c619, type: 3}
+  m_Name: ProgressSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.ProgressSettings
+  Ranks:
+  - Name: Scrawny
+    Threshold: 0
+    Slogan: STAY WEAK. STAY COMPLIANT.
+    Unlocks: 'Big Ron''s loan
+
+      The Bolt & Brick catalogue on your phone'
+  - Name: Hustler
+    Threshold: 60
+    Slogan: 'PROTEIN BUILDS REBELLION!
+
+      (The Ministry would like you to stop.)'
+    Unlocks: 'Dmitri''s whey truck at the old rail yard
+
+      Whey orders from gym types
+
+      The big garage, Lookout Lenny and a folding packing table in the catalogue'
+  - Name: Supplier
+    Threshold: 200
+    Slogan: 'ONE SCOOP TOO MANY IS ONE SCOOP TOO FAR!
+
+      (You have had several.)'
+    Unlocks: 'A forged checkpoint permit in the catalogue
+
+      Bragging rights in the Burrows'
+  DealReputation: 4
+  OnTimeReputation: 3
+  WellPackedReputation: 3
+  WellPackedQuality: 85
+  HappyCustomerReputation: 2
+  StreetSaleReputation: 2
+  ArrestReputationLoss: 8
+  LoanAmount: 500
+  LoanCash: 200
+  LoanDueDay: 7
+  LateInterestPercent: 10
+  ExtensionDays: 3
+  MigratedDaysToPay: 3
+  LoanPaidReputation: 40
+  GuiltTrips:
+  - The deadline came and went, kid. No envelope. I'm not angry, I'm disappointed. And a little angry. It's ${owed} now. End of day {day}.
+  - My mother asked about you. I said you were 'working on it'. She laughed for eleven minutes. ${owed}, end of day {day}.
+  - I lent you that money in good faith. And in cash. Mostly the cash part. ${owed} by the end of day {day}, or I start calling you 'buddy'.
+  PaidOffText: Paid in full. I'm not crying, you're crying. The Bolt & Brick catalogue is open, kid.
+  LoanTakenText: '{name} came round. ${cash} in the crew pot, ${owed} back to me by the end of day {day}. The other bit''s for my trouble. Pay at my envelope in the lock-up.'
+  Upgrades:
+  - {fileID: 11400000, guid: 26bc570c2c6faeb4ab0227b622cb275d, type: 2}
+  - {fileID: 11400000, guid: 8ed5156201c50124c89b806b41db37ee, type: 2}
+  - {fileID: 11400000, guid: 158fd69f34d0ce949a431e14bc2a705f, type: 2}
+  - {fileID: 11400000, guid: 356fb40221187484ca622ec73b21348b, type: 2}
+  - {fileID: 11400000, guid: 512cae74ad4b1674ea9f6f91ca69b115, type: 2}
+  - {fileID: 11400000, guid: 783a5047180a9c342a8cf00b02b354b4, type: 2}
+  Whey: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  WheyRank: 1
+  DmitriIntroText: Friend. I hear your name around. I have truck, I have whey. Old rail yard, east of the wall. Come alone. Or with friends. I am not picky.
+  DustSpillGrams: 15
+  DustHours: 4
+  DustSuspicionMultiplier: 2.5
+  LookoutRadius: 24
+  GarageCentre: {x: 11.5, y: 0, z: -15}
+  LookoutCooldownSeconds: 60

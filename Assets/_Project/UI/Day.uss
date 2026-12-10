@@ -1,0 +1,99 @@
+.day-hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.day-banner {
+    position: absolute;
+    left: 35%;
+    right: 35%;
+    top: 18px;
+    padding: 6px 12px;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    background-color: rgba(20, 24, 18, 0.75);
+    border-radius: 8px;
+    color: rgb(250, 215, 70);
+}
+
+.day-banner--curfew {
+    background-color: rgba(70, 20, 18, 0.85);
+    color: rgb(255, 180, 160);
+}
+
+.day-banner--safe {
+    background-color: rgba(30, 40, 60, 0.8);
+    color: rgb(190, 210, 245);
+}
+
+.day-notice {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 170px;
+    padding: 8px 14px;
+    font-size: 17px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    background-color: rgba(30, 36, 28, 0.92);
+    border-radius: 8px;
+}
+
+.summary-backdrop {
+    background-color: rgba(8, 10, 14, 0.82);
+}
+
+.summary-panel {
+    width: 620px;
+}
+
+.summary-title {
+    font-size: 34px;
+}
+
+.summary-flavour {
+    font-size: 16px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    white-space: normal;
+    color: rgb(200, 210, 190);
+    -unity-font-style: italic;
+}
+
+.summary-rows {
+    margin-bottom: 16px;
+}
+
+.summary-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom-width: 1px;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.summary-label {
+    font-size: 17px;
+    color: rgb(200, 210, 190);
+    -unity-font-style: normal;
+}
+
+.summary-value {
+    font-size: 17px;
+}
+
+.summary-value--good {
+    color: rgb(140, 220, 90);
+}
+
+.summary-value--bad {
+    color: rgb(240, 120, 100);
+}
+
+.summary-button {
+    flex-grow: 0;
+}

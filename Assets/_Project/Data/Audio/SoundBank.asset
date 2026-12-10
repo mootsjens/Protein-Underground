@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb857260151a92140a6ecd88b335b26a, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Audio.SoundBank
+  Entries:
+  - Id: 0
+    Clip: {fileID: 8300000, guid: cdc95f4b0ccc17d4eadc7880484ab97b, type: 3}
+    Bus: 3
+    Volume: 0.7
+    PitchJitter: 0
+    MinInterval: 0.8
+  - Id: 1
+    Clip: {fileID: 8300000, guid: e746206c4737fed4283de69bf4c74721, type: 3}
+    Bus: 3
+    Volume: 0.6
+    PitchJitter: 0
+    MinInterval: 0.05
+  - Id: 2
+    Clip: {fileID: 8300000, guid: b680dcb39c7d331418278bfe060350a5, type: 3}
+    Bus: 2
+    Volume: 0.75
+    PitchJitter: 0.04
+    MinInterval: 0.25
+  - Id: 3
+    Clip: {fileID: 8300000, guid: 43a5aba83a35bf04d95cd2f8969bf0c1, type: 3}
+    Bus: 2
+    Volume: 0.55
+    PitchJitter: 0.05
+    MinInterval: 0.15
+  - Id: 4
+    Clip: {fileID: 8300000, guid: 1ee4eb64fe123bf4e8a2b56c716c9fd1, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.05
+    MinInterval: 0.05
+  - Id: 5
+    Clip: {fileID: 8300000, guid: cb83d2b9701aacf40a3363da38eea287, type: 3}
+    Bus: 2
+    Volume: 0.55
+    PitchJitter: 0
+    MinInterval: 0.05
+  - Id: 6
+    Clip: {fileID: 8300000, guid: c9cee530a0e0ec34b8669e510e024ab9, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.05
+    MinInterval: 0.05
+  - Id: 7
+    Clip: {fileID: 8300000, guid: 1708a37450db6e549ac4d84bb1b179bb, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.05
+    MinInterval: 0.05
+  - Id: 8
+    Clip: {fileID: 8300000, guid: 9a9b13445492f364c884fc4386ab76fd, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.05
+    MinInterval: 0.05
+  - Id: 9
+    Clip: {fileID: 8300000, guid: b02423a70da8f9e448319ccad4a7aae8, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.05
+    MinInterval: 0.05
+  - Id: 10
+    Clip: {fileID: 8300000, guid: aee5a36cb92c7af4aa4bfc8f8b50250a, type: 3}
+    Bus: 2
+    Volume: 0.6
+    PitchJitter: 0
+    MinInterval: 0.05
+  - Id: 11
+    Clip: {fileID: 8300000, guid: 1a83969d523b76b4bac4d2bf9a0a7b0e, type: 3}
+    Bus: 2
+    Volume: 0.7
+    PitchJitter: 0
+    MinInterval: 0.05
+  - Id: 12
+    Clip: {fileID: 8300000, guid: dfe36213b7e788f4aa761bc8e4df2a32, type: 3}
+    Bus: 2
+    Volume: 0.75
+    PitchJitter: 0
+    MinInterval: 0.05
+  - Id: 13
+    Clip: {fileID: 8300000, guid: 412fdfeb1ff011741951302d1a43602c, type: 3}
+    Bus: 3
+    Volume: 0.45
+    PitchJitter: 0.08
+    MinInterval: 0.05
+  - Id: 14
+    Clip: {fileID: 8300000, guid: 8c99c7521d7c337439c46642c856f4e9, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.05
+    MinInterval: 0.05
+  - Id: 15
+    Clip: {fileID: 8300000, guid: a14c365a751413249be7c0b8b744e166, type: 3}
+    Bus: 4
+    Volume: 0.7
+    PitchJitter: 0.15
+    MinInterval: 0.6
+  - Id: 16
+    Clip: {fileID: 8300000, guid: bc619715782c81e428b791b698bb560c, type: 3}
+    Bus: 4
+    Volume: 0.85
+    PitchJitter: 0.1
+    MinInterval: 0.05
+  - Id: 17
+    Clip: {fileID: 8300000, guid: b448475b1e499f9429de431f4ce66748, type: 3}
+    Bus: 1
+    Volume: 0.35
+    PitchJitter: 0
+    MinInterval: 0.05
+  - Id: 18
+    Clip: {fileID: 8300000, guid: 28c32a2f0cfb11045a52887479ebafc2, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0
+    MinInterval: 0.05
+  - Id: 19
+    Clip: {fileID: 8300000, guid: ca0960a42a6f8774b9468dd50f0918d4, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.05
+    MinInterval: 0.05
+  NearDistance: 4
+  FarDistance: 30

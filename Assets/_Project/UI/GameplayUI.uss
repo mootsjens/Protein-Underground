@@ -1,0 +1,323 @@
+﻿/* ---------- gameplay HUD ---------- */
+.gameplay-hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.status-box {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    padding: 10px 16px;
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 10px;
+}
+
+.clock-label {
+    font-size: 22px;
+}
+
+.cash-label {
+    font-size: 30px;
+    color: rgb(140, 220, 90);
+}
+
+.cash-caption {
+    font-size: 12px;
+    margin-top: -4px;
+    color: rgb(170, 190, 160);
+    -unity-font-style: italic;
+}
+
+.prompt-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    font-size: 22px;
+    -unity-text-align: middle-center;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.toast-label {
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    top: 9%;
+    padding: 10px 14px;
+    font-size: 20px;
+    white-space: normal;
+    background-color: rgba(20, 24, 18, 0.75);
+    border-radius: 8px;
+    color: rgb(250, 215, 70);
+    -unity-text-align: middle-center;
+}
+
+.backpack-area {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    align-items: center;
+}
+
+.backpack-caption {
+    font-size: 12px;
+    color: rgb(190, 205, 175);
+    margin-bottom: 2px;
+}
+
+.backpack-bar {
+    flex-direction: row;
+    padding: 6px;
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 10px;
+}
+
+.mini-slot {
+    width: 58px;
+    height: 58px;
+    margin: 0 3px;
+    border-radius: 6px;
+    border-width: 2px;
+    border-color: rgb(70, 82, 62);
+    background-color: rgba(45, 52, 40, 0.9);
+    align-items: center;
+    justify-content: center;
+}
+
+.mini-slot__name {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    font-size: 11px;
+    -unity-text-align: upper-center;
+    white-space: nowrap;
+}
+
+.mini-slot__qty {
+    margin-top: 10px;
+    font-size: 22px;
+    -unity-text-align: middle-center;
+}
+
+/* Small line under the count: "(eggs)" in a wrapper, "empty" wrappers, "RISKY" for unwrapped contraband. */
+.mini-slot__tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    font-size: 9px;
+    -unity-text-align: lower-center;
+    white-space: nowrap;
+    color: rgb(215, 200, 235);
+}
+
+/* ---------- shared slot look ---------- */
+.mini-slot.slot--spoiled,
+.store-slot.slot--spoiled {
+    background-color: rgb(80, 80, 76);
+    border-color: rgb(110, 110, 104);
+    color: rgb(165, 165, 155);
+}
+
+/* A stack packed in a disguise (tofu box, oat milk carton). */
+.mini-slot.slot--disguised,
+.store-slot.slot--disguised {
+    background-color: rgb(58, 48, 78);
+    border-top-color: rgb(200, 160, 240);
+    border-left-color: rgb(200, 160, 240);
+    border-right-color: rgb(200, 160, 240);
+}
+
+/* Contraband that is not wrapped: an officer takes it. */
+.mini-slot.slot--risky,
+.store-slot.slot--risky {
+    border-top-color: rgb(225, 75, 60);
+    border-left-color: rgb(225, 75, 60);
+    border-right-color: rgb(225, 75, 60);
+}
+
+.mini-slot.slot--risky .mini-slot__tag {
+    color: rgb(255, 120, 100);
+    -unity-font-style: bold;
+}
+
+/* ---------- panels ---------- */
+.panel-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.panel-title {
+    font-size: 34px;
+    color: rgb(250, 215, 70);
+}
+
+.panel-badge {
+    font-size: 16px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: rgb(70, 82, 62);
+}
+
+.dialogue-label {
+    margin-top: 10px;
+    margin-bottom: 14px;
+    min-height: 48px;
+    font-size: 19px;
+    white-space: normal;
+    color: rgb(230, 225, 205);
+    -unity-font-style: italic;
+}
+
+.panel-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+.footer-cash {
+    font-size: 20px;
+    flex-shrink: 1;
+    white-space: normal;
+    color: rgb(140, 220, 90);
+}
+
+.panel-close {
+    flex-grow: 0;
+    width: 200px;
+    height: 46px;
+}
+
+.shop-panel {
+    width: 760px;
+}
+
+.offer-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background-color: rgb(48, 56, 43);
+    border-radius: 8px;
+}
+
+.offer-swatch {
+    width: 14px;
+    height: 40px;
+    border-radius: 4px;
+    margin-right: 12px;
+}
+
+.offer-info {
+    flex-grow: 1;
+}
+
+.offer-name {
+    font-size: 22px;
+}
+
+.offer-detail {
+    font-size: 14px;
+    color: rgb(180, 195, 165);
+    -unity-font-style: normal;
+}
+
+.qty-button {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    font-size: 24px;
+    border-width: 0;
+    border-radius: 6px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(190, 205, 175);
+}
+
+.qty-label {
+    width: 44px;
+    font-size: 22px;
+    -unity-text-align: middle-center;
+}
+
+.buy-button {
+    flex-grow: 0;
+    width: 140px;
+    height: 44px;
+    margin-left: 12px;
+    font-size: 20px;
+}
+
+.storage-panel {
+    width: 1080px;
+}
+
+.storage-hint {
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: rgb(180, 195, 165);
+    -unity-font-style: normal;
+}
+
+.storage-columns {
+    flex-direction: row;
+}
+
+.storage-column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 8px;
+}
+
+.column-title {
+    font-size: 20px;
+    margin-bottom: 8px;
+    color: rgb(250, 215, 70);
+}
+
+.slot-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.store-slot {
+    width: 148px;
+    height: 84px;
+    margin: 0 6px 6px 0;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: rgb(70, 82, 62);
+    background-color: rgb(48, 56, 43);
+    -unity-text-align: upper-left;
+    font-size: 16px;
+    white-space: normal;
+    color: rgb(245, 240, 225);
+}
+
+.store-slot:hover {
+    border-color: rgb(170, 225, 95);
+}
+
+.store-slot--empty {
+    background-color: rgba(48, 56, 43, 0.4);
+    color: rgb(110, 120, 100);
+}
+
+.store-slot--empty:hover {
+    border-color: rgb(70, 82, 62);
+}
+
+/* A slot past the backpack's size (gains lost): the goods stay but nothing new fits until it is moved out. */
+.slot--over {
+    border-color: rgb(235, 90, 70);
+    border-width: 2px;
+    background-color: rgba(90, 25, 20, 0.85);
+}

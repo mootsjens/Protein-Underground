@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="GameplayUI.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="gameplayHud" class="gameplay-hud hidden" picking-mode="Ignore">
+            <ui:VisualElement class="status-box" picking-mode="Ignore">
+                <ui:Label name="clockLabel" text="Day 1  07:00" class="clock-label" picking-mode="Ignore" />
+                <ui:Label name="cashLabel" text="$100" class="cash-label" picking-mode="Ignore" />
+                <ui:Label text="dirty cash" class="cash-caption" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="promptLabel" text="" class="prompt-label hidden" picking-mode="Ignore" />
+            <ui:Label name="toastLabel" text="" class="toast-label hidden" picking-mode="Ignore" />
+            <ui:VisualElement class="backpack-area" picking-mode="Ignore">
+                <ui:Label text="BACKPACK" class="backpack-caption" picking-mode="Ignore" />
+                <ui:VisualElement name="backpackBar" class="backpack-bar" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="shopPanel" class="menu-backdrop hidden">
+            <ui:VisualElement class="menu-panel shop-panel">
+                <ui:VisualElement class="panel-header">
+                    <ui:Label name="shopTitle" text="GRANNY EDDA" class="panel-title" />
+                    <ui:Label name="shopTrustLabel" text="Trust 0" class="panel-badge" />
+                </ui:VisualElement>
+                <ui:Label name="shopDialogue" text="" class="dialogue-label" />
+                <ui:VisualElement name="shopOffers" class="offer-list" />
+                <ui:VisualElement class="panel-footer">
+                    <ui:Label name="shopCashLabel" text="Team cash: $100" class="footer-cash" />
+                    <ui:Button name="shopCloseButton" text="LEAVE (Esc)" class="game-button panel-close" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="storagePanel" class="menu-backdrop hidden">
+            <ui:VisualElement class="menu-panel storage-panel">
+                <ui:Label text="Click a stack to move it to the other side. Click a spoiled stack to throw it away." class="storage-hint" />
+                <ui:VisualElement class="storage-columns">
+                    <ui:VisualElement class="storage-column">
+                        <ui:Label name="storageLeftTitle" text="YOUR BACKPACK" class="column-title" />
+                        <ui:VisualElement name="storageLeft" class="slot-grid" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="storage-column">
+                        <ui:Label name="storageRightTitle" text="GARAGE FRIDGE" class="column-title" />
+                        <ui:VisualElement name="storageRight" class="slot-grid slot-grid--wide" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="panel-footer">
+                    <ui:Label name="storageMessage" text="" class="footer-cash" />
+                    <ui:Button name="storageCloseButton" text="CLOSE (Esc)" class="game-button panel-close" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

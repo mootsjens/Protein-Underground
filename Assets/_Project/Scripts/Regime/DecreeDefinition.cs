@@ -1,0 +1,78 @@
+using System;
+using System.Collections.Generic;
+using ProteinUnderground.Economy;
+using ProteinUnderground.Law;
+using UnityEngine;
+
+namespace ProteinUnderground.Regime
+{
+    /// <summary>What the team did that makes the Ministry more likely to pick a decree.</summary>
+    public enum DecreeTrigger
+    {
+        None,
+        ProductSold,
+        CoversPacked,
+        CurfewBreaks,
+        DealsDone,
+        Arrests,
+    }
+
+    [Serializable]
+    public class ProductDecreeEffect
+    {
+        public ProductDefinition Product;
+        [Tooltip("Granny Edda's price is multiplied by this.")]
+        [Min(0.1f)] public float BuyPriceMultiplier = 1f;
+        [Tooltip("Added to Edda's daily limit for this product (negative: fewer).")]
+        public int DailyLimitChange;
+        [Tooltip("Checkpoint chance and officer suspicion for this product are multiplied by this.")]
+        [Min(0f)] public float SearchMultiplier = 1f;
+    }
+
+    [Serializable]
+    public class CoverDecreeEffect
+    {
+        public CoverDefinition Cover;
+        [Tooltip("The Ministry flag added per packed stack is multiplied by this.")]
+        [Min(0f)] public float FlagPerUseMultiplier = 1f;
+        [Tooltip("The price of the cover's groceries at the co-op is multiplied by this.")]
+        [Min(0.1f)] public float PriceMultiplier = 1f;
+    }
+
+    /// <summary>
+    /// One of Chancellor Verdana Kale's decrees: what she says, the poster that goes up, what the team did to
+    /// deserve it, and what it changes (all as data).
+    /// </summary>
+    [CreateAssetMenu(menuName = "Protein Underground/Decree", fileName = "Decree")]
+    public class DecreeDefinition : ScriptableObject
+    {
+        public string Id = "decree";
+        public string DisplayName = "Decree";
+        [TextArea(3, 8)] public string BroadcastText = "Citizens.";
+        [Tooltip("Goes up on billboards and the square screen while the decree is active.")]
+        public string PosterSlogan = "OBEY.";
+
+        [Header("Why the Ministry picks it")]
+        public DecreeTrigger Trigger = DecreeTrigger.None;
+        [Tooltip("For ProductSold: which product.")]
+        public ProductDefinition TriggerProduct;
+        [Tooltip("Weight it always has.")]
+        [Min(0f)] public float BaseWeight = 1f;
+        [Tooltip("Extra weight for each unit sold, stack packed, curfew break, deal or arrest since the last decree.")]
+        [Min(0f)] public float WeightPerTriggerEvent = 0.5f;
+
+        [Header("Effects")]
+        public List<ProductDecreeEffect> ProductEffects = new List<ProductDecreeEffect>();
+        public List<CoverDecreeEffect> CoverEffects = new List<CoverDecreeEffect>();
+        [Tooltip("Curfew starts at this hour while the decree is active (-1: no change). The earliest active one wins.")]
+        [Range(-1f, 23.5f)] public float CurfewHour = -1f;
+        [Tooltip("Extra officers on patrol.")]
+        [Min(0)] public int ExtraOfficers;
+        [Tooltip("How fast officers get suspicious (below 1: friendlier).")]
+        [Min(0f)] public float SuspicionMultiplier = 1f;
+        [Tooltip("Fines are multiplied by this.")]
+        [Min(0f)] public float FineMultiplier = 1f;
+        [Tooltip("Dollars per stack packed at the workbench.")]
+        [Min(0)] public int PackFeePerStack;
+    }
+}

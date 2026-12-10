@@ -1,0 +1,326 @@
+.screen {
+    flex-grow: 1;
+    -unity-font-style: bold;
+    color: rgb(245, 240, 225);
+}
+
+.hidden {
+    display: none;
+}
+
+/* ---------- main menu ---------- */
+.menu-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(20, 24, 18, 0.55);
+}
+
+.menu-panel {
+    width: 640px;
+    padding: 36px 40px;
+    background-color: rgb(38, 44, 34);
+    border-width: 4px;
+    border-color: rgb(140, 200, 70);
+    border-radius: 14px;
+}
+
+.menu-title {
+    font-size: 40px;
+    white-space: normal;
+    color: rgb(250, 215, 70);
+    -unity-text-align: middle-center;
+}
+
+.menu-subtitle {
+    font-size: 18px;
+    margin-bottom: 24px;
+    color: rgb(170, 200, 150);
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+.field-label {
+    font-size: 16px;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    color: rgb(190, 205, 175);
+}
+
+.text-input {
+    margin: 0;
+    font-size: 22px;
+}
+
+.text-input > .unity-base-text-field__input {
+    padding: 8px 12px;
+    background-color: rgb(245, 240, 225);
+    color: rgb(30, 30, 30);
+    border-width: 2px;
+    border-color: rgb(90, 110, 80);
+    border-radius: 6px;
+    -unity-font-style: normal;
+}
+
+.code-input > .unity-base-text-field__input {
+    letter-spacing: 6px;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+
+.button-row {
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.game-button {
+    flex-grow: 1;
+    height: 52px;
+    margin: 0;
+    font-size: 22px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(140, 200, 70);
+    border-width: 0;
+    border-radius: 8px;
+}
+
+.game-button:hover {
+    background-color: rgb(170, 225, 95);
+}
+
+.game-button:active {
+    background-color: rgb(110, 165, 50);
+}
+
+.game-button:disabled {
+    background-color: rgb(90, 95, 85);
+    color: rgb(150, 150, 140);
+}
+
+.game-button--host {
+    margin-top: 18px;
+    background-color: rgb(250, 200, 60);
+}
+
+.game-button--host:hover {
+    background-color: rgb(255, 220, 110);
+}
+
+.game-button--danger {
+    background-color: rgb(225, 85, 70);
+    color: rgb(250, 245, 235);
+}
+
+.game-button--danger:hover {
+    background-color: rgb(240, 115, 100);
+}
+
+.join-input {
+    flex-grow: 1;
+    margin-right: 10px;
+}
+
+.join-button {
+    flex-grow: 0;
+    width: 150px;
+}
+
+.divider {
+    height: 2px;
+    margin-top: 22px;
+    margin-bottom: 6px;
+    background-color: rgb(70, 82, 62);
+}
+
+.status-label {
+    min-height: 24px;
+    margin-top: 16px;
+    font-size: 16px;
+    white-space: normal;
+    color: rgb(250, 215, 70);
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+}
+
+/* ---------- in-game HUD ---------- */
+.hud {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 12px 16px;
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 10px;
+    align-items: flex-end;
+}
+
+.hud-code {
+    font-size: 24px;
+    color: rgb(250, 215, 70);
+}
+
+.hud-players {
+    font-size: 18px;
+}
+
+.hud-hint {
+    font-size: 13px;
+    margin-top: 4px;
+    color: rgb(170, 190, 160);
+    -unity-font-style: normal;
+}
+
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 3px;
+}
+
+/* ---------- pause menu ---------- */
+.pause-panel {
+    width: 520px;
+}
+
+.pause-code {
+    font-size: 20px;
+    margin-bottom: 18px;
+    -unity-text-align: middle-center;
+}
+
+.pause-button {
+    flex-grow: 0;
+    margin-top: 10px;
+}
+
+.continue-info {
+    margin-top: 4px;
+    font-size: 17px;
+    color: rgb(190, 205, 175);
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+/* "New game" under "Continue" is the second choice. */
+.game-button--secondary {
+    margin-top: 10px;
+    background-color: rgb(190, 205, 175);
+}
+
+/* ---------- controls screen and version ---------- */
+.menu-small-button {
+    margin-top: 10px;
+    height: 40px;
+    font-size: 18px;
+}
+
+.version-label {
+    margin-top: 10px;
+    font-size: 13px;
+    color: rgb(150, 160, 145);
+    -unity-text-align: middle-right;
+}
+
+.controls-backdrop {
+    background-color: rgba(8, 10, 8, 0.94);
+}
+
+.controls-panel {
+    width: 1040px;
+}
+
+.controls-table {
+    margin: 8px 0 12px 0;
+}
+
+.controls-row {
+    flex-direction: row;
+    padding: 5px 8px;
+    border-bottom-width: 1px;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.controls-head > Label {
+    color: rgb(140, 200, 70);
+    font-size: 14px;
+}
+
+.controls-action {
+    width: 44%;
+    font-size: 17px;
+    white-space: normal;
+}
+
+.controls-key {
+    width: 28%;
+    font-size: 17px;
+    color: rgb(250, 215, 120);
+    white-space: normal;
+}
+
+.controls-tip {
+    font-size: 15px;
+    margin-bottom: 12px;
+    white-space: normal;
+    color: rgb(190, 200, 180);
+}
+
+/* Milestone 9: volume sliders in the pause menu. */
+.volume-box {
+    margin-top: 18px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.15);
+}
+
+.volume-title {
+    font-size: 16px;
+    color: rgb(250, 215, 70);
+    margin-bottom: 4px;
+}
+
+.volume-row {
+    flex-direction: row;
+    align-items: center;
+    height: 30px;
+}
+
+.volume-name {
+    width: 110px;
+    font-size: 16px;
+}
+
+.volume-slider {
+    flex-grow: 1;
+    margin: 0 8px;
+}
+
+.volume-value {
+    width: 48px;
+    font-size: 15px;
+    -unity-text-align: middle-right;
+}
+
+/* Gamepad and keyboard navigation: show which control has focus. */
+.game-button:focus {
+    border-width: 3px;
+    border-color: rgb(255, 235, 120);
+}
+
+.volume-slider:focus .unity-base-slider__dragger,
+.volume-slider:focus #unity-dragger {
+    border-width: 2px;
+    border-color: rgb(255, 235, 120);
+}
+
+.text-input:focus {
+    border-color: rgb(255, 235, 120);
+}

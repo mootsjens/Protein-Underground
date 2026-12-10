@@ -1,0 +1,181 @@
+using ProteinUnderground.Player;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ProteinUnderground.Interaction
+{
+    /// <summary>
+    /// Local player only: finds the interactable under the crosshair within reach and uses it
+    /// on E (keyboard) or X / west button (gamepad). The HUD shows <see cref="CurrentPrompt"/>. Since 0.1.14 world labels never
+    /// float: the name of what you look at (a person, a sign, a deal spot) joins the prompt when you are close enough.
+    /// </summary>
+    public class PlayerInteractor : NetworkBehaviour
+    {
+        [SerializeField] Camera m_Camera;
+        [SerializeField] float m_Range = 3f;
+        [SerializeField] LayerMask m_Mask = ~0;
+
+        static readonly RaycastHit[] s_Hits = new RaycastHit[16];
+
+        InputAction m_InteractAction;
+        IInteractable m_Target;
+        Base.Furniture m_Furniture;      // movable furniture under the crosshair (0.1.16): hold E to move it
+        Base.Furniture m_Pressing;       // E went down on this furniture and is still held
+        float m_PressedAt;
+        Collider m_Hit;
+        Vector3 m_HitPoint;
+
+        /// <summary>Prompt for the local player, such as "[E] Talk to Granny Edda", or empty.</summary>
+        public static string CurrentPrompt { get; private set; } = string.Empty;
+
+        public float Range
+        {
+            get => m_Range;
+            set => m_Range = value;
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (!IsOwner)
+            {
+                enabled = false;
+                return;
+            }
+            m_InteractAction = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            m_InteractAction.AddBinding("<Gamepad>/buttonWest");
+            m_InteractAction.Enable();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (m_InteractAction != null)
+            {
+                m_InteractAction.Disable();
+                m_InteractAction.Dispose();
+                m_InteractAction = null;
+            }
+            if (IsOwner)
+                CurrentPrompt = string.Empty;
+        }
+
+        void Update()
+        {
+            if (!IsSpawned || !IsOwner)
+                return;
+
+            if (Base.FurnitureMover.Active)
+            {
+                m_Target = null;
+                m_Pressing = null;
+                CurrentPrompt = Base.FurnitureMover.Prompt;
+                return;
+            }
+
+            var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked;
+            m_Target = blocked ? null : FindTarget();
+            m_Furniture = blocked || m_Hit == null ? null : m_Hit.GetComponentInParent<Base.Furniture>();
+            if (m_Furniture != null && !m_Furniture.Movable)
+                m_Furniture = null;
+            var prompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}" : string.Empty;
+            if (m_Furniture != null)
+                prompt = Combine(prompt, $"[hold {KeyLabel()}] Move the {m_Furniture.DisplayName.ToLowerInvariant()}");
+            var title = blocked || m_Hit == null ? string.Empty : LabelFor(m_Hit, m_HitPoint);
+            CurrentPrompt = Combine(title, prompt);
+
+            if (m_InteractAction == null)
+                return;
+            if (m_Furniture == null)
+            {
+                m_Pressing = null;
+                if (m_Target != null && m_InteractAction.WasPressedThisFrame())
+                    m_Target.Interact();
+                return;
+            }
+            // On furniture a tap uses it (on release) and a hold lifts it to move.
+            if (m_InteractAction.WasPressedThisFrame())
+            {
+                m_Pressing = m_Furniture;
+                m_PressedAt = Time.unscaledTime;
+            }
+            if (m_Pressing == null)
+                return;
+            var hold = Base.FurnitureDirector.Instance != null ? Base.FurnitureDirector.Instance.Settings.HoldToMoveSeconds : 0.45f;
+            if (m_Pressing != m_Furniture)
+                m_Pressing = null;
+            else if (m_InteractAction.IsPressed() && Time.unscaledTime - m_PressedAt >= hold)
+            {
+                Base.FurnitureMover.Begin(m_Pressing);
+                m_Pressing = null;
+            }
+            else if (m_InteractAction.WasReleasedThisFrame())
+            {
+                m_Pressing = null;
+                m_Target?.Interact();
+            }
+        }
+
+        IInteractable FindTarget()
+        {
+            var cam = m_Camera != null ? m_Camera : Camera.main;
+            if (cam == null)
+                return null;
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            // The camera sits inside the player's own capsule, and looking steeply down (at low shelves) the ray can meet it:
+            // take the nearest hit that is not part of this player.
+            var count = Physics.RaycastNonAlloc(ray, s_Hits, m_Range, m_Mask, QueryTriggerInteraction.Collide);
+            Collider nearest = null;
+            var nearestDistance = float.MaxValue;
+            for (var i = 0; i < count; i++)
+            {
+                var c = s_Hits[i].collider;
+                if (c.transform.root == transform.root || s_Hits[i].distance >= nearestDistance)
+                    continue;
+                nearest = c;
+                nearestDistance = s_Hits[i].distance;
+            }
+            m_Hit = nearest;
+            if (nearest == null)
+                return null;
+            m_HitPoint = s_Hits[System.Array.FindIndex(s_Hits, 0, count, h => h.collider == nearest)].point;
+            var interactable = nearest.GetComponentInParent<IInteractable>();
+            return interactable != null && interactable.CanInteract ? interactable : null;
+        }
+
+        /// <summary>The label of what was hit: a person's own name, or a sign standing over the spot.</summary>
+        string LabelFor(Collider hit, Vector3 point)
+        {
+            Transform person = null;
+            var agent = hit.GetComponentInParent<UnityEngine.AI.NavMeshAgent>();
+            if (agent != null)
+                person = agent.transform;
+            else
+            {
+                var controller = hit.GetComponentInParent<CharacterController>();
+                if (controller != null)
+                    person = controller.transform;
+            }
+            return NameTag.Find(point, person, transform.root);
+        }
+
+        /// <summary>The label on a line above the prompt, unless the prompt already says it.</summary>
+        static string Combine(string title, string prompt)
+        {
+            if (string.IsNullOrEmpty(title))
+                return prompt;
+            if (string.IsNullOrEmpty(prompt))
+                return title;
+            var first = title.Split(new[] { "  ·  " }, System.StringSplitOptions.None)[0];
+            return prompt.IndexOf(first, System.StringComparison.OrdinalIgnoreCase) >= 0 ? prompt : $"{title}\n{prompt}";
+        }
+
+        static string KeyLabel()
+        {
+            var gamepad = Gamepad.current;
+            var keyboard = Keyboard.current;
+            if (gamepad != null && (keyboard == null || gamepad.lastUpdateTime > keyboard.lastUpdateTime))
+                return "X";
+            return "E";
+        }
+    }
+}

@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e83fabad6743a0d42b0936657669a488, type: 3}
+  m_Name: RegimeSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Regime.RegimeSettings
+  Decrees:
+  - {fileID: 11400000, guid: 78adc91e1c8b61c4e8c288e9e0742deb, type: 2}
+  - {fileID: 11400000, guid: e22154b2b976dc946bbe139bee58a553, type: 2}
+  - {fileID: 11400000, guid: e6f27cba476027c4bbc881b59e96aeab, type: 2}
+  - {fileID: 11400000, guid: af15f6eabd04d9344a95ff0b2f7a1387, type: 2}
+  - {fileID: 11400000, guid: 74fa770d721cfba4ab99fa82791c943a, type: 2}
+  - {fileID: 11400000, guid: f4f20bd0a4e68644b80a546a2b18a3be, type: 2}
+  DecreeEveryDays: 3
+  MaxActive: 3
+  ChancellorName: Chancellor Verdana Kale
+  BroadcastHeader: "MINISTRY OF NUTRITION \xB7 EMERGENCY BROADCAST"
+  DismissText: UNDERSTOOD, CHANCELLOR
+  Openings:
+  - Good morning, citizens. Please put down your eggs.
+  - Citizens! I come to you from my lettuce-lined office.
+  - Attention, Burrows. This broadcast is gluten-free and mandatory.
+  Closings:
+  - Stay weak. Stay compliant. Kale be with you.
+  - 'Remember: a hungry citizen is a peaceful citizen.'
+  - This message was brought to you by fibre.
+  DefaultSlogans:
+  - MEAT IS DEFEAT!
+  - 'STAY WEAK.
+
+    STAY COMPLIANT.'
+  - 'REAL CITIZENS
+
+    EAT THEIR GREENS!'
+  - 'ONE SCOOP TOO MANY
+
+    IS ONE SCOOP TOO FAR!'
+  - 'PROTEIN BUILDS
+
+    REBELLION!'
+  ArrestSloganThreshold: 2
+  ArrestSlogans:
+  - 'REPORT YOUR NEIGHBOUR.
+
+    THEY''D REPORT YOU.'
+  - 'ANOTHER SMUGGLER
+
+    COMPOSTED. GOOD JOB!'
+  HeatSloganThreshold: 50
+  HeatSlogans:
+  - 'REPORT THE
+
+    SMOOTHIE MAN!'
+  - 'SEEN A BICEP?
+
+    CALL THE MINISTRY.'
+  SloganGameMinutes: 10

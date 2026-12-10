@@ -1,4 +1,4 @@
-# Networking decision record
+﻿# Networking decision record
 
 ## Decision
 
@@ -22,6 +22,410 @@ If the game later adds competitive play, physics contact between players that mu
 5. Every feature is tested with 2 players using Multiplayer Play Mode before it is considered done.
 6. Solo play is a host with no clients, using the same code path.
 
+Exception: player movement is owner-authoritative (trusted co-op); every gameplay value stays host-decided.
+
+## Who writes what (milestones 3 and 4)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Game clock (anchor day + server time) | `GameState` (scene) | host | â€” |
+| Team dirty cash | `GameState` | host | (spent through purchases) |
+| Backpack slots (one per player) | `InventoryContainer` on the player prefab | host | `MoveRpc`, `DiscardRpc` (owner only) |
+| Garage fridge slots | `InventoryContainer` (scene) | host | `MoveRpc`, `DiscardRpc` (within reach) |
+| Vendor trust and today's purchases | `VendorNpc` (scene) | host | `BuyRpc` (within reach), answered by `PurchaseResultRpc` to the buyer only |
+
+| Orders, phone messages, customer loyalty and referrals | `SalesDirector` (scene) | host | `RespondRpc` (accept, decline, counter), `DealRpc` (answered by `DealResultRpc` to that player only) |
+| Customer position and "waiting at the meeting" | `CustomerNpc` (scene, NavMesh on the host) | host | â€” (players interact; the host checks the deal) |
+
+## Who writes what (milestone 5)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Personal heat, "being searched" (officer position, line, start time), jailed and release time | `PlayerHeat` on the player prefab | host (through `HeatDirector`) | — |
+| District heat, searches in progress, checkpoint checks, fines, arrests, releases | `HeatDirector` (scene) | host | `BailRpc` (within reach of the jail desk), answered by `BailAnswerRpc` to that player only |
+| Search results and notices (waved through, deal seen, released, bailed) | `HeatDirector` | host | — (one-shot `SearchResultRpc` / `NoticeRpc` to everyone) |
+| Team cover stock and Ministry flag per cover | `DisguiseDirector` (scene) | host | `BuyRpc` (within reach of the crate), `PackRpc` (within reach of the workbench), answered by `AnswerRpc` to that player only |
+| Officer position, mode and alert level | `OfficerNpc` (scene, NavMesh on the host) | host | — |
+| Teleport to the cell or the jail door | the owner's `FirstPersonController` | owner, when the host asks with `PlayerHeat.TeleportRpc` (movement is owner-authoritative) | — |
+
+Every product counts as contraband. A disguise is part of the stack (`ItemStack.Cover`), so it moves and syncs with it.
+The rules (`HeatRules`, `DisguiseRules`, `SearchRules`, `JailRules`) are plain C# with Edit Mode tests.
+
+Phone texts are synced as facts (customer, kind, order id, time, a number); each client writes the words
+from the customer data, so dialogue can change without touching the network code.
+
+The rules themselves (`InventoryRules`, `VendorRules`, `Spoilage`, `SalesRules`) are plain C# with Edit Mode tests; the
+networked components only gather inputs, run a rule on a copy of the slots and write the result back.
+
+## Who writes what (milestone 6)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Game day number, who is in bed | `DayDirector` (scene) | host | `SleepRpc` (in the garage, within reach of the bed), answered by `SleepAnswerRpc` to that player only |
+| End-of-day summary | `DayDirector` | host | — (one-shot `SummaryRpc` to everyone; each client writes the words) |
+| Curfew report, heat and the chase it starts | `OfficerNpc` → `HeatDirector` | host | — |
+| Morning teleport home, release from jail at the end of the night | the owner's `FirstPersonController` | owner, when the host asks with `PlayerHeat.TeleportRpc` | — |
+| The save file | `Application.persistentDataPath` on the host's PC | host, at the end of each day | — (clients never save; a joiner's backpack is matched by name) |
+
+The day runs from 07:00 to 02:00 on the shared `GameState` clock; curfew starts at 21:00. The garage and the jail
+are safe places. The hours, the safe areas and how often an officer can report the same player live in
+`Data/DaySettings.asset`. The day ends at 02:00, or earlier when every free player is in bed and the host presses the
+bed once more. Jailed players don't hold the night up, and they stay in their cell until their timer runs out.
+
+The host keeps a `DayLedger` (cash in and out, deals, missed orders, arrests) and closes it into a `DaySummary`.
+`DayRules`, `DayLedger` and `SaveRules` are plain C# with Edit Mode tests. The save is JSON in one slot with a version
+number: `FromJson` turns down saves from a newer or unknown version, and the menu then hides **Continue**.
+
+## Who writes what (milestone 7)
+
+| Value | Lives on | Writer | Clients ask with |
+|---|---|---|---|
+| Active decrees (indices into `RegimeSettings.Decrees`, oldest first), the last decree picked, recent arrests | `RegimeDirector` (scene) | host | — |
+| What the team did since the last decree (units sold, covers packed, curfew breaks, deals, arrests) | `RegimeDirector` (host memory and the save) | host | — |
+| The Chancellor's broadcast | `RegimeDirector` | host | — (one-shot `BroadcastRpc` to everyone; each client shows it once no other panel is open) |
+| Muscle, Noodle or Toned, training and when the set ends | `PlayerMuscle` (player prefab) | host | `TrainRpc` (within reach of the crate bench; pressing again stops the set), `EatRpc` (F: one unit from your own backpack), answered by `AnswerRpc` to that player only |
+| Usable backpack slots (6, or 8 when Toned) | `InventoryContainer` on the player | host | — |
+| Decree effects, slogans on the billboards and the Ministry TV, the sun and street lamps | every peer | worked out locally from synced state (active decrees, district heat, the shared clock) | — |
+
+At the end of every third day (`RegimeSettings.DecreeEveryDays`) the host picks a decree by weight: each decree has
+a base weight plus a weight per thing the team did that it reacts to (eggs sold for the Hen Registration Act, curfew
+breaks for the Early Curfew Order, and so on). The same decree never comes twice in a row and an active one is never
+picked again. At most three are in force; enacting a fourth expires the oldest. `RegimeModifiers` combines the active
+decrees on every peer, and the host reads it when it decides a price, a daily limit, a search chance, a fine, a pack
+fee, the curfew hour or whether the decree officer (Officer Turnip) is on duty. Clients use the same numbers only to
+show them.
+
+Muscle rises by training at the crate bench in the garage (a 30-minute set gives 8) and a little by eating your own
+eggs or milk, and decays slowly. It turns Toned at 50 and drops back to Noodle below 44. Toned gives two extra backpack
+slots, a faster sprint and better deals, but officers grow suspicious faster when they see contraband. A player who
+drops back to Noodle keeps whatever is in the extra slots, but picks nothing new up until it is moved out. All the
+numbers live in `Data/MuscleSettings.asset`, `Data/Regime/RegimeSettings.asset` and the six `Decree_*.asset` files.
+`RegimeRules`, `RegimeModifiers` and `MuscleRules` are plain C# with Edit Mode tests. Save version 2 adds the decrees,
+the activity and each player's muscle; version 1 saves still load.
+
 ## Installed version
 
-Recorded here when the Unity project is created.
+- Unity Editor: 6000.6.12f1
+- Netcode for GameObjects (com.unity.netcode.gameobjects): 2.14.0
+- Multiplayer Services (com.unity.services.multiplayer): 2.5.1
+
+## How to test co-op
+
+The project must be linked to Unity Cloud (Edit > Project Settings > Services) so the game can sign in and host through Relay. Until it is, pressing Host shows "online services are not set up".
+
+**On one PC (Multiplayer Play Mode):**
+
+1. Open Window > Multiplayer > Multiplayer Play Mode and make sure the active scenario is `CoopTest` (`Assets/Settings/PlayMode/CoopTest.asset`). It runs the main Editor plus one virtual player; add a second virtual player for 3 players in total.
+2. Press Play. Every player starts on the main menu.
+3. In the main Editor, type a name and press **New Game** (or **Continue** to load the saved day). The join code appears top right.
+4. In the virtual player window, type the code and press **Join**. Both players appear in the garage with different colours and name tags.
+
+**Between two PCs:**
+
+1. Both PCs open the same commit of the project (or run the same build).
+2. One player presses **New Game** or **Continue** and sends the join code shown top right.
+3. The other player types the code and presses **Join**. Relay connects them across home networks; no port forwarding is needed.
+
+Up to 4 players fit in one game. Esc opens the menu with Resume and Leave Game.
+
+## Sound, juice and the playtest log (milestone 9)
+
+Nothing new is synced. `GameAudio`, `JuiceController`, `GamepadFocus` and `PlaytestLogger` run on every peer and react to
+state and one-shot RPCs that already exist: phone messages, `DealResolved`, `SearchResolved`, `NoticeReceived`, the summary,
+the broadcast, team cash, and the local player's search and jail state. Each PC chooses its own sounds, pop-ups and log lines.
+Volumes are per PC (PlayerPrefs). The playtest log is `playtest_log.txt` in `Application.persistentDataPath`, next to the save,
+on every player's PC. See `docs/AUDIO_CREDITS.md` for the sounds and the mixer.
+
+## Wrapping goods (0.1.3)
+
+Empty wrappers (tofu boxes, oat-milk cartons) are ordinary backpack items, so they sync like any other stack and the team
+cover stock is gone (`SaveData.CoverStock` is still read from old saves but ignored). Only a stack whose `ItemStack.Cover` is set
+is disguised.
+
+- **Buying:** `DisguiseDirector.BuyRpc` puts a bundle of wrappers into the buyer's backpack (or answers `NoRoom`).
+- **Workbench (0.1.4: replaced by physical packing, below).** The 0.1.3 bench packed everything at once, and hold R / Y wrapped
+  one stack by hand anywhere. Both are gone.
+- **Officers:** on the host, `OfficerNpc` treats a player it can see packing (`DisguiseDirector.IsWrapping`) as suspicious, with
+  `WrapSeenSuspicionMultiplier` and `WrapSeenHeatPerSecond`.
+- **Searches:** `ProductDefinition.IsContraband` (off for wrappers) feeds a mask into `SearchRules`: wrappers are never
+  confiscated and add nothing to the checkpoint chance. A search that finds `LooseWrapperThreshold` or more empty wrappers adds a
+  little heat and sends `LawNotice.LooseWrappers` (the officer's line index travels in the notice's `other` field).
+
+## Physical packing (0.1.4)
+
+Packing is a local minigame at the garage workbench; the host only checks and applies the result, one unit at a time.
+
+- **Spots:** the bench has two `PackingBench` spots (A and B, one per end), so two players can pack side by side. The host owns
+  `DisguiseDirector.m_SpotOwners` (a `NetworkList<ulong>`, free = `ulong.MaxValue`), and everyone else sees a little cardboard box
+  hopping on a spot that someone else holds (local presentation from that list).
+- **Start:** pressing E sends `StartPackRpc(spot)`. The host checks the player is in range of the spot, isn't busy or already
+  packing, the spot is free, and there is something to pack with a wrapper for it, then answers `PackStarted` (or `SpotTaken`,
+  `NeedWrappers`, `NothingToPack`, `TooFar`, `Busy`).
+- **The minigame** (`UI.PackingSession`, local only): the player camera is swapped for a packing camera over the spot, the
+  cursor is freed through `PanelState`, and greybox props are spawned locally under the spot. Milk: pour, fold, seal, optional
+  stamp. Eggs: nest 12 eggs, wipe yolk, tofu slab, cling film, label. Scores come from the pure `PackingRules` with the tuning in
+  `Data/Law/PackingSettings.asset`.
+- **Each unit:** the client sends `PackUnitRpc(slot, cover, quality, ruined)`. The host runs `PackingRules.Validate`: the player
+  is still at the spot, the slot holds fresh, unpacked goods of that cover's product, there's an empty wrapper, and at least
+  `CoverDefinition.MinPackSeconds` passed since the last unit (6 s for a dozen eggs, 3 s for a carton). Then
+  `PackingRules.Apply` takes one unit and one wrapper and puts the unit back as a packed stack with that quality (packed stacks of
+  one cover merge, averaging their quality). A ruined dozen (6 cracked eggs) is thrown away and keeps its wrapper. The blender
+  licence fee and the Ministry flag (`FlagPerUse`, now 5 per unit, was 12 per stack) apply per unit.
+- **Quality:** `ItemStack.Quality` (1-100, saved; stacks from older saves count as 70). In searches and at the checkpoint,
+  `PackingRules.QualityProtection` halves a cover's protection below `HeatSettings.LowPackQuality` (40) and adds
+  `HighPackProtectionBonus` (+0.05) from `HighPackQuality` (85).
+- **End:** Esc / B sends `EndPackRpc`; the host also ends a job if the player leaves the spot's range, is searched or jailed, or
+  disconnects, and answers `PackEnded`. A half-done unit stays unpacked (nothing was sent). On leaving, the client puts the player
+  back exactly where they stood (owner-side `FirstPersonController.TeleportTo`, which turns the controller off while it moves
+  and teleports the owner-authoritative `NetworkTransform`), unless something moved them more than 2.5 m meanwhile (jail, bed).
+- **Practice** is counted locally (`PlayerPrefs` `ProteinUnderground.Practice.<cover id>`): after `PracticeUnits` (10) of one
+  kind, the tolerances loosen by `PracticeLoosen`. Later, a hired packer or a packing machine could automate this; not built yet.
+
+## Edda's back table (0.1.5)
+
+Two more packing spots (C and D) on a table by Granny Edda's barn, so goods bought at the farm can be packed before the
+checkpoint. They are ordinary entries in `DisguiseDirector.m_PackingSpots` (indexes 2 and 3), so packing there works exactly
+like at the garage bench. Edda's crates (`CoverStall` with `m_AtFarm`) send `BuyRpc(cover, atFarm: true)`; the host checks
+range against `m_FarmStalls` and charges `CoverDefinition.FarmPrice` per wrapper ($1.50, via `DisguiseRules.BundleCost`).
+
+## Street sales, the phone map and conversations (0.1.6)
+
+**Offers.** Anyone you can offer to implements `IOfferTarget`: `CitizenNpc` (in-scene NetworkObjects under `Sales/Citizens`,
+wandering on the host only), `CustomerNpc` when there is no deal at the spot, and `OfficerNpc` on patrol or post. The offer
+panel (`OfferPanel`, local UI) calls `SalesDirector.RequestOffer`, which sends `OfferRpc(NetworkObjectReference, product,
+quantity, tier)` to the host. The host checks range (4.5 m), whether the player is busy, fresh stock, the per-target cooldown
+and whether an officer can see the player, then rolls `StreetSaleRules.Resolve` with the target's hidden `OfferTarget` (likes,
+budget, regime loyalty, known customer and loyalty, officer). Only the host knows those values. Results: cash and stock change
+through the usual host-owned writers (`AddCash`, `TryTakeFresh`), heat through `HeatDirector.ServerAddHeat`, a report alerts the
+nearest **patrolling** officer within `ReportAlertRadius` with a full suspicion bar (so it chases), and an offer to an officer
+starts a search. The asker gets `OfferResultRpc(outcome, payment, line, liked)` only, with `RpcTarget.Single`. Tuning and the
+lines are in `Data/StreetSaleSettings.asset`; the citizens are in `Data/CitizenRoster.asset`.
+
+**Map.** `PhoneMap` renders the town once per client from above with a URP render request (people hidden, no fog) and copies
+it into a `Texture2D`. Pins are `MapPin` components under `Map` in the scene. Friends' markers read player transforms, which
+are already synced; officers are never drawn. The waypoint (`Waypoint`) is local only: a beacon in the world and a HUD marker.
+
+**Conversations.** Grouping is presentation: `PhoneThreads.Group` groups the synced texts and Big Ron's local tips by sender
+on each client, and read state is local. No new network state.
+
+**The selling fix.** Unanswered orders now lapse after `SalesSettings.ResponseHours` (raised to 3) with one reminder at
+`ReminderShare`; customers only check for watchers within `SpookCheckRadius` (12 m) of the spot; a spooked customer comes back
+at `SalesRules.SpookedBackAt`, which the host sends in the text so the player knows the deal is still on.
+
+## Edda's kitchen (0.1.7)
+
+Level change only, no new network state. The greybox farmhouse is a hollow shell (`GreyboxBuilder.BuildFarmhouse`: walls,
+a doorway in the north wall, floor, ceiling and a lamp), so the baked NavMesh now covers its interior. Packing spots C and D
+(`DisguiseDirector.m_PackingSpots` indexes 2 and 3) and Edda's wrapper crates (`m_FarmStalls`) moved inside, so the host's
+range checks follow them automatically. Officers' line of sight is a physics linecast, so the walls hide anyone packing in
+there. Leaving the packing view restores the position the player had when they started, which is inside the kitchen.
+
+## Street rank, Big Ron's loan, whey and upgrades (0.1.8)
+
+One new in-scene NetworkObject, `ProgressDirector` (under the `Progress` root), owns all of it. Its tuning is
+`Data/Progress/ProgressSettings.asset` (ranks, reputation per event, the loan, dust, the lookout) and one
+`UpgradeDefinition` asset per upgrade; the rules are pure C# in `ProgressRules` with Edit Mode tests in `ProgressTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| `Reputation` (the rank is derived from it) | Host: `ServerOnDeal`, `ServerOnStreetSale`, arrests, paying off the loan | Never directly |
+| `LoanOwed`, `LoanDueDay`, `LoanPaidOff`, `LoanMissed` | Host: `RequestPayLoan` and the day-end deadline check | `RequestPayLoan(amount)` at the envelope (range-checked) |
+| `Upgrades` (a bitmask over the settings' upgrade list) | Host: `RequestBuyUpgrade` | `RequestBuyUpgrade(index)` at the board (range-checked; rank, loan and cash checked by `ProgressRules.CanBuy`) |
+| `PermitUsedDay` | Host: the checkpoint check in `HeatDirector` | Never directly |
+| Dust (`NetworkList<DustEntry>`: client id and the game time it wears off) | Host: a powder spill reported with a packed unit, a sink wash, the end of the day | `RequestWash()` at a sink (range-checked) |
+
+- **Deals.** `SalesDirector` tells the director about each completed deal with whether it was late, the worst packing grade
+  among the units it took (`ProgressRules.PackedQuality`) and the loyalty change. Street sales and arrests do the same.
+- **The day end.** `DayDirector` calls `ServerOnDayEnded` after the ledger closes: it checks Big Ron's deadline (interest,
+  a new due day, a guilt-trip text to the crew) and fills the new `DaySummary` fields (reputation start and end, the loan),
+  which travel in the existing summary RPC.
+- **Texts.** Rank-ups go to everyone as `RankUpRpc` (the banner); Dmitri's introduction, Big Ron's guilt trips and Lookout
+  Lenny go to everyone as `CrewTextRpc` and land in the phone as local texts. Answers to a request (paid, too far, no cash)
+  go back to the sender only.
+- **Effects** are read where they apply, on the host: the fridge's spoil rate (`InventoryContainer`; buying the fridge
+  rebases the stacks' spoil times), backpack slots (`PlayerMuscle.ServerApplyBackpackSlots`), the locked packing spot
+  (`DisguiseDirector.SpotUnlocked`, and `PackingBench` hides it locally), the permit (`HeatDirector`) and dust
+  (`OfficerNpc` multiplies its suspicion by `DustSuspicionMultiplier`, and a dusty player is noticed even with nothing on
+  them). `PlayerDust` shows the white coat on every client from the synced list.
+- **Whey** is product 4 and the kale smoothie bag is cover 2. `ProgressDirector.IsProductAvailable` keeps whey out of
+  orders until the crew is a Hustler; Dmitri's `VendorDefinition.RequiredRank` refuses to sell before that.
+- **Saves** are version 3. `SaveData` gains the reputation, loan, upgrades, permit day and whether Dmitri has texted. A
+  version 2 save loads with the full $500 owed and at least `MigratedDaysToPay` days to pay (`ProgressRules.MigrateLoan`).
+
+## Hired help: runners (0.1.9)
+
+One new in-scene NetworkObject, `RunnerDirector` (under the `Runners` root), owns the crew's runners. Its tuning is
+`Data/Runners/RunnerSettings.asset` (max runners by rank, the offer loyalty, walking, noticing, searches, jail, bail,
+skimming and all the runner texts). Each customer's runner traits (speed, stealth, honesty, wage, signing fee, notice and
+caught-heat multipliers) live on their `CustomerDefinition`. The rules are pure C# in `RunnerRules` with Edit Mode tests
+in `RunnerTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| `Runners` (`NetworkList<RunnerState>`: customer, status, order, unpaid days, jail time, auto, what they carry) | Host: the hire, fire, send and bail requests, and the per-runner state machine in `ServerDrive` | `RequestHire`, `RequestFire`, `RequestSend(orderId)`, `RequestCallBack`, `RequestAuto`, `RequestBail` (at the jail desk, range-checked) |
+| `Tin` (the wage tin) | Host: `RequestTin` and the morning wages | `RequestTin(amount)` at the tin (range-checked; 0 or less takes it all out) |
+| `PackedOnly` | Host | `RequestPackedOnly(bool)` from the CREW tab |
+| `Offered` (a bitmask over the roster: who has offered to run) | Host: the once-a-second offer check, hiring and firing | Never directly |
+
+- **Runners are the customers' own NPCs.** `CustomerNpc.Update` hands its `NavMeshAgent` to `RunnerDirector.ServerDrive`
+  on the host while the customer is employed; the NPC's transform is already synced, so clients see the runner walk.
+  `SalesDirector` skips employed customers when it makes orders and declines their open orders when they're hired.
+- **Goods and cash stay on the host.** What a runner carries (`ItemStack[]`) and any skimmed cash live in a host-only
+  `Brain`; only the product, quantity and cash are copied into `RunnerState` for the phone. The deal goes through
+  `SalesDirector.ServerRunnerDeal`, which uses the same validation and payment rules as a player's deal. The cash reaches
+  `GameState` only when the runner drops it at the cash drop (`AddCash`); anything not delivered goes back in the fridge.
+- **Officers.** `OfficerNpc.Watch` asks `RunnerDirector.ServerTargets` for runners carrying something and raises its
+  suspicion with `RunnerRules.NoticeMultiplier` (raw goods, packed goods or cash, stealth, the runner's own multiplier).
+  Runner suspicion uses keys from `RunnerRules.SuspicionKey` (2^40 plus the customer index), far above any client id.
+  A chase that reaches a runner calls `ServerStartRunnerSearch`; the outcome (`RunnerRules.Search`: talked out, clean,
+  cash taken, caught) is resolved by the host after the search time. Caught runners go to the jail cell for
+  `JailHours` and add `CaughtDistrictHeat` times their multiplier to the district heat (`HeatDirector.ServerAddDistrictHeat`).
+- **Days.** `DayDirector` calls `ServerOnDayEnding` before the ledger closes (runners on a job put their goods back) and
+  `ServerOnNewDay` before the save: wages come out of the tin, unpaid runners stay home, and three unpaid days in a row
+  make them quit (back to a customer with less loyalty).
+- **Texts and answers.** Runner updates go to everyone as `TextRpc` and land in the phone as local texts from
+  "{name} (runner)". Offers are ordinary customer messages (`MessageKind.RunnerOffer`) with a HIRE button. Answers to a
+  request (hired, crew full, too far, no cash) go back to the sender only through `Answered`.
+- **Saves** are version 4. `SaveData` gains `Runners` (customer, unpaid days, auto, jail time, off duty), `WageTin`,
+  `RunnersPackedOnly` and `RunnerOffers`. A version 3 save loads with no runners, an empty tin and packed-only on
+  (`RunnerRules.Migrate`). Jobs in progress are not saved: the day end already cleared them.
+
+## The bench shelf (0.1.10)
+
+The garage workbench is now the owner's model (`Art/Models/Workbench`, one copy under `GarageBench`, with packing spots A and B on its top), with its own
+shelf underneath: the in-scene NetworkObject `BenchShelf`. Its tuning is `Data/Bench/BenchShelfSettings.asset` (slots,
+wrappers per prop, prop jitter). The rules are pure C# in `BenchShelfRules`, plus an optional `wrapperSlots` argument on
+`DisguiseRules.CheckWrap`/`NextWrappable` and `PackingRules.Validate`/`Apply`, with Edit Mode tests in `BenchShelfTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| The shelf's slots (`InventoryContainer`, kind `Shelf`, 12 slots, `PackagingOnly`) | Host: `MoveRpc` like the fridge, and packing at the garage bench | The storage panel (`RequestMove`, range-checked); anything but empty packaging is refused by the host (`Accepts` → `BenchShelfRules.IsPackaging`) |
+
+- **The garage bench packs from the shelf.** `PackSpot_0` and `PackSpot_1` have `PackingBench.UsesBenchShelf`. For those
+  spots `DisguiseDirector.WrapperSlots(spot)` returns the shelf's slots, and the start check, each unit's validation and
+  `PackingRules.Apply` count and take the wrapper there instead of in the packer's backpack; the host then applies both
+  the backpack and the shelf. With no matching packaging on the shelf the answer is `NeedWrappers`, so the bench can't be
+  used. Other spots (Edda's kitchen, spot X) still use the backpack's wrappers. Clients read the same synced slots for
+  the prompt and the packing view.
+- **Props are presentation only.** `BenchShelfView` (a plain MonoBehaviour on every peer) listens to the container's
+  synced slots and shows one placeholder prop per `UnitsPerProp` wrappers (4) at 28 anchors on the shelves, in slot order,
+  with the packaging kind deciding the prop. Nothing about the props is synced or saved; the jitter is seeded per anchor
+  so every peer sees the same bench.
+- **Saves** are version 5. `SaveData` gains `BenchShelf` (the slots). A version 4 save loads with an empty shelf.
+
+## Groceries (0.1.11)
+
+The Green Leaf Co-op (`GrocerySetupBuilder`, root `GreenLeafCoop` on Main Street) sells each cover's `Grocery` product. A
+cover's `StoreWrapper` is the packaging that grocery becomes: silken tofu is its own wrapper; oat milk and kale smoothies
+must be poured out at a sink first (`CoverDefinition.NeedsPouring`). Tuning is `Data/Grocery/GrocerySettings.asset`; the
+five products are in `Data/Grocery` and appended to the catalog (saved slots refer to products by index, so no save
+version bump). The rules are pure C# in `GroceryRules` plus an optional `storeWrapperProduct` on `DisguiseRules` and
+`PackingRules`, with Edit Mode tests in `GroceryTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Groceries in the backpack | Host: `DisguiseDirector.ServerBuyGrocery` | `GroceryStall.Interact` → `RequestBuyGrocery(cover)` (range-checked against the stall, cash spent on the host) |
+| Groceries bought today, per client | Host only (`m_BoughtToday`, not synced or saved) | Past `FreeUnitsPerDay` the host adds heat to the buyer (`HeatDirector.ServerAddHeat`) |
+| Poured cartons | Host: `ServerPour` | The garage or kitchen `Sink` → `RequestPour()` (range-checked against `m_Sinks`, one pour per `PourCooldownSeconds`) |
+| Store-packaging bonus | Host: `ServerPackUnit` adds `StorePackQualityBonus` when `UsesStorePackaging` held before `Apply` | The packing view shows it from the same synced slots; the answer carries the real quality |
+
+- **Store packaging first.** `PackingRules.Apply` takes the store wrapper before the crate wrapper. The bench shelf
+  accepts store wrappers (`BenchShelfRules.IsPackaging`) but refuses unpoured drinks.
+- **Scooping the tofu** is presentation plus score: the packing view's `Scrape` step is local, and torn cups lower the
+  egg score (`EggPack.TornCups`) the client sends like every other packing score.
+
+## No more crates (0.1.12)
+
+`NoCratesSetupBuilder` removes every `CoverStall` (garage, Edda's kitchen, Dmitri's truck) and empties
+`DisguiseDirector.m_Stalls`/`m_FarmStalls`. `GrocerySettings.CratesRetired` makes `WrapperProducts` return -1 for every cover,
+so only store packaging counts in `CheckWrap`, `Apply` and the bench shelf, and `ServerBuy` refuses. The crate wrapper
+products stay in the catalog so product indices don't move.
+
+- **Saves** are version 6. On load, before anything is applied, the host turns loose crate wrappers in a version 5 or
+  older save (fridge, bench shelf, every backpack) into the cover's store packaging, unit for unit
+  (`SaveRules.ReplaceProducts`, `DisguiseDirector.CrateToStore`). Packed goods are not touched.
+- Decree `PriceMultiplier`s on a cover now scale the co-op's price (`GroceryBundlePrice`).
+
+## Big Ron, the guide (0.1.13)
+
+`RonGuideSetupBuilder` keeps three day-1 clock texts in `BigRonHints.m_Hints` and moves every other tip to
+`Data/Progress/GuideSettings.asset`. Rules are pure C# in `GuideRules` with Edit Mode tests in `GuideTests`.
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Ron's Plan (`ProgressDirector.m_Plan`, `PlanStep` flags) | Host: on `VendorNpc.ServerBought`, `DisguiseDirector.ServerGroceryBought`, `ServerPacked`, `SalesDirector.ServerDealDone`; paying Ron back is read from `LoanPaidOff` | They don't: it follows what the crew does |
+| Which tips a player has had | That player's PC (`PlayerPrefs` `Guide.Sent`), never synced | Ron's tips are local presentation |
+
+- **Tips are local.** `BigRonHints` watches the local backpack, the bench shelf, pending orders, the player's heat, jail
+  and the hour, and `GuideRules.NextTip` picks the first useful tip not yet sent. While a Ron text is unread the next one
+  waits (`GuideRules.CanSend`, up to `PatienceMinutes`). After the plan is complete only warnings and comments come:
+  `RegimeDirector.BroadcastReceived` (decrees), `ProgressDirector.RankReached` and district heat, at most one per
+  `CommentGapMinutes`.
+- **Saves** are version 7: `SaveData.PlanSteps`. An older save with any reputation has the first four steps done
+  (`GuideRules.Migrate`); paying Ron back always follows the loan.
+
+## The cartoon street (0.1.14)
+
+Presentation only; nothing new is synced. `StreetLookSetupBuilder` repaints the roads, merges the painted lines, patches and
+kerbs into a few static meshes and rebuilds the street lamps (`DayNightLighting.m_Bulbs` points at the new bulbs).
+
+- **Labels.** `NameTag` hides its text and registers itself. Each player's `PlayerInteractor` shows the label of what its
+  crosshair hits (a person's own tag, or the nearest tag over the hit point) above the interaction prompt. Label text is
+  still set the same way (a customer's name follows the customer's synced state).
+- **Officer alert mark.** `OfficerNpc` builds a primitive "!" at runtime and drives it from the synced `Mode` and `Alert`,
+  exactly as the old text was.
+
+## Pouring by hand (0.1.15)
+
+`SinkSession` is local presentation: the tipping, the stream, the splashes and the rinse are drawn only for the pouring
+player. When a carton is empty it sends the same `DisguiseDirector.RequestPour` as before; the host checks range, its
+cooldown (`GrocerySettings.PourCooldownSeconds`, now 0.8 s) and the backpack, and pours `PourUnitsPerUse` (now 1) unit.
+The carton shown is `GroceryRules.NextPour`, the one the host will pour. If the answer arrives before the backpack change,
+the view waits for the change before showing the next carton.
+
+## Furniture (0.1.16)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Furniture poses (`FurnitureDirector.m_Poses`, id, x, z, yaw) | Host | `MoveRpc`: the host snaps the pose, checks it (`FurnitureDirector.Check`: reach to where it goes, not in use, inside a `PropertyArea`, clear of its door strips via `FurnitureRules.CheckRoom`, and a physics overlap test) and answers the sender with a `PlaceCheck` |
+
+- Every machine applies the list to the scene's `Furniture` objects; pieces never moved keep their scene pose. The bench's
+  packing spots and the bench shelf are children of the bench, so the host's range checks and the packing camera follow it.
+- **Move mode** (`FurnitureMover`) is local: the ghost runs the same check every frame for its colour, and the
+  host checks again. Holding E on furniture lifts it; a tap still uses it (on release).
+- **Saves** are version 8: `SaveData.Furniture`. Older saves have none, so everything stands where the scene puts it.
+
+## Places and the catalogue (0.1.17)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| What the crew owns (`ProgressDirector.m_Upgrades`, a bit per catalogue entry) | Host | `BuyUpgradeRpc`, from the SHOP tab or the garage's FOR SALE sign (`PropertyForSale`) |
+
+- Nothing new is synced: every machine works out the rest from the owned bits and the furniture poses. A
+  `PropertyArea` with `RequiresUpgrade` counts (for curfew, sleeping and placing furniture) only once that entry is owned;
+  its `LockedDoor` (the garage's roller door) is shown until then.
+- A `Furniture` with `RequiresUpgrade` is hidden until bought. Bought but with no pose, it is **boxed**: each machine
+  builds a `DeliveryBox` at the lock-up door. E on the box starts move mode; the host's placement (`MoveRpc`, same checks)
+  adds the pose, which shows the piece and removes the box everywhere. A packing spot on such furniture only works once
+  it's put up (`PackingBench.Unlocked`).
+- **Saves** are version 9 (`HideoutRules.Migrate`): an older save with progress gets the garage bit and every piece's
+  pre-0.1.17 garage pose; one without progress drops its 0.1.16 poses and starts in the lock-up.
+
+## Big Ron's loan (0.1.18)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Loan taken (`ProgressDirector.m_LoanTaken`), owed, due day, crew cash | Host | `TakeLoanRpc` from E on Big Ron (`BigRonNpc`): the host checks range to `m_RonPoint` and that it isn't taken yet, applies `ProgressRules.TakeLoan` (cash in, owed, due day) and texts the crew |
+
+- A new game starts with $0 (`GameSettings.StartingCash`) and nothing owed; `MeetRon` is the first step of Ron's Plan and
+  is derived from the synced flag. Ron turning towards the local player is presentation only.
+- **Saves** are version 10: `SaveData.LoanTaken`. Older saves count as taken.
+
+## Flexlist listings (0.1.19)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Listed products (`SalesDirector.m_Listed`, a bit per catalog index) | Host | `SetListedRpc` from LIST IT / TAKE DOWN in the phone's Onion Browser app: the host checks the product is one customers want and (for listing) unlocked, flips the bit, answers the sender and marks Ron's Plan step |
+
+- The host only creates orders for listed (and unlocked) products; a customer with nothing listed checks again later.
+- **Saves** are version 11: `SaveData.ListedProducts`. Older saves list everything.

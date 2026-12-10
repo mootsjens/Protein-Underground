@@ -1,0 +1,51 @@
+using UnityEngine;
+
+namespace ProteinUnderground.Progress
+{
+    public enum UpgradeEffect : byte
+    {
+        /// <summary>The garage fridge's spoil rate is multiplied by Value.</summary>
+        Fridge,
+        /// <summary>Every backpack gets Value extra slots.</summary>
+        Backpack,
+        /// <summary>A text when an officer comes near the garage.</summary>
+        Lookout,
+        /// <summary>A third packing spot on the garage workbench.</summary>
+        PackingSpot,
+        /// <summary>Once a day, the first checkpoint search treats you as low heat.</summary>
+        Permit,
+        /// <summary>The big garage next to the lock-up becomes the crew's (0.1.17).</summary>
+        Garage,
+    }
+
+    /// <summary>What a catalogue entry is (0.1.17): gear works at once, furniture comes as a flat-pack box, a property opens up.</summary>
+    public enum CatalogueKind : byte
+    {
+        Gear,
+        Furniture,
+        Property,
+    }
+
+    /// <summary>One entry in the Bolt &amp; Brick catalogue on the phone (the garage corkboard before 0.1.17): shared by the whole
+    /// crew and saved.</summary>
+    [CreateAssetMenu(menuName = "Protein Underground/Upgrade", fileName = "Upgrade")]
+    public class UpgradeDefinition : ScriptableObject
+    {
+        [Tooltip("Stable id for logs. Saves store the position in the list, so only append new upgrades.")]
+        public string Id = "upgrade";
+        public string DisplayName = "Upgrade";
+        [TextArea] public string Description = string.Empty;
+        [Min(0)] public int Cost = 100;
+        [Tooltip("Only for display: which row of the board it hangs on.")]
+        [Min(1)] public int Tier = 1;
+        [Tooltip("Index into the progress settings' ranks.")]
+        [Min(0)] public int RequiredRank;
+        [Tooltip("Big Ron's loan must be paid off first.")]
+        public bool RequiresLoanPaid;
+        public UpgradeEffect Effect;
+        [Tooltip("Gear works at once; furniture is delivered as a flat-pack box; a property opens up.")]
+        public CatalogueKind Kind;
+        [Tooltip("Fridge: spoil rate multiplier. Backpack: extra slots. Others: unused.")]
+        public float Value = 1f;
+    }
+}

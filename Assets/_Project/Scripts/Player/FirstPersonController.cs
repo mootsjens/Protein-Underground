@@ -1,0 +1,340 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using Unity.Netcode.Components;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ProteinUnderground.Player
+{
+    /// <summary>
+    /// First-person movement for the local player. Movement is owner-authoritative (trusted co-op):
+    /// the owner moves its own CharacterController and an owner-authority NetworkTransform shares the result.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class FirstPersonController : NetworkBehaviour
+    {
+        [Header("References")]
+        [SerializeField] Transform m_CameraRoot;
+        [SerializeField] Camera m_Camera;
+        [SerializeField] AudioListener m_AudioListener;
+        [SerializeField] Transform m_Body;
+
+        [Header("Movement")]
+        [SerializeField] float m_WalkSpeed = 4.5f;
+        [SerializeField] float m_SprintSpeed = 7.5f;
+        [SerializeField] float m_CrouchSpeed = 2.2f;
+        [SerializeField] float m_JumpHeight = 1.2f;
+        [SerializeField] float m_Gravity = -20f;
+
+        [Header("Look")]
+        [SerializeField] float m_MouseSensitivity = 0.12f;
+        [SerializeField] float m_StickDegreesPerSecond = 160f;
+        [SerializeField] float m_MaxPitch = 85f;
+
+        [Header("Crouch")]
+        [SerializeField] float m_StandHeight = 1.8f;
+        [SerializeField] float m_CrouchHeight = 1.1f;
+        [SerializeField] float m_CrouchTransitionSpeed = 6f;
+        [SerializeField] float m_EyeBelowTop = 0.15f;
+
+        /// <summary>Set by menus: while true the local player ignores move and look input.</summary>
+        public static bool InputBlocked { get; set; }
+
+        /// <summary>Set while an officer searches the local player: no moving, looking or interacting.</summary>
+        public static bool SearchLocked { get; set; }
+
+        /// <summary>Set while the local player trains at the gym: no moving, but looking around is fine.</summary>
+        public static bool TrainingLocked { get; set; }
+
+        /// <summary>Sprint speed is multiplied by this (a Toned player runs faster).</summary>
+        public static float SprintMultiplier { get; set; } = 1f;
+
+        /// <summary>The local (owned) player, if one is spawned.</summary>
+        public static FirstPersonController Local { get; private set; }
+
+        /// <summary>Crouch pose, written by the owner (part of owner-authoritative movement) so others see it.</summary>
+        readonly NetworkVariable<bool> m_Crouching = new NetworkVariable<bool>(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        CharacterController m_Controller;
+        NetworkTransform m_NetworkTransform;
+        PlayerIdentity m_Identity;
+
+        InputAction m_Move, m_LookMouse, m_LookStick, m_Jump, m_Sprint, m_Crouch;
+        readonly List<GameObject> m_DisabledSceneCameras = new List<GameObject>();
+
+        const float k_FallRescueHeight = -50f;
+        float m_Yaw, m_Pitch, m_VerticalVelocity, m_CurrentHeight;
+        bool m_SpawnApplied;
+
+        void Awake()
+        {
+            m_Controller = GetComponent<CharacterController>();
+            m_NetworkTransform = GetComponent<NetworkTransform>();
+            m_Identity = GetComponent<PlayerIdentity>();
+            m_CurrentHeight = m_StandHeight;
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            m_Crouching.OnValueChanged += OnCrouchingChanged;
+            ApplyBodyPose(m_Crouching.Value ? m_CrouchHeight : m_StandHeight);
+
+            var owner = IsOwner;
+            if (m_Camera != null) m_Camera.enabled = owner;
+            if (m_AudioListener != null) m_AudioListener.enabled = owner;
+            if (!owner)
+                return;
+
+            Local = this;
+            InputBlocked = false;
+            SearchLocked = false;
+            TrainingLocked = false;
+            SprintMultiplier = 1f;
+            m_Yaw = transform.eulerAngles.y;
+            // Your own body only casts a shadow; otherwise the visor blocks the bottom of your view.
+            if (m_Body != null)
+            {
+                foreach (var bodyRenderer in m_Body.GetComponentsInChildren<Renderer>())
+                    bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            }
+            CreateInput();
+            TakeOverSceneCamera();
+            SetCursorLocked(true);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            m_Crouching.OnValueChanged -= OnCrouchingChanged;
+            if (Local != this)
+                return;
+
+            Local = null;
+            InputBlocked = false;
+            SearchLocked = false;
+            TrainingLocked = false;
+            SprintMultiplier = 1f;
+            DisposeInput();
+            RestoreSceneCamera();
+            SetCursorLocked(false);
+        }
+
+        public override void OnDestroy()
+        {
+            if (Local == this)
+            {
+                Local = null;
+                DisposeInput();
+                RestoreSceneCamera();
+            }
+            base.OnDestroy();
+        }
+
+        void Update()
+        {
+            if (!IsSpawned || !IsOwner)
+                return;
+
+            if (!m_SpawnApplied)
+            {
+                if (m_Identity == null || !m_Identity.HasSpawn)
+                    return;
+                TeleportTo(m_Identity.SpawnPosition.Value, m_Identity.SpawnYaw.Value);
+                m_SpawnApplied = true;
+            }
+
+            // Fell out of the world (through a gap or a bad collider): back to your spawn point, never stuck falling.
+            if (transform.position.y < k_FallRescueHeight && m_Identity != null && m_Identity.HasSpawn)
+                TeleportTo(m_Identity.SpawnPosition.Value, m_Identity.SpawnYaw.Value);
+
+            var blocked = InputBlocked || SearchLocked;
+            UpdateLook(blocked);
+            var rooted = blocked || TrainingLocked;
+            UpdateCrouch(!rooted && m_Crouch.IsPressed());
+            UpdateMovement(rooted);
+        }
+
+        /// <summary>Moves the owner to a point without interpolating through the world on other screens.</summary>
+        public void TeleportTo(Vector3 position, float yaw)
+        {
+            var rotation = Quaternion.Euler(0f, yaw, 0f);
+            m_Controller.enabled = false;
+            transform.SetPositionAndRotation(position, rotation);
+            m_Controller.enabled = true;
+            m_Yaw = yaw;
+            m_Pitch = 0f;
+            m_VerticalVelocity = 0f;
+            if (m_NetworkTransform != null && m_NetworkTransform.CanCommitToTransform)
+                m_NetworkTransform.Teleport(position, rotation, transform.localScale);
+        }
+
+        /// <summary>Turns the view towards a point; <paramref name="t"/> is how far to turn this call (1 = all the way).</summary>
+        public void FaceTowards(Vector3 point, float t)
+        {
+            var eye = m_CameraRoot != null ? m_CameraRoot.position : transform.position + Vector3.up * 1.6f;
+            var offset = point - eye;
+            var flat = new Vector2(offset.x, offset.z).magnitude;
+            if (flat < 0.05f)
+                return;
+            var yaw = Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg;
+            var pitch = Mathf.Clamp(-Mathf.Atan2(offset.y, flat) * Mathf.Rad2Deg, -m_MaxPitch, m_MaxPitch);
+            t = Mathf.Clamp01(t);
+            m_Yaw = Mathf.LerpAngle(m_Yaw, yaw, t);
+            m_Pitch = Mathf.Lerp(m_Pitch, pitch, t);
+        }
+
+        void UpdateLook(bool blocked)
+        {
+            if (!blocked)
+            {
+                var mouse = m_LookMouse.ReadValue<Vector2>() * m_MouseSensitivity;
+                var stick = m_LookStick.ReadValue<Vector2>() * (m_StickDegreesPerSecond * Time.deltaTime);
+                var delta = mouse + stick;
+                m_Yaw += delta.x;
+                m_Pitch = Mathf.Clamp(m_Pitch - delta.y, -m_MaxPitch, m_MaxPitch);
+            }
+
+            transform.rotation = Quaternion.Euler(0f, m_Yaw, 0f);
+            if (m_CameraRoot != null)
+                m_CameraRoot.localRotation = Quaternion.Euler(m_Pitch, 0f, 0f);
+        }
+
+        void UpdateCrouch(bool wantsCrouch)
+        {
+            var crouched = wantsCrouch || (m_Crouching.Value && !HasHeadroom());
+            if (crouched != m_Crouching.Value)
+                m_Crouching.Value = crouched;
+
+            var target = crouched ? m_CrouchHeight : m_StandHeight;
+            m_CurrentHeight = Mathf.MoveTowards(m_CurrentHeight, target, m_CrouchTransitionSpeed * Time.deltaTime);
+            m_Controller.height = m_CurrentHeight;
+            m_Controller.center = new Vector3(0f, m_CurrentHeight * 0.5f, 0f);
+            if (m_CameraRoot != null)
+                m_CameraRoot.localPosition = new Vector3(0f, m_CurrentHeight - m_EyeBelowTop, 0f);
+            ApplyBodyPose(m_CurrentHeight);
+        }
+
+        bool HasHeadroom()
+        {
+            // A ray that starts inside our own capsule does not hit it.
+            var origin = transform.position + Vector3.up * (m_CurrentHeight - 0.05f);
+            var distance = m_StandHeight - m_CurrentHeight + 0.1f;
+            return !Physics.SphereCast(origin, m_Controller.radius * 0.9f, Vector3.up, out _, distance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+
+        void UpdateMovement(bool blocked)
+        {
+            var input = blocked ? Vector2.zero : Vector2.ClampMagnitude(m_Move.ReadValue<Vector2>(), 1f);
+            var grounded = m_Controller.isGrounded;
+            if (grounded && m_VerticalVelocity < 0f)
+                m_VerticalVelocity = -2f;
+
+            var crouched = m_Crouching.Value;
+            var sprinting = !blocked && !crouched && input.y > 0.1f && m_Sprint.IsPressed();
+            var speed = crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed * SprintMultiplier : m_WalkSpeed;
+
+            if (!blocked && grounded && !crouched && m_Jump.WasPressedThisFrame())
+                m_VerticalVelocity = Mathf.Sqrt(m_JumpHeight * -2f * m_Gravity);
+            m_VerticalVelocity += m_Gravity * Time.deltaTime;
+
+            var horizontal = (transform.right * input.x + transform.forward * input.y) * speed;
+            m_Controller.Move((horizontal + Vector3.up * m_VerticalVelocity) * Time.deltaTime);
+        }
+
+        void OnCrouchingChanged(bool previous, bool current)
+        {
+            if (!IsOwner)
+                ApplyBodyPose(current ? m_CrouchHeight : m_StandHeight);
+        }
+
+        void ApplyBodyPose(float height)
+        {
+            if (m_Body == null)
+                return;
+            // The body is a 2 m capsule mesh: scale it to the current height and keep its feet on the ground.
+            m_Body.localScale = new Vector3(m_Body.localScale.x, height * 0.5f, m_Body.localScale.z);
+            m_Body.localPosition = new Vector3(0f, height * 0.5f, 0f);
+        }
+
+        void CreateInput()
+        {
+            m_Move = new InputAction("Move", InputActionType.Value);
+            m_Move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            m_Move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
+            m_Move.AddBinding("<Gamepad>/leftStick");
+
+            m_LookMouse = new InputAction("LookMouse", InputActionType.Value, "<Mouse>/delta");
+            m_LookStick = new InputAction("LookStick", InputActionType.Value, "<Gamepad>/rightStick");
+
+            m_Jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
+            m_Jump.AddBinding("<Gamepad>/buttonSouth");
+
+            m_Sprint = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
+            m_Sprint.AddBinding("<Gamepad>/leftStickPress");
+
+            m_Crouch = new InputAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
+            m_Crouch.AddBinding("<Keyboard>/c");
+            m_Crouch.AddBinding("<Gamepad>/buttonEast");
+
+            foreach (var action in AllActions())
+                action.Enable();
+        }
+
+        void DisposeInput()
+        {
+            foreach (var action in AllActions())
+            {
+                if (action == null)
+                    continue;
+                action.Disable();
+                action.Dispose();
+            }
+            m_Move = m_LookMouse = m_LookStick = m_Jump = m_Sprint = m_Crouch = null;
+        }
+
+        IEnumerable<InputAction> AllActions()
+        {
+            yield return m_Move;
+            yield return m_LookMouse;
+            yield return m_LookStick;
+            yield return m_Jump;
+            yield return m_Sprint;
+            yield return m_Crouch;
+        }
+
+        void TakeOverSceneCamera()
+        {
+            m_DisabledSceneCameras.Clear();
+            foreach (var sceneCamera in FindObjectsByType<Camera>())
+            {
+                if (sceneCamera == m_Camera || !sceneCamera.CompareTag("MainCamera"))
+                    continue;
+                sceneCamera.gameObject.SetActive(false);
+                m_DisabledSceneCameras.Add(sceneCamera.gameObject);
+            }
+            if (m_Camera != null)
+                m_Camera.tag = "MainCamera";
+        }
+
+        void RestoreSceneCamera()
+        {
+            foreach (var sceneCamera in m_DisabledSceneCameras)
+            {
+                if (sceneCamera != null)
+                    sceneCamera.SetActive(true);
+            }
+            m_DisabledSceneCameras.Clear();
+        }
+
+        public static void SetCursorLocked(bool locked)
+        {
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+        }
+    }
+}

@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3fc9266a889d174d92b255776712ce5, type: 3}
+  m_Name: HeatSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Law.HeatSettings
+  DealHeat: 4
+  DealSeenHeat: 20
+  ContrabandSeenHeatPerSecond: 2
+  FailedSearchHeat: 25
+  FledHeat: 10
+  CurfewHeat: 8
+  PersonalDecayPerHour: 3
+  DistrictShare: 0.35
+  DistrictDecayPerHour: 1
+  CheckpointBaseChance: 0.05
+  CheckpointChancePerHeat: 0.006
+  CheckpointChancePerUnit: 0.12
+  CheckpointChancePerDisguisedUnit: 0.12
+  CheckpointMaxChance: 0.95
+  CheckpointCooldownSeconds: 20
+  FineShare: 0.2
+  MinimumFine: 10
+  ArrestHeat: 70
+  JailHours: 3
+  Bail: 40
+  ReleaseHeatFactor: 0.5
+  VisionRange: 14
+  VisionAngle: 70
+  SuspicionPerSecond: 0.35
+  DealSeenSuspicion: 1
+  SuspicionDecayPerSecond: 0.12
+  DistrictNoticeMultiplier: 2
+  ExtraOfficerHeat: 40
+  PatrolSpeed: 2
+  ChaseSpeed: 4.2
+  ChaseGiveUpSeconds: 25
+  SearchDistance: 2.6
+  SearchSeconds: 3.5
+  SearchLines:
+  - Arms up, citizen. Is that a bicep? Those are restricted.
+  - Routine nutrition check. Why do you smell faintly of omelette?
+  - Empty your bag. Slowly. No sudden gains.
+  - You look... sturdy. Suspiciously sturdy.
+  CaughtLines:
+  - Contraband! This is going in the compost, and so is your afternoon.
+  - Animal protein! I'm telling the Minister. And my mum.
+  - Confiscated. Eat a lentil and think about what you've done.
+  CleanLines:
+  - Clean. Suspiciously clean. Move along.
+  - Nothing. Go eat some kale, citizen.
+  - Fine. But I've got my eye on your shoulders.
+  JailLines:
+  - Your cellmate offers you a raw carrot. You decline. Respect.
+  - The guard reads you the Ministry's 400-page leaflet on fibre. Twice.
+  - Lunch is a single cucumber, thinly sliced, served with a lecture.
+  - You do push-ups in the corner. The guard pretends not to notice.

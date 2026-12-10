@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Priya
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: priya
+  DisplayName: Priya
+  Bio: Officially a librarian. Unofficially the fastest 100 metres in the district. Nobody must know.
+  Color: {r: 0.95, g: 0.85, b: 0.2, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  MinQuantity: 2
+  MaxQuantity: 4
+  BudgetPerOrder: 100
+  Paranoia: 0.6
+  HaggleTolerance: 0.6
+  RegimeLoyalty: 0.1
+  HomePosition: {x: 20, y: 0, z: 30}
+  KnownAtStart: 0
+  Referrals: []
+  OrderLines:
+  - Training at dawn. {amount}, ${price}. {spot}, {time}. Shh.
+  - 'Overdue: {amount}. Fine: ${price}. Return to {spot}, {time}.'
+  IntroLine: '{referrer} vouched for you. I train at 5 a.m. I need eggs. Lots.'
+  ThanksLine: Personal best incoming. Thank you.
+  AnnoyedLine: I ran there and back twice. You never came.
+  LateLine: You're late. My gains were shrinking.
+  SpookedLine: Someone's watching. I'm out of here. Fast.
+  CanRun: 1
+  RunnerSpeed: 1
+  RunnerStealth: 0.5
+  RunnerHonesty: 0.9
+  RunnerWage: 35
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: Nobody needs to know I can do the hundred in eleven seconds. But your customers could get their orders in eleven seconds.
+  RunnerQuirk: The fastest legs in the district. Nobody must know.

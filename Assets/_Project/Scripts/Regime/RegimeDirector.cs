@@ -1,0 +1,262 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ProteinUnderground.Economy;
+using ProteinUnderground.Law;
+using ProteinUnderground.Sales;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ProteinUnderground.Regime
+{
+    /// <summary>
+    /// Chancellor Verdana Kale's regime. The host keeps the active decrees (synced as indices into the settings'
+    /// list), watches what the team does, and at the end of every few days enacts a decree that reacts to it.
+    /// Every peer works out the decrees' combined effect (<see cref="Modifiers"/>) and the propaganda slogans
+    /// from the synced state.
+    /// </summary>
+    public class RegimeDirector : NetworkBehaviour
+    {
+        [SerializeField] RegimeSettings m_Settings;
+
+        NetworkList<int> m_Active;
+        readonly NetworkVariable<int> m_LastPicked = new NetworkVariable<int>(-1);
+        readonly NetworkVariable<int> m_RecentArrests = new NetworkVariable<int>();
+
+        // Host only.
+        readonly TeamActivity m_Activity = new TeamActivity();
+        int m_ArrestsToday, m_ArrestsYesterday;
+
+        static RegimeModifiers s_Modifiers = RegimeModifiers.None;
+        List<string> m_Slogans = new List<string>();
+        float m_SlogansBuiltAt = -10f;
+
+        public static RegimeDirector Instance { get; private set; }
+
+        /// <summary>The combined effect of the active decrees (none when there is no regime in the scene).</summary>
+        public static RegimeModifiers Modifiers => s_Modifiers;
+
+        public RegimeSettings Settings => m_Settings;
+        public int ActiveCount => m_Active != null ? m_Active.Count : 0;
+        public int RecentArrests => m_RecentArrests.Value;
+        public TeamActivity Activity => m_Activity;
+
+        /// <summary>Raised on every peer when the active decrees change.</summary>
+        public static event Action Changed;
+
+        /// <summary>Raised on every peer when the Chancellor goes on air with a new decree (its index).</summary>
+        public static event Action<int> BroadcastReceived;
+
+        void Awake()
+        {
+            Instance = this;
+            m_Active = new NetworkList<int>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            m_Active.OnListChanged += OnActiveChanged;
+            RebuildModifiers();
+            if (IsServer)
+            {
+                SalesDirector.ServerSold += OnServerSold;
+                DisguiseDirector.ServerPacked += OnServerPacked;
+                HeatDirector.ServerCurfewBroken += OnServerCurfewBroken;
+                HeatDirector.ServerArrested += OnServerArrested;
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            m_Active.OnListChanged -= OnActiveChanged;
+            SalesDirector.ServerSold -= OnServerSold;
+            DisguiseDirector.ServerPacked -= OnServerPacked;
+            HeatDirector.ServerCurfewBroken -= OnServerCurfewBroken;
+            HeatDirector.ServerArrested -= OnServerArrested;
+            s_Modifiers = RegimeModifiers.None;
+            Changed?.Invoke();
+        }
+
+        public override void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+                s_Modifiers = RegimeModifiers.None;
+            }
+            base.OnDestroy();
+        }
+
+        void OnActiveChanged(NetworkListEvent<int> change)
+        {
+            RebuildModifiers();
+            Changed?.Invoke();
+        }
+
+        void RebuildModifiers()
+        {
+            s_Modifiers = new RegimeModifiers(ActiveDecrees());
+            m_SlogansBuiltAt = -10f;
+        }
+
+        public DecreeDefinition GetDecree(int index) =>
+            m_Settings != null && index >= 0 && index < m_Settings.Decrees.Count ? m_Settings.Decrees[index] : null;
+
+        /// <summary>Active decrees, oldest first.</summary>
+        public List<DecreeDefinition> ActiveDecrees()
+        {
+            var list = new List<DecreeDefinition>();
+            if (m_Active == null)
+                return list;
+            for (var i = 0; i < m_Active.Count; i++)
+            {
+                var decree = GetDecree(m_Active[i]);
+                if (decree != null)
+                    list.Add(decree);
+            }
+            return list;
+        }
+
+        /// <summary>The day that ends with the next decree.</summary>
+        public int NextDecreeDay(int currentDay)
+        {
+            var every = m_Settings != null ? Math.Max(1, m_Settings.DecreeEveryDays) : 3;
+            return ((currentDay + every - 1) / every) * every;
+        }
+
+        // ---------------------------------------------------------------- propaganda (every peer)
+
+        /// <summary>The slogan for a display right now. All peers agree, because it depends only on synced state.</summary>
+        public string SloganFor(int displaySlot)
+        {
+            var state = GameState.Instance;
+            if (m_Settings == null || state == null || !state.IsSpawned)
+                return string.Empty;
+            if (Time.unscaledTime - m_SlogansBuiltAt > 1f)
+            {
+                var heat = HeatDirector.Instance != null && HeatDirector.Instance.IsSpawned ? HeatDirector.Instance.DistrictHeat : 0f;
+                m_Slogans = RegimeRules.Slogans(m_Settings, ActiveDecrees(), m_RecentArrests.Value, heat);
+                m_SlogansBuiltAt = Time.unscaledTime;
+            }
+            return RegimeRules.SloganFor(m_Slogans, displaySlot, state.Now, m_Settings.SloganGameMinutes);
+        }
+
+        // ---------------------------------------------------------------- host
+
+        void OnServerSold(int product, int units, ulong seller) => m_Activity.RecordSale(product, units);
+        void OnServerPacked(int stacks) => m_Activity.CoversPacked += stacks;
+        void OnServerCurfewBroken(ulong clientId) => m_Activity.CurfewBreaks++;
+
+        void OnServerArrested(ulong clientId)
+        {
+            m_Activity.Arrests++;
+            m_ArrestsToday++;
+            m_RecentArrests.Value = m_ArrestsToday + m_ArrestsYesterday;
+        }
+
+        /// <summary>
+        /// Host, at the end of a day (after the clock moved to the next morning): on a decree day the Ministry picks
+        /// a decree that reacts to what the team did, and the Chancellor announces it. Returns the decree index or -1.
+        /// </summary>
+        public int ServerOnDayEnded(int endedDay)
+        {
+            if (!IsServer || m_Settings == null)
+                return -1;
+            m_ArrestsYesterday = m_ArrestsToday;
+            m_ArrestsToday = 0;
+            m_RecentArrests.Value = m_ArrestsYesterday;
+
+            if (!RegimeRules.IsDecreeDay(endedDay, m_Settings.DecreeEveryDays))
+                return -1;
+            var catalog = GameState.Instance != null ? GameState.Instance.Catalog : null;
+            var active = ActiveIndices();
+            var picked = RegimeRules.Pick(m_Settings.Decrees, active, m_LastPicked.Value, m_Activity, catalog, UnityEngine.Random.value);
+            if (picked < 0)
+                return -1;
+            var weights = m_Settings.Decrees.Select((d, i) => RegimeRules.IsEligible(i, active, m_LastPicked.Value)
+                ? $"{d.DisplayName} {RegimeRules.Weight(d, m_Activity, catalog):0.#}"
+                : $"{d.DisplayName} (not eligible)");
+            Debug.Log($"[Regime] End of day {endedDay}: the Ministry enacts '{GetDecree(picked).DisplayName}'. Weights: {string.Join(", ", weights)}");
+            ServerEnact(picked);
+            m_Activity.Clear();
+            BroadcastRpc(picked);
+            return picked;
+        }
+
+        /// <summary>Host: puts a decree in force now (the oldest expires past the limit).</summary>
+        public void ServerEnact(int decree)
+        {
+            if (!IsServer || GetDecree(decree) == null)
+                return;
+            var active = ActiveIndices();
+            RegimeRules.Enact(active, decree, m_Settings.MaxActive);
+            ServerSetActive(active);
+            m_LastPicked.Value = decree;
+        }
+
+        List<int> ActiveIndices()
+        {
+            var list = new List<int>();
+            for (var i = 0; i < m_Active.Count; i++)
+                list.Add(m_Active[i]);
+            return list;
+        }
+
+        void ServerSetActive(List<int> active)
+        {
+            m_Active.Clear();
+            foreach (var index in active)
+                m_Active.Add(index);
+        }
+
+        /// <summary>Host: replays the broadcast for a decree (for testing).</summary>
+        public void ServerBroadcast(int decree)
+        {
+            if (IsServer && GetDecree(decree) != null)
+                BroadcastRpc(decree);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void BroadcastRpc(int decree) => BroadcastReceived?.Invoke(decree);
+
+        // ---------------------------------------------------------------- saving (host)
+
+        public void ServerCapture(Days.SaveData data)
+        {
+            data.ActiveDecrees = ActiveDecrees().Select(d => d.Id).ToList();
+            var last = GetDecree(m_LastPicked.Value);
+            data.LastDecree = last != null ? last.Id : string.Empty;
+            data.Activity = m_Activity.Copy();
+            data.ArrestsToday = m_ArrestsToday;
+            data.ArrestsYesterday = m_ArrestsYesterday;
+        }
+
+        public void ServerLoad(Days.SaveData data)
+        {
+            if (!IsServer || m_Settings == null || data == null)
+                return;
+            var active = new List<int>();
+            foreach (var id in data.ActiveDecrees ?? new List<string>())
+            {
+                var index = m_Settings.Decrees.FindIndex(d => d != null && d.Id == id);
+                if (index >= 0 && !active.Contains(index))
+                    active.Add(index);
+            }
+            ServerSetActive(active);
+            m_LastPicked.Value = m_Settings.Decrees.FindIndex(d => d != null && d.Id == data.LastDecree);
+            m_Activity.Clear();
+            if (data.Activity != null)
+            {
+                m_Activity.UnitsSold.AddRange(data.Activity.UnitsSold);
+                m_Activity.CoversPacked = data.Activity.CoversPacked;
+                m_Activity.CurfewBreaks = data.Activity.CurfewBreaks;
+                m_Activity.Deals = data.Activity.Deals;
+                m_Activity.Arrests = data.Activity.Arrests;
+            }
+            m_ArrestsToday = data.ArrestsToday;
+            m_ArrestsYesterday = data.ArrestsYesterday;
+            m_RecentArrests.Value = m_ArrestsToday + m_ArrestsYesterday;
+        }
+    }
+}

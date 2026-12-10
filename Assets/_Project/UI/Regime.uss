@@ -1,0 +1,259 @@
+/* ---------- muscle (bottom left) ---------- */
+.muscle-hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.muscle-box {
+    position: absolute;
+    left: 18px;
+    bottom: 56px;
+    width: 300px;
+    padding: 8px 12px 10px 12px;
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 10px;
+}
+
+.muscle-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.muscle-stage {
+    font-size: 20px;
+    color: rgb(200, 210, 190);
+}
+
+.muscle-stage--toned {
+    color: rgb(255, 170, 60);
+}
+
+.muscle-value {
+    font-size: 13px;
+    color: rgb(170, 180, 160);
+}
+
+.muscle-bar {
+    height: 8px;
+    margin-top: 4px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.muscle-fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(255, 170, 60);
+    border-radius: 4px;
+}
+
+.muscle-hint {
+    margin-top: 4px;
+    font-size: 13px;
+    color: rgb(200, 210, 190);
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+.training-label {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    top: 22%;
+    padding: 10px 14px;
+    font-size: 26px;
+    -unity-text-align: middle-center;
+    background-color: rgba(30, 20, 10, 0.75);
+    border-radius: 10px;
+    color: rgb(255, 190, 90);
+}
+
+.muscle-notice {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 210px;
+    padding: 8px 14px;
+    font-size: 17px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    background-color: rgba(50, 30, 12, 0.92);
+    border-radius: 8px;
+}
+
+/* ---------- Chancellor's broadcast ---------- */
+.broadcast-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(4, 6, 8, 0.9);
+}
+
+.tv {
+    width: 1080px;
+    padding: 18px 22px 22px 22px;
+    background-color: rgb(24, 46, 30);
+    border-width: 14px;
+    border-color: rgb(34, 34, 38);
+    border-radius: 26px;
+}
+
+.tv-top {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    border-bottom-width: 2px;
+    border-color: rgba(160, 230, 120, 0.4);
+}
+
+.tv-live {
+    font-size: 16px;
+    color: rgb(255, 80, 70);
+    margin-right: 14px;
+}
+
+.tv-header {
+    font-size: 16px;
+    color: rgb(170, 230, 140);
+    letter-spacing: 2px;
+}
+
+.tv-body {
+    flex-direction: row;
+}
+
+.portrait {
+    width: 220px;
+    height: 270px;
+    margin-right: 24px;
+    background-color: rgb(120, 175, 90);
+    border-radius: 12px;
+    border-width: 4px;
+    border-color: rgb(225, 205, 110);
+    align-items: center;
+    overflow: hidden;
+}
+
+.portrait-crown {
+    flex-direction: row;
+    margin-top: 18px;
+    height: 40px;
+    justify-content: center;
+}
+
+.leaf {
+    width: 44px;
+    height: 54px;
+    margin: 0 -6px;
+    background-color: rgb(40, 110, 50);
+    border-radius: 22px;
+    border-width: 3px;
+    border-color: rgb(25, 80, 35);
+}
+
+.leaf--2 {
+    margin-top: -14px;
+    background-color: rgb(55, 130, 60);
+}
+
+.portrait-face {
+    width: 124px;
+    height: 140px;
+    margin-top: -6px;
+    background-color: rgb(240, 205, 175);
+    border-radius: 62px;
+    align-items: center;
+}
+
+.portrait-glasses {
+    flex-direction: row;
+    margin-top: 48px;
+}
+
+.lens {
+    width: 36px;
+    height: 24px;
+    margin: 0 4px;
+    border-width: 4px;
+    border-color: rgb(40, 40, 40);
+    border-radius: 6px;
+    background-color: rgba(200, 230, 255, 0.4);
+}
+
+.portrait-mouth {
+    width: 44px;
+    height: 8px;
+    margin-top: 28px;
+    background-color: rgb(170, 60, 70);
+    border-radius: 4px;
+}
+
+.portrait-collar {
+    width: 200px;
+    height: 80px;
+    margin-top: 2px;
+    background-color: rgb(60, 95, 60);
+    border-top-left-radius: 90px;
+    border-top-right-radius: 90px;
+}
+
+.tv-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.tv-name {
+    font-size: 18px;
+    color: rgb(225, 205, 110);
+}
+
+.tv-title {
+    font-size: 40px;
+    margin-top: 4px;
+    white-space: normal;
+    color: rgb(250, 240, 220);
+}
+
+.tv-speech {
+    font-size: 19px;
+    margin-top: 10px;
+    white-space: normal;
+    color: rgb(225, 235, 215);
+    -unity-font-style: italic;
+}
+
+.tv-effects {
+    font-size: 16px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    white-space: normal;
+    color: rgb(255, 210, 150);
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    -unity-font-style: normal;
+}
+
+.tv-slogan {
+    margin-top: 16px;
+    padding: 8px;
+    font-size: 26px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(20, 30, 20);
+    background-color: rgb(250, 215, 70);
+    border-radius: 6px;
+}
+
+.tv-button {
+    margin-top: 14px;
+}

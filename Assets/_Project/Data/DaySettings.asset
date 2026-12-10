@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26e337af0fe2e134e81c15bed54e283e, type: 3}
+  m_Name: DaySettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Days.DaySettings
+  WakeHour: 7
+  CurfewHour: 21
+  DayEndHour: 2
+  SleepFromHour: 18
+  CurfewReportCooldownSeconds: 30
+  Garage:
+    m_Center: {x: 15, y: 2, z: 0}
+    m_Extent: {x: 7, y: 3, z: 7}
+  Jail:
+    m_Center: {x: -47, y: 2, z: 41}
+    m_Extent: {x: 9, y: 3, z: 8}
+  SummarySeconds: 25

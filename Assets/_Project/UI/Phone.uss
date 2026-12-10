@@ -1,0 +1,1064 @@
+/* ---------- HUD bits ---------- */
+.phone-hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.deals-box {
+    position: absolute;
+    left: 18px;
+    top: 165px;
+    width: 340px;
+    padding: 8px 12px;
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 10px;
+}
+
+.deals-title {
+    font-size: 13px;
+    color: rgb(250, 215, 70);
+}
+
+.deal-row {
+    font-size: 15px;
+    margin-top: 4px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+.deal-row--now {
+    color: rgb(140, 220, 90);
+    -unity-font-style: bold;
+}
+
+.phone-hint {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    font-size: 14px;
+    color: rgb(190, 205, 175);
+    -unity-font-style: normal;
+}
+
+.notification {
+    position: absolute;
+    right: 18px;
+    top: 292px; /* under the heat box */
+    width: 420px;
+    padding: 10px 14px;
+    background-color: rgba(30, 36, 28, 0.92);
+    border-left-width: 6px;
+    border-color: rgb(140, 200, 70);
+    border-radius: 8px;
+}
+
+.notification--bad {
+    border-color: rgb(225, 85, 70);
+}
+
+.notification-title {
+    font-size: 16px;
+    color: rgb(250, 215, 70);
+}
+
+.notification-text {
+    font-size: 16px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+/* ---------- the phone ---------- */
+.phone-backdrop {
+    background-color: rgba(10, 12, 9, 0.35);
+}
+
+.phone {
+    width: 480px;
+    height: 860px;
+    padding: 14px;
+    background-color: rgb(24, 26, 24);
+    border-width: 6px;
+    border-color: rgb(60, 64, 60);
+    border-radius: 36px;
+}
+
+.phone-top {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 4px 14px 8px 14px;
+}
+
+.phone-clock {
+    font-size: 18px;
+}
+
+.phone-brand {
+    font-size: 14px;
+    color: rgb(150, 160, 145);
+    -unity-font-style: italic;
+}
+
+.phone-tabs {
+    flex-direction: row;
+    margin-bottom: 8px;
+}
+
+.phone-tab {
+    flex-grow: 1;
+    height: 40px;
+    margin: 0 2px;
+    padding: 0 2px;
+    font-size: 12px;
+    border-width: 0;
+    border-radius: 8px;
+    color: rgb(200, 210, 190);
+    background-color: rgb(45, 50, 44);
+}
+
+.phone-tab--active {
+    color: rgb(25, 30, 20);
+    background-color: rgb(140, 200, 70);
+}
+
+.phone-scroll {
+    flex-grow: 1;
+    background-color: rgb(34, 38, 34);
+    border-radius: 12px;
+    padding: 6px;
+}
+
+.phone-close {
+    flex-grow: 0;
+    height: 46px;
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+.empty-label {
+    margin: 20px;
+    font-size: 16px;
+    white-space: normal;
+    color: rgb(150, 160, 145);
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+/* ---------- messages ---------- */
+.message {
+    margin: 4px 2px 8px 2px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: rgb(52, 58, 50);
+    border-left-width: 5px;
+}
+
+.message-head {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.message-name {
+    font-size: 16px;
+}
+
+.message-time {
+    font-size: 13px;
+    color: rgb(150, 160, 145);
+    -unity-font-style: normal;
+}
+
+.message-text {
+    font-size: 16px;
+    margin-top: 2px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+.order-status {
+    font-size: 14px;
+    margin-top: 6px;
+    white-space: normal;
+    color: rgb(250, 215, 70);
+}
+
+.order-status--done {
+    color: rgb(140, 220, 90);
+}
+
+.order-status--bad {
+    color: rgb(225, 120, 100);
+}
+
+.order-buttons {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.order-button {
+    flex-grow: 1;
+    height: 34px;
+    margin: 0 2px;
+    font-size: 14px;
+    border-width: 0;
+    border-radius: 6px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(190, 205, 175);
+}
+
+.order-button:hover {
+    background-color: rgb(215, 228, 200);
+}
+
+.order-button--accept {
+    background-color: rgb(140, 200, 70);
+}
+
+.order-button--decline {
+    background-color: rgb(225, 85, 70);
+    color: rgb(250, 245, 235);
+}
+
+.order-button:disabled {
+    background-color: rgb(80, 85, 78);
+    color: rgb(140, 140, 132);
+}
+
+/* ---------- contacts ---------- */
+.contact {
+    margin: 4px 2px 8px 2px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: rgb(52, 58, 50);
+    border-left-width: 5px;
+}
+
+.contact--unknown {
+    background-color: rgb(40, 44, 40);
+    border-color: rgb(70, 75, 68);
+}
+
+.contact-name {
+    font-size: 17px;
+}
+
+.contact-bio {
+    font-size: 14px;
+    margin-top: 2px;
+    white-space: normal;
+    color: rgb(190, 200, 180);
+    -unity-font-style: italic;
+}
+
+.loyalty-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.loyalty-bar {
+    flex-grow: 1;
+    height: 10px;
+    border-radius: 5px;
+    background-color: rgb(30, 33, 30);
+    margin-right: 8px;
+}
+
+.loyalty-fill {
+    height: 10px;
+    border-radius: 5px;
+    background-color: rgb(140, 200, 70);
+}
+
+.loyalty-label {
+    font-size: 13px;
+    -unity-font-style: normal;
+}
+
+/* ---------- conversations (0.1.6) ---------- */
+.thread-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 2px;
+    padding: 8px 10px;
+    height: auto;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: rgb(52, 58, 50);
+    -unity-text-align: middle-left;
+}
+
+.thread-row:hover, .thread-row:focus {
+    background-color: rgb(70, 78, 66);
+}
+
+.thread-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 19px;
+    margin-right: 10px;
+    font-size: 18px;
+    color: rgb(25, 30, 20);
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+}
+
+.thread-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.thread-top {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.thread-name {
+    font-size: 16px;
+}
+
+.thread-time {
+    font-size: 12px;
+    color: rgb(150, 160, 145);
+    -unity-font-style: normal;
+}
+
+.thread-preview {
+    font-size: 14px;
+    color: rgb(185, 195, 175);
+    -unity-font-style: normal;
+    overflow: hidden;
+}
+
+.thread-row--unread .thread-preview {
+    color: rgb(235, 240, 225);
+    -unity-font-style: bold;
+}
+
+.unread-badge {
+    min-width: 22px;
+    height: 22px;
+    margin-left: 8px;
+    padding: 0 6px;
+    border-radius: 11px;
+    font-size: 13px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(140, 200, 70);
+    -unity-text-align: middle-center;
+}
+
+.thread-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.thread-back {
+    height: 34px;
+    padding: 0 12px;
+    margin-right: 10px;
+    font-size: 14px;
+    border-width: 0;
+    border-radius: 8px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(190, 205, 175);
+}
+
+.thread-back:hover, .thread-back:focus {
+    background-color: rgb(215, 228, 200);
+}
+
+.thread-title {
+    font-size: 18px;
+}
+
+.bubble {
+    max-width: 85%;
+    margin: 3px 2px 5px 2px;
+    padding: 8px 11px;
+    border-radius: 14px;
+    border-bottom-left-radius: 4px;
+    background-color: rgb(58, 64, 56);
+    align-self: flex-start;
+}
+
+.bubble--system {
+    align-self: center;
+    background-color: rgba(0, 0, 0, 0);
+    max-width: 95%;
+}
+
+.bubble-text {
+    font-size: 16px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+.bubble-time {
+    font-size: 11px;
+    margin-top: 3px;
+    color: rgb(150, 160, 145);
+    -unity-font-style: normal;
+    -unity-text-align: upper-right;
+}
+
+.order-card {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top-width: 1px;
+    border-color: rgb(80, 88, 76);
+}
+
+.order-button--map {
+    background-color: rgb(250, 215, 70);
+}
+
+/* ---------- map (0.1.6) ---------- */
+.map-frame {
+    align-self: center;
+    flex-shrink: 0;
+    margin: 4px 0 8px 0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.map-zoom {
+    position: absolute;
+}
+
+.map-zoom-row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 6px 0;
+}
+
+.map-zoom-button {
+    width: 40px;
+    height: 34px;
+    margin: 0 3px;
+    padding: 0;
+    font-size: 20px;
+    -unity-font-style: bold;
+    border-width: 0;
+    border-radius: 8px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(190, 205, 175);
+}
+
+.map-zoom-button:hover, .map-zoom-button:focus {
+    background-color: rgb(225, 238, 210);
+}
+
+.map-zoom-button--wide {
+    width: auto;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.map-zoom-label {
+    width: 44px;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    color: rgb(220, 228, 210);
+}
+
+.map-person {
+    position: absolute;
+    width: 18px;
+    height: 27px;
+    margin-left: -9px;
+    margin-top: -27px;
+    align-items: center;
+}
+
+.map-person-head {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: rgb(20, 22, 20);
+}
+
+.map-person-body {
+    width: 18px;
+    height: 15px;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    border-width: 1px;
+    border-color: rgb(20, 22, 20);
+}
+
+.map-person .map-label {
+    top: 4px;
+    margin-left: 10px;
+}
+
+.map-person--waypoint .map-person-body, .map-person--waypoint .map-person-head {
+    border-color: rgb(255, 255, 255);
+    border-width: 2px;
+}
+
+.map-image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.map-pin {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    margin-top: -5px;
+    border-radius: 5px;
+    border-width: 2px;
+    border-color: rgb(20, 22, 20);
+}
+
+.map-label {
+    position: absolute;
+    white-space: nowrap;
+    left: 6px;
+    font-size: 11px;
+    padding: 0 3px;
+    margin-left: 7px;
+    margin-top: -8px;
+    border-radius: 3px;
+    color: rgb(240, 240, 230);
+    background-color: rgba(15, 18, 14, 0.7);
+    -unity-font-style: bold;
+}
+
+.map-pin--meeting {
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    margin-top: -8px;
+    border-radius: 8px;
+    background-color: rgb(250, 215, 70);
+}
+
+.map-pin--waypoint {
+    border-color: rgb(255, 255, 255);
+    border-width: 3px;
+}
+
+.map-label--meeting {
+    color: rgb(250, 215, 70);
+}
+
+.map-pin--me {
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    margin-top: -7px;
+    border-radius: 7px;
+    background-color: rgb(90, 200, 255);
+    border-color: rgb(255, 255, 255);
+}
+
+.map-nose {
+    position: absolute;
+    width: 4px;
+    height: 9px;
+    left: 3px;
+    top: -9px;
+    background-color: rgb(255, 255, 255);
+}
+
+.map-pin--friend {
+    background-color: rgb(120, 230, 140);
+}
+
+.map-pin--runner {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    border-width: 1px;
+    border-color: rgb(20, 20, 20);
+    background-color: rgb(255, 150, 70);
+}
+
+.crew-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.map-row {
+    margin: 3px 2px;
+    height: auto;
+    padding: 6px 10px;
+    font-size: 14px;
+    white-space: normal;
+    border-width: 0;
+    border-radius: 8px;
+    color: rgb(230, 235, 220);
+    background-color: rgb(52, 58, 50);
+    -unity-text-align: middle-left;
+}
+
+.map-row:hover, .map-row:focus {
+    background-color: rgb(70, 78, 66);
+}
+
+.map-row--active {
+    color: rgb(25, 30, 20);
+    background-color: rgb(250, 215, 70);
+}
+
+.map-note {
+    font-size: 13px;
+    margin: 6px 4px;
+    white-space: normal;
+    color: rgb(150, 160, 145);
+    -unity-font-style: italic;
+}
+
+/* ---------- waypoint on the HUD (0.1.6) ---------- */
+.waypoint {
+    position: absolute;
+    align-items: center;
+    width: 160px;
+    margin-left: -80px;
+    margin-top: -14px;
+}
+
+.waypoint-arrow {
+    width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    border-width: 3px;
+    border-color: rgb(255, 255, 255);
+    background-color: rgb(250, 215, 70);
+}
+
+.waypoint-label {
+    white-space: nowrap;
+    margin-top: 2px;
+    padding: 1px 6px;
+    font-size: 14px;
+    border-radius: 4px;
+    color: rgb(250, 215, 70);
+    background-color: rgba(15, 18, 14, 0.75);
+}
+
+/* ---------- offer panel (0.1.6) ---------- */
+.offer-backdrop {
+    background-color: rgba(10, 12, 9, 0.35);
+}
+
+.offer {
+    width: 520px;
+    padding: 18px 22px;
+    background-color: rgb(30, 34, 30);
+    border-width: 4px;
+    border-color: rgb(140, 200, 70);
+    border-radius: 18px;
+}
+
+.offer-title {
+    font-size: 22px;
+    margin-bottom: 6px;
+    white-space: normal;
+    color: rgb(250, 215, 70);
+}
+
+.offer-heading {
+    font-size: 13px;
+    margin-top: 10px;
+    color: rgb(150, 160, 145);
+}
+
+.offer-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.offer-choice {
+    height: 40px;
+    min-width: 110px;
+    margin: 4px 4px 0 0;
+    padding: 0 10px;
+    font-size: 15px;
+    border-width: 0;
+    border-radius: 8px;
+    color: rgb(230, 235, 220);
+    background-color: rgb(52, 58, 50);
+}
+
+.offer-choice:hover, .offer-choice:focus {
+    background-color: rgb(75, 84, 70);
+}
+
+.offer-choice--on {
+    color: rgb(25, 30, 20);
+    background-color: rgb(140, 200, 70);
+}
+
+.offer-choice--on:hover, .offer-choice--on:focus {
+    background-color: rgb(165, 220, 95);
+}
+
+.offer-step {
+    min-width: 48px;
+    font-size: 20px;
+}
+
+.offer-quantity {
+    width: 60px;
+    font-size: 22px;
+    -unity-text-align: middle-center;
+}
+
+.offer-info {
+    font-size: 15px;
+    margin-top: 10px;
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+.offer-actions {
+    margin-top: 14px;
+    flex-wrap: nowrap;
+}
+
+.offer-send {
+    flex-grow: 1;
+    margin-right: 8px;
+}
+
+.offer-cancel {
+    flex-grow: 1;
+}
+
+.phone-hint--alert {
+    color: rgb(250, 215, 70);
+    -unity-font-style: bold;
+}
+
+.map-label--left {
+    left: auto;
+    right: 6px;
+    margin-left: 0;
+    margin-right: 7px;
+}
+
+/* Gamepad focus: a yellow ring, like the menu buttons. */
+.phone-tab:focus, .order-button:focus, .thread-row:focus, .thread-back:focus, .map-row:focus, .offer-choice:focus {
+    border-width: 3px;
+    border-color: rgb(255, 235, 120);
+}
+
+/* ---------- Ron's Plan (0.1.13) ---------- */
+.plan-card {
+    margin: 4px 2px 8px 2px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background-color: rgb(52, 44, 26);
+    border-left-width: 4px;
+    border-color: rgb(250, 215, 70);
+}
+
+.plan-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(250, 215, 70);
+    margin-bottom: 4px;
+}
+
+.plan-step {
+    font-size: 14px;
+    white-space: normal;
+    -unity-font-style: normal;
+    color: rgb(170, 175, 160);
+    margin: 1px 0;
+}
+
+.plan-step--done {
+    color: rgb(130, 200, 120);
+}
+
+.plan-step--current {
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+}
+
+/* ---------- apps instead of tabs (0.1.20) ---------- */
+.phone-appbar {
+    flex-direction: row;
+    align-items: center;
+    height: 44px;
+    margin-bottom: 6px;
+}
+
+.phone-back {
+    width: 44px;
+    height: 40px;
+    margin: 0 8px 0 0;
+    padding: 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    border-width: 0;
+    border-radius: 20px;
+    color: rgb(140, 200, 70);
+    background-color: rgb(45, 50, 44);
+}
+
+.phone-back:hover, .phone-back:focus {
+    background-color: rgb(70, 78, 66);
+}
+
+.phone-app-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+}
+
+.phone-scroll--home {
+    background-color: rgb(38, 52, 44);
+    padding: 10px 4px;
+}
+
+.home-clock {
+    font-size: 64px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-top: 18px;
+    color: rgb(235, 240, 225);
+}
+
+.home-date {
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    color: rgb(175, 190, 165);
+    margin-bottom: 30px;
+}
+
+.home-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.home-app {
+    width: 25%;
+    height: 118px;
+    margin: 0;
+    padding: 6px 0 0 0;
+    align-items: center;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.home-app:hover, .home-app:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.home-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 18px;
+    align-items: center;
+    justify-content: center;
+}
+
+.home-glyph {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.home-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-radius: 12px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(225, 50, 50);
+}
+
+.home-app-name {
+    font-size: 13px;
+    margin-top: 6px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: rgb(225, 232, 215);
+}
+
+/* ---------- the onion browser (0.1.20) ---------- */
+.phone-scroll--web {
+    padding: 0;
+    background-color: rgb(242, 242, 238);
+}
+
+.web-bar {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 8px;
+    background-color: rgb(52, 50, 60);
+}
+
+.web-bar-nav {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(170, 165, 185);
+    margin: 0 6px;
+}
+
+.web-address {
+    flex-grow: 1;
+    height: 32px;
+    justify-content: center;
+    padding: 0 12px;
+    border-radius: 16px;
+    background-color: rgb(30, 29, 36);
+}
+
+.web-address-text {
+    font-size: 13px;
+    color: rgb(225, 225, 230);
+}
+
+.web-page {
+    padding: 0 0 12px 0;
+    background-color: rgb(242, 242, 238);
+}
+
+.web-banner {
+    padding: 16px 14px 12px 14px;
+    background-color: rgb(46, 110, 58);
+}
+
+.web-logo {
+    font-size: 30px;
+    color: rgb(250, 250, 240);
+    letter-spacing: 4px;
+}
+
+.web-tagline {
+    font-size: 13px;
+    -unity-font-style: italic;
+    color: rgb(200, 235, 200);
+}
+
+.web-nav {
+    flex-direction: row;
+    padding: 6px 10px;
+    border-bottom-width: 1px;
+    border-color: rgb(205, 205, 198);
+    background-color: rgb(228, 230, 222);
+}
+
+.web-nav-link {
+    font-size: 13px;
+    margin-right: 14px;
+    color: rgb(40, 80, 170);
+}
+
+.web-nav-link--on {
+    -unity-font-style: bold;
+    color: rgb(25, 25, 25);
+}
+
+.web-h1 {
+    font-size: 20px;
+    margin: 12px 14px 2px 14px;
+    color: rgb(25, 25, 25);
+}
+
+.web-p {
+    font-size: 13px;
+    margin: 0 14px 10px 14px;
+    white-space: normal;
+    color: rgb(70, 70, 70);
+}
+
+.web-listing {
+    flex-direction: row;
+    margin: 0 12px 10px 12px;
+    padding: 10px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(210, 210, 204);
+    background-color: rgb(255, 255, 255);
+}
+
+.web-thumb {
+    width: 64px;
+    height: 64px;
+    margin-right: 12px;
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+}
+
+.web-thumb-text {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.web-listing-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.web-listing-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(40, 80, 170);
+}
+
+.web-listing-meta {
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(60, 60, 60);
+}
+
+.web-button {
+    align-self: flex-start;
+    height: 30px;
+    margin: 6px 0 0 0;
+    padding: 0 16px;
+    font-size: 14px;
+    border-width: 0;
+    border-radius: 4px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(46, 125, 60);
+}
+
+.web-button:hover, .web-button:focus {
+    background-color: rgb(60, 150, 75);
+}
+
+.web-button--off {
+    background-color: rgb(150, 60, 55);
+}
+
+.web-button--off:hover, .web-button--off:focus {
+    background-color: rgb(175, 75, 70);
+}
+
+.web-button:disabled {
+    background-color: rgb(190, 190, 186);
+}
+
+.web-footer {
+    font-size: 11px;
+    margin: 8px 14px 0 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(140, 140, 135);
+}
