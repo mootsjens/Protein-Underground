@@ -381,25 +381,38 @@ namespace ProteinUnderground.Editor
                 child.gameObject.SetActive(true);
             if (side.GetComponent<BoxCollider>() == null)
                 side.AddComponent<BoxCollider>();
-            // A wobbly folding table: a thin top on splayed legs, instead of a block.
-            side.transform.localPosition = new Vector3(0f, 0.93f, 0f);
-            side.transform.localScale = new Vector3(1.4f, 0.07f, 1.5f);
-            var legMat = HeatSetupBuilder.LoadOrCreateMaterial("FoldingTable_Legs", new Color(0.3f, 0.3f, 0.32f));
+            // The plastic folding table model (Art/Models/FoldingTable, built by Source/make_folding_table.py); the side
+            // table stays as an invisible box collider the size of the top.
+            side.transform.localPosition = new Vector3(0f, 0.718f, 0f);
+            side.transform.localScale = new Vector3(0.78f, 0.05f, 1.54f);
+            var sideRenderer = side.GetComponent<MeshRenderer>();
+            if (sideRenderer != null)
+                Object.DestroyImmediate(sideRenderer);
+            var sideFilter = side.GetComponent<MeshFilter>();
+            if (sideFilter != null)
+                Object.DestroyImmediate(sideFilter);
             for (var i = root.transform.childCount - 1; i >= 0; i--)
             {
                 var child = root.transform.GetChild(i);
-                if (child.name.StartsWith("Leg"))
+                if (child.name.StartsWith("Leg") || child.name == "Model")
                     Object.DestroyImmediate(child.gameObject);
             }
-            for (var i = 0; i < 4; i++)
+            var model = FoldingTableModel();
+            if (model != null)
             {
-                var sx = (i & 1) == 0 ? -1f : 1f;
-                var sz = (i & 2) == 0 ? -1f : 1f;
-                var leg = HeatSetupBuilder.Part(root.transform, PrimitiveType.Cube, $"Leg_{i}", new Vector3(sx * 0.6f, 0.45f, sz * 0.62f), new Vector3(0.05f, 0.92f, 0.05f), legMat);
-                leg.transform.localRotation = Quaternion.Euler(sz * 4f, 0f, -sx * 4f);
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                instance.name = "Model";
+                instance.transform.localPosition = Vector3.zero;
+                instance.transform.localRotation = Quaternion.identity;
+                foreach (var renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    renderer.sharedMaterial = renderer.name.Contains("Top") ? Plastic() : renderer.name.Contains("Feet") ? Rubber() : Steel();
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                }
+                GameObjectUtility.SetStaticEditorFlags(instance, 0);
             }
-            HeatSetupBuilder.Part(root.transform, PrimitiveType.Cube, "Leg_BraceA", new Vector3(-0.6f, 0.35f, 0f), new Vector3(0.03f, 0.03f, 1.2f), legMat);
-            HeatSetupBuilder.Part(root.transform, PrimitiveType.Cube, "Leg_BraceB", new Vector3(0.6f, 0.35f, 0f), new Vector3(0.03f, 0.03f, 1.2f), legMat);
+            // Packing happens on the top, which is lower than the old side table.
+            spot.transform.localPosition = new Vector3(0f, 0.775f, 0f);
             var bench = spot.GetComponent<Law.PackingBench>();
             if (bench != null)
             {
@@ -411,6 +424,47 @@ namespace ProteinUnderground.Editor
             Legacy(root, tableIndex, new Vector3(20.9f, 5.6f, 0f));
             return made;
         }
+
+        const string k_TableFolder = "Assets/_Project/Art/Models/FoldingTable";
+
+        static GameObject FoldingTableModel()
+        {
+            var path = $"{k_TableFolder}/FoldingTable.fbx";
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (importer == null)
+                return null;
+            if (importer.materialImportMode != ModelImporterMaterialImportMode.None || importer.importAnimation || !importer.bakeAxisConversion)
+            {
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importAnimation = false;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.bakeAxisConversion = true;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        static Material TableMaterial(string name, Color color, float smoothness, float metallic)
+        {
+            var path = $"{k_TableFolder}/{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Smoothness", smoothness);
+            material.SetFloat("_Metallic", metallic);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        // Off-white blow-moulded plastic with a soft sheen, grey powder-coated steel, black rubber feet.
+        static Material Plastic() => TableMaterial("FoldingTable_Plastic", new Color(0.9f, 0.9f, 0.86f), 0.42f, 0f);
+        static Material Steel() => TableMaterial("FoldingTable_Steel", new Color(0.32f, 0.33f, 0.35f), 0.55f, 0.65f);
+        static Material Rubber() => TableMaterial("FoldingTable_Rubber", new Color(0.06f, 0.06f, 0.06f), 0.15f, 0f);
 
         static void BuildLockUp(Transform root)
         {
