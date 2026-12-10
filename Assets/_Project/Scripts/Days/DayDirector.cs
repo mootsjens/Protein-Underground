@@ -408,6 +408,9 @@ namespace ProteinUnderground.Days
             if (Runners.RunnerDirector.Instance != null)
                 Runners.RunnerDirector.Instance.ServerCapture(data);
 
+            if (Base.FurnitureDirector.Instance != null)
+                Base.FurnitureDirector.Instance.ServerCapture(data);
+
             var disguises = DisguiseDirector.Instance;
             for (var i = 0; i < disguises.CoverCount; i++)
                 data.CoverFlags.Add(disguises.Flag(i));
@@ -443,6 +446,10 @@ namespace ProteinUnderground.Days
                 // Before the fridge: buying the fridge upgrade rebases what is in it, and the saved fridge is already right.
                 if (Progress.ProgressDirector.Instance != null)
                     Progress.ProgressDirector.Instance.ServerLoad(data);
+
+                // Furniture first (0.1.16): the fridge and the bench shelf move with their pieces.
+                if (Base.FurnitureDirector.Instance != null)
+                    Base.FurnitureDirector.Instance.ServerLoad(data);
 
                 var fridge = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Fridge);
                 if (fridge != null)

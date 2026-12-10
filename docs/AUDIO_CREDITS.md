@@ -1,6 +1,6 @@
 # Audio credits and licences
 
-Every sound in Protein Underground 0.1.15-greybox was **synthesised by the project's own code**, so there are no third-party recordings, samples, sound packs or music. Nothing needs attribution, and nothing restricts commercial release, including on Steam.
+Every sound in Protein Underground 0.1.16-greybox was **synthesised by the project's own code**, so there are no third-party recordings, samples, sound packs or music. Nothing needs attribution, and nothing restricts commercial release, including on Steam.
 
 - **Source:** `Assets/_Project/Scripts/Audio/SoundSynth.cs`. It uses oscillators, seeded noise, envelopes and simple filters, all written for this project.
 - **Generated files:** `Assets/_Project/Audio/Generated/*.wav`. The menu **Protein Underground > Set Up Feel and Feedback (Milestone 9)** writes them. They are deterministic: the same code always produces the same files.

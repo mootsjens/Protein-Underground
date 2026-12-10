@@ -17,7 +17,7 @@ namespace ProteinUnderground.UI
         public static bool IsOpenBy(object owner) => s_Owner != null && s_Owner == owner;
 
         /// <summary>True while a panel is open, or on the frame one was closed (so the same Escape press doesn't pause).</summary>
-        public static bool BlocksPause => IsOpen || s_ClosedFrame == Time.frameCount;
+        public static bool BlocksPause => IsOpen || s_ClosedFrame == Time.frameCount || Base.FurnitureMover.BlocksPause;
 
         public static bool TryOpen(object owner)
         {

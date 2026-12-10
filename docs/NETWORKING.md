@@ -382,3 +382,15 @@ player. When a carton is empty it sends the same `DisguiseDirector.RequestPour` 
 cooldown (`GrocerySettings.PourCooldownSeconds`, now 0.8 s) and the backpack, and pours `PourUnitsPerUse` (now 1) unit.
 The carton shown is `GroceryRules.NextPour`, the one the host will pour. If the answer arrives before the backpack change,
 the view waits for the change before showing the next carton.
+
+## Furniture (0.1.16)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Furniture poses (`FurnitureDirector.m_Poses`, id, x, z, yaw) | Host | `MoveRpc`: the host snaps the pose, checks it (`FurnitureDirector.Check`: reach to where it goes, not in use, inside a `PropertyArea`, clear of its door strips via `FurnitureRules.CheckRoom`, and a physics overlap test) and answers the sender with a `PlaceCheck` |
+
+- Every machine applies the list to the scene's `Furniture` objects; pieces never moved keep their scene pose. The bench's
+  packing spots and the bench shelf are children of the bench, so the host's range checks and the packing camera follow it.
+- **Move mode** (`FurnitureMover`) is local: the ghost runs the same check every frame for its colour, and the
+  host checks again. Holding E on furniture lifts it; a tap still uses it (on release).
+- **Saves** are version 8: `SaveData.Furniture`. Older saves have none, so everything stands where the scene puts it.

@@ -14,9 +14,10 @@ namespace ProteinUnderground.Days
         /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8). 4: hired runners and the wage tin (0.1.9).
         /// 5: the bench shelf (0.1.10). 6: the crates are gone (0.1.12): crate wrappers in older saves become store-bought packaging.
         /// 7: Ron's Plan (0.1.13); an older save with any reputation has the first four steps done.
+        /// 8: furniture poses (0.1.16); an older save has none, so everything stands where the scene puts it.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 8;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -60,6 +61,19 @@ namespace ProteinUnderground.Days
 
         // Ron's Plan (0.1.13, version 7): PlanStep flags the crew has done.
         public int PlanSteps;
+
+        // Furniture (0.1.16, version 8): where the crew has moved each piece. Pieces not listed stand where the scene puts them.
+        public List<FurnitureSave> Furniture = new List<FurnitureSave>();
+    }
+
+    /// <summary>A moved piece of furniture (0.1.16).</summary>
+    [Serializable]
+    public class FurnitureSave
+    {
+        public int Id;
+        public float X;
+        public float Z;
+        public float Yaw;
     }
 
     /// <summary>A hired runner (0.1.9): the customer who works for the crew.</summary>

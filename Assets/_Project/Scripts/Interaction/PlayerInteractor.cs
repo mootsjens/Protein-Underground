@@ -20,6 +20,9 @@ namespace ProteinUnderground.Interaction
 
         InputAction m_InteractAction;
         IInteractable m_Target;
+        Base.Furniture m_Furniture;      // movable furniture under the crosshair (0.1.16): hold E to move it
+        Base.Furniture m_Pressing;       // E went down on this furniture and is still held
+        float m_PressedAt;
         Collider m_Hit;
         Vector3 m_HitPoint;
 
@@ -61,14 +64,55 @@ namespace ProteinUnderground.Interaction
             if (!IsSpawned || !IsOwner)
                 return;
 
+            if (Base.FurnitureMover.Active)
+            {
+                m_Target = null;
+                m_Pressing = null;
+                CurrentPrompt = Base.FurnitureMover.Prompt;
+                return;
+            }
+
             var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked;
             m_Target = blocked ? null : FindTarget();
+            m_Furniture = blocked || m_Hit == null ? null : m_Hit.GetComponentInParent<Base.Furniture>();
+            if (m_Furniture != null && !m_Furniture.Movable)
+                m_Furniture = null;
             var prompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}" : string.Empty;
+            if (m_Furniture != null)
+                prompt = Combine(prompt, $"[hold {KeyLabel()}] Move the {m_Furniture.DisplayName.ToLowerInvariant()}");
             var title = blocked || m_Hit == null ? string.Empty : LabelFor(m_Hit, m_HitPoint);
             CurrentPrompt = Combine(title, prompt);
 
-            if (m_Target != null && m_InteractAction != null && m_InteractAction.WasPressedThisFrame())
-                m_Target.Interact();
+            if (m_InteractAction == null)
+                return;
+            if (m_Furniture == null)
+            {
+                m_Pressing = null;
+                if (m_Target != null && m_InteractAction.WasPressedThisFrame())
+                    m_Target.Interact();
+                return;
+            }
+            // On furniture a tap uses it (on release) and a hold lifts it to move.
+            if (m_InteractAction.WasPressedThisFrame())
+            {
+                m_Pressing = m_Furniture;
+                m_PressedAt = Time.unscaledTime;
+            }
+            if (m_Pressing == null)
+                return;
+            var hold = Base.FurnitureDirector.Instance != null ? Base.FurnitureDirector.Instance.Settings.HoldToMoveSeconds : 0.45f;
+            if (m_Pressing != m_Furniture)
+                m_Pressing = null;
+            else if (m_InteractAction.IsPressed() && Time.unscaledTime - m_PressedAt >= hold)
+            {
+                Base.FurnitureMover.Begin(m_Pressing);
+                m_Pressing = null;
+            }
+            else if (m_InteractAction.WasReleasedThisFrame())
+            {
+                m_Pressing = null;
+                m_Target?.Interact();
+            }
         }
 
         IInteractable FindTarget()
