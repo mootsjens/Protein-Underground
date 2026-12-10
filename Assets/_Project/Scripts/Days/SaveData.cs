@@ -19,7 +19,7 @@ namespace ProteinUnderground.Days
         /// (<see cref="Base.HideoutRules.Migrate"/>).
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -48,6 +48,8 @@ namespace ProteinUnderground.Days
         public bool LoanPaidOff;
         /// <summary>Whether the crew has met Big Ron for the loan (0.1.18, version 10; older saves always had it).</summary>
         public bool LoanTaken;
+        /// <summary>The products on Flexlist, a bit per catalog index (0.1.19, version 11; older saves list everything).</summary>
+        public int ListedProducts;
         public int LoanMissed;
         public int Upgrades;
         public int PermitUsedDay;

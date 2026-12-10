@@ -14,6 +14,8 @@ namespace ProteinUnderground.Progress
         PayRon = 16,
         /// <summary>Meet Big Ron for the loan (0.1.18): the crew starts with nothing.</summary>
         MeetRon = 32,
+        /// <summary>Put something up for sale on Flexlist (0.1.19): customers only text about what's listed.</summary>
+        ListGoods = 64,
     }
 
     /// <summary>Big Ron's teaching texts, in the order he checks them. Each is sent once per player (remembered on their PC).</summary>
@@ -53,8 +55,8 @@ namespace ProteinUnderground.Progress
     /// <summary>Ron's Plan and when Big Ron texts what (pure).</summary>
     public static class GuideRules
     {
-        public static readonly PlanStep[] Steps = { PlanStep.MeetRon, PlanStep.BuyGoods, PlanStep.GetPackaging, PlanStep.Pack, PlanStep.Sell, PlanStep.PayRon };
-        public const PlanStep All = PlanStep.MeetRon | PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell | PlanStep.PayRon;
+        public static readonly PlanStep[] Steps = { PlanStep.MeetRon, PlanStep.BuyGoods, PlanStep.GetPackaging, PlanStep.Pack, PlanStep.ListGoods, PlanStep.Sell, PlanStep.PayRon };
+        public const PlanStep All = PlanStep.MeetRon | PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.ListGoods | PlanStep.Sell | PlanStep.PayRon;
 
         public const float HeatTipAt = 25f;
         public const float CurfewTipHour = 20f;
@@ -92,6 +94,9 @@ namespace ProteinUnderground.Progress
         {
             var plan = version >= 7 ? (PlanStep)saved & All : reputation > 0 ? PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell : PlanStep.None;
             // Paying Ron back means you met him (0.1.18).
+            // Saves from before Flexlist (version 11) have everything listed already.
+            if (version < 11)
+                plan |= PlanStep.ListGoods;
             return loanPaidOff ? plan | PlanStep.PayRon | PlanStep.MeetRon : plan;
         }
 

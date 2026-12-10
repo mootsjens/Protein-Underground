@@ -46,6 +46,16 @@ namespace ProteinUnderground.Sales
         }
 
         /// <summary>Builds a pending order. False when the customer wants nothing the catalog sells.</summary>
+        /// <summary>Whether a product (catalog index) is up for sale on Flexlist (0.1.19): a bit per index.</summary>
+        public static bool IsListed(int listedMask, int productIndex) =>
+            productIndex >= 0 && productIndex < 31 && (listedMask & (1 << productIndex)) != 0;
+
+        public static int WithListed(int listedMask, int productIndex, bool listed) =>
+            productIndex < 0 || productIndex >= 31 ? listedMask : listed ? listedMask | (1 << productIndex) : listedMask & ~(1 << productIndex);
+
+        /// <summary>Everything listed: what saves from before Flexlist get, so nothing changes for them.</summary>
+        public const int AllListed = int.MaxValue;
+
         public static bool TryCreateOrder(int id, int customerIndex, CustomerDefinition customer, ProductCatalog catalog,
             double now, int spotIndex, SalesSettings s, float productRoll, float quantityRoll, float priceRoll, float leadRoll,
             out Order order, Predicate<ProductDefinition> isAvailable = null)

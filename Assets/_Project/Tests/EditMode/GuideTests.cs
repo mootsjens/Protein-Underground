@@ -7,7 +7,7 @@ namespace ProteinUnderground.Tests
     public class GuideTests
     {
         [Test]
-        public void ThePlan_GoesInOrder_AndIsCompleteWithAllSixSteps()
+        public void ThePlan_GoesInOrder_AndIsCompleteWithAllSevenSteps()
         {
             var plan = PlanStep.None;
             Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.MeetRon), "0.1.18: first, meet Big Ron for the loan");
@@ -17,6 +17,8 @@ namespace ProteinUnderground.Tests
             Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.GetPackaging), "the first step not done, even if a later one is");
             Assert.That(GuideRules.DoneCount(plan), Is.EqualTo(3));
             plan |= PlanStep.GetPackaging | PlanStep.Sell;
+            Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.ListGoods), "0.1.19: put it up on Flexlist before anyone texts");
+            plan |= PlanStep.ListGoods;
             Assert.That(GuideRules.IsComplete(plan), Is.False);
             Assert.That(GuideRules.Current(plan), Is.EqualTo(PlanStep.PayRon));
             plan |= PlanStep.PayRon;
@@ -27,10 +29,10 @@ namespace ProteinUnderground.Tests
         [Test]
         public void OlderSaves_WithAName_HaveTheBasicsDone()
         {
-            Assert.That(GuideRules.Migrate(6, 0, 0, false), Is.EqualTo(PlanStep.None), "a crew that never sold anything starts the plan");
-            Assert.That(GuideRules.Migrate(6, 0, 40, false), Is.EqualTo(PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell));
+            Assert.That(GuideRules.Migrate(6, 0, 0, false), Is.EqualTo(PlanStep.ListGoods), "a crew that never sold anything starts the plan");
+            Assert.That(GuideRules.Migrate(6, 0, 40, false), Is.EqualTo(PlanStep.BuyGoods | PlanStep.GetPackaging | PlanStep.Pack | PlanStep.Sell | PlanStep.ListGoods));
             Assert.That(GuideRules.Migrate(5, 0, 40, true), Is.EqualTo(GuideRules.All));
-            Assert.That(GuideRules.Migrate(7, (int)PlanStep.BuyGoods, 40, false), Is.EqualTo(PlanStep.BuyGoods), "version 7 keeps what was saved");
+            Assert.That(GuideRules.Migrate(7, (int)PlanStep.BuyGoods, 40, false), Is.EqualTo(PlanStep.BuyGoods | PlanStep.ListGoods), "version 7 keeps what was saved");
         }
 
         [Test]

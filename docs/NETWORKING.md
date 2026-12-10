@@ -420,3 +420,12 @@ the view waits for the change before showing the next carton.
 - A new game starts with $0 (`GameSettings.StartingCash`) and nothing owed; `MeetRon` is the first step of Ron's Plan and
   is derived from the synced flag. Ron turning towards the local player is presentation only.
 - **Saves** are version 10: `SaveData.LoanTaken`. Older saves count as taken.
+
+## Flexlist listings (0.1.19)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Listed products (`SalesDirector.m_Listed`, a bit per catalog index) | Host | `SetListedRpc` from LIST IT / TAKE DOWN on the phone's WEB tab: the host checks the product is one customers want and (for listing) unlocked, flips the bit, answers the sender and marks Ron's Plan step |
+
+- The host only creates orders for listed (and unlocked) products; a customer with nothing listed checks again later.
+- **Saves** are version 11: `SaveData.ListedProducts`. Older saves list everything.

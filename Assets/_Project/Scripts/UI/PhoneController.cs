@@ -25,7 +25,7 @@ namespace ProteinUnderground.UI
         const float k_MapHeight = 470f;
         static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
 
-        enum Tab { Messages, Map, Contacts, Decrees, Rank, Crew, Shop }
+        enum Tab { Messages, Map, Contacts, Decrees, Rank, Crew, Shop, Web }
 
         [Tooltip("The area the map tab shows.")]
         [SerializeField] MapSettings m_MapSettings;
@@ -34,7 +34,7 @@ namespace ProteinUnderground.UI
 
         VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel, m_WaypointMarker;
         Label m_NotificationTitle, m_NotificationText, m_PhoneClock, m_PhoneHint, m_WaypointLabel;
-        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CrewTab, m_ShopTab, m_CloseButton;
+        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CrewTab, m_ShopTab, m_WebTab, m_CloseButton;
         ScrollView m_Scroll;
 
         InputAction m_ToggleAction, m_CloseAction;
@@ -75,6 +75,7 @@ namespace ProteinUnderground.UI
             m_RankTab = root.Q<Button>("rankTab");
             m_CrewTab = root.Q<Button>("crewTab");
             m_ShopTab = root.Q<Button>("shopTab");
+            m_WebTab = root.Q<Button>("webTab");
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
@@ -91,6 +92,9 @@ namespace ProteinUnderground.UI
                 m_CrewTab.clicked += ShowCrew;
             if (m_ShopTab != null)
                 m_ShopTab.clicked += ShowShop;
+            if (m_WebTab != null)
+                m_WebTab.clicked += ShowWeb;
+            SalesDirector.ListingAnswered += OnListingAnswered;
             Runners.RunnerDirector.Changed += MarkDirty;
             m_CloseButton.clicked += Close;
             SalesDirector.MessageReceived += OnMessageReceived;
@@ -122,6 +126,9 @@ namespace ProteinUnderground.UI
                 m_CrewTab.clicked -= ShowCrew;
             if (m_ShopTab != null)
                 m_ShopTab.clicked -= ShowShop;
+            if (m_WebTab != null)
+                m_WebTab.clicked -= ShowWeb;
+            SalesDirector.ListingAnswered -= OnListingAnswered;
             Runners.RunnerDirector.Changed -= MarkDirty;
             m_CloseButton.clicked -= Close;
             SalesDirector.MessageReceived -= OnMessageReceived;
@@ -332,6 +339,23 @@ namespace ProteinUnderground.UI
             m_Dirty = true;
         }
 
+        void ShowWeb()
+        {
+            m_Tab = Tab.Web;
+            m_Dirty = true;
+        }
+
+        void OnListingAnswered(int productIndex, bool listed)
+        {
+            var product = GameState.Instance != null ? GameState.Instance.Catalog.Get(productIndex) : null;
+            if (product == null)
+                return;
+            Toast("Flexlist", listed
+                ? $"{product.DisplayName} is up. Customers who want it will start texting."
+                : $"{product.DisplayName} taken down. Nobody new will text about it.", false);
+            m_Dirty = true;
+        }
+
         void ShowCrew()
         {
             m_Tab = Tab.Crew;
@@ -531,6 +555,7 @@ namespace ProteinUnderground.UI
             m_RankTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Rank);
             m_CrewTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Crew);
             m_ShopTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Shop);
+            m_WebTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Web);
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
             m_MapFrame = null;
@@ -559,6 +584,9 @@ namespace ProteinUnderground.UI
                     break;
                 case Tab.Shop:
                     BuildShop(state);
+                    break;
+                case Tab.Web:
+                    BuildWeb(director, state);
                     break;
                 default:
                     BuildDecrees(state);
@@ -1082,6 +1110,53 @@ namespace ProteinUnderground.UI
             open.AddToClassList("order-button");
             box.Add(open);
             m_Scroll.Add(box);
+        }
+
+        // ---------------------------------------------------------------- Flexlist, the not-at-all-illegal website (0.1.19)
+
+        void BuildWeb(SalesDirector director, GameState state)
+        {
+            if (director == null || !director.IsSpawned || state == null)
+            {
+                AddEmpty("No signal. Try again in a minute.");
+                return;
+            }
+            var box = new VisualElement();
+            box.AddToClassList("contact");
+            box.style.borderLeftColor = new Color(0.3f, 0.9f, 0.45f);
+            var head = new Label("<b>FLEXLIST</b>  ·  flexlist.onion\nDefinitely a gardening forum.\n\n" +
+                                 "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts.");
+            head.AddToClassList("contact-bio");
+            head.enableRichText = true;
+            box.Add(head);
+            m_Scroll.Add(box);
+
+            foreach (var index in director.SellableProducts())
+            {
+                var product = state.Catalog.Get(index);
+                if (product == null)
+                    continue;
+                var listed = director.IsListed(index);
+                var available = Progress.ProgressDirector.IsProductAvailable(product);
+                var card = new VisualElement();
+                card.AddToClassList("contact");
+                card.style.borderLeftColor = listed ? new Color(0.3f, 0.9f, 0.45f) : new Color(0.5f, 0.5f, 0.5f);
+                var wanting = director.KnownCustomersWanting(index);
+                var line = new Label($"<b>{product.DisplayName}</b>  ·  around ${product.BaseSellPrice} a {product.UnitName}\n" +
+                                     (!available ? "Locked: nobody trusts you with this yet."
+                                         : listed ? $"LISTED. {wanting} customer{(wanting == 1 ? "" : "s")} you know want{(wanting == 1 ? "s" : "")} this."
+                                         : $"Not listed. {wanting} customer{(wanting == 1 ? "" : "s")} you know would buy it."));
+                line.AddToClassList("contact-bio");
+                line.enableRichText = true;
+                card.Add(line);
+                var row = new VisualElement();
+                row.AddToClassList("order-buttons");
+                var i = index;
+                row.Add(OrderButton(listed ? "TAKE DOWN" : "LIST IT", listed ? "order-button--decline" : "order-button--accept",
+                    () => director.RequestSetListed(i, !listed), available || listed));
+                card.Add(row);
+                m_Scroll.Add(card);
+            }
         }
 
         // ---------------------------------------------------------------- runners (0.1.9)

@@ -30,6 +30,8 @@ namespace ProteinUnderground.Sales
         NetworkList<PhoneMessage> m_Messages;
         NetworkList<CustomerState> m_CustomerStates;
         readonly NetworkVariable<int> m_LastOrderId = new NetworkVariable<int>();
+        // Flexlist (0.1.19): the products the crew has put up for sale; customers only text about these.
+        readonly NetworkVariable<int> m_Listed = new NetworkVariable<int>();
 
         double[] m_NextOrderAt = new double[0];
         float m_NextTick;
@@ -59,6 +61,80 @@ namespace ProteinUnderground.Sales
         public static event Action<OfferOutcome, int, int, bool> OfferResolved;
 
         public int CustomerCount => m_CustomerStates != null ? m_CustomerStates.Count : 0;
+
+        /// <summary>The products on Flexlist, a bit per catalog index.</summary>
+        public int ListedMask => m_Listed.Value;
+        public bool IsListed(int productIndex) => SalesRules.IsListed(m_Listed.Value, productIndex);
+        /// <summary>Raised on the client that changed a listing, with the product and whether it is listed now.</summary>
+        public static event Action<int, bool> ListingAnswered;
+        /// <summary>Host only: something was put up on Flexlist (Ron's Plan).</summary>
+        public static event Action ServerListed;
+
+        /// <summary>Products some customer wants, in catalog order: what Flexlist can list.</summary>
+        public List<int> SellableProducts()
+        {
+            var list = new List<int>();
+            var catalog = GameState.Instance != null ? GameState.Instance.Catalog : null;
+            if (catalog == null || m_Roster == null)
+                return list;
+            for (var p = 0; p < catalog.Count; p++)
+            {
+                var product = catalog.Get(p);
+                for (var c = 0; c < m_Roster.Count; c++)
+                {
+                    var customer = m_Roster.Get(c);
+                    if (customer != null && product != null && customer.WantedProducts.Contains(product))
+                    {
+                        list.Add(p);
+                        break;
+                    }
+                }
+            }
+            return list;
+        }
+
+        /// <summary>How many customers the crew knows who want this product.</summary>
+        public int KnownCustomersWanting(int productIndex)
+        {
+            var product = GameState.Instance != null ? GameState.Instance.Catalog.Get(productIndex) : null;
+            var count = 0;
+            for (var c = 0; c < m_Roster.Count && c < CustomerCount; c++)
+            {
+                var customer = m_Roster.Get(c);
+                if (product != null && customer != null && GetCustomerState(c).Known && customer.WantedProducts.Contains(product))
+                    count++;
+            }
+            return count;
+        }
+
+        public void RequestSetListed(int productIndex, bool listed) => SetListedRpc(productIndex, listed);
+
+        [Rpc(SendTo.Server)]
+        void SetListedRpc(int productIndex, bool listed, RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            if (!SellableProducts().Contains(productIndex))
+                return;
+            var product = GameState.Instance.Catalog.Get(productIndex);
+            if (listed && !Progress.ProgressDirector.IsProductAvailable(product))
+                listed = false;
+            m_Listed.Value = SalesRules.WithListed(m_Listed.Value, productIndex, listed);
+            if (listed)
+                ServerListed?.Invoke();
+            ListingAnswerRpc(productIndex, listed, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void ListingAnswerRpc(int productIndex, bool listed, RpcParams rpcParams) => ListingAnswered?.Invoke(productIndex, listed);
+
+        /// <summary>Host: saving and loading the listings (version 11; older saves list everything).</summary>
+        public int ServerCaptureListed() => m_Listed.Value;
+
+        public void ServerLoadListed(int version, int listed)
+        {
+            if (IsServer)
+                m_Listed.Value = version < 11 ? SalesRules.AllListed : listed;
+        }
 
         /// <summary>Host: restores known customers, loyalty, deal counts and referrals from a save.</summary>
         public void ServerLoadCustomers(IReadOnlyList<CustomerState> states)
@@ -92,6 +168,7 @@ namespace ProteinUnderground.Sales
             m_Orders.OnListChanged += OnOrdersChanged;
             m_Messages.OnListChanged += OnMessagesChanged;
             m_CustomerStates.OnListChanged += OnCustomersChanged;
+            m_Listed.OnValueChanged += OnListedChanged;
             if (IsServer)
                 ServerStartNewGame();
         }
@@ -101,7 +178,10 @@ namespace ProteinUnderground.Sales
             m_Orders.OnListChanged -= OnOrdersChanged;
             m_Messages.OnListChanged -= OnMessagesChanged;
             m_CustomerStates.OnListChanged -= OnCustomersChanged;
+            m_Listed.OnValueChanged -= OnListedChanged;
         }
+
+        void OnListedChanged(int previous, int current) => Changed?.Invoke();
 
         public override void OnDestroy()
         {
@@ -310,6 +390,7 @@ namespace ProteinUnderground.Sales
             m_Orders.Clear();
             m_Messages.Clear();
             m_CustomerStates.Clear();
+            m_Listed.Value = 0; // a new crew has nothing up for sale yet
             m_NextOrderAt = new double[m_Roster.Count];
             var known = 0;
             for (var i = 0; i < m_Roster.Count; i++)
@@ -376,9 +457,10 @@ namespace ProteinUnderground.Sales
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
-                        Progress.ProgressDirector.IsProductAvailable))
+                        p => Progress.ProgressDirector.IsProductAvailable(p) && IsListed(GameState.Instance.Catalog.IndexOf(p))))
                 {
-                    m_NextOrderAt[c] = double.MaxValue;
+                    // Nothing they want is on Flexlist (or unlocked) yet: they check again later.
+                    m_NextOrderAt[c] = now + SalesRules.Hours(m_Settings.FirstOrderDelayHours);
                     continue;
                 }
                 m_LastOrderId.Value = id;

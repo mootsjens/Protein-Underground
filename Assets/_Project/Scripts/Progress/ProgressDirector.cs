@@ -183,6 +183,7 @@ namespace ProteinUnderground.Progress
                 DisguiseDirector.ServerGroceryBought += OnServerBoughtPackaging;
                 DisguiseDirector.ServerPacked += OnServerPacked;
                 Sales.SalesDirector.ServerDealDone += OnServerDealDone;
+                Sales.SalesDirector.ServerListed += OnServerListed;
                 // 0.1.18: nothing is owed until someone meets Big Ron (a save overrides this when it loads).
                 m_LoanTaken.Value = false;
                 m_LoanOwed.Value = 0;
@@ -207,6 +208,7 @@ namespace ProteinUnderground.Progress
             DisguiseDirector.ServerGroceryBought -= OnServerBoughtPackaging;
             DisguiseDirector.ServerPacked -= OnServerPacked;
             Sales.SalesDirector.ServerDealDone -= OnServerDealDone;
+            Sales.SalesDirector.ServerListed -= OnServerListed;
             if (Instance == this)
                 Instance = null;
         }
@@ -221,6 +223,7 @@ namespace ProteinUnderground.Progress
         void OnServerBoughtPackaging() => ServerCompletePlan(PlanStep.GetPackaging);
         void OnServerPacked(int units) => ServerCompletePlan(PlanStep.Pack);
         void OnServerDealDone() => ServerCompletePlan(PlanStep.Sell);
+        void OnServerListed() => ServerCompletePlan(PlanStep.ListGoods);
 
         /// <summary>Host: marks a step of Ron's Plan done for the crew.</summary>
         public void ServerCompletePlan(PlanStep step)

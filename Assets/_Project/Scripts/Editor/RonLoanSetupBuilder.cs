@@ -18,7 +18,7 @@ namespace ProteinUnderground.Editor
         const string k_Root = "BigRon";
         static readonly Vector3 k_RonPosition = new Vector3(25f, 0f, -15.5f);
 
-        static readonly (float hour, string text)[] k_Welcome =
+        internal static readonly (float hour, string text)[] k_Welcome =
         {
             (7.05f, "Morning, rookie. Big Ron. You've got $0, a lock-up that's technically mine, and me. Come and see me: the yard behind the lock-up, in off Cross Street (it's on your MAP). I'll sort you out."),
             (7.15f, "Big guy, gold chain, by the bins. You can't miss me. Don't bring anything: that's the whole point of a loan."),

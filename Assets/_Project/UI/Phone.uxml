@@ -32,6 +32,7 @@
                     <ui:Button name="rankTab" text="RANK" class="phone-tab" />
                     <ui:Button name="crewTab" text="CREW" class="phone-tab" />
                     <ui:Button name="shopTab" text="SHOP" class="phone-tab" />
+                    <ui:Button name="webTab" text="WEB" class="phone-tab" />
                 </ui:VisualElement>
                 <ui:ScrollView name="phoneScroll" class="phone-scroll" />
                 <ui:Button name="phoneCloseButton" text="PUT AWAY (Tab / Esc)" class="game-button phone-close" />

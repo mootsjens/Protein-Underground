@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.18-greybox)
+# Protein Underground playtest (0.1.19-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.18-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.19-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.18-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.19-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -54,6 +54,14 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.19: Flexlist, the website on your phone
+
+Customers only text about what you've **put up for sale**. Open the phone (Tab), go to the new **WEB** tab, and you're on **Flexlist** ("definitely a gardening forum"). Each product shows roughly what it sells for and how many customers you know want it. Press **LIST IT** to put it up: customers who want it start texting. Press **TAKE DOWN** to stop new texts about it (orders already agreed still stand).
+
+A new crew has nothing listed, so nobody texts until you list something: list **Eggs** and only egg customers text, asking for eggs. Whey stays locked until Dmitri trusts you. Ron's Plan has a new step, "Put it up for sale on Flexlist", and Ron mentions it on the first morning. Anyone in the crew can change the listings.
+
+Older saves start with everything listed, so nothing changes for them. Saves are version 11.
 
 ## New in 0.1.18: start broke, meet Big Ron
 
