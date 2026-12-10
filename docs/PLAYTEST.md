@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.20-greybox)
+# Protein Underground playtest (0.1.21-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.20-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.21-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.20-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.21-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -54,6 +54,12 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.21: zooming the map
+
+The **Map** app can zoom: use **+** and **-** under the map (1x, 1.5x, 2x, 3x, 4x) or the **mouse wheel** over it (it zooms towards the cursor), and **drag** to move around when zoomed in. **ME** zooms to where you are, **WHOLE MAP** goes back to the full view.
+
+Customers with **accepted orders** now stand on the map **where you meet them**: a little figure in their colour with their name and the time. Picking a deal under the map (or SHOW ON MAP in a conversation) sets the waypoint and zooms in on that meetup.
 
 ## New in 0.1.20: phone apps
 

@@ -50,7 +50,15 @@ namespace ProteinUnderground.UI
         SalesDirector m_Director;
 
         // Live map markers (moved every frame while the map is open).
-        VisualElement m_MapFrame, m_MeMarker;
+        VisualElement m_MapFrame, m_MeMarker, m_MapViewport;
+        Label m_MapZoomLabel;
+        // 0.1.21: zoom and pan, kept while the phone is open. Focus is the map point (0..1) in the middle of the view.
+        static readonly float[] k_ZoomLevels = { 1f, 1.5f, 2f, 3f, 4f };
+        int m_MapZoomLevel;
+        Vector2 m_MapFocus = new Vector2(0.5f, 0.5f);
+        bool m_MapDragging;
+        Vector2 m_MapDragStart, m_MapDragFocus;
+        float MapZoom => k_ZoomLevels[Mathf.Clamp(m_MapZoomLevel, 0, k_ZoomLevels.Length - 1)];
         readonly List<(VisualElement marker, PlayerHeat player)> m_FriendMarkers = new List<(VisualElement, PlayerHeat)>();
         readonly List<(VisualElement marker, int customer)> m_RunnerMarkers = new List<(VisualElement, int)>();
 
@@ -540,6 +548,8 @@ namespace ProteinUnderground.UI
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
             m_MapFrame = null;
+            m_MapViewport = null;
+            m_MapZoomLabel = null;
             m_MeMarker = null;
             m_FriendMarkers.Clear();
             m_RunnerMarkers.Clear();
@@ -802,6 +812,12 @@ namespace ProteinUnderground.UI
                         if (!(Waypoint.Active && Waypoint.OrderId == order.Id))
                             SetWaypoint(director, order);
                         m_Tab = Tab.Map;
+                        // Open the map zoomed in on the meetup.
+                        if (m_MapSettings != null)
+                        {
+                            m_MapZoomLevel = Mathf.Max(m_MapZoomLevel, 2);
+                            m_MapFocus = PhoneMap.ToMap(director.SpotPosition(order), m_MapSettings);
+                        }
                         m_Dirty = true;
                     }, true));
                     AddRunnerButton(row, order);
@@ -847,15 +863,34 @@ namespace ProteinUnderground.UI
                 return;
             }
             var s = m_MapSettings;
-            var frame = new VisualElement();
-            frame.AddToClassList("map-frame");
-            frame.style.height = k_MapHeight;
-            frame.style.width = k_MapHeight * s.Size.x / s.Size.y;
+            var viewport = new VisualElement();
+            viewport.AddToClassList("map-frame");
+            viewport.style.height = k_MapHeight;
+            viewport.style.width = k_MapHeight * s.Size.x / s.Size.y;
+            var frame = new VisualElement { pickingMode = PickingMode.Ignore };
+            frame.AddToClassList("map-zoom");
+            viewport.Add(frame);
             var image = new Image { image = PhoneMap.Get(s), scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore };
             image.AddToClassList("map-image");
             frame.Add(image);
-            m_Scroll.Add(frame);
+            m_Scroll.Add(viewport);
             m_MapFrame = frame;
+            m_MapViewport = viewport;
+            viewport.RegisterCallback<WheelEvent>(OnMapWheel);
+            viewport.RegisterCallback<PointerDownEvent>(OnMapPointerDown);
+            viewport.RegisterCallback<PointerMoveEvent>(OnMapPointerMove);
+            viewport.RegisterCallback<PointerUpEvent>(OnMapPointerUp);
+
+            var zoomRow = new VisualElement();
+            zoomRow.AddToClassList("map-zoom-row");
+            zoomRow.Add(MapButton("-", () => SetMapZoom(m_MapZoomLevel - 1, null)));
+            m_MapZoomLabel = new Label();
+            m_MapZoomLabel.AddToClassList("map-zoom-label");
+            zoomRow.Add(m_MapZoomLabel);
+            zoomRow.Add(MapButton("+", () => SetMapZoom(m_MapZoomLevel + 1, null)));
+            zoomRow.Add(MapButton("ME", CentreMapOnMe, "map-zoom-button--wide"));
+            zoomRow.Add(MapButton("WHOLE MAP", () => { m_MapZoomLevel = 0; m_MapFocus = new Vector2(0.5f, 0.5f); ApplyMapView(); }, "map-zoom-button--wide"));
+            m_Scroll.Add(zoomRow);
 
             foreach (var pin in MapPin.All)
                 AddPin(frame, PhoneMap.ToMap(pin.transform.position, s), pin.Label, pin.Color, null, null);
@@ -869,9 +904,8 @@ namespace ProteinUnderground.UI
                 anyOrders = true;
                 var customer = director.Roster.Get(order.CustomerIndex);
                 var waypoint = Waypoint.Active && Waypoint.OrderId == order.Id;
-                var meeting = AddPin(frame, PhoneMap.ToMap(director.SpotPosition(order), s), $"{customer?.DisplayName} {SalesText.Clock(order.WindowStart)}",
-                    new Color(0.98f, 0.84f, 0.27f), "map-pin--meeting", "map-label--meeting");
-                meeting.EnableInClassList("map-pin--waypoint", waypoint);
+                AddPerson(frame, PhoneMap.ToMap(director.SpotPosition(order), s), customer,
+                    $"{customer?.DisplayName} · {SalesText.Clock(order.WindowStart)}", waypoint);
             }
 
             // You and your crew (moved every frame by UpdateLiveMarkers). Officers are not on the map.
@@ -905,15 +939,16 @@ namespace ProteinUnderground.UI
             m_MeMarker.Add(nose);
             frame.Add(m_MeMarker);
             UpdateLiveMarkers();
+            ApplyMapView();
 
             // Accepted orders: pick one to set a waypoint.
             if (!anyOrders)
             {
-                AddNote("Accepted orders show up here as yellow dots. Pick one to get a waypoint.");
+                AddNote("Customers with accepted orders stand on the map where you meet them. Scroll or +/- to zoom, drag to move.");
             }
             else
             {
-                AddNote("Pick a deal to set a waypoint:");
+                AddNote("Pick a deal to set a waypoint and zoom to it:");
                 for (var i = 0; i < director.OrderCount; i++)
                 {
                     var order = director.GetOrderAt(i);
@@ -922,7 +957,11 @@ namespace ProteinUnderground.UI
                     var customer = director.Roster.Get(order.CustomerIndex);
                     var active = Waypoint.Active && Waypoint.OrderId == order.Id;
                     var captured = order;
-                    var row = new Button(() => SetWaypoint(director, captured))
+                    var row = new Button(() =>
+                    {
+                        SetWaypoint(director, captured);
+                        FocusMap(PhoneMap.ToMap(director.SpotPosition(captured), m_MapSettings), 2);
+                    })
                     {
                         text = $"{(active ? "> " : string.Empty)}{customer?.DisplayName} · {SalesText.Amount(order, state.Catalog)} · {director.SpotName(order)} · {SalesText.Window(order)}",
                     };
@@ -932,6 +971,129 @@ namespace ProteinUnderground.UI
                 }
             }
             AddNote("Officers aren't on the map. Keep your eyes open.");
+        }
+
+        /// <summary>A customer waiting at a meetup: a little person in their colour with a name tag (0.1.21).</summary>
+        static void AddPerson(VisualElement frame, Vector2 map, CustomerDefinition customer, string label, bool waypoint)
+        {
+            var person = new VisualElement { pickingMode = PickingMode.Ignore };
+            person.AddToClassList("map-person");
+            person.EnableInClassList("map-person--waypoint", waypoint);
+            Place(person, map);
+            var color = customer != null ? customer.Color : new Color(0.98f, 0.84f, 0.27f);
+            var head = new VisualElement { pickingMode = PickingMode.Ignore };
+            head.AddToClassList("map-person-head");
+            head.style.backgroundColor = Color.Lerp(color, Color.white, 0.25f);
+            person.Add(head);
+            var body = new VisualElement { pickingMode = PickingMode.Ignore };
+            body.AddToClassList("map-person-body");
+            body.style.backgroundColor = color;
+            person.Add(body);
+            var text = new Label(label) { pickingMode = PickingMode.Ignore };
+            text.AddToClassList("map-label");
+            text.AddToClassList("map-label--meeting");
+            if (map.x > 0.55f)
+                text.AddToClassList("map-label--left");
+            person.Add(text);
+            frame.Add(person);
+        }
+
+        static Button MapButton(string text, System.Action onClick, string extraClass = null)
+        {
+            var button = new Button(onClick) { text = text };
+            button.AddToClassList("map-zoom-button");
+            if (extraClass != null)
+                button.AddToClassList(extraClass);
+            return button;
+        }
+
+        Vector2 MapViewSize => m_MapSettings == null ? Vector2.one
+            : new Vector2(k_MapHeight * m_MapSettings.Size.x / m_MapSettings.Size.y, k_MapHeight);
+
+        /// <summary>Sizes and moves the zoomed map so the focus sits in the middle, never past the edges.</summary>
+        void ApplyMapView()
+        {
+            if (m_MapFrame == null)
+                return;
+            var view = MapViewSize;
+            var zoom = MapZoom;
+            var size = view * zoom;
+            // Keep the focus where the view can reach it.
+            var half = new Vector2(0.5f / zoom, 0.5f / zoom);
+            m_MapFocus = new Vector2(Mathf.Clamp(m_MapFocus.x, half.x, 1f - half.x), Mathf.Clamp(m_MapFocus.y, half.y, 1f - half.y));
+            m_MapFrame.style.width = size.x;
+            m_MapFrame.style.height = size.y;
+            m_MapFrame.style.left = view.x * 0.5f - m_MapFocus.x * size.x;
+            m_MapFrame.style.top = view.y * 0.5f - m_MapFocus.y * size.y;
+            if (m_MapZoomLabel != null)
+                m_MapZoomLabel.text = $"{zoom:0.#}x";
+        }
+
+        /// <summary>Zooms in or out, keeping the map point under the cursor (or the middle) where it is.</summary>
+        void SetMapZoom(int level, Vector2? anchorInView)
+        {
+            level = Mathf.Clamp(level, 0, k_ZoomLevels.Length - 1);
+            if (level == m_MapZoomLevel)
+                return;
+            var view = MapViewSize;
+            var oldZoom = MapZoom;
+            var anchor = anchorInView ?? view * 0.5f;
+            // The map point under the anchor before zooming...
+            var offset = new Vector2(anchor.x / view.x - 0.5f, anchor.y / view.y - 0.5f);
+            var point = m_MapFocus + offset / oldZoom;
+            m_MapZoomLevel = level;
+            // ...stays under it afterwards.
+            m_MapFocus = point - offset / MapZoom;
+            ApplyMapView();
+        }
+
+        void FocusMap(Vector2 map, int level)
+        {
+            m_MapZoomLevel = Mathf.Max(m_MapZoomLevel, level);
+            m_MapFocus = map;
+            ApplyMapView();
+        }
+
+        void CentreMapOnMe()
+        {
+            var me = FirstPersonController.Local;
+            if (me == null || m_MapSettings == null)
+                return;
+            FocusMap(PhoneMap.ToMap(me.transform.position, m_MapSettings), 2);
+        }
+
+        void OnMapWheel(WheelEvent e)
+        {
+            SetMapZoom(m_MapZoomLevel + (e.delta.y < 0f ? 1 : -1), e.localMousePosition);
+            e.StopPropagation(); // don't scroll the phone
+        }
+
+        void OnMapPointerDown(PointerDownEvent e)
+        {
+            if (m_MapViewport == null || MapZoom <= 1f)
+                return;
+            m_MapDragging = true;
+            m_MapDragStart = e.position;
+            m_MapDragFocus = m_MapFocus;
+            m_MapViewport.CapturePointer(e.pointerId);
+        }
+
+        void OnMapPointerMove(PointerMoveEvent e)
+        {
+            if (!m_MapDragging)
+                return;
+            var delta = (Vector2)e.position - m_MapDragStart;
+            var size = MapViewSize * MapZoom;
+            m_MapFocus = m_MapDragFocus - new Vector2(delta.x / size.x, delta.y / size.y);
+            ApplyMapView();
+        }
+
+        void OnMapPointerUp(PointerUpEvent e)
+        {
+            if (!m_MapDragging)
+                return;
+            m_MapDragging = false;
+            m_MapViewport?.ReleasePointer(e.pointerId);
         }
 
         VisualElement AddPin(VisualElement frame, Vector2 map, string label, Color color, string pinClass, string labelClass)

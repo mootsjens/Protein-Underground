@@ -424,6 +424,83 @@
     overflow: hidden;
 }
 
+.map-zoom {
+    position: absolute;
+}
+
+.map-zoom-row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 6px 0;
+}
+
+.map-zoom-button {
+    width: 40px;
+    height: 34px;
+    margin: 0 3px;
+    padding: 0;
+    font-size: 20px;
+    -unity-font-style: bold;
+    border-width: 0;
+    border-radius: 8px;
+    color: rgb(25, 30, 20);
+    background-color: rgb(190, 205, 175);
+}
+
+.map-zoom-button:hover, .map-zoom-button:focus {
+    background-color: rgb(225, 238, 210);
+}
+
+.map-zoom-button--wide {
+    width: auto;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.map-zoom-label {
+    width: 44px;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    color: rgb(220, 228, 210);
+}
+
+.map-person {
+    position: absolute;
+    width: 18px;
+    height: 27px;
+    margin-left: -9px;
+    margin-top: -27px;
+    align-items: center;
+}
+
+.map-person-head {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: rgb(20, 22, 20);
+}
+
+.map-person-body {
+    width: 18px;
+    height: 15px;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    border-width: 1px;
+    border-color: rgb(20, 22, 20);
+}
+
+.map-person .map-label {
+    top: 4px;
+    margin-left: 10px;
+}
+
+.map-person--waypoint .map-person-body, .map-person--waypoint .map-person-head {
+    border-color: rgb(255, 255, 255);
+    border-width: 2px;
+}
+
 .map-image {
     position: absolute;
     left: 0;
