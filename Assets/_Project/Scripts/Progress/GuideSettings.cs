@@ -43,7 +43,7 @@ namespace ProteinUnderground.Progress
             "Buy eggs or milk from Granny Edda (south, through the checkpoint)",
             "Get packaging at the Green Leaf Co-op (Main Street)",
             "Pack a unit at a packing bench (E)",
-            "Put it up for sale on Flexlist (phone, WEB tab). Nobody texts about what isn't listed",
+            "Put it up for sale on Flexlist (phone, Onion Browser app). Nobody texts about what isn't listed",
             "Sell to a customer",
             "Pay back my $500 (envelope in the lock-up)",
         };

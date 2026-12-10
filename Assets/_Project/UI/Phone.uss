@@ -712,3 +712,276 @@
     color: rgb(255, 255, 255);
     -unity-font-style: bold;
 }
+
+/* ---------- apps instead of tabs (0.1.20) ---------- */
+.phone-appbar {
+    flex-direction: row;
+    align-items: center;
+    height: 44px;
+    margin-bottom: 6px;
+}
+
+.phone-back {
+    width: 44px;
+    height: 40px;
+    margin: 0 8px 0 0;
+    padding: 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    border-width: 0;
+    border-radius: 20px;
+    color: rgb(140, 200, 70);
+    background-color: rgb(45, 50, 44);
+}
+
+.phone-back:hover, .phone-back:focus {
+    background-color: rgb(70, 78, 66);
+}
+
+.phone-app-title {
+    font-size: 20px;
+    -unity-font-style: bold;
+}
+
+.phone-scroll--home {
+    background-color: rgb(38, 52, 44);
+    padding: 10px 4px;
+}
+
+.home-clock {
+    font-size: 64px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-top: 18px;
+    color: rgb(235, 240, 225);
+}
+
+.home-date {
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    color: rgb(175, 190, 165);
+    margin-bottom: 30px;
+}
+
+.home-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.home-app {
+    width: 25%;
+    height: 118px;
+    margin: 0;
+    padding: 6px 0 0 0;
+    align-items: center;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.home-app:hover, .home-app:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.home-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 18px;
+    align-items: center;
+    justify-content: center;
+}
+
+.home-glyph {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.home-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-radius: 12px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(225, 50, 50);
+}
+
+.home-app-name {
+    font-size: 13px;
+    margin-top: 6px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: rgb(225, 232, 215);
+}
+
+/* ---------- the onion browser (0.1.20) ---------- */
+.phone-scroll--web {
+    padding: 0;
+    background-color: rgb(242, 242, 238);
+}
+
+.web-bar {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 8px;
+    background-color: rgb(52, 50, 60);
+}
+
+.web-bar-nav {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(170, 165, 185);
+    margin: 0 6px;
+}
+
+.web-address {
+    flex-grow: 1;
+    height: 32px;
+    justify-content: center;
+    padding: 0 12px;
+    border-radius: 16px;
+    background-color: rgb(30, 29, 36);
+}
+
+.web-address-text {
+    font-size: 13px;
+    color: rgb(225, 225, 230);
+}
+
+.web-page {
+    padding: 0 0 12px 0;
+    background-color: rgb(242, 242, 238);
+}
+
+.web-banner {
+    padding: 16px 14px 12px 14px;
+    background-color: rgb(46, 110, 58);
+}
+
+.web-logo {
+    font-size: 30px;
+    color: rgb(250, 250, 240);
+    letter-spacing: 4px;
+}
+
+.web-tagline {
+    font-size: 13px;
+    -unity-font-style: italic;
+    color: rgb(200, 235, 200);
+}
+
+.web-nav {
+    flex-direction: row;
+    padding: 6px 10px;
+    border-bottom-width: 1px;
+    border-color: rgb(205, 205, 198);
+    background-color: rgb(228, 230, 222);
+}
+
+.web-nav-link {
+    font-size: 13px;
+    margin-right: 14px;
+    color: rgb(40, 80, 170);
+}
+
+.web-nav-link--on {
+    -unity-font-style: bold;
+    color: rgb(25, 25, 25);
+}
+
+.web-h1 {
+    font-size: 20px;
+    margin: 12px 14px 2px 14px;
+    color: rgb(25, 25, 25);
+}
+
+.web-p {
+    font-size: 13px;
+    margin: 0 14px 10px 14px;
+    white-space: normal;
+    color: rgb(70, 70, 70);
+}
+
+.web-listing {
+    flex-direction: row;
+    margin: 0 12px 10px 12px;
+    padding: 10px;
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: rgb(210, 210, 204);
+    background-color: rgb(255, 255, 255);
+}
+
+.web-thumb {
+    width: 64px;
+    height: 64px;
+    margin-right: 12px;
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+}
+
+.web-thumb-text {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+}
+
+.web-listing-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.web-listing-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(40, 80, 170);
+}
+
+.web-listing-meta {
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(60, 60, 60);
+}
+
+.web-button {
+    align-self: flex-start;
+    height: 30px;
+    margin: 6px 0 0 0;
+    padding: 0 16px;
+    font-size: 14px;
+    border-width: 0;
+    border-radius: 4px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(46, 125, 60);
+}
+
+.web-button:hover, .web-button:focus {
+    background-color: rgb(60, 150, 75);
+}
+
+.web-button--off {
+    background-color: rgb(150, 60, 55);
+}
+
+.web-button--off:hover, .web-button--off:focus {
+    background-color: rgb(175, 75, 70);
+}
+
+.web-button:disabled {
+    background-color: rgb(190, 190, 186);
+}
+
+.web-footer {
+    font-size: 11px;
+    margin: 8px 14px 0 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(140, 140, 135);
+}

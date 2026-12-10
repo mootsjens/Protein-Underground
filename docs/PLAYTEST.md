@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.19-greybox)
+# Protein Underground playtest (0.1.20-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.19-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.20-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.19-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.20-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -54,6 +54,12 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.20: phone apps
+
+The phone opens on a **home screen** with the clock and a grid of **apps** instead of a row of tabs: Texts (with a red badge for unread texts and orders to answer), Map, Contacts, Decrees, Rank, Crew, Bolt & Brick (the catalogue) and the **Onion Browser**. Tap an app to open it. To leave an app, use the **back arrow in the top left** (or Esc): in Texts it first goes back from a conversation to the list, then to the home screen. Esc on the home screen puts the phone away.
+
+**Flexlist** now looks like a real (dodgy) website in the Onion Browser: an address bar, a green banner, links, and a listing card for each product with a picture, the price, how many buyers you know, whether it's LIVE, and a List it / Take down button.
 
 ## New in 0.1.19: Flexlist, the website on your phone
 

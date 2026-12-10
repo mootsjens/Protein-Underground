@@ -24,15 +24,9 @@
                     <ui:Label name="phoneClock" text="07:00" class="phone-clock" />
                     <ui:Label text="BurnerFone 3000" class="phone-brand" />
                 </ui:VisualElement>
-                <ui:VisualElement class="phone-tabs">
-                    <ui:Button name="messagesTab" text="TEXTS" class="phone-tab phone-tab--active" />
-                    <ui:Button name="mapTab" text="MAP" class="phone-tab" />
-                    <ui:Button name="contactsTab" text="CONTACTS" class="phone-tab" />
-                    <ui:Button name="decreesTab" text="DECREES" class="phone-tab" />
-                    <ui:Button name="rankTab" text="RANK" class="phone-tab" />
-                    <ui:Button name="crewTab" text="CREW" class="phone-tab" />
-                    <ui:Button name="shopTab" text="SHOP" class="phone-tab" />
-                    <ui:Button name="webTab" text="WEB" class="phone-tab" />
+                <ui:VisualElement name="appBar" class="phone-appbar hidden">
+                    <ui:Button name="appBack" text="&lt;" class="phone-back" />
+                    <ui:Label name="appTitle" text="" class="phone-app-title" />
                 </ui:VisualElement>
                 <ui:ScrollView name="phoneScroll" class="phone-scroll" />
                 <ui:Button name="phoneCloseButton" text="PUT AWAY (Tab / Esc)" class="game-button phone-close" />

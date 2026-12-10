@@ -7,12 +7,12 @@ using UnityEngine;
 namespace ProteinUnderground.Editor
 {
     /// <summary>
-    /// 0.1.19: runs the 0.1.18 setup, then customers only text about what the crew has put up on Flexlist (the WEB tab on
+    /// 0.1.19: runs the 0.1.18 setup, then customers only text about what the crew has put up on Flexlist (the Onion Browser app on
     /// the phone). Ron's Plan gets the "put it up for sale" step and his first texts mention it.
     /// </summary>
     public static class ListingSetupBuilder
     {
-        const string k_ListHint = "Nobody texts you out of nowhere. Phone, WEB tab, Flexlist: list what you sell (eggs, milk) and the customers who want it start texting.";
+        const string k_ListHint = "Nobody texts you out of nowhere. Phone, Onion Browser app, Flexlist: list what you sell (eggs, milk) and the customers who want it start texting.";
 
         [MenuItem("Protein Underground/Set Up Flexlist Listings (0.1.19)", priority = 21)]
         public static void SetupMenu()

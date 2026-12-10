@@ -25,7 +25,7 @@ namespace ProteinUnderground.UI
         const float k_MapHeight = 470f;
         static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
 
-        enum Tab { Messages, Map, Contacts, Decrees, Rank, Crew, Shop, Web }
+        enum Tab { Home, Messages, Map, Contacts, Decrees, Rank, Crew, Shop, Web }
 
         [Tooltip("The area the map tab shows.")]
         [SerializeField] MapSettings m_MapSettings;
@@ -34,11 +34,14 @@ namespace ProteinUnderground.UI
 
         VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel, m_WaypointMarker;
         Label m_NotificationTitle, m_NotificationText, m_PhoneClock, m_PhoneHint, m_WaypointLabel;
-        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CrewTab, m_ShopTab, m_WebTab, m_CloseButton;
+        // 0.1.20: a home screen of apps instead of tabs; an app has a back arrow in the top left.
+        Button m_AppBack, m_CloseButton;
+        VisualElement m_AppBar;
+        Label m_AppTitle;
         ScrollView m_Scroll;
 
         InputAction m_ToggleAction, m_CloseAction;
-        Tab m_Tab = Tab.Messages;
+        Tab m_Tab = Tab.Home;
         string m_OpenThread;
         bool m_Dirty = true;
         bool m_ScrollToEnd;
@@ -68,32 +71,14 @@ namespace ProteinUnderground.UI
             m_WaypointLabel = root.Q<Label>("waypointLabel");
             m_Panel = root.Q("phonePanel");
             m_PhoneClock = root.Q<Label>("phoneClock");
-            m_MessagesTab = root.Q<Button>("messagesTab");
-            m_MapTab = root.Q<Button>("mapTab");
-            m_ContactsTab = root.Q<Button>("contactsTab");
-            m_DecreesTab = root.Q<Button>("decreesTab");
-            m_RankTab = root.Q<Button>("rankTab");
-            m_CrewTab = root.Q<Button>("crewTab");
-            m_ShopTab = root.Q<Button>("shopTab");
-            m_WebTab = root.Q<Button>("webTab");
+            m_AppBar = root.Q("appBar");
+            m_AppBack = root.Q<Button>("appBack");
+            m_AppTitle = root.Q<Label>("appTitle");
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
-            m_MessagesTab.clicked += ShowMessages;
-            if (m_MapTab != null)
-                m_MapTab.clicked += ShowMap;
-            m_ContactsTab.clicked += ShowContacts;
-            if (m_DecreesTab != null)
-                m_DecreesTab.clicked += ShowDecrees;
-            if (m_RankTab != null)
-                m_RankTab.clicked += ShowRank;
+            m_AppBack.clicked += GoBack;
             RegimeDirector.Changed += MarkDirty;
-            if (m_CrewTab != null)
-                m_CrewTab.clicked += ShowCrew;
-            if (m_ShopTab != null)
-                m_ShopTab.clicked += ShowShop;
-            if (m_WebTab != null)
-                m_WebTab.clicked += ShowWeb;
             SalesDirector.ListingAnswered += OnListingAnswered;
             Runners.RunnerDirector.Changed += MarkDirty;
             m_CloseButton.clicked += Close;
@@ -113,21 +98,8 @@ namespace ProteinUnderground.UI
         void OnDisable()
         {
             Close();
-            m_MessagesTab.clicked -= ShowMessages;
-            if (m_MapTab != null)
-                m_MapTab.clicked -= ShowMap;
-            m_ContactsTab.clicked -= ShowContacts;
-            if (m_DecreesTab != null)
-                m_DecreesTab.clicked -= ShowDecrees;
-            if (m_RankTab != null)
-                m_RankTab.clicked -= ShowRank;
+            m_AppBack.clicked -= GoBack;
             RegimeDirector.Changed -= MarkDirty;
-            if (m_CrewTab != null)
-                m_CrewTab.clicked -= ShowCrew;
-            if (m_ShopTab != null)
-                m_ShopTab.clicked -= ShowShop;
-            if (m_WebTab != null)
-                m_WebTab.clicked -= ShowWeb;
             SalesDirector.ListingAnswered -= OnListingAnswered;
             Runners.RunnerDirector.Changed -= MarkDirty;
             m_CloseButton.clicked -= Close;
@@ -259,6 +231,8 @@ namespace ProteinUnderground.UI
             if (PanelState.IsOpenBy(this))
             {
                 m_PhoneClock.text = SalesText.Clock(state.Now);
+                if (m_Tab == Tab.Home && m_Scroll.Q<Label>("homeClock") is Label homeClock)
+                    homeClock.text = m_PhoneClock.text;
                 if (m_Dirty)
                     RebuildPanel(director, state);
                 if (m_Tab == Tab.Map)
@@ -278,6 +252,19 @@ namespace ProteinUnderground.UI
             if (m_Director == null || PanelState.IsOpen || !PanelState.TryOpen(this))
                 return;
             SetVisible(m_Panel, true);
+            // The phone wakes on its home screen.
+            m_Tab = Tab.Home;
+            m_OpenThread = null;
+            m_Dirty = true;
+        }
+
+        /// <summary>The back arrow (and Esc): out of a conversation, then out of the app to the home screen.</summary>
+        void GoBack()
+        {
+            if (m_Tab == Tab.Messages && m_OpenThread != null)
+                m_OpenThread = null;
+            else
+                m_Tab = Tab.Home;
             m_Dirty = true;
         }
 
@@ -285,11 +272,10 @@ namespace ProteinUnderground.UI
         {
             if (!PanelState.IsOpenBy(this))
                 return;
-            // Back out of a conversation first, like a phone's back button.
-            if (m_Tab == Tab.Messages && m_OpenThread != null)
+            // Back out of a conversation, then the app, like a phone's back button; close from the home screen.
+            if (m_Tab != Tab.Home)
             {
-                m_OpenThread = null;
-                m_Dirty = true;
+                GoBack();
                 return;
             }
             Close();
@@ -303,8 +289,7 @@ namespace ProteinUnderground.UI
 
         void ShowMessages()
         {
-            if (m_Tab == Tab.Messages)
-                m_OpenThread = null; // tapping TEXTS again goes back to the list
+            m_OpenThread = null;
             m_Tab = Tab.Messages;
             m_Dirty = true;
         }
@@ -548,14 +533,10 @@ namespace ProteinUnderground.UI
         {
             m_Dirty = false;
             var focusedText = (m_Panel.focusController?.focusedElement as Button)?.text;
-            m_MessagesTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Messages);
-            m_MapTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Map);
-            m_ContactsTab.EnableInClassList("phone-tab--active", m_Tab == Tab.Contacts);
-            m_DecreesTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Decrees);
-            m_RankTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Rank);
-            m_CrewTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Crew);
-            m_ShopTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Shop);
-            m_WebTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Web);
+            SetVisible(m_AppBar, m_Tab != Tab.Home);
+            m_AppTitle.text = AppName(m_Tab);
+            m_Scroll.EnableInClassList("phone-scroll--home", m_Tab == Tab.Home);
+            m_Scroll.EnableInClassList("phone-scroll--web", m_Tab == Tab.Web);
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
             m_MapFrame = null;
@@ -564,6 +545,9 @@ namespace ProteinUnderground.UI
             m_RunnerMarkers.Clear();
             switch (m_Tab)
             {
+                case Tab.Home:
+                    BuildHome(director, state);
+                    break;
                 case Tab.Messages:
                     if (m_OpenThread != null)
                         BuildThread(director, state, m_OpenThread);
@@ -626,7 +610,7 @@ namespace ProteinUnderground.UI
                     if (same == null && focusedText != null && b.text == focusedText)
                         same = b;
                 });
-                (same ?? first ?? m_MessagesTab)?.Focus();
+                (same ?? first ?? m_AppBack)?.Focus();
             }).StartingIn(20);
         }
 
@@ -743,9 +727,6 @@ namespace ProteinUnderground.UI
 
             var header = new VisualElement();
             header.AddToClassList("thread-header");
-            var back = new Button(() => { m_OpenThread = null; m_Dirty = true; }) { text = "< BACK" };
-            back.AddToClassList("thread-back");
-            header.Add(back);
             var title = new Label(name);
             title.AddToClassList("thread-title");
             title.style.color = Color.Lerp(color, Color.white, 0.35f);
@@ -1112,24 +1093,125 @@ namespace ProteinUnderground.UI
             m_Scroll.Add(box);
         }
 
+        // ---------------------------------------------------------------- the home screen (0.1.20)
+
+        static string AppName(Tab tab)
+        {
+            switch (tab)
+            {
+                case Tab.Messages: return "Texts";
+                case Tab.Map: return "Map";
+                case Tab.Contacts: return "Contacts";
+                case Tab.Decrees: return "Decrees";
+                case Tab.Rank: return "Rank";
+                case Tab.Crew: return "Crew";
+                case Tab.Shop: return "Bolt & Brick";
+                case Tab.Web: return "Onion Browser";
+                default: return string.Empty;
+            }
+        }
+
+        void BuildHome(SalesDirector director, GameState state)
+        {
+            var clock = new Label(SalesText.Clock(state.Now)) { name = "homeClock" };
+            clock.AddToClassList("home-clock");
+            m_Scroll.Add(clock);
+            var day = new Label($"Day {state.Day}  ·  ${state.Cash} in the crew pot");
+            day.AddToClassList("home-date");
+            m_Scroll.Add(day);
+
+            var unread = PhoneThreads.TotalUnread(BuildThreads(director, out _, out _));
+            var pending = 0;
+            for (var i = 0; i < director.OrderCount; i++)
+            {
+                if (director.GetOrderAt(i).State == OrderState.Pending)
+                    pending++;
+            }
+
+            var grid = new VisualElement();
+            grid.AddToClassList("home-grid");
+            AddApp(grid, "Texts", "TXT", new Color(0.35f, 0.75f, 0.3f), unread + pending, ShowMessages);
+            AddApp(grid, "Map", "MAP", new Color(0.25f, 0.55f, 0.9f), 0, ShowMap);
+            AddApp(grid, "Contacts", "PPL", new Color(0.95f, 0.6f, 0.2f), 0, ShowContacts);
+            AddApp(grid, "Decrees", "LAW", new Color(0.85f, 0.25f, 0.25f), 0, ShowDecrees);
+            AddApp(grid, "Rank", "REP", new Color(0.9f, 0.75f, 0.15f), 0, ShowRank);
+            AddApp(grid, "Crew", "CRW", new Color(0.6f, 0.35f, 0.85f), 0, ShowCrew);
+            AddApp(grid, "Bolt & Brick", "B&B", new Color(0.6f, 0.4f, 0.25f), 0, ShowShop);
+            AddApp(grid, "Onion Browser", "WWW", new Color(0.3f, 0.2f, 0.4f), 0, ShowWeb);
+            m_Scroll.Add(grid);
+        }
+
+        static void AddApp(VisualElement grid, string name, string glyph, Color color, int badge, System.Action open)
+        {
+            var app = new Button(open);
+            app.AddToClassList("home-app");
+            var icon = new VisualElement();
+            icon.AddToClassList("home-icon");
+            icon.style.backgroundColor = color;
+            var mark = new Label(glyph);
+            mark.AddToClassList("home-glyph");
+            icon.Add(mark);
+            if (badge > 0)
+            {
+                var dot = new Label(badge > 9 ? "9+" : badge.ToString());
+                dot.AddToClassList("home-badge");
+                icon.Add(dot);
+            }
+            app.Add(icon);
+            var label = new Label(name);
+            label.AddToClassList("home-app-name");
+            app.Add(label);
+            grid.Add(app);
+        }
+
         // ---------------------------------------------------------------- Flexlist, the not-at-all-illegal website (0.1.19)
+
+        static Label WebText(VisualElement parent, string text, string cls)
+        {
+            var label = new Label(text) { enableRichText = true };
+            foreach (var c in cls.Split(' '))
+                label.AddToClassList(c);
+            parent.Add(label);
+            return label;
+        }
 
         void BuildWeb(SalesDirector director, GameState state)
         {
+            // The browser: an address bar over a page.
+            var bar = new VisualElement();
+            bar.AddToClassList("web-bar");
+            WebText(bar, "<", "web-bar-nav");
+            WebText(bar, ">", "web-bar-nav");
+            var address = new VisualElement();
+            address.AddToClassList("web-address");
+            WebText(address, "<color=#7FD08A>onion</color>  flexlist7gx3kq2v.onion<color=#8A8F86>/listings</color>", "web-address-text");
+            bar.Add(address);
+            m_Scroll.Add(bar);
+
+            var page = new VisualElement();
+            page.AddToClassList("web-page");
+            m_Scroll.Add(page);
             if (director == null || !director.IsSpawned || state == null)
             {
-                AddEmpty("No signal. Try again in a minute.");
+                WebText(page, "<b>This site can't be reached</b>\nTry again in a minute.", "web-p");
                 return;
             }
-            var box = new VisualElement();
-            box.AddToClassList("contact");
-            box.style.borderLeftColor = new Color(0.3f, 0.9f, 0.45f);
-            var head = new Label("<b>FLEXLIST</b>  ·  flexlist.onion\nDefinitely a gardening forum.\n\n" +
-                                 "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts.");
-            head.AddToClassList("contact-bio");
-            head.enableRichText = true;
-            box.Add(head);
-            m_Scroll.Add(box);
+
+            var banner = new VisualElement();
+            banner.AddToClassList("web-banner");
+            WebText(banner, "<b>FLEXLIST</b>", "web-logo");
+            WebText(banner, "Definitely a gardening forum", "web-tagline");
+            page.Add(banner);
+            var nav = new VisualElement();
+            nav.AddToClassList("web-nav");
+            WebText(nav, "<u>Listings</u>", "web-nav-link web-nav-link--on");
+            WebText(nav, "<u>Forum</u>", "web-nav-link");
+            WebText(nav, "<u>Tomato tips</u>", "web-nav-link");
+            WebText(nav, "<u>Log out</u>", "web-nav-link");
+            page.Add(nav);
+
+            WebText(page, "<b>Your listings</b>", "web-h1");
+            WebText(page, "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts.", "web-p");
 
             foreach (var index in director.SellableProducts())
             {
@@ -1138,25 +1220,34 @@ namespace ProteinUnderground.UI
                     continue;
                 var listed = director.IsListed(index);
                 var available = Progress.ProgressDirector.IsProductAvailable(product);
-                var card = new VisualElement();
-                card.AddToClassList("contact");
-                card.style.borderLeftColor = listed ? new Color(0.3f, 0.9f, 0.45f) : new Color(0.5f, 0.5f, 0.5f);
                 var wanting = director.KnownCustomersWanting(index);
-                var line = new Label($"<b>{product.DisplayName}</b>  ·  around ${product.BaseSellPrice} a {product.UnitName}\n" +
-                                     (!available ? "Locked: nobody trusts you with this yet."
-                                         : listed ? $"LISTED. {wanting} customer{(wanting == 1 ? "" : "s")} you know want{(wanting == 1 ? "s" : "")} this."
-                                         : $"Not listed. {wanting} customer{(wanting == 1 ? "" : "s")} you know would buy it."));
-                line.AddToClassList("contact-bio");
-                line.enableRichText = true;
-                card.Add(line);
-                var row = new VisualElement();
-                row.AddToClassList("order-buttons");
+
+                var card = new VisualElement();
+                card.AddToClassList("web-listing");
+                var thumb = new VisualElement();
+                thumb.AddToClassList("web-thumb");
+                thumb.style.backgroundColor = !available ? new Color(0.7f, 0.7f, 0.7f) : listed ? new Color(0.55f, 0.8f, 0.45f) : new Color(0.85f, 0.82f, 0.7f);
+                WebText(thumb, product.DisplayName.Substring(0, 1), "web-thumb-text");
+                card.Add(thumb);
+                var body = new VisualElement();
+                body.AddToClassList("web-listing-body");
+                WebText(body, $"<u>{product.DisplayName}</u>", "web-listing-title");
+                WebText(body, $"<b>${product.BaseSellPrice}</b> / {product.UnitName}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
+                WebText(body, !available ? "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
+                    : listed ? "<color=#2E8B3E><b>LIVE</b></color>  ·  buyers are texting"
+                    : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");
                 var i = index;
-                row.Add(OrderButton(listed ? "TAKE DOWN" : "LIST IT", listed ? "order-button--decline" : "order-button--accept",
-                    () => director.RequestSetListed(i, !listed), available || listed));
-                card.Add(row);
-                m_Scroll.Add(card);
+                var button = new Button(() => director.RequestSetListed(i, !listed)) { text = listed ? "Take down" : "List it" };
+                button.AddToClassList("web-button");
+                if (listed)
+                    button.AddToClassList("web-button--off");
+                button.SetEnabled(available || listed);
+                body.Add(button);
+                card.Add(body);
+                page.Add(card);
             }
+
+            WebText(page, "(c) Flexlist. All listings are vegetables. Any resemblance to protein is a coincidence.", "web-footer");
         }
 
         // ---------------------------------------------------------------- runners (0.1.9)

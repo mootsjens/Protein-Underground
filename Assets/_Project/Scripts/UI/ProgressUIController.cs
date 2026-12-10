@@ -456,7 +456,7 @@ namespace ProteinUnderground.UI
                 if (director.Owns(i))
                     owned++;
             }
-            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Bolt & Brick catalogue (SHOP tab): {owned}/{s.Upgrades.Count} bought\n\n");
+            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Bolt & Brick catalogue (phone app): {owned}/{s.Upgrades.Count} bought\n\n");
             text.Append("<b>RANKS</b>\n");
             for (var i = 0; i < s.Ranks.Count; i++)
             {

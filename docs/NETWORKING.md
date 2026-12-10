@@ -425,7 +425,7 @@ the view waits for the change before showing the next carton.
 
 | Value | Writer | How clients change it |
 |---|---|---|
-| Listed products (`SalesDirector.m_Listed`, a bit per catalog index) | Host | `SetListedRpc` from LIST IT / TAKE DOWN on the phone's WEB tab: the host checks the product is one customers want and (for listing) unlocked, flips the bit, answers the sender and marks Ron's Plan step |
+| Listed products (`SalesDirector.m_Listed`, a bit per catalog index) | Host | `SetListedRpc` from LIST IT / TAKE DOWN in the phone's Onion Browser app: the host checks the product is one customers want and (for listing) unlocked, flips the bit, answers the sender and marks Ron's Plan step |
 
 - The host only creates orders for listed (and unlocked) products; a customer with nothing listed checks again later.
 - **Saves** are version 11: `SaveData.ListedProducts`. Older saves list everything.
