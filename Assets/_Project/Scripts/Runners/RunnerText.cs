@@ -26,14 +26,14 @@ namespace ProteinUnderground.Runners
                 : null;
             switch (r.Status)
             {
-                case RunnerStatus.Idle: return "waiting at the garage";
-                case RunnerStatus.ToFridge: return $"heading to the garage fridge for {to}'s order";
+                case RunnerStatus.Idle: return "waiting at home";
+                case RunnerStatus.ToFridge: return $"heading to the fridge at home for {to}'s order";
                 case RunnerStatus.ToCustomer: return carrying != null ? $"taking {carrying} to {to}" : $"on the way to {to}";
                 case RunnerStatus.Waiting:
                     return hasOrder && state != null && state.Now < order.WindowStart
                         ? $"waiting for {to} until {SalesText.Clock(order.WindowStart)}"
                         : $"waiting for {to} at {(hasOrder ? sales.SpotName(order) : "the spot")}";
-                case RunnerStatus.Returning: return r.CarryCash > 0 ? $"bringing ${r.CarryCash} back to the cash drop" : "walking back to the garage";
+                case RunnerStatus.Returning: return r.CarryCash > 0 ? $"bringing ${r.CarryCash} back to the cash drop" : "walking back home";
                 case RunnerStatus.Searched: return "being searched!";
                 case RunnerStatus.Jailed:
                     var bail = RunnerDirector.Instance != null && RunnerDirector.Instance.Settings != null ? RunnerDirector.Instance.Settings.Bail : 0;
@@ -58,7 +58,7 @@ namespace ProteinUnderground.Runners
             bad = true;
             switch (answer)
             {
-                case RunnerAnswer.Hired: bad = false; return $"{value} works for you now. Keep the wage tin in the garage topped up.";
+                case RunnerAnswer.Hired: bad = false; return $"{value} works for you now. Keep the wage tin in the lock-up topped up.";
                 case RunnerAnswer.HireRankTooLow: return "The crew isn't known enough on the street yet (reach Hustler).";
                 case RunnerAnswer.HireCrewFull: return $"Your crew is full ({value} runners at this rank). Fire someone or rank up.";
                 case RunnerAnswer.HireNoCash: return $"Not enough crew cash for the ${value} signing fee.";
@@ -72,9 +72,9 @@ namespace ProteinUnderground.Runners
                 case RunnerAnswer.TinEmpty: return "The wage tin is empty.";
                 case RunnerAnswer.NoCash: return "The crew doesn't have that much cash.";
                 case RunnerAnswer.Fired: bad = false; return $"{value} is a customer again (and a little hurt).";
-                case RunnerAnswer.Bailed: bad = false; return $"{value} is out. They'll walk back to the garage.";
+                case RunnerAnswer.Bailed: bad = false; return $"{value} is out. They'll walk back home.";
                 case RunnerAnswer.NotJailed: return "Nobody to bail out.";
-                case RunnerAnswer.CalledBack: bad = false; return $"{value} is coming back to the garage.";
+                case RunnerAnswer.CalledBack: bad = false; return $"{value} is coming back home.";
                 default: return "That didn't work.";
             }
         }

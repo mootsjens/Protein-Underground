@@ -70,7 +70,7 @@ namespace ProteinUnderground.Tests
             var data = new SaveData();
             data.Furniture.Add(new FurnitureSave { Id = 1, X = 15.25f, Z = -2f, Yaw = 90f });
             var loaded = SaveRules.FromJson(SaveRules.ToJson(data));
-            Assert.That(loaded.Version, Is.EqualTo(8));
+            Assert.That(loaded.Version, Is.EqualTo(SaveData.CurrentVersion));
             Assert.That(loaded.Furniture.Count, Is.EqualTo(1));
             Assert.That(loaded.Furniture[0].X, Is.EqualTo(15.25f));
             Assert.That(loaded.Furniture[0].Yaw, Is.EqualTo(90f));

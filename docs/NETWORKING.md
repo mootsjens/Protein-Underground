@@ -394,3 +394,19 @@ the view waits for the change before showing the next carton.
 - **Move mode** (`FurnitureMover`) is local: the ghost runs the same check every frame for its colour, and the
   host checks again. Holding E on furniture lifts it; a tap still uses it (on release).
 - **Saves** are version 8: `SaveData.Furniture`. Older saves have none, so everything stands where the scene puts it.
+
+## Places and the catalogue (0.1.17)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| What the crew owns (`ProgressDirector.m_Upgrades`, a bit per catalogue entry) | Host | `BuyUpgradeRpc`, from the SHOP tab or the garage's FOR SALE sign (`PropertyForSale`) |
+
+- Nothing new is synced: every machine works out the rest from the owned bits and the furniture poses. A
+  `PropertyArea` with `RequiresUpgrade` counts (for curfew, sleeping and placing furniture) only once that entry is owned;
+  its `LockedDoor` (the garage's roller door) is shown until then.
+- A `Furniture` with `RequiresUpgrade` is hidden until bought. Bought but with no pose, it is **boxed**: each machine
+  builds a `DeliveryBox` at the lock-up door. E on the box starts move mode; the host's placement (`MoveRpc`, same checks)
+  adds the pose, which shows the piece and removes the box everywhere. A packing spot on such furniture only works once
+  it's put up (`PackingBench.Unlocked`).
+- **Saves** are version 9 (`HideoutRules.Migrate`): an older save with progress gets the garage bit and every piece's
+  pre-0.1.17 garage pose; one without progress drops its 0.1.16 poses and starts in the lock-up.

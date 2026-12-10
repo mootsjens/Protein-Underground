@@ -32,6 +32,10 @@ namespace ProteinUnderground.Base
         public string Name = "Garage";
         public Rect Room;
         public Rect[] Doors = new Rect[0];
+        [Tooltip("Catalogue entry (upgrade index) that buys this place, or -1 when the crew always has it (0.1.17).")]
+        public int RequiresUpgrade = -1;
+        [Tooltip("Shown while the place isn't the crew's (the garage's rolled-down door).")]
+        public GameObject LockedDoor;
     }
 
     /// <summary>
@@ -43,6 +47,15 @@ namespace ProteinUnderground.Base
     {
         [SerializeField] FurnitureSettings m_Settings;
         [SerializeField] PropertyArea[] m_Areas = new PropertyArea[0];
+        [Tooltip("Where flat-pack boxes are left (outside the lock-up door), and the step between boxes.")]
+        [SerializeField] Vector3 m_DeliverySpot = new Vector3(7.2f, 0f, -15.2f);
+        [SerializeField] Vector3 m_DeliveryStep = new Vector3(0f, 0f, -0.9f);
+        [SerializeField] Material m_BoxMaterial;
+        [SerializeField] Material m_TapeMaterial;
+
+        int m_SeenMask = -1;
+        int m_SeenPoses = -1;
+        readonly Dictionary<int, GameObject> m_Boxes = new Dictionary<int, GameObject>();
 
         NetworkList<FurniturePose> m_Poses;
         static readonly Collider[] s_Overlaps = new Collider[32];
@@ -80,9 +93,112 @@ namespace ProteinUnderground.Base
             m_Poses.OnListChanged -= OnPosesChanged;
             if (Instance == this)
                 Instance = null;
+            foreach (var box in m_Boxes.Values)
+                if (box != null)
+                    Destroy(box);
+            m_Boxes.Clear();
         }
 
         void OnPosesChanged(NetworkListEvent<FurniturePose> change) => ApplyAll();
+
+        // ------------------------------------------------------------------ owning (0.1.17)
+
+        static int UpgradeMask => Progress.ProgressDirector.Instance != null && Progress.ProgressDirector.Instance.IsSpawned
+            ? Progress.ProgressDirector.Instance.UpgradeMask : 0;
+
+        /// <summary>Whether the crew has this catalogue entry (-1: always).</summary>
+        public static bool Owned(int upgrade) => upgrade < 0 || Progress.ProgressRules.Owns(UpgradeMask, upgrade);
+
+        public bool IsPlaced(int id)
+        {
+            foreach (var pose in m_Poses)
+                if (pose.Id == id)
+                    return true;
+            return false;
+        }
+
+        /// <summary>Bought, but still in its flat-pack box at the door.</summary>
+        public bool IsBoxed(Furniture furniture) =>
+            furniture != null && furniture.RequiresUpgrade >= 0 && Owned(furniture.RequiresUpgrade) && !IsPlaced(furniture.Id);
+
+        /// <summary>Whether a position is inside one of the crew's places (curfew-safe, can sleep).</summary>
+        public bool IsAtHome(Vector3 position)
+        {
+            foreach (var area in m_Areas)
+            {
+                if (!Owned(area.RequiresUpgrade))
+                    continue;
+                var room = area.Room;
+                if (position.x >= room.xMin - 0.4f && position.x <= room.xMax + 0.4f && position.z >= room.yMin - 0.4f
+                    && position.z <= room.yMax + 0.4f && position.y > -1f && position.y < 5f)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>The centre of the crew's first place (the lock-up), for texts and the map.</summary>
+        public Vector3 HomeCentre => m_Areas.Length > 0 ? new Vector3(m_Areas[0].Room.center.x, 0f, m_Areas[0].Room.center.y) : Vector3.zero;
+
+        void Update()
+        {
+            var mask = UpgradeMask;
+            if (mask == m_SeenMask && m_Poses.Count == m_SeenPoses)
+                return;
+            m_SeenMask = mask;
+            m_SeenPoses = m_Poses.Count;
+            Refresh();
+        }
+
+        /// <summary>Shows bought and placed furniture, leaves boxes at the door for the rest, opens bought places.</summary>
+        void Refresh()
+        {
+            var slot = 0;
+            foreach (var furniture in Furniture.All)
+            {
+                if (furniture == null || furniture.RequiresUpgrade < 0)
+                    continue;
+                var boxed = IsBoxed(furniture);
+                furniture.SetShown(Owned(furniture.RequiresUpgrade) && IsPlaced(furniture.Id));
+                m_Boxes.TryGetValue(furniture.Id, out var box);
+                if (boxed && box == null)
+                    m_Boxes[furniture.Id] = box = BuildBox(furniture);
+                else if (!boxed && box != null)
+                {
+                    Destroy(box);
+                    m_Boxes.Remove(furniture.Id);
+                    box = null;
+                }
+                if (box != null)
+                    box.transform.position = m_DeliverySpot + m_DeliveryStep * slot++;
+            }
+            foreach (var area in m_Areas)
+            {
+                if (area.LockedDoor != null)
+                    area.LockedDoor.SetActive(!Owned(area.RequiresUpgrade));
+            }
+            Physics.SyncTransforms();
+        }
+
+        GameObject BuildBox(Furniture furniture)
+        {
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = $"FlatPack_{furniture.DisplayName}";
+            box.transform.localScale = new Vector3(1.1f, 0.35f, 0.7f);
+            box.transform.rotation = Quaternion.Euler(0f, 12f * furniture.Id, 0f);
+            box.transform.position = m_DeliverySpot;
+            if (m_BoxMaterial != null)
+                box.GetComponent<Renderer>().sharedMaterial = m_BoxMaterial;
+            // The box's own centre is half its height up.
+            box.transform.position += Vector3.up * 0.175f;
+            var tape = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(tape.GetComponent<Collider>());
+            tape.transform.SetParent(box.transform, false);
+            tape.transform.localScale = new Vector3(1.02f, 1.02f, 0.18f);
+            if (m_TapeMaterial != null)
+                tape.GetComponent<Renderer>().sharedMaterial = m_TapeMaterial;
+            box.AddComponent<DeliveryBox>().Furniture = furniture;
+            return box;
+        }
 
         void ApplyAll()
         {
@@ -103,6 +219,8 @@ namespace ProteinUnderground.Base
                 return PlaceCheck.Invalid;
             if (!furniture.Movable)
                 return PlaceCheck.NotMovable;
+            if (!Owned(furniture.RequiresUpgrade))
+                return PlaceCheck.Invalid;
             if (furniture.InUse)
                 return PlaceCheck.InUse;
             if (mover != null)
@@ -116,6 +234,8 @@ namespace ProteinUnderground.Base
             var room = PlaceCheck.OutsideRoom;
             foreach (var area in m_Areas)
             {
+                if (!Owned(area.RequiresUpgrade))
+                    continue;
                 var check = FurnitureRules.CheckRoom(position, yaw, furniture.Footprint, area.Room, area.Doors);
                 if (check == PlaceCheck.Ok || room == PlaceCheck.OutsideRoom)
                     room = check;
@@ -219,6 +339,30 @@ namespace ProteinUnderground.Base
                 }
             }
             ApplyAll();
+        }
+
+        /// <summary>Where each piece stood in the garage before 0.1.17, and what it needs owned, for older saves.</summary>
+        public List<HideoutRules.LegacyPiece> LegacyPieces()
+        {
+            var list = new List<HideoutRules.LegacyPiece>();
+            foreach (var f in Furniture.All)
+            {
+                if (f != null && f.HasLegacyPose)
+                    list.Add(new HideoutRules.LegacyPiece { Id = f.Id, X = f.LegacyPose.x, Z = f.LegacyPose.y, Yaw = f.LegacyPose.z, RequiresUpgrade = f.RequiresUpgrade });
+            }
+            return list;
+        }
+
+        /// <summary>The catalogue entry that buys the garage, or -1.</summary>
+        public int GarageUpgrade
+        {
+            get
+            {
+                foreach (var area in m_Areas)
+                    if (area.RequiresUpgrade >= 0)
+                        return area.RequiresUpgrade;
+                return -1;
+            }
         }
 
         /// <summary>Host, for tests and playtests: every pose as it is now.</summary>

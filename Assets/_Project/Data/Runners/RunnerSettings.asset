@@ -35,7 +35,7 @@ MonoBehaviour:
   SkimChanceAtNoHonesty: 0.8
   SkimMaxShare: 0.25
   HiredLines:
-  - Deal. I'll hang around the garage. Fill the wage tin, boss.
+  - Deal. I'll hang around the lock-up. Fill the wage tin, boss.
   PickupLines:
   - Picked up {amount}. Heading to {customer}.
   - Got {amount} from the fridge. On my way to {spot}.
@@ -67,4 +67,4 @@ MonoBehaviour:
   FiredLines:
   - Fine. I'll go back to buying. Hope you miss me.
   BailedLines:
-  - Out. Thanks for the bail. Back at the garage.
+  - Out. Thanks for the bail. Back at the lock-up.

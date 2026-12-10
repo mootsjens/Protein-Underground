@@ -18,24 +18,24 @@ MonoBehaviour:
   Tips:
   - Officers take anything that isn't packed. Get it disguised before you pass a checkpoint.
   - No packaging? Green Leaf Co-op on Main Street. Silken tofu for eggs, oat milk for milk. Legal as lettuce.
-  - 'Oat milk goes down the sink, rookie: the one by the garage door, or Edda''s kitchen. Keep the carton.'
-  - Packaging goes on the shelf under the garage bench; the bench packs from there. Edda's kitchen packs with what you carry.
+  - 'Oat milk goes down the sink, rookie: the one in the lock-up, or Edda''s kitchen. Keep the carton.'
+  - Packaging goes on the shelf under your workbench; the bench packs from there. Edda's kitchen packs with what you carry.
   - 'Neat work. Now sell it: customers text orders to your phone (Tab), or walk up to anyone and press E.'
   - Order in. Accept it, be there in the time window, press E on them. Haggle if you're brave.
   - Your heat's climbing. Officers search hot faces. Keep everything packed, lie low, and use the fence gap on the east side instead of the checkpoint.
-  - Curfew's at 21:00. Be in bed in the garage by then, or explain yourself to the Ministry.
+  - Curfew's at 21:00. Be in bed at home (the lock-up, or the garage once it's yours) by then, or explain yourself to the Ministry.
   - They got you. Sit tight, or have the crew pay bail at the jail desk.
   - That's the whole business, partner. You don't need me holding your hand. I'll text when the Chancellor gets creative.
   - 'First sale! Every deal builds your name: on time and neatly packed counts extra. Get known and Dmitri the trucker will text you.'
   - You're a Hustler now. Customers who really like you will offer to run deliveries. Hire them from their text; pay them from the wage tin.
-  - 'Quiet afternoon? The crate gym in the garage makes you Toned: a bigger backpack, but more suspicious shoulders.'
+  - 'Quiet afternoon? The crate gym at home makes you Toned: a bigger backpack, but more suspicious shoulders.'
   PlanTitle: RON'S PLAN
   PlanSteps:
   - Buy eggs or milk from Granny Edda (south, through the checkpoint)
   - Get packaging at the Green Leaf Co-op (Main Street)
   - Pack a unit at a packing bench (E)
   - Sell to a customer
-  - Pay back my $500 (envelope by the garage noticeboard)
+  - Pay back my $500 (envelope in the lock-up)
   PlanDoneLine: Plan done. You're in business.
   DecreeLines:
   - 'New decree: {decree}. Kale''s scared of you. Take it as a compliment.'

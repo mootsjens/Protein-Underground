@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Upgrade_bigger_backpack
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
   Id: bigger_backpack
-  DisplayName: Bigger backpacks
-  Description: Hiking rucksacks with NATURE WALK patches. Everyone in the crew gets 2 more backpack slots.
+  DisplayName: Hiking rucksacks
+  Description: With NATURE WALK patches. Everyone in the crew gets 2 more backpack slots.
   Cost: 200
   Tier: 1
   RequiredRank: 0
   RequiresLoanPaid: 1
   Effect: 1
+  Kind: 0
   Value: 2

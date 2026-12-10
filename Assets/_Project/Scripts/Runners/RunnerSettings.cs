@@ -66,7 +66,7 @@ namespace ProteinUnderground.Runners
         [Header("Texts (placeholders: {amount} {customer} {spot} {cash} {wage} {name} {officer})")]
         [TextArea] public string[] HiredLines =
         {
-            "Deal. I'll hang around the garage. Fill the wage tin, boss.",
+            "Deal. I'll hang around the lock-up. Fill the wage tin, boss.",
         };
         [TextArea] public string[] PickupLines =
         {
@@ -126,7 +126,7 @@ namespace ProteinUnderground.Runners
         };
         [TextArea] public string[] BailedLines =
         {
-            "Out. Thanks for the bail. Back at the garage.",
+            "Out. Thanks for the bail. Back at the lock-up.",
         };
     }
 }

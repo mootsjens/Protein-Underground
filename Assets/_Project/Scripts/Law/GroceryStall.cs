@@ -28,7 +28,7 @@ namespace ProteinUnderground.Law
                     return string.Empty;
                 var carried = state != null && backpack != null ? DisguiseRules.CountUnits(backpack.Snapshot(), state.Catalog.IndexOf(cover.Grocery)) : 0;
                 var price = DisguiseDirector.Instance.GroceryBundlePrice(m_CoverIndex);
-                var use = cover.NeedsPouring ? "pour it out at the garage sink, pack in the carton" : "nest eggs under it at the workbench";
+                var use = cover.NeedsPouring ? "pour it out at the lock-up sink, pack in the carton" : "nest eggs under it at the workbench";
                 return $"Buy {cover.GroceryBundle} {cover.Grocery.DisplayName.ToLowerInvariant()} (${price})  ·  you carry {carried}\n" +
                        $"Legal. Real packaging fools officers better: {use}.";
             }

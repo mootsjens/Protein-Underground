@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Upgrade_extra_spot
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
   Id: extra_spot
-  DisplayName: Third packing spot
-  Description: A wobbly side table by the workbench. Three of you can pack in the garage at once.
+  DisplayName: Folding packing table
+  Description: 'A wobbly table with its own packing spot. Comes flat-packed: put it up at home and three of you can pack at once.'
   Cost: 220
   Tier: 2
   RequiredRank: 1
   RequiresLoanPaid: 0
   Effect: 3
+  Kind: 1
   Value: 1

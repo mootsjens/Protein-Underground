@@ -142,7 +142,7 @@ namespace ProteinUnderground.UI
                     : "You're in bed. The host ends the day once everyone is in.",
                 SleepResult.LeftBed => "You got out of bed.",
                 SleepResult.TooEarly => $"Too early to sleep. Beds open at {(director != null ? director.Settings.SleepFromHour : 18):00}:00.",
-                SleepResult.NotInGarage => "You can only sleep in the garage.",
+                SleepResult.NotInGarage => "You can only sleep at home: the lock-up, or the garage once it's yours.",
                 _ => null,
             };
             if (text == null)
@@ -157,7 +157,7 @@ namespace ProteinUnderground.UI
             m_SummaryTitle.text = $"END OF DAY {summary.Day}";
             m_SummaryFlavour.text = summary.EndedBySleep
                 ? "Everyone hit the sack. The Ministry's night shift found the streets empty and suspiciously quiet."
-                : "02:00. You blacked out mid-thought and woke up in the garage, smelling faintly of protein.";
+                : "02:00. You blacked out mid-thought and woke up in the lock-up, smelling faintly of protein.";
             m_SummaryRows.Clear();
             AddRow("Money earned", $"${summary.Earned}", summary.Earned > 0 ? 1 : 0);
             AddRow("Money spent (stock, covers, fines, bail)", $"${summary.Spent}", summary.Spent > 0 ? -1 : 0);

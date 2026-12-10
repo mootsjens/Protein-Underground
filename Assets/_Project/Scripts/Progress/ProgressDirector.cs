@@ -62,9 +62,9 @@ namespace ProteinUnderground.Progress
         [SerializeField] Transform[] m_Sinks = new Transform[0];
         [TextArea] [SerializeField] string[] m_LookoutLines =
         {
-            "Psst. {name} is sniffing round the garage. Hide the eggs.",
+            "Psst. {name} is sniffing round the lock-up. Hide the eggs.",
             "{name} at twelve o'clock. Act vegan.",
-            "Heads up: {name} is near the garage, eating a carrot menacingly.",
+            "Heads up: {name} is near home, eating a carrot menacingly.",
         };
 
         readonly NetworkVariable<int> m_Reputation = new NetworkVariable<int>();
@@ -485,7 +485,7 @@ namespace ProteinUnderground.Progress
                     continue;
                 }
                 m_LookoutCooldown[key] = Time.time + m_Settings.LookoutCooldownSeconds;
-                var line = m_LookoutLines.Length > 0 ? m_LookoutLines[m_LookoutLine++ % m_LookoutLines.Length] : "{name} is near the garage.";
+                var line = m_LookoutLines.Length > 0 ? m_LookoutLines[m_LookoutLine++ % m_LookoutLines.Length] : "{name} is near home.";
                 CrewTextRpc("Lookout Lenny", line.Replace("{name}", officer.DisplayName));
             }
         }

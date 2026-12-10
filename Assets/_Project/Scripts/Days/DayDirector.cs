@@ -115,8 +115,14 @@ namespace ProteinUnderground.Days
         public float CurfewHour => m_Settings == null ? 21f : Regime.RegimeDirector.Modifiers.CurfewHour(m_Settings.CurfewHour);
         public bool IsCurfewNow => m_Settings != null && GameState.Instance != null && DayRules.IsCurfew(Now, m_Settings, CurfewHour);
         public bool CanSleepNow => m_Settings != null && DayRules.CanSleep(Now, m_Settings);
-        public bool IsSafe(Vector3 position) => m_Settings != null && DayRules.IsSafe(position, m_Settings);
-        public bool IsInGarage(Vector3 position) => m_Settings != null && m_Settings.Garage.Contains(position + Vector3.up * 0.5f);
+        public bool IsSafe(Vector3 position) => m_Settings != null
+            && (Base.FurnitureDirector.Instance != null
+                ? Base.FurnitureDirector.Instance.IsAtHome(position) || m_Settings.Jail.Contains(position + Vector3.up * 0.5f)
+                : DayRules.IsSafe(position, m_Settings));
+        /// <summary>At home: the lock-up, or the garage once the crew owns it (0.1.17).</summary>
+        public bool IsInGarage(Vector3 position) => Base.FurnitureDirector.Instance != null
+            ? Base.FurnitureDirector.Instance.IsAtHome(position)
+            : m_Settings != null && m_Settings.Garage.Contains(position + Vector3.up * 0.5f);
         public bool IsInBed(ulong clientId) => m_InBed.Contains(clientId);
         public int InBedCount => m_InBed.Count;
 
@@ -433,6 +439,10 @@ namespace ProteinUnderground.Days
                     if (swapped > 0)
                         Debug.Log($"Older save: {swapped} crate wrappers became store-bought packaging.");
                 }
+                // 0.1.17: the crew starts in the lock-up; an older save with progress keeps the garage, laid out as it was.
+                if (Base.FurnitureDirector.Instance != null
+                    && Base.HideoutRules.Migrate(data, Base.FurnitureDirector.Instance.GarageUpgrade, Base.FurnitureDirector.Instance.LegacyPieces()))
+                    Debug.Log("Older save: the crew keeps the garage, with everything where it stood.");
                 GameState.Instance.ServerLoad(data.Time, data.Cash);
                 HeatDirector.Instance.ServerResetDecay(); // the clock just jumped to the saved time; that is not time passing
                 foreach (var muscle in Gains.PlayerMuscle.All)

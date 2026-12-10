@@ -15,9 +15,11 @@ namespace ProteinUnderground.Days
         /// 5: the bench shelf (0.1.10). 6: the crates are gone (0.1.12): crate wrappers in older saves become store-bought packaging.
         /// 7: Ron's Plan (0.1.13); an older save with any reputation has the first four steps done.
         /// 8: furniture poses (0.1.16); an older save has none, so everything stands where the scene puts it.
+        /// 9: the lock-up (0.1.17): an older save with progress owns the garage, with everything where it stood in it
+        /// (<see cref="Base.HideoutRules.Migrate"/>).
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;

@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.16-greybox)
+# Protein Underground playtest (0.1.17-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.16-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.17-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.16-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.17-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -54,6 +54,18 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.17: a lock-up to start, a garage to buy
+
+**You start small.** The crew now begins in **Lock-Up 7**, a cramped corrugated shed on the main street just south of the big garage (look for the orange door frame and the sign). Everything you need for day 1 is inside: Ron's rickety workbench with its shelf, the fridge, the sink, the bed, the crate gym, Big Ron's envelope, the wage tin and the cash drop. It's tight. That's the point.
+
+**The big garage is for sale.** Its roller door is down with a red FOR SALE sign. Press **E** at the sign (or buy it on the phone) for **$900** of crew cash, once Big Ron is paid off and you're a Hustler. The door goes up and the garage counts as home: you can sleep there, it's safe at curfew, and you can carry your furniture over (hold **E** on a piece) or fill it with new things.
+
+**No more upgrade board.** The phone has a new **SHOP** tab: the **Bolt & Brick Hardware** catalogue, paid from crew cash. Gear works at once (fridge seal kit, hiking rucksacks, Lookout Lenny, the forged permit). **Furniture comes flat-packed**: it's left in a cardboard box outside the lock-up door. Press **E** on the box and you carry the piece, like moving furniture: put it up anywhere at home where it fits. The first one is the **folding packing table** (the old third packing spot), with its own packing spot C.
+
+**More things move.** The bed and the crate gym can now be moved too (hold **E**).
+
+**Older saves.** If your crew had any progress (reputation, Ron's money, plan steps or upgrades), you keep the garage for free and everything stands where it stood; a bought third packing spot becomes the folding table, already put up. A save with no progress starts in the lock-up. Saves are version 9.
 
 ## New in 0.1.16: move your furniture
 

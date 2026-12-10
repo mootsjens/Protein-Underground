@@ -360,7 +360,7 @@ namespace ProteinUnderground.UI
             switch (result)
             {
                 case CoverRequestResult.Bought:
-                    Push($"Bought {count} empty {(cover != null ? cover.PluralName : "wrappers")}. Pack goods into them at the garage workbench (E).", false);
+                    Push($"Bought {count} empty {(cover != null ? cover.PluralName : "wrappers")}. Pack goods into them at your workbench (E).", false);
                     break;
                 case CoverRequestResult.NothingToPack:
                     Push("Nothing to pack: you need fresh, unpacked goods.", true);
@@ -393,7 +393,7 @@ namespace ProteinUnderground.UI
                     var lines = g == null ? null : noticed ? g.NoticedLines : g.ThanksLines;
                     var line = lines != null && lines.Length > 0 ? $"{g.CashierName}: \"{lines[Random.Range(0, lines.Length)]}\" " : string.Empty;
                     var what = cover != null && cover.Grocery != null ? cover.Grocery.DisplayName.ToLowerInvariant() : "groceries";
-                    var next = cover != null && cover.NeedsPouring ? "Pour it out at the sink in the garage (by the door) or in Edda's kitchen (E)." : "Put it on the bench shelf to pack eggs under it.";
+                    var next = cover != null && cover.NeedsPouring ? "Pour it out at the sink in the lock-up or in Edda's kitchen (E)." : "Put it on the bench shelf to pack eggs under it.";
                     Push($"{line}Bought {count} {what}. {next}{(noticed ? " Buying this much gets noticed: your heat went up." : string.Empty)}", noticed);
                     if (!noticed)
                         GameAudio.PlayLocal(SoundId.CashOut);

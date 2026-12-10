@@ -330,7 +330,7 @@ namespace ProteinUnderground.UI
                 m_StorageMessage.text = $"Food keeps {factor:0.#}x longer in here.";
             }
             if (container.Kind == ContainerKind.Shelf)
-                m_StorageMessage.text = "Packaging only: silken tofu, rinsed cartons and kale bags. The garage bench packs with what is stored here.";
+                m_StorageMessage.text = "Packaging only: silken tofu, rinsed cartons and kale bags. Your workbench packs with what is stored here.";
             m_StorageLeft.Clear();
             m_StorageRight.Clear();
             m_LeftButtons.Clear();

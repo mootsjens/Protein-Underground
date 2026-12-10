@@ -20,4 +20,5 @@ MonoBehaviour:
   RequiredRank: 2
   RequiresLoanPaid: 0
   Effect: 4
+  Kind: 0
   Value: 1

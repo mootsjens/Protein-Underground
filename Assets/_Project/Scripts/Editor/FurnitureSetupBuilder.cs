@@ -95,7 +95,7 @@ namespace ProteinUnderground.Editor
         }
 
         /// <summary>Makes this object a movable piece: its footprint and height from its solid colliders, and a carving obstacle.</summary>
-        static string Make(GameObject go, int id, string name)
+        internal static string Make(GameObject go, int id, string name)
         {
             var root = go.transform;
             Physics.SyncTransforms(); // collider bounds are stale in the editor right after the earlier setups move things

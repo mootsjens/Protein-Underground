@@ -14,9 +14,20 @@ namespace ProteinUnderground.Progress
         PackingSpot,
         /// <summary>Once a day, the first checkpoint search treats you as low heat.</summary>
         Permit,
+        /// <summary>The big garage next to the lock-up becomes the crew's (0.1.17).</summary>
+        Garage,
     }
 
-    /// <summary>One upgrade on the garage corkboard: shared by the whole crew and saved.</summary>
+    /// <summary>What a catalogue entry is (0.1.17): gear works at once, furniture comes as a flat-pack box, a property opens up.</summary>
+    public enum CatalogueKind : byte
+    {
+        Gear,
+        Furniture,
+        Property,
+    }
+
+    /// <summary>One entry in the Bolt &amp; Brick catalogue on the phone (the garage corkboard before 0.1.17): shared by the whole
+    /// crew and saved.</summary>
     [CreateAssetMenu(menuName = "Protein Underground/Upgrade", fileName = "Upgrade")]
     public class UpgradeDefinition : ScriptableObject
     {
@@ -32,6 +43,8 @@ namespace ProteinUnderground.Progress
         [Tooltip("Big Ron's loan must be paid off first.")]
         public bool RequiresLoanPaid;
         public UpgradeEffect Effect;
+        [Tooltip("Gear works at once; furniture is delivered as a flat-pack box; a property opens up.")]
+        public CatalogueKind Kind;
         [Tooltip("Fridge: spoil rate multiplier. Backpack: extra slots. Others: unused.")]
         public float Value = 1f;
     }

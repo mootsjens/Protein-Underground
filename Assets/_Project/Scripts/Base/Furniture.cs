@@ -20,12 +20,22 @@ namespace ProteinUnderground.Base
         [SerializeField] Footprint m_Footprint = new Footprint(Vector2.zero, Vector2.one);
         [Tooltip("How tall it is, for the overlap test.")]
         [SerializeField] float m_Height = 1f;
+        [Tooltip("Catalogue entry (index into the progress settings' upgrades) that must be bought first, or -1. Until it's " +
+                 "bought the piece is hidden; once bought it waits in a flat-pack box at the door until someone puts it up.")]
+        [SerializeField] int m_RequiresUpgrade = -1;
+        [Tooltip("Where it stood in the garage before 0.1.17 (x, z, yaw): older saves with progress get it back there.")]
+        [SerializeField] bool m_HasLegacyPose;
+        [SerializeField] Vector3 m_LegacyPose;
 
         public int Id => m_Id;
         public string DisplayName => m_DisplayName;
         public bool Movable => m_Movable;
         public Footprint Footprint => m_Footprint;
         public float Height => m_Height;
+        public int RequiresUpgrade => m_RequiresUpgrade;
+        public bool HasLegacyPose => m_HasLegacyPose;
+        /// <summary>x, z and yaw in the garage before 0.1.17.</summary>
+        public Vector3 LegacyPose => m_LegacyPose;
         public Vector2 GroundPosition => new Vector2(transform.position.x, transform.position.z);
         public float Yaw => transform.eulerAngles.y;
 
@@ -39,9 +49,26 @@ namespace ProteinUnderground.Base
             return null;
         }
 
-        void OnEnable() => s_All.Add(this);
+        void Awake()
+        {
+            if (!s_All.Contains(this))
+                s_All.Add(this);
+        }
 
-        void OnDisable() => s_All.Remove(this);
+        void OnDestroy() => s_All.Remove(this);
+
+        /// <summary>Shows or hides the piece (its children), for furniture that's not bought or still in its box.</summary>
+        public void SetShown(bool shown)
+        {
+            foreach (Transform child in transform)
+            {
+                if (child.gameObject.activeSelf != shown)
+                    child.gameObject.SetActive(shown);
+            }
+            var obstacle = GetComponent<UnityEngine.AI.NavMeshObstacle>();
+            if (obstacle != null && obstacle.enabled != shown)
+                obstacle.enabled = shown;
+        }
 
         /// <summary>Puts it at this ground position and yaw (its height stays).</summary>
         public void SetPose(float x, float z, float yaw)

@@ -89,7 +89,7 @@ namespace ProteinUnderground.UI
             var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null);
             var overloaded = backpack.IsOverloaded ? "\nToo much stuff for a Noodle: no new pickups." : string.Empty;
             if (index < 0)
-                return "Train at the crate bench in the garage." + overloaded;
+                return "Train at the crate gym at home." + overloaded;
             var product = state.Catalog != null ? state.Catalog.Get(slots[index].ProductIndex) : null;
             if (product == null)
                 return overloaded.TrimStart('\n');

@@ -24,7 +24,28 @@ namespace ProteinUnderground.Law
         public int Spot => m_Spot;
         public bool UsesBenchShelf => m_UsesBenchShelf;
 
-        public bool Unlocked => !m_NeedsUpgrade || Progress.ProgressDirector.Has(Progress.UpgradeEffect.PackingSpot);
+        /// <summary>
+        /// Usable: on furniture you buy (the folding packing table, 0.1.17) once it's bought and put up; otherwise once the
+        /// upgrade it needs (if any) is bought.
+        /// </summary>
+        public bool Unlocked
+        {
+            get
+            {
+                if (!m_FurnitureLooked)
+                {
+                    m_FurnitureLooked = true;
+                    m_Furniture = GetComponentInParent<Base.Furniture>(true);
+                }
+                if (m_Furniture != null && m_Furniture.RequiresUpgrade >= 0)
+                    return Base.FurnitureDirector.Instance != null && Base.FurnitureDirector.Owned(m_Furniture.RequiresUpgrade)
+                        && Base.FurnitureDirector.Instance.IsPlaced(m_Furniture.Id);
+                return !m_NeedsUpgrade || Progress.ProgressDirector.Has(Progress.UpgradeEffect.PackingSpot);
+            }
+        }
+
+        Base.Furniture m_Furniture;
+        bool m_FurnitureLooked;
 
         public bool CanInteract => Unlocked && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsSpawned
                                    && InventoryContainer.LocalBackpack != null && !UI.PackingSession.IsPacking;

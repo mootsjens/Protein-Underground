@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Upgrade_better_fridge
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
   Id: better_fridge
-  DisplayName: Better fridge
-  Description: A second-hand fridge with a seal that actually seals. The garage fridge spoils goods half as fast.
+  DisplayName: Fridge seal kit
+  Description: A rubber seal that actually seals. Your fridges spoil goods half as fast.
   Cost: 150
   Tier: 1
   RequiredRank: 0
   RequiresLoanPaid: 1
   Effect: 0
+  Kind: 0
   Value: 0.5

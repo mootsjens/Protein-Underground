@@ -25,7 +25,7 @@ namespace ProteinUnderground.UI
         const float k_MapHeight = 470f;
         static readonly Color k_LocalTextColor = new Color(0.95f, 0.75f, 0.25f);
 
-        enum Tab { Messages, Map, Contacts, Decrees, Rank, Crew }
+        enum Tab { Messages, Map, Contacts, Decrees, Rank, Crew, Shop }
 
         [Tooltip("The area the map tab shows.")]
         [SerializeField] MapSettings m_MapSettings;
@@ -34,7 +34,7 @@ namespace ProteinUnderground.UI
 
         VisualElement m_Hud, m_DealsBox, m_DealsList, m_Notification, m_Panel, m_WaypointMarker;
         Label m_NotificationTitle, m_NotificationText, m_PhoneClock, m_PhoneHint, m_WaypointLabel;
-        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CrewTab, m_CloseButton;
+        Button m_MessagesTab, m_MapTab, m_ContactsTab, m_DecreesTab, m_RankTab, m_CrewTab, m_ShopTab, m_CloseButton;
         ScrollView m_Scroll;
 
         InputAction m_ToggleAction, m_CloseAction;
@@ -74,6 +74,7 @@ namespace ProteinUnderground.UI
             m_DecreesTab = root.Q<Button>("decreesTab");
             m_RankTab = root.Q<Button>("rankTab");
             m_CrewTab = root.Q<Button>("crewTab");
+            m_ShopTab = root.Q<Button>("shopTab");
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
@@ -88,6 +89,8 @@ namespace ProteinUnderground.UI
             RegimeDirector.Changed += MarkDirty;
             if (m_CrewTab != null)
                 m_CrewTab.clicked += ShowCrew;
+            if (m_ShopTab != null)
+                m_ShopTab.clicked += ShowShop;
             Runners.RunnerDirector.Changed += MarkDirty;
             m_CloseButton.clicked += Close;
             SalesDirector.MessageReceived += OnMessageReceived;
@@ -117,6 +120,8 @@ namespace ProteinUnderground.UI
             RegimeDirector.Changed -= MarkDirty;
             if (m_CrewTab != null)
                 m_CrewTab.clicked -= ShowCrew;
+            if (m_ShopTab != null)
+                m_ShopTab.clicked -= ShowShop;
             Runners.RunnerDirector.Changed -= MarkDirty;
             m_CloseButton.clicked -= Close;
             SalesDirector.MessageReceived -= OnMessageReceived;
@@ -321,6 +326,12 @@ namespace ProteinUnderground.UI
             m_Dirty = true;
         }
 
+        void ShowShop()
+        {
+            m_Tab = Tab.Shop;
+            m_Dirty = true;
+        }
+
         void ShowCrew()
         {
             m_Tab = Tab.Crew;
@@ -519,6 +530,7 @@ namespace ProteinUnderground.UI
             m_DecreesTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Decrees);
             m_RankTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Rank);
             m_CrewTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Crew);
+            m_ShopTab?.EnableInClassList("phone-tab--active", m_Tab == Tab.Shop);
             var scroll = m_Scroll.scrollOffset;
             m_Scroll.Clear();
             m_MapFrame = null;
@@ -544,6 +556,9 @@ namespace ProteinUnderground.UI
                     break;
                 case Tab.Crew:
                     BuildCrew(director, state);
+                    break;
+                case Tab.Shop:
+                    BuildShop(state);
                     break;
                 default:
                     BuildDecrees(state);
@@ -1041,6 +1056,34 @@ namespace ProteinUnderground.UI
             m_Scroll.Add(box);
         }
 
+        // ---------------------------------------------------------------- the catalogue (0.1.17)
+
+        void BuildShop(GameState state)
+        {
+            var progress = Progress.ProgressDirector.Instance;
+            if (progress == null || !progress.IsSpawned || progress.Settings == null)
+            {
+                AddEmpty("No signal. Try again in a minute.");
+                return;
+            }
+            var box = new VisualElement();
+            box.AddToClassList("contact");
+            box.style.borderLeftColor = new Color(0.95f, 0.6f, 0.25f);
+            var text = new Label("<b>BOLT & BRICK HARDWARE</b>\nNo questions. Some answers.\n\nFurniture comes flat-packed and is left " +
+                                 $"outside the lock-up door: carry it in and put it up. Paid from crew cash (${state.Cash}).");
+            text.AddToClassList("contact-bio");
+            text.enableRichText = true;
+            box.Add(text);
+            var open = new Button(() =>
+            {
+                Close();
+                ProgressUIController.OpenBoard();
+            }) { text = "OPEN THE CATALOGUE" };
+            open.AddToClassList("order-button");
+            box.Add(open);
+            m_Scroll.Add(box);
+        }
+
         // ---------------------------------------------------------------- runners (0.1.9)
 
         static string HireLabel(Runners.RunnerDirector runners, int fee)
@@ -1120,8 +1163,8 @@ namespace ProteinUnderground.UI
             if (runners.Count == 0)
             {
                 AddNote($"Loyal customers (loyalty {s.OfferLoyalty}+) text an offer to run for you once the crew is a Hustler. " +
-                        "Hire them from that text. Runners take stock from the garage fridge, deliver accepted orders and bring the cash " +
-                        "to the cash drop. Their wages come from the wage tin in the garage every morning.");
+                        "Hire them from that text. Runners take stock from your fridge, deliver accepted orders and bring the cash " +
+                        "to the cash drop. Their wages come from the wage tin in the lock-up every morning.");
             }
             for (var i = 0; i < runners.Count; i++)
             {

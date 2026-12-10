@@ -18,7 +18,7 @@ MonoBehaviour:
     Slogan: STAY WEAK. STAY COMPLIANT.
     Unlocks: 'Big Ron''s loan
 
-      The garage upgrade board (pay Ron first)'
+      The Bolt & Brick catalogue on your phone'
   - Name: Hustler
     Threshold: 60
     Slogan: 'PROTEIN BUILDS REBELLION!
@@ -28,13 +28,13 @@ MonoBehaviour:
 
       Whey orders from gym types
 
-      Lookout Lenny and a third packing spot on the board'
+      The big garage, Lookout Lenny and a folding packing table in the catalogue'
   - Name: Supplier
     Threshold: 200
     Slogan: 'ONE SCOOP TOO MANY IS ONE SCOOP TOO FAR!
 
       (You have had several.)'
-    Unlocks: 'A forged checkpoint permit on the board
+    Unlocks: 'A forged checkpoint permit in the catalogue
 
       Bragging rights in the Burrows'
   DealReputation: 4
@@ -61,6 +61,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 158fd69f34d0ce949a431e14bc2a705f, type: 2}
   - {fileID: 11400000, guid: 356fb40221187484ca622ec73b21348b, type: 2}
   - {fileID: 11400000, guid: 512cae74ad4b1674ea9f6f91ca69b115, type: 2}
+  - {fileID: 11400000, guid: 783a5047180a9c342a8cf00b02b354b4, type: 2}
   Whey: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
   WheyRank: 1
   DmitriIntroText: Friend. I hear your name around. I have truck, I have whey. Old rail yard, east of the wall. Come alone. Or with friends. I am not picky.
@@ -68,5 +69,5 @@ MonoBehaviour:
   DustHours: 4
   DustSuspicionMultiplier: 2.5
   LookoutRadius: 24
-  GarageCentre: {x: 15, y: 0, z: 0}
+  GarageCentre: {x: 11.5, y: 0, z: -15}
   LookoutCooldownSeconds: 60

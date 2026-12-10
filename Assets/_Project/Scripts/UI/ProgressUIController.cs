@@ -156,7 +156,7 @@ namespace ProteinUnderground.UI
             var dusty = ProgressDirector.IsDusty(local);
             SetVisible(m_DustLine, dusty);
             if (dusty)
-                m_DustLine.text = "DUSTY: officers notice you faster. Wash at a sink (garage, Edda's kitchen).";
+                m_DustLine.text = "DUSTY: officers notice you faster. Wash at a sink (lock-up, Edda's kitchen).";
         }
 
         /// <summary>One line about Big Ron's loan (HUD, phone goals).</summary>
@@ -202,7 +202,7 @@ namespace ProteinUnderground.UI
                 case ProgressAnswer.NothingOwed: text = "You don't owe Big Ron anything. He's almost proud."; break;
                 case ProgressAnswer.NoCash: text = "The crew has no cash to pay with."; bad = true; break;
                 case ProgressAnswer.TooFar: text = "Too far away."; bad = true; break;
-                case ProgressAnswer.UpgradeBought: text = $"Bought: {upgrade?.DisplayName}."; break;
+                case ProgressAnswer.UpgradeBought: text = upgrade != null ? BoughtLine(upgrade, "You") : "Bought."; break;
                 case ProgressAnswer.UpgradeAlreadyOwned: text = "The crew already has that."; break;
                 case ProgressAnswer.UpgradeRankTooLow: text = "Your street rank is too low for that."; bad = true; break;
                 case ProgressAnswer.UpgradeLoanNotPaid: text = "Pay off Big Ron's loan first."; bad = true; break;
@@ -218,7 +218,7 @@ namespace ProteinUnderground.UI
                 m_Dirty = true;
             }
             else
-                PhoneController.Toast(answer == ProgressAnswer.GotDusty ? "DUSTY" : "Garage", text, bad);
+                PhoneController.Toast(answer == ProgressAnswer.GotDusty ? "DUSTY" : answer.ToString().StartsWith("Upgrade") ? "Bolt & Brick" : "Home", text, bad);
         }
 
         void OnUpgradeBought(int index, string buyer)
@@ -226,7 +226,12 @@ namespace ProteinUnderground.UI
             var director = ProgressDirector.Instance;
             if (director == null || director.Settings == null || index < 0 || index >= director.Settings.Upgrades.Count)
                 return;
-            PhoneController.Toast("Upgrade board", $"{buyer} bought {director.Settings.Upgrades[index].DisplayName}.", false);
+            // The buyer gets their own answer (OnAnswered); everyone else hears it here.
+            var local = Unity.Netcode.NetworkManager.Singleton;
+            if (local != null && local.LocalClient?.PlayerObject != null
+                && local.LocalClient.PlayerObject.GetComponent<PlayerIdentity>()?.DisplayName.Value.ToString() == buyer)
+                return;
+            PhoneController.Toast("Bolt & Brick", BoughtLine(director.Settings.Upgrades[index], buyer), false);
             m_Dirty = true;
         }
 
@@ -326,11 +331,18 @@ namespace ProteinUnderground.UI
                 PhoneController.Toast("Crew", text, bad);
         }
 
+        static string BoughtLine(UpgradeDefinition entry, string buyer) => entry.Kind switch
+        {
+            CatalogueKind.Furniture => $"{buyer} ordered a {entry.DisplayName.ToLowerInvariant()}. It's in a flat-pack box outside the lock-up door: carry it in and put it up (E).",
+            CatalogueKind.Property => $"{buyer} bought {entry.DisplayName.ToLowerInvariant()}! The roller door's up. Carry your stuff over, or fill it with new things.",
+            _ => $"{buyer} bought {entry.DisplayName}.",
+        };
+
         void BuildBoard(ProgressDirector director, GameState state)
         {
             var s = director.Settings;
-            m_PanelTitle.text = "UPGRADE BOARD";
-            m_PanelSubtitle.text = $"Shared by the whole crew  ·  crew cash: ${state.Cash}  ·  rank: {ProgressRules.RankName(director.Rank, s.Ranks)}";
+            m_PanelTitle.text = "BOLT & BRICK HARDWARE";
+            m_PanelSubtitle.text = $"\"No questions. Some answers.\"  ·  paid from crew cash: ${state.Cash}  ·  rank: {ProgressRules.RankName(director.Rank, s.Ranks)}";
             for (var i = 0; i < s.Upgrades.Count; i++)
             {
                 var upgrade = s.Upgrades[i];
@@ -338,7 +350,13 @@ namespace ProteinUnderground.UI
                     continue;
                 var index = i;
                 var result = ProgressRules.CanBuy(s.Upgrades, i, director.UpgradeMask, director.Rank, director.LoanPaidOff, state.Cash);
-                var detail = $"Tier {upgrade.Tier}  ·  ${upgrade.Cost}  ·  {upgrade.Description}";
+                var kind = upgrade.Kind switch
+                {
+                    CatalogueKind.Furniture => "flat-pack, left at your door",
+                    CatalogueKind.Property => "property",
+                    _ => "works at once",
+                };
+                var detail = $"${upgrade.Cost}  ·  {kind}  ·  {upgrade.Description}";
                 switch (result)
                 {
                     case UpgradeResult.AlreadyOwned:
@@ -433,7 +451,7 @@ namespace ProteinUnderground.UI
                 if (director.Owns(i))
                     owned++;
             }
-            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Upgrade board: {owned}/{s.Upgrades.Count} bought\n\n");
+            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Bolt & Brick catalogue (SHOP tab): {owned}/{s.Upgrades.Count} bought\n\n");
             text.Append("<b>RANKS</b>\n");
             for (var i = 0; i < s.Ranks.Count; i++)
             {

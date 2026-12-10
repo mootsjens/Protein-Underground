@@ -85,9 +85,10 @@ namespace ProteinUnderground.Base
             m_GhostParts.Clear();
             var root = furniture.transform;
             var toLocal = root.worldToLocalMatrix;
-            foreach (var renderer in furniture.GetComponentsInChildren<MeshRenderer>())
+            // Hidden parts count too: a piece still in its flat-pack box is hidden until it's put up.
+            foreach (var renderer in furniture.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy)
+                if (renderer.name.StartsWith("BusyBox"))
                     continue;
                 var filter = renderer.GetComponent<MeshFilter>();
                 if (filter == null || filter.sharedMesh == null)

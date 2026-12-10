@@ -35,8 +35,8 @@ namespace ProteinUnderground.UI
         [SerializeField] GuideSettings m_Guide;
         [SerializeField] Hint[] m_Hints =
         {
-            new Hint { Hour = 7.05f, Text = "Morning, rookie. Big Ron. You've got $100, a garage and me. Open my chat (Tab): my plan for you is at the bottom." },
-            new Hint { Hour = 7.15f, Text = "Oh, and I lent you $500. Pay it back by the end of day 7, at my envelope by the garage noticeboard (E)." },
+            new Hint { Hour = 7.05f, Text = "Morning, rookie. Big Ron. You've got $100, a lock-up the size of a wardrobe, and me. Open my chat (Tab): my plan for you is at the bottom." },
+            new Hint { Hour = 7.15f, Text = "Oh, and I lent you $500. Pay it back by the end of day 7, at my envelope in the lock-up (E)." },
             new Hint { Hour = 7.3f, Text = "Step one: Granny Edda's farm, south through the checkpoint gate. Eggs and milk. Walk up and press E." },
         };
 
