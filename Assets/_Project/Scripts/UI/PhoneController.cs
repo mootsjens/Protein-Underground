@@ -40,7 +40,7 @@ namespace ProteinUnderground.UI
         Label m_AppTitle;
         ScrollView m_Scroll;
 
-        InputAction m_ToggleAction, m_CloseAction;
+        InputAction m_ToggleAction, m_MapAction, m_CloseAction;
         Tab m_Tab = Tab.Home;
         string m_OpenThread;
         bool m_Dirty = true;
@@ -97,6 +97,9 @@ namespace ProteinUnderground.UI
             m_ToggleAction.AddBinding("<Gamepad>/select");
             m_ToggleAction.performed += OnTogglePerformed;
             m_ToggleAction.Enable();
+            m_MapAction = new InputAction("PhoneMap", InputActionType.Button, "<Keyboard>/m");
+            m_MapAction.performed += OnMapPerformed;
+            m_MapAction.Enable();
             m_CloseAction = new InputAction("ClosePhone", InputActionType.Button, "<Keyboard>/escape");
             m_CloseAction.AddBinding("<Gamepad>/buttonEast");
             m_CloseAction.performed += OnClosePerformed;
@@ -115,6 +118,7 @@ namespace ProteinUnderground.UI
             SalesDirector.DealResolved -= OnDealResolved;
             SetDirector(null);
             DisposeAction(ref m_ToggleAction, OnTogglePerformed);
+            DisposeAction(ref m_MapAction, OnMapPerformed);
             DisposeAction(ref m_CloseAction, OnClosePerformed);
             if (s_Instance == this)
                 s_Instance = null;
@@ -257,11 +261,27 @@ namespace ProteinUnderground.UI
                 Close();
                 return;
             }
+            // The phone wakes on its home screen.
+            TryOpenOn(Tab.Home);
+        }
+
+        /// <summary>M (0.1.22): straight to the map. From another app it switches to the map; on the map it puts the phone away.</summary>
+        void OnMapPerformed(InputAction.CallbackContext context)
+        {
+            if (!PanelState.IsOpenBy(this))
+                TryOpenOn(Tab.Map);
+            else if (m_Tab == Tab.Map)
+                Close();
+            else
+                ShowMap();
+        }
+
+        void TryOpenOn(Tab tab)
+        {
             if (m_Director == null || PanelState.IsOpen || !PanelState.TryOpen(this))
                 return;
             SetVisible(m_Panel, true);
-            // The phone wakes on its home screen.
-            m_Tab = Tab.Home;
+            m_Tab = tab;
             m_OpenThread = null;
             m_Dirty = true;
         }
@@ -425,7 +445,7 @@ namespace ProteinUnderground.UI
                 if (director.GetOrderAt(i).State == OrderState.Pending)
                     pending++;
             }
-            var text = "Tab: phone";
+            var text = "Tab: phone  ·  M: map";
             if (unread > 0)
                 text += $"  ·  {unread} unread";
             if (pending > 0)
