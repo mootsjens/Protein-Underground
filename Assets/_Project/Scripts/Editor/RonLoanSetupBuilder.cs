@@ -20,7 +20,7 @@ namespace ProteinUnderground.Editor
 
         internal static readonly (float hour, string text)[] k_Welcome =
         {
-            (7.05f, "Morning, rookie. Big Ron. You've got $0, a lock-up that's technically mine, and me. Come and see me: the yard behind the lock-up, in off Cross Street (it's on your MAP). I'll sort you out."),
+            (7.05f, "Morning, rookie. Big Ron. You've got $0, a lock-up that's technically mine, and me. Tap the highlighted step in Ron's Plan at the bottom of this chat. It'll mark my yard on the map. Come see me for a loan."),
             (7.15f, "Big guy, gold chain, by the bins. You can't miss me. Don't bring anything: that's the whole point of a loan."),
             (7.3f, "Then: Granny Edda's farm, south through the checkpoint gate. Eggs and milk. Walk up and press E."),
         };

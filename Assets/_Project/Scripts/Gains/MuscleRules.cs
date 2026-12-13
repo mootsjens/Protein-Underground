@@ -39,7 +39,7 @@ namespace ProteinUnderground.Gains
 
         public static float SuspicionMultiplier(MuscleStage stage, MuscleSettings s) => stage == MuscleStage.Toned ? s.SuspicionMultiplier : 1f;
 
-        public static float WidthScale(MuscleStage stage, MuscleSettings s) => stage == MuscleStage.Toned ? s.WidthScale : 1f;
+        public static float Physique(float muscle, MuscleSettings s) => Mathf.InverseLerp(0f, s.MaxMuscle, muscle);
 
         /// <summary>Extra payment a Toned dealer gets because customers do not haggle with them.</summary>
         public static int DealBonus(int price, MuscleStage stage, MuscleSettings s) =>

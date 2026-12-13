@@ -52,8 +52,6 @@ namespace ProteinUnderground.Gains
         [Min(1f)] public float SuspicionMultiplier = 1.35f;
         [Tooltip("Customers haggle less with a Toned dealer: payment is raised by this share.")]
         [Range(0f, 1f)] public float DealBonus = 0.1f;
-        [Tooltip("The body capsule is this much wider.")]
-        [Min(1f)] public float WidthScale = 1.3f;
 
         public ConsumeGain GainFor(ProductDefinition product)
         {

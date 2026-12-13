@@ -751,7 +751,7 @@
 }
 
 /* Gamepad focus: a yellow ring, like the menu buttons. */
-.phone-tab:focus, .order-button:focus, .thread-row:focus, .thread-back:focus, .map-row:focus, .offer-choice:focus {
+.phone-tab:focus, .order-button:focus, .thread-row:focus, .thread-back:focus, .map-row:focus, .offer-choice:focus, .plan-action:focus {
     border-width: 3px;
     border-color: rgb(255, 235, 120);
 }
@@ -785,9 +785,21 @@
     color: rgb(130, 200, 120);
 }
 
-.plan-step--current {
-    color: rgb(255, 255, 255);
+.plan-action {
+    min-height: 54px;
+    margin: 4px 0;
+    padding: 6px 8px;
+    border-width: 3px;
+    border-color: rgb(160, 128, 54);
+    border-radius: 6px;
+    background-color: rgb(77, 61, 28);
+    color: rgb(255, 235, 160);
+    -unity-text-align: middle-left;
     -unity-font-style: bold;
+}
+
+.plan-action:hover {
+    background-color: rgb(97, 75, 32);
 }
 
 /* ---------- apps instead of tabs (0.1.20) ---------- */

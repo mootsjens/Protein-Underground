@@ -21,6 +21,8 @@ namespace ProteinUnderground.UI
         Button m_HostButton, m_ContinueButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
         Button m_ControlsButton, m_PauseControlsButton, m_ControlsBackButton;
         bool m_ShowingControls;
+        VisualElement m_CreatorPanel;
+        CharacterCreator m_Creator;
         Label m_ContinueInfo;
         Days.SaveData m_SavedGame;
         bool m_SaveChecked;
@@ -39,6 +41,7 @@ namespace ProteinUnderground.UI
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_MainMenu = root.Q("mainMenu");
+            m_CreatorPanel = root.Q("creator");
             m_PauseMenu = root.Q("pauseMenu");
             m_Hud = root.Q("hud");
             m_Crosshair = root.Q("crosshair");
@@ -65,7 +68,7 @@ namespace ProteinUnderground.UI
             m_NameField.maxLength = PlayerProfile.MaxNameLength;
             m_NameField.value = PlayerProfile.LocalName;
 
-            m_HostButton.clicked += OnHostClicked;
+            m_HostButton.clicked += OpenCreator;
             if (m_ContinueButton != null)
                 m_ContinueButton.clicked += OnContinueClicked;
             m_JoinButton.clicked += OnJoinClicked;
@@ -98,7 +101,7 @@ namespace ProteinUnderground.UI
             if (options.Name.Length > 0)
                 m_NameField.value = options.Name;
             if (options.Host)
-                OnHostClicked();
+                StartNewGame(PlayerProfile.Look);
             else if (options.Join)
             {
                 m_JoinCodeField.value = options.JoinCode;
@@ -108,7 +111,9 @@ namespace ProteinUnderground.UI
 
         void OnDisable()
         {
-            m_HostButton.clicked -= OnHostClicked;
+            CloseCreator();
+            m_HostButton.clicked -= OpenCreator;
+            GetComponent<UIDocument>().rootVisualElement?.UnregisterCallback<NavigationCancelEvent>(OnNavigationCancel);
             if (m_ContinueButton != null)
                 m_ContinueButton.clicked -= OnContinueClicked;
             m_JoinButton.clicked -= OnJoinClicked;
@@ -154,12 +159,14 @@ namespace ProteinUnderground.UI
             if (inSession && !m_Paused)
                 m_ShowingControls = false;
             SetVisible(m_ControlsPanel, m_ShowingControls);
-            SetVisible(m_MainMenu, !inSession && !m_ShowingControls);
+            SetVisible(m_MainMenu, !inSession && !m_ShowingControls && m_Creator == null);
+            SetVisible(m_CreatorPanel, m_Creator != null);
             SetVisible(m_Hud, inSession);
             SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen);
             SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
             RefreshContinue(idle && !inSession);
-            FocusForGamepad(m_ShowingControls ? m_ControlsPanel
+            FocusForGamepad(m_Creator != null ? m_CreatorPanel
+                : m_ShowingControls ? m_ControlsPanel
                 : !inSession ? m_MainMenu
                 : m_Paused ? m_PauseMenu
                 : null);
@@ -224,8 +231,24 @@ namespace ProteinUnderground.UI
                 await SessionService.Instance.HostAsync();
         }
 
-        async void OnHostClicked()
+        void OpenCreator()
         {
+            if (m_Creator != null || SessionService.Instance == null || SessionService.Instance.Phase != SessionPhase.Idle)
+                return;
+            m_Creator = new CharacterCreator(m_CreatorPanel, StartNewGame, CloseCreator);
+            Refresh();
+        }
+
+        void CloseCreator()
+        {
+            m_Creator?.Dispose();
+            m_Creator = null;
+        }
+
+        async void StartNewGame(ushort look)
+        {
+            CloseCreator();
+            PlayerProfile.Look = look;
             Days.SaveFile.PendingLoad = null; // a fresh game; it is saved over the old one at the end of its first day
             PlayerProfile.LocalName = m_NameField.value;
             if (SessionService.Instance != null)
@@ -248,6 +271,11 @@ namespace ProteinUnderground.UI
 
         void OnPausePerformed(InputAction.CallbackContext context)
         {
+            if (m_Creator != null)
+            {
+                CloseCreator();
+                return;
+            }
             if (m_ShowingControls)
             {
                 HideControls(); // back to the menu it was opened from
@@ -323,6 +351,7 @@ namespace ProteinUnderground.UI
             var first = panel == m_MainMenu
                 ? (m_ContinueButton != null && !m_ContinueButton.ClassListContains(k_Hidden) ? m_ContinueButton : m_HostButton)
                 : panel == m_PauseMenu ? m_ResumeButton
+                : panel == m_CreatorPanel ? panel.Q<Button>()
                 : m_ControlsBackButton;
             // The panel was hidden until this frame; focus once it has been laid out.
             first?.schedule.Execute(() => first.Focus()).ExecuteLater(50);
@@ -334,7 +363,9 @@ namespace ProteinUnderground.UI
             // Esc already goes through the pause action; handling it here too would back out twice.
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 return;
-            if (m_ShowingControls)
+            if (m_Creator != null)
+                CloseCreator();
+            else if (m_ShowingControls)
                 HideControls();
             else if (m_Paused)
                 Resume();

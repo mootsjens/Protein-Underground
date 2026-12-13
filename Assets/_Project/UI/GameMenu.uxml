@@ -27,6 +27,18 @@
                 <ui:Label name="versionLabel" text="v0.1.0-greybox" class="version-label" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="creator" class="menu-backdrop hidden">
+            <ui:VisualElement class="menu-panel creator-panel">
+                <ui:Label text="CREATE YOUR CHARACTER" class="menu-title" />
+                <ui:VisualElement class="creator-row">
+                    <ui:VisualElement class="creator-preview">
+                        <ui:Image name="characterPreview" style="flex-grow: 1; flex-basis: 0;" />
+                        <ui:Label text="Drag to rotate" class="creator-hint" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="creatorOptions" class="creator-options" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="pauseMenu" class="menu-backdrop hidden">
             <ui:VisualElement class="menu-panel pause-panel">
                 <ui:Label text="PAUSED" class="menu-title" />

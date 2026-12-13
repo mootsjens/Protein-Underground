@@ -77,6 +77,8 @@ namespace ProteinUnderground.Base
         void Awake()
         {
             m_Poses = new NetworkList<FurniturePose>();
+            foreach (var area in m_Areas)
+                GarageMirror.Install(transform, area);
             if (m_Settings == null)
                 m_Settings = ScriptableObject.CreateInstance<FurnitureSettings>();
         }

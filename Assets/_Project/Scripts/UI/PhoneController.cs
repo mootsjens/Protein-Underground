@@ -3,6 +3,7 @@ using ProteinUnderground.Days;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.Player;
+using ProteinUnderground.Progress;
 using ProteinUnderground.Regime;
 using ProteinUnderground.Sales;
 using UnityEngine;
@@ -43,6 +44,8 @@ namespace ProteinUnderground.UI
         InputAction m_ToggleAction, m_MapAction, m_CloseAction;
         Tab m_Tab = Tab.Home;
         string m_OpenThread;
+        string m_PlanReturnThread;
+        PlanStep m_PlanWaypointStep;
         bool m_Dirty = true;
         bool m_ScrollToEnd;
         float m_NotificationUntil;
@@ -221,6 +224,7 @@ namespace ProteinUnderground.UI
                 s_LastRead.Clear();
                 s_Reminded.Clear();
                 Waypoint.Clear();
+                m_PlanWaypointStep = PlanStep.None;
                 UpdateBeacon();
                 return;
             }
@@ -300,13 +304,19 @@ namespace ProteinUnderground.UI
             SetVisible(m_Panel, true);
             m_Tab = tab;
             m_OpenThread = null;
+            m_PlanReturnThread = null;
             m_Dirty = true;
         }
 
         /// <summary>The back arrow (and Esc): out of a conversation, then out of the app to the home screen.</summary>
         void GoBack()
         {
-            if (m_Tab == Tab.Messages && m_OpenThread != null)
+            if (m_PlanReturnThread != null)
+            {
+                OpenThread(m_PlanReturnThread);
+                m_PlanReturnThread = null;
+            }
+            else if (m_Tab == Tab.Messages && m_OpenThread != null)
                 m_OpenThread = null;
             else
                 m_Tab = Tab.Home;
@@ -517,8 +527,32 @@ namespace ProteinUnderground.UI
             m_Dirty = true;
         }
 
+        void ShowOrderOnMap(SalesDirector director, Order order)
+        {
+            if (!Waypoint.Active || Waypoint.OrderId != order.Id)
+                SetWaypoint(director, order);
+            ShowMapAt(director.SpotPosition(order));
+        }
+
+        void ShowMapAt(Vector3 position)
+        {
+            if (m_MapSettings != null)
+                FocusMap(PhoneMap.ToMap(position, m_MapSettings), 2);
+            m_Scroll.scrollOffset = Vector2.zero;
+            ShowMap();
+        }
+
         void UpdateWaypoint(SalesDirector director)
         {
+            if (m_PlanWaypointStep != PlanStep.None && ProgressDirector.Instance is ProgressDirector progress
+                && progress.IsSpawned && GuideRules.IsDone(progress.Plan, m_PlanWaypointStep))
+            {
+                if (Waypoint.Active && Waypoint.OrderId == 0)
+                    Waypoint.Clear();
+                m_PlanWaypointStep = PlanStep.None;
+                m_Dirty = true;
+            }
+
             // The waypoint goes away with its order.
             if (Waypoint.Active && Waypoint.OrderId > 0
                 && (!director.TryGetOrder(Waypoint.OrderId, out var order) || order.State != OrderState.Accepted))
@@ -716,6 +750,13 @@ namespace ProteinUnderground.UI
         void BuildThreadList(SalesDirector director, GameState state)
         {
             var threads = BuildThreads(director, out _, out var times);
+            var hints = BigRonHints.Instance;
+            if (hints != null && hints.HasPlan)
+            {
+                var ron = LocalKey(hints.Sender);
+                if (!threads.Exists(t => t.Key == ron))
+                    threads.Add(new PhoneThread { Key = ron });
+            }
             if (threads.Count == 0)
             {
                 AddEmpty("No texts yet. Your customers are still waking up.");
@@ -740,11 +781,15 @@ namespace ProteinUnderground.UI
                 nameLabel.AddToClassList("thread-name");
                 nameLabel.style.color = Color.Lerp(color, Color.white, 0.35f);
                 top.Add(nameLabel);
-                var time = new Label(Stamp(thread.LastTime, state.Now));
-                time.AddToClassList("thread-time");
-                top.Add(time);
+                if (thread.LastItem >= 0)
+                {
+                    var time = new Label(Stamp(thread.LastTime, state.Now));
+                    time.AddToClassList("thread-time");
+                    top.Add(time);
+                }
                 body.Add(top);
-                var preview = new Label(PhoneThreads.Preview(TextOf(thread.LastItem, director, state)) + PendingNote(thread, director));
+                var preview = new Label(thread.LastItem < 0 ? "Ron's Plan"
+                    : PhoneThreads.Preview(TextOf(thread.LastItem, director, state)) + PendingNote(thread, director));
                 preview.AddToClassList("thread-preview");
                 body.Add(preview);
                 row.Add(body);
@@ -785,12 +830,24 @@ namespace ProteinUnderground.UI
             header.Add(title);
             m_Scroll.Add(header);
 
-
-            if (thread == null)
-            {
+            var hints = BigRonHints.Instance;
+            var isRon = hints != null && key == LocalKey(hints.Sender);
+            if (thread != null)
+                AddThreadMessages(thread, director, state, times);
+            else if (!isRon || !hints.HasPlan)
                 AddEmpty("Nothing here yet.");
-                return;
+
+            // Big Ron's chat ends with Ron's Plan, even if his welcome texts haven't arrived.
+            if (isRon)
+            {
+                var plan = hints.BuildPlanCard(step => PlanAction(step, director, state, key));
+                if (plan != null)
+                    m_Scroll.Add(plan);
             }
+        }
+
+        void AddThreadMessages(PhoneThread thread, SalesDirector director, GameState state, List<double> times)
+        {
             foreach (var item in thread.Items)
             {
                 var bubble = new VisualElement();
@@ -813,16 +870,97 @@ namespace ProteinUnderground.UI
                 bubble.Add(time);
                 m_Scroll.Add(bubble);
             }
-            // Big Ron's chat ends with Ron's Plan (0.1.13), so it is what you see when the chat opens at its latest text.
-            var hints = BigRonHints.Instance;
-            if (hints != null && key == LocalKey(hints.Sender))
-            {
-                var plan = hints.BuildPlanCard();
-                if (plan != null)
-                    m_Scroll.Add(plan);
-            }
             // Reading the thread clears its badge.
-            s_LastRead[key] = thread.LastTime;
+            s_LastRead[thread.Key] = thread.LastTime;
+        }
+
+        (string label, System.Action open) PlanAction(PlanStep step, SalesDirector director, GameState state, string ronThread)
+        {
+            var (label, open) = step switch
+            {
+                PlanStep.MeetRon => PlanMapAction(step, "BIG RON"),
+                PlanStep.BuyGoods => PlanMapAction(step, "EDDA'S FARM"),
+                PlanStep.GetPackaging => PlanMapAction(step, "CO-OP"),
+                PlanStep.Pack => PlanMapAction(step, Bench.BenchShelf.Instance != null ? "WORKBENCH" : "LOCK-UP"),
+                PlanStep.ListGoods => ("Open Flexlist", (System.Action)ShowWeb),
+                PlanStep.Sell => FirstSaleAction(director, state),
+                PlanStep.PayRon => PlanMapAction(step, "LOCK-UP"),
+                _ => ("Open Texts", (System.Action)ShowMessages),
+            };
+            return (label, () =>
+            {
+                m_PlanReturnThread = ronThread;
+                m_Scroll.scrollOffset = Vector2.zero;
+                open();
+            });
+        }
+
+        (string label, System.Action open) PlanMapAction(PlanStep step, string label) =>
+            ($"Show on map · {label}", () =>
+            {
+                var shelf = Bench.BenchShelf.Instance;
+                if (label == "WORKBENCH" && shelf != null)
+                {
+                    ShowPlanWaypoint(step, shelf.transform.position, label);
+                    return;
+                }
+                foreach (var pin in MapPin.All)
+                {
+                    if (pin.Label == label)
+                    {
+                        ShowPlanWaypoint(step, pin.transform.position, pin.Label);
+                        return;
+                    }
+                }
+                ShowMap();
+            });
+
+        void ShowPlanWaypoint(PlanStep step, Vector3 position, string label)
+        {
+            m_PlanWaypointStep = step;
+            Waypoint.Set(position, label, 0);
+            ShowMapAt(position);
+        }
+
+        (string label, System.Action open) FirstSaleAction(SalesDirector director, GameState state)
+        {
+            var order = FirstSaleOrder(director, state.Now);
+            if (order.Id > 0)
+            {
+                var customer = director.Roster.Get(order.CustomerIndex)?.DisplayName ?? "Customer";
+                if (order.State == OrderState.Accepted)
+                    return ($"Show meetup on map · {customer} · {SalesText.Window(order)}", () => ShowOrderOnMap(director, order));
+                return ($"Open order from {customer} · {SalesText.Amount(order, state.Catalog)}",
+                    () => OpenThread(CustomerKey(order.CustomerIndex)));
+            }
+            if (!director.SellableProducts().Exists(director.IsListed))
+                return ("Open Flexlist · list what you packed", ShowWeb);
+            return ("Open Texts · wait for a customer to order", ShowMessages);
+        }
+
+        static Order FirstSaleOrder(SalesDirector director, double now)
+        {
+            var best = default(Order);
+            var bestPriority = -1;
+            var stock = InventoryContainer.LocalBackpack?.Snapshot();
+            var runners = Runners.RunnerDirector.Instance;
+            for (var i = 0; i < director.OrderCount; i++)
+            {
+                var order = director.GetOrderAt(i);
+                if (!order.IsOpen || SalesRules.Expire(ref order, now, director.Settings)
+                    || (runners != null && runners.RunnerOnOrder(order.Id) >= 0))
+                    continue;
+
+                // First prefer orders the player can fill, then ones already accepted.
+                var canFill = stock != null && SalesRules.CountFresh(stock, order.ProductIndex, now) >= order.Quantity;
+                var priority = (canFill ? 2 : 0) + (order.State == OrderState.Accepted ? 1 : 0);
+                if (priority > bestPriority || (priority == bestPriority && order.WindowEnd < best.WindowEnd))
+                {
+                    best = order;
+                    bestPriority = priority;
+                }
+            }
+            return best;
         }
 
         void AddOrderCard(VisualElement bubble, SalesDirector director, Order order)
@@ -849,19 +987,8 @@ namespace ProteinUnderground.UI
                     var row = new VisualElement();
                     row.AddToClassList("order-buttons");
                     var active = Waypoint.Active && Waypoint.OrderId == order.Id;
-                    row.Add(OrderButton(active ? "WAYPOINT SET" : "SHOW ON MAP", "order-button--map", () =>
-                    {
-                        if (!(Waypoint.Active && Waypoint.OrderId == order.Id))
-                            SetWaypoint(director, order);
-                        m_Tab = Tab.Map;
-                        // Open the map zoomed in on the meetup.
-                        if (m_MapSettings != null)
-                        {
-                            m_MapZoomLevel = Mathf.Max(m_MapZoomLevel, 2);
-                            m_MapFocus = PhoneMap.ToMap(director.SpotPosition(order), m_MapSettings);
-                        }
-                        m_Dirty = true;
-                    }, true));
+                    row.Add(OrderButton(active ? "WAYPOINT SET" : "SHOW ON MAP", "order-button--map",
+                        () => ShowOrderOnMap(director, order), true));
                     AddRunnerButton(row, order);
                     card.Add(row);
                     break;
@@ -934,8 +1061,16 @@ namespace ProteinUnderground.UI
             zoomRow.Add(MapButton("WHOLE MAP", () => { m_MapZoomLevel = 0; m_MapFocus = new Vector2(0.5f, 0.5f); ApplyMapView(); }, "map-zoom-button--wide"));
             m_Scroll.Add(zoomRow);
 
+            var planWaypoint = Waypoint.Active && Waypoint.OrderId == 0;
+            var matchedPin = false;
             foreach (var pin in MapPin.All)
-                AddPin(frame, PhoneMap.ToMap(pin.transform.position, s), pin.Label, pin.Color, null, null);
+            {
+                var selected = planWaypoint && Waypoint.Label == pin.Label;
+                matchedPin |= selected;
+                AddPin(frame, PhoneMap.ToMap(pin.transform.position, s), pin.Label, pin.Color, selected ? "map-pin--waypoint" : null, null);
+            }
+            if (planWaypoint && !matchedPin)
+                AddPin(frame, PhoneMap.ToMap(Waypoint.Position, s), Waypoint.Label, k_LocalTextColor, "map-pin--waypoint", null);
 
             var anyOrders = false;
             for (var i = 0; i < director.OrderCount; i++)

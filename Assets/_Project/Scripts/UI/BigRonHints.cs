@@ -239,13 +239,14 @@ namespace ProteinUnderground.UI
 
         static long ReadSent() => long.TryParse(PlayerPrefs.GetString(k_SentKey, "0"), out var v) ? v : 0;
 
-        /// <summary>Ron's Plan, for the top of his phone chat.</summary>
-        public VisualElement BuildPlanCard()
+        public bool HasPlan => m_Guide != null && ProgressDirector.Instance != null && ProgressDirector.Instance.IsSpawned;
+
+        /// <summary>Ron's Plan at the end of his phone chat.</summary>
+        public VisualElement BuildPlanCard(Func<PlanStep, (string label, Action open)> actionFor)
         {
-            var progress = ProgressDirector.Instance;
-            if (m_Guide == null || progress == null || !progress.IsSpawned)
+            if (!HasPlan)
                 return null;
-            var plan = progress.Plan;
+            var plan = ProgressDirector.Instance.Plan;
             var card = new VisualElement();
             card.AddToClassList("plan-card");
             var title = new Label($"{m_Guide.PlanTitle}  ·  {GuideRules.DoneCount(plan)}/{GuideRules.Steps.Length}");
@@ -256,10 +257,18 @@ namespace ProteinUnderground.UI
             {
                 var step = GuideRules.Steps[i];
                 var done = GuideRules.IsDone(plan, step);
-                var line = new Label($"{(done ? "✓" : step == current ? "»" : "•")}  {m_Guide.PlanSteps[i]}");
+                if (step == current)
+                {
+                    var (label, open) = actionFor(step);
+                    var action = new Button(open) { text = $"»  {m_Guide.PlanSteps[i]}\n{label}" };
+                    action.AddToClassList("plan-step");
+                    action.AddToClassList("plan-action");
+                    card.Add(action);
+                    continue;
+                }
+                var line = new Label($"{(done ? "✓" : "•")}  {m_Guide.PlanSteps[i]}");
                 line.AddToClassList("plan-step");
                 line.EnableInClassList("plan-step--done", done);
-                line.EnableInClassList("plan-step--current", step == current);
                 card.Add(line);
             }
             if (current == PlanStep.None)

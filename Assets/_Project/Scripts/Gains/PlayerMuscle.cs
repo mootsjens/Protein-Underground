@@ -25,12 +25,11 @@ namespace ProteinUnderground.Gains
 
     /// <summary>
     /// One player's muscle, on the player prefab. The host writes the value and the stage; the owner rides along
-    /// (no moving while training, faster sprint when Toned) and every peer widens the capsule of a Toned player.
+    /// (no moving while training, faster sprint when Toned) and every peer displays the same physique.
     /// </summary>
     public class PlayerMuscle : NetworkBehaviour
     {
         const float k_TickSeconds = 0.5f;
-        const float k_BaseWidth = 0.7f;
 
         static readonly List<PlayerMuscle> s_All = new List<PlayerMuscle>();
 
@@ -40,7 +39,7 @@ namespace ProteinUnderground.Gains
         readonly NetworkVariable<double> m_TrainingUntil = new NetworkVariable<double>();
 
         Transform m_Body;
-        float m_Width = 1f;
+        PlayerIdentity m_Identity;
         float m_NextTick;
         double m_LastTickAt = double.NaN;
         InputAction m_EatAction;
@@ -71,7 +70,7 @@ namespace ProteinUnderground.Gains
                 m_EatAction.performed += OnEatPerformed;
                 m_EatAction.Enable();
             }
-            m_Width = Settings != null ? MuscleRules.WidthScale(m_Stage.Value, Settings) : 1f;
+            m_Identity = GetComponent<PlayerIdentity>();
         }
 
         public override void OnNetworkDespawn()
@@ -98,13 +97,10 @@ namespace ProteinUnderground.Gains
             if (!IsSpawned || s == null)
                 return;
 
-            // Presentation on every peer: a Toned player is visibly wider, and bobs while training.
-            var targetWidth = MuscleRules.WidthScale(m_Stage.Value, s);
-            m_Width = Mathf.MoveTowards(m_Width, targetWidth, Time.deltaTime * 0.8f);
+            if (m_Identity != null)
+                m_Identity.SetPhysique(MuscleRules.Physique(Muscle, s));
             if (m_Body != null)
             {
-                var scale = m_Body.localScale;
-                m_Body.localScale = new Vector3(k_BaseWidth * m_Width, scale.y, k_BaseWidth * m_Width);
                 // Reps: rock forward and back (the controller owns the body's height and position).
                 var rep = m_Training.Value ? Mathf.Sin(Time.time * 5f) * 14f : 0f;
                 m_Body.localRotation = Quaternion.Euler(rep, 0f, 0f);

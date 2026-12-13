@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using ProteinUnderground.Days;
 using ProteinUnderground.Economy;
@@ -287,6 +288,66 @@ namespace ProteinUnderground.Tests
         {
             for (var day = 1; day < 40; day++)
                 Assert.AreEqual($"Day {day + 1}  07:00", GameClock.Format(DayRules.NextWake(day, m_Settings)));
+        }
+    }
+
+    public class SaveFileTests
+    {
+        string m_Directory;
+        string m_Path;
+
+        [SetUp]
+        public void SetUp()
+        {
+            m_Directory = Path.Combine(Path.GetTempPath(), "ProteinUnderground-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(m_Directory);
+            m_Path = Path.Combine(m_Directory, SaveFile.FileName);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Directory.Delete(m_Directory, recursive: true);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Read_RecoversPreviousSaveWhenPrimaryIsMissingOrCorrupt(bool missing)
+        {
+            Assert.IsNull(SaveFile.Read(m_Path));
+            File.WriteAllText(m_Path, "{\"Version\":10,\"Cash\":100}");
+            Assert.AreEqual(10, SaveFile.Read(m_Path).Version);
+            SaveFile.Write(new SaveData { Cash = 250 }, m_Path);
+            Assert.AreEqual(250, SaveFile.Read(m_Path).Cash);
+
+            if (missing)
+                File.Delete(m_Path);
+            else
+                File.WriteAllText(m_Path, "corrupt");
+
+            Assert.AreEqual(100, SaveFile.Read(m_Path).Cash);
+            SaveFile.Write(new SaveData { Cash = 300 }, m_Path);
+            Assert.AreEqual(300, SaveFile.Read(m_Path).Cash);
+
+            File.Delete(m_Path);
+            Assert.AreEqual(100, SaveFile.Read(m_Path).Cash, "Saving after recovery should keep the good backup.");
+        }
+
+        [Test]
+        public void Write_LockedPrimaryKeepsOldSaveAndAllowsRetry()
+        {
+            SaveFile.Write(new SaveData { Cash = 50 }, m_Path);
+            SaveFile.Write(new SaveData { Cash = 100 }, m_Path);
+            using (File.Open(m_Path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.Throws<IOException>(() => SaveFile.Write(new SaveData { Cash = 250 }, m_Path));
+
+            Assert.AreEqual(100, SaveFile.Read(m_Path).Cash);
+            Assert.IsEmpty(Directory.GetFiles(m_Directory, "*.tmp"));
+
+            SaveFile.Write(new SaveData { Cash = 250 }, m_Path);
+            Assert.AreEqual(250, SaveFile.Read(m_Path).Cash);
+            File.Delete(m_Path);
+            Assert.AreEqual(100, SaveFile.Read(m_Path).Cash);
         }
     }
 }

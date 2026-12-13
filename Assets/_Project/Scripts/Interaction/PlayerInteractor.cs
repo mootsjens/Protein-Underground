@@ -20,6 +20,7 @@ namespace ProteinUnderground.Interaction
 
         InputAction m_InteractAction;
         IInteractable m_Target;
+        internal bool IsTarget(IInteractable target) => isActiveAndEnabled && IsSpawned && m_Target == target;
         Base.Furniture m_Furniture;      // movable furniture under the crosshair (0.1.16): hold E to move it
         Base.Furniture m_Pressing;       // E went down on this furniture and is still held
         float m_PressedAt;

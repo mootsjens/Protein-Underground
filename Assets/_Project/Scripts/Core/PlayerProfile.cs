@@ -10,6 +10,12 @@ namespace ProteinUnderground
     public static class PlayerProfile
     {
         const string k_NameKey = "ProteinUnderground.PlayerName";
+        const string k_LookKey = "ProteinUnderground.CharacterLook";
+        public static ushort Look
+        {
+            get => (ushort)PlayerPrefs.GetInt(k_LookKey, 0);
+            set => PlayerPrefs.SetInt(k_LookKey, value);
+        }
         public const int MaxNameLength = 16;
 
         public static string LocalName

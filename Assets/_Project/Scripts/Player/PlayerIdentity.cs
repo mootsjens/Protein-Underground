@@ -6,7 +6,7 @@ namespace ProteinUnderground.Player
 {
     /// <summary>
     /// Who this player is: slot (colour), spawn point and display name.
-    /// The host is the only writer of every value here; the owner only sends a name request.
+    /// The host confirms the owner's requested name and appearance.
     /// </summary>
     public class PlayerIdentity : NetworkBehaviour
     {
@@ -28,6 +28,27 @@ namespace ProteinUnderground.Player
         public readonly NetworkVariable<Vector3> SpawnPosition = new NetworkVariable<Vector3>();
         public readonly NetworkVariable<float> SpawnYaw = new NetworkVariable<float>();
         public readonly NetworkVariable<FixedString64Bytes> DisplayName = new NetworkVariable<FixedString64Bytes>();
+        readonly NetworkVariable<ushort> m_Look = new NetworkVariable<ushort>();
+        readonly NetworkVariable<FlexPose> m_Pose = new NetworkVariable<FlexPose>(FlexPose.Relaxed,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        internal FlexPose Pose => m_Pose.Value;
+
+        internal void SetPose(FlexPose pose)
+        {
+            if (IsSpawned && IsOwner)
+                m_Pose.Value = pose;
+        }
+
+        void OnPoseChanged(FlexPose previous, FlexPose current)
+        {
+            if (m_Model != null)
+                m_Model.Pose = current;
+        }
+        public ushort Look => m_Look.Value;
+        CharacterModel m_Model;
+        internal CharacterModel Model => m_Model;
+        public void SetPhysique(float fraction) => m_Model?.SetPhysique(fraction);
+        bool m_RestoredLook;
 
         MaterialPropertyBlock m_Block;
 
@@ -36,6 +57,7 @@ namespace ProteinUnderground.Player
 
         public override void OnNetworkSpawn()
         {
+            m_RestoredLook = false;
             if (IsServer)
             {
                 var slot = FindFreeSlot();
@@ -48,6 +70,10 @@ namespace ProteinUnderground.Player
 
             Slot.OnValueChanged += OnSlotChanged;
             DisplayName.OnValueChanged += OnNameChanged;
+            m_Look.OnValueChanged += ShowCharacter;
+            m_Pose.OnValueChanged += OnPoseChanged;
+            SetPose(FlexPose.Relaxed);
+            ShowCharacter(0, Look);
             ApplyColor();
             ApplyName();
 
@@ -56,7 +82,7 @@ namespace ProteinUnderground.Player
                 // The owner never sees its own floating tag.
                 if (m_NameTag != null)
                     m_NameTag.gameObject.SetActive(false);
-                RequestNameRpc(new FixedString64Bytes(PlayerProfile.LocalName));
+                RequestProfileRpc(new FixedString64Bytes(PlayerProfile.LocalName), PlayerProfile.Look);
             }
         }
 
@@ -64,11 +90,47 @@ namespace ProteinUnderground.Player
         {
             Slot.OnValueChanged -= OnSlotChanged;
             DisplayName.OnValueChanged -= OnNameChanged;
+            m_Look.OnValueChanged -= ShowCharacter;
+            m_Pose.OnValueChanged -= OnPoseChanged;
+        }
+
+        public void ServerRestoreLook(ushort look)
+        {
+            if (!IsServer)
+                return;
+            m_RestoredLook = true;
+            m_Look.Value = look;
+        }
+
+        void ShowCharacter(ushort previous, ushort current)
+        {
+            var body = transform.Find("Body");
+            if (body == null)
+                return;
+            var capsule = body.GetComponent<Renderer>();
+            capsule.enabled = false;
+            body.Find("Visor")?.gameObject.SetActive(false);
+            var dust = body.Find("DustCoat");
+            if (dust != null)
+            {
+                dust.localPosition = new Vector3(0, .18f, 0);
+                dust.localScale = new Vector3(.36f, .27f, .26f);
+            }
+            if (m_Model != null)
+            {
+                m_Model.gameObject.SetActive(false);
+                Destroy(m_Model.gameObject);
+            }
+            m_Model = CharacterModel.Create(body, capsule.sharedMaterial, new CharacterLook(current), IsOwner);
+            m_Model.Pose = Pose;
+            // Feet at the capsule base. Keep crouch and training pose on the parent.
+            m_Model.transform.localPosition = Vector3.down;
+            m_Model.transform.localScale = new Vector3(1f / .7f, 1f / .9f, 1f / .7f);
         }
 
         /// <summary>Owner asks for a name; the host sanitizes it and confirms it through <see cref="DisplayName"/>.</summary>
         [Rpc(SendTo.Server)]
-        void RequestNameRpc(FixedString64Bytes requested, RpcParams rpcParams = default)
+        void RequestProfileRpc(FixedString64Bytes requested, ushort look, RpcParams rpcParams = default)
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId)
                 return;
@@ -76,6 +138,8 @@ namespace ProteinUnderground.Player
             var name = PlayerProfile.Sanitize(requested.ToString());
             if (string.IsNullOrEmpty(name))
                 name = $"Player {Slot.Value + 1}";
+            if (!m_RestoredLook)
+                m_Look.Value = look;
             DisplayName.Value = new FixedString64Bytes(name);
         }
 

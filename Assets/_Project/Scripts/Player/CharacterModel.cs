@@ -1,0 +1,718 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace ProteinUnderground.Player
+{
+    // Four choices per feature, two bits each. Physique belongs to PlayerMuscle.
+    public enum Feature { Hair, FacialHair, Eyes, Clothes, SkinTone }
+
+    internal enum FlexPose : byte { Relaxed, DoubleBiceps, LatSpread, Archer }
+
+    internal static class FlexPoses
+    {
+        public static FlexPose Next(this FlexPose pose) => pose switch
+        {
+            FlexPose.Relaxed => FlexPose.DoubleBiceps,
+            FlexPose.DoubleBiceps => FlexPose.LatSpread,
+            FlexPose.LatSpread => FlexPose.Archer,
+            _ => FlexPose.Relaxed
+        };
+    }
+
+    public readonly struct CharacterLook
+    {
+        public readonly ushort Code;
+        public CharacterLook(ushort code) => Code = code;
+
+        public int this[Feature feature] => (Code >> (2 * (int)feature)) & 3;
+
+        public CharacterLook Cycle(Feature feature, int direction)
+        {
+            var shift = 2 * (int)feature;
+            var next = (this[feature] + direction + 4) % 4;
+            return new CharacterLook((ushort)((Code & ~(3 << shift)) | (next << shift)));
+        }
+    }
+
+    /// <summary>The same model is used by the dressing room and every network player. Faces local +Z.</summary>
+    public sealed class CharacterModel : MonoBehaviour
+    {
+        Color m_Skin;
+        Color Blush => Color.Lerp(m_Skin, new Color(.65f, .23f, .14f), .32f);
+        static readonly Color Hair = new Color(.19f, .095f, .065f);
+        static readonly Color Ink = new Color(.082f, .07f, .10f);
+        static readonly Color Cream = new Color(.98f, .94f, .79f);
+        static readonly Color Denim = new Color(.16f, .23f, .32f);
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+
+        readonly List<Mesh> m_Meshes = new List<Mesh>();
+        readonly List<Renderer> m_FirstPersonParts = new List<Renderer>();
+
+        internal void ShowInMirror(bool visible)
+        {
+            foreach (var part in m_FirstPersonParts)
+                part.shadowCastingMode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+        }
+        readonly List<System.Action<float>> m_Growth = new List<System.Action<float>>();
+        float m_Physique;
+
+        public void SetPhysique(float fraction)
+        {
+            fraction = Mathf.Clamp01(fraction);
+            if (fraction == m_Physique)
+                return;
+            m_Physique = fraction;
+            foreach (var apply in m_Growth)
+                apply(fraction);
+        }
+
+        void Fit(Transform part, Vector3 offset, float width = 1, float depth = 1)
+        {
+            var start = part.localPosition;
+            var scale = part.localScale;
+            var end = Vector3.Scale(scale, new Vector3(width, 1, depth));
+            m_Growth.Add(t =>
+            {
+                part.localPosition = start + t * offset;
+                part.localScale = Vector3.Lerp(scale, end, t);
+            });
+        }
+        MaterialPropertyBlock m_Tint;
+        readonly Transform[] m_Eyes = new Transform[2];
+        readonly Transform[] m_Arms = new Transform[2];
+        readonly Transform[] m_Legs = new Transform[2];
+        readonly Transform[] m_Knees = new Transform[2];
+        readonly Transform[] m_Elbows = new Transform[2];
+        readonly Transform[,] m_Fingers = new Transform[2, 4];
+        readonly SkinnedMeshRenderer[] m_Biceps = new SkinnedMeshRenderer[2];
+        internal FlexPose Pose { get; set; }
+        Vector3 m_PoseWeights;
+        readonly Transform[] m_Ankles = new Transform[2];
+        const float Segment = .38f;
+        Transform m_Rig;
+        Material m_Material;
+        Transform m_Head, m_UpperBody;
+        bool m_ShadowOnly;
+        Vector3 m_LastPosition;
+        float m_Stride, m_Swing, m_Speed;
+
+        public static CharacterModel Create(Transform parent, Material material, CharacterLook look, bool shadowOnly = false)
+        {
+            var root = new GameObject("Character");
+            root.transform.SetParent(parent, false);
+            var model = root.AddComponent<CharacterModel>();
+            model.m_Tint = new MaterialPropertyBlock();
+            model.m_Material = material;
+            model.m_ShadowOnly = shadowOnly;
+            model.m_Skin = look[Feature.SkinTone] switch
+            {
+                0 => new Color(.91f, .66f, .49f),
+                1 => new Color(.76f, .46f, .29f),
+                2 => new Color(.56f, .30f, .17f),
+                _ => new Color(.37f, .19f, .12f),
+            };
+            model.m_Rig = Pivot(root.transform, "Rig", Vector3.zero);
+            model.m_UpperBody = Pivot(model.m_Rig, "Upper body", Vector3.zero);
+            model.BuildBody(look[Feature.Clothes]);
+            model.BuildHead(look);
+            model.m_LastPosition = parent.position;
+            return model;
+        }
+
+        void OnDestroy()
+        {
+            foreach (var mesh in m_Meshes)
+                Destroy(mesh);
+        }
+
+        static Transform Pivot(Transform parent, string label, Vector3 position)
+        {
+            var part = new GameObject(label).transform;
+            part.SetParent(parent, false);
+            part.localPosition = position;
+            return part;
+        }
+
+        void Paint(Renderer renderer, Color color)
+        {
+            renderer.sharedMaterial = m_Material;
+            m_Tint.SetColor(BaseColor, color);
+            renderer.SetPropertyBlock(m_Tint);
+            if (m_ShadowOnly)
+            {
+                m_FirstPersonParts.Add(renderer);
+                renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            }
+        }
+
+        Transform Oval(Transform parent, string label, Color color, Vector3 position, Vector3 size, float tilt = 0)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            part.name = label;
+            var collider = part.GetComponent<Collider>();
+            collider.enabled = false;
+            Destroy(collider);
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = size;
+            part.transform.localRotation = Quaternion.Euler(0, 0, tilt);
+            Paint(part.GetComponent<Renderer>(), color);
+            return part.transform;
+        }
+
+        // Offset each cross-section to carry a continuous contour through joints and fabric folds.
+        readonly struct Ring
+        {
+            public readonly float Width, Height, Depth, X, Z;
+            public readonly float MaxWidth, MaxDepth, Rise, Chest;
+            public Ring(float width, float height, float depth, float x = 0, float z = 0,
+                float maxW = 0, float maxD = 0, float rise = 0, float chest = 0)
+            {
+                Width = width;
+                Height = height;
+                Depth = depth;
+                X = x;
+                Z = z;
+                MaxWidth = maxW > 0 ? maxW : width;
+                MaxDepth = maxD > 0 ? maxD : depth;
+                Rise = rise;
+                Chest = chest;
+            }
+        }
+
+        Transform Shape(Transform parent, string label, Color color, params Ring[] rings)
+            => Shape(parent, null, label, color, rings);
+
+        Transform Shape(Transform parent, Transform joint, string label, Color color, params Ring[] rings)
+        {
+            const int sides = 24;
+            var vertices = new Vector3[rings.Length * sides];
+            var target = System.Array.Exists(rings, r => r.Width != r.MaxWidth || r.Depth != r.MaxDepth)
+                ? new Vector3[vertices.Length] : null;
+            var indices = new List<int>();
+            for (var row = 0; row < rings.Length; row++)
+            {
+                var ring = rings[row];
+                for (var i = 0; i < sides; i++)
+                {
+                    var angle = i * 2 * Mathf.PI / sides;
+                    var index = row * sides + i;
+                    var x = Mathf.Cos(angle);
+                    var z = Mathf.Sin(angle);
+                    vertices[index] = new Vector3(ring.X + x * ring.Width, ring.Height, ring.Z + z * ring.Depth);
+                    if (target != null)
+                    {
+                        // Twin pectoral contours under the fabric with a shallow central groove.
+                        var pec = z > 0 ? ring.Chest * Mathf.Sin(Mathf.Abs(x) * Mathf.PI) * z : 0;
+                        target[index] = new Vector3(ring.X + x * ring.MaxWidth, ring.Height + ring.Rise,
+                            ring.Z + z * ring.MaxDepth + pec);
+                    }
+                    if (row == 0)
+                        continue;
+                    var next = row * sides + (i + 1) % sides;
+                    indices.AddRange(new[] { index - sides, index, next, index - sides, next, next - sides });
+                }
+            }
+            var top = vertices.Length - sides;
+            for (var i = 1; i < sides - 1; i++)
+                indices.AddRange(new[] { 0, i, i + 1, top, top + i + 1, top + i });
+            var part = CreatePart(parent, label, color, vertices, indices, joint);
+            if (target != null)
+            {
+                var mesh = joint == null ? part.GetComponent<MeshFilter>().sharedMesh
+                    : part.GetComponent<SkinnedMeshRenderer>().sharedMesh;
+                var buffer = new Vector3[vertices.Length];
+                m_Growth.Add(t =>
+                {
+                    for (int i = 0; i < buffer.Length; i++)
+                        buffer[i] = Vector3.Lerp(vertices[i], target[i], t);
+                    mesh.vertices = buffer;
+                    mesh.RecalculateNormals();
+                    mesh.RecalculateBounds();
+                });
+            }
+            return part;
+        }
+
+        Transform CreatePart(Transform parent, string label, Color color, Vector3[] vertices, List<int> indices,
+            Transform joint = null)
+        {
+            var mesh = new Mesh { name = label, vertices = vertices, triangles = indices.ToArray() };
+            mesh.RecalculateNormals();
+            m_Meshes.Add(mesh);
+            var part = Pivot(parent, label, Vector3.zero).gameObject;
+            if (joint == null)
+            {
+                part.AddComponent<MeshFilter>().sharedMesh = mesh;
+                Paint(part.AddComponent<MeshRenderer>(), color);
+            }
+            else
+            {
+                // Blend adjacent rings across the hinge so the sleeve or trousers stay continuous.
+                var weights = new BoneWeight[vertices.Length];
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    var lower = Mathf.InverseLerp(.05f, -.05f, vertices[i].y - joint.localPosition.y);
+                    weights[i] = new BoneWeight { boneIndex0 = 0, weight0 = 1 - lower, boneIndex1 = 1, weight1 = lower };
+                }
+                mesh.bindposes = new[] { Matrix4x4.identity, Matrix4x4.Translate(-joint.localPosition) };
+                mesh.boneWeights = weights;
+                var skin = part.AddComponent<SkinnedMeshRenderer>();
+                skin.rootBone = parent;
+                skin.bones = new[] { parent, joint };
+                skin.sharedMesh = mesh;
+                skin.localBounds = new Bounds(joint.localPosition, Vector3.one * .96f);
+                Paint(skin, color);
+            }
+            return part.transform;
+        }
+
+        void BuildBody(int outfit)
+        {
+            var shirt = outfit switch
+            {
+                0 => new Color(.215f, .21f, .235f),
+                1 => new Color(.11f, .54f, .51f),
+                2 => new Color(.44f, .31f, .61f),
+                _ => Cream,
+            };
+            var pants = outfit == 2 ? Denim : new Color(.37f, .375f, .245f);
+            Shape(m_UpperBody, "Neck", m_Skin, new(.075f, 1.292f, .065f, maxW: 0.102f, maxD: 0.087f),
+                new(.049f, 1.343f, .046f, maxW: 0.083f, maxD: 0.076f),
+                new(.04f, 1.394f, .041f, maxW: 0.062f, maxD: 0.06f), new(.047f, 1.492f, .048f, maxW: 0.047f, maxD: 0.048f));
+            Shape(m_UpperBody, "Shirt", shirt, new(.136f, .881f, .092f, maxW: 0.164f, maxD: 0.111f),
+                new(.134f, .91f, .092f, maxW: 0.158f, maxD: 0.11f),
+                new(.129f, .929f, .088f, .003f, maxW: 0.156f, maxD: 0.107f),
+                new(.133f, .942f, .093f, -.002f, maxW: 0.155f, maxD: 0.11f),
+                new(.12f, .968f, .082f, maxW: 0.146f, maxD: 0.102f),
+                new(.123f, .99f, .087f, .004f, maxW: 0.145f, maxD: 0.103f),
+                new(.113f, 1.047f, .078f, maxW: 0.144f, maxD: 0.103f),
+                new(.12f, 1.14f, .083f, maxW: 0.179f, maxD: 0.119f),
+                new(.128f, 1.18f, .088f, maxW: 0.204f, maxD: 0.122f),
+                new(.132f, 1.196f, .09f, maxW: 0.216f, maxD: 0.133f, chest: 0.019f),
+                new(.14f, 1.235f, .095f, maxW: 0.235f, maxD: 0.143f, chest: 0.031f),
+                new(.157f, 1.285f, .082f, maxW: 0.241f, maxD: 0.133f, rise: 0.008f, chest: 0.017f),
+                new(.145f, 1.321f, .069f, maxW: 0.21f, maxD: 0.109f, rise: 0.017f, chest: 0.005f),
+                new(.077f, 1.349f, .058f, maxW: 0.113f, maxD: 0.085f, rise: 0.025f),
+                new(.053f, 1.356f, .052f, maxW: 0.076f, maxD: 0.073f, rise: 0.025f));
+            var ribbing = outfit == 3 ? Denim : shirt * .84f;
+            Shape(m_UpperBody, "Crew neck", ribbing, new(.078f, 1.343f, .062f, maxW: 0.112f, maxD: 0.091f, rise: 0.026f),
+                new(.076f, 1.35f, .061f, maxW: 0.103f, maxD: 0.087f, rise: 0.026f),
+                new(.055f, 1.36f, .053f, maxW: 0.078f, maxD: 0.075f, rise: 0.024f));
+            Shape(m_UpperBody, "Shirt hem", ribbing, new(.137f, .876f, .094f, maxW: 0.166f, maxD: 0.113f),
+                new(.136f, .897f, .094f, maxW: 0.162f, maxD: 0.113f));
+            Shape(m_Rig, "Hips", pants, new(.018f, .774f, .012f, maxW: 0.019f, maxD: 0.017f),
+                new(.088f, .798f, .036f, maxW: 0.109f, maxD: 0.055f),
+                new(.118f, .83f, .068f, maxW: 0.151f, maxD: 0.092f),
+                new(.14f, .865f, .085f, maxW: 0.174f, maxD: 0.108f),
+                new(.129f, .903f, .087f, maxW: 0.155f, maxD: 0.105f));
+            if (outfit == 2)
+            {
+                Fit(Oval(m_UpperBody, "Hood", shirt, new(0, 1.328f, -.054f), new(.239f, .13f, .162f)),
+                    new(0, .025f, -.022f), 1.38f, 1.32f);
+                Fit(Oval(m_UpperBody, "Pocket", ribbing, new(0, .981f, .072f), new(.162f, .1f, .03f)),
+                    new(0, 0, .021f), 1.2f, 1.2f);
+            }
+            if (outfit == 3)
+            {
+                foreach (var height in new[] { .95f, 1.05f, 1.15f, 1.25f })
+                {
+                    var width = height < 1 ? .132f : height < 1.1f ? .118f : height < 1.2f ? .128f : .151f;
+                    var max = height < 1 ? .155f : height < 1.1f ? .15f : height < 1.2f ? .19f : .242f;
+                    var depth = height < 1.1f ? .113f : height < 1.2f ? .13f : .15f;
+                    var pec = height > 1.2f ? .031f : 0;
+                    Shape(m_UpperBody, "Stripe", Denim,
+                        new(width, height, .098f, maxW: max, maxD: depth, chest: pec),
+                        new(width + .006f, height + .032f, .098f, maxW: max + .018f, maxD: depth, chest: pec));
+                }
+            }
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i * 2 - 1;
+                BuildArm(i, side, outfit, shirt);
+                BuildLeg(i, side, pants);
+            }
+        }
+
+        void BuildArm(int index, int side, int outfit, Color shirt)
+        {
+            var arm = m_Arms[index] = Pivot(m_UpperBody, "Arm", new(side * .136f, 1.274f, 0));
+            Fit(arm, new(side * .101f, .015f, 0));
+            var longSleeve = outfit == 2;
+            var fabric = longSleeve ? shirt : m_Skin;
+            var elbow = m_Elbows[index] = Pivot(arm, "Elbow", new(0, -.279f, -.027f));
+            var armMesh = Shape(arm, elbow, "Forearm and upper arm", fabric,
+                new(.024f, -.537f, .023f, .023f * side, .022f, maxW: 0.027f, maxD: 0.026f),
+                new(.021f, -.505f, .022f, .02f * side, .018f, maxW: 0.029f, maxD: 0.029f),
+                new(.031f, -.39f, .033f, .012f * side, .002f, maxW: 0.051f, maxD: 0.054f),
+                new(.035f, -.342f, .035f, .007f * side, -.014f, maxW: 0.059f, maxD: 0.063f),
+                new(.031f, -.308f, .031f, .003f * side, -.023f, maxW: 0.052f, maxD: 0.055f),
+                new(.026f, -.279f, .029f, 0, -.027f, maxW: 0.042f, maxD: 0.045f),
+                new(.028f, -.251f, .03f, 0, -.025f, maxW: 0.048f, maxD: 0.052f),
+                new(.033f, -.21f, .035f, 0, -.019f, maxW: 0.067f, maxD: 0.075f),
+                new(.037f, -.166f, .04f, 0, -.012f, maxW: 0.077f, maxD: 0.087f),
+                new(.039f, -.122f, .043f, 0, -.006f, maxW: 0.071f, maxD: 0.081f),
+                new(.042f, -.068f, .046f, maxW: 0.08f, maxD: 0.084f),
+                new(.047f, -.01f, .049f, maxW: 0.093f, maxD: 0.095f),
+                new(.035f, .026f, .039f, maxW: 0.076f, maxD: 0.078f, rise: 0.015f),
+                new(.013f, .04f, .02f, maxW: 0.024f, maxD: 0.036f, rise: 0.03f));
+            m_Biceps[index] = armMesh.GetComponent<SkinnedMeshRenderer>();
+            var mesh = m_Biceps[index].sharedMesh;
+            var peak = mesh.vertices;
+            for (int i = 0; i < peak.Length; i++)
+            {
+                // Raise the front of the biceps between the sleeve and elbow.
+                var v = peak[i];
+                var bulge = Mathf.Clamp01(1 - Mathf.Abs(v.y + .17f) / .057f);
+                peak[i] = Vector3.forward * (.022f * bulge * Mathf.InverseLerp(-.012f, .028f, v.z));
+            }
+            mesh.AddBlendShapeFrame("Flex", 100, peak, null, null);
+            if (outfit != 1)
+            {
+                Shape(arm, "Set-in sleeve", shirt, new(.055f, -.136f, .059f, maxW: 0.081f, maxD: 0.094f),
+                new(.054f, -.105f, .06f, maxW: 0.082f, maxD: 0.092f),
+                    new(.058f, -.039f, .071f, maxW: 0.1f, maxD: 0.103f),
+                new(.056f, .004f, .068f, maxW: 0.098f, maxD: 0.101f),
+                new(.046f, .032f, .057f, maxW: 0.081f, maxD: 0.089f, rise: 0.013f),
+                    new(.028f, .048f, .036f, maxW: 0.052f, maxD: 0.064f, rise: 0.02f),
+                new(.004f, .055f, .008f, maxW: 0.008f, maxD: 0.018f, rise: 0.027f));
+                Shape(arm, "Sleeve hem", shirt * .87f, new(.056f, -.14f, .061f, maxW: 0.084f, maxD: 0.096f),
+                new(.056f, -.121f, .061f, maxW: 0.084f, maxD: 0.096f));
+            }
+            if (longSleeve)
+                Fit(Oval(m_UpperBody, "Drawstring", Cream, new(side * .03f, 1.271f, .086f), new(.008f, .134f, .01f), side * 6),
+                    new(side * .014f, .013f, .064f));
+
+            var hand = Pivot(elbow, "Hand", new Vector3(.022f * side, -.517f, .02f) - elbow.localPosition);
+            // Palm faces local +Z. Mirror the digits before turning the thumbs forward.
+            hand.localRotation = Quaternion.AngleAxis(-side * 9, Vector3.forward)
+                * Quaternion.Euler(-7, -side * 76, 0);
+            Shape(hand, "Palm", m_Skin, new(.03f, -.076f, .014f, 0, .004f),
+                new(.036f, -.062f, .019f), new(.033f, -.036f, .021f),
+                new(.024f, -.012f, .021f), new(.021f, .01f, .021f));
+            Shape(hand, "Thumb", m_Skin, new(.004f, -.095f, .005f, side * .038f, .036f),
+                new(.011f, -.089f, .011f, side * .039f, .034f),
+                new(.012f, -.067f, .013f, side * .039f, .026f),
+                new(.017f, -.045f, .016f, side * .025f, .014f),
+                new(.011f, -.022f, .01f, side * .014f, .007f));
+            for (var finger = 0; finger < 4; finger++)
+            {
+                var length = finger switch { 0 => .068f, 1 => .075f, 2 => .066f, _ => .051f };
+                var curl = .022f + finger * .003f;
+                var digit = Shape(hand, "Finger", m_Skin,
+                    new(.004f, -length, .004f, 0, curl),
+                    new(.008f, -length + .005f, .009f, 0, curl - .004f),
+                    new(.009f, -length * .55f, .01f, 0, .007f),
+                    new(.009f, 0, .012f));
+                digit.localPosition = new((1.5f - finger) * side * .017f, -.064f, .002f);
+                m_Fingers[index, finger] = digit;
+            }
+        }
+
+        void BuildLeg(int index, int side, Color pants)
+        {
+            var leg = m_Legs[index] = Pivot(m_Rig, "Leg", new(.064f * side, .847f, 0));
+            Fit(leg, new(side * .024f, 0, 0));
+            var knee = m_Knees[index] = Pivot(leg, "Knee", Vector3.down * Segment);
+            Shape(leg, knee, "Cargo trousers", pants,
+                new(.045f, -.715f, .047f, maxW: 0.046f, maxD: 0.048f),
+                new(.046f, -.684f, .047f, maxW: 0.048f, maxD: 0.05f),
+                new(.059f, -.676f, .06f, side * .003f, maxW: 0.061f, maxD: 0.062f),
+                new(.061f, -.655f, .061f, maxW: 0.064f, maxD: 0.063f),
+                new(.051f, -.638f, .056f, -side * .004f, maxW: 0.056f, maxD: 0.061f),
+                new(.056f, -.621f, .059f, side * .004f, maxW: 0.065f, maxD: 0.069f),
+                new(.049f, -.56f, .055f, maxW: 0.072f, maxD: 0.08f),
+                new(.055f, -.475f, .057f, 0, -.006f, maxW: 0.079f, maxD: 0.084f),
+                new(.051f, -.427f, .056f, maxW: 0.068f, maxD: 0.072f),
+                new(.052f, -.39f, .058f, 0, .008f, maxW: 0.063f, maxD: 0.069f),
+                new(.055f, -.35f, .059f, 0, .005f, maxW: 0.072f, maxD: 0.078f),
+                new(.061f, -.285f, .066f, maxW: 0.09f, maxD: 0.096f),
+                new(.066f, -.216f, .073f, maxW: 0.101f, maxD: 0.112f),
+                new(.073f, -.095f, .082f, maxW: 0.103f, maxD: 0.116f),
+                new(.073f, -.008f, .081f, maxW: 0.094f, maxD: 0.106f),
+                new(.059f, .049f, .068f, maxW: 0.078f, maxD: 0.086f));
+            Shape(knee, "Ankle cuff", pants * .84f, new(.046f, Segment - .725f, .048f), new(.048f, Segment - .69f, .049f));
+            var pocket = Pivot(leg, "Cargo pocket", new(side * .053f, -.218f, .044f));
+            Fit(pocket, new(side * .023f, 0, .026f));
+            pocket.localRotation = Quaternion.Euler(0, side * 43, -side * 4);
+            Shape(pocket, "Bellows", pants * .91f, new(.031f, -.094f, .013f), new(.046f, -.082f, .024f),
+                new(.048f, .06f, .026f), new(.043f, .077f, .021f));
+            Shape(pocket, "Flap", pants * 1.07f, new(.042f, .033f, .027f), new(.051f, .041f, .032f),
+                new(.052f, .078f, .028f), new(.047f, .084f, .021f));
+            var ankle = m_Ankles[index] = Pivot(knee, "Ankle", Vector3.down * Segment);
+            var foot = Pivot(ankle, "Trainer", new(0, 2 * Segment - .847f, .027f));
+            foot.localRotation = Quaternion.Euler(0, side * 7, 0);
+            var white = new Color(.94f, .925f, .89f);
+            Shape(foot, "Rubber sole", white * .86f, new(.058f, 0, .116f), new(.064f, .009f, .123f),
+                new(.064f, .033f, .123f), new(.062f, .04f, .12f));
+            Shape(foot, "Canvas", white, new(.061f, .036f, .119f), new(.059f, .061f, .115f),
+                new(.055f, .079f, .095f, 0, -.012f), new(.05f, .117f, .071f, 0, -.028f),
+                new(.046f, .145f, .058f, 0, -.033f));
+            for (var lace = 0; lace < 3; lace++)
+                Oval(foot, "Lace", Color.white, new(0, .088f + lace * .014f, .077f - lace * .015f), new(.077f, .01f, .012f));
+        }
+
+        void BuildHead(CharacterLook look)
+        {
+            m_Head = Pivot(m_UpperBody, "Head", new(0, 1.579f, 0));
+            var eyes = look[Feature.Eyes];
+            var cheek = eyes == 0 ? .113f : .102f;
+            var face = new Ring[] { new(.019f, -.15f, .029f, 0, .038f),
+                new(.044f, -.143f, .058f, 0, .03f), new(.071f, -.124f, .079f, 0, .018f),
+                new(cheek * .91f, -.095f, .096f, 0, .01f), new(cheek, -.058f, .108f, 0, .005f),
+                new(.11f, -.018f, .111f), new(.109f, .013f, .11f), new(.115f, .056f, .114f),
+                new(.114f, .092f, .112f), new(.101f, .126f, .097f),
+                new(.073f, .148f, .072f), new(.028f, .162f, .029f) };
+            Shape(m_Head, "Face", m_Skin, face);
+            var beard = look[Feature.FacialHair];
+            if (beard == 1 || beard == 3)
+                BuildFacialHair(face, 1);
+            if (beard >= 2)
+                BuildFacialHair(face, beard);
+            var eyeHeight = eyes switch { 1 => .027f, 2 => .046f, 3 => .035f, _ => .04f };
+            var iris = eyes == 2 ? new Color(.2f, .54f, .68f) : new Color(.29f, .16f, .085f);
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i * 2 - 1;
+                Oval(m_Head, "Ear", m_Skin, new(side * .112f, -.028f, -.004f), new(.057f, .078f, .037f), -side * 16);
+                Oval(m_Head, "Inner ear", Blush, new(side * .121f, -.029f, .01f), new(.029f, .048f, .012f), -side * 15);
+                var eye = m_Eyes[i] = Pivot(m_Head, "Eye", new(side * .043f, .01f, .101f));
+                eye.localRotation = Quaternion.Euler(0, side * 16, 0);
+                Oval(eye, "Upper lid", Blush * .7f, new(0, .003f, 0), new(.054f, eyeHeight + .005f, .022f));
+                Oval(eye, "White", new Color(1, .978f, .945f), new(0, 0, .002f), new(.051f, eyeHeight, .024f));
+                Oval(eye, "Iris", iris, new(-side * .004f, .001f, .013f), new(.027f, .027f, .008f));
+                Oval(eye, "Pupil", Ink, new(-side * .005f, .001f, .016f), new(.018f, .02f, .005f));
+                Oval(eye, "Glint", Color.white, new(-side * .005f + .004f, .006f, .019f), Vector3.one * .005f);
+                var lift = eyes == 3 && side == 1 ? .013f : 0;
+                var brow = Pivot(m_Head, "Brow", new(.044f * side, .05f + lift, .106f));
+                var angle = eyes switch { 1 => 19, 2 => -15, 3 => 11 * side, _ => 2 };
+                brow.localRotation = Quaternion.Euler(0, side * 24, side * (angle - 90));
+                Shape(brow, "Arch", Hair, new(.004f, -.033f, .004f), new(.008f, -.029f, .008f),
+                    new(.009f, -.009f, .008f, side * .002f), new(.008f, .012f, .007f, side * .003f),
+                    new(.005f, .027f, .006f, -side * .001f), new(.001f, .038f, .002f, -side * .011f));
+            }
+
+            Shape(m_Head, "Nose", Color.Lerp(m_Skin, Blush, .5f),
+                new(.009f, -.044f, .008f, 0, .119f), new(.021f, -.038f, .019f, 0, .123f),
+                new(.022f, -.029f, .022f, 0, .124f), new(.016f, -.015f, .018f, 0, .115f),
+                new(.011f, .012f, .011f, 0, .106f), new(.013f, .038f, .009f, 0, .105f));
+            for (var side = -1; side <= 1; side += 2)
+                Oval(m_Head, "Nostril", Blush * .48f, new(side * .014f, -.039f, .137f), new(.011f, .005f, .006f));
+            var smile = eyes == 1 ? -.003f : eyes == 2 ? .003f : .012f;
+            var mouth = Pivot(m_Head, "Smile", new(0, -.076f, .11f));
+            mouth.localRotation = Quaternion.Euler(0, 0, -90);
+            Shape(mouth, "Lower lip", Blush, new(.001f, -.042f, .002f, -smile, -.009f),
+                new(.006f, -.024f, .006f, .004f, -.002f), new(.008f, 0, .008f, .006f),
+                new(.006f, .024f, .006f, .004f, -.002f), new(.001f, .042f, .002f, -smile, -.009f));
+            Shape(mouth, "Lip line", Hair, new(.001f, -.048f, .002f, -smile, -.008f),
+                new(.002f, -.029f, .003f, -.002f, .002f), new(.002f, 0, .003f, 0, .006f),
+                new(.002f, .029f, .003f, -.003f, .002f), new(.001f, .048f, .002f, -smile - .003f, -.008f));
+            BuildHair(look[Feature.Hair]);
+        }
+
+        void BuildHair(int style)
+        {
+            if (style != 3)
+            {
+                Oval(m_Head, "Hairline", Hair, new(0, .102f, -.02f), new(.25f, .153f, .232f));
+                Oval(m_Head, "Nape", Hair, new(0, .038f, -.059f), new(.227f, .221f, .146f));
+                for (var side = -1; side <= 1; side += 2)
+                    Oval(m_Head, "Temple", Hair, new(.106f * side, .05f, .008f), new(.034f, .137f, .106f), side * -7);
+            }
+            if (style == 0)
+            {
+                for (var i = 0; i < 5; i++)
+                {
+                    var lockRoot = Pivot(m_Head, "Sweep", new(.026f - .012f * i, .11f + .013f * i, .093f - .025f * i));
+                    lockRoot.localRotation = Quaternion.Euler(3, 0, 111 - i * 6);
+                    Shape(lockRoot, "Lock", Hair * (1 + .065f * (i % 3)), new(.008f, -.062f, .012f),
+                        new(.03f, -.036f, .032f), new(.036f, .005f, .04f),
+                        new(.024f, .054f, .032f, .006f), new(.014f, .083f, .019f, -.001f),
+                        new(.002f, .106f, .003f, -.014f));
+                }
+            }
+            else if (style == 1)
+            {
+                for (var row = 0; row < 4; row++)
+                {
+                    var count = 18 - row * 4;
+                    for (var i = 0; i < count; i++)
+                    {
+                        var angle = (i + row * .5f) * 2 * Mathf.PI / count;
+                        var radius = .116f - row * row * .01f;
+                        var center = new Vector3(Mathf.Cos(angle) * radius, .104f + row * .025f, Mathf.Sin(angle) * radius);
+                        Oval(m_Head, "Curl", Hair * (.65f + .08f * (i % 3)), center, Vector3.one * (.05f + .005f * (i % 2)));
+                    }
+                }
+            }
+            else if (style == 2)
+            {
+                Oval(m_Head, "Top knot", Hair, new(0, .164f, -.095f), new(.124f, .113f, .131f));
+                Oval(m_Head, "Hair tie", Ink, new(0, .137f, -.081f), new(.119f, .028f, .13f));
+            }
+        }
+
+        // Drape a thin patch over the same cheek and chin sections used by the face.
+        void BuildFacialHair(Ring[] face, int style)
+        {
+            const int columns = 49, rows = 21;
+            var vertices = new Vector3[columns * rows];
+            var indices = new List<int>();
+            for (var col = 0; col < columns; col++)
+            {
+                var u = 2f * col / (columns - 1) - 1;
+                var t = Mathf.Abs(u);
+                float angle, bottom, top;
+                if (style == 1)
+                {
+                    angle = u * .51f;
+                    top = -.046f - .016f * t * t - .004f * Mathf.Exp(-80 * t * t);
+                    bottom = -.062f - .003f * t + .005f * Mathf.Exp(-45 * t * t);
+                }
+                else if (style == 2)
+                {
+                    angle = u * .45f;
+                    top = -.094f - .017f * t * t;
+                    bottom = -.15f + .037f * Mathf.Pow(t, 4);
+                }
+                else
+                {
+                    angle = u * 1.54f;
+                    top = -.101f + .006f * Mathf.Exp(-70 * t * t)
+                        + .037f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.18f, .57f, t))
+                        + .052f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.62f, .93f, t));
+                    bottom = -.15f + .052f * t * t + .074f * Mathf.Pow(t, 12);
+                }
+                for (var row = 0; row < rows; row++)
+                {
+                    var v = (float)row / (rows - 1);
+                    var y = Mathf.Lerp(bottom, top, v);
+                    var section = 1;
+                    while (face[section].Height < y)
+                        section++;
+                    var a = face[section - 1];
+                    var b = face[section];
+                    var blend = Mathf.InverseLerp(a.Height, b.Height, y);
+                    var edge = Mathf.Min(1 - t, Mathf.Min(v, 1 - v));
+                    var thickness = Mathf.Lerp(.0008f, .004f, Mathf.SmoothStep(0, 1, edge * 6));
+                    var width = Mathf.Lerp(a.Width, b.Width, blend) + thickness;
+                    var depth = Mathf.Lerp(a.Depth, b.Depth, blend) + thickness;
+                    var i = row * columns + col;
+                    vertices[i] = new(width * Mathf.Sin(angle), y,
+                        Mathf.Lerp(a.Z, b.Z, blend) + depth * Mathf.Cos(angle));
+                    if (col > 0 && row > 0)
+                        indices.AddRange(new[] { i - columns - 1, i - columns, i, i - columns - 1, i, i - 1 });
+                }
+            }
+            var label = style == 1 ? "Moustache" : style == 2 ? "Goatee" : "Full beard";
+            CreatePart(m_Head, label, Color.Lerp(Hair, m_Skin, .1f), vertices, indices);
+        }
+
+        // Weights are double biceps, lat spread and archer. Blend through the current
+        // position even when the player cycles faster than the transition.
+        float UpdateFlex()
+        {
+            var target = Pose switch
+            {
+                FlexPose.DoubleBiceps => Vector3.right,
+                FlexPose.LatSpread => Vector3.up,
+                FlexPose.Archer => Vector3.forward,
+                _ => Vector3.zero
+            };
+            m_PoseWeights = Vector3.MoveTowards(m_PoseWeights, target, Time.unscaledDeltaTime * 3.5f);
+            return m_PoseWeights.x + m_PoseWeights.y + m_PoseWeights.z;
+        }
+
+        void PoseArm(int i, int side, float flex, Quaternion swing, float walkingBend)
+        {
+            var biceps = m_PoseWeights.x;
+            var lats = m_PoseWeights.y;
+            var archer = m_PoseWeights.z;
+            var extended = side > 0;
+            var raise = 99 * biceps + 40 * lats + (extended ? 124 : 83) * archer;
+            var twist = 78 * biceps - 70 * lats + (extended ? 30 : 75) * archer;
+            var bend = 92 * biceps + 77 * lats + (extended ? 2 : 105) * archer;
+            // Rotate the elbow axis with the shoulder so the forearm curls toward the head or waist.
+            m_Arms[i].localRotation = Quaternion.Slerp(swing, Quaternion.identity, flex)
+                * Quaternion.AngleAxis(side * raise, Vector3.forward)
+                * Quaternion.AngleAxis(side * twist, Vector3.up);
+            m_Elbows[i].localRotation = Quaternion.Euler(-walkingBend * (1 - flex) - bend, 0, 0);
+            var effort = biceps + .45f * lats + (extended ? .15f : 1) * archer;
+            m_Biceps[i].SetBlendShapeWeight(0, effort * Mathf.Lerp(22, 100, m_Physique));
+            var curl = flex - (extended ? archer : 0);
+            for (int finger = 0; finger < 4; finger++)
+            {
+                var digit = m_Fingers[i, finger];
+                digit.localRotation = Quaternion.Euler(-92 * curl, 0, 0);
+                digit.localScale = new(1, 1 - .42f * curl, 1);
+            }
+        }
+
+        void LateUpdate()
+        {
+            var position = transform.parent.position;
+            var delta = position - m_LastPosition;
+            delta.y = 0;
+            var distance = delta.magnitude;
+            m_LastPosition = position;
+            var dt = Time.deltaTime;
+            if (dt > 0)
+            {
+                // Smooth network position updates and ignore abrupt relocations.
+                var speed = distance > 1.5f ? 0 : Mathf.Min(distance / dt, 12);
+                m_Speed = Mathf.Lerp(m_Speed, speed, 1 - Mathf.Exp(-18 * dt));
+                m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.08f, 2.2f, m_Speed), dt * 7);
+                var cadence = Mathf.Lerp(.65f, 1.85f, m_Speed / 7.5f);
+                m_Stride = Mathf.Repeat(m_Stride + dt * cadence * m_Swing * 2 * Mathf.PI, 2 * Mathf.PI);
+            }
+            var run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4.5f, 7.5f, m_Speed));
+            var swing = Mathf.Sin(m_Stride);
+            var reach = Mathf.Lerp(.255f, .365f, run) * m_Swing;
+            // Lower the hips at the ends of each step to keep the supporting foot on the ground.
+            var drop = m_Swing * Mathf.Lerp(.012f, .035f, run) + reach * reach * swing * swing / (4 * Segment);
+            // Brief flight as the legs pass full extension at running speed.
+            var flight = run * m_Swing * .044f * Mathf.Pow(swing * swing, 3);
+            m_Rig.localPosition = Vector3.down * (drop - flight);
+            // Keep the feet planted and let the chest lead the idle motion.
+            var time = Time.unscaledTime;
+            var breath = Mathf.Sin(time * 1.55f) * (1 - m_Swing);
+            var waist = Vector3.up * .89f;
+            var lean = Mathf.Lerp(2, 10, run) * m_Swing;
+            var flex = UpdateFlex();
+            var turn = 17 * m_PoseWeights.z;
+            var torso = Quaternion.Euler(lean - 4 * flex, -swing * m_Swing * 5 + turn, 6 * m_PoseWeights.z);
+            m_UpperBody.localRotation = torso;
+            m_UpperBody.localPosition = waist - torso * waist + Vector3.up * (.0035f * breath);
+            var blink = Mathf.Clamp01(Mathf.Abs(Mathf.Repeat(time + .7f, 3.6f) - 1.8f) * 14);
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i * 2 - 1;
+                m_Eyes[i].localScale = new(1, Mathf.Max(.07f, blink), 1);
+                var armSpread = Mathf.Lerp(6.5f + side * .6f, 10, m_Swing) + .35f * breath;
+                var phase = side * swing;
+                var shoulder = Mathf.Lerp(8, 28, run) - phase * Mathf.Lerp(22, 39, run);
+                var bend = Mathf.Lerp(14, 77, run) + phase * 9;
+                var arm = Quaternion.Euler(Mathf.Lerp(side, shoulder, m_Swing) - .45f * breath, 0, side * armSpread);
+                PoseArm(i, side, flex, arm, bend * m_Swing);
+
+                // Solve the two equal leg segments from the ankle target. Only the returning foot lifts.
+                var recovery = Mathf.Max(0, -side * Mathf.Cos(m_Stride));
+                var lift = recovery * recovery * Mathf.Lerp(.085f, .235f, run) * m_Swing;
+                var down = 2 * Segment - drop - lift;
+                var back = phase * reach;
+                var length = Mathf.Sqrt(down * down + back * back);
+                var halfBend = Mathf.Acos(Mathf.Clamp01(length / (2 * Segment))) * Mathf.Rad2Deg;
+                var thigh = Mathf.Atan2(back, down) * Mathf.Rad2Deg - halfBend;
+                var spread = Quaternion.AngleAxis(side * (Mathf.Lerp(4, 1, m_Swing) + 4 * flex), Vector3.forward);
+                m_Legs[i].localRotation = spread * Quaternion.Euler(thigh, 0, 0);
+                m_Knees[i].localRotation = Quaternion.Euler(2 * halfBend, 0, 0);
+                var toePitch = lift * (95 + 55 * phase);
+                m_Ankles[i].localRotation = Quaternion.Euler(-thigh - 2 * halfBend, 0, 0)
+                    * Quaternion.Inverse(spread) * Quaternion.Euler(toePitch, 0, 0);
+            }
+            m_Head.localRotation = Quaternion.Euler(-.55f * breath - lean * .75f,
+                Mathf.Sin(time * .72f) * 1.2f + swing * m_Swing * 4 - turn * .6f, -.5f - 4 * m_PoseWeights.z);
+        }
+    }
+}

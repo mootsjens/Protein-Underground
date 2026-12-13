@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using ProteinUnderground.Economy;
 using UnityEngine;
 
@@ -102,6 +103,7 @@ namespace ProteinUnderground.Days
     [Serializable]
     public class PlayerSave
     {
+        public ushort Look;
         public string Name = string.Empty;
         public float Heat;
         public bool Jailed;
@@ -243,6 +245,7 @@ namespace ProteinUnderground.Days
     public static class SaveFile
     {
         public const string FileName = "protein_underground_save1.json";
+        const string BackupSuffix = ".bak";
 
         /// <summary>Set by the main menu before hosting: the host loads this game once everything has spawned.</summary>
         public static SaveData PendingLoad { get; set; }
@@ -251,25 +254,54 @@ namespace ProteinUnderground.Days
 
         public static bool Exists => File.Exists(FilePath);
 
-        public static void Write(SaveData data)
+        public static void Write(SaveData data) => Write(data, FilePath);
+
+        public static void Write(SaveData data, string path)
         {
             data.Version = SaveData.CurrentVersion;
             data.SavedAtUtc = DateTime.UtcNow.ToString("o");
-            // Write to a temporary file first, so a crash mid-write never leaves a broken save.
-            var temp = FilePath + ".tmp";
-            File.WriteAllText(temp, SaveRules.ToJson(data));
-            if (File.Exists(FilePath))
-                File.Delete(FilePath);
-            File.Move(temp, FilePath);
+            var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    var bytes = Encoding.UTF8.GetBytes(SaveRules.ToJson(data));
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(flushToDisk: true);
+                }
+
+                if (File.Exists(path))
+                {
+                    // Preserve the last good backup when saving after recovery from a corrupt primary.
+                    var backup = SaveRules.FromJson(File.ReadAllText(path)) != null ? path + BackupSuffix : null;
+                    File.Replace(temp, path, backup);
+                }
+                else
+                {
+                    File.Move(temp, path);
+                }
+            }
+            finally
+            {
+                try { File.Delete(temp); }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    Debug.LogWarning($"Could not remove the temporary save: {e.Message}");
+                }
+            }
         }
 
-        public static SaveData Read()
+        public static SaveData Read() => Read(FilePath);
+
+        public static SaveData Read(string path) => ReadFile(path) ?? ReadFile(path + BackupSuffix);
+
+        static SaveData ReadFile(string path)
         {
             try
             {
-                return Exists ? SaveRules.FromJson(File.ReadAllText(FilePath)) : null;
+                return File.Exists(path) ? SaveRules.FromJson(File.ReadAllText(path)) : null;
             }
-            catch (IOException e)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 Debug.LogWarning($"Could not read the save file: {e.Message}");
                 return null;

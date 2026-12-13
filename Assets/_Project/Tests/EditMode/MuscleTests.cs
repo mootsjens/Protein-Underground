@@ -98,7 +98,17 @@ namespace ProteinUnderground.Tests
             Assert.Greater(MuscleRules.SprintMultiplier(MuscleStage.Toned, m_Settings), 1f);
             Assert.AreEqual(1f, MuscleRules.SuspicionMultiplier(MuscleStage.Noodle, m_Settings));
             Assert.Greater(MuscleRules.SuspicionMultiplier(MuscleStage.Toned, m_Settings), 1f);
-            Assert.Greater(MuscleRules.WidthScale(MuscleStage.Toned, m_Settings), 1f);
+        }
+
+        [Test]
+        public void Physique_FollowsMuscleAcrossBothStagesAndClampsAtTheConfiguredMaximum()
+        {
+            m_Settings.MaxMuscle = 120;
+            Assert.AreEqual(0f, MuscleRules.Physique(-1, m_Settings));
+            Assert.AreEqual(.25f, MuscleRules.Physique(30, m_Settings));
+            Assert.AreEqual(.75f, MuscleRules.Physique(90, m_Settings));
+            Assert.AreEqual(1f, MuscleRules.Physique(120, m_Settings));
+            Assert.AreEqual(1f, MuscleRules.Physique(140, m_Settings));
         }
 
         [Test]
