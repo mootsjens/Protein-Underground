@@ -64,6 +64,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 356fb40221187484ca622ec73b21348b, type: 2}
   - {fileID: 11400000, guid: 512cae74ad4b1674ea9f6f91ca69b115, type: 2}
   - {fileID: 11400000, guid: 783a5047180a9c342a8cf00b02b354b4, type: 2}
+  - {fileID: 11400000, guid: 614ea3d41f8cdeb429bd11b886c54ab8, type: 2}
+  Homemade: {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
   Whey: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
   WheyRank: 1
   DmitriIntroText: Friend. I hear your name around. I have truck, I have whey. Old rail yard, east of the wall. Come alone. Or with friends. I am not picky.

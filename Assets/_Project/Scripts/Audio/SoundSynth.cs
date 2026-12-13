@@ -40,6 +40,7 @@ namespace ProteinUnderground.Audio
                 SoundId.MusicLoop => MusicLoop(),
                 SoundId.TvJingle => TvJingle(),
                 SoundId.Glug => Glug(),
+                SoundId.BlenderLoop => BlenderLoop(),
                 _ => new float[SampleRate / 10],
             };
             if (!IsLoop(id))
@@ -49,7 +50,7 @@ namespace ProteinUnderground.Audio
         }
 
         /// <summary>Sounds that loop: no edge fades, so the end joins the start.</summary>
-        public static bool IsLoop(SoundId id) => id == SoundId.MusicLoop || id == SoundId.SearchDrumroll;
+        public static bool IsLoop(SoundId id) => id == SoundId.MusicLoop || id == SoundId.SearchDrumroll || id == SoundId.BlenderLoop;
 
         static float PeakFor(SoundId id) => id switch
         {
@@ -287,6 +288,30 @@ namespace ProteinUnderground.Audio
                     phase += (f0 * (1f + 2.2f * t / length)) / SampleRate; // a bubble rises in pitch as it collapses
                     s[i] += 0.7f * Sine(phase) * Env(t, length, 0.004f, 0.03f);
                 }
+            }
+            return s;
+        }
+
+        static float[] BlenderLoop()
+        {
+            // A cheap motor under load: a buzzing saw with a wobble, and the rush of liquid. Two seconds that loop: the tones fit
+            // a whole number of cycles, and the noise's tail is faded into its start.
+            const float seconds = 2f, overlap = 0.2f;
+            var s = Buffer(seconds);
+            var rng = new Random(23);
+            var wash = Buffer(seconds + overlap);
+            for (var i = 0; i < wash.Length; i++)
+                wash[i] = Noise(rng);
+            wash = BandPass(wash, 1900f, 0.9f);
+            var tail = Index(overlap);
+            for (var i = 0; i < s.Length; i++)
+            {
+                var t = i / (float)SampleRate;
+                var w = wash[i];
+                if (i < tail)
+                    w = w * (i / (float)tail) + wash[s.Length + i] * (1f - i / (float)tail);
+                var wobble = 0.8f + 0.2f * Sine(7f * t);
+                s[i] = (0.4f * Saw(112f * t) + 0.22f * Saw(225f * t) + 0.16f * Sine(898f * t)) * wobble + 0.5f * w;
             }
             return s;
         }

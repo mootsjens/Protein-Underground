@@ -214,7 +214,7 @@ namespace ProteinUnderground.Runners
                 if (stack.IsEmpty)
                     continue;
                 var spoilAt = Spoilage.Rebase(stack.SpoilAt, now, Spoilage.NormalRate, fridgeRate);
-                if (!InventoryRules.TryAdd(fridge, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, -1, stack.Quality))
+                if (!InventoryRules.TryAdd(fridge, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, -1, stack.Quality, stack.Grade))
                     lost += stack.Quantity;
             }
             return lost;

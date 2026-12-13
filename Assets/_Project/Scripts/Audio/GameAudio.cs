@@ -204,6 +204,16 @@ namespace ProteinUnderground.Audio
                 source.Play();
         }
 
+        /// <summary>Plays a looping world sound (the blender) on the caller's own source, with this bank's loudness and bus.</summary>
+        public void PlayLoopOn(AudioSource source, SoundId id)
+        {
+            if (m_Bank == null)
+                return;
+            source.minDistance = m_Bank.NearDistance;
+            source.maxDistance = m_Bank.FarDistance;
+            StartLoop(source, id);
+        }
+
         AudioSource NewSource(string name, bool loop)
         {
             var go = new GameObject(name);

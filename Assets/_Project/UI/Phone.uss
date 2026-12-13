@@ -1062,3 +1062,53 @@
     -unity-text-align: middle-center;
     color: rgb(140, 140, 135);
 }
+
+/* 0.1.23: the crew's own powder brand, on Flexlist. */
+.web-brand {
+    background-color: rgb(255, 250, 232);
+    border-width: 1px;
+    border-color: rgb(200, 186, 140);
+    padding: 8px;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+.web-field {
+    margin: 4px 0;
+}
+
+.web-field .unity-base-text-field__input {
+    background-color: rgb(255, 255, 255);
+    color: rgb(30, 30, 30);
+    border-color: rgb(150, 150, 150);
+    font-size: 16px;
+    padding: 4px 6px;
+}
+
+.web-flavours {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.web-flavour {
+    width: 48%;
+    margin: 2px 1%;
+    padding: 5px 4px;
+    font-size: 12px;
+    white-space: normal;
+    color: rgb(40, 40, 40);
+    background-color: rgb(240, 234, 214);
+    border-width: 0;
+    border-left-width: 8px;
+    border-radius: 2px;
+}
+
+.web-flavour:hover,
+.web-flavour:focus {
+    background-color: rgb(226, 218, 186);
+}
+
+.web-flavour--on {
+    background-color: rgb(206, 228, 190);
+    -unity-font-style: bold;
+}

@@ -12,6 +12,8 @@ namespace ProteinUnderground.Progress
         RankTooLow,
         LoanNotPaid,
         NotEnoughMoney,
+        /// <summary>Another catalogue entry comes first (the blender needs the garage).</summary>
+        NeedsOther,
     }
 
     /// <summary>What happens to the loan when a day ends.</summary>
@@ -191,9 +193,19 @@ namespace ProteinUnderground.Progress
                 return UpgradeResult.LoanNotPaid;
             if (rank < upgrade.RequiredRank)
                 return UpgradeResult.RankTooLow;
+            if (upgrade.Requires != null && !Owns(ownedMask, IndexOf(upgrades, upgrade.Requires)))
+                return UpgradeResult.NeedsOther;
             if (cash < upgrade.Cost)
                 return UpgradeResult.NotEnoughMoney;
             return UpgradeResult.Ok;
+        }
+
+        static int IndexOf(IReadOnlyList<UpgradeDefinition> upgrades, UpgradeDefinition upgrade)
+        {
+            for (var i = 0; i < upgrades.Count; i++)
+                if (upgrades[i] == upgrade)
+                    return i;
+            return -1;
         }
 
         /// <summary>True when an owned upgrade has this effect.</summary>

@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5bd4e6b452f46f47b0e787526a985e5, type: 3}
+  m_Name: BlendSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Powder.BlendSettings
+  MilkPerBatch: 4
+  TubsPerBatch: 2
+  BonusTubScore: 85
+  MinBatchSeconds: 9
+  LicenceUnits: 5
+  FillTarget: 0.75
+  FillTolerance: 0.03
+  FillMax: 1
+  FillRate: 0.16
+  FillSpeedUp: 0.09
+  SpinUp: 0.5
+  SpinDown: 0.65
+  ZoneCentre: 0.62
+  ZoneHalf: 0.12
+  ZoneDrift: 0.12
+  ZoneDriftSpeed: 0.55
+  BlendSeconds: 9
+  AudibleSpeed: 0.08
+  DrySeconds: 4.5
+  DryTolerance: 0.35
+  DryBurnSeconds: 3
+  PenaltyPerFillPercent: 2
+  PenaltyPerBurnSecond: 7
+  PenaltyPerDrySecond: 16
+  HearRadius: 22
+  CurfewRadiusMultiplier: 1.8
+  SuspicionPerSecond: 0.34
+  HeatPerSecond: 1.2
+  CurfewDistrictHeatPerSecond: 0.6
+  Grades:
+  - Name: Gritty
+    MinScore: 0
+    PricePercent: -25
+  - Name: Decent
+    MinScore: 45
+    PricePercent: 0
+  - Name: Smooth
+    MinScore: 70
+    PricePercent: 15
+  - Name: Legendary
+    MinScore: 90
+    PricePercent: 30
+  Flavours:
+  - Name: Vanilla Rebellion
+    Tagline: Tastes like treason.
+    PricePercent: 0
+    HeatMultiplier: 1
+    Color: {r: 0.96, g: 0.91, b: 0.74, a: 1}
+  - Name: Double Chocolate Defiance
+    Tagline: You can smell it from the Ministry.
+    PricePercent: 12
+    HeatMultiplier: 1.4
+    Color: {r: 0.45, g: 0.28, b: 0.18, a: 1}
+  - Name: Strawberry Uprising
+    Tagline: Pink. Loud. Anabolic.
+    PricePercent: 6
+    HeatMultiplier: 1.2
+    Color: {r: 0.95, g: 0.55, b: 0.6, a: 1}
+  - Name: Kale Camouflage
+    Tagline: Officers walk right past it. So do tongues.
+    PricePercent: -15
+    HeatMultiplier: 0.5
+    Color: {r: 0.5, g: 0.7, b: 0.38, a: 1}
+  DefaultBrand: Homemade powder
+  FirstBatchText: You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.

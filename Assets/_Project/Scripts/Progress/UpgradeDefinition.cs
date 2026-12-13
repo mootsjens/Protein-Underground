@@ -16,6 +16,8 @@ namespace ProteinUnderground.Progress
         Permit,
         /// <summary>The big garage next to the lock-up becomes the crew's (0.1.17).</summary>
         Garage,
+        /// <summary>The blender setup: homemade protein powder in the garage (0.1.23).</summary>
+        Blender,
     }
 
     /// <summary>What a catalogue entry is (0.1.17): gear works at once, furniture comes as a flat-pack box, a property opens up.</summary>
@@ -42,6 +44,8 @@ namespace ProteinUnderground.Progress
         [Min(0)] public int RequiredRank;
         [Tooltip("Big Ron's loan must be paid off first.")]
         public bool RequiresLoanPaid;
+        [Tooltip("Another entry the crew must own first (the blender needs the garage), or none.")]
+        public UpgradeDefinition Requires;
         public UpgradeEffect Effect;
         [Tooltip("Gear works at once; furniture is delivered as a flat-pack box; a property opens up.")]
         public CatalogueKind Kind;

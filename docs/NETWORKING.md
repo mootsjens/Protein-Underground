@@ -429,3 +429,21 @@ the view waits for the change before showing the next carton.
 
 - The host only creates orders for listed (and unlocked) products; a customer with nothing listed checks again later.
 - **Saves** are version 11: `SaveData.ListedProducts`. Older saves list everything.
+
+## Homemade powder (0.1.23)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Who is blending, motor running, how far the noise carries (`BlendDirector`) | Host | `StartRpc`, `MotorRpc` and `EndRpc` from `BlendSession`: the host checks range, that the blender is put up and free, and that the player isn't busy |
+| Milk and tubs in the backpack, the licence fee | Host | `MilkInRpc` (takes 4 fresh milk and the fee, all or nothing) and `FinishRpc` (hands out the tubs; refused sooner than `MinBatchSeconds` after the milk) |
+| Brand name, flavour, tubs made | Host | `BrandRpc` from Flexlist: the host cleans the text again and checks the blender is owned |
+
+- The three steps are played and scored on the player's own machine; the score in `FinishRpc` is **trusted** (clamped to
+  1-100), like packing quality. Everything it costs and gives is decided by the host.
+- `ItemStack.Grade` is the powder's own quality. It moves with the stack, averages when stacks merge, survives packing and
+  is saved. `SalesDirector` reads the grade of the tubs a deal will take before taking them, and adds the price change.
+- While the motor runs the host adds suspicion to patrolling officers in earshot (a full bar starts a chase) and, after
+  curfew, district heat. The shaking jug and the sound are presentation, from the synced motor flag.
+- The brand is put on the product (`ProductDefinition.Brand`, not serialized) on every machine, so every text uses it.
+- `Furniture.OnlyIn` limits a piece to one property area; the ghost and the host run the same check.
+- **Saves** are version 12: `SaveData.PowderBrand`, `PowderFlavour`, `PowderTubsMade` and `StackSave.Grade`.

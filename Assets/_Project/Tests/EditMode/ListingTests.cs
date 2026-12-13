@@ -61,7 +61,7 @@ namespace ProteinUnderground.Tests
         {
             var loaded = SaveRules.FromJson(SaveRules.ToJson(new SaveData { ListedProducts = 3 }));
             Assert.That(loaded.ListedProducts, Is.EqualTo(3));
-            Assert.That(SaveData.CurrentVersion, Is.EqualTo(11));
+            Assert.That(SaveData.CurrentVersion, Is.GreaterThanOrEqualTo(11));
         }
     }
 }

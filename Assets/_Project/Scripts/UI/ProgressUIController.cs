@@ -208,6 +208,7 @@ namespace ProteinUnderground.UI
                 case ProgressAnswer.UpgradeAlreadyOwned: text = "The crew already has that."; break;
                 case ProgressAnswer.UpgradeRankTooLow: text = "Your street rank is too low for that."; bad = true; break;
                 case ProgressAnswer.UpgradeLoanNotPaid: text = "Pay off Big Ron's loan first."; bad = true; break;
+                case ProgressAnswer.UpgradeNeedsOther: text = $"That needs {upgrade?.Requires?.DisplayName.ToLowerInvariant() ?? "something else"} first."; bad = true; break;
                 case ProgressAnswer.UpgradeNoCash: text = "Not enough cash for that."; bad = true; break;
                 case ProgressAnswer.Washed: text = "You scrub the whey off. Clean as a kale leaf."; break;
                 case ProgressAnswer.NotDusty: text = "You wash your hands. Very hygienic. Very suspicious."; break;
@@ -369,6 +370,9 @@ namespace ProteinUnderground.UI
                         break;
                     case UpgradeResult.LoanNotPaid:
                         AddRow(upgrade.DisplayName, detail, "Pay off Big Ron first", false, null);
+                        break;
+                    case UpgradeResult.NeedsOther:
+                        AddRow(upgrade.DisplayName, detail, $"Needs {upgrade.Requires.DisplayName.ToLowerInvariant()}", false, null);
                         break;
                     case UpgradeResult.RankTooLow:
                         AddRow(upgrade.DisplayName, detail, $"Needs rank {ProgressRules.RankName(upgrade.RequiredRank, s.Ranks)}", false, null);

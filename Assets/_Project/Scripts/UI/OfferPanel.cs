@@ -176,7 +176,7 @@ namespace ProteinUnderground.UI
             {
                 var product = state.Catalog.Get(p);
                 var index = p;
-                var button = new Button(() => { m_Product = index; Rebuild(); }) { text = $"{product.DisplayName} ({m_Have[p]})" };
+                var button = new Button(() => { m_Product = index; Rebuild(); }) { text = $"{product.SaleName} ({m_Have[p]})" };
                 button.AddToClassList("offer-choice");
                 button.EnableInClassList("offer-choice--on", p == m_Product);
                 m_Products.Add(button);

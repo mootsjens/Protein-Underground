@@ -35,12 +35,20 @@ namespace ProteinUnderground.Economy
         /// <summary>Shelf lives this long count as never spoiling (whey).</summary>
         public bool NeverSpoils => ShelfLifeDays >= 1000f;
 
+        /// <summary>The crew's own name for it (homemade powder, 0.1.23), set on every machine while a game runs; never saved here.</summary>
+        [System.NonSerialized] public string Brand;
+
+        /// <summary>What the crew sells it as.</summary>
+        public string SaleName => string.IsNullOrEmpty(Brand) ? DisplayName : Brand;
+        /// <summary>The same, for the middle of a sentence: a brand keeps its capitals.</summary>
+        public string SaleNameInText => string.IsNullOrEmpty(Brand) ? DisplayName.ToLowerInvariant() : Brand;
+
         public string SpoiledName => $"Spoiled {DisplayName.ToLowerInvariant()}";
 
         public string FormatQuantity(int quantity) => $"{quantity} {(quantity == 1 ? UnitName : UnitNamePlural)}";
 
         /// <summary>"2 dozen eggs", "3 litres of milk".</summary>
         public string FormatAmount(int quantity) =>
-            $"{FormatQuantity(quantity)}{(UnitTakesOf ? " of " : " ")}{DisplayName.ToLowerInvariant()}";
+            $"{FormatQuantity(quantity)}{(UnitTakesOf ? " of " : " ")}{SaleNameInText}";
     }
 }

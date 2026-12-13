@@ -64,6 +64,10 @@ namespace ProteinUnderground.Progress
         [Header("Upgrades (order is saved: append only)")]
         public List<UpgradeDefinition> Upgrades = new List<UpgradeDefinition>();
 
+        [Header("Homemade powder (0.1.23)")]
+        [Tooltip("Only orderable once the crew owns the blender setup.")]
+        public ProductDefinition Homemade;
+
         [Header("Whey")]
         public ProductDefinition Whey;
         [Tooltip("Whey orders and Dmitri's truck open at this rank (index into Ranks).")]

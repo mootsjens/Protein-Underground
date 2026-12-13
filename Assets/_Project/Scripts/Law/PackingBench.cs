@@ -78,7 +78,7 @@ namespace ProteinUnderground.Law
                         : string.Empty;
                     var fee = director.PackFeePerStack;
                     var licence = fee > 0 ? $" (blender licence: ${fee} a unit)" : string.Empty;
-                    return $"Pack {product?.DisplayName.ToLowerInvariant()} into {cover?.PluralName}{store}{licence}";
+                    return $"Pack {product?.SaleNameInText} into {cover?.PluralName}{store}{licence}";
                 }
                 for (var i = 0; i < slots.Length; i++)
                 {

@@ -14,6 +14,8 @@ namespace ProteinUnderground.Base
         TooFar,
         NotMovable,
         Invalid,
+        /// <summary>It only goes in another of the crew's places (the blender in the garage, 0.1.23).</summary>
+        WrongPlace,
     }
 
     /// <summary>The floor area a piece of furniture covers, in its own space on the ground plane (x right, y forward).</summary>
@@ -148,6 +150,7 @@ namespace ProteinUnderground.Base
             PlaceCheck.Blocked => "Something's in the way.",
             PlaceCheck.InUse => "Someone's using it. Wait until they're done.",
             PlaceCheck.TooFar => "Too far away. Get closer.",
+            PlaceCheck.WrongPlace => "Too big and too loud for here. It goes in the garage.",
             PlaceCheck.NotMovable => "That stays where it is.",
             _ => "Can't put it there.",
         };

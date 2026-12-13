@@ -27,7 +27,11 @@ namespace ProteinUnderground.Base
         [SerializeField] bool m_HasLegacyPose;
         [SerializeField] Vector3 m_LegacyPose;
 
+        [Tooltip("Only goes in this place (a property area's name, like \"Garage\"), or anywhere when empty (0.1.23).")]
+        [SerializeField] string m_OnlyIn = string.Empty;
+
         public int Id => m_Id;
+        public string OnlyIn => m_OnlyIn;
         public string DisplayName => m_DisplayName;
         public bool Movable => m_Movable;
         public Footprint Footprint => m_Footprint;
@@ -76,11 +80,14 @@ namespace ProteinUnderground.Base
             transform.SetPositionAndRotation(new Vector3(x, transform.position.y, z), Quaternion.Euler(0f, yaw, 0f));
         }
 
-        /// <summary>Whether someone is using it right now (packing at one of its spots).</summary>
+        /// <summary>Whether someone is using it right now (packing at one of its spots, or blending).</summary>
         public bool InUse
         {
             get
             {
+                if (Powder.BlendDirector.Instance != null && Powder.BlendDirector.Instance.User.HasValue
+                    && GetComponentInChildren<Powder.BlenderStation>(true) != null)
+                    return true;
                 var director = Law.DisguiseDirector.Instance;
                 if (director == null)
                     return false;

@@ -19,6 +19,7 @@ MonoBehaviour:
   WantedProducts:
   - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
   - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
   MinQuantity: 2
   MaxQuantity: 4
   BudgetPerOrder: 100

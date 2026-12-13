@@ -237,6 +237,8 @@ namespace ProteinUnderground.Base
                 if (!Owned(area.RequiresUpgrade))
                     continue;
                 var check = FurnitureRules.CheckRoom(position, yaw, furniture.Footprint, area.Room, area.Doors);
+                if (check != PlaceCheck.OutsideRoom && furniture.OnlyIn.Length > 0 && furniture.OnlyIn != area.Name)
+                    check = PlaceCheck.WrongPlace;
                 if (check == PlaceCheck.Ok || room == PlaceCheck.OutsideRoom)
                     room = check;
                 if (check == PlaceCheck.Ok)

@@ -45,7 +45,7 @@ namespace ProteinUnderground.UI
             var tub = Pivot("WheyTub", null, k_TubPos);
             Prop(PrimitiveType.Cylinder, "Tub", tub, new Vector3(0f, 0.06f, 0f), new Vector3(0.1f, 0.06f, 0.1f), m_Ink, false);
             Prop(PrimitiveType.Cylinder, "Powder", tub, new Vector3(0f, 0.115f, 0f), new Vector3(0.09f, 0.006f, 0.09f), powder, false);
-            Text(tub, "WHEY\n(SHH)", new Vector3(0f, 0.06f, -0.052f), 0.0028f, new Color(1f, 0.85f, 0.3f), false);
+            Text(tub, Powder.BlendDirector.IsHomemade(m_Cover.Product) ? "HOME\nMADE" : "WHEY\n(SHH)", new Vector3(0f, 0.06f, -0.052f), 0.0028f, new Color(1f, 0.85f, 0.3f), false);
 
             // The scoop (pickable), resting in front of the tub.
             m_Scoop = Prop(PrimitiveType.Cylinder, "Scoop", null, k_ScoopHome, new Vector3(0.045f, 0.012f, 0.045f), m_Carton, true);

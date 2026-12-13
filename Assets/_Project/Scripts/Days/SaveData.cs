@@ -17,9 +17,10 @@ namespace ProteinUnderground.Days
         /// 8: furniture poses (0.1.16); an older save has none, so everything stands where the scene puts it.
         /// 9: the lock-up (0.1.17): an older save with progress owns the garage, with everything where it stood in it
         /// (<see cref="Base.HideoutRules.Migrate"/>).
+        /// 12: homemade powder (0.1.23): the crew's brand and the grade of each tub; older saves have neither.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 11;
+        public const int CurrentVersion = 12;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -70,6 +71,11 @@ namespace ProteinUnderground.Days
 
         // Furniture (0.1.16, version 8): where the crew has moved each piece. Pieces not listed stand where the scene puts them.
         public List<FurnitureSave> Furniture = new List<FurnitureSave>();
+
+        // Homemade powder (0.1.23, version 12).
+        public string PowderBrand = string.Empty;
+        public int PowderFlavour;
+        public int PowderTubsMade;
     }
 
     /// <summary>A moved piece of furniture (0.1.16).</summary>
@@ -114,6 +120,7 @@ namespace ProteinUnderground.Days
         public double SpoilAt;
         public int Cover;
         public int Quality;
+        public int Grade;
     }
 
     [Serializable]
@@ -135,7 +142,7 @@ namespace ProteinUnderground.Days
             {
                 list.Add(s.IsEmpty
                     ? new StackSave()
-                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality });
+                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality, Grade = s.Grade });
             }
             return list;
         }
@@ -150,7 +157,7 @@ namespace ProteinUnderground.Days
             {
                 var s = saved[i];
                 if (s != null && s.Product >= 0 && s.Quantity > 0)
-                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality);
+                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality, s.Grade);
             }
             return slots;
         }

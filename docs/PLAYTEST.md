@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.22-greybox)
+# Protein Underground playtest (0.1.23-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.22-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.23-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.22-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.23-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,24 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.23: make your own protein powder
+
+**Buy it.** Bolt & Brick sells a **blender setup** for **$400**, once the crew owns the big garage. It comes flat-packed like other furniture and only goes up **in the garage**.
+
+**Make it.** Bring **4 fresh milk** and press **E** on it. Three steps, all with one button (click, Space or A):
+
+1. **Fill:** hold to pour and let go at the green line. It pours faster the longer you hold.
+2. **Blend:** hold for speed, let go to slow down, and stay in the green zone, which wanders. Too fast cooks the mix.
+3. **Dry:** take it out when it's golden, not before and not after.
+
+You get **2 tubs**, or **3** for a really good batch (85 or more out of 100). The quality sticks to the tub: gritty sells for 25% less, smooth for 15% more and legendary for 30% more.
+
+**It's loud.** An officer in earshot gets suspicious and comes for you if you keep going: let go of the button until they've walked on. After curfew it carries much further and the whole street complains. One of you can blend while another keeps watch or sells. Leaving halfway wastes the milk. The Blender Licensing Law makes each batch cost a fee.
+
+**Your brand.** With the blender bought, **Flexlist** has a **Your brand** card: type a name and pick a flavour. Double chocolate sells best but smells (more heat), kale sells worst but hardly anyone notices. Customers ask for it by your name. Remember to press **List it**. Pack it in rinsed kale smoothie bags, like whey.
+
+Older saves load as before. Saves are version 12.
 
 ## New in 0.1.22: M for map
 

@@ -185,9 +185,10 @@ namespace ProteinUnderground.UI
                 var wrapperOf = product != null ? WrapperCover(product) : null;
                 var risky = product != null && !spoiled && cover == null && product.IsContraband;
                 slot.EnableInClassList(k_Risky, risky);
-                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.Short : wrapperOf != null ? wrapperOf.Short : product.DisplayName;
+                slot.Q<Label>("name").text = product == null ? string.Empty : spoiled ? "Spoiled" : cover != null ? cover.Short : wrapperOf != null ? wrapperOf.Short
+                    : Powder.BlendDirector.IsHomemade(product) ? "Powder" : product.DisplayName; // a brand is too long for the slot
                 slot.Q<Label>("tag").text = product == null || spoiled ? string.Empty
-                    : cover != null ? $"({product.DisplayName.ToLowerInvariant()}) {stack.PackQuality}"
+                    : cover != null ? $"({(Powder.BlendDirector.IsHomemade(product) ? "powder" : product.DisplayName.ToLowerInvariant())}) {stack.PackQuality}"
                     : wrapperOf != null ? (product == wrapperOf.StoreWrapper ? (wrapperOf.NeedsPouring ? "rinsed" : "store") : "empty")
                     : ToPour(product) != null ? "pour out"
                     : risky ? "RISKY" : string.Empty;
@@ -418,9 +419,11 @@ namespace ProteinUnderground.UI
             }
             var risky = cover == null && product.IsContraband;
             button.EnableInClassList(k_Risky, risky);
-            var name = cover != null ? $"{cover.DisplayName} ({product.DisplayName.ToLowerInvariant()})" : product.DisplayName;
+            var name = cover != null ? $"{cover.DisplayName} ({product.SaleName})" : product.SaleName;
             var note = cover != null ? $"\npacked: {PackGrade(stack.PackQuality)}" : risky ? "\nRISKY: not packed" : string.Empty;
-            button.text = $"{name}\n{units}\nspoils in {FormatDuration(realDaysLeft)}{note}";
+            var powder = Powder.BlendDirector.IsHomemade(product) && Powder.BlendDirector.Instance.Settings != null
+                ? $"{Powder.BlendRules.GradeFor(stack.Grade, Powder.BlendDirector.Instance.Settings).Name.ToLowerInvariant()} ({stack.Grade}/100)" : null;
+            button.text = $"{name}\n{units}\n{powder ?? $"spoils in {FormatDuration(realDaysLeft)}"}{note}";
             button.style.borderLeftColor = product.UiColor;
         }
 

@@ -301,7 +301,8 @@ namespace ProteinUnderground.Law
                     before = 1f;
                 }
                 // Wrapping goods in plain sight is even more suspicious than carrying them.
-                var wrapping = seesPlayer && DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(id);
+                var wrapping = seesPlayer && ((DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(id))
+                                              || Powder.BlendDirector.IsBlending(id));
                 var carrying = wrapping || HeatDirector.CarriesUndisguised(player);
                 // Covered in spilled whey: nobody in this town has ever been that white. Suspicious even empty-handed.
                 var dust = Progress.ProgressDirector.DustSuspicionMultiplier(id);

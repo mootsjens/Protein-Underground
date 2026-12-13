@@ -89,6 +89,7 @@ namespace ProteinUnderground.UI
             RegimeDirector.Changed += MarkDirty;
             SalesDirector.ListingAnswered += OnListingAnswered;
             Runners.RunnerDirector.Changed += MarkDirty;
+            Powder.BlendDirector.Changed += MarkDirty;
             m_CloseButton.clicked += Close;
             SalesDirector.MessageReceived += OnMessageReceived;
             SalesDirector.DealResolved += OnDealResolved;
@@ -113,6 +114,7 @@ namespace ProteinUnderground.UI
             RegimeDirector.Changed -= MarkDirty;
             SalesDirector.ListingAnswered -= OnListingAnswered;
             Runners.RunnerDirector.Changed -= MarkDirty;
+            Powder.BlendDirector.Changed -= MarkDirty;
             m_CloseButton.clicked -= Close;
             SalesDirector.MessageReceived -= OnMessageReceived;
             SalesDirector.DealResolved -= OnDealResolved;
@@ -245,7 +247,7 @@ namespace ProteinUnderground.UI
                 m_PhoneClock.text = SalesText.Clock(state.Now);
                 if (m_Tab == Tab.Home && m_Scroll.Q<Label>("homeClock") is Label homeClock)
                     homeClock.text = m_PhoneClock.text;
-                if (m_Dirty)
+                if (m_Dirty && !Typing)
                     RebuildPanel(director, state);
                 if (m_Tab == Tab.Map)
                     UpdateLiveMarkers();
@@ -254,8 +256,21 @@ namespace ProteinUnderground.UI
 
         // ---------------------------------------------------------------- open / close
 
+        /// <summary>Writing in a text field (the brand name, 0.1.23): the phone's keys wait, and the page isn't redrawn under you.</summary>
+        bool Typing
+        {
+            get
+            {
+                var focused = m_Panel?.focusController?.focusedElement as VisualElement;
+                return focused != null && focused.panel != null && m_Panel.Contains(focused)
+                       && (focused is TextField || focused.GetFirstAncestorOfType<TextField>() != null);
+            }
+        }
+
         void OnTogglePerformed(InputAction.CallbackContext context)
         {
+            if (PanelState.IsOpenBy(this) && Typing)
+                return;
             if (PanelState.IsOpenBy(this))
             {
                 Close();
@@ -268,6 +283,8 @@ namespace ProteinUnderground.UI
         /// <summary>M (0.1.22): straight to the map. From another app it switches to the map; on the map it puts the phone away.</summary>
         void OnMapPerformed(InputAction.CallbackContext context)
         {
+            if (PanelState.IsOpenBy(this) && Typing)
+                return;
             if (!PanelState.IsOpenBy(this))
                 TryOpenOn(Tab.Map);
             else if (m_Tab == Tab.Map)
@@ -300,6 +317,11 @@ namespace ProteinUnderground.UI
         {
             if (!PanelState.IsOpenBy(this))
                 return;
+            if (Typing)
+            {
+                (m_Panel.focusController.focusedElement as VisualElement)?.Blur();
+                return;
+            }
             // Back out of a conversation, then the app, like a phone's back button; close from the home screen.
             if (m_Tab != Tab.Home)
             {
@@ -364,8 +386,8 @@ namespace ProteinUnderground.UI
             if (product == null)
                 return;
             Toast("Flexlist", listed
-                ? $"{product.DisplayName} is up. Customers who want it will start texting."
-                : $"{product.DisplayName} taken down. Nobody new will text about it.", false);
+                ? $"{product.SaleName} is up. Customers who want it will start texting."
+                : $"{product.SaleName} taken down. Nobody new will text about it.", false);
             m_Dirty = true;
         }
 
@@ -1394,6 +1416,8 @@ namespace ProteinUnderground.UI
 
             WebText(page, "<b>Your listings</b>", "web-h1");
             WebText(page, "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts.", "web-p");
+            if (Progress.ProgressDirector.Has(Progress.UpgradeEffect.Blender))
+                BuildBrand(page);
 
             foreach (var index in director.SellableProducts())
             {
@@ -1409,13 +1433,20 @@ namespace ProteinUnderground.UI
                 var thumb = new VisualElement();
                 thumb.AddToClassList("web-thumb");
                 thumb.style.backgroundColor = !available ? new Color(0.7f, 0.7f, 0.7f) : listed ? new Color(0.55f, 0.8f, 0.45f) : new Color(0.85f, 0.82f, 0.7f);
-                WebText(thumb, product.DisplayName.Substring(0, 1), "web-thumb-text");
+                WebText(thumb, product.SaleName.Substring(0, 1), "web-thumb-text");
                 card.Add(thumb);
                 var body = new VisualElement();
                 body.AddToClassList("web-listing-body");
-                WebText(body, $"<u>{product.DisplayName}</u>", "web-listing-title");
+                WebText(body, $"<u>{product.SaleName}</u>", "web-listing-title");
+                var homemade = Powder.BlendDirector.IsHomemade(product);
+                if (homemade && available)
+                {
+                    var flavour = Powder.BlendDirector.Instance.Flavour;
+                    thumb.style.backgroundColor = flavour.Color;
+                    WebText(body, $"<i>{flavour.Name}. {flavour.Tagline}</i>", "web-listing-meta");
+                }
                 WebText(body, $"<b>${product.BaseSellPrice}</b> / {product.UnitName}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
-                WebText(body, !available ? "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
+                WebText(body, !available ? homemade ? "<color=#A03030>Locked: you need the blender setup (Bolt & Brick).</color>" : "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
                     : listed ? "<color=#2E8B3E><b>LIVE</b></color>  ·  buyers are texting"
                     : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");
                 var i = index;
@@ -1430,6 +1461,52 @@ namespace ProteinUnderground.UI
             }
 
             WebText(page, "(c) Flexlist. All listings are vegetables. Any resemblance to protein is a coincidence.", "web-footer");
+        }
+
+        // ---------------------------------------------------------------- the crew's own powder brand (0.1.23)
+
+        string m_BrandDraft;
+
+        /// <summary>Name your powder and pick its flavour. Anyone in the crew can; the host cleans the name up and syncs it.</summary>
+        void BuildBrand(VisualElement page)
+        {
+            var director = Powder.BlendDirector.Instance;
+            if (director == null || !director.IsSpawned || director.Settings == null)
+                return;
+            var card = new VisualElement();
+            card.AddToClassList("web-brand");
+            WebText(card, "<b>Your brand</b>", "web-listing-title");
+            var field = new TextField { value = m_BrandDraft ?? director.Brand, maxLength = Powder.BlendRules.MaxNameLength };
+            field.AddToClassList("web-field");
+            field.RegisterValueChangedCallback(e => m_BrandDraft = e.newValue);
+            card.Add(field);
+            void Save(int flavour)
+            {
+                director.RequestBrand(m_BrandDraft ?? director.Brand, flavour);
+                m_BrandDraft = null;
+                MarkDirty();
+            }
+            var flavours = new VisualElement();
+            flavours.AddToClassList("web-flavours");
+            for (var i = 0; i < director.Settings.Flavours.Length; i++)
+            {
+                var flavour = director.Settings.Flavours[i];
+                var index = i;
+                var button = new Button(() => Save(index)) { text = flavour.Name };
+                button.AddToClassList("web-flavour");
+                button.style.borderLeftColor = flavour.Color;
+                button.EnableInClassList("web-flavour--on", i == director.FlavourIndex);
+                flavours.Add(button);
+            }
+            card.Add(flavours);
+            var now = director.Flavour;
+            var price = now.PricePercent == 0 ? "normal price" : $"{(now.PricePercent > 0 ? "+" : "")}{now.PricePercent}% price";
+            var smell = now.HeatMultiplier > 1.01f ? "smells, so more heat" : now.HeatMultiplier < 0.99f ? "half the heat" : "normal heat";
+            WebText(card, $"{now.Name}: {price}, {smell}. {director.TubsMade} {(director.TubsMade == 1 ? "tub" : "tubs")} made so far.", "web-listing-meta");
+            var save = new Button(() => Save(director.FlavourIndex)) { text = "Print the labels" };
+            save.AddToClassList("web-button");
+            card.Add(save);
+            page.Add(card);
         }
 
         // ---------------------------------------------------------------- runners (0.1.9)

@@ -26,6 +26,7 @@ namespace ProteinUnderground.Audio
         MusicLoop,
         TvJingle,
         Glug,
+        BlenderLoop,
     }
 
     /// <summary>The mixer group (and volume slider) a sound belongs to. Master is above all four.</summary>
@@ -88,6 +89,7 @@ namespace ProteinUnderground.Audio
                 case SoundId.Broadcast: e.Volume = 0.75f; e.PitchJitter = 0f; break;
                 case SoundId.DayEnd: e.Volume = 0.7f; e.PitchJitter = 0f; break;
                 case SoundId.TvJingle: e.Volume = 0.8f; e.PitchJitter = 0f; break;
+                case SoundId.BlenderLoop: e.Volume = 0.6f; e.PitchJitter = 0f; break;
                 case SoundId.CashIn: e.Volume = 0.75f; e.PitchJitter = 0.04f; e.MinInterval = 0.25f; break;
                 case SoundId.CashOut: e.Volume = 0.55f; e.MinInterval = 0.15f; break;
             }

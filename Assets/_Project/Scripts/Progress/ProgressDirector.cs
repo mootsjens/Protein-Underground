@@ -28,6 +28,7 @@ namespace ProteinUnderground.Progress
         GotDusty,
         LoanTaken,
         LoanAlreadyTaken,
+        UpgradeNeedsOther,
     }
 
     /// <summary>A dusty player and when the dust wears off (game time).</summary>
@@ -138,9 +139,12 @@ namespace ProteinUnderground.Progress
         /// <summary>True when the crew has reached this rank (always true for rank 0, or before the director spawns).</summary>
         public static bool HasRank(int rank) => rank <= 0 || (Ready && Instance.Rank >= rank);
 
-        /// <summary>Whey stays out of orders until the crew is known well enough for Dmitri to deal with them.</summary>
+        /// <summary>Whey stays out of orders until the crew is known well enough for Dmitri to deal with them, and homemade powder
+        /// until they own a blender.</summary>
         public static bool IsProductAvailable(ProductDefinition product) =>
-            !Ready || product == null || product != Instance.m_Settings.Whey || Instance.Rank >= Instance.m_Settings.WheyRank;
+            !Ready || product == null
+            || (product == Instance.m_Settings.Homemade ? Has(UpgradeEffect.Blender)
+                : product != Instance.m_Settings.Whey || Instance.Rank >= Instance.m_Settings.WheyRank);
 
         public static float FridgeMultiplier => Ready ? ProgressRules.FridgeRate(1f, Instance.m_Upgrades.Value, Instance.m_Settings.Upgrades) : 1f;
 
@@ -369,6 +373,7 @@ namespace ProteinUnderground.Progress
                 case UpgradeResult.RankTooLow: return ProgressAnswer.UpgradeRankTooLow;
                 case UpgradeResult.LoanNotPaid: return ProgressAnswer.UpgradeLoanNotPaid;
                 case UpgradeResult.NotEnoughMoney: return ProgressAnswer.UpgradeNoCash;
+                case UpgradeResult.NeedsOther: return ProgressAnswer.UpgradeNeedsOther;
                 default: return ProgressAnswer.Invalid;
             }
             var upgrade = m_Settings.Upgrades[index];

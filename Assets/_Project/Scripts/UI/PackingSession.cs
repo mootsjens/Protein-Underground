@@ -306,7 +306,7 @@ namespace ProteinUnderground.UI
             m_StorePackaging = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, m_CoverIndex, storeWrappers);
             m_Practice = PackingRules.PracticeScale(PlayerPrefs.GetInt(k_PracticeKey + m_Cover.Id, 0), m_Settings);
             var product = state.Catalog.Get(slots[m_Slot].ProductIndex);
-            m_Title.text = $"PACKING {product?.DisplayName.ToUpperInvariant()} INTO {m_Cover.PluralName.ToUpperInvariant()}";
+            m_Title.text = $"PACKING {product?.SaleName.ToUpperInvariant()} INTO {m_Cover.PluralName.ToUpperInvariant()}";
             BuildUnit();
         }
 
