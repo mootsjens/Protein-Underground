@@ -25,7 +25,7 @@ namespace ProteinUnderground.Economy
 
         public static bool CanMerge(in ItemStack a, in ItemStack b, double now)
         {
-            if (a.IsEmpty || b.IsEmpty || a.ProductIndex != b.ProductIndex || a.Cover != b.Cover || a.Dust != b.Dust)
+            if (a.IsEmpty || b.IsEmpty || a.ProductIndex != b.ProductIndex || a.Cover != b.Cover || a.Dust != b.Dust || a.Extra != b.Extra)
                 return false;
             var aSpoiled = Spoilage.IsSpoiled(a, now);
             var bSpoiled = Spoilage.IsSpoiled(b, now);
@@ -38,7 +38,7 @@ namespace ProteinUnderground.Economy
         /// <param name="usable">Only the first this many slots take goods (-1: all). A container holding more than that
         /// (a backpack after its owner lost their gains) takes nothing until it is back under the limit.</param>
         public static bool TryAdd(ItemStack[] slots, int productIndex, int quantity, double spoilAt, double now, ProductCatalog catalog,
-            int cover = 0, int usable = -1, int quality = 0, int grade = 0, int dust = 0)
+            int cover = 0, int usable = -1, int quality = 0, int grade = 0, int dust = 0, int extra = 0)
         {
             var product = catalog.Get(productIndex);
             if (product == null || quantity <= 0)
@@ -48,7 +48,7 @@ namespace ProteinUnderground.Economy
             var limit = usable < 0 ? slots.Length : Math.Min(usable, slots.Length);
 
             var work = (ItemStack[])slots.Clone();
-            var incoming = ItemStack.Create(productIndex, quantity, spoilAt, cover, quality, grade, dust);
+            var incoming = ItemStack.Create(productIndex, quantity, spoilAt, cover, quality, grade, dust, extra);
             var remaining = quantity;
 
             for (var i = 0; i < limit && remaining > 0; i++)
@@ -74,7 +74,7 @@ namespace ProteinUnderground.Economy
                 if (!work[i].IsEmpty || used + product.SlotSize > limit)
                     continue;
                 var moved = Math.Min(product.MaxStack, remaining);
-                work[i] = ItemStack.Create(productIndex, moved, spoilAt, cover, quality, grade, dust);
+                work[i] = ItemStack.Create(productIndex, moved, spoilAt, cover, quality, grade, dust, extra);
                 used += product.SlotSize;
                 remaining -= moved;
             }
@@ -114,7 +114,7 @@ namespace ProteinUnderground.Economy
 
             var stack = from[fromIndex];
             var spoilAt = Spoilage.Rebase(stack.SpoilAt, now, fromRate, toRate);
-            if (!TryAdd(to, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, toUsable, stack.Quality, stack.Grade, stack.Dust))
+            if (!TryAdd(to, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, toUsable, stack.Quality, stack.Grade, stack.Dust, stack.Extra))
                 return false;
             from[fromIndex] = ItemStack.Empty;
             return true;

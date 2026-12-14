@@ -46,12 +46,14 @@ namespace ProteinUnderground.Powder
     /// what goes in and what comes out, the noise and who hears it, and the crew's brand. Clients play the hands-on job locally
     /// (<see cref="UI.BlendSession"/>) and only send requests; the rules are in <see cref="BlendRules"/>.
     /// </summary>
-    public class BlendDirector : NetworkBehaviour
+    public partial class BlendDirector : NetworkBehaviour
     {
         const ulong k_Free = ulong.MaxValue;
         const float k_TickSeconds = 0.5f;
         /// <summary>Kept with the recipes made: the crew has made something pink, and had Ron's text for it.</summary>
         const int k_MadePink = 30;
+        /// <summary>The same for the first additive bought or found.</summary>
+        const int k_GotAdditive = 29;
 
         [SerializeField] BlendSettings m_Settings;
         [SerializeField] ProductDefinition m_Milk;
@@ -71,6 +73,8 @@ namespace ProteinUnderground.Powder
         // Host only.
         int m_Recipe;
         int m_Dust;
+        int m_Added;  // the additive picked for this batch: it sets the grade and the size
+        int m_Extra;  // what the goods carry: that, or what was in the ingredients already
         bool m_MilkIn;
         float m_MilkInAt;
         float m_NextTick;
@@ -158,8 +162,8 @@ namespace ProteinUnderground.Powder
         public static bool IsBlending(ulong clientId) => Ready && Instance.m_User.Value == clientId;
 
         /// <summary>What the grade (and, for powder, the flavour) adds to or takes off the agreed price; 0 for bought goods.</summary>
-        public static int PriceChange(ProductDefinition product, int price, int grade) =>
-            Ready && IsMade(product) ? BlendRules.PriceChange(price, grade, IsHomemade(product) ? Instance.Flavour : null, Instance.m_Settings) : 0;
+        public static int PriceChange(ProductDefinition product, int price, int grade, float extraPercent = 0f) =>
+            Ready && IsMade(product) ? BlendRules.PriceChange(price, grade, IsHomemade(product) ? Instance.Flavour : null, Instance.m_Settings, extraPercent) : 0;
 
         /// <summary>Heat from selling this product, with the flavour's smell and the day's mood (0.1.25) in it.</summary>
         public static float HeatWeight(ProductDefinition product) => product == null ? 1f
@@ -205,7 +209,7 @@ namespace ProteinUnderground.Powder
         // ================================================================ requests (clients)
 
         public void RequestStart() => StartRpc();
-        public void RequestMilkIn(int recipe, int dust) => MilkInRpc(recipe, dust);
+        public void RequestMilkIn(int recipe, int dust, int extra) => MilkInRpc(recipe, dust, extra);
         public void RequestMotor(bool on) => MotorRpc(on);
         public void RequestFinish(int score) => FinishRpc(score);
         public void RequestEnd() => EndRpc();
@@ -220,10 +224,10 @@ namespace ProteinUnderground.Powder
         }
 
         [Rpc(SendTo.Server)]
-        void MilkInRpc(int recipe, int dust, RpcParams rpcParams = default)
+        void MilkInRpc(int recipe, int dust, int extra, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            Answer(sender, ServerMilkIn(sender, recipe, DustRules.CleanDose(dust)));
+            Answer(sender, ServerMilkIn(sender, recipe, DustRules.CleanDose(dust), Mathf.Max(0, extra)));
         }
 
         [Rpc(SendTo.Server)]
@@ -238,7 +242,7 @@ namespace ProteinUnderground.Powder
         {
             var sender = rpcParams.Receive.SenderClientId;
             score = Mathf.Clamp(score, 1, 100);
-            var answer = ServerFinish(sender, score, out var tubs);
+            var answer = ServerFinish(sender, ref score, out var tubs);
             Answer(sender, answer, tubs, score);
         }
 
@@ -267,7 +271,7 @@ namespace ProteinUnderground.Powder
         [Rpc(SendTo.Everyone)]
         void FirstBatchRpc(int recipe)
         {
-            var text = recipe == k_MadePink ? m_Settings?.FirstDustText : recipe == 0 ? m_Settings?.FirstBatchText : GetRecipe(recipe)?.FirstBatchText;
+            var text = recipe == k_GotAdditive ? m_Settings?.FirstAdditiveText : recipe == k_MadePink ? m_Settings?.FirstDustText : recipe == 0 ? m_Settings?.FirstBatchText : GetRecipe(recipe)?.FirstBatchText;
             if (GameState.Instance != null && !string.IsNullOrEmpty(text))
                 UI.PhoneController.PushLocalText("Big Ron", text, GameState.Instance.Now);
         }
@@ -322,34 +326,40 @@ namespace ProteinUnderground.Powder
             return 0;
         }
 
-        BlendAnswer ServerMilkIn(ulong sender, int recipeIndex, int dust)
+        BlendAnswer ServerMilkIn(ulong sender, int recipeIndex, int dust, int extra)
         {
             var state = GameState.Instance;
             var backpack = Backpack(sender);
             var recipe = GetRecipe(recipeIndex);
-            if (m_User.Value != sender || m_MilkIn || state == null || backpack == null || recipe == null)
-                return BlendAnswer.Invalid;
+            if (m_User.Value != sender || m_MilkIn || state == null || backpack == null || recipe == null || (dust > 0 && extra > 0))
+                return BlendAnswer.Invalid; // one additive per batch
             if (!AtBlender(sender))
                 return BlendAnswer.TooFar;
             var before = backpack.Snapshot();
             var slots = (ItemStack[])before.Clone();
             if (!BlendRules.TryTakeInputs(slots, recipe, state.Catalog, state.Now))
                 return BlendAnswer.NeedMilk;
-            if (!BlendRules.TryTakeDust(slots, dust, state.Catalog, state.Now, m_Settings))
+            if (!BlendRules.TryTakeDust(slots, dust, state.Catalog, state.Now, m_Settings)
+                || !AdditiveRules.TryTake(slots, extra, state.Catalog, state.Now, m_Settings))
                 return BlendAnswer.NeedDust;
-            if (!BlendRules.WillFit(slots, recipe, MadeCover(recipe), state.Now, state.Catalog, backpack.UsableSlots, m_Settings))
+            var dose = Math.Max(dust, DustRules.StrongestUsed(before, slots)); // pink powder makes pink bars
+            var carried = extra > 0 ? extra : AdditiveRules.Used(before, slots);
+            if (!BlendRules.WillFit(slots, recipe, MadeCover(recipe), state.Now, state.Catalog, backpack.UsableSlots, m_Settings,
+                    AdditiveRules.Get(extra, m_Settings)?.ExtraUnits ?? 0, dose, carried))
                 return BlendAnswer.NoRoom;
             if (!state.TrySpend(Licence))
                 return BlendAnswer.NoCash;
             backpack.ServerApply(slots);
             m_Recipe = recipeIndex;
-            m_Dust = Math.Max(dust, DustRules.StrongestUsed(before, slots)); // pink powder makes pink bars
+            m_Dust = dose;
+            m_Added = extra;
+            m_Extra = carried;
             m_MilkIn = true;
             m_MilkInAt = Time.time;
             return BlendAnswer.MilkIn;
         }
 
-        BlendAnswer ServerFinish(ulong sender, int score, out int tubs)
+        BlendAnswer ServerFinish(ulong sender, ref int score, out int tubs)
         {
             tubs = 0;
             var state = GameState.Instance;
@@ -363,12 +373,13 @@ namespace ProteinUnderground.Powder
                 return BlendAnswer.Invalid;
             if (Time.time - m_MilkInAt < recipe.MinBatchSeconds)
                 return BlendAnswer.TooFast;
-            var made = BlendRules.Yield(score, recipe, m_Settings);
+            var made = BlendRules.Yield(score, recipe, m_Settings) + (AdditiveRules.Get(m_Added, m_Settings)?.ExtraUnits ?? 0);
+            var grade = AdditiveRules.Grade(score, m_Added, m_Settings);
             var cover = MadeCover(recipe);
             var slots = backpack.Snapshot();
             var spoilAt = Spoilage.SpoilTimeForNew(state.Now, recipe.Product.ShelfLifeDays, backpack.SpoilRate);
             if (!InventoryRules.TryAdd(slots, state.Catalog.IndexOf(recipe.Product), made, spoilAt, state.Now, state.Catalog, cover,
-                    backpack.UsableSlots, cover > 0 ? score : 0, score, m_Dust))
+                    backpack.UsableSlots, cover > 0 ? score : 0, grade, m_Dust, m_Extra))
                 return BlendAnswer.NoRoom;
             backpack.ServerApply(slots);
             if (cover > 0)
@@ -377,9 +388,10 @@ namespace ProteinUnderground.Powder
             m_Motor.Value = false;
             m_Noise.Value = BlendNoise.Quiet;
             tubs = made;
+            score = grade;
             if (m_Recipe == 0)
                 m_TubsMade.Value += made;
-            if (!HasMade(m_Recipe) && m_Recipe < k_MadePink)
+            if (!HasMade(m_Recipe) && m_Recipe < k_GotAdditive)
             {
                 m_RecipesMade.Value |= 1 << m_Recipe;
                 FirstBatchRpc(m_Recipe);
@@ -447,6 +459,7 @@ namespace ProteinUnderground.Powder
             data.PowderFlavour = m_Flavour.Value;
             data.PowderTubsMade = m_TubsMade.Value;
             data.RecipesMade = m_RecipesMade.Value;
+            ServerCaptureFinds(data);
         }
 
         /// <summary>Host: the saved brand (version 12); null or an older save starts with the plain label.</summary>
@@ -460,6 +473,7 @@ namespace ProteinUnderground.Powder
             m_Flavour.Value = BlendRules.CleanFlavour(data?.PowderFlavour ?? 0, m_Settings);
             m_TubsMade.Value = Math.Max(0, data?.PowderTubsMade ?? 0);
             // A crew that made powder before 0.1.24 has had Ron's text for it.
+            ServerLoadFinds(data?.FindReady);
             m_RecipesMade.Value = (data?.RecipesMade ?? 0) | (m_TubsMade.Value > 0 ? 1 : 0);
         }
     }

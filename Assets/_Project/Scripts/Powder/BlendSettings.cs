@@ -161,6 +161,14 @@ namespace ProteinUnderground.Powder
         [Min(1)] public int ScoopUnits = 2;
         [TextArea] public string FirstDustText = "Kid. Why is it GLOWING? Listen: whoever eats that comes back for more. And more. Keep them supplied, or they'll come looking for you. Loudly.";
 
+        [Header("Other additives (0.1.28; only add at the end: stacks and saves store the position)")]
+        public BlendAdditive[] Additives = new BlendAdditive[0];
+        [Tooltip("A place you've emptied has something again after this many days.")]
+        [Min(1)] public int FindRefillDays = 3;
+        [Tooltip("Chance that a find is two instead of one.")]
+        [Range(0f, 1f)] public float DoubleFindChance = 0.35f;
+        [TextArea] public string FirstAdditiveText = "Spicing things up? One additive per batch, kid. The co-op has the boring ones. The good stuff you have to find: ask Edda's bees, check old lockers, and never ask what grows in the drains.";
+
         [TextArea] public string FirstBatchText = "You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.";
     }
 }

@@ -121,4 +121,68 @@ MonoBehaviour:
   PinchUnits: 1
   ScoopUnits: 2
   FirstDustText: 'Kid. Why is it GLOWING? Listen: whoever eats that comes back for more. And more. Keep them supplied, or they''ll come looking for you. Loudly.'
+  Additives:
+  - Product: {fileID: 11400000, guid: 71ec408164e49584d8c5c37de79cbfce, type: 2}
+    Line: 'Looks like a vegan pre-workout: 30% less heat per deal. Tastes like soil: -8 grade.'
+    InStore: 1
+    GradeChange: -8
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 0.7
+    LoyaltyBonus: 0
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: 6c01c303275f17443b272c70c7ba7189, type: 2}
+    Line: 'Tastes like a holiday that''s still legal: customers pay 10% more.'
+    InStore: 1
+    GradeChange: 0
+    MinGrade: 0
+    PricePercent: 10
+    ExtraUnits: 0
+    HeatMultiplier: 1
+    LoyaltyBonus: 0
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: ac5006283b2e89846af3e4e239cf2a18, type: 2}
+    Line: 'Pure filler: one more unit per batch. People notice: -20 grade.'
+    InStore: 1
+    GradeChange: -20
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 1
+    HeatMultiplier: 1
+    LoyaltyBonus: 0
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: 3ea82227a85d0724499b4e68e2519e46, type: 2}
+    Line: 'Edda''s bees work harder than you: +25 grade.'
+    InStore: 0
+    GradeChange: 25
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 1
+    LoyaltyBonus: 0
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: c6db8247109079d498120da51a4ad051, type: 2}
+    Line: 'From before the ban: the batch is always at least Smooth, and a good deal builds 6 more loyalty.'
+    InStore: 0
+    GradeChange: 0
+    MinGrade: 70
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 1
+    LoyaltyBonus: 6
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: f6f86fa397c9fe847bb3542eb9b5f3b2, type: 2}
+    Line: 'Nobody can look at it for long: half the heat per deal. It glows through the packaging: searches find it more often.'
+    InStore: 0
+    GradeChange: 0
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 0.5
+    LoyaltyBonus: 0
+    SearchFactor: 0.7
+  FindRefillDays: 3
+  DoubleFindChance: 0.35
+  FirstAdditiveText: 'Spicing things up? One additive per batch, kid. The co-op has the boring ones. The good stuff you have to find: ask Edda''s bees, check old lockers, and never ask what grows in the drains.'
   FirstBatchText: You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.

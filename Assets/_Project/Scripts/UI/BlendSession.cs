@@ -19,7 +19,7 @@ namespace ProteinUnderground.UI
     [RequireComponent(typeof(UIDocument))]
     public class BlendSession : MonoBehaviour
     {
-        enum Phase { Idle, Asking, Choosing, Dosing, Filling, SendingMilk, Blending, Drying, SendingResult, Result }
+        enum Phase { Idle, Asking, Choosing, Adding, Filling, SendingMilk, Blending, Drying, SendingResult, Result }
 
         static BlendSession s_Instance;
 
@@ -52,7 +52,8 @@ namespace ProteinUnderground.UI
         BlendSettings m_Settings;
         BlendRecipe m_Recipe;
         int m_RecipeIndex;
-        int m_Dose;
+        int m_Option;
+        readonly System.Collections.Generic.List<int> m_Options = new System.Collections.Generic.List<int>();
         BlendResult m_Result;
         float m_Held, m_Speed, m_Smooth, m_DryTime, m_PhaseAt, m_NextGlug;
         bool m_MotorSent, m_MilkIn;
@@ -62,8 +63,9 @@ namespace ProteinUnderground.UI
         Label m_Title, m_Instruction, m_Status, m_GaugeLabel, m_Footer;
 
         static readonly Color k_Pink = new Color(1f, 0.3f, 0.75f);
-        Color MixColor => Color.Lerp(m_Recipe.MixColor, k_Pink, m_Dose * 0.35f);
-        Color DoneColor => Color.Lerp(m_Recipe.DoneColor, k_Pink, m_Dose * 0.35f);
+        Color MixColor => Tinted(m_Recipe.MixColor);
+        Color DoneColor => Tinted(m_Recipe.DoneColor);
+        Color Tinted(Color plain) => Extra > 0 ? Color.Lerp(plain, AdditiveRules.Get(Extra, m_Settings)?.Product.UiColor ?? plain, 0.3f) : Color.Lerp(plain, k_Pink, Dose * 0.35f);
 
         static readonly Color k_Good = new Color(0.45f, 0.85f, 0.4f);
         static readonly Color k_Bad = new Color(1f, 0.42f, 0.32f);
@@ -189,7 +191,7 @@ namespace ProteinUnderground.UI
             m_Recipe = recipes[pick];
             if (recipes.Length == 1)
             {
-                ChooseDose();
+                ChooseAdditive();
                 return;
             }
             m_Pile.gameObject.SetActive(false);
@@ -242,7 +244,7 @@ namespace ProteinUnderground.UI
             if (Time.unscaledTime - m_PhaseAt > 0.25f && (DebugAuto > 0 || PrimaryPressed()))
             {
                 if (CanMake(m_Recipe))
-                    ChooseDose();
+                    ChooseAdditive();
                 else
                 {
                     m_Status.text = $"Not enough for {m_Recipe.Name.ToLowerInvariant()}: {BlendRules.Describe(m_Recipe)}.";
@@ -252,68 +254,91 @@ namespace ProteinUnderground.UI
             }
         }
 
-        /// <summary>Whether the local backpack holds the Pump Dust for this dose (0.1.27).</summary>
-        bool CanDose(int dose)
+        // The additive step: 0 nothing, 1 and 2 a dose of Pump Dust, 3 and up the other additives.
+        const int k_FirstExtra = DustRules.Scoop + 1;
+
+        int Dose => m_Option <= DustRules.Scoop ? m_Option : 0;
+        int Extra => m_Option >= k_FirstExtra ? m_Option - DustRules.Scoop : 0;
+
+        /// <summary>Whether the local backpack holds what this choice takes.</summary>
+        bool CanAdd(int option)
         {
             var state = GameState.Instance;
             var backpack = InventoryContainer.LocalBackpack;
-            return dose == 0 || (state != null && backpack != null && BlendRules.TryTakeDust(backpack.Snapshot(), dose, state.Catalog, state.Now, m_Settings));
+            if (option == 0)
+                return true;
+            if (state == null || backpack == null)
+                return false;
+            return option < k_FirstExtra
+                ? BlendRules.TryTakeDust(backpack.Snapshot(), option, state.Catalog, state.Now, m_Settings)
+                : AdditiveRules.TryTake(backpack.Snapshot(), option - DustRules.Scoop, state.Catalog, state.Now, m_Settings);
         }
 
-        /// <summary>How much Pump Dust goes in. Without any in the backpack there's nothing to choose.</summary>
-        void ChooseDose()
+        /// <summary>One additive per batch (0.1.27 Pump Dust, 0.1.28 the rest). Without any in the backpack there's nothing to choose.</summary>
+        void ChooseAdditive()
         {
-            if (!CanDose(DustRules.Pinch))
+            m_Options.Clear();
+            m_Options.Add(0);
+            if (CanAdd(DustRules.Pinch))
             {
-                m_Dose = 0;
+                m_Options.Add(DustRules.Pinch);
+                m_Options.Add(DustRules.Scoop);
+            }
+            for (var i = 0; i < m_Settings.Additives.Length; i++)
+                if (CanAdd(k_FirstExtra + i))
+                    m_Options.Add(k_FirstExtra + i);
+            if (!m_Options.Contains(m_Option) || !CanAdd(m_Option))
+                m_Option = 0;
+            if (m_Options.Count == 1)
+            {
                 StartBatch();
                 return;
             }
-            while (!CanDose(m_Dose))
-                m_Dose--;
             m_Pile.gameObject.SetActive(false);
             m_Bottle.gameObject.SetActive(false);
             m_Milk.gameObject.SetActive(false);
             m_Gauge.style.display = DisplayStyle.None;
             SetProgress(-1f);
-            SetPhase(Phase.Dosing);
-            ShowDose();
+            SetPhase(Phase.Adding);
+            ShowAdditives();
         }
 
-        void ShowDose()
+        void ShowAdditives()
         {
-            m_Title.text = "THE BLENDER  ·  PUMP DUST?";
+            m_Title.text = "THE BLENDER  ·  ANYTHING EXTRA?";
             var lines = new System.Text.StringBuilder();
-            for (var dose = 0; dose <= DustRules.Scoop; dose++)
+            foreach (var option in m_Options)
             {
-                var here = dose == m_Dose;
-                var can = CanDose(dose);
-                var what = dose == 0 ? "NONE: clean goods" : dose == DustRules.Pinch ? "A PINCH: they'll want another" : "A SCOOP: they'll want nothing else";
+                var here = option == m_Option;
+                var can = CanAdd(option);
+                var what = option == 0 ? "NOTHING" : option == DustRules.Pinch ? "PUMP DUST: A PINCH" : option == DustRules.Scoop ? "PUMP DUST: A SCOOP"
+                    : AdditiveRules.Name(option - DustRules.Scoop, m_Settings).ToUpperInvariant();
+                if (lines.Length > 0)
+                    lines.Append('\n');
                 lines.Append(here ? "<b>> " : "   ")
                      .Append(can ? string.Empty : "<color=#9A9A9A>")
                      .Append(what)
-                     .Append(dose == 0 ? string.Empty : $" ({BlendRules.DustUnits(dose, m_Settings)} from your bag)")
                      .Append(can ? string.Empty : " (not enough)</color>")
                      .Append(here ? "</b>" : string.Empty);
-                if (dose < DustRules.Scoop)
-                    lines.Append('\n');
             }
             m_Instruction.text = lines.ToString();
-            m_Status.text = "Hooked customers order more and pay more, until you let them down.  ·  Left / right: pick  ·  Click: start";
+            var about = m_Option == 0 ? "Just the goods." : Dose > 0 ? "Hooked customers order more and pay more, until you let them down."
+                : AdditiveRules.Get(Extra, m_Settings)?.Line;
+            m_Status.text = $"{about}\nLeft / right: pick  ·  Click: start";
         }
 
-        void UpdateDose()
+        void UpdateAdditive()
         {
             var step = StepPressed();
             if (step != 0)
             {
-                m_Dose = (m_Dose + step + DustRules.Scoop + 1) % (DustRules.Scoop + 1);
+                m_Option = m_Options[(m_Options.IndexOf(m_Option) + step + m_Options.Count) % m_Options.Count];
                 GameAudio.PlayLocal(SoundId.UiClick);
-                ShowDose();
+                ShowAdditives();
             }
             if (Time.unscaledTime - m_PhaseAt > 0.25f && (DebugAuto > 0 || PrimaryPressed()))
             {
-                if (CanDose(m_Dose))
+                if (CanAdd(m_Option))
                     StartBatch();
                 else
                     GameAudio.PlayLocal(SoundId.DealFailed);
@@ -368,7 +393,7 @@ namespace ProteinUnderground.UI
             switch (m_Phase)
             {
                 case Phase.Choosing: UpdateChoose(); break;
-                case Phase.Dosing: UpdateDose(); break;
+                case Phase.Adding: UpdateAdditive(); break;
                 case Phase.Filling: UpdateFill(dt); break;
                 case Phase.Blending: UpdateBlend(director, dt); break;
                 case Phase.Drying: UpdateDry(dt); break;
@@ -421,7 +446,7 @@ namespace ProteinUnderground.UI
                 m_Bottle.gameObject.SetActive(false);
                 m_Instruction.text = "Lid on...";
                 SetPhase(Phase.SendingMilk);
-                BlendDirector.Instance.RequestMilkIn(m_RecipeIndex, m_Dose);
+                BlendDirector.Instance.RequestMilkIn(m_RecipeIndex, Dose, Extra);
             }
         }
 
@@ -532,7 +557,7 @@ namespace ProteinUnderground.UI
                     m_BatchesDone++;
                     var name = BlendRules.GradeFor(grade, m_Settings).Name;
                     var wrapped = m_Recipe.MadeInCover != null ? $", wrapped as {m_Recipe.MadeInCover.PluralName}" : string.Empty;
-                    m_Instruction.text = $"{name.ToUpperInvariant()} ({grade}/100): {m_Recipe.Product.FormatAmount(tubs)} in your backpack{wrapped}{(m_Dose > 0 ? $", with {DustRules.DoseName(m_Dose)} of Pump Dust" : string.Empty)}.";
+                    m_Instruction.text = $"{name.ToUpperInvariant()} ({grade}/100): {m_Recipe.Product.FormatAmount(tubs)} in your backpack{wrapped}{(Dose > 0 ? $", with {DustRules.DoseName(Dose)} of Pump Dust" : Extra > 0 ? $", with {AdditiveRules.Name(Extra, m_Settings)}" : string.Empty)}.";
                     m_Status.text = "Click: another batch   ·   Esc: done";
                     m_Milk.gameObject.SetActive(false);
                     GameAudio.PlayLocal(grade >= 45 ? SoundId.SearchClean : SoundId.DealFailed);
@@ -565,7 +590,7 @@ namespace ProteinUnderground.UI
             BlendAnswer.TooFar => "Too far from the blender.",
             BlendAnswer.NeedMilk => m_Recipe != null ? $"A batch of {m_Recipe.Name.ToLowerInvariant()} takes {BlendRules.Describe(m_Recipe)}, fresh, from your backpack."
                 : "Bring fresh milk, eggs or whey for a batch.",
-            BlendAnswer.NeedDust => "Not enough Pump Dust in your backpack. Dmitri has more.",
+            BlendAnswer.NeedDust => "You don't have enough of that additive in your backpack.",
             BlendAnswer.NoCash => "The crew can't pay the blender licence. Very funny, Chancellor.",
             BlendAnswer.NoRoom => "No room in your backpack for the batch.",
             _ => "That didn't work.",
@@ -680,6 +705,7 @@ namespace ProteinUnderground.UI
             m_Instruction = NewLabel(banner, 19, Color.white, true);
             m_Instruction.style.whiteSpace = WhiteSpace.Normal;
             m_Status = NewLabel(banner, 15, k_Calm, true);
+            m_Status.style.whiteSpace = WhiteSpace.Normal;
             m_ProgressBack = new VisualElement { pickingMode = PickingMode.Ignore };
             m_ProgressBack.style.height = 10;
             m_ProgressBack.style.marginTop = 6;

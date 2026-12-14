@@ -484,6 +484,16 @@ the view waits for the change before showing the next carton.
 
 - `DustRules` is pure. `SalesRules.NextFresh` picks the units of a deal by dose, then by what spoils first; the grade, the packing quality, runners and the deal itself all use the same order.
 - Stacks with different doses never merge. Pink powder used as an ingredient makes pink bars.
-- Pump Dust is the last product in the catalog and isn't contraband yet.
+- Pump Dust is product 14 in the catalog and isn't contraband yet.
 - `ItemStack`, `Order` and `CustomerState` each send more fields, so 0.1.26 and 0.1.27 can't play together.
 - **Saves** are version 16: `StackSave.Dust`, and `Hook`, `CraveAt` and `Craving` per customer.
+
+## More additives (0.1.28)
+
+- `ItemStack.Extra` (sent to everyone) is the additive in a stack: 0 none, otherwise its position in `BlendSettings.Additives` + 1. Only add additives at the end of that list. Stacks with another additive never merge. Pump Dust keeps its own field, because it has a dose.
+- `BlendDirector.Additives.cs` is the host's side. Clients send `BuyAdditiveRpc(extra)` and `PickUpRpc(spot)`; the host checks the distance, cash and room, and answers only that player.
+- `m_FindReady` is a `NetworkList<int>`: per spot, the first day there's something to take. Spots only show it. The host rolls how many you find.
+- `MilkInRpc` also sends the additive. The host takes it with the ingredients and refuses Pump Dust and another additive in one batch. The grade and the extra unit are worked out on the host in `ServerFinish`.
+- Price, heat and loyalty effects are averaged over the units a deal takes (`AdditiveRules.Taken`), in player, runner and street deals.
+- Save version 17 adds `StackSave.Extra` and `FindReady`. Older saves have no additives, and every spot is full.
+- `ItemStack` sends one more field, so 0.1.27 and 0.1.28 can't play together.

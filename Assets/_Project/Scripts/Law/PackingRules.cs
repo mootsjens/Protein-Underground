@@ -207,7 +207,7 @@ namespace ProteinUnderground.Law
                 quality += Mathf.Max(0, storeBonus);
             else if (!TakeOne(wrapperWork, wrapperProduct))
                 return PackResult.NoWrapper;
-            if (!InventoryRules.TryAdd(work, unit.ProductIndex, 1, unit.SpoilAt, now, catalog, coverIndex + 1, usable, Mathf.Clamp(quality, 1, 100), unit.Grade, unit.Dust))
+            if (!InventoryRules.TryAdd(work, unit.ProductIndex, 1, unit.SpoilAt, now, catalog, coverIndex + 1, usable, Mathf.Clamp(quality, 1, 100), unit.Grade, unit.Dust, unit.Extra))
                 return PackResult.NoRoom;
             Array.Copy(work, slots, slots.Length);
             if (wrapperSlots != null)

@@ -255,7 +255,9 @@ namespace ProteinUnderground.Law
         /// With <paramref name="s"/>, the packing quality of each stack raises or lowers that protection.
         /// </summary>
         /// <param name="roll">Returns a number in [0, 1) for each disguised stack.</param>
-        public static SearchOutcome Search(ItemStack[] slots, float[] protection, Func<float> roll, bool[] contraband = null, HeatSettings s = null)
+        /// <param name="extraFactor">Per additive in the goods (0.1.28): multiplies the protection, because some of them glow.</param>
+        public static SearchOutcome Search(ItemStack[] slots, float[] protection, Func<float> roll, bool[] contraband = null, HeatSettings s = null,
+            float[] extraFactor = null)
         {
             var outcome = new SearchOutcome();
             for (var i = 0; i < slots.Length; i++)
@@ -266,6 +268,8 @@ namespace ProteinUnderground.Law
                 if (stack.IsDisguised)
                 {
                     var p = PackingRules.QualityProtection(stack.CoverIndex < protection.Length ? protection[stack.CoverIndex] : 0f, stack.PackQuality, s);
+                    if (extraFactor != null && stack.Extra > 0 && stack.Extra < extraFactor.Length)
+                        p *= extraFactor[stack.Extra];
                     if (roll() < p)
                         continue;
                 }

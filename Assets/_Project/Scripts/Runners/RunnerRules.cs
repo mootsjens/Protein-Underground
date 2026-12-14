@@ -219,7 +219,7 @@ namespace ProteinUnderground.Runners
                 if (stack.IsEmpty)
                     continue;
                 var spoilAt = Spoilage.Rebase(stack.SpoilAt, now, Spoilage.NormalRate, fridgeRate);
-                if (!InventoryRules.TryAdd(fridge, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, -1, stack.Quality, stack.Grade, stack.Dust))
+                if (!InventoryRules.TryAdd(fridge, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, -1, stack.Quality, stack.Grade, stack.Dust, stack.Extra))
                     lost += stack.Quantity;
             }
             return lost;
@@ -260,13 +260,13 @@ namespace ProteinUnderground.Runners
         /// and anything found is taken. Caught with goods: jail. Only cash on them: the cash goes, they walk.
         /// </summary>
         public static RunnerSearchResult Search(ItemStack[] carried, int cash, float stealth, float[] protection, Func<float> roll,
-            bool[] contraband, HeatSettings heat, RunnerSettings s)
+            bool[] contraband, HeatSettings heat, RunnerSettings s, float[] extraFactor = null)
         {
             if (roll() < Mathf.Clamp01(stealth) * s.TalkOutAtFullStealth)
                 return RunnerSearchResult.TalkedOut;
             if (carried != null && carried.Length > 0)
             {
-                var outcome = SearchRules.Search(carried, protection, roll, contraband, heat);
+                var outcome = SearchRules.Search(carried, protection, roll, contraband, heat, extraFactor);
                 if (outcome.Caught)
                     return RunnerSearchResult.Caught;
             }
