@@ -18,6 +18,7 @@ MonoBehaviour:
   Color: {r: 0.35, g: 0.75, b: 0.35, a: 1}
   WantedProducts:
   - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
   MinQuantity: 2
   MaxQuantity: 4
   BudgetPerOrder: 50
