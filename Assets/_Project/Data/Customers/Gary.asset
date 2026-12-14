@@ -34,6 +34,9 @@ MonoBehaviour:
   OrderLines:
   - This is a civilian request. {amount}. ${price}. {spot}, {time}. Delete this text.
   - Off duty. Hungry. {amount}, ${price}. {spot}, {time}. You didn't hear this from me.
+  SpecialLines:
+  - Hypothetically. The station has a secret brunch. Hypothetically {amount}. ${price}, ${bonus} extra for punctuality. {spot}, {time}. Burn your phone.
+  - Annual fitness test coming up. I cannot pass it on celery. {amount}, ${price}. {spot}, {time}. On time is worth ${bonus}. This is not entrapment.
   IntroLine: '{referrer} says you can keep a secret. So can I. Mostly. Eggs?'
   ThanksLine: Pleasure, citizen. Carry on. Quietly.
   AnnoyedLine: I stood in an alley for an hour. In my own district. Embarrassing.

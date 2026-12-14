@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.24-greybox)
+# Protein Underground playtest (0.1.25-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.24-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.25-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.24-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.25-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,14 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.25: special orders
+
+Customers who trust you (about two on-time deals) sometimes text a **special order**: 1 to 3 more than they usually buy, for **tomorrow**, in a 3-hour window. You have 4 in-game hours to say yes or no, and there's no haggling. On time pays the price **plus 40%** and a big loyalty boost. Late means no bonus. Not showing up costs a lot of loyalty. If they like something from the blender and it's on Flexlist, that's what they ask for, so plan tomorrow's batch. The special price is agreed the day before, so today's trend doesn't change it.
+
+## New in 0.1.25: what's hot today
+
+Every morning **Flexlist Trends** texts you what the market wants. Most days one product is hot: it sells for more and customers who like it order it more often. Some days are risky (sniffer dogs: more money, double heat) or flooded (eggs everywhere: 25% less). About one day in five is quiet. Flexlist shows today's trend at the top and the day's price on each listing, and the street offer shows it too. Use it to decide what to make at the blender in the morning. Saves are version 14.
 
 ## New in 0.1.24: shakes and protein bars
 

@@ -32,6 +32,9 @@ MonoBehaviour:
   OrderLines:
   - Shift starts soon. {amount}, ${price}. {spot}, {time}. Quietly.
   - Just woke up. It's dark somewhere. {amount}, ${price}. {spot}, {time}.
+  SpecialLines:
+  - Double shift at the kale plant. The whole line wants in. {amount}, ${price}. {spot}, {time}. ${bonus} more if I'm not left standing there.
+  - It's the plant's Kale Appreciation Day. I can't do it on kale. {amount}. {spot}, {time}. ${price}, and ${bonus} if you're punctual.
   IntroLine: '{referrer} said you''re discreet. I need protein that isn''t green.'
   ThanksLine: Good. Now I can survive another night of kale.
   AnnoyedLine: Missed you. Ate a kale bar. Never again.

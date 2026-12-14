@@ -33,6 +33,9 @@ MonoBehaviour:
   OrderLines:
   - Namaste. The universe asks for {amount}. It offers ${price}. {spot}, {time}.
   - Breathe in, {amount}. Breathe out, ${price}. {spot}, {time}.
+  SpecialLines:
+  - 'My advanced class has asked what is inside the singing bowl. We shall need {amount}. ${price}. {spot}, {time}. Punctuality is karma: ${bonus}.'
+  - I am hosting a silent retreat. Nobody will hear the shakers. {amount}, ${price}. {spot}, {time}. The universe adds ${bonus} if you flow on time.
   IntroLine: Namaste. {referrer} says you have... the forbidden smoothie ingredients.
   ThanksLine: My chakras are aligned. And my glutes.
   AnnoyedLine: I waited mindfully. Then less mindfully.

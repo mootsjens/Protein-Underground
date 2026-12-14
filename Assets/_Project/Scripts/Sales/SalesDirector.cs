@@ -11,7 +11,7 @@ namespace ProteinUnderground.Sales
     /// messages. The host generates orders, answers requests from clients and settles deals with
     /// <see cref="SalesRules"/>. Clients only read the lists and send requests.
     /// </summary>
-    public class SalesDirector : NetworkBehaviour
+    public partial class SalesDirector : NetworkBehaviour
     {
         const int k_MaxMessages = 60;
         const int k_KeepClosedOrders = 30;
@@ -381,7 +381,7 @@ namespace ProteinUnderground.Sales
             if (!Powder.BlendDirector.IsMade(product))
                 return;
             outcome.Tip = Powder.BlendDirector.PriceChange(product, order.Price, grade);
-            outcome.Payment = order.Price + outcome.Tip;
+            outcome.Payment = order.Price + outcome.Tip + outcome.Bonus;
         }
 
         static InventoryContainer FindBackpack(NetworkObject player)
@@ -402,6 +402,7 @@ namespace ProteinUnderground.Sales
             m_Orders.Clear();
             m_Messages.Clear();
             m_CustomerStates.Clear();
+            m_NextSpecialAt = now;
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
             m_NextOrderAt = new double[m_Roster.Count];
             var known = 0;
@@ -436,7 +437,7 @@ namespace ProteinUnderground.Sales
                 if (!order.IsOpen || !SalesRules.Expire(ref order, now, m_Settings))
                     continue;
                 m_Orders[i] = order;
-                ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(order.State, m_Settings));
+                ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(order, m_Settings));
                 ServerAddMessage(order.CustomerIndex, order.State == OrderState.Missed ? MessageKind.Missed : MessageKind.Ignored, order.Id, 0);
                 ServerOrderMissed?.Invoke(); // ignored texts and no-shows are both missed deals
                 m_NextOrderAt[order.CustomerIndex] = Math.Max(m_NextOrderAt[order.CustomerIndex],
@@ -454,22 +455,25 @@ namespace ProteinUnderground.Sales
             if (!SalesRules.IsOrderingHour(now, m_Settings))
                 return;
 
+            ServerTickSpecial(now);
+
             var open = 0;
             for (var i = 0; i < m_Orders.Count; i++)
             {
-                if (m_Orders[i].IsOpen)
+                if (m_Orders[i].IsOpen && !m_Orders[i].IsSpecial)
                     open++;
             }
 
             for (var c = 0; c < m_Roster.Count && open < m_Settings.MaxOpenOrders; c++)
             {
-                if (!GetCustomerState(c).Known || now < m_NextOrderAt[c] || HasOpenOrder(c) || Runners.RunnerDirector.IsEmployed(c))
+                if (!GetCustomerState(c).Known || now < m_NextOrderAt[c] || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c))
                     continue;
                 var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
-                        p => Progress.ProgressDirector.IsProductAvailable(p) && IsListed(GameState.Instance.Catalog.IndexOf(p))))
+                        p => Progress.ProgressDirector.IsProductAvailable(p) && IsListed(GameState.Instance.Catalog.IndexOf(p)),
+                        Days.DayDirector.Trend))
                 {
                     // Nothing they want is on Flexlist (or unlocked) yet: they check again later.
                     m_NextOrderAt[c] = now + SalesRules.Hours(m_Settings.FirstOrderDelayHours);
@@ -483,11 +487,13 @@ namespace ProteinUnderground.Sales
             }
         }
 
-        bool HasOpenOrder(int customerIndex)
+        /// <summary>With a time: an accepted special order far enough off doesn't count.</summary>
+        bool HasOpenOrder(int customerIndex, double now = double.MaxValue)
         {
             for (var i = 0; i < m_Orders.Count; i++)
             {
-                if (m_Orders[i].CustomerIndex == customerIndex && m_Orders[i].IsOpen)
+                if (m_Orders[i].CustomerIndex == customerIndex && m_Orders[i].IsOpen
+                    && !SpecialOrderRules.LeavesRoomForOrder(m_Orders[i], now, m_Settings))
                     return true;
             }
             return false;
@@ -603,7 +609,7 @@ namespace ProteinUnderground.Sales
                 if (officer != null && officer.gameObject != targetObject.gameObject && officer.IsOnDuty && officer.CanSee(playerPosition + Vector3.up * 1.2f))
                     watched = true;
             }
-            var total = StreetSaleRules.TotalPrice(product, tier, quantity, s);
+            var total = DemandRules.Apply(StreetSaleRules.TotalPrice(product, tier, quantity, s), Days.DayDirector.PriceFactor(product));
             var outcome = StreetSaleRules.Resolve(facts, tier, total, watched, UnityEngine.Random.value, UnityEngine.Random.value, s);
             m_LastOfferAt[key] = now;
             var customerIndex = target.CustomerIndex;

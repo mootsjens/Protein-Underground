@@ -973,17 +973,22 @@ namespace ProteinUnderground.UI
             switch (order.State)
             {
                 case OrderState.Pending:
-                    status.text = order.Countered ? $"Offer: ${order.Price}. No more haggling." : $"Offer: ${order.Price}";
+                    status.text = order.IsSpecial
+                        ? $"SPECIAL ORDER · ${order.Price} + ${order.Bonus} if on time · answer by {SalesText.Clock(order.CreatedAt + SalesRules.Hours(director.Settings.SpecialResponseHours))}"
+                        : order.Countered ? $"Offer: ${order.Price}. No more haggling." : $"Offer: ${order.Price}";
                     var buttons = new VisualElement();
                     buttons.AddToClassList("order-buttons");
                     buttons.Add(OrderButton("ACCEPT", "order-button--accept", () => director.RequestResponse(order.Id, OrderResponse.Accept), true));
-                    buttons.Add(OrderButton("+10%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter10), !order.Countered));
-                    buttons.Add(OrderButton("+25%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter25), !order.Countered));
+                    if (!order.IsSpecial)
+                    {
+                        buttons.Add(OrderButton("+10%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter10), !order.Countered));
+                        buttons.Add(OrderButton("+25%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter25), !order.Countered));
+                    }
                     buttons.Add(OrderButton("DECLINE", "order-button--decline", () => director.RequestResponse(order.Id, OrderResponse.Decline), true));
                     card.Add(buttons);
                     break;
                 case OrderState.Accepted:
-                    status.text = $"ON · ${order.Price} · {director.SpotName(order)} · {SalesText.Window(order)}";
+                    status.text = $"ON · ${order.Price}{(order.IsSpecial ? $" + ${order.Bonus} if on time" : string.Empty)} · {director.SpotName(order)} · {SalesText.Window(order)}";
                     var row = new VisualElement();
                     row.AddToClassList("order-buttons");
                     var active = Waypoint.Active && Waypoint.OrderId == order.Id;
@@ -1551,6 +1556,9 @@ namespace ProteinUnderground.UI
 
             WebText(page, "<b>Your listings</b>", "web-h1");
             WebText(page, "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts.", "web-p");
+            var trend = Days.DayDirector.Trend;
+            if (trend != null && trend.Product != null)
+                WebText(page, $"<b>Trending today:</b> {trend.Product.SaleName}, {trend.Short}.", "web-p");
             if (Progress.ProgressDirector.Has(Progress.UpgradeEffect.Blender))
                 BuildBrand(page);
 
@@ -1580,7 +1588,9 @@ namespace ProteinUnderground.UI
                     thumb.style.backgroundColor = flavour.Color;
                     WebText(body, $"<i>{flavour.Name}. {flavour.Tagline}</i>", "web-listing-meta");
                 }
-                WebText(body, $"<b>${product.BaseSellPrice}</b> / {product.UnitName}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
+                var today = DemandRules.Apply(product.BaseSellPrice, Days.DayDirector.PriceFactor(product));
+                var hot = trend != null && trend.Product == product ? $"  ·  <b>{trend.Short}</b>" : string.Empty;
+                WebText(body, $"<b>${today}</b> / {product.UnitName}{hot}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
                 WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: you need the blender setup (Bolt & Brick).</color>" : "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
                     : listed ? "<color=#2E8B3E><b>LIVE</b></color>  ·  buyers are texting"
                     : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");

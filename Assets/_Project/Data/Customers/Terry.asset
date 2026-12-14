@@ -31,6 +31,9 @@ MonoBehaviour:
   OrderLines:
   - Hi! It's Terry! Sorry! {amount}? ${price}? {spot}, {time}? Sorry!
   - Big match Saturday. {amount}, ${price}. {spot}, {time}. Is this illegal? Don't answer.
+  SpecialLines:
+  - It's Terry! Sorry! It's the cup final! Against the vegan academy! {amount}? ${price}? {spot}, {time}? ${bonus} more if you're on time! Sorry!
+  - The under-9s lost 14-0. They need {amount}. ${price}. {spot}, {time}. I'll add ${bonus} if you're on time. They're very small. Please.
   IntroLine: Hi! {referrer} gave me your number! Is this... the milk person? Sorry. Hi.
   ThanksLine: Thank you! The kids will never know. Probably.
   AnnoyedLine: I waited! Then I panicked and went home. Sorry. Not sorry. Sorry.

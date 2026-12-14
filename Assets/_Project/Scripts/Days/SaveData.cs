@@ -20,9 +20,11 @@ namespace ProteinUnderground.Days
         /// (<see cref="Base.HideoutRules.Migrate"/>).
         /// 12: homemade powder (0.1.23): the crew's brand and the grade of each tub; older saves have neither.
         /// 13: more recipes at the blender (0.1.24): which ones the crew has made; older saves have made none.
+        /// 14: special orders and daily demand (0.1.25): accepted special orders, and the seed the day's trends are drawn from;
+        /// older saves have no special orders, the first one can come straight away, and they draw a new seed.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 13;
+        public const int CurrentVersion = 14;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -81,6 +83,41 @@ namespace ProteinUnderground.Days
 
         // More blender recipes (0.1.24, version 13): a flag per recipe the crew has made at least once (bit 0 is powder).
         public int RecipesMade;
+
+        // Daily demand (0.1.25, version 14): the day's trend is drawn from the day and this, so a reloaded day keeps its trend.
+        public int DemandSeed;
+
+        // Special orders (0.1.25, version 14): the accepted ones, and when the next may come.
+        public List<SpecialOrderSave> SpecialOrders = new List<SpecialOrderSave>();
+        public double NextSpecialOrderAt;
+    }
+
+    /// <summary>An accepted special order, still to be delivered.</summary>
+    [Serializable]
+    public class SpecialOrderSave
+    {
+        public int Customer;
+        public int Product;
+        public int Quantity;
+        public int Price;
+        public int Bonus;
+        public int Spot;
+        public double CreatedAt;
+        public double WindowStart;
+        public double WindowEnd;
+
+        public static SpecialOrderSave From(in Sales.Order o) => new SpecialOrderSave
+        {
+            Customer = o.CustomerIndex, Product = o.ProductIndex, Quantity = o.Quantity, Price = o.Price, Bonus = o.Bonus,
+            Spot = o.SpotIndex, CreatedAt = o.CreatedAt, WindowStart = o.WindowStart, WindowEnd = o.WindowEnd,
+        };
+
+        public Sales.Order ToOrder(int id) => new Sales.Order
+        {
+            Id = id, CustomerIndex = Customer, ProductIndex = Product, Quantity = Quantity, Price = Price, Bonus = Bonus,
+            SpotIndex = Spot, CreatedAt = CreatedAt, WindowStart = WindowStart, WindowEnd = WindowEnd,
+            State = Sales.OrderState.Accepted, Countered = true,
+        };
     }
 
     /// <summary>A moved piece of furniture (0.1.16).</summary>

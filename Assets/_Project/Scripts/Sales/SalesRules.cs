@@ -15,6 +15,8 @@ namespace ProteinUnderground.Sales
     {
         public int Payment;
         public int Tip;
+        /// <summary>The on-time bonus of a special order.</summary>
+        public int Bonus;
         public int LoyaltyDelta;
         public bool Late;
     }
@@ -58,7 +60,7 @@ namespace ProteinUnderground.Sales
 
         public static bool TryCreateOrder(int id, int customerIndex, CustomerDefinition customer, ProductCatalog catalog,
             double now, int spotIndex, SalesSettings s, float productRoll, float quantityRoll, float priceRoll, float leadRoll,
-            out Order order, Predicate<ProductDefinition> isAvailable = null)
+            out Order order, Predicate<ProductDefinition> isAvailable = null, DemandTrend trend = null)
         {
             order = default;
             if (customer == null || customer.WantedProducts.Count == 0)
@@ -72,7 +74,9 @@ namespace ProteinUnderground.Sales
             }
             if (wanted.Count == 0)
                 return false;
-            var product = wanted[Pick(wanted.Count, productRoll)];
+            // The day's trend (0.1.25) pulls customers who want its product towards it, and moves its price.
+            var product = wanted[DemandRules.PickWanted(wanted.Count, trend != null ? wanted.IndexOf(trend.Product) : -1, productRoll,
+                trend != null ? trend.OrderBias : 0f)];
             var productIndex = catalog.IndexOf(product);
             if (productIndex < 0)
                 return false;
@@ -81,7 +85,7 @@ namespace ProteinUnderground.Sales
             var maxQ = Math.Max(minQ, customer.MaxQuantity);
             var quantity = minQ + Pick(maxQ - minQ + 1, quantityRoll);
             var factor = s.MinPriceFactor + (s.MaxPriceFactor - s.MinPriceFactor) * Clamp01(priceRoll);
-            var unitPrice = Math.Max(1, (int)Math.Round(product.BaseSellPrice * factor));
+            var unitPrice = Math.Max(1, (int)Math.Round(product.BaseSellPrice * factor * DemandRules.PriceFactor(product, trend)));
             // Stay within budget: fewer units first, then a lower price for a single unit.
             while (quantity > 1 && unitPrice * quantity > customer.BudgetPerOrder)
                 quantity--;
@@ -149,10 +153,12 @@ namespace ProteinUnderground.Sales
             return true;
         }
 
+        public static float ResponseHours(in Order order, SalesSettings s) => order.IsSpecial ? s.SpecialResponseHours : s.ResponseHours;
+
         /// <summary>Lapses unanswered orders and missed meetings. True when the state changed.</summary>
         public static bool Expire(ref Order order, double now, SalesSettings s)
         {
-            if (order.State == OrderState.Pending && now > order.CreatedAt + Hours(s.ResponseHours))
+            if (order.State == OrderState.Pending && now > order.CreatedAt + Hours(ResponseHours(order, s)))
             {
                 order.State = OrderState.Ignored;
                 return true;
@@ -274,13 +280,18 @@ namespace ProteinUnderground.Sales
             var late = now > order.WindowEnd;
             outcome.Late = late;
             outcome.Tip = late ? 0 : Tip(order.Price, share, s);
-            outcome.Payment = order.Price + outcome.Tip;
-            outcome.LoyaltyDelta = late ? s.LoyaltyLateDeal : s.LoyaltyOnTimeDeal;
+            outcome.Bonus = late ? 0 : order.Bonus;
+            outcome.Payment = order.Price + outcome.Tip + outcome.Bonus;
+            outcome.LoyaltyDelta = late ? s.LoyaltyLateDeal : order.IsSpecial ? s.LoyaltySpecialOnTime : s.LoyaltyOnTimeDeal;
             order.State = OrderState.Completed;
             return true;
         }
 
         public static int ApplyLoyalty(int loyalty, int delta) => Math.Max(0, Math.Min(MaxLoyalty, loyalty + delta));
+
+        /// <summary>Like the one below, but letting someone down on a special order hurts more.</summary>
+        public static int LoyaltyChangeFor(in Order order, SalesSettings s) =>
+            order.IsSpecial && order.State == OrderState.Missed ? s.LoyaltySpecialMissed : LoyaltyChangeFor(order.State, s);
 
         public static int LoyaltyChangeFor(OrderState newState, SalesSettings s)
         {
@@ -330,7 +341,7 @@ namespace ProteinUnderground.Sales
 
         /// <summary>True once, when an unanswered order has used up the reminder share of its answer time.</summary>
         public static bool NeedsReminder(in Order order, double now, SalesSettings s) =>
-            order.State == OrderState.Pending && s.ReminderShare > 0f && now >= order.CreatedAt + Hours(s.ResponseHours * s.ReminderShare);
+            order.State == OrderState.Pending && s.ReminderShare > 0f && now >= order.CreatedAt + Hours(ResponseHours(order, s) * s.ReminderShare);
 
         // ---------------------------------------------------------------- helpers
 
