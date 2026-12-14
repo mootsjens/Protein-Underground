@@ -136,9 +136,18 @@ namespace ProteinUnderground.World
 
         // Elliptical sections from bottom to top. An open arc can be used for layered clothing.
         public void Profile(int colour, float arc, params (float y, float width, float depth, float z)[] rings)
+            => Profile(colour, arc, null, rings);
+
+        public void Profile(int colour, float arc, System.Func<Vector3, Vector3> sculpt,
+            params (float y, float width, float depth, float z)[] rings)
         {
             Colour(colour);
             const int steps = 40;
+            Vector3 Sample(int row, float angle)
+            {
+                var ring = rings[row];
+                return sculpt(new(Mathf.Sin(angle)*ring.width,ring.y,Mathf.Cos(angle)*ring.depth+ring.z));
+            }
             for (int j = 0; j < rings.Length; j++)
             {
                 var r = rings[j];
@@ -151,7 +160,14 @@ namespace ProteinUnderground.World
                     var tangent = new Vector3(z * r.width, 0, -x * r.depth);
                     var up = new Vector3(x * (hi.width - lo.width), hi.y - lo.y, z * (hi.depth - lo.depth) + hi.z - lo.z);
                     var k = points.Count;
-                    Vertex(new(x * r.width, r.y, z * r.depth + r.z), Vector3.Cross(tangent, up).normalized);
+                    var point = new Vector3(x * r.width, r.y, z * r.depth + r.z);
+                    if (sculpt != null)
+                    {
+                        point = sculpt(point);
+                        tangent = Sample(j,a+.025f) - Sample(j,a-.025f);
+                        up = Sample(Mathf.Min(j+1,rings.Length-1),a) - Sample(Mathf.Max(0,j-1),a);
+                    }
+                    Vertex(point, Vector3.Cross(tangent, up).normalized);
                     if (j > 0 && i > 0) Quad(k - steps - 2, k - steps - 1, k, k - 1);
                 }
             }
@@ -181,7 +197,7 @@ namespace ProteinUnderground.World
             }
         }
 
-        public Transform Batch(string name)
+        public Transform Batch(string name, bool luminous = false)
         {
             var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };
             if (points.Count > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -194,7 +210,15 @@ namespace ProteinUnderground.World
             var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = paint;
+            var material = paint;
+            if (luminous)
+            {
+                material = new Material(paint) { name = name, hideFlags = HideFlags.DontSave };
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", new Color(1,.62f,.2f));
+                owned.Add(material);
+            }
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
             points.Clear(); normals.Clear(); triangles.Clear(); uv.Clear();
             Space(Vector3.zero);
             return go.transform;

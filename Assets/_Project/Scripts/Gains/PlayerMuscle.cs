@@ -21,6 +21,9 @@ namespace ProteinUnderground.Gains
         NothingToEat,
         BecameToned,
         LostGains,
+        StationOccupied,
+        YardFinished,
+        TooHeavy,
     }
 
     /// <summary>
@@ -35,8 +38,18 @@ namespace ProteinUnderground.Gains
 
         readonly NetworkVariable<float> m_Muscle = new NetworkVariable<float>();
         readonly NetworkVariable<MuscleStage> m_Stage = new NetworkVariable<MuscleStage>();
-        readonly NetworkVariable<bool> m_Training = new NetworkVariable<bool>();
+        readonly NetworkVariable<Exercise> m_Exercise = new NetworkVariable<Exercise>();
         readonly NetworkVariable<double> m_TrainingUntil = new NetworkVariable<double>();
+        readonly NetworkVariable<float> m_LastPress = new NetworkVariable<float>(-1f);
+        readonly NetworkVariable<int> m_Hits = new NetworkVariable<int>();
+        readonly NetworkVariable<int> m_LoadIndex = new NetworkVariable<int>(YardGym.Standard);
+        readonly NetworkVariable<float> m_HalfWindow = new NetworkVariable<float>();
+        // Snapshot at set start/end. Every peer can derive fatigue without per-frame writes.
+        readonly NetworkVariable<float> m_Fatigue = new NetworkVariable<float>();
+        readonly NetworkVariable<double> m_RestStarted = new NetworkVariable<double>();
+        float m_SetGain;
+        int m_LastSentRep = -1;
+        double m_LastSentSet;
 
         Transform m_Body;
         PlayerIdentity m_Identity;
@@ -49,11 +62,38 @@ namespace ProteinUnderground.Gains
 
         public float Muscle => m_Muscle.Value;
         public MuscleStage Stage => m_Stage.Value;
-        public bool IsTraining => m_Training.Value;
+        public Exercise CurrentExercise => m_Exercise.Value;
+        public bool IsTraining => CurrentExercise != Exercise.Rest;
+        public bool InYardSet => CurrentExercise is Exercise.BenchPress or Exercise.DumbbellCurl;
+        public float SetProgress => IsTraining && Settings && GameState.Instance && Settings.SetGameMinutes > 0
+            ? Mathf.Clamp01(1 - (float)((TrainingUntil - GameState.Instance.Now) * 1440 / Settings.SetGameMinutes))
+            : 0;
         public double TrainingUntil => m_TrainingUntil.Value;
+        internal float RepClock => YardGym.RepTime(CurrentExercise, SetProgress);
+        internal float LastPress => m_LastPress.Value;
+        internal int Hits => m_Hits.Value;
+        internal int LoadIndex => m_LoadIndex.Value;
+        internal float Fatigue => InYardSet
+            ? YardGym.FatigueAfter(m_Fatigue.Value, LoadIndex, Mathf.FloorToInt(RepClock))
+            : RestingFatigue();
 
-        /// <summary>Raised on the asking client with the host's answer (and a product index for <see cref="MuscleAnswer.Ate"/>).</summary>
-        public static event Action<MuscleAnswer, int> Answered;
+        float RestingFatigue()
+        {
+            var state = GameState.Instance;
+            if (!state || !state.Settings) return 0;
+            float seconds = (float)((state.Now - m_RestStarted.Value) * state.Settings.RealSecondsPerGameDay);
+            return YardGym.RecoveredFatigue(m_Fatigue.Value, seconds);
+        }
+
+        internal float RepFatigue(int rep) => YardGym.FatigueAfter(m_Fatigue.Value, LoadIndex, rep);
+        internal float ZoneFor(int rep) => YardGym.TiredWindow(m_HalfWindow.Value, RepFatigue(rep));
+        internal float WindowFor(int rep) => YardGym.TimingWindow(m_HalfWindow.Value, RepFatigue(rep));
+        internal float TargetFor(int rep) => YardGym.RepTarget(CurrentExercise, rep, TrainingUntil);
+        internal bool CleanRep(int rep) => Mathf.FloorToInt(LastPress) == rep &&
+            YardGym.OnTarget(LastPress, TargetFor(rep), WindowFor(rep));
+
+        /// <summary>The value is a product index for Ate or a successful rep count for YardFinished.</summary>
+        public static event Action<MuscleAnswer, int, float> Answered;
 
         static MuscleSettings Settings => MuscleConfig.Settings;
 
@@ -98,17 +138,21 @@ namespace ProteinUnderground.Gains
                 return;
 
             if (m_Identity != null)
+            {
                 m_Identity.SetPhysique(MuscleRules.Physique(Muscle, s));
+                if (m_Identity.Model)
+                    m_Identity.Model.Workout = InYardSet ? this : null;
+            }
             if (m_Body != null)
             {
                 // Reps: rock forward and back (the controller owns the body's height and position).
-                var rep = m_Training.Value ? Mathf.Sin(Time.time * 5f) * 14f : 0f;
+                var rep = CurrentExercise == Exercise.Garage ? Mathf.Sin(Time.time * 5f) * 14f : 0f;
                 m_Body.localRotation = Quaternion.Euler(rep, 0f, 0f);
             }
 
             if (IsOwner)
             {
-                FirstPersonController.TrainingLocked = m_Training.Value;
+                FirstPersonController.TrainingLocked = IsTraining;
                 FirstPersonController.SprintMultiplier = MuscleRules.SprintMultiplier(m_Stage.Value, s);
             }
 
@@ -123,9 +167,36 @@ namespace ProteinUnderground.Gains
 
         // ================================================================ requests
 
-        public void RequestTrain() => TrainRpc();
+        public void RequestTrain(Exercise exercise = Exercise.Garage, int load = YardGym.Standard) => TrainRpc(exercise, load);
 
         public void RequestEat() => EatRpc();
+
+        internal void TryRep()
+        {
+            if (!IsOwner || !InYardSet || SetProgress < (CurrentExercise == Exercise.BenchPress ? YardGym.RackFraction : 0f))
+                return;
+            float press = RepClock;
+            int rep = Mathf.FloorToInt(press);
+            if (rep >= YardGym.Reps || (TrainingUntil == m_LastSentSet && rep <= m_LastSentRep)) return;
+            m_LastSentSet = TrainingUntil;
+            m_LastSentRep = rep;
+            RepRpc(TrainingUntil, press);
+        }
+
+        [Rpc(SendTo.Server)]
+        void RepRpc(double setEnd, float press, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || !InYardSet ||
+                setEnd != TrainingUntil || !GameState.Instance || !Settings) return;
+            ServerTick(GameState.Instance.Now, false); // recheck range, interruptions and expiry
+            if (!InYardSet || !YardGym.CanAttempt(RepClock, press, LastPress)) return;
+            m_LastPress.Value = press;
+            if (!CleanRep(Mathf.FloorToInt(press))) return;
+            m_Hits.Value++;
+            float before = Muscle;
+            ServerAdd(YardGym.GainPerRep(Settings.GainPerSet, LoadIndex));
+            m_SetGain += Muscle - before;
+        }
 
         void OnEatPerformed(InputAction.CallbackContext context)
         {
@@ -135,12 +206,19 @@ namespace ProteinUnderground.Gains
         }
 
         [Rpc(SendTo.Server)]
-        void TrainRpc(RpcParams rpcParams = default)
+        void TrainRpc(Exercise exercise, int load, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
             if (sender != OwnerClientId)
                 return;
-            AnswerRpc(ServerTrain(), -1, RpcTarget.Single(sender, RpcTargetUse.Temp));
+            var answer = ServerTrain(exercise, load);
+            SendTrainingAnswer(answer);
+        }
+
+        void SendTrainingAnswer(MuscleAnswer answer)
+        {
+            bool yard = answer == MuscleAnswer.YardFinished;
+            AnswerRpc(answer, yard ? Hits : -1, yard ? m_SetGain : 0, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
         }
 
         [Rpc(SendTo.Server)]
@@ -150,34 +228,48 @@ namespace ProteinUnderground.Gains
             if (sender != OwnerClientId)
                 return;
             var answer = ServerEat(out var product);
-            AnswerRpc(answer, product, RpcTarget.Single(sender, RpcTargetUse.Temp));
+            AnswerRpc(answer, product, 0, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
-        void AnswerRpc(MuscleAnswer answer, int product, RpcParams rpcParams) => Answered?.Invoke(answer, product);
+        void AnswerRpc(MuscleAnswer answer, int value, float gain, RpcParams rpcParams) => Answered?.Invoke(answer, value, gain);
 
-        MuscleAnswer ServerTrain()
+        MuscleAnswer ServerTrain(Exercise exercise, int load)
         {
             var s = Settings;
             var state = GameState.Instance;
             if (s == null || state == null)
                 return MuscleAnswer.Busy;
             var now = state.Now;
-            if (m_Training.Value)
+            if (IsTraining)
             {
+                bool yard = InYardSet;
                 ServerTick(now, false);
-                m_Training.Value = false;
-                return MuscleAnswer.TrainingStopped;
+                EndTraining(now);
+                return yard ? MuscleAnswer.YardFinished : MuscleAnswer.TrainingStopped;
             }
             var heat = GetComponent<PlayerHeat>();
             if (heat != null && heat.IsBusy)
                 return MuscleAnswer.Busy;
-            var bench = GymBench.Instance;
-            if (bench == null || !InteractionRules.IsClientInRange(NetworkManager, OwnerClientId, bench.transform.position))
+            var station = YardGym.Find(exercise);
+            Component target = exercise == Exercise.Garage ? GymBench.Instance : station;
+            if (!target || !target.gameObject.activeInHierarchy ||
+                !InteractionRules.IsClientInRange(NetworkManager, OwnerClientId, target.transform.position))
                 return MuscleAnswer.TooFar;
+            if (station && station.Occupied)
+                return MuscleAnswer.StationOccupied;
             ServerTick(now, true); // settle decay up to now first, so the set starts counting from now
+            float strength = MuscleRules.Physique(Muscle, s);
+            if (station && !YardGym.CanLift(load, strength))
+                return MuscleAnswer.TooHeavy;
+            m_HalfWindow.Value = station ? YardGym.HalfWindow(load, strength) : 0;
+            if (station) m_Fatigue.Value = RestingFatigue();
             m_TrainingUntil.Value = now + s.SetGameMinutes / (24.0 * 60.0);
-            m_Training.Value = true;
+            m_LastPress.Value = -1f;
+            m_Hits.Value = 0;
+            m_LoadIndex.Value = station ? load : YardGym.Standard;
+            m_SetGain = 0;
+            m_Exercise.Value = exercise;
             return MuscleAnswer.TrainingStarted;
         }
 
@@ -204,6 +296,18 @@ namespace ProteinUnderground.Gains
 
         // ================================================================ host simulation
 
+        void EndTraining(double now)
+        {
+            if (InYardSet)
+            {
+                // A tap costs effort even if the player stops before the animation finishes.
+                int reps = Mathf.Max(Mathf.FloorToInt(RepClock), Mathf.FloorToInt(LastPress) + 1);
+                m_Fatigue.Value = YardGym.FatigueAfter(m_Fatigue.Value, LoadIndex, reps);
+                m_RestStarted.Value = Math.Min(now, TrainingUntil);
+            }
+            m_Exercise.Value = Exercise.Rest;
+        }
+
         /// <summary>Host: muscle up to <paramref name="now"/>: training adds, otherwise it decays.</summary>
         public void ServerTick(double now, bool force)
         {
@@ -216,25 +320,35 @@ namespace ProteinUnderground.Gains
                 return;
             }
             var heat = GetComponent<PlayerHeat>();
-            if (m_Training.Value && heat != null && heat.IsBusy)
-                m_Training.Value = false; // an officer interrupted the set
+            if (IsTraining && heat != null && heat.IsBusy)
+                EndTraining(now); // an officer interrupted the set
+            if (InYardSet)
+            {
+                var gym = YardGym.Find(CurrentExercise);
+                if (!gym || !gym.isActiveAndEnabled ||
+                    !InteractionRules.IsClientInRange(NetworkManager, OwnerClientId, gym.transform.position))
+                    EndTraining(now);
+            }
             var elapsed = now - m_LastTickAt;
-            if (elapsed <= 0 || (elapsed < 1.0 / (24 * 60) && !force && !m_Training.Value))
+            if (elapsed <= 0 || (elapsed < 1.0 / (24 * 60) && !force && !IsTraining))
                 return;
             m_LastTickAt = now;
 
             var muscle = m_Muscle.Value;
-            if (m_Training.Value)
+            if (IsTraining)
             {
                 var until = Math.Min(now, m_TrainingUntil.Value);
                 var trainedFrom = now - elapsed;
                 var trained = Math.Max(0, until - trainedFrom);
-                muscle = MuscleRules.Gain(muscle, MuscleRules.TrainingGain(trained * 24 * 60, s), s);
+                // Yard gains are awarded immediately by RepRpc, never by elapsed time.
+                if (!InYardSet)
+                    muscle = MuscleRules.Gain(muscle, MuscleRules.TrainingGain(trained * 24 * 60, s), s);
                 muscle = MuscleRules.Decay(muscle, (elapsed - trained) * 24, s);
                 if (now >= m_TrainingUntil.Value)
                 {
-                    m_Training.Value = false;
-                    AnswerRpc(MuscleAnswer.TrainingDone, -1, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+                    var answer = InYardSet ? MuscleAnswer.YardFinished : MuscleAnswer.TrainingDone;
+                    EndTraining(now);
+                    SendTrainingAnswer(answer);
                 }
             }
             else
@@ -247,11 +361,11 @@ namespace ProteinUnderground.Gains
         /// <summary>Host: stops a set at the end of the day (it counts up to then).</summary>
         public void ServerStopTraining()
         {
-            if (IsServer && m_Training.Value)
+            if (IsServer && IsTraining)
             {
                 if (GameState.Instance != null)
                     ServerTick(GameState.Instance.Now, true);
-                m_Training.Value = false;
+                EndTraining(GameState.Instance ? GameState.Instance.Now : TrainingUntil);
             }
         }
 
@@ -267,6 +381,8 @@ namespace ProteinUnderground.Gains
         {
             if (!IsServer || Settings == null)
                 return;
+            m_Exercise.Value = Exercise.Rest;
+            m_Fatigue.Value = 0;
             m_Stage.Value = toned ? MuscleStage.Toned : MuscleStage.Noodle;
             m_LastTickAt = double.NaN;
             ServerSet(muscle);
@@ -286,7 +402,7 @@ namespace ProteinUnderground.Gains
                 return;
             m_Stage.Value = after;
             ApplyBackpackSlots();
-            AnswerRpc(after == MuscleStage.Toned ? MuscleAnswer.BecameToned : MuscleAnswer.LostGains, -1,
+            AnswerRpc(after == MuscleStage.Toned ? MuscleAnswer.BecameToned : MuscleAnswer.LostGains, -1, 0,
                 RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
         }
 

@@ -32,6 +32,109 @@ namespace ProteinUnderground.Tests
 
         // --- Gain and decay ---
 
+        [TestCase(Exercise.BenchPress)]
+        [TestCase(Exercise.DumbbellCurl)]
+        public void YardTiming_TracksEachTurnaround(Exercise exercise)
+        {
+            float half = YardGym.HalfWindow(3, .65f);
+            for (int rep = 0; rep < YardGym.Reps; rep++)
+            {
+                float target = YardGym.RepTarget(exercise, rep, .345);
+                Assert.AreEqual(target, YardGym.RepTarget(exercise, rep, .345));
+                Assert.AreNotEqual(target, YardGym.RepTarget(exercise, rep + 1, .345));
+                float centre = rep + target;
+                Assert.IsTrue(YardGym.OnTarget(centre, target, half));
+                Assert.IsTrue(YardGym.OnTarget(centre - half, target, half));
+                Assert.IsTrue(YardGym.OnTarget(centre + half, target, half));
+                Assert.IsFalse(YardGym.OnTarget(centre - half - .001f, target, half));
+                Assert.IsFalse(YardGym.OnTarget(centre + half + .001f, target, half));
+            }
+        }
+
+        [TestCase(0, 0f)]
+        [TestCase(1, .15f)]
+        [TestCase(2, .40f)]
+        [TestCase(3, .65f)]
+        public void YardWeights_StrengthUnlocksAndWidensWindow(int load, float threshold)
+        {
+            Assert.IsFalse(YardGym.CanLift(load, threshold - .001f));
+            Assert.IsTrue(YardGym.CanLift(load, threshold));
+            var half = YardGym.HalfWindow(load, threshold);
+            var mastered = YardGym.HalfWindow(load, 1f);
+            Assert.Greater(mastered, half);
+            float tap = .5f + (half + mastered) / 2;
+            Assert.IsFalse(YardGym.OnTarget(tap, .5f, half));
+            Assert.IsTrue(YardGym.OnTarget(tap, .5f, mastered));
+        }
+
+        [Test]
+        public void YardWeights_TighterWindowsPayMore()
+        {
+            Assert.IsFalse(YardGym.ValidLoad(-1));
+            Assert.IsFalse(YardGym.ValidLoad(YardGym.LoadCount));
+            Assert.AreEqual(0f, YardGym.GainPerRep(8, 99));
+            Assert.AreEqual(.8f, YardGym.GainPerRep(8, YardGym.Standard));
+            for (int load = 1; load < YardGym.LoadCount; load++)
+            {
+                Assert.Greater(YardGym.GainPerRep(8, load), YardGym.GainPerRep(8, load - 1));
+                Assert.Less(YardGym.HalfWindow(load, 1), YardGym.HalfWindow(load - 1, 1));
+            }
+            Assert.Less(YardGym.HalfWindow(3, 1), .05f);
+        }
+
+        [Test]
+        public void YardFatigue_StacksAcrossSetsAndRecoversOverTime()
+        {
+            float light = YardGym.FatigueAfter(0, 0, 10);
+            float heavy = YardGym.FatigueAfter(0, 3, 10);
+            Assert.AreEqual(.4f, light, .0001f);
+            Assert.AreEqual(.7f, heavy, .0001f);
+            Assert.AreEqual(1f, YardGym.FatigueAfter(heavy, 0, 10));
+            Assert.AreEqual(.5f, YardGym.RecoveredFatigue(heavy, 6), .0001f);
+            Assert.AreEqual(0f, YardGym.RecoveredFatigue(heavy, 22));
+            float fresh = YardGym.HalfWindow(3, .65f);
+            Assert.IsTrue(YardGym.OnTarget(.512f, .5f, fresh));
+            Assert.IsFalse(YardGym.OnTarget(.512f, .5f, YardGym.TiredWindow(fresh, heavy)));
+            Assert.AreEqual(fresh * .45f, YardGym.TiredWindow(fresh, 1), .000001f);
+            Assert.AreEqual(fresh / 4, YardGym.TimingWindow(fresh, 1), .000001f);
+        }
+
+        [TestCase(.325f)]
+        [TestCase(.5f)]
+        [TestCase(.675f)]
+        public void YardFatigue_MarkerAndScoringAgreeAcrossTrack(float target)
+        {
+            const float fresh = .085f;
+            foreach (float fatigue in new[] { 0f, .25f, .5f, .75f, 1f })
+            {
+                float half = YardGym.TimingWindow(fresh, fatigue);
+                float zone = YardGym.TiredWindow(fresh, fatigue);
+                Assert.AreEqual(target, YardGym.MarkerPhase(target, target, fatigue));
+                Assert.AreEqual(target + zone, YardGym.MarkerPhase(target + half, target, fatigue), .000001f);
+                Assert.AreEqual(target - zone, YardGym.MarkerPhase(target - half, target, fatigue), .000001f);
+                float previous = -1;
+                for (int i = 0; i <= 1000; i++)
+                {
+                    float phase = i / 1000f;
+                    float marker = YardGym.MarkerPhase(phase, target, fatigue);
+                    Assert.Greater(marker, previous);
+                    Assert.AreEqual(YardGym.OnTarget(phase, target, half), YardGym.OnTarget(marker, target, zone));
+                    previous = marker;
+                }
+            }
+        }
+
+        [Test]
+        public void YardTiming_OnePressPerRepWithLimitedNetworkDelay()
+        {
+            Assert.IsTrue(YardGym.CanAttempt(.57f, .57f, -1f));
+            Assert.IsFalse(YardGym.CanAttempt(.57f, .57f, .15f));
+            Assert.IsTrue(YardGym.CanAttempt(1.51f, 1.43f, .15f));
+            Assert.IsFalse(YardGym.CanAttempt(1.7f, 1.43f, .15f));
+            Assert.IsFalse(YardGym.CanAttempt(1.1f, 1.43f, .15f));
+            Assert.IsFalse(YardGym.CanAttempt(10, 10, 9.43f));
+        }
+
         [Test]
         public void Training_AFullSetGivesGainPerSet()
         {

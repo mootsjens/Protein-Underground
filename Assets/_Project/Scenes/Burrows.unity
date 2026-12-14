@@ -1242,6 +1242,7 @@ GameObject:
   - component: {fileID: 34577498}
   - component: {fileID: 34577497}
   - component: {fileID: 34577496}
+  - component: {fileID: 34577499}
   m_Layer: 0
   m_Name: BigRon
   m_TagString: Untagged
@@ -1249,6 +1250,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &34577499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34577495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dda411d721034633af4fd759799302d1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.BigRonModel
 --- !u!114 &34577496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -88319,6 +88332,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1790250872}
+  - component: {fileID: 1790250873}
   m_Layer: 0
   m_Name: RonsOffice
   m_TagString: Untagged
@@ -88326,6 +88340,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1790250873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790250871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbaaf0ff790432f8b85385aad4bb499, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.RonsOffice
 --- !u!4 &1790250872
 Transform:
   m_ObjectHideFlags: 0

@@ -52,6 +52,18 @@
     border-radius: 4px;
 }
 
+.fatigue-text {
+    margin-top: 5px;
+    font-size: 15px;
+    color: rgb(255, 192, 134);
+}
+
+.fatigue-fill {
+    height: 100%;
+    background-color: rgb(255, 119, 76);
+    border-radius: 4px;
+}
+
 .muscle-hint {
     margin-top: 4px;
     font-size: 13px;
@@ -72,6 +84,105 @@
     border-radius: 10px;
     color: rgb(255, 190, 90);
 }
+
+.rep-panel {
+    top: 6%;
+    background-color: rgba(26, 22, 16, 0.94);
+}
+
+.rep-score {
+    font-size: 20px;
+    color: rgb(255, 190, 90);
+}
+
+.rep-track {
+    height: 16px;
+    margin: 10px 8px;
+    background-color: rgb(80, 74, 66);
+    border-radius: 8px;
+}
+
+.rep-zone {
+    position: absolute;
+    height: 100%;
+    background-color: rgb(91, 208, 124);
+    border-radius: 4px;
+}
+
+.rep-cursor {
+    position: absolute;
+    top: -5px;
+    width: 4px;
+    height: 26px;
+    margin-left: -2px;
+    background-color: white;
+    border-width: 1px;
+    border-color: rgb(28, 24, 20);
+    border-radius: 4px;
+}
+
+.rep-cue {
+    font-size: 17px;
+    color: rgb(255, 245, 220);
+}
+
+.weight-panel {
+    max-width: 96%;
+    background-color: rgb(45, 32, 59);
+    border-color: rgb(255, 179, 49);
+    -unity-text-align: middle-center;
+}
+
+.weight-kicker {
+    font-size: 15px;
+    color: rgb(223, 184, 252);
+    letter-spacing: 2px;
+}
+
+.weight-panel .menu-subtitle {
+    margin-bottom: 4px;
+    color: rgb(225, 214, 240);
+}
+
+.weight-option {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 78px;
+    margin: 0 4px;
+    font-size: 21px;
+    color: white;
+    background-color: rgb(84, 60, 106);
+    border-radius: 9px;
+    border-width: 2px;
+    border-color: rgb(126, 94, 154);
+}
+
+.weight-option:hover { border-color: white; }
+.weight-option:disabled {
+    background-color: rgb(50, 43, 61);
+    border-color: rgb(94, 80, 109);
+    color: rgb(214, 197, 224);
+    opacity: 1;
+}
+.weight-option.weight-picked {
+    color: rgb(50, 31, 55);
+    background-color: rgb(255, 184, 61);
+    border-color: rgb(255, 224, 140);
+}
+
+.weight-reward {
+    margin-top: 18px;
+    font-size: 21px;
+    color: rgb(255, 221, 141);
+}
+
+.weight-hint {
+    margin: 6px 0;
+    font-size: 16px;
+    color: rgb(225, 214, 240);
+}
+
+.weight-panel .game-button { margin: 4px; font-size: 18px; }
 
 .muscle-notice {
     position: absolute;
