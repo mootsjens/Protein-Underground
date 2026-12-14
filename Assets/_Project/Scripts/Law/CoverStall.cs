@@ -25,16 +25,11 @@ namespace ProteinUnderground.Law
             get
             {
                 var cover = Cover;
-                var state = GameState.Instance;
-                var backpack = InventoryContainer.LocalBackpack;
                 if (cover == null)
                     return string.Empty;
-                var carried = state != null && backpack != null && cover.Wrapper != null
-                    ? DisguiseRules.CountUnits(backpack.Snapshot(), state.Catalog.IndexOf(cover.Wrapper))
-                    : 0;
                 var price = DisguiseDirector.Instance.BundlePrice(m_CoverIndex, m_AtFarm);
                 var line = string.IsNullOrEmpty(m_Line) ? string.Empty : $"\n{m_Line}";
-                return $"Buy {cover.BundleSize} empty {cover.PluralName} (${price})  ·  you carry {carried}{line}";
+                return $"Buy {cover.BundleSize} empty {cover.PluralName} (${price}){line}";
             }
         }
 

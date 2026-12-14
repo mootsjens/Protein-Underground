@@ -7,7 +7,7 @@
                 <ui:Label text="DEALS" class="deals-title" picking-mode="Ignore" />
                 <ui:VisualElement name="dealsList" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label name="phoneHint" text="Tab: phone  ·  M: map" class="phone-hint" picking-mode="Ignore" />
+            <ui:Label name="phoneHint" text="" class="phone-hint" picking-mode="Ignore" />
             <ui:VisualElement name="waypointMarker" class="waypoint hidden" picking-mode="Ignore">
                 <ui:VisualElement name="waypointArrow" class="waypoint-arrow" picking-mode="Ignore" />
                 <ui:Label name="waypointLabel" text="" class="waypoint-label" picking-mode="Ignore" />

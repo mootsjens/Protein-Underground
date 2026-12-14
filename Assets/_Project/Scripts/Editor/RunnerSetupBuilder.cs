@@ -166,7 +166,7 @@ namespace ProteinUnderground.Editor
             HeatSetupBuilder.Part(go.transform, PrimitiveType.Cylinder, "Tin", new Vector3(0f, 1.15f, -0.12f), new Vector3(0.24f, 0.07f, 0.24f), tinMat);
             HeatSetupBuilder.Part(go.transform, PrimitiveType.Cylinder, "Lid", new Vector3(0f, 1.23f, -0.12f), new Vector3(0.25f, 0.01f, 0.25f),
                 HeatSetupBuilder.LoadOrCreateMaterial("GB_Metal", new Color(0.55f, 0.58f, 0.6f)));
-            var label = HeatSetupBuilder.Label(go.transform, "WAGE TIN\n(runners)", new Vector3(0f, 1.55f, -0.15f), 0.012f, new Color(1f, 0.85f, 0.5f));
+            var label = HeatSetupBuilder.Label(go.transform, "WAGE TIN", new Vector3(0f, 1.55f, -0.15f), 0.012f, new Color(1f, 0.85f, 0.5f));
             label.gameObject.AddComponent<NameTag>();
             var reach = new GameObject("Reach");
             reach.transform.SetParent(go.transform, false);

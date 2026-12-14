@@ -59,7 +59,7 @@ namespace ProteinUnderground.Editor
                 Trend(powder, 1.2f, 0.2f, 2f, "+20%, double heat",
                     "Ministry sniffer dogs are on the streets. Homemade powder pays 20% more today, but every deal draws twice the heat."),
                 Trend(eggs, 0.75f, 0f, 1f, "-25% today",
-                    "Granny Edda's cousin flooded the market with eggs. Eggs sell for 25% less today. Sell something else."),
+                    "Granny Edda's cousin flooded the market with eggs. Eggs sell for 25% less today."),
                 Trend(shake, 0.8f, 0f, 0.5f, "-20%, half heat",
                     "The Ministry is pushing 'Kale Shake Week'. Shakes look like everyone else's: 20% cheaper, but half the heat today."),
             };

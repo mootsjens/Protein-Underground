@@ -184,7 +184,7 @@ namespace ProteinUnderground.UI
                     pick = (m_RecipeIndex + i) % recipes.Length;
             if (pick < 0)
             {
-                Leave(m_BatchesDone > 0 ? "Nothing left to blend. Pack the batch before you carry it anywhere." : "You don't have the goods for a batch.");
+                Leave(m_BatchesDone > 0 ? "Nothing left to blend." : "You don't have the goods for a batch.");
                 return;
             }
             m_RecipeIndex = pick;
@@ -225,9 +225,8 @@ namespace ProteinUnderground.UI
                     lines.Append('\n');
             }
             m_Instruction.text = lines.ToString();
-            var extra = m_Recipe.MadeInCover != null ? $"Comes out wrapped as {m_Recipe.MadeInCover.PluralName}: nothing to pack. " : string.Empty;
-            var keeps = m_Recipe.Product.NeverSpoils ? "keeps forever" : m_Recipe.Product.ShelfLifeDays < 1.5f ? "spoils in a day, sell it fast" : $"keeps {m_Recipe.Product.ShelfLifeDays:0} days";
-            m_Status.text = $"{extra}${m_Recipe.Product.BaseSellPrice} each, {keeps}.  ·  Left / right: pick  ·  Click: start";
+            var keeps = m_Recipe.Product.NeverSpoils ? "keeps forever" : m_Recipe.Product.ShelfLifeDays < 1.5f ? "keeps 1 day" : $"keeps {m_Recipe.Product.ShelfLifeDays:0} days";
+            m_Status.text = $"${m_Recipe.Product.BaseSellPrice} each, {keeps}";
         }
 
         void UpdateChoose()
@@ -322,9 +321,9 @@ namespace ProteinUnderground.UI
                      .Append(here ? "</b>" : string.Empty);
             }
             m_Instruction.text = lines.ToString();
-            var about = m_Option == 0 ? "Just the goods." : Dose > 0 ? "Hooked customers order more and pay more, until you let them down."
+            var about = m_Option == 0 ? string.Empty : Dose > 0 ? "Hooked customers order more and pay more."
                 : AdditiveRules.Get(Extra, m_Settings)?.Line;
-            m_Status.text = $"{about}\nLeft / right: pick  ·  Click: start";
+            m_Status.text = about;
         }
 
         void UpdateAdditive()
@@ -353,7 +352,7 @@ namespace ProteinUnderground.UI
             m_Held = m_Speed = m_Smooth = m_DryTime = 0f;
             m_MilkIn = false;
             m_Title.text = $"THE BLENDER  ·  {RecipeTitle(m_Recipe, BlendDirector.Instance).ToUpperInvariant()}";
-            m_Instruction.text = $"{StepTag(1)}  FILL: hold to pour {m_Recipe.FillWhat}. It comes faster the longer you hold. Let go at the green line.";
+            m_Instruction.text = $"{StepTag(1)}  FILL: hold, let go at the green line.";
             m_Pile.gameObject.SetActive(false);
             m_Bottle.gameObject.SetActive(true);
             Tint(m_Milk, MixColor);
@@ -385,7 +384,7 @@ namespace ProteinUnderground.UI
             if (CancelPressed())
             {
                 Leave(m_MilkIn ? $"You walk away from the blender. The {m_Recipe?.FillWhat ?? "mix"} in the jug is wasted."
-                    : m_BatchesDone > 0 ? "Blender off. Pack the batch before you carry it anywhere." : string.Empty);
+                    : m_BatchesDone > 0 ? "Blender off." : string.Empty);
                 return;
             }
             m_Status.style.color = k_Calm;
@@ -438,7 +437,7 @@ namespace ProteinUnderground.UI
             SetValue(level, Mathf.Abs(m_Result.Fill - s.FillTarget) <= s.FillTolerance ? k_Good : Color.white);
 
             var over = m_Result.Fill > s.FillTarget + s.FillTolerance;
-            m_Status.text = m_Result.Fill < 0.3f ? $"A batch takes {BlendRules.Describe(m_Recipe)}" : over ? "Past the line! Runny in, runny out." : "Nearly there...";
+            m_Status.text = m_Result.Fill < 0.3f ? string.Empty : over ? "Past the line! Runny in, runny out." : "Nearly there...";
             // Letting go well short of the line is just a pause; near it (or brimming over) the lid goes on.
             if (m_Result.Fill >= s.FillMax || (!held && m_Result.Fill >= s.FillTarget - 0.15f))
             {
@@ -471,7 +470,7 @@ namespace ProteinUnderground.UI
 
             if (director.Noise == BlendNoise.Officer)
             {
-                m_Status.text = "AN OFFICER CAN HEAR THAT! Let go until they've walked on.";
+                m_Status.text = "AN OFFICER CAN HEAR THAT!";
                 m_Status.style.color = k_Bad;
             }
             else if (director.Noise == BlendNoise.Neighbours)
@@ -549,7 +548,7 @@ namespace ProteinUnderground.UI
                     if (m_Phase != Phase.SendingMilk)
                         break;
                     m_MilkIn = true;
-                    m_Instruction.text = $"{StepTag(2)}  BLEND: hold for speed, let go to slow down. Stay in the green. It's loud: let go if an officer comes by.";
+                    m_Instruction.text = $"{StepTag(2)}  BLEND: stay in the green.";
                     SetPhase(Phase.Blending);
                     break;
                 case BlendAnswer.Made:
@@ -585,12 +584,12 @@ namespace ProteinUnderground.UI
 
         string Explain(BlendAnswer answer) => answer switch
         {
-            BlendAnswer.InUse => "Someone is already blending. Keep watch for them.",
+            BlendAnswer.InUse => "Someone is already blending.",
             BlendAnswer.Busy => "You're busy with something else.",
             BlendAnswer.TooFar => "Too far from the blender.",
-            BlendAnswer.NeedMilk => m_Recipe != null ? $"A batch of {m_Recipe.Name.ToLowerInvariant()} takes {BlendRules.Describe(m_Recipe)}, fresh, from your backpack."
+            BlendAnswer.NeedMilk => m_Recipe != null ? $"{m_Recipe.Name} takes {BlendRules.Describe(m_Recipe)}."
                 : "Bring fresh milk, eggs or whey for a batch.",
-            BlendAnswer.NeedDust => "You don't have enough of that additive in your backpack.",
+            BlendAnswer.NeedDust => "Not enough of that additive.",
             BlendAnswer.NoCash => "The crew can't pay the blender licence. Very funny, Chancellor.",
             BlendAnswer.NoRoom => "No room in your backpack for the batch.",
             _ => "That didn't work.",
@@ -751,7 +750,7 @@ namespace ProteinUnderground.UI
             m_Footer.style.left = m_Footer.style.right = 0;
             m_Footer.style.bottom = 118;
             m_Footer.style.unityTextAlign = TextAnchor.MiddleCenter;
-            m_Footer.text = "Hold click / Space / A   ·   Esc / B: leave (what's in the jug is wasted)";
+            m_Footer.text = "Hold click / Space / A   ·   Esc / B: leave";
             root.Add(m_Panel);
             m_Panel.style.display = DisplayStyle.None;
         }

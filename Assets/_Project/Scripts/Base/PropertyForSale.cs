@@ -31,13 +31,13 @@ namespace ProteinUnderground.Base
                     case UpgradeResult.AlreadyOwned:
                         return $"{m_PlaceName} is yours";
                     case UpgradeResult.LoanNotPaid:
-                        return $"FOR SALE: {m_PlaceName}, ${entry.Cost}. The landlord won't talk to you while you owe Big Ron";
+                        return $"FOR SALE: {m_PlaceName}, ${entry.Cost}. Pay off Big Ron first";
                     case UpgradeResult.RankTooLow:
-                        return $"FOR SALE: {m_PlaceName}, ${entry.Cost}. The landlord wants a name on the street first (rank {ProgressRules.RankName(entry.RequiredRank, director.Settings.Ranks)})";
+                        return $"FOR SALE: {m_PlaceName}, ${entry.Cost}. Needs rank {ProgressRules.RankName(entry.RequiredRank, director.Settings.Ranks)}";
                     case UpgradeResult.NotEnoughMoney:
-                        return $"FOR SALE: {m_PlaceName}, ${entry.Cost} (the crew has ${state.Cash})";
+                        return $"FOR SALE: {m_PlaceName}, ${entry.Cost}";
                     default:
-                        return $"Buy {m_PlaceName} for ${entry.Cost} (crew cash)";
+                        return $"Buy {m_PlaceName} for ${entry.Cost}";
                 }
             }
         }

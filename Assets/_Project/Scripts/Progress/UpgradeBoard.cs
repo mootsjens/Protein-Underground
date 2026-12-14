@@ -17,13 +17,7 @@ namespace ProteinUnderground.Progress
                 var director = ProgressDirector.Instance;
                 if (director == null || director.Settings == null)
                     return string.Empty;
-                var owned = 0;
-                for (var i = 0; i < director.Settings.Upgrades.Count; i++)
-                {
-                    if (director.Owns(i))
-                        owned++;
-                }
-                return $"Upgrade board  ·  {owned}/{director.Settings.Upgrades.Count} bought";
+                return "Upgrade board";
             }
         }
 

@@ -119,22 +119,20 @@ namespace ProteinUnderground.UI
             for (int i = 0; i < m_Options.Length; i++)
                 m_Options[i].EnableInClassList("weight-picked", i == load);
             float gain = YardGym.GainPerRep(MuscleConfig.Settings.GainPerSet, load);
-            m_Reward.text = $"+{gain:0.##} muscle per clean rep   ·   {YardGym.Reps} reps";
+            m_Reward.text = $"{YardGym.Reps} reps";
             PreviewFatigue();
         }
 
         static string RestText(float fatigue) =>
-            $"Fatigue {Mathf.CeilToInt(100 * fatigue)}%   ·   Full recovery in {Mathf.CeilToInt(YardGym.RecoverySeconds * fatigue)}s";
+            $"Fatigue {Mathf.CeilToInt(100 * fatigue)}%";
 
         void PreviewFatigue()
         {
             float fatigue = PlayerMuscle.Local.Fatigue;
             float fresh = YardGym.HalfWindow(m_Load, MuscleRules.Physique(m_PickerMuscle, MuscleConfig.Settings));
             float half = YardGym.TiredWindow(fresh, fatigue);
-            float lastFatigue = YardGym.FatigueAfter(fatigue, m_Load, YardGym.Reps - 1);
-            float last = YardGym.TiredWindow(fresh, lastFatigue);
             ShowZone(m_PreviewZone, YardGym.Target(m_Station.Kind), half);
-            m_Timing.text = $"First to last rep   ·   Zone {200 * half:0.#}% to {200 * last:0.#}%   ·   Speed {YardGym.MarkerSpeed(fatigue):0.00}x to {YardGym.MarkerSpeed(lastFatigue):0.00}x";
+            m_Timing.style.display = DisplayStyle.None;
             m_Rest.text = fatigue > 0 ? RestText(fatigue) : "Fully rested";
         }
 
@@ -201,7 +199,7 @@ namespace ProteinUnderground.UI
             m_Stage.text = toned ? "TONED" : "NOODLE";
             m_Stage.EnableInClassList("muscle-stage--toned", toned);
             m_Value.text = toned
-                ? $"{muscle.Muscle:0}/{s.MaxMuscle:0}  (below {s.NoodleBelow:0}: Noodle)"
+                ? $"{muscle.Muscle:0}/{s.MaxMuscle:0}"
                 : $"{muscle.Muscle:0}/{s.TonedAt:0} to Toned";
             var fraction = toned ? muscle.Muscle / s.MaxMuscle : muscle.Muscle / Mathf.Max(1f, s.TonedAt);
             m_Fill.style.width = Length.Percent(Mathf.Clamp01(fraction) * 100f);
@@ -211,7 +209,7 @@ namespace ProteinUnderground.UI
             SetVisible(m_FatiguePanel, muscle.InYardSet || fatigue > 0);
             if (muscle.InYardSet || fatigue > 0)
             {
-                m_FatigueText.text = muscle.InYardSet ? $"Fatigue {fatigue:0%}   ·   Speed {YardGym.MarkerSpeed(fatigue):0.00}x" : RestText(fatigue);
+                m_FatigueText.text = RestText(fatigue);
                 m_FatigueFill.style.width = Length.Percent(100 * fatigue);
             }
             SetVisible(m_Training, muscle.CurrentExercise == Exercise.Garage);
@@ -220,7 +218,7 @@ namespace ProteinUnderground.UI
             else if (muscle.IsTraining)
             {
                 var minutes = Mathf.Max(0, Mathf.CeilToInt((float)((muscle.TrainingUntil - state.Now) * 1440.0)));
-                m_Training.text = $"DOING REPS…  {minutes} min left\n<size=17>Use the bench again to stop</size>";
+                m_Training.text = $"DOING REPS…  {minutes} min left";
             }
 
             if (Time.unscaledTime >= m_NextRefresh)
@@ -252,7 +250,7 @@ namespace ProteinUnderground.UI
             else if (YardGym.OnTarget(clock, target, half))
                 m_Cue.text = "<color=#82ED98>NOW!   [Space] / [A]</color>";
             else
-                m_Cue.text = "Tap [Space] / [A] once in the green";
+                m_Cue.text = string.Empty;
         }
 
         static string HintText(GameState state, MuscleSettings s)
@@ -262,15 +260,15 @@ namespace ProteinUnderground.UI
                 return string.Empty;
             var slots = backpack.Snapshot();
             var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null);
-            var overloaded = backpack.IsOverloaded ? "\nToo much stuff for a Noodle: no new pickups." : string.Empty;
+            var overloaded = backpack.IsOverloaded ? "\nBackpack overloaded." : string.Empty;
             if (index < 0)
-                return "Train at the crate gym at home." + overloaded;
+                return overloaded.TrimStart('\n');
             var product = state.Catalog != null ? state.Catalog.Get(slots[index].ProductIndex) : null;
             if (product == null)
                 return overloaded.TrimStart('\n');
             var gain = s.GainFor(product);
             var verb = gain != null && !string.IsNullOrEmpty(gain.Verb) ? gain.Verb : $"eat 1 {product.UnitName}";
-            return $"F: {verb} (+{MuscleRules.ConsumeGain(product, s):0.#} muscle)" + overloaded;
+            return $"F: {verb}" + overloaded;
         }
 
         void OnAnswered(MuscleAnswer answer, int product, float gain)
@@ -294,9 +292,9 @@ namespace ProteinUnderground.UI
                 case MuscleAnswer.Ate: text = item != null ? $"Mmm. One {item.UnitName} down. Contraband never tasted so good." : "Gains."; break;
                 case MuscleAnswer.NothingToEat: text = "Nothing fresh in your backpack to eat."; break;
                 case MuscleAnswer.BecameToned:
-                    text = $"YOU ARE TONED! +{(s != null ? s.ExtraBackpackSlots : 2)} backpack slots and a faster sprint. Officers will notice those shoulders.";
+                    text = $"YOU ARE TONED! +{(s != null ? s.ExtraBackpackSlots : 2)} backpack slots.";
                     break;
-                case MuscleAnswer.LostGains: text = "Back to Noodle. Whatever is in your extra slots stays, but nothing new fits until you clear them."; break;
+                case MuscleAnswer.LostGains: text = "Back to Noodle."; break;
                 default: return;
             }
             // A stage change arrives together with "set done": keep the bigger news on screen.

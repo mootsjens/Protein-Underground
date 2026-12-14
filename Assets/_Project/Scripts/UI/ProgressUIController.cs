@@ -156,14 +156,14 @@ namespace ProteinUnderground.UI
             var dusty = ProgressDirector.IsDusty(local);
             SetVisible(m_DustLine, dusty);
             if (dusty)
-                m_DustLine.text = "DUSTY: officers notice you faster. Wash at a sink (lock-up, Edda's kitchen).";
+                m_DustLine.text = "DUSTY: wash at a sink.";
         }
 
         /// <summary>One line about Big Ron's loan (HUD, phone goals).</summary>
         public static string LoanText(ProgressDirector director, int today)
         {
             if (!director.LoanTaken)
-                return "No money. Meet Big Ron for a loan: behind the lock-up, off Cross Street (MAP).";
+                return "No money. See Big Ron for a loan.";
             if (director.LoanPaidOff || director.LoanOwed <= 0)
                 return "Big Ron's loan: paid off. Respect.";
             var daysLeft = ProgressRules.DaysLeft(today, director.LoanDueDay);
@@ -214,7 +214,7 @@ namespace ProteinUnderground.UI
                 case ProgressAnswer.NotDusty: text = "You wash your hands. Very hygienic. Very suspicious."; break;
                 case ProgressAnswer.LoanTaken: text = $"Big Ron peels off ${value} from a roll the size of a grapefruit. \"Don't spend it on vegetables.\""; break;
                 case ProgressAnswer.LoanAlreadyTaken: text = "\"One loan per customer. I'm generous, not stupid.\""; break;
-                case ProgressAnswer.GotDusty: text = "You're covered in whey! Officers will notice. Wash it off at a sink."; bad = true; break;
+                case ProgressAnswer.GotDusty: text = "You're covered in whey!"; bad = true; break;
                 default: text = "That didn't work."; bad = true; break;
             }
             if (m_Mode != Mode.None)
@@ -288,17 +288,16 @@ namespace ProteinUnderground.UI
                 m_PanelSubtitle.text = "\"Paid in full. I always knew you had it in you. Mostly.\"";
                 return;
             }
-            m_PanelSubtitle.text = $"\"Five hundred to get you started, kid. Pay me back by the end of day {director.LoanDueDay}. " +
-                                   "Bits at a time is fine. Never is not.\"\n\n" +
-                                   $"Owed: ${director.LoanOwed}  ·  crew cash: ${state.Cash}  ·  {LoanText(director, state.Day)}";
+            m_PanelSubtitle.text = "\"Bits at a time is fine. Never is not.\"\n\n" +
+                                   $"{LoanText(director, state.Day)}  ·  crew cash: ${state.Cash}";
             foreach (var amount in new[] { 50, 100, 250 })
             {
                 if (amount < director.LoanOwed)
-                    AddRow($"Pay ${amount}", "A token of good faith.", $"PAY ${amount}", state.Cash >= amount, () => director.RequestPayLoan(amount));
+                    AddRow($"Pay ${amount}", string.Empty, $"PAY ${amount}", state.Cash >= amount, () => director.RequestPayLoan(amount));
             }
             var all = Mathf.Min(director.LoanOwed, state.Cash);
             AddRow(all >= director.LoanOwed ? "Pay it all back" : "Pay everything you've got",
-                all >= director.LoanOwed ? "Clear the debt. Opens the Bolt & Brick catalogue." : "Every dollar the crew has right now.",
+                string.Empty,
                 $"PAY ${all}", all > 0, () => director.RequestPayLoan(all));
         }
 
@@ -312,17 +311,14 @@ namespace ProteinUnderground.UI
                 return;
             }
             var wages = runners.TomorrowsWages();
-            m_PanelSubtitle.text = (runners.Count > 0
-                                       ? $"Every morning each runner takes their wage from this tin. No wage, no work; three days unpaid and they quit.\n\n"
-                                       : "Hired runners take their wages from this tin every morning. Loyal customers offer to run for you once you're a Hustler.\n\n")
-                                   + $"In the tin: ${runners.Tin}  ·  tomorrow's wages: ${wages}  ·  crew cash: ${state.Cash}";
+            m_PanelSubtitle.text = $"In the tin: ${runners.Tin}  ·  tomorrow's wages: ${wages}  ·  crew cash: ${state.Cash}";
             foreach (var amount in runners.Settings.DepositAmounts)
-                AddRow($"Put in ${amount}", "From the crew's cash.", $"PUT IN ${amount}", state.Cash >= amount, () => runners.RequestTin(amount));
+                AddRow($"Put in ${amount}", string.Empty, $"PUT IN ${amount}", state.Cash >= amount, () => runners.RequestTin(amount));
             var shortfall = Mathf.Max(0, wages - runners.Tin);
             if (shortfall > 0)
-                AddRow("Cover tomorrow's wages", $"Tops the tin up to ${wages}.", $"PUT IN ${shortfall}", state.Cash >= shortfall,
+                AddRow("Cover tomorrow's wages", string.Empty, $"PUT IN ${shortfall}", state.Cash >= shortfall,
                     () => runners.RequestTin(shortfall));
-            AddRow("Take it all out", "Back into the crew's cash.", $"TAKE ${runners.Tin}", runners.Tin > 0, () => runners.RequestTin(0));
+            AddRow("Take it all out", string.Empty, $"TAKE ${runners.Tin}", runners.Tin > 0, () => runners.RequestTin(0));
         }
 
         void OnRunnerAnswered(Runners.RunnerAnswer answer, string value)
@@ -339,8 +335,8 @@ namespace ProteinUnderground.UI
 
         static string BoughtLine(UpgradeDefinition entry, string buyer) => entry.Kind switch
         {
-            CatalogueKind.Furniture => $"{buyer} ordered a {entry.DisplayName.ToLowerInvariant()}. It's in a flat-pack box outside the lock-up door: carry it in and put it up (E).",
-            CatalogueKind.Property => $"{buyer} bought {entry.DisplayName.ToLowerInvariant()}! The roller door's up. Carry your stuff over, or fill it with new things.",
+            CatalogueKind.Furniture => $"{buyer} ordered a {entry.DisplayName.ToLowerInvariant()}. It's outside the lock-up door.",
+            CatalogueKind.Property => $"{buyer} bought {entry.DisplayName.ToLowerInvariant()}!",
             _ => $"{buyer} bought {entry.DisplayName}.",
         };
 
@@ -348,7 +344,7 @@ namespace ProteinUnderground.UI
         {
             var s = director.Settings;
             m_PanelTitle.text = "BOLT & BRICK HARDWARE";
-            m_PanelSubtitle.text = $"\"No questions. Some answers.\"  ·  paid from crew cash: ${state.Cash}  ·  rank: {ProgressRules.RankName(director.Rank, s.Ranks)}";
+            m_PanelSubtitle.text = $"\"No questions. Some answers.\"  ·  crew cash: ${state.Cash}";
             for (var i = 0; i < s.Upgrades.Count; i++)
             {
                 var upgrade = s.Upgrades[i];
@@ -358,11 +354,11 @@ namespace ProteinUnderground.UI
                 var result = ProgressRules.CanBuy(s.Upgrades, i, director.UpgradeMask, director.Rank, director.LoanPaidOff, state.Cash);
                 var kind = upgrade.Kind switch
                 {
-                    CatalogueKind.Furniture => "flat-pack, left at your door",
+                    CatalogueKind.Furniture => "flat-pack",
                     CatalogueKind.Property => "property",
-                    _ => "works at once",
+                    _ => null,
                 };
-                var detail = $"${upgrade.Cost}  ·  {kind}  ·  {upgrade.Description}";
+                var detail = kind != null ? $"${upgrade.Cost}  ·  {kind}  ·  {upgrade.Description}" : $"${upgrade.Cost}  ·  {upgrade.Description}";
                 switch (result)
                 {
                     case UpgradeResult.AlreadyOwned:
@@ -447,20 +443,20 @@ namespace ProteinUnderground.UI
             var next = ProgressRules.NextThreshold(rep, s.Ranks);
             text.Append($"<b>{ProgressRules.RankName(director.Rank, s.Ranks).ToUpperInvariant()}</b>  ·  {rep} rep");
             text.Append(next >= 0 ? $"  ·  {next - rep} to {ProgressRules.RankName(director.Rank + 1, s.Ranks)}\n" : "  ·  top rank\n");
-            text.Append("Rep comes from deals (more when on time and packed Neat or better), happy customers and street sales. Arrests cost some.\n\n");
+            text.Append('\n');
             text.Append("<b>GOALS</b>\n");
             text.Append(director.LoanPaidOff ? "✓ " : "• ").Append(LoanText(director, state.Day)).Append('\n');
             if (next >= 0)
                 text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
             if (director.Rank >= s.WheyRank)
-                text.Append("• Dmitri sells whey at the old rail yard (east of the wall)\n");
+                text.Append("• Dmitri sells whey at the old rail yard\n");
             var owned = 0;
             for (var i = 0; i < s.Upgrades.Count; i++)
             {
                 if (director.Owns(i))
                     owned++;
             }
-            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Bolt & Brick catalogue (phone app): {owned}/{s.Upgrades.Count} bought\n\n");
+            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Bolt & Brick catalogue: {owned}/{s.Upgrades.Count} bought\n\n");
             text.Append("<b>RANKS</b>\n");
             for (var i = 0; i < s.Ranks.Count; i++)
             {

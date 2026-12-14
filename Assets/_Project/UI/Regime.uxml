@@ -47,7 +47,6 @@
                     <ui:Button name="weightCancel" text="Back   [Esc / B]" class="game-button game-button--secondary" focusable="false" />
                     <ui:Button name="weightStart" text="Start set   [Enter / A]" class="game-button" focusable="false" />
                 </ui:VisualElement>
-                <ui:Label text="Choose with Left / Right or the D-pad" class="weight-hint" />
             </ui:VisualElement>
         </ui:VisualElement>
 

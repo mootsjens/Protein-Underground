@@ -164,7 +164,7 @@ namespace ProteinUnderground.Editor
                     FillWhat = "the batter",
                     Dry = true,
                     DryLabel = "OVEN",
-                    DryText = "BAKE: the tray's under the lamp. Click when it's golden brown, not before and not after.",
+                    DryText = "BAKE: click when it's golden brown.",
                     MinBatchSeconds = 9f,
                     MadeInCover = barCover,
                     MixColor = new Color(0.86f, 0.74f, 0.52f),

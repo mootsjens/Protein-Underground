@@ -38,10 +38,10 @@ namespace ProteinUnderground.Progress
                 if (director == null || director.Settings == null)
                     return "Big Ron";
                 if (!director.LoanTaken)
-                    return $"Big Ron  ·  Ask for a loan (${director.Settings.LoanCash} now, ${director.Settings.LoanAmount} back)";
+                    return "Big Ron  ·  Ask for a loan";
                 return director.LoanPaidOff || director.LoanOwed <= 0
                     ? "Big Ron  ·  Chat"
-                    : $"Big Ron  ·  ${director.LoanOwed} owed by end of day {director.LoanDueDay} (pay at the envelope in the lock-up)";
+                    : "Big Ron  ·  Chat";
             }
         }
 

@@ -103,7 +103,7 @@ namespace ProteinUnderground.Powder
                 AdditiveAnswer.Found => $"Found {what}! {additive?.Line}",
                 AdditiveAnswer.NoRoom => "No room in your backpack.",
                 AdditiveAnswer.TooFar => "Too far away.",
-                AdditiveAnswer.Gone => "Nothing left here. Try again in a few days.",
+                AdditiveAnswer.Gone => "Nothing left here.",
                 _ => "That didn't work.",
             };
             var good = answer == AdditiveAnswer.Found;

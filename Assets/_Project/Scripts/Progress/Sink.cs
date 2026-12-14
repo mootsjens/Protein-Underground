@@ -22,8 +22,8 @@ namespace ProteinUnderground.Progress
                     return "Wash the whey off";
                 var pourable = Pourable(out var per);
                 return pourable > 0
-                    ? $"Pour out your {pourable} (oat milk, kale smoothies) by hand and keep the cartons"
-                    : "Sink (you're clean; oat milk from the Green Leaf Co-op gets poured out here)";
+                    ? $"Pour out {pourable}"
+                    : "Sink";
             }
         }
 

@@ -12,7 +12,7 @@ namespace ProteinUnderground.Editor
     /// </summary>
     public static class ListingSetupBuilder
     {
-        const string k_ListHint = "Nobody texts you out of nowhere. Phone, Onion Browser app, Flexlist: list what you sell (eggs, milk) and the customers who want it start texting.";
+        const string k_ListHint = "Nobody texts you out of nowhere. List what you sell on Flexlist.";
 
         [MenuItem("Protein Underground/Set Up Flexlist Listings (0.1.19)", priority = 21)]
         public static void SetupMenu()

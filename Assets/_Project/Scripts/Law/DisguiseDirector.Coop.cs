@@ -35,8 +35,7 @@ namespace ProteinUnderground.Law
                 {
                     Product = cover.Grocery,
                     Section = "Packaging",
-                    Line = cover.NeedsPouring ? $"Hides {hides}. Pour it out at a sink first, then pack the empty {cover.Grocery.UnitName}."
-                        : $"Hides {hides}. Put it on the bench shelf and pack underneath.",
+                    Line = $"Hides {hides}",
                     PackSize = cover.GroceryBundle,
                     Price = price,
                     Raised = price > cover.GroceryPrice * cover.GroceryBundle,

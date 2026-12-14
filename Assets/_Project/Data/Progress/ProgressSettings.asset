@@ -56,7 +56,7 @@ MonoBehaviour:
   - My mother asked about you. I said you were 'working on it'. She laughed for eleven minutes. ${owed}, end of day {day}.
   - I lent you that money in good faith. And in cash. Mostly the cash part. ${owed} by the end of day {day}, or I start calling you 'buddy'.
   PaidOffText: Paid in full. I'm not crying, you're crying. The Bolt & Brick catalogue is open, kid.
-  LoanTakenText: '{name} came round. ${cash} in the crew pot, ${owed} back to me by the end of day {day}. The other bit''s for my trouble. Pay at my envelope in the lock-up.'
+  LoanTakenText: '{name} came round. ${cash} in the crew pot, ${owed} back to me by the end of day {day}.'
   Upgrades:
   - {fileID: 11400000, guid: 26bc570c2c6faeb4ab0227b622cb275d, type: 2}
   - {fileID: 11400000, guid: 8ed5156201c50124c89b806b41db37ee, type: 2}

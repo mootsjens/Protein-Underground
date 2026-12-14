@@ -78,7 +78,6 @@
                     <ui:VisualElement class="controls-row"><ui:Label text="Dismiss summary or broadcast" class="controls-action" /><ui:Label text="Enter / Esc" class="controls-key" /><ui:Label text="A / Cross" class="controls-key" /></ui:VisualElement>
                     <ui:VisualElement class="controls-row"><ui:Label text="Pause menu" class="controls-action" /><ui:Label text="Esc" class="controls-key" /><ui:Label text="Start / Menu" class="controls-key" /></ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label text="Tip: the crosshair shows what E will do. Walk up to anyone and press E to offer them something. Your phone pings when a customer texts; SHOW ON MAP marks the meeting spot." class="controls-tip" />
                 <ui:Button name="controlsBackButton" text="BACK" class="game-button game-button--host" />
             </ui:VisualElement>
         </ui:VisualElement>

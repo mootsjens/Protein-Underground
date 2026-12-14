@@ -48,7 +48,7 @@ MonoBehaviour:
   - A concerned resident reports 'grunting' near the lock-ups. I do not tolerate grunting. My clipboard is ready. Minister Basil Thyme
   TipSender: Big Ron
   WarningTexts:
-  - KID. Nosy Nigel just phoned the Ministry. Thyme's on his way to {place}, you've got a minute. Hide it, pack it or carry it out! There's a loose floorboard by the door. Go go go
+  - KID. Nosy Nigel just phoned the Ministry. Thyme's on his way to {place}. Go go go
   - Thyme's coming to {place}. One minute. Floorboard, blender, GO. If anyone asks, you're into macrame.
   CleanTexts:
   - I found one cushion, one plant and an atmosphere of guilt. You win today. I shall be back, with a bigger magnifying glass.

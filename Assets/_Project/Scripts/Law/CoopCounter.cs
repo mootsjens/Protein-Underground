@@ -21,7 +21,7 @@ namespace ProteinUnderground.Law
         void OnDisable() => DisguiseDirector.CoopAnswered -= OnAnswered;
 
         public bool CanInteract => IsOpen;
-        public string InteractionText => $"Shop at the Green Leaf Co-op\n{Keeper} is judging your basket already";
+        public string InteractionText => "Shop at the Green Leaf Co-op";
         public void Interact() => Shops.Open(this);
 
         public string ShopName => "Green Leaf Co-op";
