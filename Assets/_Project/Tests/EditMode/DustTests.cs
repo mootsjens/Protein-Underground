@@ -194,7 +194,7 @@ namespace ProteinUnderground.Tests
             var catalog = Load<ProductCatalog>("ProductCatalog");
             var blend = Load<BlendSettings>("Powder/BlendSettings");
             Assert.That(blend.Dust, Is.Not.Null);
-            Assert.That(catalog.IndexOf(blend.Dust), Is.EqualTo(catalog.Count - 1), "last: saves store the position");
+            Assert.That(catalog.IndexOf(blend.Dust), Is.EqualTo(14), "saves store the position");
             Assert.That(blend.Dust.BaseSellPrice, Is.Zero, "nobody buys it loose");
             Assert.That(Load<VendorDefinition>("Dmitri").Offers.Count(o => o.Product == blend.Dust), Is.EqualTo(1));
             var sales = Load<SalesSettings>("SalesSettings");

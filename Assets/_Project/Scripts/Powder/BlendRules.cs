@@ -168,13 +168,14 @@ namespace ProteinUnderground.Powder
         }
 
         /// <summary>Whether a perfect batch fits once its ingredients are out of the backpack (wrapped, when it's made wrapped).</summary>
-        public static bool WillFit(ItemStack[] slotsWithoutInputs, BlendRecipe r, int cover, double now, ProductCatalog catalog, int usable, BlendSettings s)
+        public static bool WillFit(ItemStack[] slotsWithoutInputs, BlendRecipe r, int cover, double now, ProductCatalog catalog, int usable, BlendSettings s,
+            int extraUnits = 0, int dust = 0, int extra = 0)
         {
             var index = r != null ? catalog.IndexOf(r.Product) : -1;
             if (index < 0)
                 return false;
             var spoilAt = Spoilage.SpoilTimeForNew(now, r.Product.ShelfLifeDays, Spoilage.NormalRate);
-            return InventoryRules.TryAdd((ItemStack[])slotsWithoutInputs.Clone(), index, Yield(100, r, s), spoilAt, now, catalog, cover, usable, 100, 100);
+            return InventoryRules.TryAdd((ItemStack[])slotsWithoutInputs.Clone(), index, Yield(100, r, s) + extraUnits, spoilAt, now, catalog, cover, usable, 100, 100, dust, extra);
         }
 
         // ---------------------------------------------------------------- noise
@@ -202,9 +203,9 @@ namespace ProteinUnderground.Powder
         }
 
         /// <summary>Added to the agreed price for the grade and the flavour (negative for gritty powder).</summary>
-        public static int PriceChange(int price, int score, PowderFlavour flavour, BlendSettings s)
+        public static int PriceChange(int price, int score, PowderFlavour flavour, BlendSettings s, float extraPercent = 0f)
         {
-            var percent = GradeFor(score, s).PricePercent + (flavour != null ? flavour.PricePercent : 0);
+            var percent = GradeFor(score, s).PricePercent + (flavour != null ? flavour.PricePercent : 0) + extraPercent;
             return Math.Max(-price, (int)Math.Round(price * percent / 100.0, MidpointRounding.AwayFromZero));
         }
 

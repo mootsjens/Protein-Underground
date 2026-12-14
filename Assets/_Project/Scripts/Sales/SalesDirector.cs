@@ -334,10 +334,11 @@ namespace ProteinUnderground.Sales
             var packedQuality = Progress.ProgressRules.PackedQuality(slots, order.ProductIndex, order.Quantity, now, order.Dust);
             var grade = Powder.BlendRules.GradeTaken(slots, order.ProductIndex, order.Quantity, now, order.Dust);
             var dose = DustRules.DoseTaken(slots, order.ProductIndex, order.Quantity, now, order.Dust);
+            var extra = Powder.BlendDirector.EffectTaken(slots, order.ProductIndex, order.Quantity, now, order.Dust);
             if (!SalesRules.TryCompleteDeal(ref order, slots, now, backpack.SpoilRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
-            ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, ref outcome);
-
+            ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, extra.PricePercent, ref outcome);
+            outcome.LoyaltyDelta = Powder.AdditiveRules.Loyalty(outcome.LoyaltyDelta, extra);
             if (dose < order.Dust)
                 outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta); // not what they asked for
 
@@ -368,17 +369,18 @@ namespace ProteinUnderground.Sales
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
             if (Law.HeatDirector.Instance != null)
-                Law.HeatDirector.Instance.ServerReportDeal(sender, playerPosition, Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)));
+                Law.HeatDirector.Instance.ServerReportDeal(sender, playerPosition,
+                    Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat);
             return DealResult.Ok;
         }
 
         /// <summary>Homemade powder (0.1.23), shakes and bars (0.1.24) are paid by how good the batch was (and the powder by its
         /// flavour), instead of a tip for freshness. The tip can be negative: gritty powder gets money knocked off.</summary>
-        static void ApplyPowder(ProductDefinition product, in Order order, int grade, ref DealOutcome outcome)
+        static void ApplyPowder(ProductDefinition product, in Order order, int grade, float extraPercent, ref DealOutcome outcome)
         {
             if (!Powder.BlendDirector.IsMade(product))
                 return;
-            outcome.Tip = Powder.BlendDirector.PriceChange(product, order.Price, grade);
+            outcome.Tip = Powder.BlendDirector.PriceChange(product, order.Price, grade, extraPercent);
             outcome.Payment = order.Price + outcome.Tip + outcome.Bonus;
         }
 
@@ -631,7 +633,8 @@ namespace ProteinUnderground.Sales
             switch (outcome)
             {
                 case OfferOutcome.Bought:
-                    total += Powder.BlendDirector.PriceChange(product, total, Powder.BlendRules.GradeTaken(slots, productIndex, quantity, now, wanted));
+                    var extra = Powder.BlendDirector.EffectTaken(slots, productIndex, quantity, now, wanted);
+                    total += Powder.BlendDirector.PriceChange(product, total, Powder.BlendRules.GradeTaken(slots, productIndex, quantity, now, wanted), extra.PricePercent);
                     var dose = DustRules.DoseTaken(slots, productIndex, quantity, now, wanted);
                     if (!SalesRules.TryTakeFresh(slots, productIndex, quantity, now, backpack.SpoilRate, product.ShelfLifeDays, out _, wanted))
                         return OfferOutcome.MissingStock;
@@ -641,8 +644,10 @@ namespace ProteinUnderground.Sales
                     ServerDealDone?.Invoke();
                     ServerSold?.Invoke(productIndex, quantity, sender);
                     if (lawDirector != null)
-                        lawDirector.ServerReportDeal(sender, playerPosition, Powder.BlendDirector.HeatWeight(product));
+                        lawDirector.ServerReportDeal(sender, playerPosition, Powder.BlendDirector.HeatWeight(product) * extra.Heat);
                     ServerAfterStreetSale(customerIndex, citizen);
+                    if (GetCustomerState(customerIndex).Known)
+                        ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
                     ServerDeliverDust(customerIndex, dose, 0);
                     Progress.ProgressDirector.Instance?.ServerOnStreetSale();
                     break;
@@ -793,10 +798,11 @@ namespace ProteinUnderground.Sales
             var packedQuality = Progress.ProgressRules.PackedQuality(carried, order.ProductIndex, order.Quantity, now, order.Dust);
             var grade = Powder.BlendRules.GradeTaken(carried, order.ProductIndex, order.Quantity, now, order.Dust);
             var dose = DustRules.DoseTaken(carried, order.ProductIndex, order.Quantity, now, order.Dust);
+            var extra = Powder.BlendDirector.EffectTaken(carried, order.ProductIndex, order.Quantity, now, order.Dust);
             if (!SalesRules.TryCompleteDeal(ref order, carried, now, Spoilage.NormalRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
-            ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, ref outcome);
-
+            ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, extra.PricePercent, ref outcome);
+            outcome.LoyaltyDelta = Powder.AdditiveRules.Loyalty(outcome.LoyaltyDelta, extra);
             if (dose < order.Dust)
                 outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta);
             m_Orders[index] = order;
@@ -811,7 +817,8 @@ namespace ProteinUnderground.Sales
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
             if (Law.HeatDirector.Instance != null)
-                Law.HeatDirector.Instance.ServerReportRunnerDeal(suspicionKey, runnerPosition, Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)));
+                Law.HeatDirector.Instance.ServerReportRunnerDeal(suspicionKey, runnerPosition,
+                    Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat);
             return DealResult.Ok;
         }
 

@@ -24,9 +24,11 @@ namespace ProteinUnderground.Days
         /// older saves have no special orders, the first one can come straight away, and they draw a new seed.
         /// 15: the crew's own prices on Flexlist (0.1.26); older saves have none, so everything is at the normal price.
         /// 16: Pump Dust (0.1.27): the dose in each stack and how hooked each customer is; older saves have neither.
+        /// 17: more additives (0.1.28): which one is in each stack, and when each place to find them fills up again; in older saves
+        /// there are none and every place is full.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 16;
+        public const int CurrentVersion = 17;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -95,6 +97,9 @@ namespace ProteinUnderground.Days
 
         // The crew's own prices on Flexlist (0.1.26, version 15): per catalog index, 0 for the normal price.
         public List<int> ListPrices = new List<int>();
+
+        // Additives to find (0.1.28, version 17): per place, the first day there is something again.
+        public List<int> FindReady = new List<int>();
     }
 
     /// <summary>An accepted special order, still to be delivered.</summary>
@@ -170,6 +175,7 @@ namespace ProteinUnderground.Days
         public int Quality;
         public int Grade;
         public int Dust;
+        public int Extra;
     }
 
     [Serializable]
@@ -206,7 +212,7 @@ namespace ProteinUnderground.Days
             {
                 list.Add(s.IsEmpty
                     ? new StackSave()
-                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality, Grade = s.Grade, Dust = s.Dust });
+                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality, Grade = s.Grade, Dust = s.Dust, Extra = s.Extra });
             }
             return list;
         }
@@ -221,7 +227,7 @@ namespace ProteinUnderground.Days
             {
                 var s = saved[i];
                 if (s != null && s.Product >= 0 && s.Quantity > 0)
-                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality, s.Grade, Sales.DustRules.CleanDose(s.Dust));
+                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality, s.Grade, Sales.DustRules.CleanDose(s.Dust), Math.Max(0, s.Extra));
             }
             return slots;
         }

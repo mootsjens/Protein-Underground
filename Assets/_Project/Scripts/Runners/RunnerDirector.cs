@@ -912,7 +912,7 @@ namespace ProteinUnderground.Runners
             var officerName = officer != null ? officer.DisplayName : "An officer";
             var carried = (ItemStack[])brain.Carried.Clone();
             var result = RunnerRules.Search(carried, r.CarryCash, customer != null ? customer.RunnerStealth : 0f, HeatDirector.ProtectionsNow(),
-                () => UnityEngine.Random.value, HeatDirector.ContrabandMask(), heat.Settings, m_Settings);
+                () => UnityEngine.Random.value, HeatDirector.ContrabandMask(), heat.Settings, m_Settings, Powder.BlendDirector.SearchFactors);
             brain.SearchEndsAt = -1f;
             brain.SearchOfficer = null;
             var caught = result == RunnerSearchResult.Caught;

@@ -279,7 +279,8 @@ namespace ProteinUnderground.Law
             var slots = backpack.Snapshot();
             var contraband = ContrabandMask();
             var tooManyWrappers = SearchRules.TooManyWrappers(slots, contraband, m_Settings);
-            var outcome = SearchRules.Search(slots, CurrentProtections(), () => UnityEngine.Random.value, contraband, m_Settings);
+            var outcome = SearchRules.Search(slots, CurrentProtections(), () => UnityEngine.Random.value, contraband, m_Settings,
+                Powder.BlendDirector.SearchFactors);
             var verdict = SearchVerdict.Clean;
             var fine = 0;
             var units = outcome.UnitsFound;
