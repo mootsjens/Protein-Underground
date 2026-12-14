@@ -58,7 +58,7 @@ namespace ProteinUnderground.Sales
 
         public static bool TryCreateOrder(int id, int customerIndex, CustomerDefinition customer, ProductCatalog catalog,
             double now, int spotIndex, SalesSettings s, float productRoll, float quantityRoll, float priceRoll, float leadRoll,
-            out Order order, Predicate<ProductDefinition> isAvailable = null)
+            out Order order, Predicate<ProductDefinition> isAvailable = null, DemandTrend trend = null)
         {
             order = default;
             if (customer == null || customer.WantedProducts.Count == 0)
@@ -72,7 +72,9 @@ namespace ProteinUnderground.Sales
             }
             if (wanted.Count == 0)
                 return false;
-            var product = wanted[Pick(wanted.Count, productRoll)];
+            // The day's trend (0.1.25) pulls customers who want its product towards it, and moves its price.
+            var product = wanted[DemandRules.PickWanted(wanted.Count, trend != null ? wanted.IndexOf(trend.Product) : -1, productRoll,
+                trend != null ? trend.OrderBias : 0f)];
             var productIndex = catalog.IndexOf(product);
             if (productIndex < 0)
                 return false;
@@ -81,7 +83,7 @@ namespace ProteinUnderground.Sales
             var maxQ = Math.Max(minQ, customer.MaxQuantity);
             var quantity = minQ + Pick(maxQ - minQ + 1, quantityRoll);
             var factor = s.MinPriceFactor + (s.MaxPriceFactor - s.MinPriceFactor) * Clamp01(priceRoll);
-            var unitPrice = Math.Max(1, (int)Math.Round(product.BaseSellPrice * factor));
+            var unitPrice = Math.Max(1, (int)Math.Round(product.BaseSellPrice * factor * DemandRules.PriceFactor(product, trend)));
             // Stay within budget: fewer units first, then a lower price for a single unit.
             while (quantity > 1 && unitPrice * quantity > customer.BudgetPerOrder)
                 quantity--;

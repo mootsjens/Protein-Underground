@@ -1551,6 +1551,9 @@ namespace ProteinUnderground.UI
 
             WebText(page, "<b>Your listings</b>", "web-h1");
             WebText(page, "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts.", "web-p");
+            var trend = Days.DayDirector.Trend;
+            if (trend != null && trend.Product != null)
+                WebText(page, $"<b>Trending today:</b> {trend.Product.SaleName}, {trend.Short}.", "web-p");
             if (Progress.ProgressDirector.Has(Progress.UpgradeEffect.Blender))
                 BuildBrand(page);
 
@@ -1580,7 +1583,9 @@ namespace ProteinUnderground.UI
                     thumb.style.backgroundColor = flavour.Color;
                     WebText(body, $"<i>{flavour.Name}. {flavour.Tagline}</i>", "web-listing-meta");
                 }
-                WebText(body, $"<b>${product.BaseSellPrice}</b> / {product.UnitName}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
+                var today = DemandRules.Apply(product.BaseSellPrice, Days.DayDirector.PriceFactor(product));
+                var hot = trend != null && trend.Product == product ? $"  ·  <b>{trend.Short}</b>" : string.Empty;
+                WebText(body, $"<b>${today}</b> / {product.UnitName}{hot}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
                 WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: you need the blender setup (Bolt & Brick).</color>" : "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
                     : listed ? "<color=#2E8B3E><b>LIVE</b></color>  ·  buyers are texting"
                     : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");

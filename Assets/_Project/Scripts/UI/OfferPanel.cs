@@ -187,15 +187,17 @@ namespace ProteinUnderground.UI
             m_Prices.Clear();
             foreach (var tier in new[] { PriceTier.Cheap, PriceTier.Fair, PriceTier.Greedy })
             {
-                var total = StreetSaleRules.TotalPrice(selected, tier, m_Amount, settings);
+                var total = DemandRules.Apply(StreetSaleRules.TotalPrice(selected, tier, m_Amount, settings), Days.DayDirector.PriceFactor(selected));
                 var captured = tier;
                 var button = new Button(() => { m_Tier = captured; Rebuild(); }) { text = $"{tier.ToString().ToUpperInvariant()} ${total}" };
                 button.AddToClassList("offer-choice");
                 button.EnableInClassList("offer-choice--on", tier == m_Tier);
                 m_Prices.Add(button);
             }
-            var price = StreetSaleRules.TotalPrice(selected, m_Tier, m_Amount, settings);
-            m_Info.text = $"{selected.FormatAmount(m_Amount)} for ${price}. Strangers might say no, or worse. Greedy prices and things they don't like make it riskier, and so does an officer watching.";
+            var price = DemandRules.Apply(StreetSaleRules.TotalPrice(selected, m_Tier, m_Amount, settings), Days.DayDirector.PriceFactor(selected));
+            var trend = Days.DayDirector.Trend;
+            var mood = trend != null && trend.Product == selected ? $" ({trend.Short})" : string.Empty;
+            m_Info.text = $"{selected.FormatAmount(m_Amount)} for ${price}{mood}. Strangers might say no, or worse. Greedy prices and things they don't like make it riskier, and so does an officer watching.";
             if (focusRow != null && focusRow.childCount > 0)
                 focusRow[Mathf.Clamp(focusIndex, 0, focusRow.childCount - 1)].Focus();
         }

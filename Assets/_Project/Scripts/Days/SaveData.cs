@@ -20,9 +20,10 @@ namespace ProteinUnderground.Days
         /// (<see cref="Base.HideoutRules.Migrate"/>).
         /// 12: homemade powder (0.1.23): the crew's brand and the grade of each tub; older saves have neither.
         /// 13: more recipes at the blender (0.1.24): which ones the crew has made; older saves have made none.
+        /// 14: daily demand (0.1.25): the seed the day's trends are drawn from; older saves draw a new one.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 13;
+        public const int CurrentVersion = 14;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -81,6 +82,9 @@ namespace ProteinUnderground.Days
 
         // More blender recipes (0.1.24, version 13): a flag per recipe the crew has made at least once (bit 0 is powder).
         public int RecipesMade;
+
+        // Daily demand (0.1.25, version 14): the day's trend is drawn from the day and this, so a reloaded day keeps its trend.
+        public int DemandSeed;
     }
 
     /// <summary>A moved piece of furniture (0.1.16).</summary>

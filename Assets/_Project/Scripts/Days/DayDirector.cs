@@ -32,6 +32,9 @@ namespace ProteinUnderground.Days
         [SerializeField] DaySettings m_Settings;
 
         readonly NetworkVariable<int> m_Day = new NetworkVariable<int>(1);
+        readonly NetworkVariable<int> m_Trend = new NetworkVariable<int>(DemandRules.None);
+        int m_TrendDay;
+        int m_DemandSeed;
         NetworkList<ulong> m_InBed;
 
         readonly DayLedger m_Ledger = new DayLedger();
@@ -47,6 +50,45 @@ namespace ProteinUnderground.Days
 
         public DaySettings Settings => m_Settings;
         public int Day => m_Day.Value;
+
+        // ================================================================ daily demand (0.1.25)
+
+        static DemandSettings Demand => SalesDirector.Instance != null && SalesDirector.Instance.Settings != null ? SalesDirector.Instance.Settings.Demand : null;
+
+        /// <summary>Today's trend on every machine, or null on a quiet day.</summary>
+        public static DemandTrend Trend => Instance != null && Instance.IsSpawned ? DemandRules.Get(Instance.m_Trend.Value, Demand) : null;
+
+        /// <summary>Today's price multiplier for this product (1 unless it's the trend).</summary>
+        public static float PriceFactor(ProductDefinition product) => DemandRules.PriceFactor(product, Trend);
+
+        /// <summary>Today's heat multiplier for deals in this product.</summary>
+        public static float HeatFactor(ProductDefinition product) => DemandRules.HeatFactor(product, Trend);
+
+        /// <summary>Host: picks the day's trend once a day (and again after a load), and texts it to everyone.</summary>
+        void ServerUpdateDemand()
+        {
+            var demand = Demand;
+            if (demand == null || m_TrendDay == m_Day.Value)
+                return;
+            m_TrendDay = m_Day.Value;
+            if (m_DemandSeed == 0)
+                m_DemandSeed = UnityEngine.Random.Range(1, int.MaxValue);
+            var sales = SalesDirector.Instance;
+            var catalog = GameState.Instance.Catalog;
+            m_Trend.Value = DemandRules.Pick(m_Day.Value, m_DemandSeed, demand,
+                p => Progress.ProgressDirector.IsProductAvailable(p) && sales.SellableProducts().Contains(catalog.IndexOf(p)));
+            if (m_Trend.Value != DemandRules.None)
+                TrendTextRpc(m_Trend.Value);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void TrendTextRpc(int trend)
+        {
+            var demand = Demand;
+            var t = DemandRules.Get(trend, demand);
+            if (t != null && GameState.Instance != null)
+                UI.PhoneController.PushLocalText(demand.Sender, t.Text, GameState.Instance.Now);
+        }
 
         /// <summary>Every peer: the end-of-day summary.</summary>
         public static event Action<DaySummary> SummaryReceived;
@@ -204,6 +246,7 @@ namespace ProteinUnderground.Days
             }
             if (m_Loaded != null)
                 ServerClaimPlayers();
+            ServerUpdateDemand();
 
             var now = state.Now;
             if (now >= DayRules.EndOfDay(m_Ledger.Day, m_Settings))
@@ -421,6 +464,7 @@ namespace ProteinUnderground.Days
 
             if (Powder.BlendDirector.Instance != null)
                 Powder.BlendDirector.Instance.ServerCapture(data);
+            data.DemandSeed = m_DemandSeed;
 
             var disguises = DisguiseDirector.Instance;
             for (var i = 0; i < disguises.CoverCount; i++)
@@ -467,6 +511,8 @@ namespace ProteinUnderground.Days
                     Base.FurnitureDirector.Instance.ServerLoad(data);
                 if (Powder.BlendDirector.Instance != null)
                     Powder.BlendDirector.Instance.ServerLoad(data);
+                m_DemandSeed = data.DemandSeed; // 0 in older saves: a new one is drawn
+                m_TrendDay = 0;
 
                 var fridge = AllContainers().FirstOrDefault(c => c.Kind == ContainerKind.Fridge);
                 if (fridge != null)

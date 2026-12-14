@@ -155,9 +155,10 @@ namespace ProteinUnderground.Powder
         public static int PriceChange(ProductDefinition product, int price, int grade) =>
             Ready && IsMade(product) ? BlendRules.PriceChange(price, grade, IsHomemade(product) ? Instance.Flavour : null, Instance.m_Settings) : 0;
 
-        /// <summary>Heat from selling this product, with the flavour's smell in it.</summary>
+        /// <summary>Heat from selling this product, with the flavour's smell and the day's mood (0.1.25) in it.</summary>
         public static float HeatWeight(ProductDefinition product) => product == null ? 1f
-            : product.HeatWeight * (Ready && IsHomemade(product) && Instance.Flavour != null ? Instance.Flavour.HeatMultiplier : 1f);
+            : product.HeatWeight * (Ready && IsHomemade(product) && Instance.Flavour != null ? Instance.Flavour.HeatMultiplier : 1f)
+              * Days.DayDirector.HeatFactor(product);
 
         // ================================================================ life cycle
 

@@ -6,6 +6,10 @@ namespace ProteinUnderground.Sales
     [CreateAssetMenu(menuName = "Protein Underground/Sales Settings", fileName = "SalesSettings")]
     public class SalesSettings : ScriptableObject
     {
+        [Header("Daily demand (0.1.25)")]
+        [Tooltip("Each morning one product is hot, risky or flooding the market. Empty: no swings.")]
+        public DemandSettings Demand;
+
         [Header("Order frequency")]
         [Tooltip("Average in-game hours between orders from one customer at loyalty 0.")]
         [Min(0.1f)] public float BaseHoursBetweenOrders = 5f;

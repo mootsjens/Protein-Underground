@@ -469,7 +469,8 @@ namespace ProteinUnderground.Sales
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
-                        p => Progress.ProgressDirector.IsProductAvailable(p) && IsListed(GameState.Instance.Catalog.IndexOf(p))))
+                        p => Progress.ProgressDirector.IsProductAvailable(p) && IsListed(GameState.Instance.Catalog.IndexOf(p)),
+                        Days.DayDirector.Trend))
                 {
                     // Nothing they want is on Flexlist (or unlocked) yet: they check again later.
                     m_NextOrderAt[c] = now + SalesRules.Hours(m_Settings.FirstOrderDelayHours);
@@ -603,7 +604,7 @@ namespace ProteinUnderground.Sales
                 if (officer != null && officer.gameObject != targetObject.gameObject && officer.IsOnDuty && officer.CanSee(playerPosition + Vector3.up * 1.2f))
                     watched = true;
             }
-            var total = StreetSaleRules.TotalPrice(product, tier, quantity, s);
+            var total = DemandRules.Apply(StreetSaleRules.TotalPrice(product, tier, quantity, s), Days.DayDirector.PriceFactor(product));
             var outcome = StreetSaleRules.Resolve(facts, tier, total, watched, UnityEngine.Random.value, UnityEngine.Random.value, s);
             m_LastOfferAt[key] = now;
             var customerIndex = target.CustomerIndex;
