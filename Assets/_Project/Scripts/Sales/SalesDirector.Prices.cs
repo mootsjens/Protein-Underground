@@ -35,8 +35,9 @@ namespace ProteinUnderground.Sales
         public float CounterChance(in Order order, int price)
         {
             var customer = m_Roster.Get(order.CustomerIndex);
-            return customer == null ? 0f : PriceRules.CounterChance(price, order.Price, NormalTotal(order), customer.HaggleTolerance,
-                GetCustomerState(order.CustomerIndex).Loyalty, m_Settings);
+            var state = GetCustomerState(order.CustomerIndex);
+            return customer == null ? 0f : DustRules.Eager(PriceRules.CounterChance(price, order.Price, NormalTotal(order),
+                customer.HaggleTolerance, state.Loyalty, m_Settings), state.Hook, m_Settings);
         }
 
         static int NormalTotal(in Order order) =>

@@ -422,7 +422,7 @@ namespace ProteinUnderground.UI
             var name = cover != null ? $"{cover.DisplayName} ({product.SaleName})" : product.SaleName;
             var note = cover != null ? $"\npacked: {PackGrade(stack.PackQuality)}" : risky ? "\nRISKY: not packed" : string.Empty;
             var powder = Powder.BlendDirector.IsMade(product) && Powder.BlendDirector.Instance.Settings != null
-                ? $"{Powder.BlendRules.GradeFor(stack.Grade, Powder.BlendDirector.Instance.Settings).Name.ToLowerInvariant()} ({stack.Grade}/100)" : null;
+                ? $"{Powder.BlendRules.GradeFor(stack.Grade, Powder.BlendDirector.Instance.Settings).Name.ToLowerInvariant()} ({stack.Grade}/100){(stack.Dust > 0 ? $"\nPINK: {Sales.DustRules.DoseName(stack.Dust)}" : string.Empty)}" : null;
             button.text = $"{name}\n{units}\n{powder ?? $"spoils in {FormatDuration(realDaysLeft)}"}{note}";
             button.style.borderLeftColor = product.UiColor;
         }

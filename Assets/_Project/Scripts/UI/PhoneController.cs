@@ -430,7 +430,7 @@ namespace ProteinUnderground.UI
             var customer = director.Roster.Get(message.CustomerIndex);
             var name = customer != null ? customer.DisplayName : "Unknown";
             var bad = message.Kind == MessageKind.Missed || message.Kind == MessageKind.Spooked || message.Kind == MessageKind.Ignored
-                || message.Kind == MessageKind.CounterWalkedAway;
+                || message.Kind == MessageKind.CounterWalkedAway || message.Kind == MessageKind.DustTooWeak || message.Kind == MessageKind.DustCraving;
             ShowNotification(NotificationTitle(name, UnreadIn(CustomerKey(message.CustomerIndex), director)),
                 SalesText.MessageLine(message, director.Roster, director, state.Catalog) + "   (Tab)", bad);
             m_Dirty = true;
@@ -975,6 +975,13 @@ namespace ProteinUnderground.UI
             var status = new Label();
             status.AddToClassList("order-status");
             card.Add(status);
+            if (order.Dust > 0 && order.IsOpen)
+            {
+                var pink = new Label($"Wants Pump Dust in it: {DustRules.DoseName(order.Dust)}{(order.Dust == DustRules.Pinch ? " or more" : string.Empty)}");
+                pink.style.color = new Color(1f, 0.5f, 0.8f);
+                pink.style.whiteSpace = WhiteSpace.Normal;
+                card.Add(pink);
+            }
             switch (order.State)
             {
                 case OrderState.Pending:
@@ -1425,6 +1432,14 @@ namespace ProteinUnderground.UI
                 label.AddToClassList("loyalty-label");
                 row.Add(label);
                 box.Add(row);
+                var wants = director.WantedDust(i);
+                if (wants > 0)
+                {
+                    var hooked = new Label(state.Craving ? $"PANICKING: needs the pink one, {DustRules.DoseName(wants)}" : $"Hooked on the pink one: {DustRules.DoseName(wants)}");
+                    hooked.AddToClassList("contact-bio");
+                    hooked.style.color = new Color(1f, 0.5f, 0.8f);
+                    box.Add(hooked);
+                }
                 var index = i;
                 var open = new Button(() => OpenThread(CustomerKey(index))) { text = "TEXTS" };
                 open.AddToClassList("order-button");

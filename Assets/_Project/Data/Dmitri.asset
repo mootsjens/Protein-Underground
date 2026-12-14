@@ -18,6 +18,10 @@ MonoBehaviour:
     BaseDailyLimit: 3
     DailyLimitPerTrust: 0.5
     MaxDailyLimit: 10
+  - Product: {fileID: 11400000, guid: 7be82ab10ef323546a7d8307d4efbd37, type: 2}
+    BaseDailyLimit: 4
+    DailyLimitPerTrust: 0.5
+    MaxDailyLimit: 12
   StartingTrust: 0
   TrustPerPurchase: 1
   MaxTrust: 20
@@ -25,6 +29,7 @@ MonoBehaviour:
   - Ah, my friend. Whey, best in the East. Do not ask which East.
   - Tubs fresh from the truck. Never spoils. Like my love for my mother.
   - You want gains? I have gains. In tubs. Vanilla only, I am not a magician.
+  - The pink powder? Nobody knows what is in it. Not even the pink. A pinch, customers smile. A scoop, customers move in.
   ThanksLines:
   - Pleasure. Put it in kale bags. Nobody looks twice at kale.
   - Go. Walk careful. Scoop careful. Powder on your shirt is a confession.

@@ -331,11 +331,15 @@ namespace ProteinUnderground.Sales
             var result = SalesRules.ValidateDeal(order, now, m_Settings, distance, customerThere, slots, state.Catalog);
             if (result != DealResult.Ok)
                 return result;
-            var packedQuality = Progress.ProgressRules.PackedQuality(slots, order.ProductIndex, order.Quantity, now);
-            var grade = Powder.BlendRules.GradeTaken(slots, order.ProductIndex, order.Quantity, now);
+            var packedQuality = Progress.ProgressRules.PackedQuality(slots, order.ProductIndex, order.Quantity, now, order.Dust);
+            var grade = Powder.BlendRules.GradeTaken(slots, order.ProductIndex, order.Quantity, now, order.Dust);
+            var dose = DustRules.DoseTaken(slots, order.ProductIndex, order.Quantity, now, order.Dust);
             if (!SalesRules.TryCompleteDeal(ref order, slots, now, backpack.SpoilRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
             ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, ref outcome);
+
+            if (dose < order.Dust)
+                outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta); // not what they asked for
 
             // Customers do not haggle with a Toned dealer.
             var muscle = Gains.PlayerMuscle.Find(sender);
@@ -359,6 +363,7 @@ namespace ProteinUnderground.Sales
             m_CustomerStates[order.CustomerIndex] = customerState;
             ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
+            ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
@@ -433,6 +438,8 @@ namespace ProteinUnderground.Sales
                 m_Orders[i] = order;
                 ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(order, m_Settings));
                 ServerAddMessage(order.CustomerIndex, order.State == OrderState.Missed ? MessageKind.Missed : MessageKind.Ignored, order.Id, 0);
+                if (order.State == OrderState.Missed && order.Dust > 0)
+                    ServerDustLetDown(order.CustomerIndex, now);
                 ServerOrderMissed?.Invoke(); // ignored texts and no-shows are both missed deals
                 m_NextOrderAt[order.CustomerIndex] = Math.Max(m_NextOrderAt[order.CustomerIndex],
                     now + SalesRules.NextOrderDelay(GetCustomerState(order.CustomerIndex).Loyalty, m_Settings, UnityEngine.Random.value));
@@ -449,6 +456,7 @@ namespace ProteinUnderground.Sales
             if (!SalesRules.IsOrderingHour(now, m_Settings))
                 return;
 
+            ServerTickDust(now);
             ServerTickSpecial(now);
 
             var open = 0;
@@ -466,20 +474,23 @@ namespace ProteinUnderground.Sales
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
-                        p => Progress.ProgressDirector.IsProductAvailable(p) && IsListed(GameState.Instance.Catalog.IndexOf(p)),
+                        WhatTheyLookAt(c),
                         Days.DayDirector.Trend, p => CustomPrice(GameState.Instance.Catalog.IndexOf(p))))
                 {
                     // Nothing they want is on Flexlist (or unlocked) yet: they check again later.
                     m_NextOrderAt[c] = now + SalesRules.Hours(m_Settings.FirstOrderDelayHours);
                     continue;
                 }
-                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value);
-                if (UnityEngine.Random.value >= ListBuyChance(order.ProductIndex))
+                var hook = GetCustomerState(c).Hook;
+                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings);
+                if (UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings))
                 {
                     // Saw the price on Flexlist and thought better of it: no text, and they look again when they'd next order.
                     m_NextOrderAt[c] = now + delay;
                     continue;
                 }
+                if (Powder.BlendDirector.IsMade(GameState.Instance.Catalog.Get(order.ProductIndex)))
+                    order.Dust = WantedDust(c);
                 m_LastOrderId.Value = id;
                 m_Orders.Add(order);
                 open++;
@@ -505,7 +516,7 @@ namespace ProteinUnderground.Sales
             if (delta == 0 || customerIndex < 0 || customerIndex >= m_CustomerStates.Count)
                 return;
             var state = m_CustomerStates[customerIndex];
-            state.Loyalty = SalesRules.ApplyLoyalty(state.Loyalty, delta);
+            state.Loyalty = SalesRules.ApplyLoyalty(state.Loyalty, DustRules.Loyalty(delta, state.Hook, m_Settings));
 
             // Happy customers pass your number on.
             var customer = m_Roster.Get(customerIndex);
@@ -614,13 +625,15 @@ namespace ProteinUnderground.Sales
             var outcome = StreetSaleRules.Resolve(facts, tier, total, watched, UnityEngine.Random.value, UnityEngine.Random.value, s);
             m_LastOfferAt[key] = now;
             var customerIndex = target.CustomerIndex;
+            var wanted = WantedDust(customerIndex);
             var lawDirector = Law.HeatDirector.Instance;
 
             switch (outcome)
             {
                 case OfferOutcome.Bought:
-                    total += Powder.BlendDirector.PriceChange(product, total, Powder.BlendRules.GradeTaken(slots, productIndex, quantity, now));
-                    if (!SalesRules.TryTakeFresh(slots, productIndex, quantity, now, backpack.SpoilRate, product.ShelfLifeDays, out _))
+                    total += Powder.BlendDirector.PriceChange(product, total, Powder.BlendRules.GradeTaken(slots, productIndex, quantity, now, wanted));
+                    var dose = DustRules.DoseTaken(slots, productIndex, quantity, now, wanted);
+                    if (!SalesRules.TryTakeFresh(slots, productIndex, quantity, now, backpack.SpoilRate, product.ShelfLifeDays, out _, wanted))
                         return OfferOutcome.MissingStock;
                     backpack.ServerApply(slots);
                     state.AddCash(total);
@@ -630,6 +643,7 @@ namespace ProteinUnderground.Sales
                     if (lawDirector != null)
                         lawDirector.ServerReportDeal(sender, playerPosition, Powder.BlendDirector.HeatWeight(product));
                     ServerAfterStreetSale(customerIndex, citizen);
+                    ServerDeliverDust(customerIndex, dose, 0);
                     Progress.ProgressDirector.Instance?.ServerOnStreetSale();
                     break;
                 case OfferOutcome.DeclinedAnnoyed:
@@ -748,8 +762,12 @@ namespace ProteinUnderground.Sales
         /// <summary>Host: a fired runner starts ordering again after a while.</summary>
         public void ServerResumeOrders(int customerIndex)
         {
-            if (IsServer && customerIndex >= 0 && customerIndex < m_NextOrderAt.Length && GameState.Instance != null)
-                m_NextOrderAt[customerIndex] = GameState.Instance.Now + SalesRules.Hours(m_Settings.BaseHoursBetweenOrders);
+            if (!IsServer || customerIndex < 0 || customerIndex >= m_NextOrderAt.Length || GameState.Instance == null)
+                return;
+            m_NextOrderAt[customerIndex] = GameState.Instance.Now + SalesRules.Hours(m_Settings.BaseHoursBetweenOrders);
+            var state = m_CustomerStates[customerIndex];
+            state.CraveAt = Math.Max(state.CraveAt, GameState.Instance.Now + m_Settings.CravingDays); // no panic on their first day back
+            m_CustomerStates[customerIndex] = state;
         }
 
         /// <summary>
@@ -772,12 +790,15 @@ namespace ProteinUnderground.Sales
                 state.Catalog);
             if (result != DealResult.Ok)
                 return result;
-            var packedQuality = Progress.ProgressRules.PackedQuality(carried, order.ProductIndex, order.Quantity, now);
-            var grade = Powder.BlendRules.GradeTaken(carried, order.ProductIndex, order.Quantity, now);
+            var packedQuality = Progress.ProgressRules.PackedQuality(carried, order.ProductIndex, order.Quantity, now, order.Dust);
+            var grade = Powder.BlendRules.GradeTaken(carried, order.ProductIndex, order.Quantity, now, order.Dust);
+            var dose = DustRules.DoseTaken(carried, order.ProductIndex, order.Quantity, now, order.Dust);
             if (!SalesRules.TryCompleteDeal(ref order, carried, now, Spoilage.NormalRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
             ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, ref outcome);
 
+            if (dose < order.Dust)
+                outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta);
             m_Orders[index] = order;
             payment = outcome.Payment;
             ServerDealDone?.Invoke();
@@ -787,6 +808,7 @@ namespace ProteinUnderground.Sales
             m_CustomerStates[order.CustomerIndex] = customerState;
             ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
+            ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
             if (Law.HeatDirector.Instance != null)
                 Law.HeatDirector.Instance.ServerReportRunnerDeal(suspicionKey, runnerPosition, Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)));

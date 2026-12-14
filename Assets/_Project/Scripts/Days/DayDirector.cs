@@ -443,7 +443,7 @@ namespace ProteinUnderground.Days
             for (var i = 0; i < sales.CustomerCount; i++)
             {
                 var c = sales.GetCustomerState(i);
-                data.Customers.Add(new CustomerSave { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven });
+                data.Customers.Add(SaveRules.FromCustomer(c));
             data.ListedProducts = SalesDirector.Instance.ServerCaptureListed();
             }
 
@@ -527,7 +527,7 @@ namespace ProteinUnderground.Days
                 SalesDirector.Instance.ServerLoadListed(data.Version, data.ListedProducts);
                 SalesDirector.Instance.ServerLoadPrices(data.ListPrices);
                 SalesDirector.Instance.ServerLoadCustomers(data.Customers
-                    .Select(c => new CustomerState { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven })
+                    .Select(SaveRules.ToCustomer)
                     .ToList());
                 SalesDirector.Instance.ServerLoadSpecial(data);
                 if (Runners.RunnerDirector.Instance != null)

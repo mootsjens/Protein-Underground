@@ -23,9 +23,10 @@ namespace ProteinUnderground.Days
         /// 14: special orders and daily demand (0.1.25): accepted special orders, and the seed the day's trends are drawn from;
         /// older saves have no special orders, the first one can come straight away, and they draw a new seed.
         /// 15: the crew's own prices on Flexlist (0.1.26); older saves have none, so everything is at the normal price.
+        /// 16: Pump Dust (0.1.27): the dose in each stack and how hooked each customer is; older saves have neither.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 15;
+        public const int CurrentVersion = 16;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -168,6 +169,7 @@ namespace ProteinUnderground.Days
         public int Cover;
         public int Quality;
         public int Grade;
+        public int Dust;
     }
 
     [Serializable]
@@ -177,11 +179,26 @@ namespace ProteinUnderground.Days
         public int Loyalty;
         public int Deals;
         public int ReferralsGiven;
+        public int Hook;
+        public double CraveAt;
+        public bool Craving;
     }
 
     /// <summary>Converting the game's state to and from save data (pure).</summary>
     public static class SaveRules
     {
+        public static CustomerSave FromCustomer(Sales.CustomerState c) => new CustomerSave
+        {
+            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
+            Hook = c.Hook, CraveAt = c.CraveAt, Craving = c.Craving,
+        };
+
+        public static Sales.CustomerState ToCustomer(CustomerSave c) => new Sales.CustomerState
+        {
+            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
+            Hook = Mathf.Clamp(c.Hook, 0, Sales.DustRules.MaxHook), CraveAt = c.CraveAt, Craving = c.Craving,
+        };
+
         public static List<StackSave> FromSlots(ItemStack[] slots)
         {
             var list = new List<StackSave>(slots.Length);
@@ -189,7 +206,7 @@ namespace ProteinUnderground.Days
             {
                 list.Add(s.IsEmpty
                     ? new StackSave()
-                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality, Grade = s.Grade });
+                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality, Grade = s.Grade, Dust = s.Dust });
             }
             return list;
         }
@@ -204,7 +221,7 @@ namespace ProteinUnderground.Days
             {
                 var s = saved[i];
                 if (s != null && s.Product >= 0 && s.Quantity > 0)
-                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality, s.Grade);
+                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality, s.Grade, Sales.DustRules.CleanDose(s.Dust));
             }
             return slots;
         }
