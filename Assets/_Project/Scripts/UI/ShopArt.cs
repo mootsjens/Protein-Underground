@@ -222,6 +222,30 @@ namespace ProteinUnderground.UI
                     Ellipse(50, 51, 4, 4.5f, new Color(0.86f, 0.6f, 0.5f));
                     Poly(k_Dark, 50, 54, 60, 55, 69, 63, 58, 63, 50, 60, 42, 63, 31, 63, 40, 55);
                     break;
+                case "thyme": // Minister Basil Thyme (0.1.30): a tall hat with a sprig in it, a thin moustache and one raised eyebrow
+                    var coat = new Color(0.16f, 0.3f, 0.2f);
+                    Ellipse(50, 112, 42, 38, coat);
+                    Poly(k_White, 41, 78, 59, 78, 50, 100);
+                    Poly(new Color(0.94f, 0.76f, 0.25f), 24, 92, 33, 84, 76, 104, 70, 112);
+                    Box(43, 64, 14, 18, 5, new Color(0.88f, 0.72f, 0.6f));
+                    Ellipse(50, 52, 17, 24, k_Skin);
+                    Ellipse(32.5f, 53, 3.5f, 5.5f, k_Skin);
+                    Ellipse(67.5f, 53, 3.5f, 5.5f, k_Skin);
+                    Leaf(70, 12, 10, k_Leaf);
+                    Leaf(77, 20, 7, new Color(0.45f, 0.72f, 0.34f));
+                    Box(33, 4, 34, 28, 4, coat);
+                    Box(33, 24, 34, 6, 1, new Color(0.94f, 0.76f, 0.25f));
+                    Box(23, 30, 54, 5, 2.5f, k_Dark);
+                    Eyes(48, 7.5f, 2f);
+                    Line(37.5f, 43, 46, 44.5f, 2f, k_Dark);
+                    Line(54, 42.5f, 62.5f, 38.5f, 2f, k_Dark);
+                    Poly(new Color(0.88f, 0.68f, 0.56f), 50, 46, 55, 59, 47, 59);
+                    Line(50, 63, 38, 61, 1.8f, k_Dark);
+                    Line(38, 61, 35, 57, 1.8f, k_Dark);
+                    Line(50, 63, 62, 61, 1.8f, k_Dark);
+                    Line(62, 61, 65, 57, 1.8f, k_Dark);
+                    Line(45, 69, 55, 68, 1.8f, new Color(0.7f, 0.35f, 0.3f));
+                    break;
                 default: // Granny Edda: grey bun, round glasses, rosy cheeks, a red shawl
                     var grey = new Color(0.85f, 0.85f, 0.87f);
                     Ellipse(50, 13, 13, 11, grey);

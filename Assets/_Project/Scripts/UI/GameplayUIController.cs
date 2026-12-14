@@ -92,6 +92,10 @@ namespace ProteinUnderground.UI
                 return;
             }
 
+            // The officers are going through it: the lid's shut until they've left (0.1.30).
+            if (m_Storage != null && Raids.RaidDirector.Blocks(m_Storage))
+                ClosePanels();
+
             var now = state.Now;
             m_Clock.text = GameClock.Format(now);
             m_Cash.text = $"${state.Cash}";
@@ -179,6 +183,13 @@ namespace ProteinUnderground.UI
         {
             if (PanelState.IsOpen || container == null || InventoryContainer.LocalBackpack == null)
                 return;
+            if (Raids.RaidDirector.Blocks(container))
+            {
+                var law = FindAnyObjectByType<LawHudController>();
+                if (law != null)
+                    law.Push("\"Hands where I can see them!\" Not while they're searching.", true);
+                return;
+            }
             m_Storage = container;
             m_StorageRightTitle.text = container.DisplayName.ToUpperInvariant();
             m_StorageMessage.text = container.Kind == ContainerKind.Fridge ? "Food keeps four times longer in here." : string.Empty;
@@ -189,6 +200,8 @@ namespace ProteinUnderground.UI
             }
             if (container.Kind == ContainerKind.Shelf)
                 m_StorageMessage.text = "Packaging only: silken tofu, rinsed cartons and kale bags. Your workbench packs with what is stored here.";
+            if (container.Kind == ContainerKind.Stash && container.TryGetComponent<Raids.HideoutStash>(out var stash))
+                m_StorageMessage.text = stash.Hint(Raids.RaidDirector.Instance != null ? Raids.RaidDirector.Instance.Settings : Raids.RaidSettings.Fallback);
             m_StorageLeft.Clear();
             m_StorageRight.Clear();
             m_LeftButtons.Clear();
@@ -277,7 +290,7 @@ namespace ProteinUnderground.UI
             var risky = cover == null && product.IsContraband;
             button.EnableInClassList(k_Risky, risky);
             var name = cover != null ? $"{cover.DisplayName} ({product.SaleName})" : product.SaleName;
-            var note = cover != null ? $"\npacked: {PackGrade(stack.PackQuality)}" : risky ? "\nRISKY: not packed" : string.Empty;
+            var note = cover != null ? $"\npacked: {PackGrade(stack.PackQuality)}" : risky ? "\nNOT PACKED" : string.Empty;
             var powder = Powder.BlendDirector.IsMade(product) && Powder.BlendDirector.Instance.Settings != null
                 ? $"{Powder.BlendRules.GradeFor(stack.Grade, Powder.BlendDirector.Instance.Settings).Name.ToLowerInvariant()} ({stack.Grade}/100){(stack.Dust > 0 ? $"\nPINK: {Sales.DustRules.DoseName(stack.Dust)}" : string.Empty)}{(stack.Extra > 0 ? $"\nwith {Powder.AdditiveRules.Name(stack.Extra, Powder.BlendDirector.Instance.Settings)}" : string.Empty)}" : null;
             button.text = $"{name}\n{units}\n{powder ?? $"spoils in {FormatDuration(realDaysLeft)}"}{note}";

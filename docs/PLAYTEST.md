@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.29-greybox)
+# Protein Underground playtest (0.1.30-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.29-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.30-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.29-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.30-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,37 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.30: raids
+
+Minister Basil Thyme of Nutrition Enforcement now comes to your home. He has a tall hat, two officers and no sense of humour.
+
+**When he comes.** From day 3, between 8:00 and 20:00. While the heat of anyone in the crew, or of the Burrows, is 45 or more, the Ministry builds a case. After about three hours of that, a raid follows. The case shrinks slowly when you keep quiet, and after a raid you get at least a day off.
+
+**Nosy Nigel.** He sits next to the lock-up with binoculars and a notebook. He writes down what he hears and sees: a running blender (worse after curfew), and goods in plain sight in your backpack. Talk to him to see how full his notebook is. For a little cash he eats a page. His price goes up every time.
+
+**The warning.** Big Ron texts you and a countdown starts: one minute. The bar at the top shows what's still in the open. What you can do:
+
+- **Hide it.** There's a loose floorboard inside the door of the lock-up, and one in the garage. It holds four stacks. Nobody looks there during the first raid, but every raid it survives makes the next one riskier.
+- **Pack it.** Packed goods may get past the officers, just like in a street search.
+- **Carry it out.** They only search people who are home. Officers on the street still check you.
+- **Wipe the blender.** A dirty or running blender is evidence. It gets dirty every time you use it.
+
+**The search.** Thyme's squad walks in and goes through the fridge, the blender and everyone who is home. Storage is shut while they search. If you leave during the search, it counts as running away.
+
+**The verdict.** Nothing found: your heat drops a lot, and the Burrows' too. Something found: they take it, you pay a fine and your heat goes up. A big find (9 or more) means a bigger fine, and the person carrying the most goes to jail.
+
+Going to bed doesn't stop a raid: they search before the day ends.
+
+![The warning](images/raid-warning.png)
+![The search](images/raid-search.png)
+![The verdict](images/raid-verdict.png)
+
+Please tell us:
+
+- Was one minute exciting, too short, or too long?
+- Did raids come too often, or not often enough?
+- Did you use the floorboard, and did you pay Nigel?
 
 ## New in 0.1.29: a real shop screen
 

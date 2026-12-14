@@ -29,6 +29,7 @@ namespace ProteinUnderground
             SalesDirector.DealResolved += OnDealResolved;
             SalesDirector.OfferResolved += OnOfferResolved;
             HeatDirector.SearchResolved += OnSearchResolved;
+            Raids.RaidDirector.Reported += OnRaid;
             HeatDirector.NoticeReceived += OnNotice;
             DayDirector.SummaryReceived += OnSummary;
             RegimeDirector.BroadcastReceived += OnBroadcast;
@@ -40,6 +41,7 @@ namespace ProteinUnderground
             SalesDirector.DealResolved -= OnDealResolved;
             SalesDirector.OfferResolved -= OnOfferResolved;
             HeatDirector.SearchResolved -= OnSearchResolved;
+            Raids.RaidDirector.Reported -= OnRaid;
             HeatDirector.NoticeReceived -= OnNotice;
             DayDirector.SummaryReceived -= OnSummary;
             RegimeDirector.BroadcastReceived -= OnBroadcast;
@@ -126,6 +128,9 @@ namespace ProteinUnderground
             var who = player != null ? player.DisplayName : $"player {clientId}";
             Write(PlaytestLog.Search(who, verdict.ToString().ToUpperInvariant(), units, fine));
         }
+
+        void OnRaid(Raids.RaidReport report) =>
+            Write($"Raid: {report.Verdict}, {report.Units} unit(s) taken, fine ${report.Fine}{(report.Blender ? ", blender" : string.Empty)}{(report.Stash ? ", floorboard" : string.Empty)}");
 
         void OnNotice(ulong clientId, LawNotice notice, ulong other)
         {

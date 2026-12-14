@@ -1,0 +1,164 @@
+/* Raids (0.1.30): the countdown at the top, and Minister Thyme's verdict in the middle. */
+
+.raid-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 14px;
+    align-items: center;
+}
+
+.raid-banner {
+    width: 760px;
+    padding: 8px 18px 10px 18px;
+    align-items: center;
+    background-color: rgba(64, 18, 16, 0.94);
+    border-width: 3px;
+    border-color: rgb(235, 90, 70);
+    border-radius: 14px;
+}
+
+.raid-banner--hurry {
+    background-color: rgba(150, 30, 22, 0.96);
+}
+
+.raid-banner--search {
+    background-color: rgba(28, 52, 32, 0.95);
+    border-color: rgb(150, 220, 130);
+}
+
+.raid-title {
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: rgb(255, 232, 190);
+}
+
+.raid-sub {
+    font-size: 15px;
+    margin-top: 1px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+    color: rgb(250, 225, 215);
+}
+
+.raid-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 5px;
+}
+
+.raid-chip {
+    font-size: 14px;
+    margin: 2px 3px;
+    padding: 3px 10px;
+    border-radius: 11px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 250);
+    background-color: rgb(70, 78, 96);
+}
+
+.raid-chip--bad {
+    background-color: rgb(214, 66, 48);
+}
+
+.raid-chip--good {
+    background-color: rgb(74, 140, 66);
+}
+
+.raid-chip--info {
+    background-color: rgb(70, 78, 96);
+}
+
+.raid-bar {
+    width: 100%;
+    height: 12px;
+    margin-top: 7px;
+    border-radius: 6px;
+    background-color: rgb(16, 28, 18);
+}
+
+.raid-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 6px;
+    background-color: rgb(250, 205, 80);
+}
+
+/* ---------- the verdict ---------- */
+.raid-middle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 22%;
+    align-items: center;
+}
+
+.raid-report {
+    width: 820px;
+    flex-direction: row;
+    padding: 20px 24px;
+    background-color: rgb(250, 240, 226);
+    border-width: 4px;
+    border-color: rgb(192, 58, 46);
+    border-radius: 20px;
+}
+
+.raid-report--clean {
+    border-color: rgb(84, 146, 72);
+}
+
+.raid-portrait {
+    width: 150px;
+    height: 150px;
+    margin-right: 22px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 75px;
+    border-width: 4px;
+    border-color: rgb(58, 104, 60);
+    background-color: rgb(214, 232, 196);
+}
+
+.raid-portrait > * {
+    flex-grow: 1;
+}
+
+.raid-words {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.raid-name {
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: rgb(58, 104, 60);
+}
+
+.raid-line {
+    font-size: 19px;
+    margin-top: 2px;
+    white-space: normal;
+    -unity-font-style: italic;
+    color: rgb(52, 44, 36);
+}
+
+.raid-verdict {
+    font-size: 30px;
+    margin-top: 8px;
+    letter-spacing: 2px;
+    color: rgb(192, 58, 46);
+}
+
+.raid-report--clean .raid-verdict {
+    color: rgb(74, 136, 62);
+}
+
+.raid-details {
+    font-size: 16px;
+    white-space: normal;
+    -unity-font-style: normal;
+    color: rgb(84, 72, 60);
+}

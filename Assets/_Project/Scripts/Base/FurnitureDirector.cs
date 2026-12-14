@@ -124,19 +124,25 @@ namespace ProteinUnderground.Base
             furniture != null && furniture.RequiresUpgrade >= 0 && Owned(furniture.RequiresUpgrade) && !IsPlaced(furniture.Id);
 
         /// <summary>Whether a position is inside one of the crew's places (curfew-safe, can sleep).</summary>
-        public bool IsAtHome(Vector3 position)
+        public bool IsAtHome(Vector3 position) => AreaAt(position) >= 0;
+
+        /// <summary>Which of the crew's places a position is in (0.1.30), or -1.</summary>
+        public int AreaAt(Vector3 position)
         {
-            foreach (var area in m_Areas)
+            for (var i = 0; i < m_Areas.Length; i++)
             {
-                if (!Owned(area.RequiresUpgrade))
+                if (!Owned(m_Areas[i].RequiresUpgrade))
                     continue;
-                var room = area.Room;
+                var room = m_Areas[i].Room;
                 if (position.x >= room.xMin - 0.4f && position.x <= room.xMax + 0.4f && position.z >= room.yMin - 0.4f
                     && position.z <= room.yMax + 0.4f && position.y > -1f && position.y < 5f)
-                    return true;
+                    return i;
             }
-            return false;
+            return -1;
         }
+
+        public int AreaCount => m_Areas.Length;
+        public PropertyArea GetArea(int index) => index >= 0 && index < m_Areas.Length ? m_Areas[index] : null;
 
         /// <summary>The centre of the crew's first place (the lock-up), for texts and the map.</summary>
         public Vector3 HomeCentre => m_Areas.Length > 0 ? new Vector3(m_Areas[0].Room.center.x, 0f, m_Areas[0].Room.center.y) : Vector3.zero;

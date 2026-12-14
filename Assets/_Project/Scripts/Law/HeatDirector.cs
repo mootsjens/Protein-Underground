@@ -176,6 +176,21 @@ namespace ProteinUnderground.Law
             ServerAddDistrictHeat(HeatRules.DistrictGain(m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f), m_Settings));
         }
 
+        /// <summary>Host (0.1.30): a raid found nothing, and the district relaxes.</summary>
+        public void ServerCoolDistrict(float amount)
+        {
+            if (IsServer && amount > 0f)
+                m_DistrictHeat.Value = HeatRules.Add(m_DistrictHeat.Value, -amount);
+        }
+
+        /// <summary>Host (0.1.30): taken away in a raid. Their backpack stays behind as evidence.</summary>
+        public void ServerRaidArrest(PlayerHeat target)
+        {
+            var backpack = target != null ? FindBackpack(target.NetworkObject) : null;
+            if (IsServer && backpack != null && !target.IsJailed)
+                ServerArrest(target, backpack);
+        }
+
         public static float[] ProtectionsNow() => CurrentProtections();
 
         /// <summary>Host hook for milestone 6: a player was seen out after curfew.</summary>
