@@ -1,4 +1,5 @@
 using System;
+using ProteinUnderground.Economy;
 using UnityEngine;
 
 namespace ProteinUnderground.Powder

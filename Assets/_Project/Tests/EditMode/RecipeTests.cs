@@ -138,7 +138,8 @@ namespace ProteinUnderground.Tests
             Assert.That(catalog.Get(11), Is.EqualTo(progress.Homemade), "saves store positions: the old products stay put");
             Assert.That(catalog.Get(12).Id, Is.EqualTo("protein_shake"));
             Assert.That(catalog.Get(13).Id, Is.EqualTo("protein_bars"));
-            Assert.That(progress.MadeAtBlender, Does.Contain(catalog.Get(12)).And.Contain(catalog.Get(13)));
+            Assert.That(progress.MadeAtBlender, Does.Contain(catalog.Get(12)));
+            Assert.That(progress.MadeAtBlender, Does.Contain(catalog.Get(13)));
             Assert.That(settings.Recipes.Length, Is.EqualTo(2));
             Assert.That(settings.Recipes[1].MadeInCover, Is.Not.Null);
             Assert.That(settings.Recipes[1].MadeInCover.Product, Is.EqualTo(catalog.Get(13)));
