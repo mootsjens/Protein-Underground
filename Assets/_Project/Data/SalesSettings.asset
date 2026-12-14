@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7012f3c36c90a224ea7c969118ab2eb1, type: 3}
   m_Name: SalesSettings
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.SalesSettings
+  Demand: {fileID: 11400000, guid: 8917832a4ebd11d4e81a07ff2ac6a266, type: 2}
   BaseHoursBetweenOrders: 5
   LoyaltyFrequencyBonus: 1.5
   OrderTimeJitter: 0.3
@@ -41,6 +42,19 @@ MonoBehaviour:
   VeryFreshTip: 0.15
   FreshShare: 0.5
   FreshTip: 0.05
+  SpecialMinLoyalty: 24
+  SpecialHoursBetween: 20
+  SpecialMinExtra: 1
+  SpecialMaxExtra: 3
+  SpecialMaxQuantity: 6
+  SpecialBudgetFactor: 2
+  SpecialBonusShare: 0.4
+  SpecialResponseHours: 4
+  SpecialFromHour: 11
+  SpecialUntilHour: 15.5
+  SpecialWindowHours: 3
+  LoyaltySpecialOnTime: 20
+  LoyaltySpecialMissed: -25
   MeetingRadius: 5
   SpookedHours: 0.4
   WatcherRangeCalm: 6
