@@ -106,5 +106,25 @@ namespace ProteinUnderground.Sales
         [Min(0f)] public float SpookCheckRadius = 12f;
         [Tooltip("Half-way through the answer time the phone reminds you once about an unanswered order.")]
         [Range(0f, 1f)] public float ReminderShare = 0.5f;
+
+        [Header("Pump Dust (0.1.27): how hooked a customer is, 0-100")]
+        [Range(1, 100)] public int HookPerPinch = 15;
+        [Range(1, 100)] public int HookPerScoop = 25;
+        [Tooltip("Hooked from here: they ask for the pink one.")]
+        [Range(1, 100)] public int HookedAt = 25;
+        [Tooltip("Tolerance: from here a pinch does nothing, they need a scoop.")]
+        [Range(1, 100)] public int ScoopAt = 60;
+        [Tooltip("Fully hooked customers order this much more often (0.6 = 60%).")]
+        [Min(0f)] public float HookOrderBonus = 0.6f;
+        [Tooltip("How much less a fully hooked customer minds a high price (0-1). At the maximum markup nobody buys, hooked or not.")]
+        [Range(0f, 0.95f)] public float HookPriceEase = 0.6f;
+        [Tooltip("The share of the loyalty from a good deal that a hooked customer still gives you.")]
+        [Range(0f, 1f)] public float HookLoyaltyShare = 0.5f;
+        [Tooltip("In-game days without enough dust before a hooked customer panics.")]
+        [Min(0.1f)] public float CravingDays = 2f;
+        public int CravingLoyalty = -8;
+        [Min(0f)] public float CravingDistrictHeat = 5f;
+        [Tooltip("After the panic, the hook fades by this much each day without.")]
+        [Range(1, 100)] public int HookFadePerDay = 20;
     }
 }

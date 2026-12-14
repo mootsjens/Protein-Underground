@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.26-greybox)
+# Protein Underground playtest (0.1.27-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.26-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.27-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.26-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.27-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,16 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.27: Pump Dust
+
+Dmitri, at the old rail yard, now also sells **Pump Dust**: a glowing pink powder, $10 a pinch. Officers don't know what it is yet, so you can carry it openly. With some in your backpack, the blender asks how much goes into the batch: **none, a pinch (1) or a scoop (2)**. Any batch can have it: powder, shakes or bars. Pink goods still need packing like the clean ones, and your backpack says which are pink.
+
+**One scoop or two pinches and a customer is hooked.** Hooked customers order more often, mind high prices less (double the normal price still never sells), and ask for **the pink one** by name. Contacts and the order show the dose they want. A deal takes the right dose from your backpack by itself, and customers who aren't hooked get your clean goods first. So to hook someone, carry only pink.
+
+**The catch:** after about four pinches, or three scoops, only **a scoop** will do. Deals build half the loyalty, and the wrong dose builds none. If a hooked customer goes **two days** without it, or you don't show up for a pink order, they panic: you lose loyalty and the district heats up. Give them a dose to calm them down, or wait until they're over it.
+
+Saves are version 16, and older saves still load with nobody hooked.
 
 ## New in 0.1.26: set your own prices
 

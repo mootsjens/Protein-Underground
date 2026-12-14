@@ -117,4 +117,8 @@ MonoBehaviour:
     MixColor: {r: 0.86, g: 0.74, b: 0.52, a: 1}
     DoneColor: {r: 0.62, g: 0.42, b: 0.22, a: 1}
     FirstBatchText: 'Bars! Wrapped as Kale Krunch, so any officer thinks you''re a health nut. Nothing to pack. Don''t flood the street with them though: the Ministry reads wrappers too.'
+  Dust: {fileID: 11400000, guid: 7be82ab10ef323546a7d8307d4efbd37, type: 2}
+  PinchUnits: 1
+  ScoopUnits: 2
+  FirstDustText: 'Kid. Why is it GLOWING? Listen: whoever eats that comes back for more. And more. Keep them supplied, or they''ll come looking for you. Loudly.'
   FirstBatchText: You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.

@@ -2,6 +2,7 @@ using ProteinUnderground.Audio;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Player;
 using ProteinUnderground.Powder;
+using ProteinUnderground.Sales;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -18,7 +19,7 @@ namespace ProteinUnderground.UI
     [RequireComponent(typeof(UIDocument))]
     public class BlendSession : MonoBehaviour
     {
-        enum Phase { Idle, Asking, Choosing, Filling, SendingMilk, Blending, Drying, SendingResult, Result }
+        enum Phase { Idle, Asking, Choosing, Dosing, Filling, SendingMilk, Blending, Drying, SendingResult, Result }
 
         static BlendSession s_Instance;
 
@@ -51,6 +52,7 @@ namespace ProteinUnderground.UI
         BlendSettings m_Settings;
         BlendRecipe m_Recipe;
         int m_RecipeIndex;
+        int m_Dose;
         BlendResult m_Result;
         float m_Held, m_Speed, m_Smooth, m_DryTime, m_PhaseAt, m_NextGlug;
         bool m_MotorSent, m_MilkIn;
@@ -58,6 +60,10 @@ namespace ProteinUnderground.UI
 
         VisualElement m_Panel, m_Gauge, m_Zone, m_Value, m_ProgressBack, m_ProgressFill;
         Label m_Title, m_Instruction, m_Status, m_GaugeLabel, m_Footer;
+
+        static readonly Color k_Pink = new Color(1f, 0.3f, 0.75f);
+        Color MixColor => Color.Lerp(m_Recipe.MixColor, k_Pink, m_Dose * 0.35f);
+        Color DoneColor => Color.Lerp(m_Recipe.DoneColor, k_Pink, m_Dose * 0.35f);
 
         static readonly Color k_Good = new Color(0.45f, 0.85f, 0.4f);
         static readonly Color k_Bad = new Color(1f, 0.42f, 0.32f);
@@ -183,7 +189,7 @@ namespace ProteinUnderground.UI
             m_Recipe = recipes[pick];
             if (recipes.Length == 1)
             {
-                StartBatch();
+                ChooseDose();
                 return;
             }
             m_Pile.gameObject.SetActive(false);
@@ -236,13 +242,81 @@ namespace ProteinUnderground.UI
             if (Time.unscaledTime - m_PhaseAt > 0.25f && (DebugAuto > 0 || PrimaryPressed()))
             {
                 if (CanMake(m_Recipe))
-                    StartBatch();
+                    ChooseDose();
                 else
                 {
                     m_Status.text = $"Not enough for {m_Recipe.Name.ToLowerInvariant()}: {BlendRules.Describe(m_Recipe)}.";
                     m_Status.style.color = k_Bad;
                     GameAudio.PlayLocal(SoundId.DealFailed);
                 }
+            }
+        }
+
+        /// <summary>Whether the local backpack holds the Pump Dust for this dose (0.1.27).</summary>
+        bool CanDose(int dose)
+        {
+            var state = GameState.Instance;
+            var backpack = InventoryContainer.LocalBackpack;
+            return dose == 0 || (state != null && backpack != null && BlendRules.TryTakeDust(backpack.Snapshot(), dose, state.Catalog, state.Now, m_Settings));
+        }
+
+        /// <summary>How much Pump Dust goes in. Without any in the backpack there's nothing to choose.</summary>
+        void ChooseDose()
+        {
+            if (!CanDose(DustRules.Pinch))
+            {
+                m_Dose = 0;
+                StartBatch();
+                return;
+            }
+            while (!CanDose(m_Dose))
+                m_Dose--;
+            m_Pile.gameObject.SetActive(false);
+            m_Bottle.gameObject.SetActive(false);
+            m_Milk.gameObject.SetActive(false);
+            m_Gauge.style.display = DisplayStyle.None;
+            SetProgress(-1f);
+            SetPhase(Phase.Dosing);
+            ShowDose();
+        }
+
+        void ShowDose()
+        {
+            m_Title.text = "THE BLENDER  ·  PUMP DUST?";
+            var lines = new System.Text.StringBuilder();
+            for (var dose = 0; dose <= DustRules.Scoop; dose++)
+            {
+                var here = dose == m_Dose;
+                var can = CanDose(dose);
+                var what = dose == 0 ? "NONE: clean goods" : dose == DustRules.Pinch ? "A PINCH: they'll want another" : "A SCOOP: they'll want nothing else";
+                lines.Append(here ? "<b>> " : "   ")
+                     .Append(can ? string.Empty : "<color=#9A9A9A>")
+                     .Append(what)
+                     .Append(dose == 0 ? string.Empty : $" ({BlendRules.DustUnits(dose, m_Settings)} from your bag)")
+                     .Append(can ? string.Empty : " (not enough)</color>")
+                     .Append(here ? "</b>" : string.Empty);
+                if (dose < DustRules.Scoop)
+                    lines.Append('\n');
+            }
+            m_Instruction.text = lines.ToString();
+            m_Status.text = "Hooked customers order more and pay more, until you let them down.  ·  Left / right: pick  ·  Click: start";
+        }
+
+        void UpdateDose()
+        {
+            var step = StepPressed();
+            if (step != 0)
+            {
+                m_Dose = (m_Dose + step + DustRules.Scoop + 1) % (DustRules.Scoop + 1);
+                GameAudio.PlayLocal(SoundId.UiClick);
+                ShowDose();
+            }
+            if (Time.unscaledTime - m_PhaseAt > 0.25f && (DebugAuto > 0 || PrimaryPressed()))
+            {
+                if (CanDose(m_Dose))
+                    StartBatch();
+                else
+                    GameAudio.PlayLocal(SoundId.DealFailed);
             }
         }
 
@@ -257,9 +331,9 @@ namespace ProteinUnderground.UI
             m_Instruction.text = $"{StepTag(1)}  FILL: hold to pour {m_Recipe.FillWhat}. It comes faster the longer you hold. Let go at the green line.";
             m_Pile.gameObject.SetActive(false);
             m_Bottle.gameObject.SetActive(true);
-            Tint(m_Milk, m_Recipe.MixColor);
-            Tint(m_Stream, m_Recipe.MixColor);
-            Tint(m_Bottle, Color.Lerp(m_Recipe.MixColor, Color.white, 0.5f));
+            Tint(m_Milk, MixColor);
+            Tint(m_Stream, MixColor);
+            Tint(m_Bottle, Color.Lerp(MixColor, Color.white, 0.5f));
             SetPhase(Phase.Filling);
             ShowGauge(m_Recipe.FillLabel, m_Settings.FillTarget, Mathf.Max(0.015f, m_Settings.FillTolerance));
             SetProgress(-1f);
@@ -294,6 +368,7 @@ namespace ProteinUnderground.UI
             switch (m_Phase)
             {
                 case Phase.Choosing: UpdateChoose(); break;
+                case Phase.Dosing: UpdateDose(); break;
                 case Phase.Filling: UpdateFill(dt); break;
                 case Phase.Blending: UpdateBlend(director, dt); break;
                 case Phase.Drying: UpdateDry(dt); break;
@@ -346,7 +421,7 @@ namespace ProteinUnderground.UI
                 m_Bottle.gameObject.SetActive(false);
                 m_Instruction.text = "Lid on...";
                 SetPhase(Phase.SendingMilk);
-                BlendDirector.Instance.RequestMilkIn(m_RecipeIndex);
+                BlendDirector.Instance.RequestMilkIn(m_RecipeIndex, m_Dose);
             }
         }
 
@@ -397,7 +472,7 @@ namespace ProteinUnderground.UI
                 }
                 m_Milk.gameObject.SetActive(false);
                 m_Pile.gameObject.SetActive(true);
-                TintPile(m_Recipe.MixColor);
+                TintPile(MixColor);
                 m_Instruction.text = m_Recipe.DryText.StartsWith("3/3") ? m_Recipe.DryText : $"{StepTag(3)}  {m_Recipe.DryText}";
                 SetPhase(Phase.Drying);
             }
@@ -411,8 +486,8 @@ namespace ProteinUnderground.UI
             ShowGauge(m_Recipe.DryLabel, s.DrySeconds / full, Mathf.Max(0.015f, s.DryTolerance / full));
             var off = m_DryTime - s.DrySeconds;
             SetValue(m_DryTime / full, Mathf.Abs(off) <= s.DryTolerance ? k_Good : off > 0f ? k_Bad : Color.white);
-            var golden = m_Recipe.DoneColor;
-            TintPile(off <= 0f ? Color.Lerp(m_Recipe.MixColor, golden, m_DryTime / s.DrySeconds) : Color.Lerp(golden, new Color(0.22f, 0.13f, 0.08f), off / s.DryBurnSeconds));
+            var golden = DoneColor;
+            TintPile(off <= 0f ? Color.Lerp(MixColor, golden, m_DryTime / s.DrySeconds) : Color.Lerp(golden, new Color(0.22f, 0.13f, 0.08f), off / s.DryBurnSeconds));
             m_Status.text = off < -s.DryTolerance ? "Still damp..." : off <= s.DryTolerance ? "GOLDEN!" : "It's burning!";
             var take = DebugAuto == 1 ? off >= 0f : DebugAuto == 2 ? off >= 1.5f : m_DryTime > 0.5f && PrimaryPressed();
             if (!take && off < s.DryBurnSeconds)
@@ -457,7 +532,7 @@ namespace ProteinUnderground.UI
                     m_BatchesDone++;
                     var name = BlendRules.GradeFor(grade, m_Settings).Name;
                     var wrapped = m_Recipe.MadeInCover != null ? $", wrapped as {m_Recipe.MadeInCover.PluralName}" : string.Empty;
-                    m_Instruction.text = $"{name.ToUpperInvariant()} ({grade}/100): {m_Recipe.Product.FormatAmount(tubs)} in your backpack{wrapped}.";
+                    m_Instruction.text = $"{name.ToUpperInvariant()} ({grade}/100): {m_Recipe.Product.FormatAmount(tubs)} in your backpack{wrapped}{(m_Dose > 0 ? $", with {DustRules.DoseName(m_Dose)} of Pump Dust" : string.Empty)}.";
                     m_Status.text = "Click: another batch   ·   Esc: done";
                     m_Milk.gameObject.SetActive(false);
                     GameAudio.PlayLocal(grade >= 45 ? SoundId.SearchClean : SoundId.DealFailed);
@@ -490,6 +565,7 @@ namespace ProteinUnderground.UI
             BlendAnswer.TooFar => "Too far from the blender.",
             BlendAnswer.NeedMilk => m_Recipe != null ? $"A batch of {m_Recipe.Name.ToLowerInvariant()} takes {BlendRules.Describe(m_Recipe)}, fresh, from your backpack."
                 : "Bring fresh milk, eggs or whey for a batch.",
+            BlendAnswer.NeedDust => "Not enough Pump Dust in your backpack. Dmitri has more.",
             BlendAnswer.NoCash => "The crew can't pay the blender licence. Very funny, Chancellor.",
             BlendAnswer.NoRoom => "No room in your backpack for the batch.",
             _ => "That didn't work.",

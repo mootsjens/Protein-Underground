@@ -51,6 +51,12 @@ namespace ProteinUnderground.Sales
         RunnerOffer,
         /// <summary>0.1.26: you asked far too much and they left. Value: what you asked.</summary>
         CounterWalkedAway,
+        /// <summary>0.1.27, Pump Dust: hooked, needs a scoop now, the last one was too weak, panicking without it, over it.</summary>
+        DustHooked,
+        DustWantsScoop,
+        DustTooWeak,
+        DustCraving,
+        DustOverIt,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>
@@ -70,6 +76,8 @@ namespace ProteinUnderground.Sales
         public bool Countered;
         /// <summary>Paid on top of the price when a special order is on time; 0 for an ordinary order.</summary>
         public int Bonus;
+        /// <summary>The Pump Dust they ask for (0.1.27): 0 don't care, 1 at least a pinch, 2 a scoop.</summary>
+        public int Dust;
 
         public bool IsSpecial => Bonus > 0;
         public bool IsOpen => State == OrderState.Pending || State == OrderState.Accepted;
@@ -88,12 +96,13 @@ namespace ProteinUnderground.Sales
             serializer.SerializeValue(ref State);
             serializer.SerializeValue(ref Countered);
             serializer.SerializeValue(ref Bonus);
+            serializer.SerializeValue(ref Dust);
         }
 
         public bool Equals(Order o) =>
             Id == o.Id && CustomerIndex == o.CustomerIndex && ProductIndex == o.ProductIndex && Quantity == o.Quantity
             && Price == o.Price && SpotIndex == o.SpotIndex && CreatedAt.Equals(o.CreatedAt) && WindowStart.Equals(o.WindowStart)
-            && WindowEnd.Equals(o.WindowEnd) && State == o.State && Countered == o.Countered && Bonus == o.Bonus;
+            && WindowEnd.Equals(o.WindowEnd) && State == o.State && Countered == o.Countered && Bonus == o.Bonus && Dust == o.Dust;
 
         public override bool Equals(object obj) => obj is Order o && Equals(o);
         public override int GetHashCode() => Id;
@@ -108,6 +117,11 @@ namespace ProteinUnderground.Sales
         public int Deals;
         /// <summary>Bit i set = referral i of this customer has been given.</summary>
         public int ReferralsGiven;
+        /// <summary>How hooked on Pump Dust they are (0.1.27, 0-100).</summary>
+        public int Hook;
+        /// <summary>Game time when the next craving starts, or the hook fades a step further.</summary>
+        public double CraveAt;
+        public bool Craving;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -115,11 +129,15 @@ namespace ProteinUnderground.Sales
             serializer.SerializeValue(ref Loyalty);
             serializer.SerializeValue(ref Deals);
             serializer.SerializeValue(ref ReferralsGiven);
+            serializer.SerializeValue(ref Hook);
+            serializer.SerializeValue(ref CraveAt);
+            serializer.SerializeValue(ref Craving);
         }
 
-        public bool Equals(CustomerState o) => Known == o.Known && Loyalty == o.Loyalty && Deals == o.Deals && ReferralsGiven == o.ReferralsGiven;
+        public bool Equals(CustomerState o) => Known == o.Known && Loyalty == o.Loyalty && Deals == o.Deals && ReferralsGiven == o.ReferralsGiven
+            && Hook == o.Hook && CraveAt.Equals(o.CraveAt) && Craving == o.Craving;
         public override bool Equals(object obj) => obj is CustomerState o && Equals(o);
-        public override int GetHashCode() => HashCode.Combine(Known, Loyalty, Deals, ReferralsGiven);
+        public override int GetHashCode() => HashCode.Combine(Known, Loyalty, Deals, ReferralsGiven, Hook, CraveAt, Craving);
     }
 
     /// <summary>A phone text. Only facts are synced; each client writes the words from the customer data.</summary>

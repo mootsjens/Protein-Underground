@@ -94,32 +94,22 @@ namespace ProteinUnderground.Progress
         /// The worst packing quality among the units a deal will take, picked the way the deal picks them (soonest to spoil
         /// first). 0 when any of them is unpacked; -1 when there is not enough fresh stock.
         /// </summary>
-        public static int PackedQuality(ItemStack[] slots, int productIndex, int quantity, double now)
+        public static int PackedQuality(ItemStack[] slots, int productIndex, int quantity, double now, int wantedDust = 0)
         {
             if (slots == null || quantity <= 0)
                 return -1;
-            var left = new int[slots.Length];
-            for (var i = 0; i < slots.Length; i++)
-                left[i] = slots[i].IsEmpty ? 0 : slots[i].Quantity;
+            var work = (ItemStack[])slots.Clone();
             var worst = 100;
             var remaining = quantity;
             while (remaining > 0)
             {
-                var best = -1;
-                for (var i = 0; i < slots.Length; i++)
-                {
-                    var stack = slots[i];
-                    if (left[i] <= 0 || stack.ProductIndex != productIndex || Spoilage.IsSpoiled(stack, now))
-                        continue;
-                    if (best < 0 || stack.SpoilAt < slots[best].SpoilAt)
-                        best = i;
-                }
+                var best = Sales.SalesRules.NextFresh(work, productIndex, now, wantedDust);
                 if (best < 0)
                     return -1;
-                var take = Math.Min(remaining, left[best]);
+                var take = Math.Min(remaining, work[best].Quantity);
                 var quality = slots[best].Cover > 0 ? slots[best].Quality : 0;
                 worst = Math.Min(worst, quality);
-                left[best] -= take;
+                work[best].Quantity -= take;
                 remaining -= take;
             }
             return worst;

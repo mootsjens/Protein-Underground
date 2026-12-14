@@ -94,6 +94,11 @@ namespace ProteinUnderground
                 case MessageKind.OrderRequest: Write($"Order #{message.OrderId} from {name}"); break;
                 case MessageKind.DealDone: Write($"Deal done: order #{message.OrderId} for {name}, tip ${message.Value}"); break;
                 case MessageKind.DealLate: Write($"Deal late: order #{message.OrderId} for {name}"); break;
+                case MessageKind.DustHooked:
+                case MessageKind.DustWantsScoop:
+                case MessageKind.DustTooWeak:
+                case MessageKind.DustCraving:
+                case MessageKind.DustOverIt: Write($"Pump Dust: {name} {message.Kind}"); break;
                 case MessageKind.Missed: Write($"MISSED order #{message.OrderId} from {name}"); break;
                 case MessageKind.Ignored: Write($"Order #{message.OrderId} from {name} went unanswered"); break;
                 case MessageKind.Spooked: Write($"{name} got spooked (order #{message.OrderId})"); break;

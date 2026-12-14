@@ -229,12 +229,29 @@ namespace ProteinUnderground.Sales
             return count;
         }
 
+        /// <summary>The stack the next unit of a deal comes from: the dose the customer wants (0.1.27), then the one that spoils first.
+        /// -1 when there is none.</summary>
+        public static int NextFresh(ItemStack[] slots, int productIndex, double now, int wantedDust = 0)
+        {
+            var best = -1;
+            for (var i = 0; i < slots.Length; i++)
+            {
+                var stack = slots[i];
+                if (stack.IsEmpty || stack.ProductIndex != productIndex || Spoilage.IsSpoiled(stack, now))
+                    continue;
+                var rank = best < 0 ? -1 : DustRules.Rank(stack.Dust, wantedDust) - DustRules.Rank(slots[best].Dust, wantedDust);
+                if (rank < 0 || (rank == 0 && stack.SpoilAt < slots[best].SpoilAt))
+                    best = i;
+            }
+            return best;
+        }
+
         /// <summary>
         /// Removes fresh units, oldest first (so the stock closest to spoiling goes first).
         /// Returns the average share of shelf life left on what was taken (1 = brand new). All or nothing.
         /// </summary>
         public static bool TryTakeFresh(ItemStack[] slots, int productIndex, int quantity, double now, float spoilRate,
-            float shelfLifeDays, out double freshShare)
+            float shelfLifeDays, out double freshShare, int wantedDust = 0)
         {
             freshShare = 0;
             if (quantity <= 0 || CountFresh(slots, productIndex, now) < quantity)
@@ -244,15 +261,7 @@ namespace ProteinUnderground.Sales
             var freshSum = 0.0;
             while (remaining > 0)
             {
-                var best = -1;
-                for (var i = 0; i < slots.Length; i++)
-                {
-                    var stack = slots[i];
-                    if (stack.IsEmpty || stack.ProductIndex != productIndex || Spoilage.IsSpoiled(stack, now))
-                        continue;
-                    if (best < 0 || stack.SpoilAt < slots[best].SpoilAt)
-                        best = i;
-                }
+                var best = NextFresh(slots, productIndex, now, wantedDust);
                 var take = Math.Min(remaining, slots[best].Quantity);
                 var share = Spoilage.FreshDaysLeft(slots[best], now, spoilRate) / Math.Max(0.01, shelfLifeDays);
                 freshSum += Math.Min(1.0, share) * take;
@@ -282,7 +291,7 @@ namespace ProteinUnderground.Sales
             var product = catalog.Get(order.ProductIndex);
             if (order.State != OrderState.Accepted || product == null)
                 return false;
-            if (!TryTakeFresh(backpack, order.ProductIndex, order.Quantity, now, backpackSpoilRate, product.ShelfLifeDays, out var share))
+            if (!TryTakeFresh(backpack, order.ProductIndex, order.Quantity, now, backpackSpoilRate, product.ShelfLifeDays, out var share, order.Dust))
                 return false;
 
             var late = now > order.WindowEnd;

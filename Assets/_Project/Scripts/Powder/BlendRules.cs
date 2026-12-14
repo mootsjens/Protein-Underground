@@ -137,6 +137,17 @@ namespace ProteinUnderground.Powder
             return true;
         }
 
+        /// <summary>Units of Pump Dust a batch with this dose takes (0.1.27).</summary>
+        public static int DustUnits(int dose, BlendSettings s) =>
+            dose <= 0 ? 0 : dose == Sales.DustRules.Pinch ? Math.Max(1, s.PinchUnits) : Math.Max(1, s.ScoopUnits);
+
+        /// <summary>Takes the dust for a dose. Nothing to take for none; false when there isn't enough.</summary>
+        public static bool TryTakeDust(ItemStack[] slots, int dose, ProductCatalog catalog, double now, BlendSettings s)
+        {
+            var units = DustUnits(dose, s);
+            return units == 0 || (s.Dust != null && TryTakeMilk(slots, catalog.IndexOf(s.Dust), units, now));
+        }
+
         /// <summary>"4 litres of milk", "1 tub of whey protein (or homemade powder) + 1 dozen eggs".</summary>
         public static string Describe(BlendRecipe r)
         {
@@ -199,7 +210,7 @@ namespace ProteinUnderground.Powder
 
         /// <summary>The average grade of the units a deal will take, picked as the deal picks them (soonest to spoil first);
         /// 0 when there isn't enough.</summary>
-        public static int GradeTaken(ItemStack[] slots, int productIndex, int quantity, double now)
+        public static int GradeTaken(ItemStack[] slots, int productIndex, int quantity, double now, int wantedDust = 0)
         {
             if (slots == null || quantity <= 0)
                 return 0;
@@ -208,14 +219,7 @@ namespace ProteinUnderground.Powder
             var sum = 0.0;
             while (remaining > 0)
             {
-                var best = -1;
-                for (var i = 0; i < work.Length; i++)
-                {
-                    if (work[i].IsEmpty || work[i].ProductIndex != productIndex || Spoilage.IsSpoiled(work[i], now))
-                        continue;
-                    if (best < 0 || work[i].SpoilAt < work[best].SpoilAt)
-                        best = i;
-                }
+                var best = Sales.SalesRules.NextFresh(work, productIndex, now, wantedDust);
                 if (best < 0)
                     return 0;
                 var take = Math.Min(remaining, work[best].Quantity);

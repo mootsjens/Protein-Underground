@@ -473,3 +473,17 @@ the view waits for the change before showing the next carton.
 - `PriceRules` is pure and used on both sides: clients only use it to describe the chance in words.
 - `OrderResponse` lost its +10% and +25% values and `MessageKind` gained `CounterWalkedAway`, so 0.1.25 and 0.1.26 can't play together.
 - **Saves** are version 15: `SaveData.ListPrices`.
+
+## Pump Dust (0.1.27)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| The dose in a stack (`ItemStack.Dust`: 0 none, 1 a pinch, 2 a scoop) | Host | `MilkInRpc(recipe, dust)`: the host takes the dust with the ingredients and keeps the dose for the batch |
+| How hooked a customer is (`CustomerState.Hook`, `CraveAt`, `Craving`) | Host | Never directly: deliveries and time change it |
+| The dose an order asks for (`Order.Dust`) | Host | Never |
+
+- `DustRules` is pure. `SalesRules.NextFresh` picks the units of a deal by dose, then by what spoils first; the grade, the packing quality, runners and the deal itself all use the same order.
+- Stacks with different doses never merge. Pink powder used as an ingredient makes pink bars.
+- Pump Dust is the last product in the catalog and isn't contraband yet.
+- `ItemStack`, `Order` and `CustomerState` each send more fields, so 0.1.26 and 0.1.27 can't play together.
+- **Saves** are version 16: `StackSave.Dust`, and `Hook`, `CraveAt` and `Craving` per customer.

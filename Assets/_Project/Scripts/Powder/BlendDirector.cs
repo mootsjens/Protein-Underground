@@ -1,6 +1,7 @@
 using System;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
+using ProteinUnderground.Sales;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -26,6 +27,8 @@ namespace ProteinUnderground.Powder
         NoRoom,
         TooFast,
         Invalid,
+        /// <summary>Not enough Pump Dust for that dose (0.1.27).</summary>
+        NeedDust,
     }
 
     /// <summary>Who can hear the blender right now.</summary>
@@ -47,6 +50,8 @@ namespace ProteinUnderground.Powder
     {
         const ulong k_Free = ulong.MaxValue;
         const float k_TickSeconds = 0.5f;
+        /// <summary>Kept with the recipes made: the crew has made something pink, and had Ron's text for it.</summary>
+        const int k_MadePink = 30;
 
         [SerializeField] BlendSettings m_Settings;
         [SerializeField] ProductDefinition m_Milk;
@@ -65,6 +70,7 @@ namespace ProteinUnderground.Powder
 
         // Host only.
         int m_Recipe;
+        int m_Dust;
         bool m_MilkIn;
         float m_MilkInAt;
         float m_NextTick;
@@ -199,7 +205,7 @@ namespace ProteinUnderground.Powder
         // ================================================================ requests (clients)
 
         public void RequestStart() => StartRpc();
-        public void RequestMilkIn(int recipe) => MilkInRpc(recipe);
+        public void RequestMilkIn(int recipe, int dust) => MilkInRpc(recipe, dust);
         public void RequestMotor(bool on) => MotorRpc(on);
         public void RequestFinish(int score) => FinishRpc(score);
         public void RequestEnd() => EndRpc();
@@ -214,10 +220,10 @@ namespace ProteinUnderground.Powder
         }
 
         [Rpc(SendTo.Server)]
-        void MilkInRpc(int recipe, RpcParams rpcParams = default)
+        void MilkInRpc(int recipe, int dust, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            Answer(sender, ServerMilkIn(sender, recipe));
+            Answer(sender, ServerMilkIn(sender, recipe, DustRules.CleanDose(dust)));
         }
 
         [Rpc(SendTo.Server)]
@@ -261,7 +267,7 @@ namespace ProteinUnderground.Powder
         [Rpc(SendTo.Everyone)]
         void FirstBatchRpc(int recipe)
         {
-            var text = recipe == 0 ? m_Settings?.FirstBatchText : GetRecipe(recipe)?.FirstBatchText;
+            var text = recipe == k_MadePink ? m_Settings?.FirstDustText : recipe == 0 ? m_Settings?.FirstBatchText : GetRecipe(recipe)?.FirstBatchText;
             if (GameState.Instance != null && !string.IsNullOrEmpty(text))
                 UI.PhoneController.PushLocalText("Big Ron", text, GameState.Instance.Now);
         }
@@ -316,7 +322,7 @@ namespace ProteinUnderground.Powder
             return 0;
         }
 
-        BlendAnswer ServerMilkIn(ulong sender, int recipeIndex)
+        BlendAnswer ServerMilkIn(ulong sender, int recipeIndex, int dust)
         {
             var state = GameState.Instance;
             var backpack = Backpack(sender);
@@ -325,15 +331,19 @@ namespace ProteinUnderground.Powder
                 return BlendAnswer.Invalid;
             if (!AtBlender(sender))
                 return BlendAnswer.TooFar;
-            var slots = backpack.Snapshot();
+            var before = backpack.Snapshot();
+            var slots = (ItemStack[])before.Clone();
             if (!BlendRules.TryTakeInputs(slots, recipe, state.Catalog, state.Now))
                 return BlendAnswer.NeedMilk;
+            if (!BlendRules.TryTakeDust(slots, dust, state.Catalog, state.Now, m_Settings))
+                return BlendAnswer.NeedDust;
             if (!BlendRules.WillFit(slots, recipe, MadeCover(recipe), state.Now, state.Catalog, backpack.UsableSlots, m_Settings))
                 return BlendAnswer.NoRoom;
             if (!state.TrySpend(Licence))
                 return BlendAnswer.NoCash;
             backpack.ServerApply(slots);
             m_Recipe = recipeIndex;
+            m_Dust = Math.Max(dust, DustRules.StrongestUsed(before, slots)); // pink powder makes pink bars
             m_MilkIn = true;
             m_MilkInAt = Time.time;
             return BlendAnswer.MilkIn;
@@ -358,7 +368,7 @@ namespace ProteinUnderground.Powder
             var slots = backpack.Snapshot();
             var spoilAt = Spoilage.SpoilTimeForNew(state.Now, recipe.Product.ShelfLifeDays, backpack.SpoilRate);
             if (!InventoryRules.TryAdd(slots, state.Catalog.IndexOf(recipe.Product), made, spoilAt, state.Now, state.Catalog, cover,
-                    backpack.UsableSlots, cover > 0 ? score : 0, score))
+                    backpack.UsableSlots, cover > 0 ? score : 0, score, m_Dust))
                 return BlendAnswer.NoRoom;
             backpack.ServerApply(slots);
             if (cover > 0)
@@ -369,10 +379,15 @@ namespace ProteinUnderground.Powder
             tubs = made;
             if (m_Recipe == 0)
                 m_TubsMade.Value += made;
-            if (!HasMade(m_Recipe) && m_Recipe < 31)
+            if (!HasMade(m_Recipe) && m_Recipe < k_MadePink)
             {
                 m_RecipesMade.Value |= 1 << m_Recipe;
                 FirstBatchRpc(m_Recipe);
+            }
+            if (m_Dust > 0 && !HasMade(k_MadePink))
+            {
+                m_RecipesMade.Value |= 1 << k_MadePink;
+                FirstBatchRpc(k_MadePink);
             }
             return BlendAnswer.Made;
         }

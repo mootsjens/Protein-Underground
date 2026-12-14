@@ -154,6 +154,13 @@ namespace ProteinUnderground.Powder
         [Header("Other recipes (0.1.24; only add at the end: a batch in progress is sent by position)")]
         public BlendRecipe[] Recipes = new BlendRecipe[0];
 
+        [Header("Pump Dust (0.1.27)")]
+        [Tooltip("Goes into any batch, as a pinch or a scoop.")]
+        public ProductDefinition Dust;
+        [Min(1)] public int PinchUnits = 1;
+        [Min(1)] public int ScoopUnits = 2;
+        [TextArea] public string FirstDustText = "Kid. Why is it GLOWING? Listen: whoever eats that comes back for more. And more. Keep them supplied, or they'll come looking for you. Loudly.";
+
         [TextArea] public string FirstBatchText = "You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.";
     }
 }

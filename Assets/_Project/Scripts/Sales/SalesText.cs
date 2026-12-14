@@ -29,12 +29,14 @@ namespace ProteinUnderground.Sales
                 ? lines[Math.Abs(order.Id) % lines.Length]
                 : order.IsSpecial ? "Big one: {amount}. ${price}, and ${bonus} on top if you're on time. {spot}, {time}."
                 : "Need {amount}. ${price}? {spot}, {time}.";
+            var pink = order.Dust <= 0 ? string.Empty : order.Dust == DustRules.Pinch ? " The pink one, please. You know the one."
+                : " THE PINK ONE. A full scoop. A pinch does nothing any more.";
             return template
                 .Replace("{amount}", Amount(order, catalog))
                 .Replace("{price}", order.Price.ToString())
                 .Replace("{bonus}", order.Bonus.ToString())
                 .Replace("{spot}", spotName)
-                .Replace("{time}", Window(order));
+                .Replace("{time}", Window(order)) + pink;
         }
 
         public static string MessageLine(in PhoneMessage message, CustomerRoster roster, SalesDirector director, ProductCatalog catalog)
@@ -49,6 +51,11 @@ namespace ProteinUnderground.Sales
                     return order.Id > 0 ? OrderLine(customer, order, catalog, director.SpotName(order)) : "(old order)";
                 case MessageKind.CounterAccepted: return $"Fine. ${message.Value}. Don't make me regret this.";
                 case MessageKind.CounterWalkedAway: return $"${message.Value}?! I want protein, not a mortgage. Forget it.";
+                case MessageKind.DustHooked: return "What did you PUT in that? I alphabetised my whole street. The next one has to be the pink one.";
+                case MessageKind.DustWantsScoop: return "The pink one's gone quiet. I can't even hear colours any more. Next time: a SCOOP.";
+                case MessageKind.DustTooWeak: return message.Value > 0 ? "A pinch? I felt nothing. I need a scoop." : "This isn't pink. Why isn't it PINK?";
+                case MessageKind.DustCraving: return "WHERE IS THE PINK ONE. I'm at your garage. I'm doing angry push-ups against your door. People are WATCHING.";
+                case MessageKind.DustOverIt: return "I slept. I ate a carrot. I think I'm over the pink stuff. Who WAS I?";
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone when order.IsSpecial:
                     return $"{customer.ThanksLine} And ${order.Bonus} on top, as promised." +

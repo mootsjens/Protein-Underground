@@ -158,7 +158,7 @@ namespace ProteinUnderground.Runners
         /// All or nothing: on false nothing changes.
         /// </summary>
         public static bool TryTakeForOrder(ItemStack[] fridge, int productIndex, int quantity, double now, bool packedOnly,
-            float fridgeRate, out ItemStack[] carried)
+            float fridgeRate, out ItemStack[] carried, int wantedDust = 0)
         {
             carried = Array.Empty<ItemStack>();
             if (quantity <= 0)
@@ -181,7 +181,7 @@ namespace ProteinUnderground.Runners
                 {
                     if (!Usable(fridge[i], productIndex, now, packedOnly))
                         continue;
-                    if (best < 0 || Better(fridge[i], fridge[best]))
+                    if (best < 0 || Better(fridge[i], fridge[best], wantedDust))
                         best = i;
                 }
                 var take = Math.Min(remaining, fridge[best].Quantity);
@@ -201,9 +201,14 @@ namespace ProteinUnderground.Runners
         static bool Usable(in ItemStack stack, int productIndex, double now, bool packedOnly) =>
             !stack.IsEmpty && stack.ProductIndex == productIndex && !Spoilage.IsSpoiled(stack, now) && (!packedOnly || stack.IsDisguised);
 
-        // Packed before raw; then the one that spoils first.
-        static bool Better(in ItemStack a, in ItemStack b) =>
-            a.IsDisguised != b.IsDisguised ? a.IsDisguised : a.SpoilAt < b.SpoilAt;
+        // Packed before raw; then the dose the customer wants; then the one that spoils first.
+        static bool Better(in ItemStack a, in ItemStack b, int wantedDust)
+        {
+            if (a.IsDisguised != b.IsDisguised)
+                return a.IsDisguised;
+            var rank = DustRules.Rank(a.Dust, wantedDust) - DustRules.Rank(b.Dust, wantedDust);
+            return rank != 0 ? rank < 0 : a.SpoilAt < b.SpoilAt;
+        }
 
         /// <summary>Puts what a runner carried back in the fridge. Returns the units that did not fit (lost).</summary>
         public static int ReturnToFridge(ItemStack[] fridge, ItemStack[] carried, double now, float fridgeRate, ProductCatalog catalog)
@@ -214,7 +219,7 @@ namespace ProteinUnderground.Runners
                 if (stack.IsEmpty)
                     continue;
                 var spoilAt = Spoilage.Rebase(stack.SpoilAt, now, Spoilage.NormalRate, fridgeRate);
-                if (!InventoryRules.TryAdd(fridge, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, -1, stack.Quality, stack.Grade))
+                if (!InventoryRules.TryAdd(fridge, stack.ProductIndex, stack.Quantity, spoilAt, now, catalog, stack.Cover, -1, stack.Quality, stack.Grade, stack.Dust))
                     lost += stack.Quantity;
             }
             return lost;
