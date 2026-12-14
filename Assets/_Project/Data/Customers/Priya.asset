@@ -34,6 +34,9 @@ MonoBehaviour:
   OrderLines:
   - Training at dawn. {amount}, ${price}. {spot}, {time}. Shh.
   - 'Overdue: {amount}. Fine: ${price}. Return to {spot}, {time}.'
+  SpecialLines:
+  - Secret race. Rooftops. I need {amount}. ${price}. {spot}, {time}. I'm never late, so ${bonus} if you aren't either.
+  - '''Special collection: {amount}. ${price}. Pick-up at {spot}, {time}. Early return bonus: ${bonus}.'' You know what it means.'
   IntroLine: '{referrer} vouched for you. I train at 5 a.m. I need eggs. Lots.'
   ThanksLine: Personal best incoming. Thank you.
   AnnoyedLine: I ran there and back twice. You never came.

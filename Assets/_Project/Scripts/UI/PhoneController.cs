@@ -973,17 +973,22 @@ namespace ProteinUnderground.UI
             switch (order.State)
             {
                 case OrderState.Pending:
-                    status.text = order.Countered ? $"Offer: ${order.Price}. No more haggling." : $"Offer: ${order.Price}";
+                    status.text = order.IsSpecial
+                        ? $"SPECIAL ORDER · ${order.Price} + ${order.Bonus} if on time · answer by {SalesText.Clock(order.CreatedAt + SalesRules.Hours(director.Settings.SpecialResponseHours))}"
+                        : order.Countered ? $"Offer: ${order.Price}. No more haggling." : $"Offer: ${order.Price}";
                     var buttons = new VisualElement();
                     buttons.AddToClassList("order-buttons");
                     buttons.Add(OrderButton("ACCEPT", "order-button--accept", () => director.RequestResponse(order.Id, OrderResponse.Accept), true));
-                    buttons.Add(OrderButton("+10%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter10), !order.Countered));
-                    buttons.Add(OrderButton("+25%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter25), !order.Countered));
+                    if (!order.IsSpecial)
+                    {
+                        buttons.Add(OrderButton("+10%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter10), !order.Countered));
+                        buttons.Add(OrderButton("+25%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter25), !order.Countered));
+                    }
                     buttons.Add(OrderButton("DECLINE", "order-button--decline", () => director.RequestResponse(order.Id, OrderResponse.Decline), true));
                     card.Add(buttons);
                     break;
                 case OrderState.Accepted:
-                    status.text = $"ON · ${order.Price} · {director.SpotName(order)} · {SalesText.Window(order)}";
+                    status.text = $"ON · ${order.Price}{(order.IsSpecial ? $" + ${order.Bonus} if on time" : string.Empty)} · {director.SpotName(order)} · {SalesText.Window(order)}";
                     var row = new VisualElement();
                     row.AddToClassList("order-buttons");
                     var active = Waypoint.Active && Waypoint.OrderId == order.Id;

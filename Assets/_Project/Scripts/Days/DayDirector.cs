@@ -404,6 +404,8 @@ namespace ProteinUnderground.Days
             data.ListedProducts = SalesDirector.Instance.ServerCaptureListed();
             }
 
+            sales.ServerCaptureSpecial(data);
+
             foreach (var vendor in Vendors())
                 data.VendorTrust.Add(vendor.Trust);
 
@@ -479,6 +481,7 @@ namespace ProteinUnderground.Days
                 SalesDirector.Instance.ServerLoadCustomers(data.Customers
                     .Select(c => new CustomerState { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven })
                     .ToList());
+                SalesDirector.Instance.ServerLoadSpecial(data);
                 if (Runners.RunnerDirector.Instance != null)
                     Runners.RunnerDirector.Instance.ServerLoad(data);
 

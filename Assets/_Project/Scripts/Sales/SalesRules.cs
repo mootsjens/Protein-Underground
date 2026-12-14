@@ -15,6 +15,8 @@ namespace ProteinUnderground.Sales
     {
         public int Payment;
         public int Tip;
+        /// <summary>The on-time bonus of a special order.</summary>
+        public int Bonus;
         public int LoyaltyDelta;
         public bool Late;
     }
@@ -149,10 +151,12 @@ namespace ProteinUnderground.Sales
             return true;
         }
 
+        public static float ResponseHours(in Order order, SalesSettings s) => order.IsSpecial ? s.SpecialResponseHours : s.ResponseHours;
+
         /// <summary>Lapses unanswered orders and missed meetings. True when the state changed.</summary>
         public static bool Expire(ref Order order, double now, SalesSettings s)
         {
-            if (order.State == OrderState.Pending && now > order.CreatedAt + Hours(s.ResponseHours))
+            if (order.State == OrderState.Pending && now > order.CreatedAt + Hours(ResponseHours(order, s)))
             {
                 order.State = OrderState.Ignored;
                 return true;
@@ -274,13 +278,18 @@ namespace ProteinUnderground.Sales
             var late = now > order.WindowEnd;
             outcome.Late = late;
             outcome.Tip = late ? 0 : Tip(order.Price, share, s);
-            outcome.Payment = order.Price + outcome.Tip;
-            outcome.LoyaltyDelta = late ? s.LoyaltyLateDeal : s.LoyaltyOnTimeDeal;
+            outcome.Bonus = late ? 0 : order.Bonus;
+            outcome.Payment = order.Price + outcome.Tip + outcome.Bonus;
+            outcome.LoyaltyDelta = late ? s.LoyaltyLateDeal : order.IsSpecial ? s.LoyaltySpecialOnTime : s.LoyaltyOnTimeDeal;
             order.State = OrderState.Completed;
             return true;
         }
 
         public static int ApplyLoyalty(int loyalty, int delta) => Math.Max(0, Math.Min(MaxLoyalty, loyalty + delta));
+
+        /// <summary>Like the one below, but letting someone down on a special order hurts more.</summary>
+        public static int LoyaltyChangeFor(in Order order, SalesSettings s) =>
+            order.IsSpecial && order.State == OrderState.Missed ? s.LoyaltySpecialMissed : LoyaltyChangeFor(order.State, s);
 
         public static int LoyaltyChangeFor(OrderState newState, SalesSettings s)
         {
@@ -330,7 +339,7 @@ namespace ProteinUnderground.Sales
 
         /// <summary>True once, when an unanswered order has used up the reminder share of its answer time.</summary>
         public static bool NeedsReminder(in Order order, double now, SalesSettings s) =>
-            order.State == OrderState.Pending && s.ReminderShare > 0f && now >= order.CreatedAt + Hours(s.ResponseHours * s.ReminderShare);
+            order.State == OrderState.Pending && s.ReminderShare > 0f && now >= order.CreatedAt + Hours(ResponseHours(order, s) * s.ReminderShare);
 
         // ---------------------------------------------------------------- helpers
 
