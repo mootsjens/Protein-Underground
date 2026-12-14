@@ -15,15 +15,24 @@ namespace ProteinUnderground.Sales
         /// </summary>
         public static int Pick(int day, int seed, DemandSettings s, Predicate<ProductDefinition> canSell)
         {
-            var pick = PickOne(day, seed, s, canSell);
-            if (pick == None || day <= 1)
-                return pick;
-            if (PickOne(day - 1, seed, s, canSell) != pick)
-                return pick;
-            // Same as yesterday: take the next one that can be sold instead.
+            // Replayed from day 1: a day that swapped its trend changes what the day after has to avoid.
+            var pick = PickOne(Math.Min(day, 1), seed, s, canSell);
+            for (var d = 2; d <= day; d++)
+            {
+                var yesterday = pick;
+                pick = PickOne(d, seed, s, canSell);
+                if (pick != None && pick == yesterday)
+                    pick = NextUsable(pick, s, canSell);
+            }
+            return pick;
+        }
+
+        /// <summary>The next trend after this one that can be sold, or <see cref="None"/> when there is no other.</summary>
+        static int NextUsable(int trend, DemandSettings s, Predicate<ProductDefinition> canSell)
+        {
             for (var i = 1; i < s.Trends.Length; i++)
             {
-                var next = (pick + i) % s.Trends.Length;
+                var next = (trend + i) % s.Trends.Length;
                 if (Usable(s.Trends[next], canSell))
                     return next;
             }
