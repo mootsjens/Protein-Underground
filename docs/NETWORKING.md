@@ -505,3 +505,14 @@ the view waits for the change before showing the next carton.
 - The host builds its own list with its own prices and stock, and runs `ShopRules.TryCheckout` on it: all of the basket or nothing. The screen runs the same rules on local data for its preview only.
 - `CoopBoughtRpc` tells one player how many groceries they bought today, for the "Packaging today" badge.
 - Nothing new is saved. The RPCs changed, so 0.1.28 and 0.1.29 can't play together.
+
+## Raids (0.1.30)
+
+- `RaidDirector` belongs to the host. Everyone sees the phase, its end in server time, the place (an index in `FurnitureDirector`'s areas), the rounded case and how often Nigel was paid. The case itself and the next raid day stay on the host.
+- `RaidRules` is pure: the case, when a raid may start, the place, the verdict, the fine and the arrest.
+- `RaidSquad` (the Minister and his officers) isn't networked. Every machine works out where they walk from the phase and the server time.
+- Clients send `HushRpc` (pay Nigel) and `WipeRpc` (the blender). The host checks distance, price and phase. `ReportRpc` tells everyone the verdict, `TextRpc` sends the phone texts.
+- During the search `InventoryContainer.MoveRpc` refuses moves in and out of storage in that place (`RaidDirector.Blocks`). Blending can't start while a raid is on its way.
+- A loose floorboard is an `InventoryContainer` of kind `Stash` (the last in the enum) with a `HideoutStash`, which syncs how many raids it has come through.
+- Save version 18 adds `RaidCase`, `NextRaidDay`, `NigelPaid`, `Stashes` (sorted by object name) and `BlenderDirty`. Older saves start with none of it.
+- There are new scene objects and RPCs, so 0.1.29 and 0.1.30 can't play together.

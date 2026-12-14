@@ -52,6 +52,9 @@ namespace ProteinUnderground.Powder
                 var backpack = InventoryContainer.LocalBackpack;
                 if (director == null || state == null || backpack == null || director.Settings == null)
                     return string.Empty;
+                // With the Ministry on its way there's one thing to do here (0.1.30).
+                if (Raids.RaidDirector.IsActive && !director.User.HasValue)
+                    return director.IsDirty && !Raids.RaidDirector.IsSearching ? "Wipe the blender down. It's EVIDENCE!" : "Blender: not now, the Ministry is coming";
                 if (director.User.HasValue)
                     return "Someone is blending. Keep an eye on the street for them.";
                 var slots = backpack.Snapshot();
@@ -71,7 +74,13 @@ namespace ProteinUnderground.Powder
             }
         }
 
-        public void Interact() => UI.BlendSession.Begin(this);
+        public void Interact()
+        {
+            if (!Raids.RaidDirector.IsActive)
+                UI.BlendSession.Begin(this);
+            else if (BlendDirector.Instance.IsDirty)
+                BlendDirector.Instance.RequestWipe();
+        }
 
         void Relabel()
         {

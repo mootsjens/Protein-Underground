@@ -10,6 +10,8 @@ namespace ProteinUnderground.Economy
         Fridge,
         /// <summary>An open shelf (the garage bench shelf, 0.1.10): normal spoiling.</summary>
         Shelf,
+        /// <summary>The loose floorboard at home (0.1.30): normal spoiling, and raids overlook it at first.</summary>
+        Stash,
     }
 
     /// <summary>
@@ -169,7 +171,8 @@ namespace ProteinUnderground.Economy
             if (!targetRef.TryGet(out var targetObject))
                 return;
             var target = targetObject.GetComponent<InventoryContainer>();
-            if (target == null || target == this || !CanBeUsedBy(sender) || !target.CanBeUsedBy(sender) || !target.Accepts(Get(slot)))
+            if (target == null || target == this || !CanBeUsedBy(sender) || !target.CanBeUsedBy(sender) || !target.Accepts(Get(slot))
+                || Raids.RaidDirector.Blocks(this) || Raids.RaidDirector.Blocks(target)) // officers are going through it
                 return;
 
             var state = GameState.Instance;

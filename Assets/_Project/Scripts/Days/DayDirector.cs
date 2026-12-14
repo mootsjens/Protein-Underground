@@ -308,6 +308,10 @@ namespace ProteinUnderground.Days
             if (Runners.RunnerDirector.Instance != null)
                 Runners.RunnerDirector.Instance.ServerOnDayEnding();
 
+            // Going to bed doesn't stop a raid: they search now, so it counts for today (0.1.30).
+            if (Raids.RaidDirector.Instance != null)
+                Raids.RaidDirector.Instance.ServerOnDayEnding();
+
             var spoiled = 0;
             foreach (var container in AllContainers())
                 spoiled += DayRules.CountSpoiledBetween(container.Snapshot(), m_Ledger.StartedAt, now);
@@ -467,6 +471,8 @@ namespace ProteinUnderground.Days
 
             if (Powder.BlendDirector.Instance != null)
                 Powder.BlendDirector.Instance.ServerCapture(data);
+            if (Raids.RaidDirector.Instance != null)
+                Raids.RaidDirector.Instance.ServerCapture(data);
             data.DemandSeed = m_DemandSeed;
 
             var disguises = DisguiseDirector.Instance;
@@ -514,6 +520,8 @@ namespace ProteinUnderground.Days
                     Base.FurnitureDirector.Instance.ServerLoad(data);
                 if (Powder.BlendDirector.Instance != null)
                     Powder.BlendDirector.Instance.ServerLoad(data);
+                if (Raids.RaidDirector.Instance != null)
+                    Raids.RaidDirector.Instance.ServerLoad(data);
                 m_DemandSeed = data.DemandSeed; // 0 in older saves: a new one is drawn
                 m_TrendDay = 0;
 

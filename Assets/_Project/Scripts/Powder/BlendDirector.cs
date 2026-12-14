@@ -294,7 +294,7 @@ namespace ProteinUnderground.Powder
                 return BlendAnswer.Invalid;
             if (!AtBlender(sender))
                 return BlendAnswer.TooFar;
-            if (player.IsBusy || (DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(sender)))
+            if (Raids.RaidDirector.IsActive || player.IsBusy || (DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(sender)))
                 return BlendAnswer.Busy;
             if (m_User.Value != k_Free)
                 return m_User.Value == sender ? BlendAnswer.Busy : BlendAnswer.InUse;
@@ -385,6 +385,7 @@ namespace ProteinUnderground.Powder
             if (cover > 0)
                 DisguiseDirector.Instance.ServerAddFlagUses(cover - 1, made); // the Ministry counts wrappers like any other packing
             m_MilkIn = false;
+            m_Dirty.Value = true; // evidence, until someone wipes it (0.1.30)
             m_Motor.Value = false;
             m_Noise.Value = BlendNoise.Quiet;
             tubs = made;
@@ -410,6 +411,8 @@ namespace ProteinUnderground.Powder
             m_User.Value = k_Free;
             m_Motor.Value = false;
             m_Noise.Value = BlendNoise.Quiet;
+            if (m_MilkIn)
+                m_Dirty.Value = true;
             m_MilkIn = false; // milk already in the jug is wasted
             if (user != k_Free && NetworkManager.ConnectedClients.ContainsKey(user))
                 Answer(user, BlendAnswer.Ended);

@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="Raid.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="raid-top" picking-mode="Ignore">
+            <ui:VisualElement name="raidBanner" class="raid-banner hidden" picking-mode="Ignore">
+                <ui:Label name="raidTitle" text="INSPECTION IN 1:00" class="raid-title" picking-mode="Ignore" />
+                <ui:Label name="raidSub" text="" class="raid-sub" picking-mode="Ignore" />
+                <ui:VisualElement name="raidBar" class="raid-bar hidden" picking-mode="Ignore">
+                    <ui:VisualElement name="raidFill" class="raid-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="raidChips" class="raid-chips" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="raid-middle" picking-mode="Ignore">
+            <ui:VisualElement name="raidReport" class="raid-report hidden" picking-mode="Ignore">
+                <ui:VisualElement name="raidPortrait" class="raid-portrait" picking-mode="Ignore" />
+                <ui:VisualElement class="raid-words" picking-mode="Ignore">
+                    <ui:Label name="raidName" text="MINISTER BASIL THYME" class="raid-name" picking-mode="Ignore" />
+                    <ui:Label name="raidLine" text="" class="raid-line" picking-mode="Ignore" />
+                    <ui:Label name="raidVerdict" text="" class="raid-verdict" picking-mode="Ignore" />
+                    <ui:Label name="raidDetails" text="" class="raid-details" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

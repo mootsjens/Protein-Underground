@@ -26,9 +26,11 @@ namespace ProteinUnderground.Days
         /// 16: Pump Dust (0.1.27): the dose in each stack and how hooked each customer is; older saves have neither.
         /// 17: more additives (0.1.28): which one is in each stack, and when each place to find them fills up again; in older saves
         /// there are none and every place is full.
+        /// 18: raids (0.1.30): the Ministry's case, the next raid day, what Nigel has been paid, the loose floorboards and the dirty blender;
+        /// older saves start with none of it.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 17;
+        public const int CurrentVersion = 18;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -100,6 +102,21 @@ namespace ProteinUnderground.Days
 
         // Additives to find (0.1.28, version 17): per place, the first day there is something again.
         public List<int> FindReady = new List<int>();
+
+        // Raids (0.1.30, version 18).
+        public float RaidCase;
+        public int NextRaidDay;
+        public int NigelPaid;
+        public List<StashSave> Stashes = new List<StashSave>();
+        public bool BlenderDirty;
+    }
+
+    /// <summary>What's under a loose floorboard, and how many raids it has come through.</summary>
+    [Serializable]
+    public class StashSave
+    {
+        public int Survived;
+        public List<StackSave> Slots = new List<StackSave>();
     }
 
     /// <summary>An accepted special order, still to be delivered.</summary>
