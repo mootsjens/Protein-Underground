@@ -210,10 +210,6 @@ namespace ProteinUnderground.Editor
         static void BuildEdda(VendorDefinition vendor)
         {
             DestroyExisting("GrannyEdda");
-            var cardigan = LoadOrCreateMaterial("GB_EddaCardigan", new Color(0.62f, 0.5f, 0.78f));
-            var headscarf = LoadOrCreateMaterial("GB_EddaHeadscarf", new Color(0.86f, 0.2f, 0.25f));
-            var skin = LoadOrCreateMaterial("GB_EddaSkin", new Color(0.96f, 0.8f, 0.68f));
-            var apron = LoadOrCreateMaterial("GB_EddaApron", new Color(0.97f, 0.95f, 0.85f));
 
             var root = new GameObject("GrannyEdda");
             root.transform.position = k_EddaPosition;
@@ -225,13 +221,7 @@ namespace ProteinUnderground.Editor
             collider.height = 1.9f;
             collider.radius = 0.45f;
 
-            Part(root.transform, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.7f, 0f), new Vector3(0.75f, 0.7f, 0.75f), cardigan);
-            Part(root.transform, PrimitiveType.Cube, "Apron", new Vector3(0f, 0.55f, 0.3f), new Vector3(0.5f, 0.7f, 0.12f), apron);
-            Part(root.transform, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.5f, 0f), new Vector3(0.42f, 0.42f, 0.42f), skin);
-            Part(root.transform, PrimitiveType.Sphere, "Headscarf", new Vector3(0f, 1.6f, -0.07f), new Vector3(0.48f, 0.34f, 0.46f), headscarf);
-            Part(root.transform, PrimitiveType.Cube, "ScarfKnot", new Vector3(0f, 1.32f, -0.2f), new Vector3(0.16f, 0.12f, 0.1f), headscarf);
-            Part(root.transform, PrimitiveType.Cube, "Glasses", new Vector3(0f, 1.52f, 0.2f), new Vector3(0.3f, 0.06f, 0.03f),
-                AssetDatabase.LoadAssetAtPath<Material>($"{k_ArtFolder}/GB_Accent.mat") ?? skin);
+            root.AddComponent<World.EddaModel>();
 
             var tag = CreateLabel(root.transform, vendor.DisplayName, new Vector3(0f, 2.05f, 0f), 0.03f, billboard: true,
                 localRotation: Quaternion.identity, color: Color.white);
@@ -271,18 +261,6 @@ namespace ProteinUnderground.Editor
             var existing = GameObject.Find(name);
             if (existing != null)
                 Object.DestroyImmediate(existing);
-        }
-
-        static GameObject Part(Transform parent, PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = scale;
-            go.GetComponent<MeshRenderer>().sharedMaterial = material;
-            return go;
         }
 
         static TextMesh CreateLabel(Transform parent, string text, Vector3 localPosition, float characterSize, bool billboard,

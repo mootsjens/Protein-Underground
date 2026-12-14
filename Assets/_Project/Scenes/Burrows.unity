@@ -128,6 +128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4359729}
+  - component: {fileID: 4359730}
   m_Layer: 0
   m_Name: GrannyEddasFarm
   m_TagString: Untagged
@@ -135,6 +136,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4359730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4359728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d3f1b51b70e4f7387ee5de2dc8638cb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.EddaFarm
 --- !u!4 &4359729
 Transform:
   m_ObjectHideFlags: 0
@@ -24813,6 +24826,7 @@ GameObject:
   - component: {fileID: 573922208}
   - component: {fileID: 573922211}
   - component: {fileID: 573922210}
+  - component: {fileID: 573922212}
   m_Layer: 0
   m_Name: GrannyEdda
   m_TagString: Untagged
@@ -24820,6 +24834,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &573922212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573922207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58c113c2ee764441bf5a776514d63aca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.EddaModel
 --- !u!114 &573922208
 MonoBehaviour:
   m_ObjectHideFlags: 0

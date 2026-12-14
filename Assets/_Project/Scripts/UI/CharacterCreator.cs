@@ -194,7 +194,7 @@ namespace ProteinUnderground.UI
                 m_Model.gameObject.SetActive(false);
                 Object.Destroy(m_Model.gameObject);
             }
-            m_Model = CharacterModel.Create(m_Stage.transform, m_Material, m_Look, true);
+            m_Model = CharacterModel.Create(m_Stage.transform, m_Material, m_Look);
             m_Model.transform.localRotation = rotation;
 #if UNITY_EDITOR
             m_Model.SetPhysique(m_TestStrength.value / 100f);
