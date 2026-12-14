@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ProteinUnderground.Interaction;
 using Unity.Netcode;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace ProteinUnderground.Economy
     /// A supplier NPC (Granny Edda). The host keeps the team's trust and today's purchases,
     /// and decides every purchase with <see cref="VendorRules"/>.
     /// </summary>
-    public class VendorNpc : NetworkBehaviour, IInteractable
+    public class VendorNpc : NetworkBehaviour, IInteractable, IShop
     {
         [SerializeField] VendorDefinition m_Vendor;
         [SerializeField] TextMesh m_NameTag;
@@ -18,19 +19,17 @@ namespace ProteinUnderground.Economy
         readonly NetworkVariable<int> m_CountDay = new NetworkVariable<int>();
         NetworkList<int> m_BoughtToday;
 
-        /// <summary>Raised on the local client when the player talks to a vendor.</summary>
-        public static event Action<VendorNpc> OpenRequested;
         /// <summary>Host: someone bought goods from a vendor (Ron's Plan).</summary>
         public static event Action ServerBought;
 
         /// <summary>Raised on the buying client with the host's answer.</summary>
-        public event Action<PurchaseResult, int, int> PurchaseResolved;
+        public event Action<PurchaseResult, string> Answered;
 
         public event Action Changed;
 
         public VendorDefinition Definition => m_Vendor;
         public int Trust => m_Trust.Value;
-        public string InteractionText => $"Talk to {(m_Vendor != null ? m_Vendor.DisplayName : name)}";
+        public string InteractionText => $"Shop with {Keeper}";
         public bool CanInteract => IsSpawned && m_Vendor != null;
 
         void Awake() => m_BoughtToday = new NetworkList<int>();
@@ -66,7 +65,7 @@ namespace ProteinUnderground.Economy
         void OnIntChanged(int previous, int current) => Changed?.Invoke();
         void OnListChanged(NetworkListEvent<int> change) => Changed?.Invoke();
 
-        public void Interact() => OpenRequested?.Invoke(this);
+        public void Interact() => Shops.Open(this);
 
         /// <summary>Units of an offer bought today by the team (0 once a new day has started).</summary>
         public int BoughtToday(int offerIndex)
@@ -103,26 +102,25 @@ namespace ProteinUnderground.Economy
 
         public int RemainingToday(int offerIndex) => Mathf.Max(0, DailyLimit(offerIndex) - BoughtToday(offerIndex));
 
-        public void RequestBuy(int offerIndex, int quantity) => BuyRpc(offerIndex, quantity);
+        public void RequestCheckout(int[] basket) => CheckoutRpc(basket);
 
         [Rpc(SendTo.Server)]
-        void BuyRpc(int offerIndex, int quantity, RpcParams rpcParams = default)
+        void CheckoutRpc(int[] basket, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            var result = ServerBuy(sender, offerIndex, quantity);
-            PurchaseResultRpc((int)result, offerIndex, quantity, RpcTarget.Single(sender, RpcTargetUse.Temp));
+            AnswerRpc((int)ServerCheckout(sender, basket), RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
-        PurchaseResult ServerBuy(ulong sender, int offerIndex, int quantity)
+        /// <summary>The whole basket or nothing. Each product bought earns trust, as it did when they were bought one by one.</summary>
+        PurchaseResult ServerCheckout(ulong sender, int[] basket)
         {
             var state = GameState.Instance;
-            if (state == null || m_Vendor == null || offerIndex < 0 || offerIndex >= m_Vendor.Offers.Count)
+            if (state == null || m_Vendor == null)
                 return PurchaseResult.InvalidProduct;
             if (!InteractionRules.IsClientInRange(NetworkManager, sender, transform.position))
                 return PurchaseResult.TooFarAway;
             if (!Progress.ProgressDirector.HasRank(m_Vendor.RequiredRank))
                 return PurchaseResult.Locked;
-
             var backpack = FindBackpack(sender);
             if (backpack == null)
                 return PurchaseResult.BackpackFull;
@@ -134,32 +132,22 @@ namespace ProteinUnderground.Economy
                     m_BoughtToday[i] = 0;
             }
 
-            var offer = m_Vendor.Offers[offerIndex];
-            var request = new PurchaseRequest
-            {
-                Offer = offer,
-                ProductIndex = state.Catalog.IndexOf(offer.Product),
-                Quantity = quantity,
-                Cash = state.Cash,
-                BoughtToday = m_BoughtToday[offerIndex],
-                Trust = m_Trust.Value,
-                Now = state.Now,
-                BackpackSpoilRate = backpack.SpoilRate,
-                PriceMultiplier = Regime.RegimeDirector.Modifiers.PriceMultiplier(offer.Product),
-                DailyLimitChange = Regime.RegimeDirector.Modifiers.DailyLimitChange(offer.Product),
-                BackpackUsable = backpack.UsableSlots,
-            };
-
+            var items = Items();
             var slots = backpack.Snapshot();
-            var result = VendorRules.TryBuy(request, slots, state.Catalog, out var cost);
+            var result = ShopRules.TryCheckout(items, basket, slots, state.Cash, state.Catalog, state.Now, backpack.SpoilRate, backpack.UsableSlots, out var cost);
             if (result != PurchaseResult.Ok)
                 return result;
             if (!state.TrySpend(cost))
                 return PurchaseResult.NotEnoughMoney;
 
             backpack.ServerApply(slots);
-            m_BoughtToday[offerIndex] += quantity;
-            m_Trust.Value = VendorRules.TrustAfterPurchase(m_Vendor, m_Trust.Value);
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (basket[i] <= 0)
+                    continue;
+                m_BoughtToday[m_Vendor.Offers.FindIndex(o => o.Product == items[i].Product)] += basket[i];
+                m_Trust.Value = VendorRules.TrustAfterPurchase(m_Vendor, m_Trust.Value);
+            }
             ServerBought?.Invoke();
             return PurchaseResult.Ok;
         }
@@ -177,10 +165,7 @@ namespace ProteinUnderground.Economy
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
-        void PurchaseResultRpc(int result, int offerIndex, int quantity, RpcParams rpcParams)
-        {
-            PurchaseResolved?.Invoke((PurchaseResult)result, offerIndex, quantity);
-        }
+        void AnswerRpc(int result, RpcParams rpcParams) => Answered?.Invoke((PurchaseResult)result, LineFor((PurchaseResult)result));
 
         /// <summary>What the vendor says about a purchase result.</summary>
         public string LineFor(PurchaseResult result)
@@ -197,6 +182,42 @@ namespace ProteinUnderground.Economy
                 case PurchaseResult.Locked: return m_Vendor.LockedLine;
                 default: return "Hm?";
             }
+        }
+
+        // ---------------------------------------------------------------- the shop screen
+
+        public string ShopName => m_Vendor.ShopName;
+        public string Motto => m_Vendor.Motto;
+        public string Keeper => m_Vendor != null ? m_Vendor.DisplayName : name;
+        public string Theme => m_Vendor.Theme;
+        public string Badge => $"Trust {Trust}";
+        public string Locked => Progress.ProgressDirector.HasRank(m_Vendor.RequiredRank) ? null : m_Vendor.LockedLine;
+        public bool IsOpen => IsSpawned && m_Vendor != null;
+        public Vector3 Position => transform.position;
+        public void OnOpened() { }
+        public string Warning(List<ShopItem> items, int[] basket) => null;
+
+        public List<ShopItem> Items()
+        {
+            var items = new List<ShopItem>();
+            for (var i = 0; i < m_Vendor.Offers.Count; i++)
+            {
+                var product = m_Vendor.Offers[i].Product;
+                if (product == null)
+                    continue; // skipped on every machine alike
+                var price = UnitPrice(i);
+                var fresh = product.NeverSpoils ? "Never spoils." : $"Stays fresh for {product.ShelfLifeDays:0.#} days.";
+                items.Add(new ShopItem
+                {
+                    Product = product,
+                    Section = "Today's goods",
+                    Line = product.BaseSellPrice > 0 ? $"Sells for about ${product.BaseSellPrice} on the street. {fresh}" : $"Goes in a batch at the blender. {fresh}",
+                    Price = price,
+                    Raised = price > product.BuyPrice,
+                    Left = RemainingToday(i),
+                });
+            }
+            return items;
         }
 
         public string Greeting() => m_Vendor != null ? Pick(m_Vendor.GreetingLines) : string.Empty;

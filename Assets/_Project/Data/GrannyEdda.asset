@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: GrannyEdda
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Economy.VendorDefinition
   DisplayName: Granny Edda
+  ShopName: Edda's Kitchen Table
+  Motto: Fresh. Local. A felony.
+  Theme: farm
   Offers:
   - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
     BaseDailyLimit: 4
@@ -39,3 +42,5 @@ MonoBehaviour:
   DailyLimitLine: That's all the girls gave me today. Come back tomorrow, or earn a little more of my trust.
   BackpackFullLine: Your bag is fuller than a Ministry quota. Empty it first.
   TooFarLine: Come closer, dear. My ears are older than the regime.
+  RequiredRank: 0
+  LockedLine: I don't know you.

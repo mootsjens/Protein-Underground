@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.28-greybox)
+# Protein Underground playtest (0.1.29-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.28-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.29-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.28-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.29-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -56,6 +56,18 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New in 0.1.29: a real shop screen
+
+The tables at the Green Leaf Co-op are gone. **Cashier Fern** now stands behind a counter in the middle: press E and buy everything the co-op sells from one screen. **Granny Edda** and **Dmitri** use the same screen, each with their own look.
+
+- Every product has a card with its price, what it's for, how many you carry and how many are left today.
+- Use the buttons on a card to fill your basket. The receipt shows the total, your cash afterwards and whether it fits in your backpack. **PAY** buys the whole basket at once, or nothing if something's wrong.
+- At the co-op, the receipt warns you before you buy so much packaging that Fern gets suspicious (more than 20 a day).
+- Dmitri shows his goods from the start, but they're locked until your street rep is high enough.
+- Gamepad: d-pad to move, A to press, Y to pay, B to leave.
+
+**Please try:** shopping at all three, buying more than fits, and shopping with a gamepad. Is anything hard to read or find?
+
 ## New in 0.1.28: more additives
 
 Besides Pump Dust there are now six other things to put in a batch. The blender asks **Anything extra?** when you carry any: one additive per batch, or nothing. Each one helps and most have a catch.
@@ -69,7 +81,7 @@ Besides Pump Dust there are now six other things to put in a batch. The blender 
 | Ancient Creatine Crystals | old gym lockers: the rail yard and the west alley | always at least Smooth, +6 loyalty for a good deal | rare |
 | Glow Moss | drains: behind the co-op and in the south-west alley | half the heat per deal | packed goods glow, so searches find them more often |
 
-- The co-op's three stand on the new **Baking Aisle** table by the window. You can buy as many as you like.
+- Cashier Fern sells the co-op's three under **Baking aisle**. You can buy as many as you like.
 - The others glint when there's something to take: press E for one, sometimes two. A place you've emptied fills up again after three days.
 - The additive stays in the goods, also when you blend that powder into shakes or bars. Your backpack shows what's in each stack.
 - Officers don't mind any of them. Saves from 0.1.27 still load.

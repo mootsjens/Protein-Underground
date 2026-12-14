@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Powder;
-using ProteinUnderground.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -9,16 +9,15 @@ using UnityEngine;
 namespace ProteinUnderground.Editor
 {
     /// <summary>
-    /// 0.1.28: more additives for the blender. Adds six products: three on a baking shelf at the Green Leaf Co-op, three that turn
+    /// 0.1.28: more additives for the blender. Adds six products: three sold at the Green Leaf Co-op (by Cashier Fern since 0.1.29), three that turn
     /// up in small amounts at six places around the map (beehives at the farm, old gym lockers, mossy drains). Rebuilds only its own
-    /// shelf and spots. Safe to run again.
+    /// spots. Safe to run again.
     /// </summary>
     public static class AdditivesSetupBuilder
     {
         const string k_Data = "Assets/_Project/Data";
         const string k_Folder = k_Data + "/Powder";
         const string k_Root = "AdditiveSpots";
-        const string k_Shelf = "BakingShelf";
 
         // Only add at the end: saves store the position. Each is moved to the nearest free ground.
         static readonly (int extra, Vector3 near, string where)[] k_Spots =
@@ -54,9 +53,8 @@ namespace ProteinUnderground.Editor
             var catalog = AssetDatabase.LoadAssetAtPath<ProductCatalog>($"{k_Data}/ProductCatalog.asset");
             var settings = AssetDatabase.LoadAssetAtPath<BlendSettings>($"{k_Folder}/BlendSettings.asset");
             var director = Object.FindAnyObjectByType<BlendDirector>();
-            var till = Object.FindAnyObjectByType<Law.GroceryStall>();
-            if (catalog == null || settings == null || settings.Dust == null || director == null || till == null)
-                return "Additives setup failed: run the 0.1.27 Pump Dust setup first (blender, co-op or data missing).";
+            if (catalog == null || settings == null || settings.Dust == null || director == null)
+                return "Additives setup failed: run the 0.1.27 Pump Dust setup first (blender or data missing).";
 
             // --- the six additives, in the order stacks and saves refer to them.
             settings.Additives = new[]
@@ -101,12 +99,10 @@ namespace ProteinUnderground.Editor
             EditorUtility.SetDirty(catalog);
             EditorUtility.SetDirty(settings);
 
-            // --- the scene: the shelf, the spots, and both hooked into the blender's director.
-            var stalls = BuildShelf(FindShop(till), settings);
+            // --- the scene: the spots, hooked into the blender's director.
             var report = new List<string>();
             var spots = BuildSpots(settings, report);
             var so = new SerializedObject(director);
-            HeatSetupBuilder.SetArray(so.FindProperty("m_AdditiveStalls"), stalls);
             HeatSetupBuilder.SetArray(so.FindProperty("m_FindSpots"), spots);
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -114,7 +110,7 @@ namespace ProteinUnderground.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            return $"Additives: {settings.Additives.Length} products (catalog now {catalog.Count}), {stalls.Length} on the co-op's baking shelf, " +
+            return $"Additives: {settings.Additives.Length} products (catalog now {catalog.Count}), {settings.Additives.Count(a => a.InStore)} sold at the co-op, " +
                    $"{spots.Length} places to find the rest: {string.Join("; ", report)}.";
         }
 
@@ -139,50 +135,6 @@ namespace ProteinUnderground.Editor
             if (!catalog.Products.Contains(product))
                 catalog.Products.Add(product);
             return product;
-        }
-
-        // ------------------------------------------------------------------ the co-op
-
-        /// <summary>The shop itself: the displays stand directly under it.</summary>
-        static Transform FindShop(Law.GroceryStall stall) => stall.transform.parent.parent;
-
-        static Object[] BuildShelf(Transform shop, BlendSettings settings)
-        {
-            var old = shop.Find(k_Shelf);
-            if (old != null)
-                Object.DestroyImmediate(old.gameObject);
-            var wood = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopWood", new Color(0.55f, 0.4f, 0.25f));
-            var shelf = new GameObject(k_Shelf).transform;
-            shelf.SetParent(shop, false);
-            shelf.localPosition = new Vector3(0.05f, 0f, 0.8f); // between the oat milk and the kale smoothies
-            HeatSetupBuilder.Part(shelf, PrimitiveType.Cube, "Table", new Vector3(0f, 0.45f, 0f), new Vector3(1.5f, 0.9f, 0.5f), wood).AddComponent<BoxCollider>();
-            var sign = HeatSetupBuilder.Label(shelf, "BAKING AISLE\nBake responsibly.", new Vector3(0f, 1.6f, 0.1f), 0.012f, Color.white);
-            sign.gameObject.AddComponent<NameTag>();
-
-            var stalls = new List<Object>();
-            for (var i = 0; i < settings.Additives.Length; i++)
-            {
-                var additive = settings.Additives[i];
-                if (!additive.InStore)
-                    continue;
-                var go = new GameObject($"Jar_{additive.Product.Id}");
-                go.transform.SetParent(shelf, false);
-                go.transform.localPosition = new Vector3(-0.5f + stalls.Count * 0.5f, 0.9f, 0f);
-                var material = HeatSetupBuilder.LoadOrCreateMaterial($"GB_{additive.Product.Id}", additive.Product.UiColor);
-                HeatSetupBuilder.Part(go.transform, PrimitiveType.Cylinder, "Jar", new Vector3(0f, 0.16f, 0f), new Vector3(0.24f, 0.16f, 0.24f), material);
-                HeatSetupBuilder.Part(go.transform, PrimitiveType.Cylinder, "Lid", new Vector3(0f, 0.34f, 0f), new Vector3(0.26f, 0.02f, 0.26f), wood);
-                var reach = go.AddComponent<BoxCollider>();
-                reach.isTrigger = true;
-                reach.center = new Vector3(0f, 0.1f, 0.1f);
-                reach.size = new Vector3(0.5f, 0.7f, 0.75f);
-                var so = new SerializedObject(go.AddComponent<AdditiveStall>());
-                so.FindProperty("m_Extra").intValue = i + 1;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                while (stalls.Count < i)
-                    stalls.Add(null);
-                stalls.Add(go.transform);
-            }
-            return stalls.ToArray();
         }
 
         // ------------------------------------------------------------------ the finds

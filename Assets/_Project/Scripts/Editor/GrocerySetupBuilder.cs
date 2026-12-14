@@ -82,19 +82,13 @@ namespace ProteinUnderground.Editor
                 return $"{benchReport} Grocery setup failed: no disguise director.";
             var root = new GameObject(k_Root).transform;
             root.SetPositionAndRotation(k_ShopFront, Quaternion.Euler(0f, k_ShopYaw, 0f));
-            var stalls = BuildShop(root, tofuCover, oatCover, kaleCover);
+            BuildFront(root);
+            var counter = ShopSetupBuilder.BuildCounter(root);
 
-            // ---- the director: settings, the stalls by cover index, and the sinks (the whey-washing ones in the garage and kitchen)
+            // ---- the director: settings, the counter, and the sinks (the whey-washing ones in the garage and kitchen)
             var so = new SerializedObject(director);
             so.FindProperty("m_GrocerySettings").objectReferenceValue = settings;
-            var covers = so.FindProperty("m_Covers");
-            var byCover = new Object[covers.arraySize];
-            for (var i = 0; i < covers.arraySize; i++)
-            {
-                var cover = covers.GetArrayElementAtIndex(i).objectReferenceValue as CoverDefinition;
-                byCover[i] = cover != null && stalls.TryGetValue(cover, out var stall) ? stall : null;
-            }
-            HeatSetupBuilder.SetArray(so.FindProperty("m_GroceryStalls"), byCover);
+            so.FindProperty("m_CoopCounter").objectReferenceValue = counter;
             var sinks = new List<Object>();
             foreach (var sink in Object.FindObjectsByType<Progress.Sink>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
                 sinks.Add(sink.transform);
@@ -107,7 +101,7 @@ namespace ProteinUnderground.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            return $"{benchReport} Grocery store set up: Green Leaf Co-op with {stalls.Count} displays, {sinks.Count} sinks pour out, " +
+            return $"{benchReport} Grocery store set up: Green Leaf Co-op, {sinks.Count} sinks pour out, " +
                    $"5 grocery products (catalog now {catalog.Products.Count}).";
         }
 
@@ -143,14 +137,11 @@ namespace ProteinUnderground.Editor
             EditorUtility.SetDirty(cover);
         }
 
-        static Dictionary<CoverDefinition, Transform> BuildShop(Transform root, CoverDefinition tofu, CoverDefinition oat, CoverDefinition kale)
+        static void BuildFront(Transform root)
         {
             var green = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopGreen", new Color(0.55f, 0.78f, 0.5f));
             var cream = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopCream", new Color(0.96f, 0.94f, 0.85f));
             var glass = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopGlass", new Color(0.25f, 0.35f, 0.35f));
-            var wood = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopWood", new Color(0.55f, 0.4f, 0.25f));
-            var apron = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopApron", new Color(0.3f, 0.6f, 0.3f));
-            var skin = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopSkin", new Color(0.9f, 0.75f, 0.62f));
 
             // Shop front on the wall, a door, and a striped awning.
             HeatSetupBuilder.Part(root, PrimitiveType.Cube, "Facade", new Vector3(0f, 2f, 0.05f), new Vector3(8.4f, 4f, 0.1f), green);
@@ -163,73 +154,9 @@ namespace ProteinUnderground.Editor
             }
             Sign(root, "GREEN LEAF CO-OP", new Vector3(0f, 3.75f, 0.2f), 0.06f, new Color(0.15f, 0.4f, 0.15f));
             Sign(root, "Plants. Peace. Compliance.", new Vector3(0f, 3.4f, 0.2f), 0.025f, new Color(0.2f, 0.35f, 0.2f));
-
-            var stalls = new Dictionary<CoverDefinition, Transform>
-            {
-                [tofu] = Stall(root, tofu, 0, new Vector3(-3.0f, 0f, 0.8f), cream, wood, "SILKEN TOFU", "best before 2031"),
-                [oat] = Stall(root, oat, 1, new Vector3(-1.5f, 0f, 0.8f), cream, wood, "OAT MILK", "barista edition"),
-                [kale] = Stall(root, kale, 2, new Vector3(1.6f, 0f, 0.8f), green, wood, "KALE SMOOTHIES", "now with 0 g protein!"),
-            };
-
-            // The cashier behind a counter at the far end.
-            var counter = HeatSetupBuilder.Part(root, PrimitiveType.Cube, "Counter", new Vector3(3.2f, 0.5f, 0.9f), new Vector3(1.3f, 1f, 0.55f), wood);
-            counter.AddComponent<BoxCollider>();
-            var cashier = new GameObject("CashierFern").transform;
-            cashier.SetParent(root, false);
-            cashier.localPosition = new Vector3(3.2f, 0f, 0.35f);
-            HeatSetupBuilder.Part(cashier, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.85f, 0f), new Vector3(0.5f, 0.85f, 0.4f), apron);
-            HeatSetupBuilder.Part(cashier, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.85f, 0f), new Vector3(0.32f, 0.36f, 0.32f), skin);
-            HeatSetupBuilder.Part(cashier, PrimitiveType.Cube, "Badge", new Vector3(0f, 1.25f, 0.21f), new Vector3(0.12f, 0.06f, 0.01f), cream);
-            Sign(cashier, "CASHIER FERN", new Vector3(0f, 2.3f, 0f), 0.014f, new Color(0.75f, 1f, 0.7f));
-            return stalls;
         }
 
-        static Transform Stall(Transform root, CoverDefinition cover, int coverStyle, Vector3 at, Material goods, Material wood, string name, string blurb)
-        {
-            var go = new GameObject($"Display_{cover.Id}");
-            go.transform.SetParent(root, false);
-            go.transform.localPosition = at;
-            var table = HeatSetupBuilder.Part(go.transform, PrimitiveType.Cube, "Table", new Vector3(0f, 0.38f, 0f), new Vector3(1.3f, 0.76f, 0.7f), wood);
-            table.AddComponent<BoxCollider>();
-            // A little pyramid of the goods on top.
-            for (var row = 0; row < 2; row++)
-            {
-                for (var k = 0; k < 4 - row; k++)
-                {
-                    var x = (k - (3 - row) * 0.5f) * 0.28f;
-                    var scale = coverStyle == 0 ? new Vector3(0.22f, 0.08f, 0.16f) : coverStyle == 1 ? new Vector3(0.12f, 0.24f, 0.12f) : new Vector3(0.18f, 0.22f, 0.06f);
-                    var y = 0.76f + scale.y * (row + 0.5f);
-                    HeatSetupBuilder.Part(go.transform, PrimitiveType.Cube, "Goods", new Vector3(x, y, -0.05f * row), scale, goods);
-                }
-            }
-            var price = cover.GroceryPrice * cover.GroceryBundle;
-            Sign(go.transform, $"{name}\n{cover.GroceryBundle} for ${price}\n{blurb}", new Vector3(0f, 1.55f, 0.1f), 0.012f, Color.white);
-            var reach = new GameObject("Reach");
-            reach.transform.SetParent(go.transform, false);
-            var trigger = reach.AddComponent<BoxCollider>();
-            trigger.isTrigger = true;
-            trigger.center = new Vector3(0f, 0.9f, 0.1f);
-            trigger.size = new Vector3(1.4f, 1.8f, 0.9f);
-            var stall = reach.AddComponent<GroceryStall>();
-            var sso = new SerializedObject(stall);
-            sso.FindProperty("m_CoverIndex").intValue = CoverIndex(cover);
-            sso.ApplyModifiedPropertiesWithoutUndo();
-            return go.transform;
-        }
-
-        static int CoverIndex(CoverDefinition cover)
-        {
-            var director = Object.FindAnyObjectByType<DisguiseDirector>(FindObjectsInactive.Include);
-            var covers = new SerializedObject(director).FindProperty("m_Covers");
-            for (var i = 0; i < covers.arraySize; i++)
-            {
-                if (covers.GetArrayElementAtIndex(i).objectReferenceValue == cover)
-                    return i;
-            }
-            return 0;
-        }
-
-        static void Sign(Transform parent, string text, Vector3 position, float size, Color color)
+        internal static void Sign(Transform parent, string text, Vector3 position, float size, Color color)
         {
             var label = HeatSetupBuilder.Label(parent, text, position, size, color);
             label.gameObject.AddComponent<NameTag>(); // faces the camera, so it reads from the street

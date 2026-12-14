@@ -31,10 +31,6 @@ namespace ProteinUnderground.Law
         TooFast,
         /// <summary>The packing session is over (left, moved away, searched or disconnected).</summary>
         PackEnded,
-        /// <summary>Groceries bought at the co-op (index = cover, count = units).</summary>
-        GroceryBought,
-        /// <summary>Groceries bought, past the day's free amount: the cashier remarks on it and it adds heat.</summary>
-        GroceryNoticed,
         /// <summary>Groceries poured out at the sink (count = units).</summary>
         Poured,
         /// <summary>Nothing in the backpack needs pouring out.</summary>
@@ -50,7 +46,7 @@ namespace ProteinUnderground.Law
     /// it sends one request per finished unit with its quality, and the host checks it (at the bench, the goods
     /// and a wrapper are there, not impossibly fast) before turning the unit into a packed one.
     /// </summary>
-    public class DisguiseDirector : NetworkBehaviour
+    public partial class DisguiseDirector : NetworkBehaviour
     {
         const float k_TickSeconds = 1f;
         const ulong k_Free = ulong.MaxValue;
@@ -65,8 +61,6 @@ namespace ProteinUnderground.Law
         [SerializeField] PackingSettings m_PackingSettings;
         [Header("Groceries (0.1.11)")]
         [SerializeField] GrocerySettings m_GrocerySettings;
-        [Tooltip("The co-op's displays, by cover index (for the host's distance check).")]
-        [SerializeField] Transform[] m_GroceryStalls = new Transform[0];
         [Tooltip("Sinks where groceries are poured out.")]
         [SerializeField] Transform[] m_Sinks = new Transform[0];
 
@@ -286,50 +280,8 @@ namespace ProteinUnderground.Law
 
         public void RequestEndPack() => EndPackRpc();
 
-        /// <summary>Buys a bundle of a cover's groceries at the co-op (0.1.11).</summary>
-        public void RequestBuyGrocery(int coverIndex) => BuyGroceryRpc(coverIndex);
-
         /// <summary>Pours out groceries from the backpack at a sink (0.1.11).</summary>
         public void RequestPour() => PourRpc();
-
-        [Rpc(SendTo.Server)]
-        void BuyGroceryRpc(int coverIndex, RpcParams rpcParams = default)
-        {
-            var sender = rpcParams.Receive.SenderClientId;
-            var result = ServerBuyGrocery(sender, coverIndex, out var count);
-            Answer(sender, result, coverIndex, count);
-        }
-
-        CoverRequestResult ServerBuyGrocery(ulong sender, int coverIndex, out int count)
-        {
-            count = 0;
-            var cover = GetCover(coverIndex);
-            var state = GameState.Instance;
-            var backpack = FindBackpack(sender);
-            if (cover == null || cover.Grocery == null || state == null || backpack == null || m_GrocerySettings == null)
-                return CoverRequestResult.Invalid;
-            if (coverIndex >= m_GroceryStalls.Length || m_GroceryStalls[coverIndex] == null)
-                return CoverRequestResult.Invalid;
-            if (!InteractionRules.IsClientInRange(NetworkManager, sender, m_GroceryStalls[coverIndex].position))
-                return CoverRequestResult.TooFar;
-            var slots = backpack.Snapshot();
-            var spoilAt = Spoilage.SpoilTimeForNew(state.Now, cover.Grocery.ShelfLifeDays, backpack.SpoilRate);
-            if (!InventoryRules.TryAdd(slots, state.Catalog.IndexOf(cover.Grocery), cover.GroceryBundle, spoilAt, state.Now, state.Catalog, 0, backpack.UsableSlots))
-                return CoverRequestResult.NoRoom;
-            if (!state.TrySpend(GroceryBundlePrice(coverIndex)))
-                return CoverRequestResult.NotEnoughCash;
-            backpack.ServerApply(slots);
-            count = cover.GroceryBundle;
-            ServerGroceryBought?.Invoke();
-
-            var day = state.Day;
-            var before = m_BoughtToday.TryGetValue(sender, out var bought) && bought.day == day ? bought.units : 0;
-            m_BoughtToday[sender] = (day, before + count);
-            if (!GroceryRules.Noticed(before, count, m_GrocerySettings))
-                return CoverRequestResult.GroceryBought;
-            HeatDirector.Instance?.ServerAddHeat(HeatDirector.FindPlayer(sender), GroceryRules.BuyHeat(before, count, m_GrocerySettings));
-            return CoverRequestResult.GroceryNoticed;
-        }
 
         [Rpc(SendTo.Server)]
         void PourRpc(RpcParams rpcParams = default)

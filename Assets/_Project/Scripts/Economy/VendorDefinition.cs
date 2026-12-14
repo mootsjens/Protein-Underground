@@ -21,6 +21,12 @@ namespace ProteinUnderground.Economy
     public class VendorDefinition : ScriptableObject
     {
         public string DisplayName = "Vendor";
+        [Header("Shop screen (0.1.29)")]
+        public string ShopName = "The shop";
+        public string Motto = "";
+        [Tooltip("The screen's look: farm or truck.")]
+        public string Theme = "farm";
+
         public List<VendorOffer> Offers = new List<VendorOffer>();
 
         [Header("Trust")]
