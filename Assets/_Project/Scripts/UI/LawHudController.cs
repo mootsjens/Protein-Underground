@@ -385,20 +385,6 @@ namespace ProteinUnderground.UI
                 case CoverRequestResult.Busy:
                     Push("You're busy.", true);
                     break;
-                case CoverRequestResult.GroceryBought:
-                case CoverRequestResult.GroceryNoticed:
-                {
-                    var g = disguises != null ? disguises.GrocerySettings : null;
-                    var noticed = result == CoverRequestResult.GroceryNoticed;
-                    var lines = g == null ? null : noticed ? g.NoticedLines : g.ThanksLines;
-                    var line = lines != null && lines.Length > 0 ? $"{g.CashierName}: \"{lines[Random.Range(0, lines.Length)]}\" " : string.Empty;
-                    var what = cover != null && cover.Grocery != null ? cover.Grocery.DisplayName.ToLowerInvariant() : "groceries";
-                    var next = cover != null && cover.NeedsPouring ? "Pour it out at the sink in the lock-up or in Edda's kitchen (E)." : "Put it on the bench shelf to pack eggs under it.";
-                    Push($"{line}Bought {count} {what}. {next}{(noticed ? " Buying this much gets noticed: your heat went up." : string.Empty)}", noticed);
-                    if (!noticed)
-                        GameAudio.PlayLocal(SoundId.CashOut);
-                    break;
-                }
                 case CoverRequestResult.Poured:
                     if (SinkSession.IsPouring)
                         break; // the sink view counts the cartons itself

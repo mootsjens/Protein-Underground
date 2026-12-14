@@ -1,0 +1,47 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="Shop.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="shopBackdrop" class="shop-backdrop hidden">
+            <ui:VisualElement name="shop" class="shop">
+                <ui:VisualElement name="shopAwning" class="shop-awning" picking-mode="Ignore" />
+                <ui:VisualElement class="shop-header" picking-mode="Ignore">
+                    <ui:VisualElement name="shopPortrait" class="shop-portrait" picking-mode="Ignore" />
+                    <ui:VisualElement class="shop-bubble" picking-mode="Ignore">
+                        <ui:Label name="shopKeeper" text="CASHIER FERN" class="shop-keeper" picking-mode="Ignore" />
+                        <ui:Label name="shopLine" text="" class="shop-line" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="shop-heading" picking-mode="Ignore">
+                        <ui:Label name="shopName" text="Green Leaf Co-op" class="shop-name" picking-mode="Ignore" />
+                        <ui:Label name="shopMotto" text="" class="shop-motto" picking-mode="Ignore" />
+                        <ui:Label name="shopBadge" text="" class="shop-badge" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="shop-body" picking-mode="Ignore">
+                    <ui:VisualElement name="shopShelves" class="shop-shelves" picking-mode="Ignore" />
+                    <ui:VisualElement class="receipt" picking-mode="Ignore">
+                        <ui:Label text="YOUR BASKET" class="receipt-title" picking-mode="Ignore" />
+                        <ui:VisualElement class="receipt-rule" picking-mode="Ignore" />
+                        <ui:VisualElement name="receiptLines" class="receipt-lines" picking-mode="Ignore" />
+                        <ui:VisualElement class="receipt-rule" picking-mode="Ignore" />
+                        <ui:VisualElement class="receipt-row" picking-mode="Ignore">
+                            <ui:Label text="TOTAL" class="receipt-total" picking-mode="Ignore" />
+                            <ui:Label name="receiptTotal" text="$0" class="receipt-total" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="receipt-row" picking-mode="Ignore">
+                            <ui:Label text="Crew cash" class="receipt-small" picking-mode="Ignore" />
+                            <ui:Label name="receiptCash" text="$0" class="receipt-small" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="receipt-row" picking-mode="Ignore">
+                            <ui:Label text="Backpack" class="receipt-small" picking-mode="Ignore" />
+                            <ui:Label name="receiptRoom" text="" class="receipt-small" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="receiptNote" text="" class="receipt-note hidden" picking-mode="Ignore" />
+                        <ui:Button name="shopPay" text="PAY" class="shop-pay" />
+                        <ui:Button name="shopLeave" text="Leave (Esc)" class="shop-leave" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

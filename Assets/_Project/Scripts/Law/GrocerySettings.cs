@@ -41,6 +41,13 @@ namespace ProteinUnderground.Law
 
         [Header("The cashier")]
         public string CashierName = "Cashier Fern";
+        [TextArea] public string[] GreetingLines =
+        {
+            "Welcome to the Green Leaf Co-op. Everything here is legal. That's why nobody smiles.",
+            "Today's special is beige. Tomorrow's special is also beige.",
+            "Bag? We have paper, or the memory of paper.",
+            "You look like someone who reads labels. Please don't.",
+        };
         [TextArea] public string[] ThanksLines =
         {
             "Have a compliant day!",
@@ -53,5 +60,8 @@ namespace ProteinUnderground.Law
             "Nobody needs this much oat milk. I'm not judging. I'm just writing it down.",
             "My manager says to ask bulk buyers to fill in a form. I lost the form. Lucky you.",
         };
+        [TextArea] public string NoCashLine = "We don't take card, crypto or promises. Cash is also plant-based.";
+        [TextArea] public string NoRoomLine = "That won't fit in your bag. I could fold the tofu, but the tofu would remember.";
+        [TextArea] public string TooFarLine = "Please approach the counter. Calmly. It's policy.";
     }
 }

@@ -1,0 +1,475 @@
+/* The shop screen (0.1.29). Each shop's colours are variables on .shop--<theme>; everything below uses them. */
+
+.shop-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(12, 16, 10, 0.62);
+}
+
+/* The Green Leaf Co-op: cream paper and leaf green. */
+.shop--coop {
+    --paper: rgb(247, 243, 228);
+    --card: rgb(255, 254, 248);
+    --line: rgb(224, 217, 194);
+    --ink: rgb(45, 55, 38);
+    --soft: rgb(112, 122, 98);
+    --accent: rgb(84, 146, 72);
+    --accent-hover: rgb(104, 170, 88);
+    --accent-ink: rgb(255, 255, 250);
+    --tint: rgb(226, 239, 211);
+}
+
+/* Granny Edda's kitchen: warm milk and a red tablecloth. */
+.shop--farm {
+    --paper: rgb(250, 239, 220);
+    --card: rgb(255, 252, 244);
+    --line: rgb(232, 212, 182);
+    --ink: rgb(74, 46, 32);
+    --soft: rgb(140, 110, 88);
+    --accent: rgb(192, 66, 56);
+    --accent-hover: rgb(214, 88, 74);
+    --accent-ink: rgb(255, 250, 242);
+    --tint: rgb(250, 224, 184);
+}
+
+/* Dmitri's truck: after dark, with one lamp on. */
+.shop--truck {
+    --paper: rgb(38, 42, 54);
+    --card: rgb(52, 58, 74);
+    --line: rgb(72, 80, 100);
+    --ink: rgb(240, 238, 230);
+    --soft: rgb(168, 174, 190);
+    --accent: rgb(240, 170, 52);
+    --accent-hover: rgb(255, 192, 84);
+    --accent-ink: rgb(38, 32, 22);
+    --tint: rgb(84, 94, 120);
+}
+
+.shop {
+    background-color: var(--paper);
+    border-radius: 24px;
+    border-width: 3px;
+    border-color: var(--accent);
+    overflow: hidden;
+    color: var(--ink);
+    scale: 0.94 0.94;
+    opacity: 0;
+    transition-property: scale, opacity;
+    transition-duration: 0.18s, 0.14s;
+    transition-timing-function: ease-out-back, ease-out;
+}
+
+.shop--in {
+    scale: 1 1;
+    opacity: 1;
+}
+
+.shop Label {
+    margin: 0;
+    padding: 0;
+}
+
+/* ---------- awning and header ---------- */
+.shop-awning {
+    flex-direction: row;
+    height: 34px;
+}
+
+.shop-awning__stripe {
+    flex-grow: 1;
+    background-color: rgb(255, 252, 240);
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(0, 0, 0, 0.12);
+}
+
+.shop-awning__stripe--accent {
+    background-color: var(--accent);
+}
+
+.shop-header {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 28px 0 28px;
+}
+
+.shop-portrait {
+    width: 108px;
+    height: 108px;
+    border-radius: 54px;
+    overflow: hidden;
+    background-color: var(--tint);
+    border-width: 4px;
+    border-color: var(--accent);
+    flex-shrink: 0;
+}
+
+.shop-portrait__face {
+    flex-grow: 1;
+}
+
+.shop-bubble {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 24px 0 16px;
+    padding: 12px 20px 14px 20px;
+    min-height: 86px;
+    justify-content: center;
+    background-color: var(--card);
+    border-radius: 18px;
+    border-bottom-left-radius: 4px;
+    border-width: 2px;
+    border-color: var(--line);
+}
+
+.shop-keeper {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--accent);
+}
+
+.shop-line {
+    font-size: 20px;
+    white-space: normal;
+    -unity-font-style: italic;
+    color: var(--ink);
+}
+
+.shop-heading {
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.shop-name {
+    font-size: 36px;
+    color: var(--ink);
+}
+
+.shop-motto {
+    font-size: 16px;
+    -unity-font-style: italic;
+    color: var(--soft);
+}
+
+.shop .shop-badge {
+    font-size: 15px;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 14px;
+    background-color: var(--tint);
+    color: var(--ink);
+}
+
+/* ---------- shelves ---------- */
+.shop-body {
+    flex-direction: row;
+    padding: 6px 28px 26px 28px;
+}
+
+.shop-shelves {
+    flex-shrink: 0;
+}
+
+.shop .shop-section {
+    font-size: 19px;
+    margin: 12px 0 8px 2px;
+    color: var(--soft);
+}
+
+.shop-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.card {
+    margin: 0 14px 4px 0;
+    background-color: var(--card);
+    border-radius: 18px;
+    border-width: 2px;
+    border-color: var(--line);
+    overflow: hidden;
+    transition-property: border-color;
+    transition-duration: 0.12s;
+}
+
+.card--picked {
+    border-color: var(--accent);
+}
+
+.card-picture {
+    height: 106px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--tint);
+}
+
+.card-picture__art {
+    width: 92px;
+    height: 92px;
+}
+
+.shop .card-stock,
+.shop .card-carried {
+    position: absolute;
+    top: 8px;
+    font-size: 13px;
+    padding: 2px 9px;
+    border-radius: 10px;
+}
+
+.shop .card-stock {
+    left: 8px;
+    background-color: var(--card);
+    color: var(--ink);
+}
+
+.shop .card-stock--out {
+    background-color: rgb(196, 62, 50);
+    color: rgb(255, 248, 240);
+}
+
+.shop .card-carried {
+    right: 8px;
+    background-color: rgba(30, 34, 26, 0.72);
+    color: rgb(250, 248, 238);
+}
+
+.card-body {
+    padding: 8px 14px 12px 14px;
+}
+
+.card-name {
+    font-size: 21px;
+    color: var(--ink);
+}
+
+.card-line {
+    font-size: 14px;
+    height: 54px;
+    white-space: normal;
+    -unity-font-style: normal;
+    color: var(--soft);
+}
+
+.card-price {
+    font-size: 26px;
+    color: var(--accent);
+}
+
+.card-steps {
+    flex-direction: row;
+    align-items: center;
+    margin: 4px -3px 0 -3px;
+}
+
+.shop .card-amount {
+    flex-grow: 1;
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    color: var(--ink);
+}
+
+.card-step {
+    min-width: 42px;
+    height: 38px;
+    margin: 0 3px;
+    padding: 0 8px;
+    font-size: 19px;
+    -unity-font-style: bold;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 12px;
+    color: var(--accent-ink);
+    background-color: var(--accent);
+    transition-property: background-color, scale;
+    transition-duration: 0.1s;
+}
+
+.card-step:hover {
+    background-color: var(--accent-hover);
+}
+
+.card-step:active {
+    scale: 0.92 0.92;
+}
+
+.card-step--off,
+.card-step--off:hover {
+    color: var(--soft);
+    background-color: var(--line);
+}
+
+.card--soldout .card-picture__art,
+.shop--locked .card-picture__art {
+    opacity: 0.35;
+}
+
+.card--soldout .card-body,
+.shop--locked .card-body {
+    opacity: 0.6;
+}
+
+/* One row of cards: room for bigger pictures. */
+.shop--small .card-picture {
+    height: 196px;
+}
+
+.shop--small .card-picture__art {
+    width: 160px;
+    height: 160px;
+}
+
+/* ---------- the receipt: always white paper ---------- */
+.receipt {
+    width: 318px;
+    margin: 12px 0 4px 8px;
+    padding: 18px 22px 20px 22px;
+    background-color: rgb(255, 255, 252);
+    border-radius: 6px;
+    border-top-width: 6px;
+    border-top-color: var(--accent);
+}
+
+.shop .receipt-title {
+    font-size: 19px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-center;
+    color: rgb(60, 60, 54);
+}
+
+.receipt-rule {
+    height: 2px;
+    margin: 12px 0;
+    background-color: rgb(222, 219, 208);
+}
+
+.receipt-lines {
+    flex-grow: 1;
+    min-height: 92px;
+}
+
+.receipt-line {
+    flex-direction: row;
+    margin-bottom: 7px;
+}
+
+.receipt-line__amount {
+    width: 44px;
+    font-size: 17px;
+    color: rgb(130, 128, 118);
+}
+
+.receipt-line__name {
+    flex-grow: 1;
+    flex-basis: 0;
+    font-size: 17px;
+    white-space: normal;
+    color: rgb(52, 52, 46);
+}
+
+.receipt-line__price {
+    font-size: 17px;
+    color: rgb(52, 52, 46);
+}
+
+.receipt-empty {
+    margin-top: 14px;
+    font-size: 16px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    -unity-font-style: italic;
+    color: rgb(150, 148, 138);
+}
+
+.receipt-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.receipt-total {
+    font-size: 28px;
+    color: rgb(40, 40, 36);
+}
+
+.receipt-small {
+    font-size: 16px;
+    color: rgb(110, 108, 98);
+}
+
+.shop .receipt-bad {
+    color: rgb(200, 56, 44);
+}
+
+.shop .receipt-note {
+    margin-top: 8px;
+    padding: 8px 12px;
+    font-size: 15px;
+    white-space: normal;
+    border-radius: 8px;
+    color: rgb(112, 78, 12);
+    background-color: rgb(255, 238, 196);
+}
+
+.shop .receipt-note--bad {
+    color: rgb(150, 36, 26);
+    background-color: rgb(253, 222, 216);
+}
+
+.shop-pay {
+    height: 58px;
+    margin: 14px 0 0 0;
+    font-size: 25px;
+    -unity-font-style: bold;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 14px;
+    color: var(--accent-ink);
+    background-color: var(--accent);
+    transition-property: background-color, scale;
+    transition-duration: 0.1s;
+}
+
+.shop-pay:hover {
+    background-color: var(--accent-hover);
+}
+
+.shop-pay:active {
+    scale: 0.97 0.97;
+}
+
+.shop-pay--off,
+.shop-pay--off:hover {
+    font-size: 20px;
+    color: rgb(140, 138, 128);
+    background-color: rgb(230, 227, 216);
+}
+
+.shop-leave {
+    height: 38px;
+    margin: 8px 0 0 0;
+    font-size: 16px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 10px;
+    color: rgb(110, 108, 98);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.shop-leave:hover {
+    color: rgb(40, 40, 36);
+    background-color: rgb(240, 237, 226);
+}
+
+/* A ring round the focused button, for the d-pad. */
+.shop--pad .card-step:focus,
+.shop--pad .shop-pay:focus,
+.shop--pad .shop-leave:focus {
+    border-color: rgb(255, 214, 64);
+}

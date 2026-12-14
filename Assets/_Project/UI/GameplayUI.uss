@@ -148,34 +148,6 @@
 }
 
 /* ---------- panels ---------- */
-.panel-header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.panel-title {
-    font-size: 34px;
-    color: rgb(250, 215, 70);
-}
-
-.panel-badge {
-    font-size: 16px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background-color: rgb(70, 82, 62);
-}
-
-.dialogue-label {
-    margin-top: 10px;
-    margin-bottom: 14px;
-    min-height: 48px;
-    font-size: 19px;
-    white-space: normal;
-    color: rgb(230, 225, 205);
-    -unity-font-style: italic;
-}
-
 .panel-footer {
     flex-direction: row;
     align-items: center;
@@ -194,65 +166,6 @@
     flex-grow: 0;
     width: 200px;
     height: 46px;
-}
-
-.shop-panel {
-    width: 760px;
-}
-
-.offer-row {
-    flex-direction: row;
-    align-items: center;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    background-color: rgb(48, 56, 43);
-    border-radius: 8px;
-}
-
-.offer-swatch {
-    width: 14px;
-    height: 40px;
-    border-radius: 4px;
-    margin-right: 12px;
-}
-
-.offer-info {
-    flex-grow: 1;
-}
-
-.offer-name {
-    font-size: 22px;
-}
-
-.offer-detail {
-    font-size: 14px;
-    color: rgb(180, 195, 165);
-    -unity-font-style: normal;
-}
-
-.qty-button {
-    width: 40px;
-    height: 40px;
-    margin: 0;
-    font-size: 24px;
-    border-width: 0;
-    border-radius: 6px;
-    color: rgb(25, 30, 20);
-    background-color: rgb(190, 205, 175);
-}
-
-.qty-label {
-    width: 44px;
-    font-size: 22px;
-    -unity-text-align: middle-center;
-}
-
-.buy-button {
-    flex-grow: 0;
-    width: 140px;
-    height: 44px;
-    margin-left: 12px;
-    font-size: 20px;
 }
 
 .storage-panel {

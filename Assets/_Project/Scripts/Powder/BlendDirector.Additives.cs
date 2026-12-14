@@ -8,9 +8,7 @@ namespace ProteinUnderground.Powder
 {
     public enum AdditiveAnswer : byte
     {
-        Bought,
         Found,
-        NoCash,
         NoRoom,
         TooFar,
         /// <summary>Someone else was quicker.</summary>
@@ -18,12 +16,10 @@ namespace ProteinUnderground.Powder
         Invalid,
     }
 
-    /// <summary>Additives (0.1.28), on the host: buying them at the co-op, and finding them around the map.</summary>
+    /// <summary>Additives (0.1.28), on the host: finding them around the map. (Cashier Fern sells the others, see DisguiseDirector.CoopItems.)</summary>
     public partial class BlendDirector
     {
         [Header("Additives (0.1.28, set by the setup)")]
-        [Tooltip("Where each additive is sold, by its position in the settings (empty: not sold).")]
-        [SerializeField] Transform[] m_AdditiveStalls = new Transform[0];
         [Tooltip("Where additives can be found. Only add at the end: saves store the position.")]
         [SerializeField] AdditiveSpot[] m_FindSpots = new AdditiveSpot[0];
 
@@ -42,15 +38,7 @@ namespace ProteinUnderground.Powder
         public bool IsFindReady(int spot) => IsSpawned && GameState.Instance != null && spot >= 0 && spot < m_FindReady.Count
                                              && GameState.Instance.Day >= m_FindReady[spot];
 
-        public void RequestBuyAdditive(int extra) => BuyAdditiveRpc(extra);
         public void RequestPickUp(int spot) => PickUpRpc(spot);
-
-        [Rpc(SendTo.Server)]
-        void BuyAdditiveRpc(int extra, RpcParams rpcParams = default)
-        {
-            var sender = rpcParams.Receive.SenderClientId;
-            AdditiveAnswerRpc(ServerBuyAdditive(sender, extra), extra, 1, RpcTarget.Single(sender, RpcTargetUse.Temp));
-        }
 
         [Rpc(SendTo.Server)]
         void PickUpRpc(int spot, RpcParams rpcParams = default)
@@ -58,21 +46,6 @@ namespace ProteinUnderground.Powder
             var sender = rpcParams.Receive.SenderClientId;
             var answer = ServerPickUp(sender, spot, out var extra, out var count);
             AdditiveAnswerRpc(answer, extra, count, RpcTarget.Single(sender, RpcTargetUse.Temp));
-        }
-
-        AdditiveAnswer ServerBuyAdditive(ulong sender, int extra)
-        {
-            var additive = AdditiveRules.Get(extra, m_Settings);
-            if (additive?.Product == null || !additive.InStore || extra > m_AdditiveStalls.Length || m_AdditiveStalls[extra - 1] == null)
-                return AdditiveAnswer.Invalid;
-            if (!InteractionRules.IsClientInRange(NetworkManager, sender, m_AdditiveStalls[extra - 1].position))
-                return AdditiveAnswer.TooFar;
-            if (GameState.Instance == null || GameState.Instance.Cash < additive.Product.BuyPrice)
-                return AdditiveAnswer.NoCash;
-            if (!ServerGive(sender, additive.Product, 1))
-                return AdditiveAnswer.NoRoom;
-            GameState.Instance.TrySpend(additive.Product.BuyPrice);
-            return AdditiveAnswer.Bought;
         }
 
         AdditiveAnswer ServerPickUp(ulong sender, int spot, out int extra, out int count)
@@ -95,7 +68,7 @@ namespace ProteinUnderground.Powder
             return AdditiveAnswer.Found;
         }
 
-        /// <summary>Puts it in this player's backpack, all or nothing. The crew's first one gets a text from Ron.</summary>
+        /// <summary>Puts it in this player's backpack, all or nothing.</summary>
         bool ServerGive(ulong clientId, ProductDefinition product, int count)
         {
             var state = GameState.Instance;
@@ -107,12 +80,17 @@ namespace ProteinUnderground.Powder
                     state.Now, state.Catalog, 0, backpack.UsableSlots))
                 return false;
             backpack.ServerApply(slots);
-            if (!HasMade(k_GotAdditive))
-            {
-                m_RecipesMade.Value |= 1 << k_GotAdditive;
-                FirstBatchRpc(k_GotAdditive);
-            }
+            ServerGotAdditive();
             return true;
+        }
+
+        /// <summary>Host: the crew's first additive, bought or found, gets a text from Ron.</summary>
+        public void ServerGotAdditive()
+        {
+            if (!IsServer || HasMade(k_GotAdditive))
+                return;
+            m_RecipesMade.Value |= 1 << k_GotAdditive;
+            FirstBatchRpc(k_GotAdditive);
         }
 
         [Rpc(SendTo.SpecifiedInParams)]
@@ -122,15 +100,13 @@ namespace ProteinUnderground.Powder
             var what = additive?.Product != null ? additive.Product.FormatAmount(Mathf.Max(1, count)) : "that";
             var text = answer switch
             {
-                AdditiveAnswer.Bought => $"Bought {what}. {additive?.Line}",
                 AdditiveAnswer.Found => $"Found {what}! {additive?.Line}",
-                AdditiveAnswer.NoCash => "The crew can't afford that.",
                 AdditiveAnswer.NoRoom => "No room in your backpack.",
                 AdditiveAnswer.TooFar => "Too far away.",
                 AdditiveAnswer.Gone => "Nothing left here. Try again in a few days.",
                 _ => "That didn't work.",
             };
-            var good = answer == AdditiveAnswer.Bought || answer == AdditiveAnswer.Found;
+            var good = answer == AdditiveAnswer.Found;
             Audio.GameAudio.PlayLocal(good ? Audio.SoundId.CashOut : Audio.SoundId.DealFailed);
             var hud = FindAnyObjectByType<UI.LawHudController>();
             if (hud != null)

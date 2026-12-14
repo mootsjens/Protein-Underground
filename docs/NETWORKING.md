@@ -491,9 +491,17 @@ the view waits for the change before showing the next carton.
 ## More additives (0.1.28)
 
 - `ItemStack.Extra` (sent to everyone) is the additive in a stack: 0 none, otherwise its position in `BlendSettings.Additives` + 1. Only add additives at the end of that list. Stacks with another additive never merge. Pump Dust keeps its own field, because it has a dose.
-- `BlendDirector.Additives.cs` is the host's side. Clients send `BuyAdditiveRpc(extra)` and `PickUpRpc(spot)`; the host checks the distance, cash and room, and answers only that player.
+- `BlendDirector.Additives.cs` is the host's side. Clients send `PickUpRpc(spot)`; the host checks the distance and room, and answers only that player. (Since 0.1.29 the co-op's additives are bought at the counter, see below.)
 - `m_FindReady` is a `NetworkList<int>`: per spot, the first day there's something to take. Spots only show it. The host rolls how many you find.
 - `MilkInRpc` also sends the additive. The host takes it with the ingredients and refuses Pump Dust and another additive in one batch. The grade and the extra unit are worked out on the host in `ServerFinish`.
 - Price, heat and loyalty effects are averaged over the units a deal takes (`AdditiveRules.Taken`), in player, runner and street deals.
 - Save version 17 adds `StackSave.Extra` and `FindReady`. Older saves have no additives, and every spot is full.
 - `ItemStack` sends one more field, so 0.1.27 and 0.1.28 can't play together.
+
+## The shop screen (0.1.29)
+
+- `IShop` is a shopkeeper the screen can show: `CoopCounter` (Cashier Fern) and `VendorNpc` (Granny Edda, Dmitri). `ShopScreen` connects it to `ShopView`, which only shows things.
+- The client sends one basket: packs per item, in the order of `IShop.Items()`. That order comes from shared data, so it's the same on every machine. The RPCs are `DisguiseDirector.CoopCheckoutRpc` and `VendorNpc.CheckoutRpc`; they replace the buy-one-thing RPCs.
+- The host builds its own list with its own prices and stock, and runs `ShopRules.TryCheckout` on it: all of the basket or nothing. The screen runs the same rules on local data for its preview only.
+- `CoopBoughtRpc` tells one player how many groceries they bought today, for the "Packaging today" badge.
+- Nothing new is saved. The RPCs changed, so 0.1.28 and 0.1.29 can't play together.

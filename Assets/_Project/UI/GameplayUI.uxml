@@ -16,21 +16,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="shopPanel" class="menu-backdrop hidden">
-            <ui:VisualElement class="menu-panel shop-panel">
-                <ui:VisualElement class="panel-header">
-                    <ui:Label name="shopTitle" text="GRANNY EDDA" class="panel-title" />
-                    <ui:Label name="shopTrustLabel" text="Trust 0" class="panel-badge" />
-                </ui:VisualElement>
-                <ui:Label name="shopDialogue" text="" class="dialogue-label" />
-                <ui:VisualElement name="shopOffers" class="offer-list" />
-                <ui:VisualElement class="panel-footer">
-                    <ui:Label name="shopCashLabel" text="Team cash: $100" class="footer-cash" />
-                    <ui:Button name="shopCloseButton" text="LEAVE (Esc)" class="game-button panel-close" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
-
         <ui:VisualElement name="storagePanel" class="menu-backdrop hidden">
             <ui:VisualElement class="menu-panel storage-panel">
                 <ui:Label text="Click a stack to move it to the other side. Click a spoiled stack to throw it away." class="storage-hint" />

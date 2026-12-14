@@ -9,8 +9,8 @@ using UnityEngine.UIElements;
 namespace ProteinUnderground.UI
 {
     /// <summary>
-    /// In-game HUD (clock, team cash, backpack bar, interact prompt) and the two gameplay panels:
-    /// the vendor shop and the backpack/storage transfer panel. Display only: every change is a
+    /// In-game HUD (clock, team cash, backpack bar, interact prompt) and
+    /// the backpack/storage transfer panel (shops have their own screen, <see cref="ShopScreen"/>). Display only: every change is a
     /// request to the host.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -26,29 +26,18 @@ namespace ProteinUnderground.UI
         /// <summary>True while a gameplay panel is open, or on the frame one was closed with Escape.</summary>
         public static bool BlocksPause => PanelState.BlocksPause;
 
-        VisualElement m_Hud, m_BackpackBar, m_ShopPanel, m_ShopOffers, m_StoragePanel, m_StorageLeft, m_StorageRight;
-        Label m_Clock, m_Cash, m_Prompt, m_Toast, m_ShopTitle, m_ShopTrust, m_ShopDialogue, m_ShopCash, m_StorageMessage, m_StorageRightTitle;
-        Button m_ShopClose, m_StorageClose;
+        VisualElement m_Hud, m_BackpackBar, m_StoragePanel, m_StorageLeft, m_StorageRight;
+        Label m_Clock, m_Cash, m_Prompt, m_Toast, m_StorageMessage, m_StorageRightTitle;
+        Button m_StorageClose;
 
         readonly List<VisualElement> m_MiniSlots = new List<VisualElement>();
-        readonly List<OfferRow> m_OfferRows = new List<OfferRow>();
         readonly List<Button> m_LeftButtons = new List<Button>();
         readonly List<Button> m_RightButtons = new List<Button>();
 
-        VendorNpc m_Vendor;
         InventoryContainer m_Storage;
         InputAction m_CloseAction;
         float m_ToastUntil;
         int m_LastDay = -1;
-
-        class OfferRow
-        {
-            public int OfferIndex;
-            public int Quantity = 1;
-            public bool Pending;
-            public Label Title, Detail, Qty;
-            public Button Minus, Plus, Buy;
-        }
 
         void OnEnable()
         {
@@ -60,14 +49,6 @@ namespace ProteinUnderground.UI
             m_Prompt = root.Q<Label>("promptLabel");
             m_Toast = root.Q<Label>("toastLabel");
 
-            m_ShopPanel = root.Q("shopPanel");
-            m_ShopOffers = root.Q("shopOffers");
-            m_ShopTitle = root.Q<Label>("shopTitle");
-            m_ShopTrust = root.Q<Label>("shopTrustLabel");
-            m_ShopDialogue = root.Q<Label>("shopDialogue");
-            m_ShopCash = root.Q<Label>("shopCashLabel");
-            m_ShopClose = root.Q<Button>("shopCloseButton");
-
             m_StoragePanel = root.Q("storagePanel");
             m_StorageLeft = root.Q("storageLeft");
             m_StorageRight = root.Q("storageRight");
@@ -75,9 +56,7 @@ namespace ProteinUnderground.UI
             m_StorageMessage = root.Q<Label>("storageMessage");
             m_StorageClose = root.Q<Button>("storageCloseButton");
 
-            m_ShopClose.clicked += ClosePanels;
             m_StorageClose.clicked += ClosePanels;
-            VendorNpc.OpenRequested += OpenShop;
             StorageInteractable.OpenRequested += OpenStorage;
 
             m_CloseAction = new InputAction("ClosePanel", InputActionType.Button, "<Keyboard>/escape");
@@ -89,9 +68,7 @@ namespace ProteinUnderground.UI
         void OnDisable()
         {
             ClosePanels();
-            m_ShopClose.clicked -= ClosePanels;
             m_StorageClose.clicked -= ClosePanels;
-            VendorNpc.OpenRequested -= OpenShop;
             StorageInteractable.OpenRequested -= OpenStorage;
             if (m_CloseAction != null)
             {
@@ -131,13 +108,6 @@ namespace ProteinUnderground.UI
 
             RefreshBackpackBar(state, now);
 
-            if (m_Vendor != null)
-            {
-                if (!m_Vendor.IsSpawned)
-                    ClosePanels();
-                else
-                    RefreshShop(state);
-            }
             if (m_Storage != null)
             {
                 if (!m_Storage.IsSpawned || InventoryContainer.LocalBackpack == null)
@@ -201,119 +171,6 @@ namespace ProteinUnderground.UI
         {
             m_Toast.text = text;
             m_ToastUntil = Time.unscaledTime + k_ToastSeconds;
-        }
-
-        // ---------- shop ----------
-
-        void OpenShop(VendorNpc vendor)
-        {
-            if (PanelState.IsOpen || vendor == null || vendor.Definition == null)
-                return;
-            m_Vendor = vendor;
-            m_Vendor.PurchaseResolved += OnPurchaseResolved;
-
-            m_ShopTitle.text = vendor.Definition.DisplayName.ToUpperInvariant();
-            m_ShopDialogue.text = $"“{vendor.Greeting()}”";
-            BuildOfferRows(vendor);
-            SetPanelOpen(m_ShopPanel);
-        }
-
-        void BuildOfferRows(VendorNpc vendor)
-        {
-            m_ShopOffers.Clear();
-            m_OfferRows.Clear();
-            var offers = vendor.Definition.Offers;
-            for (var i = 0; i < offers.Count; i++)
-            {
-                var product = offers[i].Product;
-                if (product == null)
-                    continue;
-                var row = new OfferRow { OfferIndex = i };
-                var element = new VisualElement();
-                element.AddToClassList("offer-row");
-
-                var swatch = new VisualElement();
-                swatch.AddToClassList("offer-swatch");
-                swatch.style.backgroundColor = product.UiColor;
-                element.Add(swatch);
-
-                var info = new VisualElement();
-                info.AddToClassList("offer-info");
-                var title = row.Title = new Label($"{product.DisplayName}  –  ${vendor.UnitPrice(i)} per {product.UnitName}");
-                title.AddToClassList("offer-name");
-                info.Add(title);
-                row.Detail = new Label();
-                row.Detail.AddToClassList("offer-detail");
-                info.Add(row.Detail);
-                element.Add(info);
-
-                row.Minus = new Button(() => ChangeQuantity(row, -1)) { text = "−" };
-                row.Minus.AddToClassList("qty-button");
-                row.Qty = new Label("1");
-                row.Qty.AddToClassList("qty-label");
-                row.Plus = new Button(() => ChangeQuantity(row, +1)) { text = "+" };
-                row.Plus.AddToClassList("qty-button");
-                row.Buy = new Button(() => Buy(row)) { text = "BUY" };
-                row.Buy.AddToClassList("game-button");
-                row.Buy.AddToClassList("buy-button");
-                element.Add(row.Minus);
-                element.Add(row.Qty);
-                element.Add(row.Plus);
-                element.Add(row.Buy);
-
-                m_ShopOffers.Add(element);
-                m_OfferRows.Add(row);
-            }
-        }
-
-        void ChangeQuantity(OfferRow row, int delta)
-        {
-            row.Quantity = Mathf.Max(1, row.Quantity + delta);
-            if (m_Vendor != null)
-                row.Quantity = Mathf.Min(row.Quantity, Mathf.Max(1, m_Vendor.RemainingToday(row.OfferIndex)));
-        }
-
-        void Buy(OfferRow row)
-        {
-            if (m_Vendor == null || row.Pending)
-                return;
-            row.Pending = true;
-            m_Vendor.RequestBuy(row.OfferIndex, row.Quantity);
-        }
-
-        void OnPurchaseResolved(PurchaseResult result, int offerIndex, int quantity)
-        {
-            foreach (var row in m_OfferRows)
-            {
-                if (row.OfferIndex == offerIndex)
-                    row.Pending = false;
-            }
-            if (m_Vendor != null)
-                m_ShopDialogue.text = $"“{m_Vendor.LineFor(result)}”";
-        }
-
-        void RefreshShop(GameState state)
-        {
-            m_ShopTrust.text = $"Trust {m_Vendor.Trust}";
-            m_ShopCash.text = $"Team cash: ${state.Cash}";
-            var offers = m_Vendor.Definition.Offers;
-            foreach (var row in m_OfferRows)
-            {
-                var product = offers[row.OfferIndex].Product;
-                var remaining = m_Vendor.RemainingToday(row.OfferIndex);
-                var limit = m_Vendor.DailyLimit(row.OfferIndex);
-                row.Quantity = Mathf.Clamp(row.Quantity, 1, Mathf.Max(1, remaining));
-                var unitPrice = m_Vendor.UnitPrice(row.OfferIndex);
-                var cost = unitPrice * row.Quantity;
-                var raised = unitPrice > product.BuyPrice ? "  (decree price!)" : string.Empty;
-                row.Title.text = $"{product.DisplayName}  –  ${unitPrice} per {product.UnitName}{raised}";
-                row.Detail.text = $"Street value ~${product.BaseSellPrice}  ·  fresh {product.ShelfLifeDays:0.#} days  ·  today {limit - remaining}/{limit}";
-                row.Qty.text = row.Quantity.ToString();
-                row.Buy.text = remaining > 0 ? $"BUY ${cost}" : "SOLD OUT";
-                row.Buy.SetEnabled(!row.Pending && remaining > 0);
-                row.Minus.SetEnabled(row.Quantity > 1);
-                row.Plus.SetEnabled(row.Quantity < remaining);
-            }
         }
 
         // ---------- storage ----------
@@ -499,11 +356,7 @@ namespace ProteinUnderground.UI
 
         void ClosePanels()
         {
-            if (m_Vendor != null)
-                m_Vendor.PurchaseResolved -= OnPurchaseResolved;
-            m_Vendor = null;
             m_Storage = null;
-            SetVisible(m_ShopPanel, false);
             SetVisible(m_StoragePanel, false);
             PanelState.Close(this);
         }
