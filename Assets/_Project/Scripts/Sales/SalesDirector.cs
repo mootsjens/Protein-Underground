@@ -160,6 +160,7 @@ namespace ProteinUnderground.Sales
             m_Orders = new NetworkList<Order>();
             m_Messages = new NetworkList<PhoneMessage>();
             m_CustomerStates = new NetworkList<CustomerState>();
+            m_ListPrices = new NetworkList<int>();
         }
 
         public override void OnNetworkSpawn()
@@ -169,6 +170,7 @@ namespace ProteinUnderground.Sales
             m_Messages.OnListChanged += OnMessagesChanged;
             m_CustomerStates.OnListChanged += OnCustomersChanged;
             m_Listed.OnValueChanged += OnListedChanged;
+            m_ListPrices.OnListChanged += OnListPricesChanged;
             if (IsServer)
                 ServerStartNewGame();
         }
@@ -179,6 +181,7 @@ namespace ProteinUnderground.Sales
             m_Messages.OnListChanged -= OnMessagesChanged;
             m_CustomerStates.OnListChanged -= OnCustomersChanged;
             m_Listed.OnValueChanged -= OnListedChanged;
+            m_ListPrices.OnListChanged -= OnListPricesChanged;
         }
 
         void OnListedChanged(int previous, int current) => Changed?.Invoke();
@@ -289,16 +292,6 @@ namespace ProteinUnderground.Sales
                         ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(OrderState.Declined, m_Settings));
                     }
                     break;
-                default:
-                    var loyalty = GetCustomerState(order.CustomerIndex).Loyalty;
-                    var outcome = SalesRules.ResolveCounter(ref order, SalesRules.PercentFor(response), customer.HaggleTolerance,
-                        loyalty, UnityEngine.Random.value, m_Settings);
-                    if (outcome == CounterOutcome.Invalid)
-                        return;
-                    m_Orders[index] = order;
-                    ServerAddMessage(order.CustomerIndex, outcome == CounterOutcome.Accepted ? MessageKind.CounterAccepted : MessageKind.CounterRefused,
-                        order.Id, order.Price);
-                    break;
             }
         }
 
@@ -403,6 +396,7 @@ namespace ProteinUnderground.Sales
             m_Messages.Clear();
             m_CustomerStates.Clear();
             m_NextSpecialAt = now;
+            m_ListPrices.Clear();
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
             m_NextOrderAt = new double[m_Roster.Count];
             var known = 0;
@@ -473,17 +467,24 @@ namespace ProteinUnderground.Sales
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
                         p => Progress.ProgressDirector.IsProductAvailable(p) && IsListed(GameState.Instance.Catalog.IndexOf(p)),
-                        Days.DayDirector.Trend))
+                        Days.DayDirector.Trend, p => CustomPrice(GameState.Instance.Catalog.IndexOf(p))))
                 {
                     // Nothing they want is on Flexlist (or unlocked) yet: they check again later.
                     m_NextOrderAt[c] = now + SalesRules.Hours(m_Settings.FirstOrderDelayHours);
+                    continue;
+                }
+                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value);
+                if (UnityEngine.Random.value >= ListBuyChance(order.ProductIndex))
+                {
+                    // Saw the price on Flexlist and thought better of it: no text, and they look again when they'd next order.
+                    m_NextOrderAt[c] = now + delay;
                     continue;
                 }
                 m_LastOrderId.Value = id;
                 m_Orders.Add(order);
                 open++;
                 ServerAddMessage(c, MessageKind.OrderRequest, id, order.Price);
-                m_NextOrderAt[c] = now + SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value);
+                m_NextOrderAt[c] = now + delay / PriceRules.OrderRate(ListPrice(order.ProductIndex), NormalPrice(GameState.Instance.Catalog.Get(order.ProductIndex)), m_Settings);
             }
         }
 

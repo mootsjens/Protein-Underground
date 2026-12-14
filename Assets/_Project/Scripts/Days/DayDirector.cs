@@ -448,6 +448,7 @@ namespace ProteinUnderground.Days
             }
 
             sales.ServerCaptureSpecial(data);
+            sales.ServerCapturePrices(data);
 
             foreach (var vendor in Vendors())
                 data.VendorTrust.Add(vendor.Trust);
@@ -524,6 +525,7 @@ namespace ProteinUnderground.Days
                     shelf.ServerApply(SaveRules.ToSlots(data.BenchShelf, shelf.Capacity));
 
                 SalesDirector.Instance.ServerLoadListed(data.Version, data.ListedProducts);
+                SalesDirector.Instance.ServerLoadPrices(data.ListPrices);
                 SalesDirector.Instance.ServerLoadCustomers(data.Customers
                     .Select(c => new CustomerState { Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven })
                     .ToList());

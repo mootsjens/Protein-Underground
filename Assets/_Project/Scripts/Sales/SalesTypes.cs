@@ -17,8 +17,6 @@ namespace ProteinUnderground.Sales
     {
         Accept,
         Decline,
-        Counter10,
-        Counter25,
     }
 
     public enum DealResult : byte
@@ -51,6 +49,8 @@ namespace ProteinUnderground.Sales
         StreetReferral,
         /// <summary>0.1.9: a loyal customer offers to run deliveries for the crew. Value: the signing fee.</summary>
         RunnerOffer,
+        /// <summary>0.1.26: you asked far too much and they left. Value: what you asked.</summary>
+        CounterWalkedAway,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>

@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.25-greybox)
+# Protein Underground playtest (0.1.26-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.25-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.26-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.25-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.26-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,14 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.26: set your own prices
+
+**On Flexlist** every listing has a price you can change: **-5, -1, +1, +5**, or type a number. **Normal** puts it back, and a normal price follows the day's trend. Customers then order at your price. The more you ask above normal, the fewer of them text: at 25% more about two in three still do, at 50% more about one in three, and at **double the normal price or more nobody ever does**. Below normal they come back sooner. The card tells you how buyers feel about it.
+
+**In a text**, set any price before you press **ASK** (this replaces +10% and +25%). The phone says how they'll probably take it: a good chance, could go either way, a long shot, or way too much. Loyal customers and hagglers mind less. You can ask once per order. If they say no, their own offer still stands, but ask for **way too much and they walk away**. It counts from the normal price, so a high price on Flexlist leaves less room to ask for more.
+
+Special orders keep their fixed price, and street offers keep their three prices. Saves are version 15, and older saves still load with normal prices.
 
 ## New in 0.1.25: special orders
 

@@ -462,3 +462,14 @@ the view waits for the change before showing the next carton.
   search and the price work as for any packed stack. The cover has no wrapper product, so the workbench never offers to pack them.
 - Every blender product is priced by its grade (`BlendDirector.IsMade`); only powder takes the flavour and the brand.
 - **Saves** are version 13: `SaveData.RecipesMade`. Older saves load with the powder bit set if they had made any tubs.
+
+## Your own prices (0.1.26)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Price per product on Flexlist (`m_ListPrices`, by catalog index, 0 = the normal price) | Host | `ListPriceRpc(product, price)`: only products that can be listed, clamped to 1.5 times the most anyone pays |
+| An order's price after a counter-offer | Host | `CounterRpc(order, price)`: the host works out the chance itself and rolls; once per order |
+
+- `PriceRules` is pure and used on both sides: clients only use it to describe the chance in words.
+- `OrderResponse` lost its +10% and +25% values and `MessageKind` gained `CounterWalkedAway`, so 0.1.25 and 0.1.26 can't play together.
+- **Saves** are version 15: `SaveData.ListPrices`.

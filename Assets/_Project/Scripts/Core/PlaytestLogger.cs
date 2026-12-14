@@ -101,6 +101,7 @@ namespace ProteinUnderground
                 case MessageKind.StreetContact: Write($"New customer {name} from a street sale"); break;
                 case MessageKind.StreetReferral: Write($"New customer {name}, passed on by someone on the street"); break;
                 case MessageKind.CounterAccepted: Write($"{name} accepted the haggle on order #{message.OrderId}"); break;
+                case MessageKind.CounterWalkedAway: Write($"{name} walked away: ${message.Value} asked for order #{message.OrderId}"); break;
                 case MessageKind.CounterRefused: Write($"{name} refused the haggle on order #{message.OrderId}"); break;
             }
         }

@@ -109,7 +109,7 @@ namespace ProteinUnderground.Tests
         public void ThereIsMoreTimeToAnswer_AndNoHaggling()
         {
             var order = Make();
-            Assert.That(SalesRules.ResolveCounter(ref order, 10, 1f, 100, 0f, m_Settings), Is.EqualTo(CounterOutcome.Invalid));
+            Assert.That(SalesRules.ResolveCounter(ref order, order.Price + 1, 1f, 0f), Is.EqualTo(CounterOutcome.Invalid));
             Assert.That(SalesRules.Expire(ref order, k_Now + (m_Settings.SpecialResponseHours - 0.1) * k_Hour, m_Settings), Is.False);
             Assert.That(SalesRules.Expire(ref order, k_Now + (m_Settings.SpecialResponseHours + 0.1) * k_Hour, m_Settings), Is.True);
             Assert.That(order.State, Is.EqualTo(OrderState.Ignored));

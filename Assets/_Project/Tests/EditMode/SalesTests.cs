@@ -113,7 +113,7 @@ namespace ProteinUnderground.Tests
         public void Counter_Accepted_RaisesThePriceAndAcceptsTheOrder()
         {
             var order = MakeOrder(price: 40);
-            var outcome = SalesRules.ResolveCounter(ref order, 25, 0.5f, 0, 0f, m_Settings);
+            var outcome = SalesRules.ResolveCounter(ref order, 50, 0.4f, 0f);
             Assert.AreEqual(CounterOutcome.Accepted, outcome);
             Assert.AreEqual(50, order.Price);
             Assert.AreEqual(OrderState.Accepted, order.State);
@@ -123,20 +123,20 @@ namespace ProteinUnderground.Tests
         public void Counter_Refused_KeepsTheOldPrice_AndCannotBeRepeated()
         {
             var order = MakeOrder(price: 40);
-            Assert.AreEqual(CounterOutcome.Refused, SalesRules.ResolveCounter(ref order, 10, 0.5f, 0, 0.999f, m_Settings));
+            Assert.AreEqual(CounterOutcome.Refused, SalesRules.ResolveCounter(ref order, 44, 0.9f, 0.999f));
             Assert.AreEqual(40, order.Price);
             Assert.AreEqual(OrderState.Pending, order.State);
-            Assert.AreEqual(CounterOutcome.Invalid, SalesRules.ResolveCounter(ref order, 10, 0.5f, 0, 0f, m_Settings));
+            Assert.AreEqual(CounterOutcome.Invalid, SalesRules.ResolveCounter(ref order, 44, 0.9f, 0f));
             Assert.IsTrue(SalesRules.Accept(ref order), "the original offer still stands");
         }
 
         [Test]
         public void CounterChance_IsHigherForSmallAsks_Hagglers_AndLoyalCustomers()
         {
-            var small = SalesRules.CounterChance(10, 0.5f, 0, m_Settings);
-            var big = SalesRules.CounterChance(25, 0.5f, 0, m_Settings);
-            var haggler = SalesRules.CounterChance(25, 1f, 0, m_Settings);
-            var loyal = SalesRules.CounterChance(25, 0.5f, 100, m_Settings);
+            var small = PriceRules.CounterChance(110, 100, 100, 0.5f, 0, m_Settings);
+            var big = PriceRules.CounterChance(125, 100, 100, 0.5f, 0, m_Settings);
+            var haggler = PriceRules.CounterChance(125, 100, 100, 1f, 0, m_Settings);
+            var loyal = PriceRules.CounterChance(125, 100, 100, 0.5f, 100, m_Settings);
             Assert.Greater(small, big);
             Assert.Greater(haggler, big);
             Assert.Greater(loyal, big);

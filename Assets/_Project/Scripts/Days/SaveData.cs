@@ -22,9 +22,10 @@ namespace ProteinUnderground.Days
         /// 13: more recipes at the blender (0.1.24): which ones the crew has made; older saves have made none.
         /// 14: special orders and daily demand (0.1.25): accepted special orders, and the seed the day's trends are drawn from;
         /// older saves have no special orders, the first one can come straight away, and they draw a new seed.
+        /// 15: the crew's own prices on Flexlist (0.1.26); older saves have none, so everything is at the normal price.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 14;
+        public const int CurrentVersion = 15;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -90,6 +91,9 @@ namespace ProteinUnderground.Days
         // Special orders (0.1.25, version 14): the accepted ones, and when the next may come.
         public List<SpecialOrderSave> SpecialOrders = new List<SpecialOrderSave>();
         public double NextSpecialOrderAt;
+
+        // The crew's own prices on Flexlist (0.1.26, version 15): per catalog index, 0 for the normal price.
+        public List<int> ListPrices = new List<int>();
     }
 
     /// <summary>An accepted special order, still to be delivered.</summary>

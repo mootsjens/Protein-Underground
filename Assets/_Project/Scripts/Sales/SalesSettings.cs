@@ -44,13 +44,19 @@ namespace ProteinUnderground.Sales
         [Min(0.1f)] public float MinPriceFactor = 0.9f;
         [Min(0.1f)] public float MaxPriceFactor = 1.1f;
 
+        [Header("Your own prices (0.1.26)")]
+        [Tooltip("At this many times the normal price, and above, nobody ever buys.")]
+        [Min(1.01f)] public float MaxMarkup = 2f;
+        [Tooltip("1 = the chance falls in a straight line from the normal price to the most; higher = it drops faster at first.")]
+        [Min(0.1f)] public float MarkupCurve = 1.5f;
+        [Tooltip("At 30% off or more, customers come back (1 + this) times as often.")]
+        [Min(0f)] public float BargainOrderBonus = 0.3f;
+
         [Header("Counter-offers")]
-        [Tooltip("Chance for an average haggler at loyalty 0, before the percent penalty.")]
-        [Range(0f, 1f)] public float CounterBaseChance = 0.6f;
+        [Tooltip("How much harder they judge a price you ask in a text than one on Flexlist (1 = the same). Haggle tolerance and loyalty take their weight off.")]
+        [Min(0.1f)] public float CounterCaution = 2.5f;
         [Range(0f, 1f)] public float CounterHaggleWeight = 0.5f;
         [Range(0f, 1f)] public float CounterLoyaltyWeight = 0.3f;
-        [Tooltip("Chance lost per percent asked on top.")]
-        [Range(0f, 0.1f)] public float CounterPenaltyPerPercent = 0.015f;
 
         [Header("Loyalty (0-100)")]
         public int LoyaltyOnTimeDeal = 12;
