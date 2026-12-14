@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ProteinUnderground.Powder
 {
     /// <summary>
-    /// The blender in the garage (0.1.23): a piece of furniture you buy. Using it asks the host for it, then the local
+    /// The blender in the garage (0.1.23; shakes and bars too since 0.1.24): a piece of furniture you buy. Using it asks the host for it, then the local
     /// <see cref="UI.BlendSession"/> opens. The shaking, the swirl and the racket are presentation on every machine, from the
     /// host's synced motor state.
     /// </summary>
@@ -54,12 +54,20 @@ namespace ProteinUnderground.Powder
                     return string.Empty;
                 if (director.User.HasValue)
                     return "Someone is blending. Keep an eye on the street for them.";
-                var need = director.Settings.MilkPerBatch;
-                var have = Sales.SalesRules.CountFresh(backpack.Snapshot(), state.Catalog.IndexOf(director.Milk), state.Now);
-                if (have < need)
-                    return $"Blender: bring {need} fresh milk for a batch of powder (you have {have})";
+                var slots = backpack.Snapshot();
+                var can = new System.Collections.Generic.List<string>();
+                var all = new System.Collections.Generic.List<string>();
+                foreach (var recipe in director.Recipes)
+                {
+                    var line = $"{recipe.Name.ToLowerInvariant()} ({BlendRules.Describe(recipe)})";
+                    all.Add(line);
+                    if (BlendRules.HasInputs(slots, recipe, state.Catalog, state.Now))
+                        can.Add(recipe.Name.ToLowerInvariant());
+                }
+                if (can.Count == 0)
+                    return $"Blender: bring fresh goods for {string.Join(", ", all)}";
                 var licence = director.Licence;
-                return $"Make powder from {need} milk{(licence > 0 ? $" (blender licence: ${licence})" : string.Empty)}. It's loud!";
+                return $"Use the blender: you can make {string.Join(", ", can)}{(licence > 0 ? $" (blender licence: ${licence} a batch)" : string.Empty)}. It's loud!";
             }
         }
 

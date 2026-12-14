@@ -69,6 +69,103 @@ namespace ProteinUnderground.Powder
                 Spoilage.SpoilTimeForNew(now, product.ShelfLifeDays, Spoilage.NormalRate), now, catalog, usable);
         }
 
+        // ---------------------------------------------------------------- recipes (0.1.24)
+
+        /// <summary>Powder, as a recipe: the milk and tubs from the settings, all three steps, and the brand.</summary>
+        public static BlendRecipe PowderRecipe(ProductDefinition milk, ProductDefinition powder, BlendSettings s) => new BlendRecipe
+        {
+            Name = "Powder",
+            Product = powder,
+            Inputs = new[] { new BlendIngredient { Product = milk, Quantity = s.MilkPerBatch } },
+            Yield = s.TubsPerBatch,
+            FillLabel = "MILK",
+            FillWhat = "milk",
+            Dry = true,
+            DryLabel = "LAMP",
+            DryText = "3/3  DRY: it's under the lamp. Click when it's golden, not before and not after.",
+            MinBatchSeconds = s.MinBatchSeconds,
+            MixColor = new Color(0.97f, 0.95f, 0.88f),
+            DoneColor = new Color(0.96f, 0.8f, 0.42f),
+        };
+
+        /// <summary>Units of a batch: the recipe's yield, one more for a really good one.</summary>
+        public static int Yield(int score, BlendRecipe r, BlendSettings s) =>
+            r == null ? 0 : Math.Max(1, r.Yield) + (score >= s.BonusTubScore ? 1 : 0);
+
+        public static int Steps(BlendRecipe r) => r != null && r.Dry ? 3 : 2;
+
+        /// <summary>Fresh units this ingredient can take from, the stand-in included.</summary>
+        public static int Have(ItemStack[] slots, BlendIngredient input, ProductCatalog catalog, double now)
+        {
+            if (slots == null || input == null || catalog == null)
+                return 0;
+            var have = input.Product != null ? Sales.SalesRules.CountFresh(slots, catalog.IndexOf(input.Product), now) : 0;
+            if (input.Or != null && input.Or != input.Product)
+                have += Sales.SalesRules.CountFresh(slots, catalog.IndexOf(input.Or), now);
+            return have;
+        }
+
+        public static bool HasInputs(ItemStack[] slots, BlendRecipe r, ProductCatalog catalog, double now)
+        {
+            if (r == null || r.Product == null || r.Inputs == null || r.Inputs.Length == 0)
+                return false;
+            foreach (var input in r.Inputs)
+                if (input == null || Have(slots, input, catalog, now) < Math.Max(1, input.Quantity))
+                    return false;
+            return true;
+        }
+
+        /// <summary>Takes everything a batch needs, soonest to spoil first, the product before its stand-in. Spoiled goods don't
+        /// count. All or nothing.</summary>
+        public static bool TryTakeInputs(ItemStack[] slots, BlendRecipe r, ProductCatalog catalog, double now)
+        {
+            if (!HasInputs(slots, r, catalog, now))
+                return false;
+            var work = (ItemStack[])slots.Clone();
+            foreach (var input in r.Inputs)
+            {
+                var need = Math.Max(1, input.Quantity);
+                var main = catalog.IndexOf(input.Product);
+                var first = Math.Min(need, Sales.SalesRules.CountFresh(work, main, now));
+                if (first > 0 && !TryTakeMilk(work, main, first, now))
+                    return false;
+                need -= first;
+                if (need > 0 && (input.Or == null || !TryTakeMilk(work, catalog.IndexOf(input.Or), need, now)))
+                    return false;
+            }
+            Array.Copy(work, slots, slots.Length);
+            return true;
+        }
+
+        /// <summary>"4 litres of milk", "1 tub of whey protein (or homemade powder) + 1 dozen eggs".</summary>
+        public static string Describe(BlendRecipe r)
+        {
+            if (r?.Inputs == null)
+                return string.Empty;
+            var b = new StringBuilder();
+            foreach (var input in r.Inputs)
+            {
+                if (input?.Product == null)
+                    continue;
+                if (b.Length > 0)
+                    b.Append(" + ");
+                b.Append(input.Product.FormatAmount(Math.Max(1, input.Quantity)));
+                if (input.Or != null)
+                    b.Append(" (or ").Append(input.Or.SaleNameInText).Append(')');
+            }
+            return b.ToString();
+        }
+
+        /// <summary>Whether a perfect batch fits once its ingredients are out of the backpack (wrapped, when it's made wrapped).</summary>
+        public static bool WillFit(ItemStack[] slotsWithoutInputs, BlendRecipe r, int cover, double now, ProductCatalog catalog, int usable, BlendSettings s)
+        {
+            var index = r != null ? catalog.IndexOf(r.Product) : -1;
+            if (index < 0)
+                return false;
+            var spoilAt = Spoilage.SpoilTimeForNew(now, r.Product.ShelfLifeDays, Spoilage.NormalRate);
+            return InventoryRules.TryAdd((ItemStack[])slotsWithoutInputs.Clone(), index, Yield(100, r, s), spoilAt, now, catalog, cover, usable, 100, 100);
+        }
+
         // ---------------------------------------------------------------- noise
 
         public static float HearRadius(bool curfew, BlendSettings s) => s.HearRadius * (curfew ? Mathf.Max(1f, s.CurfewRadiusMultiplier) : 1f);

@@ -530,12 +530,21 @@ namespace ProteinUnderground.Law
                 quality += StorePackBonus; // as Apply stored it: the answer shows the unit's real quality
 
             ServerPacked?.Invoke(1);
+            ServerAddFlagUses(coverIndex, 1);
+            return CoverRequestResult.UnitPacked;
+        }
+
+        /// <summary>Host: units went into this cover (packed at a bench, or made wrapped at the blender): the Ministry notices.</summary>
+        public void ServerAddFlagUses(int coverIndex, int units)
+        {
+            var cover = GetCover(coverIndex);
+            if (!IsServer || cover == null || coverIndex >= m_Flags.Count || units <= 0)
+                return;
             var before = m_Flags[coverIndex];
-            var after = DisguiseRules.AddUses(before, 1, cover.FlagPerUse * Regime.RegimeDirector.Modifiers.FlagMultiplier(cover));
+            var after = DisguiseRules.AddUses(before, units, cover.FlagPerUse * Regime.RegimeDirector.Modifiers.FlagMultiplier(cover));
             m_Flags[coverIndex] = after;
             if (DisguiseRules.CrossedWarning(before, after, cover.WarningLevel))
                 CoverFlaggedRpc(coverIndex);
-            return CoverRequestResult.UnitPacked;
         }
 
         static CoverRequestResult ToAnswer(PackResult result) => result switch

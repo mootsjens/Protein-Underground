@@ -139,12 +139,16 @@ namespace ProteinUnderground.Progress
         /// <summary>True when the crew has reached this rank (always true for rank 0, or before the director spawns).</summary>
         public static bool HasRank(int rank) => rank <= 0 || (Ready && Instance.Rank >= rank);
 
-        /// <summary>Whey stays out of orders until the crew is known well enough for Dmitri to deal with them, and homemade powder
-        /// until they own a blender.</summary>
+        /// <summary>Whey stays out of orders until the crew is known well enough for Dmitri to deal with them, and what the blender
+        /// makes (powder, shakes, bars) until they own one.</summary>
         public static bool IsProductAvailable(ProductDefinition product) =>
             !Ready || product == null
-            || (product == Instance.m_Settings.Homemade ? Has(UpgradeEffect.Blender)
+            || (NeedsBlender(product) ? Has(UpgradeEffect.Blender)
                 : product != Instance.m_Settings.Whey || Instance.Rank >= Instance.m_Settings.WheyRank);
+
+        /// <summary>Made at the blender: locked until the crew owns one.</summary>
+        public static bool NeedsBlender(ProductDefinition product) =>
+            Ready && product != null && (product == Instance.m_Settings.Homemade || Instance.m_Settings.MadeAtBlender.Contains(product));
 
         public static float FridgeMultiplier => Ready ? ProgressRules.FridgeRate(1f, Instance.m_Upgrades.Value, Instance.m_Settings.Upgrades) : 1f;
 

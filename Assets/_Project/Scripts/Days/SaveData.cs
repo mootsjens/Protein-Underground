@@ -19,9 +19,10 @@ namespace ProteinUnderground.Days
         /// 9: the lock-up (0.1.17): an older save with progress owns the garage, with everything where it stood in it
         /// (<see cref="Base.HideoutRules.Migrate"/>).
         /// 12: homemade powder (0.1.23): the crew's brand and the grade of each tub; older saves have neither.
+        /// 13: more recipes at the blender (0.1.24): which ones the crew has made; older saves have made none.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 12;
+        public const int CurrentVersion = 13;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -77,6 +78,9 @@ namespace ProteinUnderground.Days
         public string PowderBrand = string.Empty;
         public int PowderFlavour;
         public int PowderTubsMade;
+
+        // More blender recipes (0.1.24, version 13): a flag per recipe the crew has made at least once (bit 0 is powder).
+        public int RecipesMade;
     }
 
     /// <summary>A moved piece of furniture (0.1.16).</summary>
