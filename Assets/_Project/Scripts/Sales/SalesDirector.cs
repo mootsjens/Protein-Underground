@@ -374,11 +374,11 @@ namespace ProteinUnderground.Sales
             return DealResult.Ok;
         }
 
-        /// <summary>Homemade powder (0.1.23) is paid by how good it is and its flavour, instead of a tip for freshness (it never
-        /// spoils). The tip can be negative: gritty powder gets money knocked off.</summary>
+        /// <summary>Homemade powder (0.1.23), shakes and bars (0.1.24) are paid by how good the batch was (and the powder by its
+        /// flavour), instead of a tip for freshness. The tip can be negative: gritty powder gets money knocked off.</summary>
         static void ApplyPowder(ProductDefinition product, in Order order, int grade, ref DealOutcome outcome)
         {
-            if (!Powder.BlendDirector.IsHomemade(product))
+            if (!Powder.BlendDirector.IsMade(product))
                 return;
             outcome.Tip = Powder.BlendDirector.PriceChange(product, order.Price, grade);
             outcome.Payment = order.Price + outcome.Tip;

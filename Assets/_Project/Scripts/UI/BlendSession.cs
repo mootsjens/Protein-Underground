@@ -9,15 +9,16 @@ using UnityEngine.UIElements;
 namespace ProteinUnderground.UI
 {
     /// <summary>
-    /// Making powder by hand (0.1.23), local to the player at the blender. Three steps: fill the jug to the line, hold the motor
-    /// in the green zone until the mix is smooth (it's loud: let go when an officer is near), and take the tray from under the
-    /// lamp when it's golden. The host takes the milk and the licence fee when the jug is full and hands out the tubs at the
-    /// end (<see cref="BlendDirector"/>). Esc / B leaves; milk that's already in the jug is wasted.
+    /// Making things by hand at the blender (powder 0.1.23; shakes and bars 0.1.24), local to the player there. First pick a recipe
+    /// (left / right), then up to three steps: fill the jug to the line, hold the motor in the green zone until the mix is smooth
+    /// (it's loud: let go when an officer is near), and, for powder and bars, take the tray from under the lamp when it's golden.
+    /// The host takes the ingredients and the licence fee when the jug is full and hands out the batch at the end
+    /// (<see cref="BlendDirector"/>). Esc / B leaves; whatever is already in the jug is wasted.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class BlendSession : MonoBehaviour
     {
-        enum Phase { Idle, Asking, Filling, SendingMilk, Blending, Drying, SendingResult, Result }
+        enum Phase { Idle, Asking, Choosing, Filling, SendingMilk, Blending, Drying, SendingResult, Result }
 
         static BlendSession s_Instance;
 
@@ -48,6 +49,8 @@ namespace ProteinUnderground.UI
         MaterialPropertyBlock m_Block;
         static readonly int s_BaseColor = Shader.PropertyToID("_BaseColor");
         BlendSettings m_Settings;
+        BlendRecipe m_Recipe;
+        int m_RecipeIndex;
         BlendResult m_Result;
         float m_Held, m_Speed, m_Smooth, m_DryTime, m_PhaseAt, m_NextGlug;
         bool m_MotorSent, m_MilkIn;
@@ -114,7 +117,7 @@ namespace ProteinUnderground.UI
             m_Stream = Prop(PrimitiveType.Cylinder, "Stream", BlenderLayout.JugBase, new Vector3(0.02f, 0.1f, 0.02f), m_MilkMaterial);
             m_Pile = Prop(PrimitiveType.Sphere, "Pile", BlenderLayout.Tray + new Vector3(0f, 0.015f, 0f), new Vector3(0.26f, 0.05f, 0.2f), m_PowderMaterial);
             m_Panel.style.display = DisplayStyle.Flex;
-            StartBatch();
+            Choose();
             return true;
         }
 
@@ -150,26 +153,115 @@ namespace ProteinUnderground.UI
             m_PhaseAt = Time.unscaledTime;
         }
 
-        static int MilkLeft()
+        /// <summary>Whether the local backpack holds everything for a batch of this recipe.</summary>
+        static bool CanMake(BlendRecipe recipe)
         {
-            var director = BlendDirector.Instance;
             var state = GameState.Instance;
             var backpack = InventoryContainer.LocalBackpack;
-            return director == null || state == null || backpack == null ? 0
-                : Sales.SalesRules.CountFresh(backpack.Snapshot(), state.Catalog.IndexOf(director.Milk), state.Now);
+            return recipe != null && state != null && backpack != null && BlendRules.HasInputs(backpack.Snapshot(), recipe, state.Catalog, state.Now);
         }
+
+        static string RecipeTitle(BlendRecipe recipe, BlendDirector director) =>
+            director != null && recipe != null && recipe.Product == director.Powder ? director.Brand : recipe?.Name ?? "Powder";
+
+        /// <summary>Pick what to make (the last recipe is picked already, when there's enough for it). With only one recipe there is
+        /// nothing to pick.</summary>
+        void Choose()
+        {
+            var director = BlendDirector.Instance;
+            var recipes = director != null ? director.Recipes : new BlendRecipe[0];
+            var pick = -1;
+            for (var i = 0; i < recipes.Length && pick < 0; i++)
+                if (CanMake(recipes[(m_RecipeIndex + i) % recipes.Length]))
+                    pick = (m_RecipeIndex + i) % recipes.Length;
+            if (pick < 0)
+            {
+                Leave(m_BatchesDone > 0 ? "Nothing left to blend. Pack the batch before you carry it anywhere." : "You don't have the goods for a batch.");
+                return;
+            }
+            m_RecipeIndex = pick;
+            m_Recipe = recipes[pick];
+            if (recipes.Length == 1)
+            {
+                StartBatch();
+                return;
+            }
+            m_Pile.gameObject.SetActive(false);
+            m_Bottle.gameObject.SetActive(false);
+            m_Milk.gameObject.SetActive(false);
+            m_Gauge.style.display = DisplayStyle.None;
+            SetProgress(-1f);
+            SetPhase(Phase.Choosing);
+            ShowChoice();
+        }
+
+        void ShowChoice()
+        {
+            var director = BlendDirector.Instance;
+            var recipes = director.Recipes;
+            m_Title.text = "THE BLENDER  ·  WHAT ARE WE MAKING?";
+            var lines = new System.Text.StringBuilder();
+            for (var i = 0; i < recipes.Length; i++)
+            {
+                var r = recipes[i];
+                var here = i == m_RecipeIndex;
+                var can = CanMake(r);
+                lines.Append(here ? "<b>> " : "   ")
+                     .Append(can ? string.Empty : "<color=#9A9A9A>")
+                     .Append(RecipeTitle(r, director).ToUpperInvariant())
+                     .Append(": ").Append(BlendRules.Describe(r))
+                     .Append($" = {r.Product.FormatQuantity(Mathf.Max(1, r.Yield))}")
+                     .Append(can ? string.Empty : " (not enough)</color>")
+                     .Append(here ? "</b>" : string.Empty);
+                if (i < recipes.Length - 1)
+                    lines.Append('\n');
+            }
+            m_Instruction.text = lines.ToString();
+            var extra = m_Recipe.MadeInCover != null ? $"Comes out wrapped as {m_Recipe.MadeInCover.PluralName}: nothing to pack. " : string.Empty;
+            var keeps = m_Recipe.Product.NeverSpoils ? "keeps forever" : m_Recipe.Product.ShelfLifeDays < 1.5f ? "spoils in a day, sell it fast" : $"keeps {m_Recipe.Product.ShelfLifeDays:0} days";
+            m_Status.text = $"{extra}${m_Recipe.Product.BaseSellPrice} each, {keeps}.  ·  Left / right: pick  ·  Click: start";
+        }
+
+        void UpdateChoose()
+        {
+            var recipes = BlendDirector.Instance.Recipes;
+            var step = StepPressed();
+            if (step != 0 && recipes.Length > 1)
+            {
+                m_RecipeIndex = (m_RecipeIndex + step + recipes.Length) % recipes.Length;
+                m_Recipe = recipes[m_RecipeIndex];
+                GameAudio.PlayLocal(SoundId.UiClick);
+                ShowChoice();
+            }
+            if (Time.unscaledTime - m_PhaseAt > 0.25f && (DebugAuto > 0 || PrimaryPressed()))
+            {
+                if (CanMake(m_Recipe))
+                    StartBatch();
+                else
+                {
+                    m_Status.text = $"Not enough for {m_Recipe.Name.ToLowerInvariant()}: {BlendRules.Describe(m_Recipe)}.";
+                    m_Status.style.color = k_Bad;
+                    GameAudio.PlayLocal(SoundId.DealFailed);
+                }
+            }
+        }
+
+        string StepTag(int step) => $"{step}/{BlendRules.Steps(m_Recipe)}";
 
         void StartBatch()
         {
             m_Result = default;
             m_Held = m_Speed = m_Smooth = m_DryTime = 0f;
             m_MilkIn = false;
-            m_Title.text = $"THE BLENDER  ·  {(BlendDirector.Instance != null ? BlendDirector.Instance.Brand.ToUpperInvariant() : "POWDER")}";
-            m_Instruction.text = "1/3  FILL: hold to pour. It comes faster the longer you hold. Let go at the green line.";
+            m_Title.text = $"THE BLENDER  ·  {RecipeTitle(m_Recipe, BlendDirector.Instance).ToUpperInvariant()}";
+            m_Instruction.text = $"{StepTag(1)}  FILL: hold to pour {m_Recipe.FillWhat}. It comes faster the longer you hold. Let go at the green line.";
             m_Pile.gameObject.SetActive(false);
             m_Bottle.gameObject.SetActive(true);
+            Tint(m_Milk, m_Recipe.MixColor);
+            Tint(m_Stream, m_Recipe.MixColor);
+            Tint(m_Bottle, Color.Lerp(m_Recipe.MixColor, Color.white, 0.5f));
             SetPhase(Phase.Filling);
-            ShowGauge("MILK", m_Settings.FillTarget, Mathf.Max(0.015f, m_Settings.FillTolerance));
+            ShowGauge(m_Recipe.FillLabel, m_Settings.FillTarget, Mathf.Max(0.015f, m_Settings.FillTolerance));
             SetProgress(-1f);
         }
 
@@ -193,14 +285,15 @@ namespace ProteinUnderground.UI
             }
             if (CancelPressed())
             {
-                Leave(m_MilkIn ? "You walk away from the blender. The milk in the jug is wasted."
-                    : m_BatchesDone > 0 ? "Blender off. Pack the tubs before you carry them anywhere." : string.Empty);
+                Leave(m_MilkIn ? $"You walk away from the blender. The {m_Recipe?.FillWhat ?? "mix"} in the jug is wasted."
+                    : m_BatchesDone > 0 ? "Blender off. Pack the batch before you carry it anywhere." : string.Empty);
                 return;
             }
             m_Status.style.color = k_Calm;
             var dt = Time.deltaTime;
             switch (m_Phase)
             {
+                case Phase.Choosing: UpdateChoose(); break;
                 case Phase.Filling: UpdateFill(dt); break;
                 case Phase.Blending: UpdateBlend(director, dt); break;
                 case Phase.Drying: UpdateDry(dt); break;
@@ -211,12 +304,7 @@ namespace ProteinUnderground.UI
                     break;
                 case Phase.Result:
                     if (Time.unscaledTime - m_PhaseAt > 0.8f && PrimaryPressed())
-                    {
-                        if (MilkLeft() >= m_Settings.MilkPerBatch)
-                            StartBatch();
-                        else
-                            Leave("No milk left for another batch. Pack the tubs before you carry them anywhere.");
-                    }
+                        Choose();
                     break;
             }
         }
@@ -250,7 +338,7 @@ namespace ProteinUnderground.UI
             SetValue(level, Mathf.Abs(m_Result.Fill - s.FillTarget) <= s.FillTolerance ? k_Good : Color.white);
 
             var over = m_Result.Fill > s.FillTarget + s.FillTolerance;
-            m_Status.text = m_Result.Fill < 0.3f ? $"{MilkLeft()} milk in your backpack, {s.MilkPerBatch} a batch" : over ? "Past the line! Runny milk, runny powder." : "Nearly there...";
+            m_Status.text = m_Result.Fill < 0.3f ? $"A batch takes {BlendRules.Describe(m_Recipe)}" : over ? "Past the line! Runny in, runny out." : "Nearly there...";
             // Letting go well short of the line is just a pause; near it (or brimming over) the lid goes on.
             if (m_Result.Fill >= s.FillMax || (!held && m_Result.Fill >= s.FillTarget - 0.15f))
             {
@@ -258,7 +346,7 @@ namespace ProteinUnderground.UI
                 m_Bottle.gameObject.SetActive(false);
                 m_Instruction.text = "Lid on...";
                 SetPhase(Phase.SendingMilk);
-                BlendDirector.Instance.RequestMilkIn();
+                BlendDirector.Instance.RequestMilkIn(m_RecipeIndex);
             }
         }
 
@@ -298,10 +386,19 @@ namespace ProteinUnderground.UI
             {
                 m_Speed = 0f;
                 SendMotor(false);
+                SetProgress(-1f);
+                if (!m_Recipe.Dry)
+                {
+                    // Shakes are done when they're smooth: straight into the bottles.
+                    m_Instruction.text = "Bottling...";
+                    SetPhase(Phase.SendingResult);
+                    BlendDirector.Instance.RequestFinish(BlendRules.Score(m_Result, s));
+                    return;
+                }
                 m_Milk.gameObject.SetActive(false);
                 m_Pile.gameObject.SetActive(true);
-                m_Instruction.text = "3/3  DRY: it's under the lamp. Click when it's golden, not before and not after.";
-                SetProgress(-1f);
+                TintPile(m_Recipe.MixColor);
+                m_Instruction.text = m_Recipe.DryText.StartsWith("3/3") ? m_Recipe.DryText : $"{StepTag(3)}  {m_Recipe.DryText}";
                 SetPhase(Phase.Drying);
             }
         }
@@ -311,11 +408,11 @@ namespace ProteinUnderground.UI
             var s = m_Settings;
             m_DryTime += dt;
             var full = s.DrySeconds + s.DryBurnSeconds;
-            ShowGauge("LAMP", s.DrySeconds / full, Mathf.Max(0.015f, s.DryTolerance / full));
+            ShowGauge(m_Recipe.DryLabel, s.DrySeconds / full, Mathf.Max(0.015f, s.DryTolerance / full));
             var off = m_DryTime - s.DrySeconds;
             SetValue(m_DryTime / full, Mathf.Abs(off) <= s.DryTolerance ? k_Good : off > 0f ? k_Bad : Color.white);
-            var golden = new Color(0.96f, 0.8f, 0.42f);
-            TintPile(off <= 0f ? Color.Lerp(Color.white, golden, m_DryTime / s.DrySeconds) : Color.Lerp(golden, new Color(0.22f, 0.13f, 0.08f), off / s.DryBurnSeconds));
+            var golden = m_Recipe.DoneColor;
+            TintPile(off <= 0f ? Color.Lerp(m_Recipe.MixColor, golden, m_DryTime / s.DrySeconds) : Color.Lerp(golden, new Color(0.22f, 0.13f, 0.08f), off / s.DryBurnSeconds));
             m_Status.text = off < -s.DryTolerance ? "Still damp..." : off <= s.DryTolerance ? "GOLDEN!" : "It's burning!";
             var take = DebugAuto == 1 ? off >= 0f : DebugAuto == 2 ? off >= 1.5f : m_DryTime > 0.5f && PrimaryPressed();
             if (!take && off < s.DryBurnSeconds)
@@ -352,15 +449,17 @@ namespace ProteinUnderground.UI
                     if (m_Phase != Phase.SendingMilk)
                         break;
                     m_MilkIn = true;
-                    m_Instruction.text = "2/3  BLEND: hold for speed, let go to slow down. Stay in the green. It's loud: let go if an officer comes by.";
+                    m_Instruction.text = $"{StepTag(2)}  BLEND: hold for speed, let go to slow down. Stay in the green. It's loud: let go if an officer comes by.";
                     SetPhase(Phase.Blending);
                     break;
                 case BlendAnswer.Made:
                     m_MilkIn = false;
                     m_BatchesDone++;
                     var name = BlendRules.GradeFor(grade, m_Settings).Name;
-                    m_Instruction.text = $"{name.ToUpperInvariant()} ({grade}/100): {tubs} {(tubs == 1 ? "tub" : "tubs")} in your backpack.";
+                    var wrapped = m_Recipe.MadeInCover != null ? $", wrapped as {m_Recipe.MadeInCover.PluralName}" : string.Empty;
+                    m_Instruction.text = $"{name.ToUpperInvariant()} ({grade}/100): {m_Recipe.Product.FormatAmount(tubs)} in your backpack{wrapped}.";
                     m_Status.text = "Click: another batch   ·   Esc: done";
+                    m_Milk.gameObject.SetActive(false);
                     GameAudio.PlayLocal(grade >= 45 ? SoundId.SearchClean : SoundId.DealFailed);
                     m_Gauge.style.display = DisplayStyle.None;
                     SetPhase(Phase.Result);
@@ -368,7 +467,7 @@ namespace ProteinUnderground.UI
                 case BlendAnswer.Ended:
                     var wasted = m_MilkIn;
                     Close();
-                    Toast(wasted ? "Blending interrupted. The milk in the jug is wasted." : "You left the blender.");
+                    Toast(wasted ? $"Blending interrupted. The {m_Recipe?.FillWhat ?? "mix"} in the jug is wasted." : "You left the blender.");
                     break;
                 default:
                     var open = m_Phase != Phase.Asking;
@@ -389,9 +488,10 @@ namespace ProteinUnderground.UI
             BlendAnswer.InUse => "Someone is already blending. Keep watch for them.",
             BlendAnswer.Busy => "You're busy with something else.",
             BlendAnswer.TooFar => "Too far from the blender.",
-            BlendAnswer.NeedMilk => $"A batch takes {m_Settings.MilkPerBatch} fresh milk from your backpack.",
+            BlendAnswer.NeedMilk => m_Recipe != null ? $"A batch of {m_Recipe.Name.ToLowerInvariant()} takes {BlendRules.Describe(m_Recipe)}, fresh, from your backpack."
+                : "Bring fresh milk, eggs or whey for a batch.",
             BlendAnswer.NoCash => "The crew can't pay the blender licence. Very funny, Chancellor.",
-            BlendAnswer.NoRoom => "No room in your backpack for the tubs.",
+            BlendAnswer.NoRoom => "No room in your backpack for the batch.",
             _ => "That didn't work.",
         };
 
@@ -405,10 +505,14 @@ namespace ProteinUnderground.UI
             m_Milk.localScale = new Vector3(BlenderLayout.JugRadius * 1.8f, half, BlenderLayout.JugRadius * 1.8f);
         }
 
-        void TintPile(Color color)
+        void TintPile(Color color) => Tint(m_Pile, color);
+
+        void Tint(Transform prop, Color color)
         {
+            if (prop == null)
+                return;
             m_Block.SetColor(s_BaseColor, color);
-            m_Pile.GetComponent<Renderer>().SetPropertyBlock(m_Block);
+            prop.GetComponent<Renderer>().SetPropertyBlock(m_Block);
         }
 
         Transform Prop(PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
@@ -455,6 +559,20 @@ namespace ProteinUnderground.UI
             (Mouse.current != null && Mouse.current.leftButton.isPressed) ||
             (Keyboard.current != null && Keyboard.current.spaceKey.isPressed) ||
             (Gamepad.current != null && (Gamepad.current.buttonSouth.isPressed || Gamepad.current.rightTrigger.isPressed));
+
+        /// <summary>-1 / +1 for left / right this frame (A/D, arrows, d-pad, shoulder buttons), else 0.</summary>
+        static int StepPressed()
+        {
+            var k = Keyboard.current;
+            var g = Gamepad.current;
+            if ((k != null && (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame))
+                || (g != null && (g.dpad.left.wasPressedThisFrame || g.dpad.up.wasPressedThisFrame || g.leftShoulder.wasPressedThisFrame)))
+                return -1;
+            if ((k != null && (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame))
+                || (g != null && (g.dpad.right.wasPressedThisFrame || g.dpad.down.wasPressedThisFrame || g.rightShoulder.wasPressedThisFrame)))
+                return 1;
+            return 0;
+        }
 
         static bool CancelPressed() =>
             (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
@@ -531,7 +649,7 @@ namespace ProteinUnderground.UI
             m_Footer.style.left = m_Footer.style.right = 0;
             m_Footer.style.bottom = 118;
             m_Footer.style.unityTextAlign = TextAnchor.MiddleCenter;
-            m_Footer.text = "Hold click / Space / A   ·   Esc / B: leave (milk in the jug is wasted)";
+            m_Footer.text = "Hold click / Space / A   ·   Esc / B: leave (what's in the jug is wasted)";
             root.Add(m_Panel);
             m_Panel.style.display = DisplayStyle.None;
         }

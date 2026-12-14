@@ -76,4 +76,45 @@ MonoBehaviour:
     HeatMultiplier: 0.5
     Color: {r: 0.5, g: 0.7, b: 0.38, a: 1}
   DefaultBrand: Homemade powder
+  Recipes:
+  - Name: Shakes
+    Product: {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    Inputs:
+    - Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+      Or: {fileID: 0}
+      Quantity: 2
+    - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+      Or: {fileID: 0}
+      Quantity: 1
+    Yield: 3
+    FillLabel: MIX
+    FillWhat: milk and raw eggs
+    Dry: 0
+    DryLabel: OVEN
+    DryText: 'BAKE: click when it''s golden, not before and not after.'
+    MinBatchSeconds: 6
+    MadeInCover: {fileID: 0}
+    MixColor: {r: 0.96, g: 0.86, b: 0.72, a: 1}
+    DoneColor: {r: 0.96, g: 0.86, b: 0.72, a: 1}
+    FirstBatchText: 'Milk and raw eggs in a blender. Kid, that''s how I won my first trophy. Sell them today: shakes don''t keep.'
+  - Name: Protein bars
+    Product: {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+    Inputs:
+    - Product: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+      Or: {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+      Quantity: 1
+    - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+      Or: {fileID: 0}
+      Quantity: 1
+    Yield: 4
+    FillLabel: BATTER
+    FillWhat: the batter
+    Dry: 1
+    DryLabel: OVEN
+    DryText: 'BAKE: the tray''s under the lamp. Click when it''s golden brown, not before and not after.'
+    MinBatchSeconds: 9
+    MadeInCover: {fileID: 11400000, guid: e59cb0143980e1c4ba63f8f1b0a94703, type: 2}
+    MixColor: {r: 0.86, g: 0.74, b: 0.52, a: 1}
+    DoneColor: {r: 0.62, g: 0.42, b: 0.22, a: 1}
+    FirstBatchText: 'Bars! Wrapped as Kale Krunch, so any officer thinks you''re a health nut. Nothing to pack. Don''t flood the street with them though: the Ministry reads wrappers too.'
   FirstBatchText: You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.

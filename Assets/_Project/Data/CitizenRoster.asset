@@ -17,6 +17,7 @@ MonoBehaviour:
     Color: {r: 0.55, g: 0.75, b: 0.45, a: 1}
     Likes:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
     Budget: 20
     RegimeLoyalty: 0.85
   - DisplayName: Gym-Bro Kyle
@@ -26,18 +27,22 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
     - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
     - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
     Budget: 50
     RegimeLoyalty: 0.05
   - DisplayName: Mrs Pumpernickel
     Color: {r: 0.8, g: 0.6, b: 0.85, a: 1}
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+    - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
     Budget: 25
     RegimeLoyalty: 0.35
   - DisplayName: Barista Juniper
     Color: {r: 0.6, g: 0.45, b: 0.3, a: 1}
     Likes:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
     Budget: 30
     RegimeLoyalty: 0.2
   - DisplayName: Comrade Chad
@@ -49,6 +54,7 @@ MonoBehaviour:
     Color: {r: 0.9, g: 0.85, b: 0.5, a: 1}
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+    - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
     Budget: 35
     RegimeLoyalty: 0.4
   - DisplayName: Skater Dev
@@ -58,12 +64,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
     - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
     - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
     Budget: 50
     RegimeLoyalty: 0.1
   - DisplayName: Pastor Quinn
     Color: {r: 0.3, g: 0.3, b: 0.35, a: 1}
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+    - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
     Budget: 28
     RegimeLoyalty: 0.55
   - DisplayName: Tiny Tim (6'5")
@@ -73,11 +82,14 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
     - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
     - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
     Budget: 50
     RegimeLoyalty: 0.15
   - DisplayName: Influencer Saffron
     Color: {r: 0.95, g: 0.7, b: 0.2, a: 1}
     Likes:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
     Budget: 40
     RegimeLoyalty: 0.6

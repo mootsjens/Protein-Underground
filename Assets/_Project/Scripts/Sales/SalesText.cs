@@ -46,7 +46,7 @@ namespace ProteinUnderground.Sales
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone:
                     var sold = catalog.Get(order.ProductIndex);
-                    if (order.Id > 0 && Powder.BlendDirector.IsHomemade(sold))
+                    if (order.Id > 0 && Powder.BlendDirector.IsMade(sold))
                         return message.Value > 0 ? $"{customer.ThanksLine} (+${message.Value}: {sold.SaleName} is the good stuff)"
                             : message.Value < 0 ? $"Honestly? Not your best work, this {sold.SaleName}. I knocked off ${-message.Value}." : customer.ThanksLine;
                     return message.Value > 0 ? $"{customer.ThanksLine} (+${message.Value} tip for the freshness)" : customer.ThanksLine;

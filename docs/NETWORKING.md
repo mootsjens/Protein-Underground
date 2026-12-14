@@ -447,3 +447,18 @@ the view waits for the change before showing the next carton.
 - The brand is put on the product (`ProductDefinition.Brand`, not serialized) on every machine, so every text uses it.
 - `Furniture.OnlyIn` limits a piece to one property area; the ghost and the host run the same check.
 - **Saves** are version 12: `SaveData.PowderBrand`, `PowderFlavour`, `PowderTubsMade` and `StackSave.Grade`.
+
+## Shakes and bars (0.1.24)
+
+| Value | Writer | How clients change it |
+|---|---|---|
+| Which recipe a batch is | Host | `MilkInRpc(recipe)`: the host takes that recipe's ingredients (all or nothing, the product before its stand-in: whey before homemade powder) and the fee, and remembers the recipe for `FinishRpc` |
+| Recipes the crew has made (`m_RecipesMade`, a bit each) | Host | Set by `FinishRpc`; the first batch of each sends Big Ron's text to everyone |
+| Kale Krunch flag level | Host | `FinishRpc` for bars: the units come out already in the cover, and `DisguiseDirector.ServerAddFlagUses` counts them like packed units |
+
+- Recipes are by position: powder is 0 (built from the old `BlendSettings` fields), then `BlendSettings.Recipes`. Only append.
+- Picking the recipe is local to the player at the blender; nothing is sent until the jug is full.
+- Bars are stored as packed stacks (`Cover` = the Kale Krunch cover, `Quality` = the batch score) with their grade, so the
+  search and the price work as for any packed stack. The cover has no wrapper product, so the workbench never offers to pack them.
+- Every blender product is priced by its grade (`BlendDirector.IsMade`); only powder takes the flavour and the brand.
+- **Saves** are version 13: `SaveData.RecipesMade`. Older saves load with the powder bit set if they had made any tubs.

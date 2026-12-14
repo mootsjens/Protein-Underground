@@ -306,6 +306,7 @@ namespace ProteinUnderground.UI
             m_StorePackaging = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, m_CoverIndex, storeWrappers);
             m_Practice = PackingRules.PracticeScale(PlayerPrefs.GetInt(k_PracticeKey + m_Cover.Id, 0), m_Settings);
             var product = state.Catalog.Get(slots[m_Slot].ProductIndex);
+            m_PourWhat = product != null && product.Id != "milk" ? product.DisplayName.ToLowerInvariant() : "milk"; // shakes go in cartons too (0.1.24)
             m_Title.text = $"PACKING {product?.SaleName.ToUpperInvariant()} INTO {m_Cover.PluralName.ToUpperInvariant()}";
             BuildUnit();
         }
@@ -406,6 +407,8 @@ namespace ProteinUnderground.UI
         static readonly Vector3 k_CartonPos = new Vector3(0.07f, 0f, 0.02f);
         static readonly Vector3 k_BottleHome = new Vector3(-0.16f, 0.11f, 0f);
 
+        string m_PourWhat = "milk";
+
         void BuildMilk()
         {
             m_Milk = new MilkPack { StampError = -1f };
@@ -439,7 +442,7 @@ namespace ProteinUnderground.UI
             m_StampTool = Prop(PrimitiveType.Cube, "Stamp", null, new Vector3(0.21f, 0.03f, -0.04f), new Vector3(0.06f, 0.06f, 0.035f), m_Ink, false);
             m_StampTool.gameObject.SetActive(false);
 
-            SetStep(Step.Pour, "POUR: grab the milk bottle and hold. Move up to tilt it (or squeeze RT). Fill to the line on the carton, gently.");
+            SetStep(Step.Pour, $"POUR: grab the {m_PourWhat} bottle and hold. Move up to tilt it (or squeeze RT). Fill to the line on the carton, gently.");
         }
 
         void UpdateMilk(bool pressed, bool held, bool released, Transform hit)

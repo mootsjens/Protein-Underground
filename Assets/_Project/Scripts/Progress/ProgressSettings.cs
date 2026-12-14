@@ -67,6 +67,8 @@ namespace ProteinUnderground.Progress
         [Header("Homemade powder (0.1.23)")]
         [Tooltip("Only orderable once the crew owns the blender setup.")]
         public ProductDefinition Homemade;
+        [Tooltip("The other things the blender makes (0.1.24: shakes, bars): also only orderable once the crew owns it.")]
+        public List<ProductDefinition> MadeAtBlender = new List<ProductDefinition>();
 
         [Header("Whey")]
         public ProductDefinition Whey;

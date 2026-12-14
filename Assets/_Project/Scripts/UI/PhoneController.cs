@@ -1581,7 +1581,7 @@ namespace ProteinUnderground.UI
                     WebText(body, $"<i>{flavour.Name}. {flavour.Tagline}</i>", "web-listing-meta");
                 }
                 WebText(body, $"<b>${product.BaseSellPrice}</b> / {product.UnitName}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
-                WebText(body, !available ? homemade ? "<color=#A03030>Locked: you need the blender setup (Bolt & Brick).</color>" : "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
+                WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: you need the blender setup (Bolt & Brick).</color>" : "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
                     : listed ? "<color=#2E8B3E><b>LIVE</b></color>  ·  buyers are texting"
                     : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");
                 var i = index;

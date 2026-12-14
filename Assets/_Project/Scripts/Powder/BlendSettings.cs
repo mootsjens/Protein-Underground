@@ -1,4 +1,5 @@
 using System;
+using ProteinUnderground.Economy;
 using UnityEngine;
 
 namespace ProteinUnderground.Powder
@@ -26,7 +27,47 @@ namespace ProteinUnderground.Powder
         [Range(-90, 200)] public int PricePercent;
     }
 
-    /// <summary>Tuning for homemade protein powder (0.1.23).</summary>
+    /// <summary>One thing that goes into a batch: so many units of a product (or of a stand-in for it, used once the first runs out).</summary>
+    [Serializable]
+    public class BlendIngredient
+    {
+        public ProductDefinition Product;
+        [Tooltip("Used as well when there isn't enough of the product (homemade powder for whey).")]
+        public ProductDefinition Or;
+        [Min(1)] public int Quantity = 1;
+    }
+
+    /// <summary>
+    /// Something else the blender makes (0.1.24): what goes in, what comes out and which of the three steps it takes. Powder is
+    /// built from the fields above (<see cref="BlendSettings.MilkPerBatch"/> and so on); these come after it.
+    /// </summary>
+    [Serializable]
+    public class BlendRecipe
+    {
+        public string Name = "Shakes";
+        public ProductDefinition Product;
+        public BlendIngredient[] Inputs = new BlendIngredient[0];
+        [Tooltip("Units out of a batch; a batch at the bonus score makes one more.")]
+        [Min(1)] public int Yield = 3;
+        [Tooltip("Shown on the jug's gauge while filling.")]
+        public string FillLabel = "MIX";
+        [Tooltip("What's poured, for the instructions.")]
+        public string FillWhat = "the mix";
+        [Tooltip("Off: it's done when the blending is (shakes). On: it goes under the lamp, like powder.")]
+        public bool Dry = true;
+        public string DryLabel = "OVEN";
+        [Tooltip("The third step's instruction.")]
+        public string DryText = "BAKE: click when it's golden, not before and not after.";
+        [Tooltip("Fastest believable real seconds from switching on to a finished batch; the host refuses faster ones.")]
+        [Min(0f)] public float MinBatchSeconds = 6f;
+        [Tooltip("Comes out already in this cover (bars are wrapped as they're cut): nothing to pack. Pack quality = the batch score.")]
+        public Law.CoverDefinition MadeInCover;
+        public Color MixColor = new Color(0.97f, 0.95f, 0.88f);
+        public Color DoneColor = new Color(0.96f, 0.8f, 0.42f);
+        [TextArea] public string FirstBatchText = "";
+    }
+
+    /// <summary>Tuning for homemade protein powder (0.1.23) and the other things the blender makes (0.1.24).</summary>
     [CreateAssetMenu(menuName = "Protein Underground/Blend Settings", fileName = "BlendSettings")]
     public class BlendSettings : ScriptableObject
     {
@@ -109,6 +150,9 @@ namespace ProteinUnderground.Powder
             new PowderFlavour { Name = "Kale Camouflage", Tagline = "Officers walk right past it. So do tongues.", PricePercent = -15, HeatMultiplier = 0.5f, Color = new Color(0.5f, 0.7f, 0.38f) },
         };
         public string DefaultBrand = "Homemade powder";
+
+        [Header("Other recipes (0.1.24; only add at the end: a batch in progress is sent by position)")]
+        public BlendRecipe[] Recipes = new BlendRecipe[0];
 
         [TextArea] public string FirstBatchText = "You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.";
     }

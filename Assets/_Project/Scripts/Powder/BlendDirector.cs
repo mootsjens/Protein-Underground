@@ -11,15 +11,16 @@ namespace ProteinUnderground.Powder
     {
         /// <summary>The blender is yours: the view may open.</summary>
         Started,
-        /// <summary>The milk is in and the licence paid: switch it on.</summary>
+        /// <summary>The ingredients are in and the licence paid: switch it on.</summary>
         MilkIn,
-        /// <summary>Tubs in the backpack (value = tubs, grade = how good).</summary>
+        /// <summary>The batch is in the backpack (value = units, grade = how good).</summary>
         Made,
         /// <summary>The session is over (left, wandered off, searched, or the day ended).</summary>
         Ended,
         InUse,
         Busy,
         TooFar,
+        /// <summary>Not enough fresh ingredients for any recipe (or the one picked).</summary>
         NeedMilk,
         NoCash,
         NoRoom,
@@ -38,8 +39,8 @@ namespace ProteinUnderground.Powder
     }
 
     /// <summary>
-    /// Homemade protein powder (0.1.23), owned by the host: who is at the blender, the milk that goes in and the tubs that come
-    /// out, the noise and who hears it, and the crew's brand. Clients play the hands-on job locally
+    /// Homemade protein powder (0.1.23) and the other recipes (0.1.24: shakes, bars), owned by the host: who is at the blender,
+    /// what goes in and what comes out, the noise and who hears it, and the crew's brand. Clients play the hands-on job locally
     /// (<see cref="UI.BlendSession"/>) and only send requests; the rules are in <see cref="BlendRules"/>.
     /// </summary>
     public class BlendDirector : NetworkBehaviour
@@ -58,8 +59,12 @@ namespace ProteinUnderground.Powder
         readonly NetworkVariable<int> m_Flavour = new NetworkVariable<int>();
         readonly NetworkVariable<FixedString128Bytes> m_Brand = new NetworkVariable<FixedString128Bytes>();
         readonly NetworkVariable<int> m_TubsMade = new NetworkVariable<int>();
+        readonly NetworkVariable<int> m_RecipesMade = new NetworkVariable<int>();
+
+        BlendRecipe[] m_Recipes;
 
         // Host only.
+        int m_Recipe;
         bool m_MilkIn;
         float m_MilkInAt;
         float m_NextTick;
@@ -90,6 +95,28 @@ namespace ProteinUnderground.Powder
             ? m_Settings.Flavours[BlendRules.CleanFlavour(m_Flavour.Value, m_Settings)] : null;
         public string Brand => m_Brand.Value.Length > 0 ? m_Brand.Value.ToString() : m_Settings != null ? m_Settings.DefaultBrand : string.Empty;
         public int TubsMade => m_TubsMade.Value;
+
+        /// <summary>Everything the blender makes: powder first, then the settings' recipes (0.1.24).</summary>
+        public BlendRecipe[] Recipes
+        {
+            get
+            {
+                if (m_Recipes == null && m_Settings != null)
+                {
+                    var list = new System.Collections.Generic.List<BlendRecipe> { BlendRules.PowderRecipe(m_Milk, m_Powder, m_Settings) };
+                    foreach (var recipe in m_Settings.Recipes)
+                        if (recipe != null && recipe.Product != null)
+                            list.Add(recipe);
+                    m_Recipes = list.ToArray();
+                }
+                return m_Recipes ?? new BlendRecipe[0];
+            }
+        }
+
+        public BlendRecipe GetRecipe(int index) => index >= 0 && index < Recipes.Length ? Recipes[index] : null;
+
+        /// <summary>Whether the crew has made this recipe at least once.</summary>
+        public bool HasMade(int recipe) => recipe >= 0 && recipe < 31 && (m_RecipesMade.Value & (1 << recipe)) != 0;
         /// <summary>What the Blender Licensing Law charges for a batch right now.</summary>
         public int Licence => BlendRules.Licence(Regime.RegimeDirector.Modifiers.PackFeePerStack, m_Settings);
 
@@ -99,12 +126,34 @@ namespace ProteinUnderground.Powder
 
         public static bool IsHomemade(ProductDefinition product) => product != null && Instance != null && product == Instance.m_Powder;
 
+        /// <summary>Anything the blender makes (powder, shakes, bars): it carries a grade that sets its price.</summary>
+        public static bool IsMade(ProductDefinition product)
+        {
+            if (product == null || Instance == null)
+                return false;
+            foreach (var recipe in Instance.Recipes)
+                if (recipe.Product == product)
+                    return true;
+            return false;
+        }
+
+        /// <summary>The recipe that makes this product, or null.</summary>
+        public static BlendRecipe RecipeFor(ProductDefinition product)
+        {
+            if (product == null || Instance == null)
+                return null;
+            foreach (var recipe in Instance.Recipes)
+                if (recipe.Product == product)
+                    return recipe;
+            return null;
+        }
+
         /// <summary>Whether this player is at the blender (an officer who walks in on it needs no second look).</summary>
         public static bool IsBlending(ulong clientId) => Ready && Instance.m_User.Value == clientId;
 
-        /// <summary>What the grade and the flavour add to (or take off) the agreed price; 0 for everything else.</summary>
+        /// <summary>What the grade (and, for powder, the flavour) adds to or takes off the agreed price; 0 for bought goods.</summary>
         public static int PriceChange(ProductDefinition product, int price, int grade) =>
-            Ready && IsHomemade(product) ? BlendRules.PriceChange(price, grade, Instance.Flavour, Instance.m_Settings) : 0;
+            Ready && IsMade(product) ? BlendRules.PriceChange(price, grade, IsHomemade(product) ? Instance.Flavour : null, Instance.m_Settings) : 0;
 
         /// <summary>Heat from selling this product, with the flavour's smell in it.</summary>
         public static float HeatWeight(ProductDefinition product) => product == null ? 1f
@@ -149,7 +198,7 @@ namespace ProteinUnderground.Powder
         // ================================================================ requests (clients)
 
         public void RequestStart() => StartRpc();
-        public void RequestMilkIn() => MilkInRpc();
+        public void RequestMilkIn(int recipe) => MilkInRpc(recipe);
         public void RequestMotor(bool on) => MotorRpc(on);
         public void RequestFinish(int score) => FinishRpc(score);
         public void RequestEnd() => EndRpc();
@@ -164,10 +213,10 @@ namespace ProteinUnderground.Powder
         }
 
         [Rpc(SendTo.Server)]
-        void MilkInRpc(RpcParams rpcParams = default)
+        void MilkInRpc(int recipe, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            Answer(sender, ServerMilkIn(sender));
+            Answer(sender, ServerMilkIn(sender, recipe));
         }
 
         [Rpc(SendTo.Server)]
@@ -209,10 +258,11 @@ namespace ProteinUnderground.Powder
         void AnswerRpc(BlendAnswer answer, int tubs, int grade, RpcParams rpcParams) => Answered?.Invoke(answer, tubs, grade);
 
         [Rpc(SendTo.Everyone)]
-        void FirstBatchRpc()
+        void FirstBatchRpc(int recipe)
         {
-            if (GameState.Instance != null && m_Settings != null)
-                UI.PhoneController.PushLocalText("Big Ron", m_Settings.FirstBatchText, GameState.Instance.Now);
+            var text = recipe == 0 ? m_Settings?.FirstBatchText : GetRecipe(recipe)?.FirstBatchText;
+            if (GameState.Instance != null && !string.IsNullOrEmpty(text))
+                UI.PhoneController.PushLocalText("Big Ron", text, GameState.Instance.Now);
         }
 
         // ================================================================ host
@@ -237,29 +287,52 @@ namespace ProteinUnderground.Powder
                 return BlendAnswer.Busy;
             if (m_User.Value != k_Free)
                 return m_User.Value == sender ? BlendAnswer.Busy : BlendAnswer.InUse;
-            if (Sales.SalesRules.CountFresh(backpack.Snapshot(), state.Catalog.IndexOf(m_Milk), state.Now) < m_Settings.MilkPerBatch)
+            if (FirstMakeable(backpack.Snapshot(), state) < 0)
                 return BlendAnswer.NeedMilk;
             m_MilkIn = false;
             m_User.Value = sender;
             return BlendAnswer.Started;
         }
 
-        BlendAnswer ServerMilkIn(ulong sender)
+        /// <summary>The first recipe these goods make, or -1.</summary>
+        public int FirstMakeable(ItemStack[] slots, GameState state)
+        {
+            for (var i = 0; i < Recipes.Length; i++)
+                if (BlendRules.HasInputs(slots, Recipes[i], state.Catalog, state.Now))
+                    return i;
+            return -1;
+        }
+
+        /// <summary>The cover a recipe comes out in (+1, as stacks store it), or 0.</summary>
+        static int MadeCover(BlendRecipe recipe)
+        {
+            var disguises = DisguiseDirector.Instance;
+            if (recipe?.MadeInCover == null || disguises == null)
+                return 0;
+            for (var i = 0; i < disguises.CoverCount; i++)
+                if (disguises.GetCover(i) == recipe.MadeInCover)
+                    return i + 1;
+            return 0;
+        }
+
+        BlendAnswer ServerMilkIn(ulong sender, int recipeIndex)
         {
             var state = GameState.Instance;
             var backpack = Backpack(sender);
-            if (m_User.Value != sender || m_MilkIn || state == null || backpack == null)
+            var recipe = GetRecipe(recipeIndex);
+            if (m_User.Value != sender || m_MilkIn || state == null || backpack == null || recipe == null)
                 return BlendAnswer.Invalid;
             if (!AtBlender(sender))
                 return BlendAnswer.TooFar;
             var slots = backpack.Snapshot();
-            if (!BlendRules.TryTakeMilk(slots, state.Catalog.IndexOf(m_Milk), m_Settings.MilkPerBatch, state.Now))
+            if (!BlendRules.TryTakeInputs(slots, recipe, state.Catalog, state.Now))
                 return BlendAnswer.NeedMilk;
-            if (!BlendRules.WillFit(slots, state.Catalog.IndexOf(m_Powder), state.Now, state.Catalog, backpack.UsableSlots, m_Settings))
+            if (!BlendRules.WillFit(slots, recipe, MadeCover(recipe), state.Now, state.Catalog, backpack.UsableSlots, m_Settings))
                 return BlendAnswer.NoRoom;
             if (!state.TrySpend(Licence))
                 return BlendAnswer.NoCash;
             backpack.ServerApply(slots);
+            m_Recipe = recipeIndex;
             m_MilkIn = true;
             m_MilkInAt = Time.time;
             return BlendAnswer.MilkIn;
@@ -274,23 +347,32 @@ namespace ProteinUnderground.Powder
                 return BlendAnswer.Invalid;
             if (!AtBlender(sender))
                 return BlendAnswer.TooFar;
-            if (Time.time - m_MilkInAt < m_Settings.MinBatchSeconds)
+            var recipe = GetRecipe(m_Recipe);
+            if (recipe == null)
+                return BlendAnswer.Invalid;
+            if (Time.time - m_MilkInAt < recipe.MinBatchSeconds)
                 return BlendAnswer.TooFast;
-            var made = BlendRules.Tubs(score, m_Settings);
+            var made = BlendRules.Yield(score, recipe, m_Settings);
+            var cover = MadeCover(recipe);
             var slots = backpack.Snapshot();
-            var spoilAt = Spoilage.SpoilTimeForNew(state.Now, m_Powder.ShelfLifeDays, backpack.SpoilRate);
-            if (!InventoryRules.TryAdd(slots, state.Catalog.IndexOf(m_Powder), made, spoilAt, state.Now, state.Catalog, 0,
-                    backpack.UsableSlots, 0, score))
+            var spoilAt = Spoilage.SpoilTimeForNew(state.Now, recipe.Product.ShelfLifeDays, backpack.SpoilRate);
+            if (!InventoryRules.TryAdd(slots, state.Catalog.IndexOf(recipe.Product), made, spoilAt, state.Now, state.Catalog, cover,
+                    backpack.UsableSlots, cover > 0 ? score : 0, score))
                 return BlendAnswer.NoRoom;
             backpack.ServerApply(slots);
+            if (cover > 0)
+                DisguiseDirector.Instance.ServerAddFlagUses(cover - 1, made); // the Ministry counts wrappers like any other packing
             m_MilkIn = false;
             m_Motor.Value = false;
             m_Noise.Value = BlendNoise.Quiet;
             tubs = made;
-            var first = m_TubsMade.Value == 0;
-            m_TubsMade.Value += made;
-            if (first)
-                FirstBatchRpc();
+            if (m_Recipe == 0)
+                m_TubsMade.Value += made;
+            if (!HasMade(m_Recipe) && m_Recipe < 31)
+            {
+                m_RecipesMade.Value |= 1 << m_Recipe;
+                FirstBatchRpc(m_Recipe);
+            }
             return BlendAnswer.Made;
         }
 
@@ -348,6 +430,7 @@ namespace ProteinUnderground.Powder
             data.PowderBrand = Brand;
             data.PowderFlavour = m_Flavour.Value;
             data.PowderTubsMade = m_TubsMade.Value;
+            data.RecipesMade = m_RecipesMade.Value;
         }
 
         /// <summary>Host: the saved brand (version 12); null or an older save starts with the plain label.</summary>
@@ -360,6 +443,8 @@ namespace ProteinUnderground.Powder
             m_Brand.Value = BlendRules.CleanName(data?.PowderBrand, m_Settings.DefaultBrand);
             m_Flavour.Value = BlendRules.CleanFlavour(data?.PowderFlavour ?? 0, m_Settings);
             m_TubsMade.Value = Math.Max(0, data?.PowderTubsMade ?? 0);
+            // A crew that made powder before 0.1.24 has had Ron's text for it.
+            m_RecipesMade.Value = (data?.RecipesMade ?? 0) | (m_TubsMade.Value > 0 ? 1 : 0);
         }
     }
 }
