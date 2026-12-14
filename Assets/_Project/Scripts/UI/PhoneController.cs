@@ -223,6 +223,7 @@ namespace ProteinUnderground.UI
                 s_PendingNotifications.Clear();
                 s_LastRead.Clear();
                 s_Reminded.Clear();
+                s_AskDrafts.Clear();
                 Waypoint.Clear();
                 m_PlanWaypointStep = PlanStep.None;
                 UpdateBeacon();
@@ -428,7 +429,8 @@ namespace ProteinUnderground.UI
                 return;
             var customer = director.Roster.Get(message.CustomerIndex);
             var name = customer != null ? customer.DisplayName : "Unknown";
-            var bad = message.Kind == MessageKind.Missed || message.Kind == MessageKind.Spooked || message.Kind == MessageKind.Ignored;
+            var bad = message.Kind == MessageKind.Missed || message.Kind == MessageKind.Spooked || message.Kind == MessageKind.Ignored
+                || message.Kind == MessageKind.CounterWalkedAway;
             ShowNotification(NotificationTitle(name, UnreadIn(CustomerKey(message.CustomerIndex), director)),
                 SalesText.MessageLine(message, director.Roster, director, state.Catalog) + "   (Tab)", bad);
             m_Dirty = true;
@@ -616,7 +618,9 @@ namespace ProteinUnderground.UI
         void RebuildPanel(SalesDirector director, GameState state)
         {
             m_Dirty = false;
-            var focusedText = (m_Panel.focusController?.focusedElement as Button)?.text;
+            var focused = m_Panel.focusController?.focusedElement as Button;
+            var focusedText = focused?.text;
+            var focusedName = focused?.name;
             SetVisible(m_AppBar, m_Tab != Tab.Home);
             m_AppTitle.text = AppName(m_Tab);
             m_Scroll.EnableInClassList("phone-scroll--home", m_Tab == Tab.Home);
@@ -671,14 +675,14 @@ namespace ProteinUnderground.UI
             {
                 m_Scroll.scrollOffset = scroll;
             }
-            RestoreFocus(focusedText);
+            RestoreFocus(focusedText, focusedName);
         }
 
         /// <summary>
         /// Gamepads need something focused to move from. Rebuilding drops the focused button, so focus the button with the
         /// same text again (the same row or card), or else the first button on the screen.
         /// </summary>
-        void RestoreFocus(string focusedText)
+        void RestoreFocus(string focusedText, string focusedName)
         {
             m_Scroll.schedule.Execute(() =>
             {
@@ -693,7 +697,8 @@ namespace ProteinUnderground.UI
                     if (!b.enabledInHierarchy)
                         return;
                     first ??= b;
-                    if (same == null && focusedText != null && b.text == focusedText)
+                    if (same == null && focusedText != null && b.text == focusedText
+                        && (string.IsNullOrEmpty(focusedName) || b.name == focusedName)) // every price has the same steps
                         same = b;
                 });
                 (same ?? first ?? m_AppBack)?.Focus();
@@ -979,13 +984,10 @@ namespace ProteinUnderground.UI
                     var buttons = new VisualElement();
                     buttons.AddToClassList("order-buttons");
                     buttons.Add(OrderButton("ACCEPT", "order-button--accept", () => director.RequestResponse(order.Id, OrderResponse.Accept), true));
-                    if (!order.IsSpecial)
-                    {
-                        buttons.Add(OrderButton("+10%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter10), !order.Countered));
-                        buttons.Add(OrderButton("+25%", null, () => director.RequestResponse(order.Id, OrderResponse.Counter25), !order.Countered));
-                    }
                     buttons.Add(OrderButton("DECLINE", "order-button--decline", () => director.RequestResponse(order.Id, OrderResponse.Decline), true));
                     card.Add(buttons);
+                    if (!order.IsSpecial && !order.Countered)
+                        AddAskRow(card, director, order);
                     break;
                 case OrderState.Accepted:
                     status.text = $"ON · ${order.Price}{(order.IsSpecial ? $" + ${order.Bonus} if on time" : string.Empty)} · {director.SpotName(order)} · {SalesText.Window(order)}";
@@ -1015,6 +1017,60 @@ namespace ProteinUnderground.UI
                     break;
             }
             bubble.Add(card);
+        }
+
+        // What this player is about to ask per order, so a redraw doesn't lose it.
+        static readonly Dictionary<int, int> s_AskDrafts = new Dictionary<int, int>();
+
+        /// <summary>Name your own price for an order (0.1.26): type it or step it, see how they might take it, and ask.</summary>
+        static void AddAskRow(VisualElement card, SalesDirector director, Order order)
+        {
+            var asked = s_AskDrafts.TryGetValue(order.Id, out var draft) ? draft : order.Price;
+            var hint = new Label();
+            hint.AddToClassList("order-status");
+            var ask = OrderButton(string.Empty, null, () => director.RequestCounter(order.Id, asked), true);
+            void Show(int price)
+            {
+                asked = price;
+                s_AskDrafts[order.Id] = price;
+                ask.text = $"ASK ${price}";
+                ask.SetEnabled(price > order.Price);
+                var chance = director.CounterChance(order, price);
+                hint.text = price <= order.Price ? "Want more? Set your own price. You can ask once."
+                    : chance >= 0.65f ? $"${price}: good chance they'll pay it."
+                    : chance >= 0.3f ? $"${price}: could go either way."
+                    : chance > 0f ? $"${price}: a long shot."
+                    : $"${price}: way too much. They'll walk away.";
+            }
+            var row = PriceRow(asked, order.Price, Show, "order-button", $"ask{order.Id}");
+            row.Add(ask);
+            card.Add(hint);
+            card.Add(row);
+            Show(asked);
+        }
+
+        /// <summary>-5, -1, a number to type in, +1 and +5. <paramref name="changed"/> hears every new price.</summary>
+        static VisualElement PriceRow(int price, int min, System.Action<int> changed, string buttonClass, string key, bool whenDone = false)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("price-row");
+            var field = new TextField { value = price.ToString(), maxLength = 5, isDelayed = whenDone };
+            field.AddToClassList("price-field");
+            int Value() => int.TryParse(field.value, out var v) ? Mathf.Max(min, v) : price;
+            field.RegisterValueChangedCallback(_ => changed(Value()));
+            void Step(int by)
+            {
+                var button = new Button(() => field.value = Mathf.Max(min, Value() + by).ToString()) { text = by > 0 ? $"+{by}" : by.ToString(), name = $"{key}{by}" };
+                button.AddToClassList(buttonClass);
+                button.AddToClassList("price-step");
+                row.Add(button);
+            }
+            Step(-5);
+            Step(-1);
+            row.Add(field);
+            Step(1);
+            Step(5);
+            return row;
         }
 
         static Button OrderButton(string text, string extraClass, System.Action onClick, bool enabled)
@@ -1555,7 +1611,7 @@ namespace ProteinUnderground.UI
             page.Add(nav);
 
             WebText(page, "<b>Your listings</b>", "web-h1");
-            WebText(page, "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts.", "web-p");
+            WebText(page, "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts. Set your own price: the more you ask above normal, the fewer will buy.", "web-p");
             var trend = Days.DayDirector.Trend;
             if (trend != null && trend.Product != null)
                 WebText(page, $"<b>Trending today:</b> {trend.Product.SaleName}, {trend.Short}.", "web-p");
@@ -1588,13 +1644,33 @@ namespace ProteinUnderground.UI
                     thumb.style.backgroundColor = flavour.Color;
                     WebText(body, $"<i>{flavour.Name}. {flavour.Tagline}</i>", "web-listing-meta");
                 }
-                var today = DemandRules.Apply(product.BaseSellPrice, Days.DayDirector.PriceFactor(product));
+                var today = SalesDirector.NormalPrice(product);
+                var price = director.ListPrice(index);
                 var hot = trend != null && trend.Product == product ? $"  ·  <b>{trend.Short}</b>" : string.Empty;
-                WebText(body, $"<b>${today}</b> / {product.UnitName}{hot}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
+                WebText(body, $"<b>${price}</b> / {product.UnitName}{(price != today ? $" (normally ${today})" : string.Empty)}{hot}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
                 WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: you need the blender setup (Bolt & Brick).</color>" : "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
                     : listed ? "<color=#2E8B3E><b>LIVE</b></color>  ·  buyers are texting"
                     : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");
                 var i = index;
+                if (available)
+                {
+                    var chance = director.ListBuyChance(index);
+                    WebText(body, price < today ? "A bargain: buyers come back sooner."
+                        : chance >= 1f ? "The normal price: everyone who wants it will buy."
+                        : chance >= 0.65f ? "A bit pricey: most buyers will still text."
+                        : chance >= 0.3f ? "Pricey: only some buyers will text."
+                        : chance > 0f ? "Very pricey: hardly anyone will text."
+                        : "<color=#A03030>Nobody will ever pay this.</color>", "web-listing-meta");
+                    var prices = PriceRow(price, 1, p => director.RequestListPrice(i, p), "web-button", $"list{i}", true);
+                    if (director.CustomPrice(index) > 0)
+                    {
+                        var normal = new Button(() => director.RequestListPrice(i, 0)) { text = "Normal" };
+                        normal.AddToClassList("web-button");
+                        normal.AddToClassList("price-step");
+                        prices.Add(normal);
+                    }
+                    body.Add(prices);
+                }
                 var button = new Button(() => director.RequestSetListed(i, !listed)) { text = listed ? "Take down" : "List it" };
                 button.AddToClassList("web-button");
                 if (listed)

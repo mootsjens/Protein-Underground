@@ -1124,3 +1124,31 @@
     background-color: rgb(206, 228, 190);
     -unity-font-style: bold;
 }
+
+/* 0.1.26: setting your own price, on Flexlist and in a text. */
+.price-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.price-step {
+    flex-grow: 0;
+    min-width: 34px;
+    height: 30px;
+    margin: 0 2px;
+    padding: 0 6px;
+}
+
+.price-field {
+    width: 58px;
+    height: 30px;
+    margin: 0 2px;
+}
+
+.price-field .unity-base-text-field__input {
+    background-color: rgb(255, 255, 255);
+    color: rgb(30, 30, 30);
+    font-size: 15px;
+    -unity-text-align: middle-center;
+}

@@ -48,6 +48,7 @@ namespace ProteinUnderground.Sales
                 case MessageKind.OrderRequest:
                     return order.Id > 0 ? OrderLine(customer, order, catalog, director.SpotName(order)) : "(old order)";
                 case MessageKind.CounterAccepted: return $"Fine. ${message.Value}. Don't make me regret this.";
+                case MessageKind.CounterWalkedAway: return $"${message.Value}?! I want protein, not a mortgage. Forget it.";
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone when order.IsSpecial:
                     return $"{customer.ThanksLine} And ${order.Bonus} on top, as promised." +

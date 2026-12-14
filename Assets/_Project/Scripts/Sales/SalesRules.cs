@@ -8,7 +8,10 @@ namespace ProteinUnderground.Sales
     {
         Invalid,
         Accepted,
+        /// <summary>No, but their own offer still stands.</summary>
         Refused,
+        /// <summary>Far too much: the sale is gone.</summary>
+        WalkedAway,
     }
 
     public struct DealOutcome
@@ -58,9 +61,11 @@ namespace ProteinUnderground.Sales
         /// <summary>Everything listed: what saves from before Flexlist get, so nothing changes for them.</summary>
         public const int AllListed = int.MaxValue;
 
+        /// <param name="listPrice">The crew's own price per unit on Flexlist (0.1.26), 0 for the normal price.</param>
         public static bool TryCreateOrder(int id, int customerIndex, CustomerDefinition customer, ProductCatalog catalog,
             double now, int spotIndex, SalesSettings s, float productRoll, float quantityRoll, float priceRoll, float leadRoll,
-            out Order order, Predicate<ProductDefinition> isAvailable = null, DemandTrend trend = null)
+            out Order order, Predicate<ProductDefinition> isAvailable = null, DemandTrend trend = null,
+            Func<ProductDefinition, int> listPrice = null)
         {
             order = default;
             if (customer == null || customer.WantedProducts.Count == 0)
@@ -86,6 +91,13 @@ namespace ProteinUnderground.Sales
             var quantity = minQ + Pick(maxQ - minQ + 1, quantityRoll);
             var factor = s.MinPriceFactor + (s.MaxPriceFactor - s.MinPriceFactor) * Clamp01(priceRoll);
             var unitPrice = Math.Max(1, (int)Math.Round(product.BaseSellPrice * factor * DemandRules.PriceFactor(product, trend)));
+            var custom = listPrice != null ? listPrice(product) : 0;
+            if (custom > 0)
+            {
+                unitPrice = custom;
+                if (custom > customer.BudgetPerOrder && custom > DemandRules.Apply(product.BaseSellPrice, DemandRules.PriceFactor(product, trend)))
+                    return false; // they haven't got that much
+            }
             // Stay within budget: fewer units first, then a lower price for a single unit.
             while (quantity > 1 && unitPrice * quantity > customer.BudgetPerOrder)
                 quantity--;
@@ -111,28 +123,24 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- answers
 
-        public static float CounterChance(int percent, float haggleTolerance, int loyalty, SalesSettings s) =>
-            Clamp01(s.CounterBaseChance
-                    + (Clamp01(haggleTolerance) - 0.5f) * 2f * s.CounterHaggleWeight * 0.5f
-                    + Clamp01(loyalty / (float)MaxLoyalty) * s.CounterLoyaltyWeight
-                    - percent * s.CounterPenaltyPerPercent);
-
-        public static int PercentFor(OrderResponse response) =>
-            response == OrderResponse.Counter10 ? 10 : response == OrderResponse.Counter25 ? 25 : 0;
-
         /// <summary>
-        /// A counter-offer on a pending order. Accepted: the price goes up and the order is on.
-        /// Refused: the order stays pending at the old price and cannot be countered again.
+        /// A counter-offer on a pending order, with its chance from <see cref="PriceRules.CounterChance"/>. Accepted: the price goes
+        /// up and the order is on. Refused: the order stays pending at the old price and cannot be countered again. With no chance at
+        /// all they walk away and the order is gone.
         /// </summary>
-        public static CounterOutcome ResolveCounter(ref Order order, int percent, float haggleTolerance, int loyalty,
-            float roll, SalesSettings s)
+        public static CounterOutcome ResolveCounter(ref Order order, int price, float chance, float roll)
         {
-            if (order.State != OrderState.Pending || order.Countered || percent <= 0)
+            if (order.State != OrderState.Pending || order.Countered || price <= order.Price)
                 return CounterOutcome.Invalid;
             order.Countered = true;
-            if (Clamp01(roll) >= CounterChance(percent, haggleTolerance, loyalty, s))
+            if (chance <= 0f)
+            {
+                order.State = OrderState.Declined;
+                return CounterOutcome.WalkedAway;
+            }
+            if (Clamp01(roll) >= chance)
                 return CounterOutcome.Refused;
-            order.Price = (int)Math.Round(order.Price * (1 + percent / 100.0));
+            order.Price = price;
             order.State = OrderState.Accepted;
             return CounterOutcome.Accepted;
         }
