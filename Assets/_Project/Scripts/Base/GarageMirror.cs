@@ -149,30 +149,6 @@ namespace ProteinUnderground.Base
             if (m_Poser != null && (m_Interactor == null || !m_Interactor.IsTarget(this) || !CanInteract))
                 Relax();
             var player = FirstPersonController.Local;
-#if UNITY_EDITOR
-            var stage = GameObject.Find("Dressing room");
-            if (stage != null && player == null)
-            {
-                var testView = stage.GetComponentInChildren<Camera>();
-                var testModel = stage.GetComponentInChildren<CharacterModel>();
-                if (testView == null || testModel == null || (testView.orthographicSize < .5f) != (m_Room.width > 10)) return;
-                foreach (var bulb in stage.GetComponentsInChildren<Light>()) bulb.enabled = false;
-                stage.transform.SetPositionAndRotation(transform.TransformPoint(0, -1.17f, 1.85f), transform.rotation * Quaternion.Euler(0,180,0));
-                testView.transform.localPosition = Vector3.up * 1.65f;
-                testView.transform.localRotation = Quaternion.Euler(14,0,0);
-                testView.orthographic = false;
-                testView.fieldOfView = 46;
-                m_Glass.enabled = true;
-                if (m_Camera == null)
-                {
-                    Physics.SyncTransforms();
-                    Physics.Raycast(testView.transform.position, testView.transform.forward, out var hit, 3f, ~0, QueryTriggerInteraction.Collide);
-                    Debug.Log($"Mirror check {name}: hit {hit.collider?.name}");
-                }
-                Reflect(testView.transform.position, testModel);
-                return;
-            }
-#endif
             var view = player != null ? Camera.main : null;
             if (view == null || !InsideRoom(view.transform.position))
             {

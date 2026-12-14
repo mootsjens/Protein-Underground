@@ -354,6 +354,7 @@ namespace ProteinUnderground.Editor
         static void BuildFarm(Transform root)
         {
             var group = Group(root, "GrannyEddasFarm");
+            group.gameObject.AddComponent<World.EddaFarm>();
             var c = k_FarmCentre;
 
             Box(group, "Yard", c + new Vector3(0f, 0.01f, 0f), new Vector3(40f, 0.02f, 40f), "Dirt");
