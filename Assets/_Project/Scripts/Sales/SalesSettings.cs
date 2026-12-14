@@ -66,6 +66,28 @@ namespace ProteinUnderground.Sales
         [Range(0f, 1f)] public float FreshShare = 0.5f;
         [Range(0f, 1f)] public float FreshTip = 0.05f;
 
+        [Header("Special orders (a bigger order for tomorrow, with a bonus for being on time)")]
+        [Tooltip("Loyalty a customer needs before they ask for something special.")]
+        [Range(0, 100)] public int SpecialMinLoyalty = 24;
+        [Tooltip("Average in-game hours between special orders, team-wide.")]
+        [Min(0.1f)] public float SpecialHoursBetween = 20f;
+        [Tooltip("Units on top of the most this customer normally orders.")]
+        [Min(0)] public int SpecialMinExtra = 1;
+        [Min(0)] public int SpecialMaxExtra = 3;
+        [Min(2)] public int SpecialMaxQuantity = 6;
+        [Tooltip("They save up: their usual budget times this.")]
+        [Min(1f)] public float SpecialBudgetFactor = 2f;
+        [Tooltip("Bonus for delivering on time, as a share of the price.")]
+        [Range(0.05f, 2f)] public float SpecialBonusShare = 0.4f;
+        [Tooltip("Hours you have to answer.")]
+        [Min(0.1f)] public float SpecialResponseHours = 4f;
+        [Tooltip("The meeting window starts between these hours the next day.")]
+        [Range(0f, 24f)] public float SpecialFromHour = 11f;
+        [Range(0f, 24f)] public float SpecialUntilHour = 15.5f;
+        [Min(0.1f)] public float SpecialWindowHours = 3f;
+        public int LoyaltySpecialOnTime = 20;
+        public int LoyaltySpecialMissed = -25;
+
         [Header("Meeting")]
         [Tooltip("How close (metres) the player and the customer must be to the meeting spot.")]
         [Min(1f)] public float MeetingRadius = 5f;

@@ -56,6 +56,10 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New in 0.1.25: special orders
+
+Customers who trust you (about two on-time deals) sometimes text a **special order**: 1 to 3 more than they usually buy, for **tomorrow**, in a 3-hour window. You have 4 in-game hours to say yes or no, and there's no haggling. On time pays the price **plus 40%** and a big loyalty boost. Late means no bonus. Not showing up costs a lot of loyalty. If they like something from the blender and it's on Flexlist, that's what they ask for, so plan tomorrow's batch. The special price is agreed the day before, so today's trend doesn't change it.
+
 ## New in 0.1.25: what's hot today
 
 Every morning **Flexlist Trends** texts you what the market wants. Most days one product is hot: it sells for more and customers who like it order it more often. Some days are risky (sniffer dogs: more money, double heat) or flooded (eggs everywhere: 25% less). About one day in five is quiet. Flexlist shows today's trend at the top and the day's price on each listing, and the street offer shows it too. Use it to decide what to make at the blender in the morning. Saves are version 14.

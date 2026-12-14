@@ -49,6 +49,8 @@ namespace ProteinUnderground.Sales
         [Header("Texts")]
         [Tooltip("Order texts. Placeholders: {amount} {price} {spot} {time}.")]
         [TextArea] public string[] OrderLines = new string[0];
+        [Tooltip("Special order texts (a bigger order for tomorrow). The placeholders above, and {bonus}.")]
+        [TextArea] public string[] SpecialLines = new string[0];
         [Tooltip("First text after a referral. Placeholder: {referrer}.")]
         [TextArea] public string IntroLine = "{referrer} sent me. Heard you can get the good stuff.";
         [TextArea] public string ThanksLine = "Pleasure doing business.";

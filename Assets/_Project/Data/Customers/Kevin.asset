@@ -35,6 +35,9 @@ MonoBehaviour:
   OrderLines:
   - hey so um. {amount}? i have ${price}. {spot}, {time}?? thx
   - is {amount} for ${price} ok. student loan came in. {spot}, {time}
+  SpecialLines:
+  - ok so i told a girl i lift. she's coming over. {amount}?? ${price} and ${bonus} extra if ur on time. {spot}, {time}. pls
+  - philosophy society is debating if gains are real. i'm bringing evidence. {amount}, ${price} + ${bonus} on time. {spot}, {time}
   IntroLine: '{referrer} sent me. Heard you can get the good stuff.'
   ThanksLine: omg thank u. summer kevin will remember this.
   AnnoyedLine: waited ages. ate a cracker instead. sad.

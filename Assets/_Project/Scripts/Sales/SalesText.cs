@@ -12,7 +12,9 @@ namespace ProteinUnderground.Sales
             return $"{minutes / 60:00}:{minutes % 60:00}";
         }
 
-        public static string Window(in Order order) => $"{Clock(order.WindowStart)}–{Clock(order.WindowEnd)}";
+        /// <summary>The meeting window; a special order is for another day, so it says which.</summary>
+        public static string Window(in Order order) =>
+            $"{(order.IsSpecial ? $"Day {GameClock.DayNumber(order.WindowStart)}, " : string.Empty)}{Clock(order.WindowStart)}–{Clock(order.WindowEnd)}";
 
         public static string Amount(in Order order, ProductCatalog catalog)
         {
@@ -22,12 +24,15 @@ namespace ProteinUnderground.Sales
 
         public static string OrderLine(CustomerDefinition customer, in Order order, ProductCatalog catalog, string spotName)
         {
-            var template = customer.OrderLines != null && customer.OrderLines.Length > 0
-                ? customer.OrderLines[Math.Abs(order.Id) % customer.OrderLines.Length]
+            var lines = order.IsSpecial ? customer.SpecialLines : customer.OrderLines;
+            var template = lines != null && lines.Length > 0
+                ? lines[Math.Abs(order.Id) % lines.Length]
+                : order.IsSpecial ? "Big one: {amount}. ${price}, and ${bonus} on top if you're on time. {spot}, {time}."
                 : "Need {amount}. ${price}? {spot}, {time}.";
             return template
                 .Replace("{amount}", Amount(order, catalog))
                 .Replace("{price}", order.Price.ToString())
+                .Replace("{bonus}", order.Bonus.ToString())
                 .Replace("{spot}", spotName)
                 .Replace("{time}", Window(order));
         }
@@ -44,6 +49,10 @@ namespace ProteinUnderground.Sales
                     return order.Id > 0 ? OrderLine(customer, order, catalog, director.SpotName(order)) : "(old order)";
                 case MessageKind.CounterAccepted: return $"Fine. ${message.Value}. Don't make me regret this.";
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
+                case MessageKind.DealDone when order.IsSpecial:
+                    return $"{customer.ThanksLine} And ${order.Bonus} on top, as promised." +
+                           (message.Value > 0 ? $" (+${message.Value} extra: this was the good stuff)"
+                               : message.Value < 0 ? $" (I knocked off ${-message.Value} though. Not your best batch.)" : string.Empty);
                 case MessageKind.DealDone:
                     var sold = catalog.Get(order.ProductIndex);
                     if (order.Id > 0 && Powder.BlendDirector.IsMade(sold))

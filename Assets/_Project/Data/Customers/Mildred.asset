@@ -36,6 +36,9 @@ MonoBehaviour:
   OrderLines:
   - Hello dear, it's Mildred. {amount} please, ${price}. {spot}, {time}. I'll bring biscuits.
   - Mildred again. My biceps need {amount}. ${price}. {spot}, {time}.
+  SpecialLines:
+  - Hello dear. The aqua-aerobics finals! The girls need {amount}. ${price}, and ${bonus} for being punctual. {spot}, {time}. We intend to crush them.
+  - Mildred here. Bridge night has become arm-wrestling night. {amount} please, ${price}. {spot}, {time}. ${bonus} extra if I'm not kept waiting, dear.
   IntroLine: '{referrer} sent me. Heard you can get the good stuff.'
   ThanksLine: Lovely. You're a good egg. Literally.
   AnnoyedLine: I waited in the cold, dear. I'm 82.

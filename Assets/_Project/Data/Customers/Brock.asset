@@ -40,6 +40,9 @@ MonoBehaviour:
   OrderLines:
   - BRO. Need {amount}. ${price}. {spot}, {time}. Let's GROW.
   - Bulk season. {amount} for ${price}? {spot}, {time}. Don't tell my mum.
+  SpecialLines:
+  - BRO. Leg day. The REAL one this time. I need {amount}. {spot}, {time}. ${price}, plus ${bonus} if you're on time. My legs are scared.
+  - Bro I challenged the whole gym. {amount}. ${price} + ${bonus} if it's on time. {spot}, {time}. Do NOT let me lose to Chad.
   IntroLine: '{referrer} sent me. Heard you can get the good stuff.'
   ThanksLine: Gains secured. You're a legend, bro.
   AnnoyedLine: Bro. I waited. My pump is GONE.

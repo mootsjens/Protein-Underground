@@ -68,7 +68,10 @@ namespace ProteinUnderground.Sales
         public double WindowEnd;
         public OrderState State;
         public bool Countered;
+        /// <summary>Paid on top of the price when a special order is on time; 0 for an ordinary order.</summary>
+        public int Bonus;
 
+        public bool IsSpecial => Bonus > 0;
         public bool IsOpen => State == OrderState.Pending || State == OrderState.Accepted;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -84,12 +87,13 @@ namespace ProteinUnderground.Sales
             serializer.SerializeValue(ref WindowEnd);
             serializer.SerializeValue(ref State);
             serializer.SerializeValue(ref Countered);
+            serializer.SerializeValue(ref Bonus);
         }
 
         public bool Equals(Order o) =>
             Id == o.Id && CustomerIndex == o.CustomerIndex && ProductIndex == o.ProductIndex && Quantity == o.Quantity
             && Price == o.Price && SpotIndex == o.SpotIndex && CreatedAt.Equals(o.CreatedAt) && WindowStart.Equals(o.WindowStart)
-            && WindowEnd.Equals(o.WindowEnd) && State == o.State && Countered == o.Countered;
+            && WindowEnd.Equals(o.WindowEnd) && State == o.State && Countered == o.Countered && Bonus == o.Bonus;
 
         public override bool Equals(object obj) => obj is Order o && Equals(o);
         public override int GetHashCode() => Id;
