@@ -15,9 +15,15 @@ Call `npc.SetMuscle(75f)` to change the base physique. Call `npc.Refresh()` afte
 
 ## Customer growth
 
-Successful handoffs, runner deliveries and street sales add growth to the buyer. Each unit of edible contraband adds four times its configured consumption gain. Two points develop per in-game hour until the buyer uses up the purchase. Repeat sales add to the remaining amount. The combined physique caps at 100.
+Successful handoffs, runner deliveries and street sales add growth to the buyer. Each unit of edible contraband adds four times its configured consumption gain. The buyer grows by **Buyer Growth Per Hour** (2) until they have used up the purchase. Repeat sales add to what is still to come and to what is left. The combined physique caps at 100.
 
 The Inspector shows the authored base. SalesDirector saves and replicates the bonus separately, including growth still pending. Older saves start with zero bonus.
+
+### Muscle economy
+
+Gains from your product do not last. Once a buyer has used up their supply, they keep the size for **Buyer Shrink Grace Hours** (24), then lose **Buyer Shrink Per Hour** (0.5) until they are back to their own build. A customer texts you when the fading starts. These three values live on Muscle Settings.
+
+Big buyers are also evidence. Each buyer with more bonus muscle than **Conspicuous Bonus** (30) adds district heat every game hour, up to **Conspicuous Heat Per Hour** (0.6) at 100. Above **Question Bonus** (60), officers can stop them, with up to **Question Chance Per Hour** (3%) at 100. A questioned buyer loses **Question Bonus Lost** (half) of their gains and starts fading at once, the district gains **Question Heat** (8), and a customer texts you about it. These values live on Heat Settings. The rules are in `BuyerGrowth` and `BuyerGrowthRules` in `SalesDirector.Growth.cs`.
 
 The scene builders use `NpcRosterBuilder` for initial appearances and placeholder renderer references. Edit those defaults when changing how a rebuilt scene should look. Big Ron and Edda keep their bespoke models.
 

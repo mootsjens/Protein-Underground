@@ -423,6 +423,7 @@ namespace ProteinUnderground.Sales
             m_Messages.Clear();
             m_CustomerStates.Clear();
             m_Growth.Clear();
+            m_LastGrowthTick = double.NaN;
             m_NextSpecialAt = now;
             m_ListPrices.Clear();
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
@@ -476,6 +477,8 @@ namespace ProteinUnderground.Sales
                 if (!m_Orders[i].IsOpen && ++closed > k_KeepClosedOrders)
                     m_Orders.RemoveAt(i);
             }
+
+            ServerTickGrowth(now);
 
             if (!SalesRules.IsOrderingHour(now, m_Settings))
                 return;

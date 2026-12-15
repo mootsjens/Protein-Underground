@@ -55,6 +55,8 @@ namespace ProteinUnderground.Sales
                 case MessageKind.DustWantsScoop: return "The pink one's gone quiet. I can't even hear colours any more. Next time: a SCOOP.";
                 case MessageKind.DustTooWeak: return message.Value > 0 ? "A pinch? I felt nothing. I need a scoop." : "This isn't pink. Why isn't it PINK?";
                 case MessageKind.DustCraving: return "WHERE IS THE PINK ONE. I'm at your garage. I'm doing angry push-ups against your door. People are WATCHING.";
+                case MessageKind.Shrinking: return "My sleeves fit again. MY SLEEVES FIT AGAIN. When can you drop off more?";
+                case MessageKind.Questioned: return "Two officers stopped me for \"excessive shoulders\". Took my shaker. I said it was lentils. They did not believe me. Lie low.";
                 case MessageKind.DustOverIt: return "I slept. I ate a carrot. I think I'm over the pink stuff. Who WAS I?";
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone when order.IsSpecial:

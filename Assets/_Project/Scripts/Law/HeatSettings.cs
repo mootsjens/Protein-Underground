@@ -28,6 +28,20 @@ namespace ProteinUnderground.Law
         [Tooltip("District heat lost per game hour.")]
         public float DistrictDecayPerHour = 1f;
 
+        [Header("Conspicuous buyers (muscle you sold them, 0-100)")]
+        [Tooltip("Buyers with more muscle from your product than this start heating up the district.")]
+        [Range(0f, 100f)] public float ConspicuousBonus = 30f;
+        [Tooltip("District heat per game hour from one buyer at 100 bonus muscle (scales down to 0 at the threshold).")]
+        [Min(0f)] public float ConspicuousHeatPerHour = 0.6f;
+        [Tooltip("Buyers with more muscle from your product than this can be stopped and questioned.")]
+        [Range(0f, 100f)] public float QuestionBonus = 60f;
+        [Tooltip("Chance per game hour that a buyer at 100 bonus muscle is questioned (scales down to 0 at the threshold).")]
+        [Range(0f, 1f)] public float QuestionChancePerHour = 0.03f;
+        [Tooltip("District heat when a buyer is questioned.")]
+        [Min(0f)] public float QuestionHeat = 8f;
+        [Tooltip("Share of the buyer's bonus muscle lost when questioned (confiscated shaker, celery plan).")]
+        [Range(0f, 1f)] public float QuestionBonusLost = 0.5f;
+
         [Header("Checkpoint search chance (0-1)")]
         public float CheckpointBaseChance = 0.05f;
         [Tooltip("Added per point of personal heat.")]

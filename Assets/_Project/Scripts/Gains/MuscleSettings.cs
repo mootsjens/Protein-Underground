@@ -45,6 +45,14 @@ namespace ProteinUnderground.Gains
         [Tooltip("For a product not in the list.")]
         [Min(0f)] public float DefaultConsumeGain = 1f;
 
+        [Header("Buyers (customers and citizens you sell to)")]
+        [Tooltip("Muscle a buyer gains per game hour while working through what you sold them.")]
+        [Min(0.01f)] public float BuyerGrowthPerHour = 2f;
+        [Tooltip("Game hours a buyer keeps their gains after the last of the supply is used up.")]
+        [Min(0f)] public float BuyerShrinkGraceHours = 24f;
+        [Tooltip("Muscle a buyer loses per game hour after that, until they are back to their own build.")]
+        [Min(0f)] public float BuyerShrinkPerHour = 0.5f;
+
         [Header("Toned")]
         [Min(0)] public int ExtraBackpackSlots = 2;
         [Min(1f)] public float SprintMultiplier = 1.15f;

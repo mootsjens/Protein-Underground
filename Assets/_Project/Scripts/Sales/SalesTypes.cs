@@ -57,6 +57,10 @@ namespace ProteinUnderground.Sales
         DustTooWeak,
         DustCraving,
         DustOverIt,
+        /// <summary>Muscle economy: their gains from your product have started to fade.</summary>
+        Shrinking,
+        /// <summary>Muscle economy: officers stopped them over their suspicious size.</summary>
+        Questioned,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>
