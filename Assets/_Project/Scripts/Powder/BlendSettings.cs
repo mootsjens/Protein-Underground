@@ -57,7 +57,7 @@ namespace ProteinUnderground.Powder
         public bool Dry = true;
         public string DryLabel = "OVEN";
         [Tooltip("The third step's instruction.")]
-        public string DryText = "BAKE: click when it's golden, not before and not after.";
+        public string DryText = "BAKE: click when it's golden.";
         [Tooltip("Fastest believable real seconds from switching on to a finished batch; the host refuses faster ones.")]
         [Min(0f)] public float MinBatchSeconds = 6f;
         [Tooltip("Comes out already in this cover (bars are wrapped as they're cut): nothing to pack. Pack quality = the batch score.")]
@@ -159,7 +159,7 @@ namespace ProteinUnderground.Powder
         public ProductDefinition Dust;
         [Min(1)] public int PinchUnits = 1;
         [Min(1)] public int ScoopUnits = 2;
-        [TextArea] public string FirstDustText = "Kid. Why is it GLOWING? Listen: whoever eats that comes back for more. And more. Keep them supplied, or they'll come looking for you. Loudly.";
+        [TextArea] public string FirstDustText = "Kid. Why is it GLOWING? Whoever eats that comes back for more. And more.";
 
         [Header("Other additives (0.1.28; only add at the end: stacks and saves store the position)")]
         public BlendAdditive[] Additives = new BlendAdditive[0];
@@ -167,8 +167,8 @@ namespace ProteinUnderground.Powder
         [Min(1)] public int FindRefillDays = 3;
         [Tooltip("Chance that a find is two instead of one.")]
         [Range(0f, 1f)] public float DoubleFindChance = 0.35f;
-        [TextArea] public string FirstAdditiveText = "Spicing things up? One additive per batch, kid. The co-op has the boring ones. The good stuff you have to find: ask Edda's bees, check old lockers, and never ask what grows in the drains.";
+        [TextArea] public string FirstAdditiveText = "Spicing things up? The good stuff you have to find, kid. Never ask what grows in the drains.";
 
-        [TextArea] public string FirstBatchText = "You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.";
+        [TextArea] public string FirstBatchText = "You MADE protein? In a garage? Kid, I have something in my eye.";
     }
 }

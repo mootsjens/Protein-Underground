@@ -56,21 +56,18 @@ namespace ProteinUnderground.Powder
                 if (Raids.RaidDirector.IsActive && !director.User.HasValue)
                     return director.IsDirty && !Raids.RaidDirector.IsSearching ? "Wipe the blender down. It's EVIDENCE!" : "Blender: not now, the Ministry is coming";
                 if (director.User.HasValue)
-                    return "Someone is blending. Keep an eye on the street for them.";
+                    return "Someone is blending";
                 var slots = backpack.Snapshot();
                 var can = new System.Collections.Generic.List<string>();
-                var all = new System.Collections.Generic.List<string>();
                 foreach (var recipe in director.Recipes)
                 {
-                    var line = $"{recipe.Name.ToLowerInvariant()} ({BlendRules.Describe(recipe)})";
-                    all.Add(line);
                     if (BlendRules.HasInputs(slots, recipe, state.Catalog, state.Now))
                         can.Add(recipe.Name.ToLowerInvariant());
                 }
                 if (can.Count == 0)
-                    return $"Blender: bring fresh goods for {string.Join(", ", all)}";
+                    return "Blender: nothing to blend";
                 var licence = director.Licence;
-                return $"Use the blender: you can make {string.Join(", ", can)}{(licence > 0 ? $" (blender licence: ${licence} a batch)" : string.Empty)}. It's loud!";
+                return $"Use the blender{(licence > 0 ? $" (licence ${licence} a batch)" : string.Empty)}";
             }
         }
 

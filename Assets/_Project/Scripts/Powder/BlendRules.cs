@@ -82,7 +82,7 @@ namespace ProteinUnderground.Powder
             FillWhat = "milk",
             Dry = true,
             DryLabel = "LAMP",
-            DryText = "3/3  DRY: it's under the lamp. Click when it's golden, not before and not after.",
+            DryText = "3/3  DRY: click when it's golden.",
             MinBatchSeconds = s.MinBatchSeconds,
             MixColor = new Color(0.97f, 0.95f, 0.88f),
             DoneColor = new Color(0.96f, 0.8f, 0.42f),

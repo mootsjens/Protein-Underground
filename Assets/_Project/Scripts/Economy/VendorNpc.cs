@@ -206,12 +206,12 @@ namespace ProteinUnderground.Economy
                 if (product == null)
                     continue; // skipped on every machine alike
                 var price = UnitPrice(i);
-                var fresh = product.NeverSpoils ? "Never spoils." : $"Stays fresh for {product.ShelfLifeDays:0.#} days.";
+                var fresh = product.NeverSpoils ? "Never spoils" : $"Keeps {product.ShelfLifeDays:0.#} days";
                 items.Add(new ShopItem
                 {
                     Product = product,
                     Section = "Today's goods",
-                    Line = product.BaseSellPrice > 0 ? $"Sells for about ${product.BaseSellPrice} on the street. {fresh}" : $"Goes in a batch at the blender. {fresh}",
+                    Line = product.BaseSellPrice > 0 ? $"Street ~${product.BaseSellPrice}  ·  {fresh}" : fresh,
                     Price = price,
                     Raised = price > product.BuyPrice,
                     Left = RemainingToday(i),

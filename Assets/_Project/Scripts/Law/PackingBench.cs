@@ -61,7 +61,7 @@ namespace ProteinUnderground.Law
                     return string.Empty;
                 var owner = director.SpotOwner(m_Spot);
                 if (owner.HasValue)
-                    return "Someone is packing here. Try the other end of the bench.";
+                    return "Someone is packing here";
                 var slots = backpack.Snapshot();
                 var covers = director.CoverProducts(state.Catalog);
                 var wrappers = director.WrapperProducts(state.Catalog);
@@ -74,18 +74,18 @@ namespace ProteinUnderground.Law
                     var coverIndex = DisguiseRules.CoverFor(slots[next].ProductIndex, covers);
                     var cover = director.GetCover(coverIndex);
                     var store = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, coverIndex, storeWrappers) && cover?.StoreWrapper != null
-                        ? $" (store-bought {cover.StoreWrapper.DisplayName.ToLowerInvariant()}: +{director.StorePackBonus})"
+                        ? $" (+{director.StorePackBonus})"
                         : string.Empty;
                     var fee = director.PackFeePerStack;
-                    var licence = fee > 0 ? $" (blender licence: ${fee} a unit)" : string.Empty;
+                    var licence = fee > 0 ? $" (licence ${fee} a unit)" : string.Empty;
                     return $"Pack {product?.SaleNameInText} into {cover?.PluralName}{store}{licence}";
                 }
                 for (var i = 0; i < slots.Length; i++)
                 {
                     if (DisguiseRules.CheckWrap(slots, i, covers, wrappers, state.Now, out _, wrapperSlots, storeWrappers) == DisguiseRules.WrapCheck.NeedWrappers)
                         return wrapperSlots != null
-                            ? "Packing bench: no packaging on the bench shelf (put silken tofu, rinsed cartons or kale bags on the shelves below)"
-                            : "Packing bench: no packaging (buy silken tofu or oat milk at the Green Leaf Co-op)";
+                            ? "Packing bench: no packaging on the shelf"
+                            : "Packing bench: no packaging";
                 }
                 return "Packing bench: nothing to pack";
             }

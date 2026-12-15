@@ -550,7 +550,7 @@ namespace ProteinUnderground.Law
 
         public bool CanInteract => IsSpawned && (m_Mode.Value == OfficerMode.Patrol || m_Mode.Value == OfficerMode.Post) && SalesDirector.Instance != null
                                    && SalesDirector.Instance.StreetSettings != null;
-        public string InteractionText => $"Offer {m_DisplayName} something (really?)";
+        public string InteractionText => $"Offer {m_DisplayName} something";
         public void Interact() => StreetOffer.Open(this);
         public string OfferName => m_DisplayName;
         public int CustomerIndex => -1;

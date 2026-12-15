@@ -341,7 +341,7 @@ namespace ProteinUnderground.Editor
             HeatSetupBuilder.Part(go.transform, PrimitiveType.Cube, "Envelope", Vector3.zero, new Vector3(0.5f, 0.32f, 0.04f), envelopeMat);
             HeatSetupBuilder.Part(go.transform, PrimitiveType.Cube, "Flap", new Vector3(0f, 0.1f, -0.025f), new Vector3(0.5f, 0.12f, 0.01f),
                 HeatSetupBuilder.LoadOrCreateMaterial("GB_EnvelopeFlap", new Color(0.7f, 0.58f, 0.38f)));
-            var label = HeatSetupBuilder.Label(go.transform, "BIG RON\n(pay here)", new Vector3(0f, 0.4f, -0.05f), 0.014f, new Color(1f, 0.85f, 0.5f));
+            var label = HeatSetupBuilder.Label(go.transform, "BIG RON", new Vector3(0f, 0.4f, -0.05f), 0.014f, new Color(1f, 0.85f, 0.5f));
             label.transform.localRotation = Quaternion.identity;
             var trigger = go.AddComponent<BoxCollider>();
             trigger.isTrigger = true;

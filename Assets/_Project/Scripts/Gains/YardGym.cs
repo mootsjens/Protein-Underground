@@ -133,7 +133,7 @@ namespace ProteinUnderground.Gains
             PlayerHeat.Local && !PlayerHeat.Local.IsBusy && MuscleConfig.Settings;
 
         public string InteractionText => Occupied ? Title + " · In use" :
-            $"{Title} · Choose weight · {Reps} timed reps";
+            Title;
 
         public void Interact()
         {
