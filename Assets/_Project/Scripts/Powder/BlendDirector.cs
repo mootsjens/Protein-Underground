@@ -443,7 +443,8 @@ namespace ProteinUnderground.Powder
             foreach (var officer in OfficerNpc.All)
             {
                 if (officer == null || officer.Mode != OfficerMode.Patrol
-                    || !BlendRules.Hears(officer.transform.position, m_Station.transform.position, curfew, m_Settings))
+                    || !BlendRules.Hears(officer.transform.position, m_Station.transform.position, curfew, m_Settings,
+                        Regime.RegimeDirector.Modifiers.NoiseMultiplier))
                     continue;
                 heard = true;
                 officer.ServerAddSuspicion(player.OwnerClientId, m_Settings.SuspicionPerSecond * k_TickSeconds);

@@ -24,6 +24,15 @@ namespace ProteinUnderground.Regime
         [Tooltip("Who texts the morning news.")]
         public string EventSender = "Burrows Residents";
 
+        [Header("Fighting a decree (0.1.33)")]
+        [Tooltip("Clerk Parsnip loses a decree's paperwork from this rank (index into the progress settings' ranks).")]
+        [Min(0)] public int RepealRank = 2;
+        [Tooltip("The envelope, from crew cash.")]
+        [Min(0)] public int RepealCost = 300;
+        public string ClerkName = "Clerk Parsnip";
+        [Tooltip("The clerk's text to everyone. {decree} = its name.")]
+        [TextArea(2, 4)] public string RepealText = "Envelope received. The {decree} paperwork has been... misplaced. Don't write again until the next decree.";
+
         [Header("Broadcast")]
         public string ChancellorName = "Chancellor Verdana Kale";
         public string BroadcastHeader = "MINISTRY OF NUTRITION · EMERGENCY BROADCAST";

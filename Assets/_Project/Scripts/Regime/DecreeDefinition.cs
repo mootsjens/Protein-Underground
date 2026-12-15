@@ -74,5 +74,9 @@ namespace ProteinUnderground.Regime
         [Min(0f)] public float FineMultiplier = 1f;
         [Tooltip("Dollars per stack packed at the workbench.")]
         [Min(0)] public int PackFeePerStack;
+        [Tooltip("How far the blender carries (0.1.33; below 1: quieter).")]
+        [Min(0f)] public float NoiseMultiplier = 1f;
+        [Tooltip("Chance that a customer who'd order actually texts (0.1.33; below 1: fewer orders).")]
+        [Min(0f)] public float OrderChanceMultiplier = 1f;
     }
 }

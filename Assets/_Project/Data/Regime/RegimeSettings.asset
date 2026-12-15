@@ -103,9 +103,36 @@ MonoBehaviour:
     ExtraOfficers: 0
     SuspicionMultiplier: 1
     FineMultiplier: 1
+  - Id: power_cut
+    Title: 'Power Cut'
+    Text: 'Power cut across the Burrows!! Everyone''s running generators and the officers'' radios are down. Can''t hear a thing.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 0.85
+    FineMultiplier: 1
+    NoiseMultiplier: 0.4
+    OrderChanceMultiplier: 1
+  - Id: rival_crew
+    Title: 'Rival Crew'
+    Text: 'There''s a new crew selling ''Muscle Milk'' out of a van by the school. Half the street bought some. It was just milk.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+    NoiseMultiplier: 1
+    OrderChanceMultiplier: 0.6
   EventChance: 0.55
   EventFirstDay: 2
   EventSender: Burrows Residents
+  RepealRank: 2
+  RepealCost: 300
+  ClerkName: Clerk Parsnip
+  RepealText: 'Envelope received. The {decree} paperwork has been... misplaced. Don''t
+    write again until the next decree.'
   ChancellorName: Chancellor Verdana Kale
   BroadcastHeader: "MINISTRY OF NUTRITION \xB7 EMERGENCY BROADCAST"
   DismissText: UNDERSTOOD, CHANCELLOR

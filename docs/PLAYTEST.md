@@ -69,6 +69,8 @@ In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (
 | Kale Sale | Co-op packaging 40% off: a good day to stock up |
 | Hen Strike | Eggs cost 40% more at Edda's, and she sells fewer |
 | Minister's Birthday | Curfew at 20:00 |
+| Power Cut | The blender is much harder to hear, and officers are a bit friendlier (their radios are down) |
+| Rival Crew | A van sells "Muscle Milk" by the school: 40% fewer orders today |
 
 **New decrees** the Chancellor can pick:
 
@@ -79,6 +81,8 @@ In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (
 | Citizen Informant Bounty | Officers are jumpier | Doing many deals |
 | Sleeve Mandate | Fines +50% | Arrests |
 | Powder Registry | Officers search harder for whey | Selling whey |
+
+**Fight a decree.** From Supplier, the Decrees app has an **Envelope for Clerk Parsnip** button on every active decree: $300 of crew cash and he "misplaces" its paperwork, so the decree is gone. He takes one envelope per decree: after that, not until the Chancellor issues the next one.
 
 Saves don't change. A loaded game gets the same event for that day.
 

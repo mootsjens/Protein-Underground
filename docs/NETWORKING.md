@@ -535,3 +535,4 @@ the view waits for the change before showing the next carton.
 - `RegimeDirector` syncs today's event as an index into `RegimeSettings.StreetEvents` (-1: none). Every peer adds it to `RegimeModifiers` as one more decree (`StreetEvent.AsDecree`).
 - The host picks it each morning in `DayDirector.ServerUpdateDemand`, from the same saved seed as the trend, so nothing new is saved and a load gets the same event. `EventTextRpc` sends the morning text.
 - A new `NetworkVariable` was added, so 0.1.32 and 0.1.33 can't play together.
+- Clerk Parsnip: clients send `RepealRpc` (a decree index); the host checks rank, cash and `m_RepealUsed` (synced, not saved, reset by the next decree) with `RegimeRules.CheckRepeal`. `RepealAnswerRpc` answers the sender and `RepealedRpc` texts everyone.

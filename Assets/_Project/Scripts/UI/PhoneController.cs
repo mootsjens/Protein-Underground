@@ -90,6 +90,7 @@ namespace ProteinUnderground.UI
 
             m_AppBack.clicked += GoBack;
             RegimeDirector.Changed += MarkDirty;
+            RegimeDirector.RepealAnswered += OnRepealAnswered;
             SalesDirector.ListingAnswered += OnListingAnswered;
             Runners.RunnerDirector.Changed += MarkDirty;
             Powder.BlendDirector.Changed += MarkDirty;
@@ -115,6 +116,7 @@ namespace ProteinUnderground.UI
             Close();
             m_AppBack.clicked -= GoBack;
             RegimeDirector.Changed -= MarkDirty;
+            RegimeDirector.RepealAnswered -= OnRepealAnswered;
             SalesDirector.ListingAnswered -= OnListingAnswered;
             Runners.RunnerDirector.Changed -= MarkDirty;
             Powder.BlendDirector.Changed -= MarkDirty;
@@ -1908,6 +1910,15 @@ namespace ProteinUnderground.UI
                 return;
             }
             var normalCurfew = DayDirector.Instance != null && DayDirector.Instance.Settings != null ? DayDirector.Instance.Settings.CurfewHour : 21f;
+            // Clerk Parsnip (0.1.33): from Supplier, one decree's paperwork can go missing, once per decree.
+            var s = regime.Settings;
+            var canBribe = s != null && ProgressDirector.HasRank(s.RepealRank);
+            if (canBribe && regime.RepealUsed)
+            {
+                var busy = new Label($"{s.ClerkName} won't take another envelope until the next decree.");
+                busy.AddToClassList("message-time");
+                m_Scroll.Add(busy);
+            }
             for (var i = decrees.Count - 1; i >= 0; i--)
             {
                 var decree = decrees[i];
@@ -1920,7 +1931,24 @@ namespace ProteinUnderground.UI
                 var effects = new Label("· " + string.Join("\n· ", RegimeModifiers.Describe(decree, normalCurfew)));
                 effects.AddToClassList("contact-bio");
                 box.Add(effects);
+                if (canBribe && !regime.RepealUsed)
+                {
+                    var index = s.Decrees.IndexOf(decree);
+                    box.Add(OrderButton($"Envelope for {s.ClerkName} · ${s.RepealCost}", null, () => regime.RequestRepeal(index), state.Cash >= s.RepealCost));
+                }
                 m_Scroll.Add(box);
+            }
+        }
+
+        static void OnRepealAnswered(RepealResult result)
+        {
+            var clerk = RegimeDirector.Instance != null && RegimeDirector.Instance.Settings != null ? RegimeDirector.Instance.Settings.ClerkName : "The clerk";
+            switch (result)
+            {
+                case RepealResult.TooPoor: Toast(clerk, "That envelope looks thin.", true); break;
+                case RepealResult.AlreadyUsed: Toast(clerk, "Not until the next decree.", true); break;
+                case RepealResult.RankTooLow: Toast(clerk, "Who are you?", true); break;
+                case RepealResult.NotActive: Toast(clerk, "That one's already gone.", true); break;
             }
         }
 

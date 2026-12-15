@@ -495,7 +495,9 @@ namespace ProteinUnderground.Sales
                 }
                 var hook = GetCustomerState(c).Hook;
                 var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings);
-                if (!story && UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings))
+                // 0.1.33: a rival crew on the street (a street event) takes some of the orders.
+                if (!story && UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings)
+                        * Regime.RegimeDirector.Modifiers.OrderChanceMultiplier)
                 {
                     // Saw the price on Flexlist and thought better of it: no text, and they look again when they'd next order.
                     m_NextOrderAt[c] = now + delay;

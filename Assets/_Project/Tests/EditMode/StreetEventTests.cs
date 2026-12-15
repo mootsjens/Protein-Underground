@@ -42,5 +42,27 @@ namespace ProteinUnderground.Tests
             Assert.That(new RegimeModifiers(new[] { decree }).SuspicionMultiplier, Is.EqualTo(0.7f).Within(0.001f));
             Assert.That(StreetEventRules.Announcement(drizzle, 21f), Does.StartWith("It's drizzling.").And.Contain("friendlier"));
         }
+
+        [Test]
+        public void APowerCut_MakesTheBlenderQuieter_AndARivalCrewTakesOrders()
+        {
+            var cut = new StreetEvent { Id = "power_cut", NoiseMultiplier = 0.4f };
+            var rival = new StreetEvent { Id = "rival_crew", OrderChanceMultiplier = 0.6f };
+            var both = new RegimeModifiers(new[] { cut.AsDecree(), rival.AsDecree() });
+            Assert.That(both.NoiseMultiplier, Is.EqualTo(0.4f).Within(0.001f));
+            Assert.That(both.OrderChanceMultiplier, Is.EqualTo(0.6f).Within(0.001f));
+            var settings = UnityEngine.ScriptableObject.CreateInstance<ProteinUnderground.Powder.BlendSettings>();
+            Assert.That(ProteinUnderground.Powder.BlendRules.HearRadius(false, settings, 0.4f), Is.EqualTo(settings.HearRadius * 0.4f).Within(0.001f));
+        }
+
+        [Test]
+        public void ClerkParsnip_LosesOneDecreePerDecree_ForAPrice_FromSupplier()
+        {
+            Assert.That(RegimeRules.CheckRepeal(false, 2, 2, true, 300, 300), Is.EqualTo(RepealResult.Ok));
+            Assert.That(RegimeRules.CheckRepeal(false, 1, 2, true, 999, 300), Is.EqualTo(RepealResult.RankTooLow));
+            Assert.That(RegimeRules.CheckRepeal(false, 2, 2, false, 999, 300), Is.EqualTo(RepealResult.NotActive));
+            Assert.That(RegimeRules.CheckRepeal(true, 2, 2, true, 999, 300), Is.EqualTo(RepealResult.AlreadyUsed));
+            Assert.That(RegimeRules.CheckRepeal(false, 2, 2, true, 299, 300), Is.EqualTo(RepealResult.TooPoor));
+        }
     }
 }

@@ -23,6 +23,8 @@ namespace ProteinUnderground.Regime
         [Min(0)] public int ExtraOfficers;
         [Min(0f)] public float SuspicionMultiplier = 1f;
         [Min(0f)] public float FineMultiplier = 1f;
+        [Min(0f)] public float NoiseMultiplier = 1f;
+        [Min(0f)] public float OrderChanceMultiplier = 1f;
 
         [NonSerialized] DecreeDefinition m_AsDecree;
 
@@ -41,6 +43,8 @@ namespace ProteinUnderground.Regime
             m_AsDecree.ExtraOfficers = ExtraOfficers;
             m_AsDecree.SuspicionMultiplier = SuspicionMultiplier;
             m_AsDecree.FineMultiplier = FineMultiplier;
+            m_AsDecree.NoiseMultiplier = NoiseMultiplier;
+            m_AsDecree.OrderChanceMultiplier = OrderChanceMultiplier;
             m_AsDecree.Trigger = DecreeTrigger.None;
             m_AsDecree.BaseWeight = 0f;
             return m_AsDecree;

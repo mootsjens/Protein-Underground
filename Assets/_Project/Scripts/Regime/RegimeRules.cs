@@ -186,6 +186,15 @@ namespace ProteinUnderground.Regime
     }
 
     /// <summary>The combined effect of every active decree, worked out on each peer from the synced list.</summary>
+    public enum RepealResult : byte
+    {
+        Ok,
+        RankTooLow,
+        NotActive,
+        AlreadyUsed,
+        TooPoor,
+    }
+
     public class RegimeModifiers
     {
         public static readonly RegimeModifiers None = new RegimeModifiers(null);
@@ -310,6 +319,30 @@ namespace ProteinUnderground.Regime
             }
         }
 
+        /// <summary>How far the blender carries (0.1.33: a power cut).</summary>
+        public float NoiseMultiplier
+        {
+            get
+            {
+                var m = 1f;
+                foreach (var d in m_Decrees)
+                    m *= d.NoiseMultiplier;
+                return m;
+            }
+        }
+
+        /// <summary>Chance a customer who'd order actually texts (0.1.33: a rival crew).</summary>
+        public float OrderChanceMultiplier
+        {
+            get
+            {
+                var m = 1f;
+                foreach (var d in m_Decrees)
+                    m *= d.OrderChanceMultiplier;
+                return m;
+            }
+        }
+
         public int PackFeePerStack
         {
             get
@@ -383,9 +416,27 @@ namespace ProteinUnderground.Regime
                 lines.Add($"Fines {Percent(d.FineMultiplier)}");
             if (d.PackFeePerStack > 0)
                 lines.Add($"Packing costs ${d.PackFeePerStack} per stack (blender licence)");
+            if (!Mathf.Approximately(d.NoiseMultiplier, 1f))
+                lines.Add(d.NoiseMultiplier < 1f ? "The blender is hard to hear" : "The blender carries further");
+            if (!Mathf.Approximately(d.OrderChanceMultiplier, 1f))
+                lines.Add(d.OrderChanceMultiplier < 1f ? $"Fewer orders ({Percent(d.OrderChanceMultiplier)})" : $"More orders ({Percent(d.OrderChanceMultiplier)})");
             if (lines.Count == 0)
                 lines.Add("No effect whatsoever. Smile anyway.");
             return lines;
+        }
+
+        /// <summary>Whether Clerk Parsnip will lose a decree's paperwork (0.1.33): once per decree, for a price, from a rank.</summary>
+        public static RepealResult CheckRepeal(bool usedSinceLastDecree, int rank, int minRank, bool isActive, int cash, int cost)
+        {
+            if (rank < minRank)
+                return RepealResult.RankTooLow;
+            if (!isActive)
+                return RepealResult.NotActive;
+            if (usedSinceLastDecree)
+                return RepealResult.AlreadyUsed;
+            if (cash < cost)
+                return RepealResult.TooPoor;
+            return RepealResult.Ok;
         }
 
         static string Percent(float multiplier)

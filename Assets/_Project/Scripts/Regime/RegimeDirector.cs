@@ -24,6 +24,8 @@ namespace ProteinUnderground.Regime
         readonly NetworkVariable<int> m_RecentArrests = new NetworkVariable<int>();
         // Today's street event (0.1.33), an index into the settings' list or -1. Picked by the day director with the trend.
         readonly NetworkVariable<int> m_Event = new NetworkVariable<int>(StreetEventRules.None);
+        // Clerk Parsnip (0.1.33): one lost decree per decree. Not saved: a loaded game can bribe him again.
+        readonly NetworkVariable<bool> m_RepealUsed = new NetworkVariable<bool>();
 
         // Host only.
         readonly TeamActivity m_Activity = new TeamActivity();
@@ -42,6 +44,12 @@ namespace ProteinUnderground.Regime
         public int ActiveCount => m_Active != null ? m_Active.Count : 0;
         public int RecentArrests => m_RecentArrests.Value;
         public TeamActivity Activity => m_Activity;
+
+        /// <summary>Whether Clerk Parsnip has already lost a decree since the last one came in.</summary>
+        public bool RepealUsed => m_RepealUsed.Value;
+
+        /// <summary>Raised on the client that asked Clerk Parsnip, with his answer.</summary>
+        public static event Action<RepealResult> RepealAnswered;
 
         /// <summary>Today's street event, or null.</summary>
         public StreetEvent Event =>
@@ -211,6 +219,44 @@ namespace ProteinUnderground.Regime
             RegimeRules.Enact(active, decree, m_Settings.MaxActive);
             ServerSetActive(active);
             m_LastPicked.Value = decree;
+            m_RepealUsed.Value = false; // a new decree: Clerk Parsnip takes envelopes again
+        }
+
+        /// <summary>Asks Clerk Parsnip to lose an active decree's paperwork, for an envelope of crew cash.</summary>
+        public void RequestRepeal(int decree) => RepealRpc(decree);
+
+        [Rpc(SendTo.Server)]
+        void RepealRpc(int decree, RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var state = GameState.Instance;
+            var active = ActiveIndices();
+            var progress = Progress.ProgressDirector.Instance;
+            var result = m_Settings == null || state == null ? RepealResult.NotActive
+                : RegimeRules.CheckRepeal(m_RepealUsed.Value, progress != null ? progress.Rank : 0, m_Settings.RepealRank,
+                    active.Contains(decree), state.Cash, m_Settings.RepealCost);
+            if (result == RepealResult.Ok && state.TrySpend(m_Settings.RepealCost))
+            {
+                active.Remove(decree);
+                ServerSetActive(active);
+                m_RepealUsed.Value = true;
+                Debug.Log($"[Regime] Clerk Parsnip loses the paperwork for '{GetDecree(decree).DisplayName}' (${m_Settings.RepealCost}).");
+                RepealedRpc(decree);
+            }
+            else if (result == RepealResult.Ok)
+                result = RepealResult.TooPoor;
+            RepealAnswerRpc(result, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void RepealAnswerRpc(RepealResult result, RpcParams rpcParams) => RepealAnswered?.Invoke(result);
+
+        [Rpc(SendTo.Everyone)]
+        void RepealedRpc(int decree)
+        {
+            var d = GetDecree(decree);
+            if (d != null && m_Settings != null && GameState.Instance != null)
+                UI.PhoneController.PushLocalText(m_Settings.ClerkName, m_Settings.RepealText.Replace("{decree}", d.DisplayName), GameState.Instance.Now);
         }
 
         List<int> ActiveIndices()
