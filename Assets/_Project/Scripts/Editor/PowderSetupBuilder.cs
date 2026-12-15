@@ -68,6 +68,9 @@ namespace ProteinUnderground.Editor
                 p.MaxStack = 4;
                 p.IsContraband = true;
                 p.HeatWeight = 1.5f;
+                p.BuyerMuscle = 10f;
+                p.BuyerRetentionHours = 36f;
+                p.BuyerFadePerHour = 0.5f;
                 p.UiColor = new Color(0.96f, 0.82f, 0.5f);
             });
             if (!catalog.Products.Contains(powder))

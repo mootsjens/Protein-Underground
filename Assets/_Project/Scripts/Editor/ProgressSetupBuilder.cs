@@ -122,6 +122,9 @@ namespace ProteinUnderground.Editor
                 p.UiColor = new Color(0.95f, 0.9f, 0.75f);
                 p.IsContraband = true;
                 p.HeatWeight = 2f;
+                p.BuyerMuscle = 14f;
+                p.BuyerRetentionHours = 48f;
+                p.BuyerFadePerHour = 0.4f;
             });
 
         static ProductDefinition CreateKaleBagWrapper() =>

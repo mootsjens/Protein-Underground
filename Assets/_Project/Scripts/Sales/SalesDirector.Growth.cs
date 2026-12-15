@@ -7,21 +7,40 @@ using UnityEngine;
 
 namespace ProteinUnderground.Sales
 {
-    /// <summary>How fast buyers grow from your product and how fast it fades once they run out.</summary>
+    /// <summary>What one purchase does to a buyer: how much muscle, how long it lasts, how fast it fades.</summary>
+    public readonly struct BuyerDose
+    {
+        public readonly float Gain;
+        public readonly float RetentionHours;
+        public readonly float FadePerHour;
+
+        public BuyerDose(float gain, float retentionHours, float fadePerHour)
+        {
+            Gain = Mathf.Max(0f, gain);
+            RetentionHours = Mathf.Max(0f, retentionHours);
+            FadePerHour = Mathf.Max(0f, fadePerHour);
+        }
+
+        public static BuyerDose For(ProductDefinition product, int quantity) => product == null
+            ? default
+            : new BuyerDose(product.BuyerMuscle * Mathf.Max(0, quantity), product.BuyerRetentionHours, product.BuyerFadePerHour);
+    }
+
+    /// <summary>How fast buyers grow, and the retention used for records saved before products had their own.</summary>
     public readonly struct BuyerGrowthRates
     {
         public readonly float PerHour;
-        public readonly float GraceHours;
-        public readonly float ShrinkPerHour;
+        public readonly float LegacyRetentionHours;
+        public readonly float LegacyFadePerHour;
 
-        public BuyerGrowthRates(float perHour, float graceHours, float shrinkPerHour)
+        public BuyerGrowthRates(float perHour, float legacyRetentionHours = 24f, float legacyFadePerHour = 0.5f)
         {
             PerHour = Mathf.Max(0.01f, perHour);
-            GraceHours = Mathf.Max(0f, graceHours);
-            ShrinkPerHour = Mathf.Max(0f, shrinkPerHour);
+            LegacyRetentionHours = Mathf.Max(0f, legacyRetentionHours);
+            LegacyFadePerHour = Mathf.Max(0f, legacyFadePerHour);
         }
 
-        public static readonly BuyerGrowthRates Default = new BuyerGrowthRates(2f, 24f, 0.5f);
+        public static readonly BuyerGrowthRates Default = new BuyerGrowthRates(2f);
 
         /// <summary>The scene's muscle tuning, or the defaults when there is none (tests, editor previews).</summary>
         public static BuyerGrowthRates Current
@@ -29,13 +48,14 @@ namespace ProteinUnderground.Sales
             get
             {
                 var s = MuscleConfig.Settings;
-                return s == null ? Default : new BuyerGrowthRates(s.BuyerGrowthPerHour, s.BuyerShrinkGraceHours, s.BuyerShrinkPerHour);
+                return s == null ? Default : new BuyerGrowthRates(s.BuyerGrowthPerHour);
             }
         }
     }
 
     // One record per buyer. Replicate purchases, then evaluate them against the shared game clock.
-    // A purchase raises Target; the buyer grows towards it, keeps it for a grace period, then shrinks back to 0.
+    // A purchase raises Target; the buyer grows towards it, keeps it for Retention hours, then fades by Fade per hour.
+    // Retention and Fade are the purchases' values blended by how much muscle each one is responsible for.
     [Serializable]
     public struct BuyerGrowth : INetworkSerializable, IEquatable<BuyerGrowth>
     {
@@ -45,16 +65,22 @@ namespace ProteinUnderground.Sales
         public float Earned;
         public float Target;
         public double Since;
+        public float Retention;
+        public float Fade;
+        /// <summary>False on records from saves made before products had their own retention.</summary>
+        public bool HasRetention;
 
         // Customer indices are non-negative. Citizens occupy a separate range starting at -1.
         public static int CitizenKey(int index) => ~index;
 
         public bool IsCustomer => Buyer >= 0;
 
+        float RetentionHours(in BuyerGrowthRates r) => HasRetention ? Retention : r.LegacyRetentionHours;
+        float FadePerHour(in BuyerGrowthRates r) => HasRetention ? Fade : r.LegacyFadePerHour;
         double GrowHours(in BuyerGrowthRates r) => Math.Max(0f, Target - Earned) / r.PerHour;
 
         /// <summary>Game time (days) at which the buyer starts to lose what you sold them.</summary>
-        public double ShrinkStartsAt(in BuyerGrowthRates r) => Since + (GrowHours(r) + r.GraceHours) / 24d;
+        public double ShrinkStartsAt(in BuyerGrowthRates r) => Since + (GrowHours(r) + RetentionHours(r)) / 24d;
 
         public float At(double now) => At(now, BuyerGrowthRates.Current);
 
@@ -65,24 +91,30 @@ namespace ProteinUnderground.Sales
             if (hours <= grow)
                 return Mathf.Min(Max, Earned + (float)hours * r.PerHour);
             float peak = Mathf.Min(Max, Mathf.Max(Earned, Target));
-            double idle = hours - grow - r.GraceHours;
-            return idle <= 0 ? peak : Mathf.Max(0f, peak - (float)idle * r.ShrinkPerHour);
+            double idle = hours - grow - RetentionHours(r);
+            return idle <= 0 ? peak : Mathf.Max(0f, peak - (float)idle * FadePerHour(r));
         }
 
         /// <summary>Growth still to come from earlier purchases.</summary>
         public float Pending(double now, in BuyerGrowthRates r) =>
             (now - Since) * 24d < GrowHours(r) ? Mathf.Max(0f, Target - At(now, r)) : 0f;
 
-        public void Purchase(double now, float gain) => Purchase(now, gain, BuyerGrowthRates.Current);
+        public void Purchase(double now, in BuyerDose dose) => Purchase(now, dose, BuyerGrowthRates.Current);
 
-        public void Purchase(double now, float gain, in BuyerGrowthRates r)
+        public void Purchase(double now, in BuyerDose dose, in BuyerGrowthRates r)
         {
-            if (gain <= 0) return;
+            if (dose.Gain <= 0) return;
             float current = At(now, r);
             float pending = Pending(now, r);
+            // Blend retention by the muscle each source accounts for, so a tub of whey on top of a litre of milk mostly lasts like whey.
+            float held = current + pending;
+            float total = held + dose.Gain;
+            Retention = (RetentionHours(r) * held + dose.RetentionHours * dose.Gain) / total;
+            Fade = (FadePerHour(r) * held + dose.FadePerHour * dose.Gain) / total;
+            HasRetention = true;
             Earned = current;
             Since = now;
-            Target = Mathf.Min(Max, current + pending + gain);
+            Target = Mathf.Min(Max, total);
         }
 
         /// <summary>Officers took their supply and put them on a celery plan: lose a share and start fading at once.</summary>
@@ -90,7 +122,7 @@ namespace ProteinUnderground.Sales
         {
             float kept = At(now, r) * (1f - Mathf.Clamp01(shareLost));
             Earned = Target = kept;
-            Since = now - r.GraceHours / 24d;
+            Since = now - RetentionHours(r) / 24d;
         }
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -99,10 +131,14 @@ namespace ProteinUnderground.Sales
             serializer.SerializeValue(ref Earned);
             serializer.SerializeValue(ref Target);
             serializer.SerializeValue(ref Since);
+            serializer.SerializeValue(ref Retention);
+            serializer.SerializeValue(ref Fade);
+            serializer.SerializeValue(ref HasRetention);
         }
 
         public bool Equals(BuyerGrowth other) => Buyer == other.Buyer && Earned == other.Earned
-            && Target == other.Target && Since == other.Since;
+            && Target == other.Target && Since == other.Since && Retention == other.Retention
+            && Fade == other.Fade && HasRetention == other.HasRetention;
     }
 
     /// <summary>Muscle economy: what big buyers cost you in heat. Pure, so it can be tested.</summary>
@@ -147,9 +183,7 @@ namespace ProteinUnderground.Sales
             int buyer = citizen ? BuyerGrowth.CitizenKey(citizen.CitizenIndex) : customer;
             int index = GrowthIndex(buyer);
             var growth = index < 0 ? new BuyerGrowth { Buyer = buyer } : m_Growth[index];
-            var tuning = MuscleConfig.Settings;
-            float perUnit = tuning?.GainFor(product)?.Gain ?? tuning?.DefaultConsumeGain ?? 1f;
-            growth.Purchase(now, 4f * quantity * perUnit, BuyerGrowthRates.Current);
+            growth.Purchase(now, BuyerDose.For(product, quantity), BuyerGrowthRates.Current);
             if (index < 0) m_Growth.Add(growth);
             else m_Growth[index] = growth;
         }

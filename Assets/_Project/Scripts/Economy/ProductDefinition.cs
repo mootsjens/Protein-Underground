@@ -32,6 +32,14 @@ namespace ProteinUnderground.Economy
         [Tooltip("Heat from a deal in this product is multiplied by this (whey draws more attention than eggs).")]
         [Min(0f)] public float HeatWeight = 1f;
 
+        [Header("Buyers (contraband you sell)")]
+        [Tooltip("Muscle a customer or citizen gains from one unit (whey builds more than milk).")]
+        [Min(0f)] public float BuyerMuscle = 4f;
+        [Tooltip("Game hours a buyer keeps those gains after using it up.")]
+        [Min(0f)] public float BuyerRetentionHours = 24f;
+        [Tooltip("Muscle per game hour a buyer loses after that.")]
+        [Min(0f)] public float BuyerFadePerHour = 0.5f;
+
         /// <summary>Shelf lives this long count as never spoiling (whey).</summary>
         public bool NeverSpoils => ShelfLifeDays >= 1000f;
 

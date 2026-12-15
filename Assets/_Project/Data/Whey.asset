@@ -25,3 +25,6 @@ MonoBehaviour:
   UiColor: {r: 0.95, g: 0.9, b: 0.75, a: 1}
   IsContraband: 1
   HeatWeight: 2
+  BuyerMuscle: 14
+  BuyerRetentionHours: 48
+  BuyerFadePerHour: 0.4

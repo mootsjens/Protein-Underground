@@ -15,13 +15,24 @@ Call `npc.SetMuscle(75f)` to change the base physique. Call `npc.Refresh()` afte
 
 ## Customer growth
 
-Successful handoffs, runner deliveries and street sales add growth to the buyer. Each unit of edible contraband adds four times its configured consumption gain. The buyer grows by **Buyer Growth Per Hour** (2) until they have used up the purchase. Repeat sales add to what is still to come and to what is left. The combined physique caps at 100.
+Successful handoffs, runner deliveries and street sales add growth to the buyer. How much depends on the product: each product has **Buyer Muscle** per unit. The buyer grows by **Buyer Growth Per Hour** (2, on Muscle Settings) until they have used up the purchase. Repeat sales add to what is still to come and to what is left. The combined physique caps at 100.
+
+| Product | Muscle per unit | Kept for | Then fades per hour |
+| --- | --- | --- | --- |
+| Milk (litre) | 3 | 12 h | 0.8 |
+| Eggs (dozen) | 6 | 24 h | 0.5 |
+| Protein shake (bottle) | 5 | 16 h | 0.7 |
+| Protein bars (pack) | 4 | 30 h | 0.4 |
+| Homemade powder (tub) | 10 | 36 h | 0.5 |
+| Whey (tub) | 14 | 48 h | 0.4 |
+
+New products start at 4 / 24 h / 0.5. Change them in each product's **Buyers** section.
 
 The Inspector shows the authored base. SalesDirector saves and replicates the bonus separately, including growth still pending. Older saves start with zero bonus.
 
 ### Muscle economy
 
-Gains from your product do not last. Once a buyer has used up their supply, they keep the size for **Buyer Shrink Grace Hours** (24), then lose **Buyer Shrink Per Hour** (0.5) until they are back to their own build. A customer texts you when the fading starts. These three values live on Muscle Settings.
+Gains from your product do not last. Once a buyer has used up their supply, they keep the size for the product's **Buyer Retention Hours**, then lose **Buyer Fade Per Hour** until they are back to their own build. When a buyer has had several products, these are blended by how much muscle each one gave, so a tub of whey on top of a litre of milk mostly lasts like whey. A customer texts you when the fading starts.
 
 Big buyers are also evidence. Each buyer with more bonus muscle than **Conspicuous Bonus** (30) adds district heat every game hour, up to **Conspicuous Heat Per Hour** (0.6) at 100. Above **Question Bonus** (60), officers can stop them, with up to **Question Chance Per Hour** (3%) at 100. A questioned buyer loses **Question Bonus Lost** (half) of their gains and starts fading at once, the district gains **Question Heat** (8), and a customer texts you about it. These values live on Heat Settings. The rules are in `BuyerGrowth` and `BuyerGrowthRules` in `SalesDirector.Growth.cs`.
 
