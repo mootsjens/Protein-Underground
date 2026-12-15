@@ -523,3 +523,9 @@ the view waits for the change before showing the next carton.
 - Each machine decides Ron's briefings, calls and the Ministry text locally from the plan, like his other tips.
 - The host's own choice decides the host-side parts: `SalesDirector` lets Kevin text first, and `HeatDirector` goes easy on searches. A guest who skipped the story still gets those if the host didn't.
 - No RPCs changed, so 0.1.30 and 0.1.31 can play together, but the host's version decides how the first day plays.
+
+## Story chapters (0.1.32)
+
+- Nothing new is synced or saved. Each machine works out the chapter from synced state: the loan, the rank, upgrades, the blender's brand and the runner count.
+- Ron's chapter texts and Minister Thyme's broadcasts (`BroadcastController.ShowSpecial`) are local, like Ron's tips. A player who first sees the chapters in a loaded game gets no fanfare for chapters already done.
+- New ranks and `MaxRunnersByRank` are data only. Host and guests should run the same build so their rank names agree.

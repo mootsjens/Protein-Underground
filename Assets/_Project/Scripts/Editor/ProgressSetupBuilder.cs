@@ -262,6 +262,25 @@ namespace ProteinUnderground.Editor
                     Slogan = "ONE SCOOP TOO MANY IS ONE SCOOP TOO FAR!\n(You have had several.)",
                     Unlocks = "A forged checkpoint permit on the board\nBragging rights in the Burrows",
                 },
+                // 0.1.32: ranks past Supplier, for the story's later chapters.
+                new RankDefinition
+                {
+                    Name = "Distributor", Threshold = 500,
+                    Slogan = "PROTEIN IS A GATEWAY NUTRIENT!\n(The gateway is now wide open.)",
+                    Unlocks = "A third runner",
+                },
+                new RankDefinition
+                {
+                    Name = "Kingpin", Threshold = 1000,
+                    Slogan = "A STRONG CITIZEN IS A SUSPICIOUS CITIZEN!\n(You are extremely suspicious.)",
+                    Unlocks = "A fourth runner\nMinister Thyme's personal attention",
+                },
+                new RankDefinition
+                {
+                    Name = "Liberator", Threshold = 2000,
+                    Slogan = "THERE IS NO RESISTANCE!\n(Please ignore the resistance.)",
+                    Unlocks = "The town is ready to listen",
+                },
             };
             s.GuiltTrips = new[]
             {

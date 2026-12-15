@@ -75,6 +75,78 @@ MonoBehaviour:
   AteLine: Feel that? That's what they banned.
   NigelLine: Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel.
     He writes things down.
+  ChapterGapMinutes: 20
+  ThymeName: 'MINISTER BASIL THYME · NUTRITION ENFORCEMENT'
+  StorySoFarDone: 'Protein Liberation Day is coming. Stay strong.'
+  Chapters:
+  - Title: 'THE LOCK-UP'
+    Intro: ''
+    Goals:
+    - Kind: 0
+      Value: 0
+      UpgradeId: ''
+      Text: 'Pay back my $500'
+    - Kind: 1
+      Value: 1
+      UpgradeId: ''
+      Text: 'Become a Hustler'
+    - Kind: 2
+      Value: 0
+      UpgradeId: 'garage'
+      Text: 'Buy the big garage'
+    Outro: 'A garage. A name on the street. And a Minister who''s heard it. Turn on the telly.'
+    BroadcastTitle: 'A WORD ABOUT GAINS'
+    BroadcastText: 'Citizens. A so-called Protein Pimpernel has been seen in the Burrows. If your neighbour looks rested, strong or happy, call the Ministry. Happiness is not a crime. Yet.'
+    BroadcastSlogan: 'STAY WEAK. STAY COMPLIANT.'
+  - Title: 'THE GARAGE'
+    Intro: 'Garage is yours. Now make something nobody else has.'
+    Goals:
+    - Kind: 2
+      Value: 0
+      UpgradeId: 'blender'
+      Text: 'Get a blender in the garage'
+    - Kind: 3
+      Value: 0
+      UpgradeId: ''
+      Text: 'Name your own brand on Flexlist'
+    - Kind: 1
+      Value: 2
+      UpgradeId: ''
+      Text: 'Become a Supplier'
+    Outro: 'Supplier. Your brand''s the talk of gyms that don''t exist any more. He''s on again.'
+    BroadcastTitle: 'CONTAMINATED POWDER'
+    BroadcastText: 'Illegal powder sold as {brand} has been found in a school locker. Ministry tests show it is delicious. That is the problem. Report all deliciousness.'
+    BroadcastSlogan: 'ONE SCOOP TOO MANY IS ONE SCOOP TOO FAR!'
+  - Title: 'THE NETWORK'
+    Intro: 'You can''t carry a town on your own back. Hire people. Pay them. Mostly.'
+    Goals:
+    - Kind: 4
+      Value: 2
+      UpgradeId: ''
+      Text: 'Have two runners working for you'
+    - Kind: 1
+      Value: 3
+      UpgradeId: ''
+      Text: 'Become a Distributor'
+    - Kind: 1
+      Value: 4
+      UpgradeId: ''
+      Text: 'Become a Kingpin'
+    Outro: 'Kingpin. Thyme''s got your face on his dartboard. That''s how you know it''s working.'
+    BroadcastTitle: 'OPERATION LETTUCE CURTAIN'
+    BroadcastText: 'From today the Ministry watches every street, every fridge and every suspiciously large forearm. The Protein Pimpernel will be found. Have a nice day.'
+    BroadcastSlogan: 'MEAT IS DEFEAT!'
+  - Title: 'THE RESISTANCE'
+    Intro: 'The town''s listening now. Let''s give them something to hear.'
+    Goals:
+    - Kind: 1
+      Value: 5
+      UpgradeId: ''
+      Text: 'Become a Liberator'
+    Outro: 'Liberator. The whole town knows your name, and half of it can bench Thyme. Get ready, partner.'
+    BroadcastTitle: 'A PERFECTLY NORMAL ANNOUNCEMENT'
+    BroadcastText: 'The Ministry is aware of rumours about a so-called Protein Liberation Day. There is no such day. Please stop flexing at the cameras.'
+    BroadcastSlogan: 'REAL CITIZENS EAT THEIR GREENS!'
   DecreeLines:
   - 'New decree: {decree}. Kale''s scared of you. Take it as a compliment.'
   - '{decree}? She''s making it up as she goes. So are we. Adapt.'

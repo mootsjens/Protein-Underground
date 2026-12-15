@@ -105,6 +105,8 @@ namespace ProteinUnderground.Powder
             ? m_Settings.Flavours[BlendRules.CleanFlavour(m_Flavour.Value, m_Settings)] : null;
         public string Brand => m_Brand.Value.Length > 0 ? m_Brand.Value.ToString() : m_Settings != null ? m_Settings.DefaultBrand : string.Empty;
         public int TubsMade => m_TubsMade.Value;
+        /// <summary>The crew has named its own brand on Flexlist (a story goal, 0.1.32).</summary>
+        public bool HasBrand => m_Brand.Value.Length > 0;
 
         /// <summary>Everything the blender makes: powder first, then the settings' recipes (0.1.24).</summary>
         public BlendRecipe[] Recipes

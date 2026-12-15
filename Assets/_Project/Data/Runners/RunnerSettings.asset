@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 241fde509e5e0b84a86203c2efd90d96, type: 3}
   m_Name: RunnerSettings
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Runners.RunnerSettings
-  MaxRunnersByRank: 000000000100000002000000i
+  MaxRunnersByRank: 000000000100000002000000030000000400000004000000
   OfferLoyalty: 60
   OfferRank: 1
   FireLoyaltyLoss: 10

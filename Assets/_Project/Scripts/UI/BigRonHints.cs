@@ -65,6 +65,13 @@ namespace ProteinUnderground.UI
         double m_DareAt = double.MaxValue, m_EatAt = double.MaxValue;
         bool m_DareSent, m_EatSent, m_Ate, m_Repped, m_AteReplied, m_RepReplied;
         string m_Reply; // Ron's answer to something the player just did (a set on his bench, eating an egg)
+
+        // Story chapters (0.1.32), after the first sale.
+        int m_LastChapter = -1;    // the chapter this player last saw; -1 until the chapters show in this game
+        int m_LastChapterDone = -1;
+        string m_ChapterIntro;
+        double m_ChapterIntroAt;
+        Func<string, bool> m_OwnsUpgrade;
         double m_NigelAt = double.MaxValue;
         GuideObservation m_Last;
 
@@ -107,6 +114,8 @@ namespace ProteinUnderground.UI
                 m_DareAt = m_EatAt = double.MaxValue;
                 m_DareSent = m_EatSent = m_Ate = m_Repped = m_AteReplied = m_RepReplied = false;
                 m_Reply = null;
+                m_LastChapter = m_LastChapterDone = -1;
+                m_ChapterIntro = null;
             }
             if (!inGame)
                 return;
@@ -128,6 +137,8 @@ namespace ProteinUnderground.UI
 
             var canSend = m_Guide == null || GuideRules.CanSend(PhoneController.UnreadFrom(m_Sender), state.Now, m_LastSentAt, m_Guide.PatienceMinutes);
             if (m_StoryThisGame ? UpdateStory(state, plan, observation) : SendWelcome(state, canSend))
+                return;
+            if (UpdateChapters(state, plan))
                 return;
             if (m_Guide == null || !canSend)
                 return;
@@ -239,6 +250,114 @@ namespace ProteinUnderground.UI
                 return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// The story's chapters (0.1.32): when the crew finishes one, Ron says so, Minister Thyme goes on TV, and a little later
+        /// Ron starts the next. What was already done when this player first sees the chapters (a loaded game) passes quietly.
+        /// </summary>
+        bool UpdateChapters(GameState state, PlanStep plan)
+        {
+            var chapters = m_Guide != null ? m_Guide.Chapters : null;
+            if (chapters == null || chapters.Length == 0 || !ChapterRules.Showing(plan))
+                return false;
+            var progress = ReadChapterProgress();
+            var current = ChapterRules.Current(chapters, progress);
+            var done = current < chapters.Length ? ChapterRules.DoneCount(chapters[current], progress) : 0;
+            if (current != m_LastChapter || done != m_LastChapterDone)
+                PhoneController.Refresh();
+            m_LastChapterDone = done;
+            if (m_LastChapter < 0 || current < m_LastChapter)
+            {
+                // First look in this game, or a rank lost to an arrest: no fanfare.
+                m_LastChapter = current;
+                return false;
+            }
+            var now = state.Now;
+            if (current > m_LastChapter)
+            {
+                var ended = chapters[m_LastChapter];
+                m_LastChapter++; // one chapter at a time
+                var brand = Powder.BlendDirector.Instance != null ? Powder.BlendDirector.Instance.Brand : string.Empty;
+                Send(ChapterRules.Fill(ended.Outro, brand), now);
+                if (!string.IsNullOrEmpty(ended.BroadcastTitle))
+                    BroadcastController.ShowSpecial(m_Guide.ThymeName, ended.BroadcastTitle, ChapterRules.Fill(ended.BroadcastText, brand), ended.BroadcastSlogan);
+                m_ChapterIntro = m_LastChapter < chapters.Length ? chapters[m_LastChapter].Intro : null;
+                m_ChapterIntroAt = now + m_Guide.ChapterGapMinutes / 1440.0;
+                return true;
+            }
+            if (m_ChapterIntro != null && now >= m_ChapterIntroAt)
+            {
+                Send(m_ChapterIntro, now);
+                m_ChapterIntro = null;
+                return true;
+            }
+            return false;
+        }
+
+        ChapterProgress ReadChapterProgress()
+        {
+            var progress = ProgressDirector.Instance;
+            var blend = Powder.BlendDirector.Instance;
+            var runners = Runners.RunnerDirector.Instance;
+            m_OwnsUpgrade ??= OwnsUpgrade;
+            return new ChapterProgress
+            {
+                LoanPaid = progress != null && progress.LoanPaidOff,
+                Rank = progress != null ? progress.Rank : 0,
+                HasBrand = blend != null && blend.IsSpawned && blend.HasBrand,
+                Runners = runners != null && runners.IsSpawned ? runners.Count : 0,
+                Owns = m_OwnsUpgrade,
+            };
+        }
+
+        static bool OwnsUpgrade(string id)
+        {
+            var progress = ProgressDirector.Instance;
+            var upgrades = progress != null && progress.Settings != null ? progress.Settings.Upgrades : null;
+            if (upgrades == null)
+                return false;
+            for (var i = 0; i < upgrades.Count; i++)
+            {
+                if (upgrades[i] != null && upgrades[i].Id == id)
+                    return progress.Owns(i);
+            }
+            return false;
+        }
+
+        /// <summary>The current chapter at the end of Ron's chat, in place of the plan, once the first sale is made.</summary>
+        VisualElement BuildChapterCard()
+        {
+            var chapters = m_Guide.Chapters;
+            var progress = ReadChapterProgress();
+            var current = ChapterRules.Current(chapters, progress);
+            var card = new VisualElement();
+            card.AddToClassList("plan-card");
+            if (current >= chapters.Length)
+            {
+                var end = new Label("THE STORY SO FAR");
+                end.AddToClassList("plan-title");
+                card.Add(end);
+                var line = new Label(m_Guide.StorySoFarDone);
+                line.AddToClassList("plan-step");
+                line.AddToClassList("plan-step--done");
+                card.Add(line);
+                return card;
+            }
+            var chapter = chapters[current];
+            var goals = chapter.Goals ?? new ChapterGoal[0];
+            var title = new Label($"CHAPTER {current + 1} · {chapter.Title}  ·  {ChapterRules.DoneCount(chapter, progress)}/{goals.Length}");
+            title.AddToClassList("plan-title");
+            card.Add(title);
+            foreach (var goal in goals)
+            {
+                var done = ChapterRules.IsDone(goal, progress);
+                var line = new Label($"{(done ? "✓" : "•")}  {goal.Text}");
+                line.AddToClassList("plan-step");
+                line.EnableInClassList("plan-step--done", done);
+                card.Add(line);
+            }
+            return card;
         }
 
         static float NearestOfficer()
@@ -418,6 +537,8 @@ namespace ProteinUnderground.UI
             if (!HasPlan)
                 return null;
             var plan = ProgressDirector.Instance.Plan;
+            if (ChapterRules.Showing(plan) && m_Guide.Chapters != null && m_Guide.Chapters.Length > 0)
+                return BuildChapterCard();
             // During day one's story the plan is the job: its own title and Ron's words for the steps.
             var story = m_StoryThisGame && m_Guide.MissionSteps != null && m_Guide.MissionSteps.Length >= GuideRules.Steps.Length;
             var steps = story ? m_Guide.MissionSteps : m_Guide.PlanSteps;

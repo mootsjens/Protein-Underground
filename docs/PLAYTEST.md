@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.31-greybox)
+# Protein Underground playtest (0.1.32-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.31-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.32-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.31-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.32-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,25 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.32: the story, in chapters
+
+After your first sale, Big Ron's chat no longer shows his plan but the **chapter** you're in, with Ron's goals for it. Finish them all and Ron says so, **Minister Basil Thyme** goes on TV about you, and a little later Ron starts the next chapter.
+
+| Chapter | Ron's goals |
+|---|---|
+| 1. The Lock-Up | Pay back his $500, become a Hustler, buy the big garage |
+| 2. The Garage | Get the blender, name your own brand on Flexlist, become a Supplier |
+| 3. The Network | Have two runners, become a Distributor, become a Kingpin |
+| 4. The Resistance | Become a Liberator |
+
+The finale, Protein Liberation Day, comes in a later update.
+
+**Three new ranks:** **Distributor** at 500 reputation (a third runner), **Kingpin** at 1,000 (a fourth runner) and **Liberator** at 2,000. Each has its own Ministry slogan on the rank-up banner.
+
+Saves don't change. When you load a game, the chapters you already finished pass quietly, without Ron's texts or the TV.
+
+**Please tell us:** did the chapter goals give you something to aim for after paying Ron? Did Thyme's broadcasts come at good moments?
 
 ## New in 0.1.31: The Kevin Job
 
