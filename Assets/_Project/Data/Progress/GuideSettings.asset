@@ -76,7 +76,7 @@ MonoBehaviour:
   NigelLine: Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel.
     He writes things down.
   ChapterGapMinutes: 20
-  ThymeName: 'MINISTER BASIL THYME · NUTRITION ENFORCEMENT'
+  ThymeName: "MINISTER BASIL THYME \xB7 NUTRITION ENFORCEMENT"
   StorySoFarDone: 'Protein Liberation Day is coming. Stay strong.'
   Chapters:
   - Title: 'THE LOCK-UP'

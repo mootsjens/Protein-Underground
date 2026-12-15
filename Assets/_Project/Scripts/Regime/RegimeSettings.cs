@@ -14,6 +14,16 @@ namespace ProteinUnderground.Regime
         [Tooltip("At most this many decrees are active; the oldest expires when a new one comes.")]
         [Min(1)] public int MaxActive = 3;
 
+        [Header("Street events (0.1.33)")]
+        [Tooltip("Only add at the end: today's event is synced by position.")]
+        public List<StreetEvent> StreetEvents = new List<StreetEvent>();
+        [Tooltip("Chance of an event on a day.")]
+        [Range(0f, 1f)] public float EventChance = 0.55f;
+        [Tooltip("No events before this day (day one is the Kevin Job).")]
+        [Min(1)] public int EventFirstDay = 2;
+        [Tooltip("Who texts the morning news.")]
+        public string EventSender = "Burrows Residents";
+
         [Header("Broadcast")]
         public string ChancellorName = "Chancellor Verdana Kale";
         public string BroadcastHeader = "MINISTRY OF NUTRITION · EMERGENCY BROADCAST";

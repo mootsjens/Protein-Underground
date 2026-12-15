@@ -22,6 +22,8 @@ namespace ProteinUnderground.Regime
         NetworkList<int> m_Active;
         readonly NetworkVariable<int> m_LastPicked = new NetworkVariable<int>(-1);
         readonly NetworkVariable<int> m_RecentArrests = new NetworkVariable<int>();
+        // Today's street event (0.1.33), an index into the settings' list or -1. Picked by the day director with the trend.
+        readonly NetworkVariable<int> m_Event = new NetworkVariable<int>(StreetEventRules.None);
 
         // Host only.
         readonly TeamActivity m_Activity = new TeamActivity();
@@ -41,6 +43,10 @@ namespace ProteinUnderground.Regime
         public int RecentArrests => m_RecentArrests.Value;
         public TeamActivity Activity => m_Activity;
 
+        /// <summary>Today's street event, or null.</summary>
+        public StreetEvent Event =>
+            m_Settings != null && m_Event.Value >= 0 && m_Event.Value < m_Settings.StreetEvents.Count ? m_Settings.StreetEvents[m_Event.Value] : null;
+
         /// <summary>Raised on every peer when the active decrees change.</summary>
         public static event Action Changed;
 
@@ -57,6 +63,7 @@ namespace ProteinUnderground.Regime
         {
             Instance = this;
             m_Active.OnListChanged += OnActiveChanged;
+            m_Event.OnValueChanged += OnEventChanged;
             RebuildModifiers();
             if (IsServer)
             {
@@ -70,6 +77,7 @@ namespace ProteinUnderground.Regime
         public override void OnNetworkDespawn()
         {
             m_Active.OnListChanged -= OnActiveChanged;
+            m_Event.OnValueChanged -= OnEventChanged;
             SalesDirector.ServerSold -= OnServerSold;
             DisguiseDirector.ServerPacked -= OnServerPacked;
             HeatDirector.ServerCurfewBroken -= OnServerCurfewBroken;
@@ -94,9 +102,19 @@ namespace ProteinUnderground.Regime
             Changed?.Invoke();
         }
 
+        void OnEventChanged(int previous, int current)
+        {
+            RebuildModifiers();
+            Changed?.Invoke();
+        }
+
         void RebuildModifiers()
         {
-            s_Modifiers = new RegimeModifiers(ActiveDecrees());
+            // Today's street event counts like one more decree.
+            var decrees = ActiveDecrees();
+            if (Event != null)
+                decrees.Add(Event.AsDecree());
+            s_Modifiers = new RegimeModifiers(decrees);
             m_SlogansBuiltAt = -10f;
         }
 
@@ -208,6 +226,26 @@ namespace ProteinUnderground.Regime
             m_Active.Clear();
             foreach (var index in active)
                 m_Active.Add(index);
+        }
+
+        /// <summary>Host, each morning (and after a load): today's street event, texted to everyone when there is one.</summary>
+        public void ServerSetEvent(int index)
+        {
+            if (!IsServer || m_Settings == null)
+                return;
+            m_Event.Value = index >= 0 && index < m_Settings.StreetEvents.Count ? index : StreetEventRules.None;
+            if (m_Event.Value != StreetEventRules.None)
+                EventTextRpc(m_Event.Value);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void EventTextRpc(int index)
+        {
+            var e = m_Settings != null && index >= 0 && index < m_Settings.StreetEvents.Count ? m_Settings.StreetEvents[index] : null;
+            if (e == null || GameState.Instance == null)
+                return;
+            var normalCurfew = Days.DayDirector.Instance != null && Days.DayDirector.Instance.Settings != null ? Days.DayDirector.Instance.Settings.CurfewHour : 21f;
+            UI.PhoneController.PushLocalText(m_Settings.EventSender, StreetEventRules.Announcement(e, normalCurfew), GameState.Instance.Now);
         }
 
         /// <summary>Host: replays the broadcast for a decree (for testing).</summary>

@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.32-greybox)
+# Protein Underground playtest (0.1.33-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.32-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.33-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.32-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.33-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -55,6 +55,34 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ## What to try
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.33: street events and five new decrees
+
+**Street events.** From day 2, on about half the days something is going on in the Burrows. The **Burrows Residents** group chat texts you about it in the morning, with what it means in brackets. It lasts the day.
+
+| Event | What it does |
+|---|---|
+| Kale Pride Parade | 2 more officers out, but they're friendlier (busy waving flags) |
+| Drizzle | Officers are friendlier (they're under the bakery awning) |
+| Quota Day | Fines +75%, officers jumpier |
+| Rookie Training | 1 more officer out, officers jumpier |
+| Kale Sale | Co-op packaging 40% off: a good day to stock up |
+| Hen Strike | Eggs cost 40% more at Edda's, and she sells fewer |
+| Minister's Birthday | Curfew at 20:00 |
+
+**New decrees** the Chancellor can pick:
+
+| Decree | Effect | More likely after |
+|---|---|---|
+| Egg-Shaped Objects Ordinance | Officers search harder for eggs | Selling eggs |
+| Lentil Levy | Co-op packaging costs 50% more | Packing a lot |
+| Citizen Informant Bounty | Officers are jumpier | Doing many deals |
+| Sleeve Mandate | Fines +50% | Arrests |
+| Powder Registry | Officers search harder for whey | Selling whey |
+
+Saves don't change. A loaded game gets the same event for that day.
+
+**Please tell us:** did an event ever change your plan for the day? Is any of them never worth noticing?
 
 ## New in 0.1.32: the story, in chapters
 

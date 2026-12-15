@@ -19,8 +19,93 @@ MonoBehaviour:
   - {fileID: 11400000, guid: af15f6eabd04d9344a95ff0b2f7a1387, type: 2}
   - {fileID: 11400000, guid: 74fa770d721cfba4ab99fa82791c943a, type: 2}
   - {fileID: 11400000, guid: f4f20bd0a4e68644b80a546a2b18a3be, type: 2}
+  - {fileID: 11400000, guid: de1ed45ce4d24694a48a722e3fec6192, type: 2}
+  - {fileID: 11400000, guid: a26f5b6dd20f4d049dbcc11e9cb82d55, type: 2}
+  - {fileID: 11400000, guid: 48010fcdb58844dc9a33d877c6446d9b, type: 2}
+  - {fileID: 11400000, guid: 521ae96fc2d1415780b0bcdfeec9ac8f, type: 2}
+  - {fileID: 11400000, guid: e8da6b8e1ffe499482bf9b862bd43516, type: 2}
   DecreeEveryDays: 3
   MaxActive: 3
+  StreetEvents:
+  - Id: parade
+    Title: 'Kale Pride Parade'
+    Text: 'Reminder: the Kale Pride Parade is on today!! The Ministry wants ''maximum enthusiasm''. More officers out, but they''re busy waving flags.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 2
+    SuspicionMultiplier: 0.75
+    FineMultiplier: 1
+  - Id: drizzle
+    Title: 'Drizzle'
+    Text: 'It''s drizzling. The officers are all standing under the bakery awning again.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 0.7
+    FineMultiplier: 1
+  - Id: quota_day
+    Title: 'Quota Day'
+    Text: 'Last day of the month at the Ministry. Officers have quotas. Linda got fined for walking too confidently.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1.2
+    FineMultiplier: 1.75
+  - Id: rookies
+    Title: 'Rookie Training'
+    Text: 'The Ministry academy is doing street training today. Lots of nervous young officers. One of them searched a pigeon.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 1
+    SuspicionMultiplier: 1.3
+    FineMultiplier: 1
+  - Id: kale_sale
+    Title: 'Kale Sale'
+    Text: 'KALE SALE at the Co-op!! Everything green 40% off today. Fern looks exhausted.'
+    ProductEffects: []
+    CoverEffects:
+    - Cover: {fileID: 11400000, guid: 6be97ba6c5f9d6147805e60f92729074, type: 2}
+      FlagPerUseMultiplier: 1
+      PriceMultiplier: 0.6
+    - Cover: {fileID: 11400000, guid: bd3c74a06bb81b743bc8127ef228cd7f, type: 2}
+      FlagPerUseMultiplier: 1
+      PriceMultiplier: 0.6
+    - Cover: {fileID: 11400000, guid: 6135ac227ce15aa498aecc3339399071, type: 2}
+      FlagPerUseMultiplier: 1
+      PriceMultiplier: 0.6
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+  - Id: hen_strike
+    Title: 'Hen Strike'
+    Text: 'Granny Edda says her hens are on strike. Something about being photographed for the register. Eggs are scarce today.'
+    ProductEffects:
+    - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+      BuyPriceMultiplier: 1.4
+      DailyLimitChange: -1
+      SearchMultiplier: 1
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+  - Id: birthday
+    Title: 'Minister''s Birthday'
+    Text: 'It''s Minister Thyme''s birthday. Curfew is at 20:00 ''so the officers can go to the party''. There will be no cake. Cake is a gateway dessert.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: 20
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+  EventChance: 0.55
+  EventFirstDay: 2
+  EventSender: Burrows Residents
   ChancellorName: Chancellor Verdana Kale
   BroadcastHeader: "MINISTRY OF NUTRITION \xB7 EMERGENCY BROADCAST"
   DismissText: UNDERSTOOD, CHANCELLOR

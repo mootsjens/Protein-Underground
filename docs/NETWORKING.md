@@ -529,3 +529,9 @@ the view waits for the change before showing the next carton.
 - Nothing new is synced or saved. Each machine works out the chapter from synced state: the loan, the rank, upgrades, the blender's brand and the runner count.
 - Ron's chapter texts and Minister Thyme's broadcasts (`BroadcastController.ShowSpecial`) are local, like Ron's tips. A player who first sees the chapters in a loaded game gets no fanfare for chapters already done.
 - New ranks and `MaxRunnersByRank` are data only. Host and guests should run the same build so their rank names agree.
+
+## Street events (0.1.33)
+
+- `RegimeDirector` syncs today's event as an index into `RegimeSettings.StreetEvents` (-1: none). Every peer adds it to `RegimeModifiers` as one more decree (`StreetEvent.AsDecree`).
+- The host picks it each morning in `DayDirector.ServerUpdateDemand`, from the same saved seed as the trend, so nothing new is saved and a load gets the same event. `EventTextRpc` sends the morning text.
+- A new `NetworkVariable` was added, so 0.1.32 and 0.1.33 can't play together.
