@@ -210,6 +210,20 @@ namespace ProteinUnderground.Law
 
         public static bool CarriesUndisguised(ItemStack[] slots, bool[] contraband = null) => UndisguisedUnits(slots, contraband) > 0;
 
+        /// <summary>The Kevin Job (0.1.31): packed goods and nothing in the open, so the day-one checkpoint check shows packing works.</summary>
+        public static bool StoryCheckpoint(ItemStack[] slots, bool[] contraband = null)
+        {
+            var packed = false;
+            foreach (var stack in slots)
+            {
+                if (IsExposed(stack, contraband))
+                    return false;
+                if (!stack.IsEmpty && stack.IsDisguised && IsContraband(stack.ProductIndex, contraband))
+                    packed = true;
+            }
+            return packed;
+        }
+
         /// <summary>Harmless units (empty wrappers) in the backpack.</summary>
         public static int LooseWrapperUnits(ItemStack[] slots, bool[] contraband)
         {

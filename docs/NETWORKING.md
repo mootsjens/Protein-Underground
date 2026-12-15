@@ -516,3 +516,23 @@ the view waits for the change before showing the next carton.
 - A loose floorboard is an `InventoryContainer` of kind `Stash` (the last in the enum) with a `HideoutStash`, which syncs how many raids it has come through.
 - Save version 18 adds `RaidCase`, `NextRaidDay`, `NigelPaid`, `Stashes` (sorted by object name) and `BlenderDirty`. Older saves start with none of it.
 - There are new scene objects and RPCs, so 0.1.29 and 0.1.30 can't play together.
+
+## The Kevin Job (0.1.31)
+
+- Nothing new is synced or saved. The story runs while Ron's Plan (already synced) has no sale and the player hasn't chosen "I know the drill" (`StoryMission.Skipped`, in PlayerPrefs).
+- Each machine decides Ron's briefings, calls and the Ministry text locally from the plan, like his other tips.
+- The host's own choice decides the host-side parts: `SalesDirector` lets Kevin text first, and `HeatDirector` goes easy on searches. A guest who skipped the story still gets those if the host didn't.
+- No RPCs changed, so 0.1.30 and 0.1.31 can play together, but the host's version decides how the first day plays.
+
+## Story chapters (0.1.32)
+
+- Nothing new is synced or saved. Each machine works out the chapter from synced state: the loan, the rank, upgrades, the blender's brand and the runner count.
+- Ron's chapter texts and Minister Thyme's broadcasts (`BroadcastController.ShowSpecial`) are local, like Ron's tips. A player who first sees the chapters in a loaded game gets no fanfare for chapters already done.
+- New ranks and `MaxRunnersByRank` are data only. Host and guests should run the same build so their rank names agree.
+
+## Street events (0.1.33)
+
+- `RegimeDirector` syncs today's event as an index into `RegimeSettings.StreetEvents` (-1: none). Every peer adds it to `RegimeModifiers` as one more decree (`StreetEvent.AsDecree`).
+- The host picks it each morning in `DayDirector.ServerUpdateDemand`, from the same saved seed as the trend, so nothing new is saved and a load gets the same event. `EventTextRpc` sends the morning text.
+- A new `NetworkVariable` was added, so 0.1.32 and 0.1.33 can't play together.
+- Clerk Parsnip: clients send `RepealRpc` (a decree index); the host checks rank, cash and `m_RepealUsed` (synced, not saved, reset by the next decree) with `RegimeRules.CheckRepeal`. `RepealAnswerRpc` answers the sender and `RepealedRpc` texts everyone.

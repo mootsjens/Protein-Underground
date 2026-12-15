@@ -47,6 +47,13 @@ namespace ProteinUnderground.Editor
             if (!AssetDatabase.IsValidFolder(k_RegimeFolder))
                 AssetDatabase.CreateFolder(k_DataFolder, "Regime");
             var decrees = CreateDecrees(eggs, milk, tofu);
+            decrees = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(decrees, CreateMoreDecrees(eggs,
+                AssetDatabase.LoadAssetAtPath<ProductDefinition>($"{k_DataFolder}/Whey.asset"), new[]
+                {
+                    AssetDatabase.LoadAssetAtPath<CoverDefinition>($"{k_DataFolder}/Law/Cover_KaleBag.asset"),
+                    AssetDatabase.LoadAssetAtPath<CoverDefinition>($"{k_DataFolder}/Law/Cover_OatMilkCarton.asset"),
+                    tofu,
+                })));
             var settings = HeatSetupBuilder.LoadOrCreate<RegimeSettings>($"{k_RegimeFolder}/RegimeSettings.asset", s =>
             {
                 s.Decrees = new List<DecreeDefinition>(decrees);
@@ -153,6 +160,53 @@ namespace ProteinUnderground.Editor
                     d.PosterSlogan = "SMILE!\nIT'S THE LAW.";
                     d.Trigger = DecreeTrigger.None; d.BaseWeight = 1.2f; d.WeightPerTriggerEvent = 0f;
                     d.SuspicionMultiplier = 0.75f; d.FineMultiplier = 0.8f;
+                }),
+            };
+        }
+
+        /// <summary>0.1.33: five more decrees, all with effects decrees already had. (Street events live in the regime settings.)</summary>
+        static DecreeDefinition[] CreateMoreDecrees(ProductDefinition eggs, ProductDefinition whey, CoverDefinition[] covers)
+        {
+            return new[]
+            {
+                Decree("egg_shape_ordinance", "Egg-Shaped Objects Ordinance", d =>
+                {
+                    d.BroadcastText = "Eggs have been hiding in plain sight, disguised as other eggs. From today, anything oval will be inspected. " +
+                                      "This includes potatoes, pebbles and Officer Turnip's head.";
+                    d.PosterSlogan = "IF IT'S OVAL,\nIT'S ILLEGAL.";
+                    d.Trigger = DecreeTrigger.ProductSold; d.TriggerProduct = eggs; d.WeightPerTriggerEvent = 0.12f;
+                    d.ProductEffects.Add(new ProductDecreeEffect { Product = eggs, SearchMultiplier = 1.7f });
+                }),
+                Decree("lentil_levy", "Lentil Levy", d =>
+                {
+                    d.BroadcastText = "Health food is now taxed, to pay for more health food. The Co-op's tofu, oat milk and kale smoothies cost more. You're welcome.";
+                    d.PosterSlogan = "PAY FOR\nYOUR GREENS.";
+                    d.Trigger = DecreeTrigger.CoversPacked; d.WeightPerTriggerEvent = 0.3f;
+                    foreach (var cover in covers)
+                        d.CoverEffects.Add(new CoverDecreeEffect { Cover = cover, PriceMultiplier = 1.5f });
+                }),
+                Decree("informant_bounty", "Citizen Informant Bounty", d =>
+                {
+                    d.BroadcastText = "Every citizen who reports a deal now receives a coupon for one free lentil. Officers have been told to take " +
+                                      "every report seriously. Every. Single. One.";
+                    d.PosterSlogan = "SEE SOMETHING? SAY SOMETHING.\nGET A LENTIL.";
+                    d.Trigger = DecreeTrigger.DealsDone; d.WeightPerTriggerEvent = 0.25f;
+                    d.SuspicionMultiplier = 1.35f;
+                }),
+                Decree("sleeve_mandate", "Sleeve Mandate", d =>
+                {
+                    d.BroadcastText = "Visible arms are now indecent. Anyone caught will be fined extra, in proportion to the arms.";
+                    d.PosterSlogan = "COVER YOUR BICEPS.\nNOBODY WANTS TO SEE THAT.";
+                    d.Trigger = DecreeTrigger.Arrests; d.WeightPerTriggerEvent = 0.8f;
+                    d.FineMultiplier = 1.5f;
+                }),
+                Decree("powder_registry", "Powder Registry", d =>
+                {
+                    d.BroadcastText = "All powders must now be registered: flour, chalk, talc and anything that makes a man's shirt tight. " +
+                                      "Officers will test suspicious bags with their tongues.";
+                    d.PosterSlogan = "UNREGISTERED POWDER\nIS UNREGISTERED DANGER.";
+                    d.Trigger = DecreeTrigger.ProductSold; d.TriggerProduct = whey; d.WeightPerTriggerEvent = 0.15f;
+                    d.ProductEffects.Add(new ProductDecreeEffect { Product = whey, SearchMultiplier = 1.6f });
                 }),
             };
         }

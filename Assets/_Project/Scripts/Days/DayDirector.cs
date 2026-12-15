@@ -79,6 +79,14 @@ namespace ProteinUnderground.Days
                 p => Progress.ProgressDirector.IsProductAvailable(p) && sales.SellableProducts().Contains(catalog.IndexOf(p)));
             if (m_Trend.Value != DemandRules.None)
                 TrendTextRpc(m_Trend.Value);
+
+            // Today's street event (0.1.33), from the same seed.
+            var regime = Regime.RegimeDirector.Instance;
+            if (regime != null && regime.IsSpawned && regime.Settings != null)
+            {
+                var r = regime.Settings;
+                regime.ServerSetEvent(Regime.StreetEventRules.Pick(m_Day.Value, m_DemandSeed, r.StreetEvents.Count, r.EventChance, r.EventFirstDay));
+            }
         }
 
         [Rpc(SendTo.Everyone)]

@@ -180,13 +180,15 @@ namespace ProteinUnderground.Powder
 
         // ---------------------------------------------------------------- noise
 
-        public static float HearRadius(bool curfew, BlendSettings s) => s.HearRadius * (curfew ? Mathf.Max(1f, s.CurfewRadiusMultiplier) : 1f);
+        /// <param name="multiplier">From decrees and street events (0.1.33: quieter in a power cut).</param>
+        public static float HearRadius(bool curfew, BlendSettings s, float multiplier = 1f) =>
+            s.HearRadius * (curfew ? Mathf.Max(1f, s.CurfewRadiusMultiplier) : 1f) * Mathf.Max(0f, multiplier);
 
-        public static bool Hears(Vector3 officer, Vector3 blender, bool curfew, BlendSettings s)
+        public static bool Hears(Vector3 officer, Vector3 blender, bool curfew, BlendSettings s, float multiplier = 1f)
         {
             var d = officer - blender;
             d.y = 0f;
-            return d.magnitude <= HearRadius(curfew, s);
+            return d.magnitude <= HearRadius(curfew, s, multiplier);
         }
 
         // ---------------------------------------------------------------- what it's worth

@@ -23,6 +23,8 @@ namespace ProteinUnderground.UI
         Button m_Button;
         InputAction m_CloseAction;
         readonly Queue<int> m_Pending = new Queue<int>();
+        // Minister Thyme at the end of a story chapter (0.1.32): local, not a decree.
+        static readonly Queue<(string name, string title, string text, string slogan)> s_Specials = new Queue<(string, string, string, string)>();
         bool m_Showing;
         float m_OpenedAt;
 
@@ -63,6 +65,10 @@ namespace ProteinUnderground.UI
 
         void OnBroadcast(int decree) => m_Pending.Enqueue(decree);
 
+        /// <summary>A Ministry broadcast that isn't a decree: Minister Thyme reacting to the story. Shown to this player only.</summary>
+        public static void ShowSpecial(string name, string title, string text, string slogan) =>
+            s_Specials.Enqueue((name, title, text, slogan));
+
         void OnClosePerformed(InputAction.CallbackContext context)
         {
             // Opened this frame by the same key press? Leave it up.
@@ -78,6 +84,7 @@ namespace ProteinUnderground.UI
                 if (m_Showing)
                     Close();
                 m_Pending.Clear();
+                s_Specials.Clear();
                 return;
             }
             if (m_Showing)
@@ -88,6 +95,8 @@ namespace ProteinUnderground.UI
             }
             if (m_Pending.Count > 0 && !PanelState.IsOpen && PanelState.TryOpen(this))
                 Show(m_Pending.Dequeue());
+            else if (s_Specials.Count > 0 && !PanelState.IsOpen && PanelState.TryOpen(this))
+                ShowSpecial(s_Specials.Dequeue());
         }
 
         void Show(int index)
@@ -111,6 +120,22 @@ namespace ProteinUnderground.UI
             m_Effects.text = "IN FORCE NOW:  " + string.Join("   ·   ", RegimeModifiers.Describe(decree, normalCurfew));
             m_Slogan.text = decree.PosterSlogan.Replace('\n', ' ');
             m_Button.text = s.DismissText;
+            SetVisible(m_Panel, true);
+            m_Showing = true;
+            m_OpenedAt = Time.unscaledTime;
+            FirstPersonController.SetCursorLocked(false);
+        }
+
+        void ShowSpecial((string name, string title, string text, string slogan) special)
+        {
+            var s = RegimeDirector.Instance != null ? RegimeDirector.Instance.Settings : null;
+            m_Header.text = s != null ? s.BroadcastHeader : string.Empty;
+            m_Name.text = special.name;
+            m_Title.text = special.title.ToUpperInvariant();
+            m_Text.text = $"“{special.text}”";
+            m_Effects.text = string.Empty;
+            m_Slogan.text = special.slogan;
+            m_Button.text = s != null ? s.DismissText : "OK";
             SetVisible(m_Panel, true);
             m_Showing = true;
             m_OpenedAt = Time.unscaledTime;

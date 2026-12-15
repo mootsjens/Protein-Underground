@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fec7675bae9b64f4bae80e2c3093c2c8, type: 3}
+  m_Name: Decree_lentil_levy
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Regime.DecreeDefinition
+  Id: lentil_levy
+  DisplayName: 'Lentil Levy'
+  BroadcastText: 'Health food is now taxed, to pay for more health food. The Co-op''s tofu, oat milk and kale smoothies cost more. You''re welcome.'
+  PosterSlogan: 'PAY FOR
+
+    YOUR GREENS.'
+  Trigger: 2
+  TriggerProduct: {fileID: 0}
+  BaseWeight: 1
+  WeightPerTriggerEvent: 0.3
+  ProductEffects: []
+  CoverEffects:
+  - Cover: {fileID: 11400000, guid: 6be97ba6c5f9d6147805e60f92729074, type: 2}
+    FlagPerUseMultiplier: 1
+    PriceMultiplier: 1.5
+  - Cover: {fileID: 11400000, guid: bd3c74a06bb81b743bc8127ef228cd7f, type: 2}
+    FlagPerUseMultiplier: 1
+    PriceMultiplier: 1.5
+  - Cover: {fileID: 11400000, guid: 6135ac227ce15aa498aecc3339399071, type: 2}
+    FlagPerUseMultiplier: 1
+    PriceMultiplier: 1.5
+  CurfewHour: -1
+  ExtraOfficers: 0
+  SuspicionMultiplier: 1
+  FineMultiplier: 1
+  PackFeePerStack: 0

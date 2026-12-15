@@ -90,6 +90,7 @@ namespace ProteinUnderground.UI
 
             m_AppBack.clicked += GoBack;
             RegimeDirector.Changed += MarkDirty;
+            RegimeDirector.RepealAnswered += OnRepealAnswered;
             SalesDirector.ListingAnswered += OnListingAnswered;
             Runners.RunnerDirector.Changed += MarkDirty;
             Powder.BlendDirector.Changed += MarkDirty;
@@ -115,6 +116,7 @@ namespace ProteinUnderground.UI
             Close();
             m_AppBack.clicked -= GoBack;
             RegimeDirector.Changed -= MarkDirty;
+            RegimeDirector.RepealAnswered -= OnRepealAnswered;
             SalesDirector.ListingAnswered -= OnListingAnswered;
             Runners.RunnerDirector.Changed -= MarkDirty;
             Powder.BlendDirector.Changed -= MarkDirty;
@@ -881,13 +883,9 @@ namespace ProteinUnderground.UI
         {
             var (label, open) = step switch
             {
-                PlanStep.MeetRon => PlanMapAction(step, "BIG RON"),
-                PlanStep.BuyGoods => PlanMapAction(step, "EDDA'S FARM"),
-                PlanStep.GetPackaging => PlanMapAction(step, "CO-OP"),
-                PlanStep.Pack => PlanMapAction(step, Bench.BenchShelf.Instance != null ? "WORKBENCH" : "LOCK-UP"),
                 PlanStep.ListGoods => ("Open Flexlist", (System.Action)ShowWeb),
                 PlanStep.Sell => FirstSaleAction(director, state),
-                PlanStep.PayRon => PlanMapAction(step, "LOCK-UP"),
+                _ when PlanPlace(step) != null => PlanMapAction(step, PlanPlace(step)),
                 _ => ("Open Texts", (System.Action)ShowMessages),
             };
             return (label, () =>
@@ -901,22 +899,56 @@ namespace ProteinUnderground.UI
         (string label, System.Action open) PlanMapAction(PlanStep step, string label) =>
             ($"Show on map · {label}", () =>
             {
-                var shelf = Bench.BenchShelf.Instance;
-                if (label == "WORKBENCH" && shelf != null)
-                {
-                    ShowPlanWaypoint(step, shelf.transform.position, label);
-                    return;
-                }
-                foreach (var pin in MapPin.All)
-                {
-                    if (pin.Label == label)
-                    {
-                        ShowPlanWaypoint(step, pin.transform.position, pin.Label);
-                        return;
-                    }
-                }
-                ShowMap();
+                if (TryFindPlanPlace(label, out var position))
+                    ShowPlanWaypoint(step, position, label);
+                else
+                    ShowMap();
             });
+
+        /// <summary>Where a step of Ron's Plan happens, by its map pin (or the workbench itself).</summary>
+        static bool TryFindPlanPlace(string label, out Vector3 position)
+        {
+            var shelf = Bench.BenchShelf.Instance;
+            if (label == "WORKBENCH" && shelf != null)
+            {
+                position = shelf.transform.position;
+                return true;
+            }
+            foreach (var pin in MapPin.All)
+            {
+                if (pin.Label == label)
+                {
+                    position = pin.transform.position;
+                    return true;
+                }
+            }
+            position = default;
+            return false;
+        }
+
+        /// <summary>The place of a step of Ron's Plan that happens somewhere on the map; null for the phone's own steps.</summary>
+        static string PlanPlace(PlanStep step) => step switch
+        {
+            PlanStep.MeetRon => "BIG RON",
+            PlanStep.BuyGoods => "EDDA'S FARM",
+            PlanStep.GetPackaging => "CO-OP",
+            PlanStep.Pack => Bench.BenchShelf.Instance != null ? "WORKBENCH" : "LOCK-UP",
+            PlanStep.PayRon => "LOCK-UP",
+            _ => null,
+        };
+
+        /// <summary>
+        /// The Kevin Job (0.1.31): Ron points the way to the next step himself. Sets the waypoint without opening the phone, unless
+        /// the player is already following an order.
+        /// </summary>
+        public static void GuideTo(PlanStep step)
+        {
+            var label = PlanPlace(step);
+            if (s_Instance == null || label == null || (Waypoint.Active && Waypoint.OrderId > 0) || !TryFindPlanPlace(label, out var position))
+                return;
+            s_Instance.m_PlanWaypointStep = step;
+            Waypoint.Set(position, label, 0);
+        }
 
         void ShowPlanWaypoint(PlanStep step, Vector3 position, string label)
         {
@@ -1878,6 +1910,15 @@ namespace ProteinUnderground.UI
                 return;
             }
             var normalCurfew = DayDirector.Instance != null && DayDirector.Instance.Settings != null ? DayDirector.Instance.Settings.CurfewHour : 21f;
+            // Clerk Parsnip (0.1.33): from Supplier, one decree's paperwork can go missing, once per decree.
+            var s = regime.Settings;
+            var canBribe = s != null && ProgressDirector.HasRank(s.RepealRank);
+            if (canBribe && regime.RepealUsed)
+            {
+                var busy = new Label($"{s.ClerkName} won't take another envelope until the next decree.");
+                busy.AddToClassList("message-time");
+                m_Scroll.Add(busy);
+            }
             for (var i = decrees.Count - 1; i >= 0; i--)
             {
                 var decree = decrees[i];
@@ -1890,7 +1931,24 @@ namespace ProteinUnderground.UI
                 var effects = new Label("· " + string.Join("\n· ", RegimeModifiers.Describe(decree, normalCurfew)));
                 effects.AddToClassList("contact-bio");
                 box.Add(effects);
+                if (canBribe && !regime.RepealUsed)
+                {
+                    var index = s.Decrees.IndexOf(decree);
+                    box.Add(OrderButton($"Envelope for {s.ClerkName} · ${s.RepealCost}", null, () => regime.RequestRepeal(index), state.Cash >= s.RepealCost));
+                }
                 m_Scroll.Add(box);
+            }
+        }
+
+        static void OnRepealAnswered(RepealResult result)
+        {
+            var clerk = RegimeDirector.Instance != null && RegimeDirector.Instance.Settings != null ? RegimeDirector.Instance.Settings.ClerkName : "The clerk";
+            switch (result)
+            {
+                case RepealResult.TooPoor: Toast(clerk, "That envelope looks thin.", true); break;
+                case RepealResult.AlreadyUsed: Toast(clerk, "Not until the next decree.", true); break;
+                case RepealResult.RankTooLow: Toast(clerk, "Who are you?", true); break;
+                case RepealResult.NotActive: Toast(clerk, "That one's already gone.", true); break;
             }
         }
 

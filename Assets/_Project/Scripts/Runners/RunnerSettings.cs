@@ -11,7 +11,7 @@ namespace ProteinUnderground.Runners
     {
         [Header("Hiring")]
         [Tooltip("How many runners the crew can employ at each street rank (index = rank: Scrawny, Hustler, Supplier).")]
-        public int[] MaxRunnersByRank = { 0, 1, 2 };
+        public int[] MaxRunnersByRank = { 0, 1, 2, 3, 4, 4 };
         [Tooltip("A known customer offers to run for you once their loyalty reaches this.")]
         [Range(0, 100)] public int OfferLoyalty = 60;
         [Tooltip("The crew's street rank before anyone offers (1 = Hustler).")]
