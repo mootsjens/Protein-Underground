@@ -60,9 +60,24 @@ namespace ProteinUnderground.World
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.delayCall -= Build;
 #endif
+            ClearModel();
+        }
+
+        protected void RebuildModel()
+        {
+            ClearModel();
+            Build();
+        }
+
+        void ClearModel()
+        {
             foreach (var r in placeholders) if (r) r.forceRenderingOff = false;
             placeholders.Clear();
-            if (model) Release(model.gameObject);
+            if (model)
+            {
+                model.gameObject.SetActive(false);
+                Release(model.gameObject);
+            }
             model = null;
             foreach (var asset in assets) Release(asset);
             assets.Clear();

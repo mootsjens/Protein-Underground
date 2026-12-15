@@ -301,6 +301,8 @@ namespace ProteinUnderground.Editor
                 Label(go.transform, name.ToUpperInvariant(), new Vector3(0f, 2.8f, 0f), 0.028f, new Color(0.6f, 0.95f, 0.35f));
                 spots.Add(spot);
             }
+            var fountain = GameObject.Find("Greybox/Maple Heights/Fountain");
+            if (fountain && fountain.TryGetComponent<MeetingSpot>(out var spotAtFountain)) spots.Add(spotAtFountain);
             return spots.ToArray();
         }
 
@@ -366,6 +368,7 @@ namespace ProteinUnderground.Editor
             so.FindProperty("m_NameTag").objectReferenceValue = tag;
             var tinted = so.FindProperty("m_TintedRenderers");
             tinted.arraySize = 1;
+            NpcRosterBuilder.Attach(go);
             tinted.GetArrayElementAtIndex(0).objectReferenceValue = body.GetComponent<MeshRenderer>();
             so.ApplyModifiedPropertiesWithoutUndo();
         }

@@ -1250,18 +1250,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &34577499
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 34577495}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dda411d721034633af4fd759799302d1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.BigRonModel
 --- !u!114 &34577496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1328,6 +1316,18 @@ Transform:
   - {fileID: 1831981492}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &34577499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34577495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dda411d721034633af4fd759799302d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.BigRonModel
 --- !u!1 &37248478
 GameObject:
   m_ObjectHideFlags: 0
@@ -2073,6 +2073,7 @@ GameObject:
   - component: {fileID: 52578200}
   - component: {fileID: 52578199}
   - component: {fileID: 52578198}
+  - component: {fileID: 52578202}
   m_Layer: 0
   m_Name: Citizen_8
   m_TagString: Untagged
@@ -2238,6 +2239,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &52578202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52578195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 2
+    hair: 1
+    facialHair: 0
+    hairColour: {r: 0.5294118, g: 0.23529412, b: 0.13333334, a: 1}
+    clothes: 0
+    shirt: {r: 0.8509804, g: 0.34901962, b: 0.5019608, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 8
+  height: 1.11
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1542058651}
+  - {fileID: 1730038248}
+  - {fileID: 1390563707}
 --- !u!1 &54379572
 GameObject:
   m_ObjectHideFlags: 0
@@ -2561,8 +2594,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 60769036}
-  - component: {fileID: 60769039}
-  - component: {fileID: 60769038}
   - component: {fileID: 60769037}
   m_Layer: 0
   m_Name: Building_08
@@ -2580,91 +2611,42 @@ Transform:
   m_GameObject: {fileID: 60769035}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.75, y: 6, z: 44.5}
-  m_LocalScale: {x: 23.5, y: 12, z: 27}
+  m_LocalPosition: {x: 18.75, y: 0, z: 44.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1284901411}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &60769037
-MeshRenderer:
+--- !u!114 &60769037
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 60769035}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: fb70743dbc5449849813eeff4858aabb, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &60769038
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 60769035}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &60769039
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 60769035}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 27
+  height: 12
+  streets: 12
+  frontage: 0
+  finish: 0
+  roof: 0
+  windows: 2
+  rooftop: 1
+  paint: 0
+  secondary: 1
+  trim: 0
+  flowerBoxes: 1
+  balconies: 1
+  variation: 40
+  coop: 1
+  billboardSide: 8
+  billboardOffset: -4.5
 --- !u!1 &61602720
 GameObject:
   m_ObjectHideFlags: 0
@@ -9622,6 +9604,7 @@ GameObject:
   - component: {fileID: 207577181}
   - component: {fileID: 207577180}
   - component: {fileID: 207577179}
+  - component: {fileID: 207577183}
   m_Layer: 0
   m_Name: Customer_priya
   m_TagString: Untagged
@@ -9784,6 +9767,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &207577183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 207577176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 2
+    eyes: 0
+    hair: 2
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.9137255, g: 0.7254902, b: 0.1882353, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 1
+    badge: 0
+  muscle: 46
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1317449651}
+  - {fileID: 66650484}
+  - {fileID: 825757145}
+  - {fileID: 1406259363}
 --- !u!1 &208522432
 GameObject:
   m_ObjectHideFlags: 0
@@ -11474,7 +11490,7 @@ GameObject:
   - component: {fileID: 240451607}
   - component: {fileID: 240451606}
   m_Layer: 0
-  m_Name: Wall_N
+  m_Name: Wall_N_West
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11489,8 +11505,8 @@ Transform:
   m_GameObject: {fileID: 240451604}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 3, z: 64}
-  m_LocalScale: {x: 129, y: 6, z: 1}
+  m_LocalPosition: {x: -35.75, y: 3, z: 64}
+  m_LocalScale: {x: 57.5, y: 6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 547755914}
@@ -15242,6 +15258,7 @@ GameObject:
   - component: {fileID: 328149533}
   - component: {fileID: 328149532}
   - component: {fileID: 328149531}
+  - component: {fileID: 328149535}
   m_Layer: 0
   m_Name: Customer_terry
   m_TagString: Untagged
@@ -15404,6 +15421,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &328149535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 328149528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 2
+    hair: 0
+    facialHair: 1
+    hairColour: {r: 0.28235295, g: 0.16862746, b: 0.13725491, a: 1}
+    clothes: 0
+    shirt: {r: 0.34509805, g: 0.7490196, b: 0.34901962, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 1
+    glasses: 0
+    badge: 0
+  muscle: 24
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 957726860}
+  - {fileID: 1552117432}
+  - {fileID: 1647534505}
+  - {fileID: 2070651251}
 --- !u!1 &329229784
 GameObject:
   m_ObjectHideFlags: 0
@@ -15721,6 +15771,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 332211210}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &337900263
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 337900264}
+  - component: {fileID: 337900265}
+  m_Layer: 0
+  m_Name: 4 Maple Avenue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &337900264
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 337900263}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 16, y: 0, z: 32}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &337900265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 337900263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 0
+  walls: 3
+  paint: 1
+  roof: 3
+  windows: 3
+  door: 3
+  porch: 3
+  garage: 3
+  garageOnLeft: 1
+  gutters: 2
+  chimney: 3
+  fence: 1
+  decorations: 15
 --- !u!1 &342845188
 GameObject:
   m_ObjectHideFlags: 0
@@ -16298,6 +16405,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 356171995}
+  - component: {fileID: 356171996}
   m_Layer: 0
   m_Name: MinisterThyme
   m_TagString: Untagged
@@ -16334,6 +16442,48 @@ Transform:
   - {fileID: 1132837082}
   m_Father: {fileID: 151840494}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &356171996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 356171994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 3
+    hair: 0
+    facialHair: 1
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.13725491, g: 0.23137255, b: 0.2784314, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 4
+    glasses: 0
+    badge: 0
+  muscle: 4
+  height: 1.13
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 114333568}
+  - {fileID: 1871725800}
+  - {fileID: 1868459664}
+  - {fileID: 1309388370}
+  - {fileID: 1641090831}
+  - {fileID: 696592764}
+  - {fileID: 1754873268}
+  - {fileID: 779100353}
+  - {fileID: 2011692922}
+  - {fileID: 750627857}
+  - {fileID: 1116772342}
+  - {fileID: 1614233382}
+  - {fileID: 1014820793}
 --- !u!1 &358585484
 GameObject:
   m_ObjectHideFlags: 0
@@ -16536,118 +16686,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 360708113}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &361454076
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 361454077}
-  - component: {fileID: 361454080}
-  - component: {fileID: 361454079}
-  - component: {fileID: 361454078}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &361454077
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 361454076}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5083333, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.016666668, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 627542566}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &361454078
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 361454076}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &361454079
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 361454076}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &361454080
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 361454076}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &361639782
 GameObject:
   m_ObjectHideFlags: 0
@@ -17394,6 +17432,7 @@ GameObject:
   - component: {fileID: 381488461}
   - component: {fileID: 381488460}
   - component: {fileID: 381488459}
+  - component: {fileID: 381488463}
   m_Layer: 0
   m_Name: Customer_mildred
   m_TagString: Untagged
@@ -17556,6 +17595,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &381488463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381488456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 0
+    hair: 2
+    facialHair: 0
+    hairColour: {r: 0.7882353, g: 0.7490196, b: 0.69803923, a: 1}
+    clothes: 3
+    shirt: {r: 0.67058825, g: 0.46666667, b: 0.8392157, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 1
+    badge: 0
+  muscle: 18
+  height: 0.91
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1581692274}
+  - {fileID: 2062602075}
+  - {fileID: 1585521806}
+  - {fileID: 1998896631}
 --- !u!1 &384391732
 GameObject:
   m_ObjectHideFlags: 0
@@ -20424,6 +20496,7 @@ GameObject:
   - component: {fileID: 448007729}
   - component: {fileID: 448007728}
   - component: {fileID: 448007727}
+  - component: {fileID: 448007730}
   m_Layer: 0
   m_Name: NosyNigel
   m_TagString: Untagged
@@ -20519,6 +20592,49 @@ CapsuleCollider:
   m_Height: 2.3
   m_Direction: 1
   m_Center: {x: 0, y: 1.1, z: 0.1}
+--- !u!114 &448007730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 448007725}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 3
+    facialHair: 1
+    hairColour: {r: 0.7882353, g: 0.7490196, b: 0.69803923, a: 1}
+    clothes: 2
+    shirt: {r: 0.6117647, g: 0.4627451, b: 0.31764707, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 1
+    badge: 0
+  muscle: 11
+  height: 1
+  seated: 1
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 65295251}
+  - {fileID: 1319017913}
+  - {fileID: 1686254808}
+  - {fileID: 384391734}
+  - {fileID: 1467177095}
+  - {fileID: 1177387876}
+  - {fileID: 1798513996}
+  - {fileID: 2085073806}
+  - {fileID: 1110076608}
+  - {fileID: 611399752}
+  - {fileID: 20109878}
+  - {fileID: 515120373}
+  - {fileID: 1268102429}
+  - {fileID: 624952530}
 --- !u!1 &448823482
 GameObject:
   m_ObjectHideFlags: 0
@@ -22958,118 +23074,6 @@ MonoBehaviour:
   m_Fallback: 'STAY WEAK.
 
     STAY COMPLIANT.'
---- !u!1 &500926847
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 500926848}
-  - component: {fileID: 500926851}
-  - component: {fileID: 500926850}
-  - component: {fileID: 500926849}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &500926848
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 500926847}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.515, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.030000001, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1031644924}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &500926849
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 500926847}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &500926850
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 500926847}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &500926851
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 500926847}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &501494981
 GameObject:
   m_ObjectHideFlags: 0
@@ -23948,6 +23952,7 @@ GameObject:
   - component: {fileID: 522170720}
   - component: {fileID: 522170723}
   - component: {fileID: 522170722}
+  - component: {fileID: 522170724}
   m_Layer: 0
   m_Name: TruckerDmitri
   m_TagString: Untagged
@@ -24045,6 +24050,41 @@ CapsuleCollider:
   m_Height: 1.9
   m_Direction: 1
   m_Center: {x: 0, y: 0.95, z: 0}
+--- !u!114 &522170724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 522170719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 0
+    facialHair: 1
+    hairColour: {r: 0.28235295, g: 0.16862746, b: 0.13725491, a: 1}
+    clothes: 2
+    shirt: {r: 0.9019608, g: 0.4509804, b: 0.15686275, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 1
+    glasses: 0
+    badge: 0
+  muscle: 71
+  height: 1.07
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 918844100}
+  - {fileID: 1695298822}
+  - {fileID: 1170887989}
+  - {fileID: 186822047}
+  - {fileID: 610203817}
+  - {fileID: 806489730}
 --- !u!1 &522500681
 GameObject:
   m_ObjectHideFlags: 0
@@ -25685,6 +25725,7 @@ Transform:
   - {fileID: 1277045337}
   - {fileID: 1275478554}
   - {fileID: 40840223}
+  - {fileID: 805099865}
   m_Father: {fileID: 1414008840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &547762019
@@ -26360,8 +26401,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 568283894}
-  - component: {fileID: 568283897}
-  - component: {fileID: 568283896}
   - component: {fileID: 568283895}
   m_Layer: 0
   m_Name: Building_01
@@ -26379,91 +26418,42 @@ Transform:
   m_GameObject: {fileID: 568283893}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.75, y: 7, z: -44.5}
-  m_LocalScale: {x: 23.5, y: 14, z: 27}
+  m_LocalPosition: {x: -18.75, y: 0, z: -44.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 955302253}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &568283895
-MeshRenderer:
+--- !u!114 &568283895
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 568283893}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 7e2b5649681973b4eaf6aca3d8bce0bd, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &568283896
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 568283893}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &568283897
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 568283893}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 27
+  height: 14
+  streets: 3
+  frontage: 3
+  finish: 2
+  roof: 3
+  windows: 2
+  rooftop: 0
+  paint: 0
+  secondary: 7
+  trim: 0
+  flowerBoxes: 1
+  balconies: 1
+  variation: 5
+  coop: 0
+  billboardSide: 0
+  billboardOffset: 0
 --- !u!1 &569689215
 GameObject:
   m_ObjectHideFlags: 0
@@ -27413,6 +27403,7 @@ GameObject:
   - component: {fileID: 597670826}
   - component: {fileID: 597670825}
   - component: {fileID: 597670824}
+  - component: {fileID: 597670828}
   m_Layer: 0
   m_Name: Sergeant_Lentil
   m_TagString: Watcher
@@ -27581,6 +27572,40 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &597670828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597670821}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 0
+    facialHair: 1
+    hairColour: {r: 0.7882353, g: 0.7490196, b: 0.69803923, a: 1}
+    clothes: 0
+    shirt: {r: 0.1254902, g: 0.21568628, b: 0.31764707, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 3
+    glasses: 0
+    badge: 1
+  muscle: 72
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1263161016}
+  - {fileID: 183806348}
+  - {fileID: 541125813}
+  - {fileID: 612052070}
+  - {fileID: 1206964717}
 --- !u!1 &598529845
 GameObject:
   m_ObjectHideFlags: 0
@@ -28276,6 +28301,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: CHECKPOINT
+  requiresMapleHeights: 0
   m_Color: {r: 0.95, g: 0.4, b: 0.35, a: 1}
 --- !u!1 &608318101
 GameObject:
@@ -28398,6 +28424,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 610203815}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &610825533
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610825534}
+  - component: {fileID: 610825535}
+  m_Layer: 0
+  m_Name: 8 Maple Square
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610825534
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610825533}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: 9, y: 0, z: 72.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &610825535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610825533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 1
+  walls: 1
+  paint: 6
+  roof: 2
+  windows: 0
+  door: 2
+  porch: 4
+  garage: 1
+  garageOnLeft: 1
+  gutters: 3
+  chimney: 3
+  fence: 2
+  decorations: 15
 --- !u!1 &611322746
 GameObject:
   m_ObjectHideFlags: 0
@@ -28781,8 +28864,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 614543556}
-  - component: {fileID: 614543559}
-  - component: {fileID: 614543558}
   - component: {fileID: 614543557}
   m_Layer: 0
   m_Name: Building_04
@@ -28800,91 +28881,42 @@ Transform:
   m_GameObject: {fileID: 614543555}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -46.25, y: 5.5, z: 0}
-  m_LocalScale: {x: 23.5, y: 11, z: 38}
+  m_LocalPosition: {x: -46.25, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1537509820}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &614543557
-MeshRenderer:
+--- !u!114 &614543557
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 614543555}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: fb70743dbc5449849813eeff4858aabb, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &614543558
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 614543555}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &614543559
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 614543555}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 38
+  height: 11
+  streets: 5
+  frontage: 3
+  finish: 3
+  roof: 1
+  windows: 0
+  rooftop: 0
+  paint: 7
+  secondary: 4
+  trim: 4
+  flowerBoxes: 1
+  balconies: 1
+  variation: 20
+  coop: 0
+  billboardSide: 0
+  billboardOffset: 0
 --- !u!1 &617401675
 GameObject:
   m_ObjectHideFlags: 0
@@ -29663,8 +29695,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 627542566}
-  - component: {fileID: 627542569}
-  - component: {fileID: 627542568}
   - component: {fileID: 627542567}
   m_Layer: 0
   m_Name: Building_03
@@ -29682,91 +29712,42 @@ Transform:
   m_GameObject: {fileID: 627542565}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 46.25, y: 9, z: -44.5}
-  m_LocalScale: {x: 23.5, y: 18, z: 27}
+  m_LocalPosition: {x: 46.25, y: 0, z: -44.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 361454077}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &627542567
-MeshRenderer:
+--- !u!114 &627542567
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 627542565}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b4f831b40d16a944698164daf66c3455, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &627542568
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 627542565}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &627542569
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 627542565}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 27
+  height: 18
+  streets: 1
+  frontage: 1
+  finish: 0
+  roof: 2
+  windows: 0
+  rooftop: 1
+  paint: 9
+  secondary: 2
+  trim: 2
+  flowerBoxes: 1
+  balconies: 1
+  variation: 15
+  coop: 0
+  billboardSide: 0
+  billboardOffset: 0
 --- !u!1 &627585015
 GameObject:
   m_ObjectHideFlags: 0
@@ -31344,6 +31325,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.MeetingSpot
   m_DisplayName: Behind the Laundrette
+  requiresMapleHeights: 0
 --- !u!1 &650856533
 GameObject:
   m_ObjectHideFlags: 0
@@ -31448,6 +31430,7 @@ GameObject:
   - component: {fileID: 654336167}
   - component: {fileID: 654336166}
   - component: {fileID: 654336165}
+  - component: {fileID: 654336169}
   m_Layer: 0
   m_Name: Citizen_6
   m_TagString: Untagged
@@ -31613,6 +31596,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &654336169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 654336162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 2
+    eyes: 3
+    hair: 0
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 2
+    shirt: {r: 0.34901962, g: 0.54901963, b: 0.9490196, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 2
+    glasses: 0
+    badge: 0
+  muscle: 28
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1974071848}
+  - {fileID: 644761691}
+  - {fileID: 601415671}
 --- !u!1 &654419204
 GameObject:
   m_ObjectHideFlags: 0
@@ -34259,8 +34274,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 703804918}
-  - component: {fileID: 703804921}
-  - component: {fileID: 703804920}
   - component: {fileID: 703804919}
   m_Layer: 0
   m_Name: Building_05
@@ -34278,91 +34291,42 @@ Transform:
   m_GameObject: {fileID: 703804917}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.75, y: 4, z: 0}
-  m_LocalScale: {x: 23.5, y: 8, z: 38}
+  m_LocalPosition: {x: -18.75, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2036932190}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &703804919
-MeshRenderer:
+--- !u!114 &703804919
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 703804917}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 7e2b5649681973b4eaf6aca3d8bce0bd, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &703804920
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 703804917}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &703804921
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 703804917}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 38
+  height: 8
+  streets: 7
+  frontage: 0
+  finish: 0
+  roof: 0
+  windows: 2
+  rooftop: 0
+  paint: 3
+  secondary: 0
+  trim: 2
+  flowerBoxes: 1
+  balconies: 1
+  variation: 25
+  coop: 0
+  billboardSide: 2
+  billboardOffset: 12
 --- !u!1 &706605887
 GameObject:
   m_ObjectHideFlags: 0
@@ -34691,6 +34655,7 @@ GameObject:
   - component: {fileID: 714362226}
   - component: {fileID: 714362225}
   - component: {fileID: 714362224}
+  - component: {fileID: 714362228}
   m_Layer: 0
   m_Name: Citizen_0
   m_TagString: Untagged
@@ -34856,6 +34821,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &714362228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 714362221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 3
+    facialHair: 1
+    hairColour: {r: 0.7882353, g: 0.7490196, b: 0.69803923, a: 1}
+    clothes: 3
+    shirt: {r: 0.54901963, g: 0.7490196, b: 0.4509804, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 1
+    badge: 0
+  muscle: 22
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1191365129}
+  - {fileID: 146317442}
+  - {fileID: 527969228}
 --- !u!1 &715421387
 GameObject:
   m_ObjectHideFlags: 0
@@ -37109,6 +37106,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 771921996}
+  - component: {fileID: 771921997}
   m_Layer: 0
   m_Name: RaidOfficer_2
   m_TagString: Untagged
@@ -37136,6 +37134,40 @@ Transform:
   - {fileID: 781696356}
   m_Father: {fileID: 151840494}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &771921997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 771921995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 2
+    eyes: 3
+    hair: 0
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.19607843, g: 0.34117648, b: 0.4745098, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 3
+    glasses: 2
+    badge: 1
+  muscle: 66
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1769666104}
+  - {fileID: 2048209076}
+  - {fileID: 1084530797}
+  - {fileID: 987741216}
+  - {fileID: 781696357}
 --- !u!1 &772228379
 GameObject:
   m_ObjectHideFlags: 0
@@ -38258,6 +38290,7 @@ GameObject:
   - component: {fileID: 791393322}
   - component: {fileID: 791393321}
   - component: {fileID: 791393320}
+  - component: {fileID: 791393324}
   m_Layer: 0
   m_Name: Officer_Turnip
   m_TagString: Watcher
@@ -38432,6 +38465,40 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &791393324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791393317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 0
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.19607843, g: 0.34117648, b: 0.4745098, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 3
+    glasses: 0
+    badge: 1
+  muscle: 32
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1075893157}
+  - {fileID: 827034317}
+  - {fileID: 2062766020}
+  - {fileID: 231159020}
+  - {fileID: 1186391430}
 --- !u!1 &793689577
 GameObject:
   m_ObjectHideFlags: 0
@@ -38842,6 +38909,7 @@ GameObject:
   - component: {fileID: 796831236}
   - component: {fileID: 796831235}
   - component: {fileID: 796831234}
+  - component: {fileID: 796831238}
   m_Layer: 0
   m_Name: Citizen_2
   m_TagString: Untagged
@@ -39007,6 +39075,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &796831238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 796831231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 3
+    hair: 1
+    facialHair: 0
+    hairColour: {r: 0.7882353, g: 0.7490196, b: 0.69803923, a: 1}
+    clothes: 0
+    shirt: {r: 0.8, g: 0.6, b: 0.8509804, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 17
+  height: 0.94
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 300054494}
+  - {fileID: 1922564381}
+  - {fileID: 1025941146}
 --- !u!1 &797822119
 GameObject:
   m_ObjectHideFlags: 0
@@ -39490,6 +39590,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 804893312}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &805099864
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 805099865}
+  - component: {fileID: 805099868}
+  - component: {fileID: 805099867}
+  - component: {fileID: 805099866}
+  m_Layer: 0
+  m_Name: Wall_N_East
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &805099865
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805099864}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 35.75, y: 3, z: 64}
+  m_LocalScale: {x: 57.5, y: 6, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 547755914}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &805099866
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805099864}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 5ac171c87536d374ea2aa7d40cb021ba, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &805099867
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805099864}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &805099868
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805099864}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &806489728
 GameObject:
   m_ObjectHideFlags: 0
@@ -39971,8 +40183,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 814875286}
-  - component: {fileID: 814875289}
-  - component: {fileID: 814875288}
   - component: {fileID: 814875287}
   m_Layer: 0
   m_Name: Building_09
@@ -39990,91 +40200,42 @@ Transform:
   m_GameObject: {fileID: 814875285}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 46.25, y: 3, z: 44.5}
-  m_LocalScale: {x: 23.5, y: 6, z: 27}
+  m_LocalPosition: {x: 46.25, y: 0, z: 44.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1864247448}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &814875287
-MeshRenderer:
+--- !u!114 &814875287
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 814875285}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 7e2b5649681973b4eaf6aca3d8bce0bd, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &814875288
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 814875285}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &814875289
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 814875285}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 27
+  height: 6
+  streets: 4
+  frontage: 2
+  finish: 3
+  roof: 2
+  windows: 3
+  rooftop: 2
+  paint: 6
+  secondary: 8
+  trim: 2
+  flowerBoxes: 1
+  balconies: 1
+  variation: 45
+  coop: 0
+  billboardSide: 0
+  billboardOffset: 0
 --- !u!1 &815451578
 GameObject:
   m_ObjectHideFlags: 0
@@ -43144,6 +43305,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.MeetingSpot
   m_DisplayName: Bin Alley
+  requiresMapleHeights: 0
 --- !u!1 &865471096
 GameObject:
   m_ObjectHideFlags: 0
@@ -43571,6 +43733,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: BIG RON
+  requiresMapleHeights: 0
   m_Color: {r: 0.75, g: 0.45, b: 1, a: 1}
 --- !u!1 &872566127
 GameObject:
@@ -45415,6 +45578,7 @@ GameObject:
   m_Component:
   - component: {fileID: 903692623}
   - component: {fileID: 903692624}
+  - component: {fileID: 903692625}
   m_Layer: 0
   m_Name: CeilingLight
   m_TagString: Untagged
@@ -45502,6 +45666,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &903692625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 903692622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &903801689
 GameObject:
   m_ObjectHideFlags: 0
@@ -46120,6 +46313,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: EDDA'S FARM
+  requiresMapleHeights: 0
   m_Color: {r: 0.6, g: 0.85, b: 0.35, a: 1}
 --- !u!1 &909729601
 GameObject:
@@ -47936,8 +48130,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 943257685}
-  - component: {fileID: 943257688}
-  - component: {fileID: 943257687}
   - component: {fileID: 943257686}
   m_Layer: 0
   m_Name: Building_06
@@ -47955,91 +48147,42 @@ Transform:
   m_GameObject: {fileID: 943257684}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 46.25, y: 8, z: 0}
-  m_LocalScale: {x: 23.5, y: 16, z: 38}
+  m_LocalPosition: {x: 46.25, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1095138413}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &943257686
-MeshRenderer:
+--- !u!114 &943257686
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 943257684}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: fb70743dbc5449849813eeff4858aabb, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &943257687
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 943257684}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &943257688
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 943257684}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 38
+  height: 16
+  streets: 13
+  frontage: 1
+  finish: 2
+  roof: 3
+  windows: 1
+  rooftop: 2
+  paint: 2
+  secondary: 1
+  trim: 0
+  flowerBoxes: 1
+  balconies: 1
+  variation: 30
+  coop: 0
+  billboardSide: 0
+  billboardOffset: 0
 --- !u!1 &943876969
 GameObject:
   m_ObjectHideFlags: 0
@@ -48129,6 +48272,7 @@ GameObject:
   - component: {fileID: 943984672}
   - component: {fileID: 943984671}
   - component: {fileID: 943984670}
+  - component: {fileID: 943984674}
   m_Layer: 0
   m_Name: Citizen_4
   m_TagString: Untagged
@@ -48294,6 +48438,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &943984674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 943984667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 1
+    hair: 0
+    facialHair: 2
+    hairColour: {r: 0.28235295, g: 0.16862746, b: 0.13725491, a: 1}
+    clothes: 0
+    shirt: {r: 0.4, g: 0.8, b: 0.6, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 1
+    glasses: 0
+    badge: 0
+  muscle: 55
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 183018529}
+  - {fileID: 1099029597}
+  - {fileID: 541115153}
 --- !u!1 &945715217
 GameObject:
   m_ObjectHideFlags: 0
@@ -48727,6 +48903,7 @@ GameObject:
   - component: {fileID: 954256847}
   - component: {fileID: 954256846}
   - component: {fileID: 954256845}
+  - component: {fileID: 954256849}
   m_Layer: 0
   m_Name: Customer_serenity
   m_TagString: Untagged
@@ -48889,118 +49066,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
---- !u!1 &955302252
-GameObject:
+--- !u!114 &954256849
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 955302253}
-  - component: {fileID: 955302256}
-  - component: {fileID: 955302255}
-  - component: {fileID: 955302254}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &955302253
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 955302252}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5107143, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.021428572, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 568283894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &955302254
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 955302252}
+  m_GameObject: {fileID: 954256842}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &955302255
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 955302252}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &955302256
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 955302252}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 2
+    hair: 2
+    facialHair: 0
+    hairColour: {r: 0.5294118, g: 0.23529412, b: 0.13333334, a: 1}
+    clothes: 1
+    shirt: {r: 0.9490196, g: 0.5019608, b: 0.7019608, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 38
+  height: 0.97
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 897906524}
+  - {fileID: 908282722}
+  - {fileID: 564514384}
+  - {fileID: 1721039606}
 --- !u!1 &955438421
 GameObject:
   m_ObjectHideFlags: 0
@@ -50913,6 +51011,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 985302564}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &985867359
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 985867360}
+  - component: {fileID: 985867361}
+  m_Layer: 0
+  m_Name: 2 Maple Avenue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &985867360
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 985867359}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 16, y: 0, z: 14}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &985867361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 985867359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 0
+  walls: 1
+  paint: 2
+  roof: 1
+  windows: 1
+  door: 1
+  porch: 1
+  garage: 2
+  garageOnLeft: 1
+  gutters: 3
+  chimney: 1
+  fence: 2
+  decorations: 15
 --- !u!1 &987741214
 GameObject:
   m_ObjectHideFlags: 0
@@ -52903,8 +53058,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1031644924}
-  - component: {fileID: 1031644927}
-  - component: {fileID: 1031644926}
   - component: {fileID: 1031644925}
   m_Layer: 0
   m_Name: Building_07
@@ -52922,91 +53075,42 @@ Transform:
   m_GameObject: {fileID: 1031644923}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.75, y: 5, z: 44.5}
-  m_LocalScale: {x: 23.5, y: 10, z: 27}
+  m_LocalPosition: {x: -18.75, y: 0, z: 44.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 500926848}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1031644925
-MeshRenderer:
+--- !u!114 &1031644925
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1031644923}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b4f831b40d16a944698164daf66c3455, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1031644926
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031644923}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1031644927
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1031644923}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 27
+  height: 10
+  streets: 6
+  frontage: 3
+  finish: 1
+  roof: 1
+  windows: 1
+  rooftop: 0
+  paint: 4
+  secondary: 5
+  trim: 4
+  flowerBoxes: 1
+  balconies: 1
+  variation: 35
+  coop: 0
+  billboardSide: 2
+  billboardOffset: -0.5
 --- !u!1 &1031682185
 GameObject:
   m_ObjectHideFlags: 0
@@ -53257,6 +53361,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1044193032}
+  - component: {fileID: 1044193033}
   m_Layer: 0
   m_Name: Jail
   m_TagString: Untagged
@@ -53297,6 +53402,19 @@ Transform:
   - {fileID: 2062152492}
   m_Father: {fileID: 1414008840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1044193033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044193031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40dfd2787e814c2eaec9682898c33592, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.TownExterior
+  site: 2
 --- !u!1 &1044777742
 GameObject:
   m_ObjectHideFlags: 0
@@ -54572,6 +54690,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: DMITRI'S TRUCK
+  requiresMapleHeights: 0
   m_Color: {r: 0.95, g: 0.45, b: 0.3, a: 1}
 --- !u!1 &1072638464
 GameObject:
@@ -55840,118 +55959,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1093665822}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &1095138412
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1095138413}
-  - component: {fileID: 1095138416}
-  - component: {fileID: 1095138415}
-  - component: {fileID: 1095138414}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1095138413
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1095138412}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.509375, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.01875, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 943257685}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1095138414
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1095138412}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1095138415
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1095138412}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1095138416
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1095138412}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1096308038
 GameObject:
   m_ObjectHideFlags: 0
@@ -58411,6 +58418,7 @@ GameObject:
   - component: {fileID: 1140944531}
   - component: {fileID: 1140944530}
   - component: {fileID: 1140944529}
+  - component: {fileID: 1140944533}
   m_Layer: 0
   m_Name: Citizen_1
   m_TagString: Untagged
@@ -58576,6 +58584,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1140944533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1140944526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 3
+    eyes: 0
+    hair: 1
+    facialHair: 3
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 1
+    shirt: {r: 0.9372549, g: 0.44313726, b: 0.3019608, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 82
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 926878176}
+  - {fileID: 1836335324}
+  - {fileID: 1022883763}
 --- !u!1 &1146807341
 GameObject:
   m_ObjectHideFlags: 0
@@ -59059,6 +59099,7 @@ MonoBehaviour:
   - {fileID: 863142028}
   - {fileID: 1354537394}
   - {fileID: 648540782}
+  - {fileID: 1816050804}
   m_DoorMeetingChance: 0.4
   m_StreetSettings: {fileID: 11400000, guid: 2499c4dfb89555142af3fec9cb0a7bf1, type: 2}
   m_Citizens: {fileID: 11400000, guid: 53b6be8044e430f47bac4be7d3b0cf2f, type: 2}
@@ -59076,6 +59117,7 @@ GameObject:
   - component: {fileID: 1160163565}
   - component: {fileID: 1160163564}
   - component: {fileID: 1160163563}
+  - component: {fileID: 1160163567}
   m_Layer: 0
   m_Name: Officer_Quinoa
   m_TagString: Watcher
@@ -59250,6 +59292,40 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1160163567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1160163560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 2
+    eyes: 3
+    hair: 0
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.19607843, g: 0.34117648, b: 0.4745098, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 3
+    glasses: 0
+    badge: 1
+  muscle: 48
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 290252698}
+  - {fileID: 1688751587}
+  - {fileID: 1137740395}
+  - {fileID: 1440540589}
+  - {fileID: 183496669}
 --- !u!1 &1162351787
 GameObject:
   m_ObjectHideFlags: 0
@@ -59749,6 +59825,7 @@ GameObject:
   - component: {fileID: 1174152485}
   - component: {fileID: 1174152484}
   - component: {fileID: 1174152483}
+  - component: {fileID: 1174152487}
   m_Layer: 0
   m_Name: Customer_dolores
   m_TagString: Untagged
@@ -59911,6 +59988,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1174152487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174152480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 2
+    eyes: 1
+    hair: 1
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 2
+    shirt: {r: 0.39607844, g: 0.49803922, b: 0.6509804, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 33
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 208522434}
+  - {fileID: 1006059247}
+  - {fileID: 1289607824}
+  - {fileID: 660280866}
 --- !u!1 &1177387874
 GameObject:
   m_ObjectHideFlags: 0
@@ -60689,6 +60799,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: EDDA'S KITCHEN
+  requiresMapleHeights: 0
   m_Color: {r: 0.6, g: 0.85, b: 0.35, a: 1}
 --- !u!1 &1206964715
 GameObject:
@@ -60825,6 +60936,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: CO-OP
+  requiresMapleHeights: 0
   m_Color: {r: 0.55, g: 0.85, b: 0.5, a: 1}
 --- !u!1 &1207644182
 GameObject:
@@ -61962,6 +62074,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1236866637}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1237384655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1237384656}
+  - component: {fileID: 1237384657}
+  m_Layer: 0
+  m_Name: 7 Maple Square
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1237384656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1237384655}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+  m_LocalPosition: {x: -9, y: 0, z: 72.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1237384657
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1237384655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 1
+  walls: 0
+  paint: 8
+  roof: 3
+  windows: 4
+  door: 3
+  porch: 3
+  garage: 3
+  garageOnLeft: 0
+  gutters: 2
+  chimney: 2
+  fence: 1
+  decorations: 15
 --- !u!1 &1238838023
 GameObject:
   m_ObjectHideFlags: 0
@@ -62329,6 +62498,7 @@ GameObject:
   - component: {fileID: 1254270413}
   - component: {fileID: 1254270412}
   - component: {fileID: 1254270411}
+  - component: {fileID: 1254270415}
   m_Layer: 0
   m_Name: Officer_Chard
   m_TagString: Watcher
@@ -62501,6 +62671,40 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1254270415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254270408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 3
+    eyes: 1
+    hair: 0
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.19607843, g: 0.34117648, b: 0.4745098, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 3
+    glasses: 0
+    badge: 1
+  muscle: 56
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 361639784}
+  - {fileID: 1083873586}
+  - {fileID: 1370741558}
+  - {fileID: 1788930061}
+  - {fileID: 876359612}
 --- !u!1 &1256209243
 GameObject:
   m_ObjectHideFlags: 0
@@ -63709,118 +63913,6 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1283970381}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &1284901410
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1284901411}
-  - component: {fileID: 1284901414}
-  - component: {fileID: 1284901413}
-  - component: {fileID: 1284901412}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1284901411
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1284901410}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5125, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.025, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 60769036}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1284901412
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1284901410}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1284901413
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1284901410}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1284901414
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1284901410}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1285877899
 GameObject:
@@ -66893,6 +66985,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1345580734}
+  - component: {fileID: 1345580735}
   m_Layer: 0
   m_Name: PlayerGarage
   m_TagString: Untagged
@@ -66929,6 +67022,19 @@ Transform:
   - {fileID: 595793698}
   m_Father: {fileID: 1414008840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1345580735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1345580733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40dfd2787e814c2eaec9682898c33592, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.TownExterior
+  site: 0
 --- !u!1 &1346402952
 GameObject:
   m_ObjectHideFlags: 0
@@ -66943,6 +67049,7 @@ GameObject:
   - component: {fileID: 1346402957}
   - component: {fileID: 1346402956}
   - component: {fileID: 1346402955}
+  - component: {fileID: 1346402959}
   m_Layer: 0
   m_Name: Citizen_7
   m_TagString: Untagged
@@ -67108,6 +67215,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1346402959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1346402952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 3
+    eyes: 0
+    hair: 3
+    facialHair: 3
+    hairColour: {r: 0.7882353, g: 0.7490196, b: 0.69803923, a: 1}
+    clothes: 0
+    shirt: {r: 0.3019608, g: 0.3019608, b: 0.34901962, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 36
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 429235098}
+  - {fileID: 135941081}
+  - {fileID: 848869218}
 --- !u!1 &1348457899
 GameObject:
   m_ObjectHideFlags: 0
@@ -67357,6 +67496,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.MeetingSpot
   m_DisplayName: The Broken Vending Machine
+  requiresMapleHeights: 0
 --- !u!1 &1355032791
 GameObject:
   m_ObjectHideFlags: 0
@@ -67981,6 +68121,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1365730076}
+  - component: {fileID: 1365730077}
   m_Layer: 0
   m_Name: LockUp7
   m_TagString: Untagged
@@ -68027,6 +68168,19 @@ Transform:
   - {fileID: 1545660211}
   m_Father: {fileID: 1414008840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1365730077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1365730075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40dfd2787e814c2eaec9682898c33592, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.TownExterior
+  site: 1
 --- !u!1 &1367453939
 GameObject:
   m_ObjectHideFlags: 0
@@ -70222,6 +70376,7 @@ Transform:
   - {fileID: 39924539}
   - {fileID: 1088627403}
   - {fileID: 1365730076}
+  - {fileID: 1864781207}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1414550505
@@ -70538,6 +70693,7 @@ GameObject:
   - component: {fileID: 1421079099}
   - component: {fileID: 1421079098}
   - component: {fileID: 1421079097}
+  - component: {fileID: 1421079101}
   m_Layer: 0
   m_Name: Citizen_5
   m_TagString: Untagged
@@ -70703,6 +70859,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1421079101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421079094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 2
+    hair: 0
+    facialHair: 0
+    hairColour: {r: 0.5294118, g: 0.23529412, b: 0.13333334, a: 1}
+    clothes: 3
+    shirt: {r: 0.9019608, g: 0.8509804, b: 0.5019608, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 1
+    badge: 0
+  muscle: 13
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 636750057}
+  - {fileID: 22379809}
+  - {fileID: 1314058392}
 --- !u!1 &1421809450
 GameObject:
   m_ObjectHideFlags: 0
@@ -72056,6 +72244,7 @@ GameObject:
   - component: {fileID: 1446020788}
   - component: {fileID: 1446020787}
   - component: {fileID: 1446020786}
+  - component: {fileID: 1446020790}
   m_Layer: 0
   m_Name: Customer_kevin
   m_TagString: Untagged
@@ -72218,6 +72407,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1446020790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1446020783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 3
+    hair: 0
+    facialHair: 2
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 2
+    shirt: {r: 0.2, g: 0.7490196, b: 0.7019608, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 12
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 743488408}
+  - {fileID: 1836690028}
+  - {fileID: 324018695}
+  - {fileID: 2075287284}
 --- !u!1 &1447324014
 GameObject:
   m_ObjectHideFlags: 0
@@ -72339,6 +72561,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1447987560}
+  - component: {fileID: 1447987561}
   m_Layer: 0
   m_Name: RaidOfficer_1
   m_TagString: Untagged
@@ -72366,6 +72589,40 @@ Transform:
   - {fileID: 1262539289}
   m_Father: {fileID: 151840494}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1447987561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1447987559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 0
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.19607843, g: 0.34117648, b: 0.4745098, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 3
+    glasses: 2
+    badge: 1
+  muscle: 66
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1368502478}
+  - {fileID: 470573385}
+  - {fileID: 645293316}
+  - {fileID: 411298660}
+  - {fileID: 1262539290}
 --- !u!1 &1454707541
 GameObject:
   m_ObjectHideFlags: 0
@@ -74795,118 +75052,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 289456442}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1517368931
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1517368932}
-  - component: {fileID: 1517368935}
-  - component: {fileID: 1517368934}
-  - component: {fileID: 1517368933}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1517368932
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1517368931}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5214286, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.042857144, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2004558535}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1517368933
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1517368931}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1517368934
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1517368931}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1517368935
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1517368931}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1520470657
 GameObject:
   m_ObjectHideFlags: 0
@@ -75177,6 +75322,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1522496213}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1522748201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1522748202}
+  - component: {fileID: 1522748203}
+  m_Layer: 0
+  m_Name: 3 Maple Avenue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1522748202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1522748201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -16, y: 0, z: 32}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1522748203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1522748201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 1
+  walls: 2
+  paint: 3
+  roof: 2
+  windows: 2
+  door: 2
+  porch: 4
+  garage: 0
+  garageOnLeft: 0
+  gutters: 1
+  chimney: 2
+  fence: 3
+  decorations: 31
 --- !u!1 &1523032034
 GameObject:
   m_ObjectHideFlags: 0
@@ -75720,118 +75922,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1537509819
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1537509820}
-  - component: {fileID: 1537509823}
-  - component: {fileID: 1537509822}
-  - component: {fileID: 1537509821}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1537509820
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1537509819}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.51363635, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.02727273, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 614543556}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1537509821
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1537509819}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1537509822
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1537509819}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1537509823
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1537509819}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1538494021
 GameObject:
   m_ObjectHideFlags: 0
@@ -76223,8 +76313,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1544407839}
-  - component: {fileID: 1544407842}
-  - component: {fileID: 1544407841}
   - component: {fileID: 1544407840}
   m_Layer: 0
   m_Name: Building_00
@@ -76242,91 +76330,42 @@ Transform:
   m_GameObject: {fileID: 1544407838}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -46.25, y: 4.5, z: -44.5}
-  m_LocalScale: {x: 23.5, y: 9, z: 27}
+  m_LocalPosition: {x: -46.25, y: 0, z: -44.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1917762180}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1544407840
-MeshRenderer:
+--- !u!114 &1544407840
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1544407838}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: fb70743dbc5449849813eeff4858aabb, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1544407841
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1544407838}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1544407842
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1544407838}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 27
+  height: 9
+  streets: 1
+  frontage: 2
+  finish: 0
+  roof: 0
+  windows: 3
+  rooftop: 2
+  paint: 3
+  secondary: 8
+  trim: 2
+  flowerBoxes: 1
+  balconies: 1
+  variation: 0
+  coop: 0
+  billboardSide: 0
+  billboardOffset: 0
 --- !u!1 &1545660210
 GameObject:
   m_ObjectHideFlags: 0
@@ -76337,6 +76376,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1545660211}
   - component: {fileID: 1545660212}
+  - component: {fileID: 1545660213}
   m_Layer: 0
   m_Name: BulbLight
   m_TagString: Untagged
@@ -76424,6 +76464,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1545660213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1545660210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1548680928
 GameObject:
   m_ObjectHideFlags: 0
@@ -79286,6 +79355,7 @@ GameObject:
   - component: {fileID: 1617882667}
   - component: {fileID: 1617882669}
   - component: {fileID: 1617882668}
+  - component: {fileID: 1617882670}
   m_Layer: 0
   m_Name: CashierFern
   m_TagString: Untagged
@@ -79355,6 +79425,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.7, y: 2.2, z: 1.2}
   m_Center: {x: 0, y: 1.1, z: 0.5}
+--- !u!114 &1617882670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617882666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 0
+    hair: 1
+    facialHair: 0
+    hairColour: {r: 0.5294118, g: 0.23529412, b: 0.13333334, a: 1}
+    clothes: 0
+    shirt: {r: 0.20392157, g: 0.44705883, b: 0.35686275, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 2
+  muscle: 24
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 123264370}
+  - {fileID: 689859548}
+  - {fileID: 718823733}
 --- !u!1 &1620785979
 GameObject:
   m_ObjectHideFlags: 0
@@ -81309,6 +81411,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: LOCK-UP
+  requiresMapleHeights: 0
   m_Color: {r: 1, g: 0.6, b: 0.25, a: 1}
 --- !u!1 &1663430896
 GameObject:
@@ -82293,6 +82396,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1679323188}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1679372088
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1679372089}
+  - component: {fileID: 1679372090}
+  m_Layer: 0
+  m_Name: 1 Maple Avenue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1679372089
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679372088}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -16, y: 0, z: 14}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1679372090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679372088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 1
+  walls: 0
+  paint: 0
+  roof: 0
+  windows: 0
+  door: 0
+  porch: 2
+  garage: 1
+  garageOnLeft: 0
+  gutters: 2
+  chimney: 0
+  fence: 1
+  decorations: 15
 --- !u!1 &1679778350
 GameObject:
   m_ObjectHideFlags: 0
@@ -85246,6 +85406,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: GARAGE
+  requiresMapleHeights: 0
   m_Color: {r: 0.35, g: 0.75, b: 1, a: 1}
 --- !u!1 &1730038246
 GameObject:
@@ -88340,18 +88501,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1790250873
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1790250871}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bbbaaf0ff790432f8b85385aad4bb499, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.RonsOffice
 --- !u!4 &1790250872
 Transform:
   m_ObjectHideFlags: 0
@@ -88372,6 +88521,75 @@ Transform:
   - {fileID: 1919092091}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1790250873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790250871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbaaf0ff790432f8b85385aad4bb499, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.RonsOffice
+--- !u!1 &1791054890
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1791054891}
+  - component: {fileID: 1791054892}
+  m_Layer: 0
+  m_Name: 6 Maple Avenue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1791054891
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791054890}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 16, y: 0, z: 50}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1791054892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791054890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 0
+  walls: 5
+  paint: 7
+  roof: 0
+  windows: 5
+  door: 0
+  porch: 4
+  garage: 1
+  garageOnLeft: 1
+  gutters: 1
+  chimney: 1
+  fence: 3
+  decorations: 31
 --- !u!1 &1791118563
 GameObject:
   m_ObjectHideFlags: 0
@@ -90106,6 +90324,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 715421392}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1816050801
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1816050802}
+  - component: {fileID: 1816050804}
+  - component: {fileID: 1816050803}
+  m_Layer: 0
+  m_Name: Fountain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1816050802
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1816050801}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 53.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1816050803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1816050801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7218dbc3d7af7d84eb1a8cce84b0f897, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
+  m_Label: MAPLE HEIGHTS
+  requiresMapleHeights: 1
+  m_Color: {r: 1, g: 0.66, b: 0.29, a: 1}
+--- !u!114 &1816050804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1816050801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d976030e33fff34397f1df94ef12e9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.MeetingSpot
+  m_DisplayName: Maple Heights fountain
+  requiresMapleHeights: 1
 --- !u!1 &1818522785
 GameObject:
   m_ObjectHideFlags: 0
@@ -91762,6 +92042,7 @@ GameObject:
   - component: {fileID: 1853434618}
   - component: {fileID: 1853434617}
   - component: {fileID: 1853434616}
+  - component: {fileID: 1853434620}
   m_Layer: 0
   m_Name: Customer_brock
   m_TagString: Untagged
@@ -91924,6 +92205,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1853434620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1853434613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 3
+    hair: 0
+    facialHair: 2
+    hairColour: {r: 0.8392157, g: 0.5803922, b: 0.27058825, a: 1}
+    clothes: 1
+    shirt: {r: 0.9607843, g: 0.54901963, b: 0.14901961, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 92
+  height: 1.05
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1170586106}
+  - {fileID: 1032662218}
+  - {fileID: 1868225140}
+  - {fileID: 1213431569}
 --- !u!1 &1858696564
 GameObject:
   m_ObjectHideFlags: 0
@@ -92194,7 +92508,7 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1859877840}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &1864247447
+--- !u!1 &1864781206
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -92202,110 +92516,52 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1864247448}
-  - component: {fileID: 1864247451}
-  - component: {fileID: 1864247450}
-  - component: {fileID: 1864247449}
+  - component: {fileID: 1864781207}
+  - component: {fileID: 1864781208}
   m_Layer: 0
-  m_Name: Roof
+  m_Name: Maple Heights
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1864247448
+--- !u!4 &1864781207
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1864247447}
+  m_GameObject: {fileID: 1864781206}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.525, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.05, z: 1.02}
+  m_LocalPosition: {x: 0, y: 0, z: 64}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 814875286}
+  m_Children:
+  - {fileID: 1679372089}
+  - {fileID: 985867360}
+  - {fileID: 1522748202}
+  - {fileID: 337900264}
+  - {fileID: 1938141240}
+  - {fileID: 1791054891}
+  - {fileID: 1237384656}
+  - {fileID: 610825534}
+  - {fileID: 1816050802}
+  m_Father: {fileID: 1414008840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1864247449
-MeshRenderer:
+--- !u!114 &1864781208
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1864247447}
+  m_GameObject: {fileID: 1864781206}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1864247450
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1864247447}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1864247451
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1864247447}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5566fa0e85f4d009dd6e7bdf791c99c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.MapleHeights
+  lettering: {fileID: 2100000, guid: b0571e086b5b26741b63aa218e9ce804, type: 2}
 --- !u!1 &1865916587
 GameObject:
   m_ObjectHideFlags: 0
@@ -94051,6 +94307,7 @@ GameObject:
   - component: {fileID: 1909606778}
   - component: {fileID: 1909606777}
   - component: {fileID: 1909606776}
+  - component: {fileID: 1909606780}
   m_Layer: 0
   m_Name: Citizen_3
   m_TagString: Untagged
@@ -94216,6 +94473,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1909606780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909606773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 3
+    eyes: 2
+    hair: 2
+    facialHair: 0
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 2
+    shirt: {r: 0.6, g: 0.4509804, b: 0.29803923, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 0
+    badge: 0
+  muscle: 32
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 423564281}
+  - {fileID: 31657754}
+  - {fileID: 54379574}
 --- !u!1 &1912259570
 GameObject:
   m_ObjectHideFlags: 0
@@ -94359,118 +94648,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1088627403}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1917762179
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1917762180}
-  - component: {fileID: 1917762183}
-  - component: {fileID: 1917762182}
-  - component: {fileID: 1917762181}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1917762180
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1917762179}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.51666665, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.033333335, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1544407839}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1917762181
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1917762179}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1917762182
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1917762179}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1917762183
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1917762179}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1919092090
 GameObject:
   m_ObjectHideFlags: 0
@@ -95374,6 +95551,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: FENCE GAP
+  requiresMapleHeights: 0
   m_Color: {r: 0.95, g: 0.85, b: 0.4, a: 1}
 --- !u!1 &1935542293
 GameObject:
@@ -95577,6 +95755,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1935751943}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1938141239
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1938141240}
+  - component: {fileID: 1938141241}
+  m_Layer: 0
+  m_Name: 5 Maple Avenue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1938141240
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1938141239}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -16, y: 0, z: 50}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1864781207}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1938141241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1938141239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072dc95ab930464bb2186fc3cd157900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularHouse
+  twoStoreys: 1
+  walls: 4
+  paint: 4
+  roof: 4
+  windows: 4
+  door: 1
+  porch: 2
+  garage: 2
+  garageOnLeft: 0
+  gutters: 3
+  chimney: 0
+  fence: 2
+  decorations: 15
 --- !u!1 &1938378816
 GameObject:
   m_ObjectHideFlags: 0
@@ -95863,6 +96098,7 @@ GameObject:
   - component: {fileID: 1945641344}
   - component: {fileID: 1945641343}
   - component: {fileID: 1945641342}
+  - component: {fileID: 1945641346}
   m_Layer: 0
   m_Name: Customer_gary
   m_TagString: Untagged
@@ -96025,6 +96261,39 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1945641346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945641339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 3
+    facialHair: 1
+    hairColour: {r: 0.28235295, g: 0.16862746, b: 0.13725491, a: 1}
+    clothes: 0
+    shirt: {r: 0.2, g: 0.2509804, b: 0.54901963, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 2
+    badge: 0
+  muscle: 58
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 485537319}
+  - {fileID: 941904571}
+  - {fileID: 1385262363}
+  - {fileID: 689026223}
 --- !u!1 &1945923130
 GameObject:
   m_ObjectHideFlags: 0
@@ -98760,8 +99029,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2004558535}
-  - component: {fileID: 2004558538}
-  - component: {fileID: 2004558537}
   - component: {fileID: 2004558536}
   m_Layer: 0
   m_Name: Building_02
@@ -98779,91 +99046,42 @@ Transform:
   m_GameObject: {fileID: 2004558534}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.75, y: 3.5, z: -44.5}
-  m_LocalScale: {x: 23.5, y: 7, z: 27}
+  m_LocalPosition: {x: 18.75, y: 0, z: -44.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1517368932}
+  m_Children: []
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &2004558536
-MeshRenderer:
+--- !u!114 &2004558536
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2004558534}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: fb70743dbc5449849813eeff4858aabb, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &2004558537
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2004558534}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &2004558538
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2004558534}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  width: 23.5
+  depth: 27
+  height: 7
+  streets: 9
+  frontage: 0
+  finish: 1
+  roof: 1
+  windows: 1
+  rooftop: 0
+  paint: 1
+  secondary: 5
+  trim: 1
+  flowerBoxes: 1
+  balconies: 1
+  variation: 10
+  coop: 0
+  billboardSide: 0
+  billboardOffset: 0
 --- !u!1 &2009692912
 GameObject:
   m_ObjectHideFlags: 0
@@ -99842,118 +100060,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2035879927}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &2036932189
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2036932190}
-  - component: {fileID: 2036932193}
-  - component: {fileID: 2036932192}
-  - component: {fileID: 2036932191}
-  m_Layer: 0
-  m_Name: Roof
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2036932190
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2036932189}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.51875, z: 0}
-  m_LocalScale: {x: 1.02, y: 0.0375, z: 1.02}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 703804918}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &2036932191
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2036932189}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: b47e090634851044f8c5a23b1c64188f, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &2036932192
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2036932189}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &2036932193
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2036932189}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &2048209074
 GameObject:
   m_ObjectHideFlags: 0
@@ -100262,6 +100368,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.UI.MapPin
   m_Label: JAIL
+  requiresMapleHeights: 0
   m_Color: {r: 0.75, g: 0.75, b: 0.8, a: 1}
 --- !u!1 &2061736184
 GameObject:
@@ -101180,6 +101287,7 @@ GameObject:
   - component: {fileID: 2069794601}
   - component: {fileID: 2069794600}
   - component: {fileID: 2069794599}
+  - component: {fileID: 2069794603}
   m_Layer: 0
   m_Name: Officer_Kale
   m_TagString: Watcher
@@ -101353,6 +101461,40 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &2069794603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2069794596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 1
+    hair: 0
+    facialHair: 2
+    hairColour: {r: 0.14901961, g: 0.11372549, b: 0.14509805, a: 1}
+    clothes: 0
+    shirt: {r: 0.19607843, g: 0.34117648, b: 0.4745098, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 3
+    glasses: 0
+    badge: 1
+  muscle: 40
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 1859450337}
+  - {fileID: 812311790}
+  - {fileID: 1950569265}
+  - {fileID: 2068578084}
+  - {fileID: 186298203}
 --- !u!1 &2070557017
 GameObject:
   m_ObjectHideFlags: 0
@@ -104427,6 +104569,7 @@ GameObject:
   - component: {fileID: 2133355637}
   - component: {fileID: 2133355636}
   - component: {fileID: 2133355635}
+  - component: {fileID: 2133355639}
   m_Layer: 0
   m_Name: Citizen_9
   m_TagString: Untagged
@@ -104592,6 +104735,38 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &2133355639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2133355632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 1
+    eyes: 3
+    hair: 2
+    facialHair: 0
+    hairColour: {r: 0.8392157, g: 0.5803922, b: 0.27058825, a: 1}
+    clothes: 1
+    shirt: {r: 0.9490196, g: 0.7019608, b: 0.2, a: 1}
+    trousers: {r: 0.16, g: 0.23, b: 0.32, a: 1}
+    hat: 0
+    glasses: 2
+    badge: 0
+  muscle: 41
+  height: 1
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders:
+  - {fileID: 617401677}
+  - {fileID: 220963363}
+  - {fileID: 2101433277}
 --- !u!1 &2133767365
 GameObject:
   m_ObjectHideFlags: 0

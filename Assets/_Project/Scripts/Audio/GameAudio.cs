@@ -152,7 +152,24 @@ namespace ProteinUnderground.Audio
             if (m_LastPlayed.TryGetValue(id, out var last) && Time.unscaledTime - last < entry.MinInterval)
                 return;
             m_LastPlayed[id] = Time.unscaledTime;
+            PlayClip(entry, position, 1f);
+        }
 
+        SoundBank.Entry m_MoveCall, m_AngryCall;
+
+        public void OfficerMove(Vector3 position, bool angry)
+        {
+            ref var call = ref (angry ? ref m_AngryCall : ref m_MoveCall);
+            call ??= new SoundBank.Entry
+            {
+                Clip = Resources.Load<AudioClip>(angry ? "OfficerMoveAgain" : "OfficerMove"), Bus = AudioBus.Voice,
+                Volume = 1f, PitchJitter = angry ? 0 : .035f
+            };
+            if (m_Bank && call.Clip) PlayClip(call, position, angry ? .88f : .84f);
+        }
+
+        void PlayClip(SoundBank.Entry entry, Vector3? position, float pitch)
+        {
             var source = NextFreeSource();
             source.transform.position = position ?? Vector3.zero;
             source.spatialBlend = position.HasValue ? 1f : 0f;
@@ -160,7 +177,7 @@ namespace ProteinUnderground.Audio
             source.maxDistance = m_Bank.FarDistance;
             source.outputAudioMixerGroup = GroupFor(entry.Bus);
             source.volume = entry.Volume * BusGain(entry.Bus);
-            source.pitch = 1f + Random.Range(-entry.PitchJitter, entry.PitchJitter);
+            source.pitch = pitch + Random.Range(-entry.PitchJitter, entry.PitchJitter);
             source.clip = entry.Clip;
             source.Play();
         }

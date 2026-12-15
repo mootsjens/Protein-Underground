@@ -9,10 +9,12 @@ namespace ProteinUnderground.UI
         static readonly List<MapPin> s_All = new List<MapPin>();
 
         [SerializeField] string m_Label = "PLACE";
+        public bool requiresMapleHeights;
         [SerializeField] Color m_Color = new Color(0.95f, 0.85f, 0.4f);
 
         public static IReadOnlyList<MapPin> All => s_All;
-        public string Label => m_Label;
+        public string Label => requiresMapleHeights && !Progress.ProgressDirector.MapleHeightsOpen
+            ? m_Label + " (Supplier)" : m_Label;
         public Color Color => m_Color;
 
         void OnEnable() => s_All.Add(this);

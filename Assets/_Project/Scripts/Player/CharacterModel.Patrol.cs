@@ -1,0 +1,150 @@
+using UnityEngine;
+
+namespace ProteinUnderground.Player
+{
+    public sealed partial class CharacterModel
+    {
+        float m_PushUntil, m_FallUntil;
+        Vector3 m_FallAxis;
+        Quaternion m_FallTurn;
+
+        bool m_HeavyPush, m_Rebuffed;
+        readonly Transform[] m_Brows = new Transform[2];
+        readonly Vector3[] m_BrowPositions = new Vector3[2];
+        readonly Quaternion[] m_BrowRotations = new Quaternion[2];
+        Transform m_Smile, m_OpenMouth, m_Teeth;
+        float m_ReactionStart, m_ShoutStart, m_CalmAt;
+        bool m_Reacting;
+
+        internal void PushForward(bool heavy, bool rebuffed)
+        {
+            m_HeavyPush = heavy;
+            m_Rebuffed = rebuffed;
+            m_PushUntil = Time.time + (rebuffed ? .87f : .48f);
+            if (rebuffed)
+            {
+                m_Reacting = true;
+                m_ReactionStart = Time.time;
+                m_ShoutStart = m_CalmAt = float.PositiveInfinity;
+            }
+            else if (heavy) m_CalmAt = m_PushUntil;
+        }
+
+        internal void ShoutAgain() => m_ShoutStart = Time.time;
+
+        internal void EndReaction()
+        {
+            if (m_Reacting) m_CalmAt = Time.time + .22f;
+        }
+
+        void ReactToResistance()
+        {
+            if (!m_OpenMouth)
+            {
+                m_OpenMouth = Pivot(m_Head, "Shout", new Vector3(0, -.078f, .115f));
+                Oval(m_OpenMouth, "Mouth opening", new Color(.16f,.045f,.045f), Vector3.zero, new(.08f,.045f,.014f));
+                Oval(m_OpenMouth, "Tongue", Blush, new(0,-.012f,.005f), new(.048f,.012f,.005f));
+                m_Teeth = Oval(m_OpenMouth, "Teeth", Cream, new(0,.008f,.006f), new(.064f,.014f,.005f));
+            }
+            float elapsed = Time.time - m_ReactionStart;
+            float fade = Mathf.SmoothStep(0, 1, (m_CalmAt - Time.time) / .22f);
+            float anger = Mathf.SmoothStep(0, 1, (elapsed - 1.24f) / .3f);
+            float weight = Mathf.SmoothStep(0, 1, (elapsed - .19f) / .14f) * fade;
+            float surprise = (1 - anger) * weight;
+            float scowl = anger * weight;
+            // Match the three stressed vowels of the second call, then hold a clenched jaw.
+            float voice = Time.time - m_ShoutStart;
+            float Vowel(float center, float width) => Mathf.SmoothStep(1, 0, Mathf.Abs(voice - center) / width);
+            float yell = scowl * (.65f * Vowel(.12f,.13f) + .75f * Vowel(.33f,.18f) + Vowel(.8f,.28f));
+            for (int i = 0; i < 2; i++)
+            {
+                int side = i * 2 - 1;
+                var brow = m_Brows[i];
+                brow.localPosition = m_BrowPositions[i] + new Vector3(-side * .006f * scowl,
+                    .014f * surprise - .013f * scowl, .005f * weight);
+                brow.localRotation = Quaternion.Slerp(m_BrowRotations[i],
+                    Quaternion.Euler(0, side * 24, side * Mathf.Lerp(-103, -57, anger)), weight);
+                var eye = m_Eyes[i];
+                eye.localScale = Vector3.Lerp(eye.localScale, new Vector3(1.1f, Mathf.Lerp(1.63f,.63f,anger),1), weight);
+                if (!m_HeavyPush)
+                {
+                    m_Arms[i].localRotation *= Quaternion.Euler(-12 * scowl, 0, side * (9 * surprise + 5 * scowl));
+                    m_Elbows[i].localRotation *= Quaternion.Euler(-32 * scowl, 0, 0);
+                    for (int finger = 0; finger < 4; finger++)
+                        m_Fingers[i,finger].localRotation *= Quaternion.Euler(-83 * scowl, 0, 0);
+                }
+            }
+            m_Head.localRotation *= Quaternion.Euler(-9 * surprise + 12 * scowl - 8 * yell, 0, 6 * surprise);
+            m_Smile.localScale = Vector3.one * (1 - weight);
+            m_OpenMouth.localScale = new Vector3(.5f * surprise + scowl - .2f * yell,
+                .93f * surprise + .33f * scowl + .95f * yell, weight);
+            m_Teeth.localScale = new Vector3(.064f * scowl, .014f + .014f * (1 - yell), .005f);
+            if (m_OpenMouth.gameObject.activeSelf != (weight > 0)) m_OpenMouth.gameObject.SetActive(weight > 0);
+            if (fade <= 0) m_Reacting = false;
+        }
+
+        internal void BeginFall(Vector3 direction, float until)
+        {
+            var local = transform.InverseTransformDirection(direction);
+            m_FallAxis = Vector3.Cross(Vector3.up, local).normalized;
+            // Turn onto the nearer hip even if the player was looking along the shove.
+            m_FallTurn = Quaternion.FromToRotation(local.x >= 0 ? Vector3.right : Vector3.left, local);
+            m_FallUntil = until;
+        }
+
+        internal void CancelFall()
+        {
+            if (m_FallUntil <= 0) return;
+            m_Rig.localRotation = Quaternion.identity;
+            m_Rig.localPosition = Vector3.zero;
+            m_FallUntil = 0;
+        }
+
+        void ApplyPatrolPose()
+        {
+            if (m_Reacting) ReactToResistance();
+            if (m_PushUntil > Time.time)
+            {
+                float duration = m_Rebuffed ? .87f : .48f;
+                float elapsed = duration - (m_PushUntil - Time.time);
+                float t = Mathf.Clamp01(elapsed / .48f);
+                float extend = Mathf.Sin(Mathf.PI * Mathf.Pow(t, .65f));
+                float recoil = m_Rebuffed ? Mathf.Sin(Mathf.PI * Mathf.InverseLerp(.22f, duration, elapsed)) : 0;
+                float lean = (m_HeavyPush ? 20 : 9) * extend - 12 * recoil;
+                // Tilt around the waist so the shirt stays attached to the hips.
+                var pivot = Vector3.up * .89f;
+                var tilt = Quaternion.Euler(lean, 0, 0);
+                m_UpperBody.localPosition += m_UpperBody.localRotation * (pivot - tilt * pivot);
+                m_UpperBody.localRotation *= tilt;
+                for (int i = 0; i < 2; i++)
+                {
+                    if (!m_HeavyPush && i == 0) continue;
+                    m_Arms[i].localRotation = Quaternion.Slerp(m_Arms[i].localRotation,
+                        Quaternion.Euler(-85 - lean, 0, i == 0 ? -6 : 6), extend);
+                    m_Elbows[i].localRotation = Quaternion.Euler(-38 * extend * (1 - extend) - 75 * recoil, 0, 0);
+                }
+            }
+            if (m_FallUntil <= 0) return;
+            if (Time.time >= m_FallUntil)
+            {
+                CancelFall();
+                return;
+            }
+            float weight = FirstPersonController.FallWeight(m_FallUntil - Time.time);
+            // Rotate about the hips and lower them as the legs buckle.
+            var hips = Vector3.up * .84f;
+            m_Rig.localRotation = Quaternion.AngleAxis(86 * weight, m_FallAxis)
+                * Quaternion.Slerp(Quaternion.identity, m_FallTurn, weight);
+            m_Rig.localPosition = hips - m_Rig.localRotation * hips - Vector3.up * (.61f * weight * weight);
+            for (int i = 0; i < 2; i++)
+            {
+                int side = 2 * i - 1;
+                m_Arms[i].localRotation = Quaternion.Slerp(m_Arms[i].localRotation, Quaternion.Euler(-47,0,side*9), weight);
+                m_Elbows[i].localRotation = Quaternion.Slerp(m_Elbows[i].localRotation, Quaternion.Euler(-62,0,0), weight);
+                m_Legs[i].localRotation = Quaternion.Slerp(m_Legs[i].localRotation, Quaternion.Euler(-26-side*8,0,0), weight);
+                m_Knees[i].localRotation = Quaternion.Slerp(m_Knees[i].localRotation, Quaternion.Euler(46+side*11,0,0), weight);
+                m_Ankles[i].localRotation = Quaternion.Slerp(m_Ankles[i].localRotation, Quaternion.identity, weight);
+            }
+        }
+    }
+}

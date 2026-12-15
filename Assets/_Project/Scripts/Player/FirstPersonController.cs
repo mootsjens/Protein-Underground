@@ -11,7 +11,7 @@ namespace ProteinUnderground.Player
     /// the owner moves its own CharacterController and an owner-authority NetworkTransform shares the result.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class FirstPersonController : NetworkBehaviour
+    public partial class FirstPersonController : NetworkBehaviour
     {
         [Header("References")]
         [SerializeField] Transform m_CameraRoot;
@@ -105,6 +105,7 @@ namespace ProteinUnderground.Player
 
         public override void OnNetworkDespawn()
         {
+            EndFall();
             m_Crouching.OnValueChanged -= OnCrouchingChanged;
             if (Local != this)
                 return;
@@ -147,16 +148,19 @@ namespace ProteinUnderground.Player
             if (transform.position.y < k_FallRescueHeight && m_Identity != null && m_Identity.HasSpawn)
                 TeleportTo(m_Identity.SpawnPosition.Value, m_Identity.SpawnYaw.Value);
 
-            var blocked = InputBlocked || SearchLocked;
+            if (KnockedDown && SearchLocked) EndFall();
+            var blocked = InputBlocked || SearchLocked || KnockedDown;
             UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked;
             UpdateCrouch(!rooted && m_Crouch.IsPressed());
             UpdateMovement(rooted);
+            if (KnockedDown) UpdateFall();
         }
 
         /// <summary>Moves the owner to a point without interpolating through the world on other screens.</summary>
         public void TeleportTo(Vector3 position, float yaw)
         {
+            EndFall();
             var rotation = Quaternion.Euler(0f, yaw, 0f);
             m_Controller.enabled = false;
             transform.SetPositionAndRotation(position, rotation);

@@ -73,7 +73,8 @@ namespace ProteinUnderground.Interaction
                 return;
             }
 
-            var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked;
+            var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked
+                || (FirstPersonController.Local && FirstPersonController.Local.KnockedDown);
             var muscle = Gains.PlayerMuscle.Local;
             if (muscle && muscle.InYardSet)
             {

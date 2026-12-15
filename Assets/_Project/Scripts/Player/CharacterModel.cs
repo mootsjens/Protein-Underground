@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProteinUnderground.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -40,7 +41,7 @@ namespace ProteinUnderground.Player
     {
         Color m_Skin;
         Color Blush => Color.Lerp(m_Skin, new Color(.65f, .23f, .14f), .32f);
-        static readonly Color Hair = new Color(.19f, .095f, .065f);
+        Color Hair = new Color(.19f, .095f, .065f);
         static readonly Color Ink = new Color(.082f, .07f, .10f);
         static readonly Color Cream = new Color(.98f, .94f, .79f);
         static readonly Color Denim = new Color(.16f, .23f, .32f);
@@ -97,13 +98,16 @@ namespace ProteinUnderground.Player
         Vector3 m_LastPosition;
         float m_Stride, m_Swing, m_Speed;
 
-        public static CharacterModel Create(Transform parent, Material material, CharacterLook look, bool shadowOnly = false)
+        public static CharacterModel Create(Transform parent, Material material, CharacterLook look, bool shadowOnly = false,
+            NpcAppearance? npc = null)
         {
             var root = new GameObject("Character");
+            if (npc.HasValue) root.hideFlags = HideFlags.DontSave;
             root.transform.SetParent(parent, false);
             var model = root.AddComponent<CharacterModel>();
             model.m_Tint = new MaterialPropertyBlock();
             model.m_Material = material;
+            model.m_Npc = npc.HasValue;
             model.m_ShadowOnly = shadowOnly;
             model.m_Skin = look[Feature.SkinTone] switch
             {
@@ -114,17 +118,22 @@ namespace ProteinUnderground.Player
             };
             model.m_Rig = Pivot(root.transform, "Rig", Vector3.zero);
             model.m_UpperBody = Pivot(model.m_Rig, "Upper body", Vector3.zero);
-            model.BuildBody(look[Feature.Clothes]);
-            model.BuildHead(look);
+            if (npc.HasValue) model.Hair = npc.Value.hairColour;
+            model.BuildBody(look[Feature.Clothes], npc);
+            model.BuildHead(look, npc.HasValue && npc.Value.hat != NpcAppearance.Hat.None);
+            if (npc.HasValue) model.DressNpc(npc.Value);
             model.m_LastPosition = parent.position;
             return model;
         }
 
-        void OnDestroy()
+        void OnDestroy() => ReleaseMeshes();
+
+        internal void ReleaseMeshes()
         {
             foreach (var mesh in m_Meshes)
                 if (Application.isPlaying) Destroy(mesh);
                 else DestroyImmediate(mesh);
+            m_Meshes.Clear();
         }
 
         static Transform Pivot(Transform parent, string label, Vector3 position)
@@ -149,6 +158,7 @@ namespace ProteinUnderground.Player
 
         Transform Oval(Transform parent, string label, Color color, Vector3 position, Vector3 size, float tilt = 0)
         {
+            if (m_Npc) return NpcOval(parent, label, color, position, size, tilt);
             var part = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             part.name = label;
             var collider = part.GetComponent<Collider>();
@@ -187,6 +197,9 @@ namespace ProteinUnderground.Player
             => Shape(parent, null, label, color, rings);
 
         Transform Shape(Transform parent, Transform joint, string label, Color color, params Ring[] rings)
+            => Revolve(parent, joint, label, color, true, rings);
+
+        Transform Revolve(Transform parent, Transform joint, string label, Color color, bool capped, params Ring[] rings)
         {
             const int sides = 24;
             var vertices = new Vector3[rings.Length * sides];
@@ -217,8 +230,9 @@ namespace ProteinUnderground.Player
                 }
             }
             var top = vertices.Length - sides;
-            for (var i = 1; i < sides - 1; i++)
-                indices.AddRange(new[] { 0, i, i + 1, top, top + i + 1, top + i });
+            if (capped)
+                for (var i = 1; i < sides - 1; i++)
+                    indices.AddRange(new[] { 0, i, i + 1, top, top + i + 1, top + i });
             var part = CreatePart(parent, label, color, vertices, indices, joint);
             if (target != null)
             {
@@ -270,7 +284,7 @@ namespace ProteinUnderground.Player
             return part.transform;
         }
 
-        void BuildBody(int outfit)
+        void BuildBody(int outfit, NpcAppearance? npc)
         {
             var shirt = outfit switch
             {
@@ -280,6 +294,11 @@ namespace ProteinUnderground.Player
                 _ => Cream,
             };
             var pants = outfit == 2 ? Denim : new Color(.37f, .375f, .245f);
+            if (npc.HasValue)
+            {
+                shirt = npc.Value.shirt;
+                pants = npc.Value.trousers;
+            }
             Shape(m_UpperBody, "Neck", m_Skin, new(.075f, 1.292f, .065f, maxW: 0.102f, maxD: 0.087f),
                 new(.049f, 1.343f, .046f, maxW: 0.083f, maxD: 0.076f),
                 new(.04f, 1.394f, .041f, maxW: 0.062f, maxD: 0.06f), new(.047f, 1.492f, .048f, maxW: 0.047f, maxD: 0.048f));
@@ -457,7 +476,7 @@ namespace ProteinUnderground.Player
                 Oval(foot, "Lace", Color.white, new(0, .088f + lace * .014f, .077f - lace * .015f), new(.077f, .01f, .012f));
         }
 
-        void BuildHead(CharacterLook look)
+        void BuildHead(CharacterLook look, bool covered)
         {
             m_Head = Pivot(m_UpperBody, "Head", new(0, 1.579f, 0));
             var eyes = look[Feature.Eyes];
@@ -492,6 +511,9 @@ namespace ProteinUnderground.Player
                 var brow = Pivot(m_Head, "Brow", new(.044f * side, .05f + lift, .106f));
                 var angle = eyes switch { 1 => 19, 2 => -15, 3 => 11 * side, _ => 2 };
                 brow.localRotation = Quaternion.Euler(0, side * 24, side * (angle - 90));
+                m_Brows[i] = brow;
+                m_BrowPositions[i] = brow.localPosition;
+                m_BrowRotations[i] = brow.localRotation;
                 Shape(brow, "Arch", Hair, new(.004f, -.033f, .004f), new(.008f, -.029f, .008f),
                     new(.009f, -.009f, .008f, side * .002f), new(.008f, .012f, .007f, side * .003f),
                     new(.005f, .027f, .006f, -side * .001f), new(.001f, .038f, .002f, -side * .011f));
@@ -505,17 +527,18 @@ namespace ProteinUnderground.Player
                 Oval(m_Head, "Nostril", Blush * .48f, new(side * .014f, -.039f, .137f), new(.011f, .005f, .006f));
             var smile = eyes == 1 ? -.003f : eyes == 2 ? .003f : .012f;
             var mouth = Pivot(m_Head, "Smile", new(0, -.076f, .11f));
+            m_Smile = mouth;
             mouth.localRotation = Quaternion.Euler(0, 0, -90);
             Shape(mouth, "Lower lip", Blush, new(.001f, -.042f, .002f, -smile, -.009f),
                 new(.006f, -.024f, .006f, .004f, -.002f), new(.008f, 0, .008f, .006f),
                 new(.006f, .024f, .006f, .004f, -.002f), new(.001f, .042f, .002f, -smile, -.009f));
-            Shape(mouth, "Lip line", Hair, new(.001f, -.048f, .002f, -smile, -.008f),
+            Shape(mouth, "Lip line", new Color(.19f,.095f,.065f), new(.001f, -.048f, .002f, -smile, -.008f),
                 new(.002f, -.029f, .003f, -.002f, .002f), new(.002f, 0, .003f, 0, .006f),
                 new(.002f, .029f, .003f, -.003f, .002f), new(.001f, .048f, .002f, -smile - .003f, -.008f));
-            BuildHair(look[Feature.Hair]);
+            BuildHair(look[Feature.Hair], covered);
         }
 
-        void BuildHair(int style)
+        void BuildHair(int style, bool covered)
         {
             if (style != 3)
             {
@@ -524,6 +547,7 @@ namespace ProteinUnderground.Player
                 for (var side = -1; side <= 1; side += 2)
                     Oval(m_Head, "Temple", Hair, new(.106f * side, .05f, .008f), new(.034f, .137f, .106f), side * -7);
             }
+            if (covered) return;
             if (style == 0)
             {
                 for (var i = 0; i < 5; i++)
@@ -667,20 +691,25 @@ namespace ProteinUnderground.Player
                 // Smooth network position updates and ignore abrupt relocations.
                 var speed = distance > 1.5f ? 0 : Mathf.Min(distance / dt, 12);
                 m_Speed = Mathf.Lerp(m_Speed, speed, 1 - Mathf.Exp(-18 * dt));
-                m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.08f, 2.2f, m_Speed), dt * 7);
-                var cadence = Mathf.Lerp(.65f, 1.85f, m_Speed / 7.5f);
-                m_Stride = Mathf.Repeat(m_Stride + dt * cadence * m_Swing * 2 * Mathf.PI, 2 * Mathf.PI);
+                if (m_Npc) AdvanceNpc(delta, distance, dt);
+                else
+                {
+                    m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.08f, 2.2f, m_Speed), dt * 7);
+                    var cadence = Mathf.Lerp(.65f, 1.85f, m_Speed / 7.5f);
+                    m_Stride = Mathf.Repeat(m_Stride + dt * cadence * m_Swing * 2 * Mathf.PI, 2 * Mathf.PI);
+                }
             }
             var run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4.5f, 7.5f, m_Speed));
-            var swing = Mathf.Sin(m_Stride);
+            var swing = m_Npc ? m_Step.Swing : Mathf.Sin(m_Stride);
             var reach = Mathf.Lerp(.255f, .365f, run) * m_Swing;
             // Lower the hips at the ends of each step to keep the supporting foot on the ground.
-            var drop = m_Swing * Mathf.Lerp(.012f, .035f, run) + reach * reach * swing * swing / (4 * Segment);
+            var drop = m_Npc ? m_Swing * (.006f + m_Step.HipDrop(2 * Segment))
+                : m_Swing * Mathf.Lerp(.012f, .035f, run) + reach * reach * swing * swing / (4 * Segment);
             // Brief flight as the legs pass full extension at running speed.
             var flight = run * m_Swing * .044f * Mathf.Pow(swing * swing, 3);
             m_Rig.localPosition = Vector3.down * (drop - flight);
             // Keep the feet planted and let the chest lead the idle motion.
-            var time = Time.unscaledTime;
+            var time = Time.unscaledTime + m_IdleOffset;
             var breath = Mathf.Sin(time * 1.55f) * (1 - m_Swing);
             var waist = Vector3.up * .89f;
             var lean = Mathf.Lerp(2, 10, run) * m_Swing;
@@ -703,9 +732,9 @@ namespace ProteinUnderground.Player
 
                 // Solve the two equal leg segments from the ankle target. Only the returning foot lifts.
                 var recovery = Mathf.Max(0, -side * Mathf.Cos(m_Stride));
-                var lift = recovery * recovery * Mathf.Lerp(.085f, .235f, run) * m_Swing;
+                var lift = (m_Npc ? m_Step.Lift(side) : recovery * recovery) * Mathf.Lerp(.085f, .235f, run) * m_Swing;
                 var down = 2 * Segment - drop - lift;
-                var back = phase * reach;
+                var back = m_Npc ? m_Step.Back(side) * m_Swing : phase * reach;
                 var length = Mathf.Sqrt(down * down + back * back);
                 var halfBend = Mathf.Acos(Mathf.Clamp01(length / (2 * Segment))) * Mathf.Rad2Deg;
                 var thigh = Mathf.Atan2(back, down) * Mathf.Rad2Deg - halfBend;
@@ -718,6 +747,8 @@ namespace ProteinUnderground.Player
             }
             m_Head.localRotation = Quaternion.Euler(-.55f * breath - lean * .75f,
                 Mathf.Sin(time * .72f) * 1.2f + swing * m_Swing * 4 - turn * .6f, -.5f - 4 * m_PoseWeights.z);
+            if (m_Seated) SeatPose();
+            ApplyPatrolPose();
         }
     }
 }

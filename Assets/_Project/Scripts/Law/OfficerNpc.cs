@@ -23,7 +23,7 @@ namespace ProteinUnderground.Law
     /// A reserve officer only goes on duty when the district is hot.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class OfficerNpc : NetworkBehaviour, Interaction.IInteractable, IOfferTarget
+    public partial class OfficerNpc : NetworkBehaviour, Interaction.IInteractable, IOfferTarget
     {
         const float k_ThinkSeconds = 0.2f;
         const float k_WaypointReach = 1.2f;
@@ -67,6 +67,7 @@ namespace ProteinUnderground.Law
         void Awake()
         {
             m_Agent = GetComponent<NavMeshAgent>();
+            EnsureHitbox(gameObject);
             BuildAlertIcon();
         }
 
@@ -140,6 +141,7 @@ namespace ProteinUnderground.Law
         public override void OnNetworkDespawn()
         {
             s_All.Remove(this);
+            ReleasePatrol();
             m_Mode.OnValueChanged -= OnModeChanged;
         }
 
@@ -216,6 +218,7 @@ namespace ProteinUnderground.Law
                 m_NextThink = Time.time + k_ThinkSeconds;
                 ServerThink(Mathf.Clamp(dt, 0f, 1f));
             }
+            if (IsServer && IsSpawned) CheckPatrolPath();
         }
 
         // ---------------------------------------------------------------- host behaviour

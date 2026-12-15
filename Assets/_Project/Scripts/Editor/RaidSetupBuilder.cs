@@ -177,6 +177,7 @@ namespace ProteinUnderground.Editor
             var arm = HeatSetupBuilder.Part(nigel, PrimitiveType.Capsule, "Arm", new Vector3(-0.2f, 1.2f, 0.16f), new Vector3(0.11f, 0.2f, 0.11f), cardigan);
             arm.transform.localRotation = Quaternion.Euler(-40f, 0f, -20f);
             var notebook = HeatSetupBuilder.Part(nigel, PrimitiveType.Cube, "Notebook", new Vector3(0.12f, 0.68f, 0.3f), new Vector3(0.2f, 0.02f, 0.26f), paper);
+            NpcRosterBuilder.Attach(nigel.gameObject);
             notebook.transform.localRotation = Quaternion.Euler(-12f, 14f, 0f);
             HeatSetupBuilder.Label(nigel, "NOSY NIGEL", new Vector3(0f, 1.95f, 0f), 0.025f, new Color(1f, 0.9f, 0.6f)).gameObject.AddComponent<NameTag>();
 
@@ -237,7 +238,10 @@ namespace ProteinUnderground.Editor
                 HeatSetupBuilder.Part(officer, PrimitiveType.Cube, "EvidenceBag", new Vector3(-0.5f, 0.75f, 0.1f), new Vector3(0.22f, 0.42f, 0.34f), cap);
             }
             foreach (var member in members)
+            {
+                NpcRosterBuilder.Attach(member.gameObject);
                 member.gameObject.SetActive(false);
+            }
 
             var component = squad.gameObject.AddComponent<RaidSquad>();
             var so = new SerializedObject(component);

@@ -26,7 +26,12 @@ namespace ProteinUnderground.Raids
         readonly List<Vector3>[] m_Rounds = { new List<Vector3>(), new List<Vector3>(), new List<Vector3>() };
         float[] m_LastX;
 
-        void Start() => Show(false);
+        void Start()
+        {
+            for (int i = 1; i < m_Members.Length; i++)
+                if (m_Members[i]) Law.OfficerNpc.EnsureHitbox(m_Members[i].gameObject);
+            Show(false);
+        }
 
         void Show(bool shown)
         {

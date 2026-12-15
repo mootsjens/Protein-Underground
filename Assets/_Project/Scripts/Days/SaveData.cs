@@ -40,6 +40,7 @@ namespace ProteinUnderground.Days
         public List<PlayerSave> Players = new List<PlayerSave>();
         public List<StackSave> Fridge = new List<StackSave>();
         public List<CustomerSave> Customers = new List<CustomerSave>();
+        public List<Sales.BuyerGrowth> BuyerGrowth = new List<Sales.BuyerGrowth>();
         public List<int> VendorTrust = new List<int>();
         /// <summary>Unused since 0.1.3 (covers are backpack items now); kept so older saves still load.</summary>
         public List<int> CoverStock = new List<int>();
@@ -54,6 +55,7 @@ namespace ProteinUnderground.Days
 
         // Progress (version 3).
         public int Reputation;
+        public bool MapleHeightsUnlocked;
         public int LoanOwed;
         public int LoanDueDay;
         public bool LoanPaidOff;

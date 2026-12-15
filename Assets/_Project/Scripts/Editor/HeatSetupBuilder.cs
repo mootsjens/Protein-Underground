@@ -180,13 +180,7 @@ namespace ProteinUnderground.Editor
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             agent.enabled = false; // OnNetworkSpawn turns it on for the host, after the NavMesh has loaded
 
-            // A trigger: officers must not shove players along (a character controller is pushed out of
-            // solid colliders that walk into it).
-            var collider = go.AddComponent<CapsuleCollider>();
-            collider.center = new Vector3(0f, 0.95f, 0f);
-            collider.height = 1.9f;
-            collider.radius = 0.4f;
-            collider.isTrigger = true;
+            OfficerNpc.EnsureHitbox(go);
 
             Part(go.transform, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.92f, 0f), new Vector3(0.78f, 0.92f, 0.78f), uniform);
             Part(go.transform, PrimitiveType.Cylinder, "Cap", new Vector3(0f, 1.9f, 0f), new Vector3(0.62f, 0.09f, 0.62f), cap);
@@ -212,6 +206,7 @@ namespace ProteinUnderground.Editor
             for (var i = 0; i < route.Length; i++)
                 routeProperty.GetArrayElementAtIndex(i).vector3Value = route[i];
             so.ApplyModifiedPropertiesWithoutUndo();
+            NpcRosterBuilder.Attach(go);
             return officer;
         }
 

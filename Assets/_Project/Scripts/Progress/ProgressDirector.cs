@@ -73,6 +73,8 @@ namespace ProteinUnderground.Progress
         };
 
         readonly NetworkVariable<int> m_Reputation = new NetworkVariable<int>();
+        readonly NetworkVariable<bool> m_MapleHeights = new NetworkVariable<bool>();
+        public static bool MapleHeightsOpen => Ready && Instance.m_MapleHeights.Value;
         readonly NetworkVariable<int> m_LoanOwed = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_LoanDueDay = new NetworkVariable<int>(7);
         readonly NetworkVariable<bool> m_LoanPaidOff = new NetworkVariable<bool>();
@@ -420,6 +422,11 @@ namespace ProteinUnderground.Progress
             var before = Rank;
             m_Reputation.Value = ProgressRules.AddReputation(m_Reputation.Value, delta);
             var after = Rank;
+            if (!m_MapleHeights.Value && ProgressRules.OpensMapleHeights(after, false))
+            {
+                m_MapleHeights.Value = true;
+                CrewTextRpc("Big Ron", "Supplier! They opened the north gate for us. Follow Main Street up to Maple Heights. Look for the fountain.");
+            }
             if (after > before)
                 RankUpRpc(after);
             ServerCheckDmitri();
@@ -552,6 +559,7 @@ namespace ProteinUnderground.Progress
         public void ServerCapture(SaveData data)
         {
             data.Reputation = m_Reputation.Value;
+            data.MapleHeightsUnlocked = m_MapleHeights.Value;
             data.LoanOwed = m_LoanOwed.Value;
             data.LoanDueDay = m_LoanDueDay.Value;
             data.LoanPaidOff = m_LoanPaidOff.Value;
@@ -571,6 +579,7 @@ namespace ProteinUnderground.Progress
             var due = data.LoanDueDay;
             ProgressRules.MigrateLoan(data.Version, GameClock.DayNumber(data.Time), m_Settings, ref owed, ref due);
             m_Reputation.Value = Math.Max(0, data.Reputation);
+            m_MapleHeights.Value = ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
             m_ReputationAtDayStart = m_Reputation.Value;
             m_LoanOwed.Value = Math.Max(0, owed);
             m_LoanDueDay.Value = due;

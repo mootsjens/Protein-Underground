@@ -1,0 +1,30 @@
+# Modular NPCs
+
+![Six characters rendered in Unity](images/modular-npcs.png)
+
+Use **Protein Underground → Characters → Add Modular NPC** or select an existing NPC in Burrows. Edit the **Modular NPC** component on the root. The generated Character child is temporary. Save the root in a scene or prefab to retain the design.
+
+* Adjust **Muscle** from 0 to 100. The presets use 0, 45 and 100. Height is independent.
+* **Shuffle face and clothes** keeps the build, hair colour, headwear, glasses and badge. Multi-select NPCs to generate different looks together.
+* **Seated** fits the pose used by Nosy Nigel. Supply the chair separately.
+* New models are visual only. Add behaviour, navigation, interaction and networking to the root as needed. Existing Burrows NPCs keep those components.
+
+![Brock at muscle levels 0, 25, 50, 75 and 100](images/npc-muscle.png)
+
+Call `npc.SetMuscle(75f)` to change the base physique. Call `npc.Refresh()` after modifying appearance, height or seating from code. Walking and running use the distance the root moves, scaled to leg length. The supporting foot moves back as the root moves forward.
+
+## Customer growth
+
+Successful handoffs, runner deliveries and street sales add growth to the buyer. Each unit of edible contraband adds four times its configured consumption gain. Two points develop per in-game hour until the buyer uses up the purchase. Repeat sales add to the remaining amount. The combined physique caps at 100.
+
+The Inspector shows the authored base. SalesDirector saves and replicates the bonus separately, including growth still pending. Older saves start with zero bonus.
+
+The scene builders use `NpcRosterBuilder` for initial appearances and placeholder renderer references. Edit those defaults when changing how a rebuilt scene should look. Big Ron and Edda keep their bespoke models.
+
+## Patrol reactions
+
+| Surprised | Scowling | Second warning |
+| --- | --- | --- |
+| ![Raised brows](images/officer-surprise.png) | ![Clenched jaw](images/officer-scowl.png) | ![Officer shouting](images/officer-shout.png) |
+
+After a resisted shove, the officer recoils, holds a surprised expression, then scowls. The second warning starts 1.65 seconds after resistance. The two-handed shove follows 1.8 seconds after the warning starts. Leaving the lane cancels any remaining actions. These timings live in `OfficerNpc.Patrol.cs`. The mouth animation in `CharacterModel.Patrol.cs` follows the syllables in `OfficerMoveAgain.wav` at 0.88 playback speed.

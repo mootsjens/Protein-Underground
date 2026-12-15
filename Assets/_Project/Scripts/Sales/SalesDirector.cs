@@ -160,6 +160,7 @@ namespace ProteinUnderground.Sales
             m_Orders = new NetworkList<Order>();
             m_Messages = new NetworkList<PhoneMessage>();
             m_CustomerStates = new NetworkList<CustomerState>();
+            m_Growth = new NetworkList<BuyerGrowth>();
             m_ListPrices = new NetworkList<int>();
         }
 
@@ -234,6 +235,20 @@ namespace ProteinUnderground.Sales
             }
             order = default;
             return false;
+        }
+
+        // Preserve saved spot indices. Only the choice of new destinations is gated.
+        int ChooseMeetingSpot()
+        {
+            if (m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance) return -1;
+            int count = 0;
+            foreach (var spot in m_Spots)
+                if (spot && spot.Available) count++;
+            if (count == 0) return -1;
+            int choice = UnityEngine.Random.Range(0, count);
+            for (int i = 0; i < m_Spots.Length; i++)
+                if (m_Spots[i] && m_Spots[i].Available && choice-- == 0) return i;
+            return -1;
         }
 
         public Vector3 SpotPosition(in Order order)
@@ -355,6 +370,7 @@ namespace ProteinUnderground.Sales
             m_Orders[index] = order;
             state.AddCash(outcome.Payment);
             ServerDealDone?.Invoke();
+            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now);
             ServerSold?.Invoke(order.ProductIndex, order.Quantity, sender);
             payment = outcome.Payment;
             tip = outcome.Tip;
@@ -402,6 +418,7 @@ namespace ProteinUnderground.Sales
             m_Orders.Clear();
             m_Messages.Clear();
             m_CustomerStates.Clear();
+            m_Growth.Clear();
             m_NextSpecialAt = now;
             m_ListPrices.Clear();
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
@@ -472,7 +489,7 @@ namespace ProteinUnderground.Sales
             {
                 if (!GetCustomerState(c).Known || now < m_NextOrderAt[c] || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c))
                     continue;
-                var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
+                var spot = ChooseMeetingSpot();
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
@@ -642,6 +659,7 @@ namespace ProteinUnderground.Sales
                     state.AddCash(total);
                     payment = total;
                     ServerDealDone?.Invoke();
+                    ServerFeedBuyer(customerIndex, product, quantity, now, citizen);
                     ServerSold?.Invoke(productIndex, quantity, sender);
                     if (lawDirector != null)
                         lawDirector.ServerReportDeal(sender, playerPosition, Powder.BlendDirector.HeatWeight(product) * extra.Heat);
@@ -808,6 +826,7 @@ namespace ProteinUnderground.Sales
             m_Orders[index] = order;
             payment = outcome.Payment;
             ServerDealDone?.Invoke();
+            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now);
             ServerSold?.Invoke(order.ProductIndex, order.Quantity, NetworkManager.ServerClientId);
             var customerState = m_CustomerStates[order.CustomerIndex];
             customerState.Deals++;
