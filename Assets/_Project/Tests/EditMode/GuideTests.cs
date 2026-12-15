@@ -124,5 +124,16 @@ namespace ProteinUnderground.Tests
             Assert.That(GuideRules.WalkByCall(true, true, 30f, 14f), Is.False, "too far away");
             Assert.That(GuideRules.WalkByCall(false, true, 10f, 14f), Is.False, "not during the story");
         }
+
+        [Test]
+        public void TheKevinJob_CheckpointChecksPackedGoods_OnlyWithNothingInTheOpen()
+        {
+            var packed = ProteinUnderground.Economy.ItemStack.Create(0, 12, 5.0, cover: 1, quality: 80);
+            var open = ProteinUnderground.Economy.ItemStack.Create(0, 12, 5.0);
+            var empty = ProteinUnderground.Economy.ItemStack.Empty;
+            Assert.That(ProteinUnderground.Law.SearchRules.StoryCheckpoint(new[] { packed, empty }), Is.True);
+            Assert.That(ProteinUnderground.Law.SearchRules.StoryCheckpoint(new[] { packed, open }), Is.False, "eggs in the open: a real search, not the lesson");
+            Assert.That(ProteinUnderground.Law.SearchRules.StoryCheckpoint(new[] { empty }), Is.False, "nothing to check");
+        }
     }
 }

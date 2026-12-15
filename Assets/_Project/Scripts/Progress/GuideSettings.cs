@@ -83,6 +83,12 @@ namespace ProteinUnderground.Progress
         [TextArea(1, 3)] public string WalkByCall = "BINS. CROUCH. NOW. Green uniform, right by you.";
         [TextArea(1, 3)] public string SearchPassedLine = "See? Nobody looks inside tofu.";
         [TextArea(1, 3)] public string SearchCaughtLine = "They took them. First day's on me: no fine, no cell. Edda's got more. Pack them this time.";
+        [Tooltip("Game minutes after a briefing before Ron's side remarks: the bench dare after Edda's, eating an egg after Fern's.")]
+        [Min(0f)] public float AsideDelayMinutes = 3f;
+        [TextArea(1, 3)] public string DareLine = "Before you go: one set on my bench. Can you even lift a carton?";
+        [TextArea(1, 3)] public string RepLine = "Huh. Not bad. Not good either. Go.";
+        [TextArea(1, 3)] public string EatLine = "Eat one. (F.) You look like a breadstick.";
+        [TextArea(1, 3)] public string AteLine = "Feel that? That's what they banned.";
         [TextArea(1, 3)] public string NigelLine = "Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel. He writes things down.";
 
         [Header("Comments, once the plan is done")]

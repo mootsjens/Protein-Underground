@@ -62,6 +62,9 @@ namespace ProteinUnderground.UI
         PlanStep m_PendingBriefing;
         double m_BriefingAt;
         bool m_MinistrySent, m_Called, m_SearchPassedSent, m_SearchCaughtSent, m_NigelSent;
+        double m_DareAt = double.MaxValue, m_EatAt = double.MaxValue;
+        bool m_DareSent, m_EatSent, m_Ate, m_Repped, m_AteReplied, m_RepReplied;
+        string m_Reply; // Ron's answer to something the player just did (a set on his bench, eating an egg)
         double m_NigelAt = double.MaxValue;
         GuideObservation m_Last;
 
@@ -72,6 +75,7 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached += OnRankReached;
             Regime.RegimeDirector.BroadcastReceived += OnDecree;
             HeatDirector.SearchResolved += OnSearchResolved;
+            Gains.PlayerMuscle.Answered += OnMuscleAnswered;
         }
 
         void OnDisable()
@@ -79,6 +83,7 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached -= OnRankReached;
             Regime.RegimeDirector.BroadcastReceived -= OnDecree;
             HeatDirector.SearchResolved -= OnSearchResolved;
+            Gains.PlayerMuscle.Answered -= OnMuscleAnswered;
             if (Instance == this)
                 Instance = null;
         }
@@ -99,6 +104,9 @@ namespace ProteinUnderground.UI
                 m_Briefed = m_PendingBriefing = PlanStep.None;
                 m_MinistrySent = m_Called = m_SearchPassedSent = m_SearchCaughtSent = m_NigelSent = false;
                 m_NigelAt = double.MaxValue;
+                m_DareAt = m_EatAt = double.MaxValue;
+                m_DareSent = m_EatSent = m_Ate = m_Repped = m_AteReplied = m_RepReplied = false;
+                m_Reply = null;
             }
             if (!inGame)
                 return;
@@ -186,8 +194,34 @@ namespace ProteinUnderground.UI
                 if (index >= 0 && index < m_Guide.Briefings.Length && !string.IsNullOrEmpty(m_Guide.Briefings[index]))
                     Send(m_Guide.Briefings[index], now);
                 PhoneController.GuideTo(step);
+                // Ron's asides come a little after the briefing: the bench dare with the trip to Edda, an egg with the trip to Fern.
+                if (step == PlanStep.BuyGoods)
+                    m_DareAt = now + m_Guide.AsideDelayMinutes / 1440.0;
+                if (step == PlanStep.GetPackaging)
+                    m_EatAt = now + m_Guide.AsideDelayMinutes / 1440.0;
                 if (step == PlanStep.PayRon && m_NigelAt == double.MaxValue)
                     m_NigelAt = now + m_Guide.NigelDelayMinutes / 1440.0;
+                return true;
+            }
+
+            if (m_Reply != null)
+            {
+                Send(m_Reply, now);
+                m_Reply = null;
+                return true;
+            }
+            if (m_StoryNow && !m_DareSent && now >= m_DareAt)
+            {
+                m_DareSent = true;
+                if (!m_Repped)
+                    Send(m_Guide.DareLine, now);
+                return true;
+            }
+            if (m_StoryNow && !m_EatSent && now >= m_EatAt && (observation.CarryingUnpacked || observation.HasPacked))
+            {
+                m_EatSent = true;
+                if (!m_Ate)
+                    Send(m_Guide.EatLine, now);
                 return true;
             }
 
@@ -219,6 +253,31 @@ namespace ProteinUnderground.UI
                     nearest = Mathf.Min(nearest, Vector3.Distance(officer.transform.position, me.transform.position));
             }
             return nearest;
+        }
+
+        void OnMuscleAnswered(Gains.MuscleAnswer answer, int value, float gain)
+        {
+            if (m_Guide == null || !m_StoryNow)
+                return;
+            if (answer == Gains.MuscleAnswer.Ate)
+            {
+                m_Ate = true;
+                // Ron only answers if he told you to (or you beat him to it after the dare).
+                if (!m_AteReplied && m_EatSent)
+                {
+                    m_AteReplied = true;
+                    m_Reply = m_Guide.AteLine;
+                }
+            }
+            else if (answer == Gains.MuscleAnswer.YardFinished)
+            {
+                m_Repped = true;
+                if (!m_RepReplied && m_DareSent)
+                {
+                    m_RepReplied = true;
+                    m_Reply = m_Guide.RepLine;
+                }
+            }
         }
 
         void OnSearchResolved(ulong clientId, SearchVerdict verdict, int units, int fine, int line)

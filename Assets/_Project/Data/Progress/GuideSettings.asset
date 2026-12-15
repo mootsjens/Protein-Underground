@@ -68,6 +68,11 @@ MonoBehaviour:
   SearchPassedLine: See? Nobody looks inside tofu.
   SearchCaughtLine: 'They took them. First day''s on me: no fine, no cell. Edda''s
     got more. Pack them this time.'
+  AsideDelayMinutes: 3
+  DareLine: 'Before you go: one set on my bench. Can you even lift a carton?'
+  RepLine: Huh. Not bad. Not good either. Go.
+  EatLine: Eat one. (F.) You look like a breadstick.
+  AteLine: Feel that? That's what they banned.
   NigelLine: Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel.
     He writes things down.
   DecreeLines:

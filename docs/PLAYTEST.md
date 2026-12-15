@@ -63,7 +63,9 @@ The first day is now a story mission instead of a list of tips. Big Ron has a jo
 - **The morning.** The Ministry wishes everyone a happy Protein Ban Day. Then Ron texts: come to the yard.
 - **The job.** Meet Ron for the loan, get eggs from Granny Edda, get silken tofu from Fern at the Co-op, hide the eggs in the tofu at the workbench, put eggs on Flexlist, and get Kevin his eggs. Each time, Ron texts about the next step a few minutes later, and the marker on your screen shows the way.
 - **Kevin texts first.** While the job is on, nobody else orders until Kevin has.
+- **Ron's asides.** On the way to Edda, Ron dares you to do a set on his bench in the yard. Once you have eggs, he tells you to eat one (F). Do it and he answers.
 - **Ron watches your back.** Walk near an officer with eggs in the open and Ron calls you to hide.
+- **The checkpoint.** The first time you walk through the checkpoint with packed goods and nothing in the open, the officer always checks you, and the packing always holds.
 - **The first day is forgiving.** Until your first sale, packed goods always get through a search, and goods in the open are taken without a fine, heat or a cell.
 - **The ending.** Once the job is done, Ron welcomes you to the business, and a little later points out someone by the lock-up with binoculars.
 - **Ron's chat** shows the job's steps in Ron's words instead of Ron's Plan. Paying back his $500 is still the last step.

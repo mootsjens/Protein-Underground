@@ -52,6 +52,7 @@ namespace ProteinUnderground.Law
 
         readonly List<Search> m_Searches = new List<Search>();
         readonly Dictionary<ulong, bool> m_InGate = new Dictionary<ulong, bool>();
+        readonly HashSet<ulong> m_StoryChecked = new HashSet<ulong>(); // The Kevin Job: players whose day-one checkpoint check is done
         readonly Dictionary<ulong, float> m_GateCooldownUntil = new Dictionary<ulong, float>();
         double m_LastDecayAt = double.NaN;
         float m_NextTick;
@@ -77,6 +78,7 @@ namespace ProteinUnderground.Law
         {
             Instance = this;
             m_DistrictHeat.OnValueChanged += OnDistrictChanged;
+            m_StoryChecked.Clear();
         }
 
         public override void OnNetworkDespawn() => m_DistrictHeat.OnValueChanged -= OnDistrictChanged;
@@ -483,6 +485,10 @@ namespace ProteinUnderground.Law
                     chance = lowHeatChance;
                     NoticeRpc(id, LawNotice.PermitShown, id);
                 }
+                // The Kevin Job (0.1.31): the first time you walk through with packed goods on day one, the officer checks, and
+                // the packing holds. That's the lesson.
+                if (Progress.StoryMission.Active && SearchRules.StoryCheckpoint(slots, ContrabandMask()) && m_StoryChecked.Add(id))
+                    chance = 1f;
                 if (m_CheckpointOfficer != null && UnityEngine.Random.value < chance &&
                     ServerStartSearch(player, m_CheckpointOfficer, SearchKind.Checkpoint, permit))
                     continue;
