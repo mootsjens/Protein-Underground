@@ -70,7 +70,9 @@ namespace ProteinUnderground.Tests
             Assert.That(RunnerRules.MaxRunners(0, m_Settings), Is.EqualTo(0));
             Assert.That(RunnerRules.MaxRunners(1, m_Settings), Is.EqualTo(1));
             Assert.That(RunnerRules.MaxRunners(2, m_Settings), Is.EqualTo(2));
-            Assert.That(RunnerRules.MaxRunners(7, m_Settings), Is.EqualTo(2), "ranks past the table use the last entry");
+            Assert.That(RunnerRules.MaxRunners(3, m_Settings), Is.EqualTo(3), "0.1.32: Distributor");
+            Assert.That(RunnerRules.MaxRunners(4, m_Settings), Is.EqualTo(4), "Kingpin");
+            Assert.That(RunnerRules.MaxRunners(9, m_Settings), Is.EqualTo(4), "ranks past the table use the last entry");
             Assert.That(RunnerRules.MaxRunners(-1, m_Settings), Is.EqualTo(0));
         }
 

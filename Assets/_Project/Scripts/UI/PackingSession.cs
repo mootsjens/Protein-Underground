@@ -306,7 +306,6 @@ namespace ProteinUnderground.UI
             m_StorePackaging = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, m_CoverIndex, storeWrappers);
             m_Practice = PackingRules.PracticeScale(PlayerPrefs.GetInt(k_PracticeKey + m_Cover.Id, 0), m_Settings);
             var product = state.Catalog.Get(slots[m_Slot].ProductIndex);
-            m_PourWhat = product != null && product.Id != "milk" ? product.DisplayName.ToLowerInvariant() : "milk"; // shakes go in cartons too (0.1.24)
             m_Title.text = $"PACKING {product?.SaleName.ToUpperInvariant()} INTO {m_Cover.PluralName.ToUpperInvariant()}";
             BuildUnit();
         }
@@ -407,8 +406,6 @@ namespace ProteinUnderground.UI
         static readonly Vector3 k_CartonPos = new Vector3(0.07f, 0f, 0.02f);
         static readonly Vector3 k_BottleHome = new Vector3(-0.16f, 0.11f, 0f);
 
-        string m_PourWhat = "milk";
-
         void BuildMilk()
         {
             m_Milk = new MilkPack { StampError = -1f };
@@ -442,7 +439,7 @@ namespace ProteinUnderground.UI
             m_StampTool = Prop(PrimitiveType.Cube, "Stamp", null, new Vector3(0.21f, 0.03f, -0.04f), new Vector3(0.06f, 0.06f, 0.035f), m_Ink, false);
             m_StampTool.gameObject.SetActive(false);
 
-            SetStep(Step.Pour, $"POUR: grab the {m_PourWhat} bottle and hold. Move up to tilt it (or squeeze RT). Fill to the line on the carton, gently.");
+            SetStep(Step.Pour, "POUR: grab the bottle, tilt it, fill to the line.");
         }
 
         void UpdateMilk(bool pressed, bool held, bool released, Transform hit)
@@ -486,10 +483,10 @@ namespace ProteinUnderground.UI
                         if (m_Milk.Fill >= 0.35f)
                         {
                             m_Bottle.gameObject.SetActive(false);
-                            SetStep(Step.Fold, "FOLD: click the two side flaps in, then fold the top flap down.");
+                            SetStep(Step.Fold, "FOLD: side flaps, then the top.");
                         }
                         else
-                            m_Instruction.text = "POUR: not enough yet. Grab the bottle again.";
+                            m_Instruction.text = "POUR: not enough yet.";
                     }
                     if (!m_HoldingBottle && m_Bottle.gameObject.activeSelf)
                     {
@@ -538,8 +535,8 @@ namespace ProteinUnderground.UI
                         GameAudio.PlayLocal(SoundId.UiClick);
                         BuildSealStrip();
                         SetStep(Step.Seal, m_Milk.Crooked
-                            ? "Oops, top flap first: it's crooked now. SEAL: hold and drag along the top edge."
-                            : "SEAL: hold and drag along the top edge to press it shut.");
+                            ? "Oops, top flap first: it's crooked now. SEAL: drag along the top edge."
+                            : "SEAL: drag along the top edge.");
                     }
                     break;
                 case Step.Seal:
@@ -559,7 +556,7 @@ namespace ProteinUnderground.UI
                     {
                         m_Milk.SealCoverage = pressedShare;
                         m_StampTool.gameObject.SetActive(true);
-                        SetStep(Step.Stamp, "STAMP (optional): click when the BEST BEFORE stamp is straight. Space / Y to skip.");
+                        SetStep(Step.Stamp, "STAMP: click when it's straight, or skip.");
                     }
                     break;
                 case Step.Stamp:
@@ -706,11 +703,10 @@ namespace ProteinUnderground.UI
             if (m_StorePackaging)
             {
                 m_Spoon = Prop(PrimitiveType.Cube, "Spoon", null, k_TofuBoxPos + new Vector3(0f, 0.08f, -0.15f), new Vector3(0.022f, 0.006f, 0.07f), m_BottleMat, false);
-                SetStep(Step.Scrape, "SCOOP: hold and sweep the spoon over the 12 egg spots in the silken tofu until each hole is deep enough. " +
-                                     "Not too long, or you're through the bottom!");
+                SetStep(Step.Scrape, "SCOOP: sweep the spoon over the 12 egg spots. Not too deep!");
                 return;
             }
-            SetStep(Step.Nest, "NEST: drag each egg into a cup of the foam tray. Slowly! Wipe up any yolk with the cloth.");
+            SetStep(Step.Nest, "NEST: drag each egg into a cup. Slowly!");
         }
 
         const float k_TofuTop = 0.036f;
@@ -764,13 +760,13 @@ namespace ProteinUnderground.UI
                 if (r.sharedMaterial != mat)
                     r.sharedMaterial = mat;
             }
-            m_Instruction.text = $"SCOOP: hold and sweep the spoon over the egg spots in the tofu. {done}/12 deep enough" +
+            m_Instruction.text = $"SCOOP: {done}/12" +
                                  (m_EggResult.TornCups > 0 ? $" · {m_EggResult.TornCups} through the bottom" : string.Empty);
             if (done < m_Hollows.Count || held)
                 return;
             if (m_Spoon != null)
                 m_Spoon.gameObject.SetActive(false);
-            SetStep(Step.Nest, "NEST: drag each egg into a hollow in the tofu. Slowly! Wipe up any yolk with the cloth.");
+            SetStep(Step.Nest, "NEST: drag each egg into a hollow. Slowly!");
         }
 
         void UpdateEggs(bool pressed, bool held, bool released, Transform hit)
@@ -844,7 +840,7 @@ namespace ProteinUnderground.UI
                                 d.drip.gameObject.SetActive(false); // under the film now, sticky forever
                         m_Cloth.gameObject.SetActive(false);
                         m_FilmWrap.gameObject.SetActive(true);
-                        SetStep(Step.Film, $"CLING FILM: hold and circle the box with the hand ({m_Settings.FilmTurns:0.#} turns).");
+                        SetStep(Step.Film, "CLING FILM: circle the box.");
                     }
                     else
                         m_TofuSlab.localPosition = m_SlabHome;
@@ -872,12 +868,12 @@ namespace ProteinUnderground.UI
                     var h = Mathf.Max(0.001f, 0.062f * progress);
                     m_FilmWrap.localScale = new Vector3(0.17f, h, 0.22f);
                     m_FilmWrap.localPosition = new Vector3(0f, h * 0.5f, 0f);
-                    m_Instruction.text = $"CLING FILM: hold and circle the box with the hand. {Mathf.RoundToInt(progress * 100f)}%";
+                    m_Instruction.text = $"CLING FILM: {Mathf.RoundToInt(progress * 100f)}%";
                     if (progress >= 1f)
                     {
                         m_Circling = false;
                         m_LabelTool.gameObject.SetActive(true);
-                        SetStep(Step.Label, "LABEL: click to press the SILKEN TOFU label on when it's straight.");
+                        SetStep(Step.Label, "LABEL: click when it's straight.");
                     }
                     break;
                 }
@@ -957,8 +953,8 @@ namespace ProteinUnderground.UI
                 m_TofuSlab.localScale = new Vector3(0.14f, 0.012f, 0.19f); // the scooped-out tofu, pressed flat
             var what = m_StorePackaging ? "the scooped-out tofu" : "the silken tofu";
             SetStep(Step.Tofu, m_Drips.Count > 0
-                ? $"TOFU: wipe the yolk with the cloth, then press {what} back over the eggs."
-                : $"TOFU: press {what} back over the eggs, so a glance shows only tofu.");
+                ? $"TOFU: wipe the yolk, then press {what} back on."
+                : $"TOFU: press {what} back on.");
         }
 
 
@@ -1016,7 +1012,7 @@ namespace ProteinUnderground.UI
             m_ResultLine.text = m_Cover.Style == PackStyle.Carton && !string.IsNullOrEmpty(grade.CartonLine) ? grade.CartonLine : grade.Line;
             var bonus = DisguiseDirector.Instance != null ? DisguiseDirector.Instance.StorePackBonus : 0;
             if (m_StorePackaging && bonus > 0)
-                m_ResultLine.text += $"\nStore-bought packaging: +{bonus}.";
+                m_ResultLine.text += $"\nReal packaging: +{bonus}";
             GameAudio.PlayLocal(score >= 85 ? SoundId.SearchClean : SoundId.PackTape);
         }
 
@@ -1261,17 +1257,13 @@ namespace ProteinUnderground.UI
         {
             if (m_Status == null || m_Cover == null)
                 return;
-            var practiced = PlayerPrefs.GetInt(k_PracticeKey + m_Cover.Id, 0);
-            var practice = m_Settings != null && practiced >= m_Settings.PracticeUnits
-                ? "practised: a little easier"
-                : $"practice {practiced}/{(m_Settings != null ? m_Settings.PracticeUnits : 10)}";
             var extra = m_Cover.Style == PackStyle.Carton
                 ? $"fill {Mathf.RoundToInt(m_Milk.Fill * 100f)}%{(m_Milk.Spilled > 0.005f ? $" · spilled {Mathf.RoundToInt(m_Milk.Spilled * 100f)}%" : string.Empty)}"
                 : m_Cover.Style == PackStyle.Powder
                 ? $"on the scale {Mathf.RoundToInt(m_ScaleGrams)} g{(m_PowderPack.Spilled > 0.5f ? $" · spilled {Mathf.RoundToInt(m_PowderPack.Spilled)} g" : string.Empty)}"
                 : $"eggs left {m_EggsLeft} · cracked {m_EggResult.Cracked}{(m_Drips.Count > 0 ? $" · yolk drips {m_Drips.Count}" : string.Empty)}";
             var flash = Time.unscaledTime < m_FlashUntil ? $"   ·   {m_FlashText}" : string.Empty;
-            m_Status.text = $"Packed this visit: {m_UnitsDone}   ·   {extra}   ·   {practice}{flash}";
+            m_Status.text = $"{extra}{flash}";
         }
 
         static void Toast(string text)

@@ -22,6 +22,10 @@ namespace ProteinUnderground.Regime
         NetworkList<int> m_Active;
         readonly NetworkVariable<int> m_LastPicked = new NetworkVariable<int>(-1);
         readonly NetworkVariable<int> m_RecentArrests = new NetworkVariable<int>();
+        // Today's street event (0.1.33), an index into the settings' list or -1. Picked by the day director with the trend.
+        readonly NetworkVariable<int> m_Event = new NetworkVariable<int>(StreetEventRules.None);
+        // Clerk Parsnip (0.1.33): one lost decree per decree. Not saved: a loaded game can bribe him again.
+        readonly NetworkVariable<bool> m_RepealUsed = new NetworkVariable<bool>();
 
         // Host only.
         readonly TeamActivity m_Activity = new TeamActivity();
@@ -41,6 +45,16 @@ namespace ProteinUnderground.Regime
         public int RecentArrests => m_RecentArrests.Value;
         public TeamActivity Activity => m_Activity;
 
+        /// <summary>Whether Clerk Parsnip has already lost a decree since the last one came in.</summary>
+        public bool RepealUsed => m_RepealUsed.Value;
+
+        /// <summary>Raised on the client that asked Clerk Parsnip, with his answer.</summary>
+        public static event Action<RepealResult> RepealAnswered;
+
+        /// <summary>Today's street event, or null.</summary>
+        public StreetEvent Event =>
+            m_Settings != null && m_Event.Value >= 0 && m_Event.Value < m_Settings.StreetEvents.Count ? m_Settings.StreetEvents[m_Event.Value] : null;
+
         /// <summary>Raised on every peer when the active decrees change.</summary>
         public static event Action Changed;
 
@@ -57,6 +71,7 @@ namespace ProteinUnderground.Regime
         {
             Instance = this;
             m_Active.OnListChanged += OnActiveChanged;
+            m_Event.OnValueChanged += OnEventChanged;
             RebuildModifiers();
             if (IsServer)
             {
@@ -70,6 +85,7 @@ namespace ProteinUnderground.Regime
         public override void OnNetworkDespawn()
         {
             m_Active.OnListChanged -= OnActiveChanged;
+            m_Event.OnValueChanged -= OnEventChanged;
             SalesDirector.ServerSold -= OnServerSold;
             DisguiseDirector.ServerPacked -= OnServerPacked;
             HeatDirector.ServerCurfewBroken -= OnServerCurfewBroken;
@@ -94,9 +110,19 @@ namespace ProteinUnderground.Regime
             Changed?.Invoke();
         }
 
+        void OnEventChanged(int previous, int current)
+        {
+            RebuildModifiers();
+            Changed?.Invoke();
+        }
+
         void RebuildModifiers()
         {
-            s_Modifiers = new RegimeModifiers(ActiveDecrees());
+            // Today's street event counts like one more decree.
+            var decrees = ActiveDecrees();
+            if (Event != null)
+                decrees.Add(Event.AsDecree());
+            s_Modifiers = new RegimeModifiers(decrees);
             m_SlogansBuiltAt = -10f;
         }
 
@@ -193,6 +219,44 @@ namespace ProteinUnderground.Regime
             RegimeRules.Enact(active, decree, m_Settings.MaxActive);
             ServerSetActive(active);
             m_LastPicked.Value = decree;
+            m_RepealUsed.Value = false; // a new decree: Clerk Parsnip takes envelopes again
+        }
+
+        /// <summary>Asks Clerk Parsnip to lose an active decree's paperwork, for an envelope of crew cash.</summary>
+        public void RequestRepeal(int decree) => RepealRpc(decree);
+
+        [Rpc(SendTo.Server)]
+        void RepealRpc(int decree, RpcParams rpcParams = default)
+        {
+            var sender = rpcParams.Receive.SenderClientId;
+            var state = GameState.Instance;
+            var active = ActiveIndices();
+            var progress = Progress.ProgressDirector.Instance;
+            var result = m_Settings == null || state == null ? RepealResult.NotActive
+                : RegimeRules.CheckRepeal(m_RepealUsed.Value, progress != null ? progress.Rank : 0, m_Settings.RepealRank,
+                    active.Contains(decree), state.Cash, m_Settings.RepealCost);
+            if (result == RepealResult.Ok && state.TrySpend(m_Settings.RepealCost))
+            {
+                active.Remove(decree);
+                ServerSetActive(active);
+                m_RepealUsed.Value = true;
+                Debug.Log($"[Regime] Clerk Parsnip loses the paperwork for '{GetDecree(decree).DisplayName}' (${m_Settings.RepealCost}).");
+                RepealedRpc(decree);
+            }
+            else if (result == RepealResult.Ok)
+                result = RepealResult.TooPoor;
+            RepealAnswerRpc(result, RpcTarget.Single(sender, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void RepealAnswerRpc(RepealResult result, RpcParams rpcParams) => RepealAnswered?.Invoke(result);
+
+        [Rpc(SendTo.Everyone)]
+        void RepealedRpc(int decree)
+        {
+            var d = GetDecree(decree);
+            if (d != null && m_Settings != null && GameState.Instance != null)
+                UI.PhoneController.PushLocalText(m_Settings.ClerkName, m_Settings.RepealText.Replace("{decree}", d.DisplayName), GameState.Instance.Now);
         }
 
         List<int> ActiveIndices()
@@ -208,6 +272,26 @@ namespace ProteinUnderground.Regime
             m_Active.Clear();
             foreach (var index in active)
                 m_Active.Add(index);
+        }
+
+        /// <summary>Host, each morning (and after a load): today's street event, texted to everyone when there is one.</summary>
+        public void ServerSetEvent(int index)
+        {
+            if (!IsServer || m_Settings == null)
+                return;
+            m_Event.Value = index >= 0 && index < m_Settings.StreetEvents.Count ? index : StreetEventRules.None;
+            if (m_Event.Value != StreetEventRules.None)
+                EventTextRpc(m_Event.Value);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void EventTextRpc(int index)
+        {
+            var e = m_Settings != null && index >= 0 && index < m_Settings.StreetEvents.Count ? m_Settings.StreetEvents[index] : null;
+            if (e == null || GameState.Instance == null)
+                return;
+            var normalCurfew = Days.DayDirector.Instance != null && Days.DayDirector.Instance.Settings != null ? Days.DayDirector.Instance.Settings.CurfewHour : 21f;
+            UI.PhoneController.PushLocalText(m_Settings.EventSender, StreetEventRules.Announcement(e, normalCurfew), GameState.Instance.Now);
         }
 
         /// <summary>Host: replays the broadcast for a decree (for testing).</summary>

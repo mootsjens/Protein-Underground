@@ -14,6 +14,25 @@ namespace ProteinUnderground.Regime
         [Tooltip("At most this many decrees are active; the oldest expires when a new one comes.")]
         [Min(1)] public int MaxActive = 3;
 
+        [Header("Street events (0.1.33)")]
+        [Tooltip("Only add at the end: today's event is synced by position.")]
+        public List<StreetEvent> StreetEvents = new List<StreetEvent>();
+        [Tooltip("Chance of an event on a day.")]
+        [Range(0f, 1f)] public float EventChance = 0.55f;
+        [Tooltip("No events before this day (day one is the Kevin Job).")]
+        [Min(1)] public int EventFirstDay = 2;
+        [Tooltip("Who texts the morning news.")]
+        public string EventSender = "Burrows Residents";
+
+        [Header("Fighting a decree (0.1.33)")]
+        [Tooltip("Clerk Parsnip loses a decree's paperwork from this rank (index into the progress settings' ranks).")]
+        [Min(0)] public int RepealRank = 2;
+        [Tooltip("The envelope, from crew cash.")]
+        [Min(0)] public int RepealCost = 300;
+        public string ClerkName = "Clerk Parsnip";
+        [Tooltip("The clerk's text to everyone. {decree} = its name.")]
+        [TextArea(2, 4)] public string RepealText = "Envelope received. The {decree} paperwork has been... misplaced. Don't write again until the next decree.";
+
         [Header("Broadcast")]
         public string ChancellorName = "Chancellor Verdana Kale";
         public string BroadcastHeader = "MINISTRY OF NUTRITION · EMERGENCY BROADCAST";

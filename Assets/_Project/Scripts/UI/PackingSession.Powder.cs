@@ -77,8 +77,7 @@ namespace ProteinUnderground.UI
             Text(m_LabelTool, "KALE\nSMOOTHIE", new Vector3(0f, 0f, -0.0015f), 0.0022f, new Color(0.15f, 0.42f, 0.15f), false);
             m_LabelTool.gameObject.SetActive(false);
 
-            SetStep(Step.Weigh, $"WEIGH: grab the scoop, dip it in the tub, hold it over the scale to pour, let go to stop. Aim for {m_Settings.TargetGrams:0} g. " +
-                                "Move gently or you'll wear it! Click the pan (or Space / Y) when done.");
+            SetStep(Step.Weigh, $"WEIGH: scoop {m_Settings.TargetGrams:0} g onto the scale, gently. Click the pan when done.");
             UpdateReadout();
         }
 
@@ -163,10 +162,10 @@ namespace ProteinUnderground.UI
                     if (!m_HoldingScoop && enough && ((pressed && hit == m_Pan) || SkipPressed()))
                     {
                         GameAudio.PlayLocal(SoundId.UiClick);
-                        SetStep(Step.Tip, "POUR: click the scale pan to tip the powder into the bag.");
+                        SetStep(Step.Tip, "POUR: click the scale pan.");
                     }
                     else if (!m_HoldingScoop && !enough && pressed && hit == m_Pan)
-                        m_Instruction.text = "WEIGH: that's barely a snack. Scoop some more onto the scale.";
+                        m_Instruction.text = "WEIGH: that's barely a snack. Scoop more.";
                     break;
                 }
                 case Step.Tip:
@@ -180,7 +179,7 @@ namespace ProteinUnderground.UI
                         m_BagFill.localPosition = new Vector3(0f, h * 0.5f, 0f);
                         GameAudio.PlayLocal(SoundId.PackTape);
                         BuildBagSeal();
-                        SetStep(Step.HeatSeal, "SEAL: hold and drag along the top of the bag to heat-seal it.");
+                        SetStep(Step.HeatSeal, "SEAL: drag along the top of the bag.");
                     }
                     break;
                 case Step.HeatSeal:
@@ -201,7 +200,7 @@ namespace ProteinUnderground.UI
                     {
                         m_PowderPack.SealCoverage = share;
                         m_LabelTool.gameObject.SetActive(true);
-                        SetStep(Step.BagLabel, "LABEL: click to stick the KALE SMOOTHIE label on when it's straight.");
+                        SetStep(Step.BagLabel, "LABEL: click when it's straight.");
                     }
                     break;
                 }

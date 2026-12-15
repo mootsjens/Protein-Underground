@@ -117,7 +117,7 @@ namespace ProteinUnderground.UI
             }
             if (m_ProductChoices.Count == 0)
             {
-                PhoneController.Toast(target.OfferName, "You've got nothing to sell. Fresh eggs or milk first.", true);
+                PhoneController.Toast(target.OfferName, "Nothing to sell.", true);
                 return;
             }
             if (!PanelState.TryOpen(this))
@@ -197,7 +197,7 @@ namespace ProteinUnderground.UI
             var price = DemandRules.Apply(StreetSaleRules.TotalPrice(selected, m_Tier, m_Amount, settings), Days.DayDirector.PriceFactor(selected));
             var trend = Days.DayDirector.Trend;
             var mood = trend != null && trend.Product == selected ? $" ({trend.Short})" : string.Empty;
-            m_Info.text = $"{selected.FormatAmount(m_Amount)} for ${price}{mood}. Strangers might say no, or worse. Greedy prices and things they don't like make it riskier, and so does an officer watching.";
+            m_Info.text = $"{selected.FormatAmount(m_Amount)} for ${price}{mood}";
             if (focusRow != null && focusRow.childCount > 0)
                 focusRow[Mathf.Clamp(focusIndex, 0, focusRow.childCount - 1)].Focus();
         }
@@ -229,11 +229,11 @@ namespace ProteinUnderground.UI
                     PhoneController.Toast($"NO SALE · {m_TargetName}", said + hint, false);
                     break;
                 case OfferOutcome.DeclinedAnnoyed:
-                    PhoneController.Toast($"ANNOYED · {m_TargetName}", said + hint + " (Heat up a little.)", true);
+                    PhoneController.Toast($"ANNOYED · {m_TargetName}", said + hint, true);
                     Audio.GameAudio.PlayLocal(Audio.SoundId.DealFailed);
                     break;
                 case OfferOutcome.Reported:
-                    PhoneController.Toast($"REPORTED · {m_TargetName}", said + " An officer is on the way. Lose the goods or run!", true);
+                    PhoneController.Toast($"REPORTED · {m_TargetName}", said + " An officer is on the way!", true);
                     Audio.GameAudio.PlayLocal(Audio.SoundId.DealFailed);
                     break;
                 case OfferOutcome.OfficerSearch:
@@ -243,7 +243,7 @@ namespace ProteinUnderground.UI
                     PhoneController.Toast(m_TargetName, said, false);
                     break;
                 case OfferOutcome.MissingStock:
-                    PhoneController.Toast("NO SALE", "You don't have that many fresh ones any more.", true);
+                    PhoneController.Toast("NO SALE", "You don't have that many any more.", true);
                     break;
                 case OfferOutcome.TooFar:
                     PhoneController.Toast("NO SALE", "They walked off. Get closer.", true);

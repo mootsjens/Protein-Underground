@@ -50,6 +50,8 @@ namespace ProteinUnderground.Progress
         public bool Jailed;
         public int Rank;
         public PlanStep Plan;
+        /// <summary>Day one's story mission (The Kevin Job, 0.1.31) is on: Ron's briefings replace the tips that would repeat them.</summary>
+        public bool Story;
     }
 
     /// <summary>Ron's Plan and when Big Ron texts what (pure).</summary>
@@ -110,6 +112,15 @@ namespace ProteinUnderground.Progress
         /// </summary>
         public static GuideTip? NextTip(in GuideObservation o, long sent)
         {
+            // While the story is on, its briefings do the teaching: treat what they cover as already said.
+            if (o.Story)
+            {
+                foreach (GuideTip tip in Enum.GetValues(typeof(GuideTip)))
+                {
+                    if (CoveredByStory(tip))
+                        sent = MarkSent(sent, tip);
+                }
+            }
             var learning = !IsComplete(o.Plan);
             if (Due(GuideTip.Jailed, o.Jailed, sent))
                 return GuideTip.Jailed;
@@ -144,6 +155,30 @@ namespace ProteinUnderground.Progress
         }
 
         static bool Due(GuideTip tip, bool condition, long sent) => condition && !WasSent(sent, tip);
+
+        // ================================================================ The Kevin Job (0.1.31)
+
+        /// <summary>
+        /// Day one is a story mission: Big Ron sends you to get eggs to Kevin. It runs until the crew's first sale, unless the
+        /// player chose "I know the drill". Older saves that already sold something never see it.
+        /// </summary>
+        public static bool StoryActive(PlanStep plan, bool skipped) => !skipped && !IsDone(plan, PlanStep.Sell);
+
+        /// <summary>Tips the story's briefings already say: Ron doesn't send them while the story is on.</summary>
+        public static bool CoveredByStory(GuideTip tip) =>
+            tip == GuideTip.CarryingUnpacked || tip == GuideTip.NeedPackaging || tip == GuideTip.FirstPacked
+            || tip == GuideTip.FirstOrder || tip == GuideTip.FirstSale;
+
+        /// <summary>The step Ron should brief now: the current one, unless he already did. None when there's nothing new.</summary>
+        public static PlanStep BriefingDue(PlanStep plan, PlanStep briefed)
+        {
+            var current = Current(plan);
+            return current == PlanStep.None || IsDone(briefed, current) ? PlanStep.None : current;
+        }
+
+        /// <summary>Ron calls you when an officer is close and you're carrying goods in the open (once, during the story).</summary>
+        public static bool WalkByCall(bool story, bool carryingUnpacked, float nearestOfficer, float range) =>
+            story && carryingUnpacked && nearestOfficer <= range;
 
         /// <summary>
         /// One unread text from Ron at a time: the next waits until his chat has been read, or until the last one has been

@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.30-greybox)
+# Protein Underground playtest (0.1.33-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.30-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.33-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.30-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.33-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -54,7 +54,81 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 ## What to try
 
-On the first morning, Big Ron texts you tips: buy from Granny Edda, pack the goods, answer orders on your phone, watch out for officers, and get home before the 21:00 curfew. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New in 0.1.33: street events and five new decrees
+
+**Street events.** From day 2, on about half the days something is going on in the Burrows. The **Burrows Residents** group chat texts you about it in the morning, with what it means in brackets. It lasts the day.
+
+| Event | What it does |
+|---|---|
+| Kale Pride Parade | 2 more officers out, but they're friendlier (busy waving flags) |
+| Drizzle | Officers are friendlier (they're under the bakery awning) |
+| Quota Day | Fines +75%, officers jumpier |
+| Rookie Training | 1 more officer out, officers jumpier |
+| Kale Sale | Co-op packaging 40% off: a good day to stock up |
+| Hen Strike | Eggs cost 40% more at Edda's, and she sells fewer |
+| Minister's Birthday | Curfew at 20:00 |
+| Power Cut | The blender is much harder to hear, and officers are a bit friendlier (their radios are down) |
+| Rival Crew | A van sells "Muscle Milk" by the school: 40% fewer orders today |
+
+**New decrees** the Chancellor can pick:
+
+| Decree | Effect | More likely after |
+|---|---|---|
+| Egg-Shaped Objects Ordinance | Officers search harder for eggs | Selling eggs |
+| Lentil Levy | Co-op packaging costs 50% more | Packing a lot |
+| Citizen Informant Bounty | Officers are jumpier | Doing many deals |
+| Sleeve Mandate | Fines +50% | Arrests |
+| Powder Registry | Officers search harder for whey | Selling whey |
+
+**Fight a decree.** From Supplier, the Decrees app has an **Envelope for Clerk Parsnip** button on every active decree: $300 of crew cash and he "misplaces" its paperwork, so the decree is gone. He takes one envelope per decree: after that, not until the Chancellor issues the next one.
+
+Saves don't change. A loaded game gets the same event for that day.
+
+**Please tell us:** did an event ever change your plan for the day? Is any of them never worth noticing?
+
+## New in 0.1.32: the story, in chapters
+
+After your first sale, Big Ron's chat no longer shows his plan but the **chapter** you're in, with Ron's goals for it. Finish them all and Ron says so, **Minister Basil Thyme** goes on TV about you, and a little later Ron starts the next chapter.
+
+| Chapter | Ron's goals |
+|---|---|
+| 1. The Lock-Up | Pay back his $500, become a Hustler, buy the big garage |
+| 2. The Garage | Get the blender, name your own brand on Flexlist, become a Supplier |
+| 3. The Network | Have two runners, become a Distributor, become a Kingpin |
+| 4. The Resistance | Become a Liberator |
+
+The finale, Protein Liberation Day, comes in a later update.
+
+**Three new ranks:** **Distributor** at 500 reputation (a third runner), **Kingpin** at 1,000 (a fourth runner) and **Liberator** at 2,000. Each has its own Ministry slogan on the rank-up banner.
+
+Saves don't change. When you load a game, the chapters you already finished pass quietly, without Ron's texts or the TV.
+
+**Please tell us:** did the chapter goals give you something to aim for after paying Ron? Did Thyme's broadcasts come at good moments?
+
+## New in 0.1.31: The Kevin Job
+
+The first day is now a story mission instead of a list of tips. Big Ron has a job for you: Kevin, a philosophy student bulking for the beach (it's November), needs eggs by tonight. Every step of the job teaches one part of the business, and Ron tells you what to do next in his texts.
+
+- **The morning.** The Ministry wishes everyone a happy Protein Ban Day. Then Ron texts: come to the yard.
+- **The job.** Meet Ron for the loan, get eggs from Granny Edda, get silken tofu from Fern at the Co-op, hide the eggs in the tofu at the workbench, put eggs on Flexlist, and get Kevin his eggs. Each time, Ron texts about the next step a few minutes later, and the marker on your screen shows the way.
+- **Kevin texts first.** While the job is on, nobody else orders until Kevin has.
+- **Ron's asides.** On the way to Edda, Ron dares you to do a set on his bench in the yard. Once you have eggs, he tells you to eat one (F). Do it and he answers.
+- **Ron watches your back.** Walk near an officer with eggs in the open and Ron calls you to hide.
+- **The checkpoint.** The first time you walk through the checkpoint with packed goods and nothing in the open, the officer always checks you, and the packing always holds.
+- **The first day is forgiving.** Until your first sale, packed goods always get through a search, and goods in the open are taken without a fine, heat or a cell.
+- **The ending.** Once the job is done, Ron welcomes you to the business, and a little later points out someone by the lock-up with binoculars.
+- **Ron's chat** shows the job's steps in Ron's words instead of Ron's Plan. Paying back his $500 is still the last step.
+- **Skip it.** On the character screen, the **DAY ONE** button switches between **Big Ron's job** and **I know the drill**. With "I know the drill" you get the old welcome texts and tips. Your PC remembers your choice. In co-op, the host's choice decides whether Kevin goes first and whether searches are forgiving.
+
+Saves don't change. A save from before your first sale picks the job up where you are.
+
+**Please tell us:**
+
+- Did you always know what to do next without opening the phone?
+- Did anything feel like a tutorial rather than a job for Ron?
+- Was the walk-by call too late, too early, or did you never get it?
 
 ## New in 0.1.30: raids
 

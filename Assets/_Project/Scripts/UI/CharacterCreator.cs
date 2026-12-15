@@ -79,6 +79,14 @@ namespace ProteinUnderground.UI
             m_Options.Add(actions);
             m_Zoom = AddButton(actions, "FACE", ToggleZoom);
             AddButton(actions, "BACK", cancel);
+            // The Kevin Job (0.1.31): day one is Big Ron's story mission, unless you already know the business.
+            Button story = null;
+            story = AddButton(m_Options, StoryLabel(), () =>
+            {
+                Progress.StoryMission.Skipped = !Progress.StoryMission.Skipped;
+                story.text = StoryLabel();
+            });
+            story.AddToClassList("game-button--secondary");
             var start = AddButton(m_Options, "START GAME", () => m_Confirm(m_Look.Code));
             start.AddToClassList("game-button--host");
 #if UNITY_EDITOR
@@ -105,6 +113,8 @@ namespace ProteinUnderground.UI
             FramePreview();
             Rebuild();
         }
+
+        static string StoryLabel() => Progress.StoryMission.Skipped ? "DAY ONE: I KNOW THE DRILL" : "DAY ONE: BIG RON'S JOB";
 
         static Button AddButton(VisualElement parent, string text, Action action)
         {

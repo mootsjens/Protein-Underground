@@ -106,7 +106,7 @@ namespace ProteinUnderground.Editor
             mesh.alignment = TextAlignment.Center;
             mesh.fontStyle = FontStyle.Bold;
             mesh.color = new Color(0.8f, 0.9f, 1f);
-            mesh.text = "BED\n(from 18:00)";
+            mesh.text = "BED";
             var worldText = AssetDatabase.LoadAssetAtPath<Material>(k_WorldTextMaterialPath);
             label.GetComponent<MeshRenderer>().sharedMaterial = worldText != null ? worldText : font.material;
             label.AddComponent<NameTag>();

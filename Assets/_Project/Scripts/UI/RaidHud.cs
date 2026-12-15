@@ -81,9 +81,8 @@ namespace ProteinUnderground.UI
 
             var home = RaidDirector.InPlace(FirstPersonController.Local.transform.position, director.Place);
             m_Sub.text = searching
-                ? home ? "Look innocent. Think about lentils. Leaving now counts as running." : $"They're in {director.PlaceName}. Walking in now gets you searched too."
-                : home ? $"Minister Thyme is coming to {director.PlaceName}. Hide it, pack it or carry it out!"
-                : $"Minister Thyme is coming to {director.PlaceName}. Rush back, or stay well away.";
+                ? home ? "Look innocent. Think about lentils." : $"They're in {director.PlaceName}."
+                : $"Minister Thyme is coming to {director.PlaceName}.";
             if (!searching)
                 RefreshChips(director, state, home);
         }
@@ -168,7 +167,7 @@ namespace ProteinUnderground.UI
         public static string Describe(RaidReport report)
         {
             if (report.Verdict == RaidVerdict.Clean)
-                return "They leave empty-handed. Your heat and the district's go down.";
+                return "They leave empty-handed.";
             var parts = new List<string>();
             if (report.Units > 0)
                 parts.Add($"{report.Units} confiscated");

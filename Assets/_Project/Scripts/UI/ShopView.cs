@@ -275,7 +275,7 @@ namespace ProteinUnderground.UI
             m_Room.EnableInClassList("receipt-bad", result == PurchaseResult.BackpackFull);
 
             var warning = empty ? null : m_Shop.Warning(m_Items, m_Basket);
-            var problem = locked != null ? "Earn more street rep first." : result == PurchaseResult.NotEnoughMoney ? $"You're ${total - m_Purse.Cash} short."
+            var problem = locked != null ? "Needs more street rep." : result == PurchaseResult.NotEnoughMoney ? $"You're ${total - m_Purse.Cash} short."
                 : result == PurchaseResult.BackpackFull ? "That won't fit in your backpack." : null;
             m_Note.text = problem ?? warning ?? string.Empty;
             m_Note.EnableInClassList(k_Hidden, m_Note.text.Length == 0);

@@ -370,7 +370,7 @@ namespace ProteinUnderground.Editor
             {
                 if (text.text.StartsWith("PACKING SPOT X") || text.text.StartsWith("PACKING SPOT C"))
                 {
-                    text.text = "PACKING SPOT C\n(folding table)";
+                    text.text = "PACKING SPOT C";
                     if (!text.transform.IsChildOf(root.transform) && !text.transform.IsChildOf(spot.transform))
                         text.transform.SetParent(root.transform, true);
                 }
@@ -547,7 +547,7 @@ namespace ProteinUnderground.Editor
             HeatSetupBuilder.Part(sign, PrimitiveType.Cube, "Board", Vector3.zero, new Vector3(2.4f, 1.1f, 0.04f), red);
             var title = HeatSetupBuilder.Label(sign, "FOR SALE", new Vector3(0f, 0.2f, -0.03f), 0.04f, Color.white);
             title.transform.localRotation = Quaternion.identity;
-            var small = HeatSetupBuilder.Label(sign, "the big garage  ·  ask Bolt & Brick\n(phone, SHOP) or press E here", new Vector3(0f, -0.25f, -0.03f), 0.017f, Color.white);
+            var small = HeatSetupBuilder.Label(sign, "the big garage", new Vector3(0f, -0.25f, -0.03f), 0.017f, Color.white);
             small.transform.localRotation = Quaternion.identity;
             var sale = go.AddComponent<PropertyForSale>();
             var so = new SerializedObject(sale);

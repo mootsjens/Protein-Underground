@@ -14,7 +14,7 @@ namespace ProteinUnderground.Base
         public bool CanInteract => Furniture != null && FurnitureDirector.Instance != null && !FurnitureMover.Active;
 
         public string InteractionText => Furniture != null
-            ? $"Flat-pack box: {Furniture.DisplayName.ToLowerInvariant()}. Carry it in and put it up"
+            ? $"Carry in: {Furniture.DisplayName.ToLowerInvariant()}"
             : string.Empty;
 
         public void Interact() => FurnitureMover.Begin(Furniture);

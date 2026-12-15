@@ -145,8 +145,8 @@ namespace ProteinUnderground.UI
                 m_JailLine.text = SearchRules.Pick(settings.JailLines, local.JailLine);
                 m_JailTime.text = $"Released in {JailRules.FormatTimeLeft(local.ReleaseAt - state.Now)}";
                 m_JailHint.text = PlayerHeat.All.Count > 1
-                    ? $"A friend can pay ${settings.Bail} bail at the jail's front desk."
-                    : "Sit tight. The Ministry lets you go when your time is up.";
+                    ? $"Bail: ${settings.Bail}, paid by a friend at the front desk."
+                    : string.Empty;
             }
 
             // Notices, one at a time.
@@ -230,7 +230,7 @@ namespace ProteinUnderground.UI
                     Push($"{player.DisplayName} is being searched by {(officer != null ? officer.DisplayName : "an officer")}.", true);
                 }
                 if (player != local && player.IsJailed && !wasJailed)
-                    Push($"{player.DisplayName} was hauled off to the Detention Wing. Bail them out at the front desk.", true);
+                    Push($"{player.DisplayName} was hauled off to the Detention Wing.", true);
                 m_WasSearched[id] = player.IsSearched;
                 m_WasJailed[id] = player.IsJailed;
             }
@@ -342,7 +342,7 @@ namespace ProteinUnderground.UI
                     Push($"The team can't afford the ${(settings != null ? settings.Bail : 0)} bail.", true);
                     break;
                 case BailResult.TooFar:
-                    Push("Step up to the front desk to pay bail.", true);
+                    Push("Get closer to the front desk.", true);
                     break;
                 case BailResult.NotJailed:
                     Push("They've already been let out.", false);
@@ -360,10 +360,10 @@ namespace ProteinUnderground.UI
             switch (result)
             {
                 case CoverRequestResult.Bought:
-                    Push($"Bought {count} empty {(cover != null ? cover.PluralName : "wrappers")}. Pack goods into them at your workbench (E).", false);
+                    Push($"Bought {count} empty {(cover != null ? cover.PluralName : "wrappers")}.", false);
                     break;
                 case CoverRequestResult.NothingToPack:
-                    Push("Nothing to pack: you need fresh, unpacked goods.", true);
+                    Push("Nothing to pack.", true);
                     break;
                 case CoverRequestResult.NotEnoughCash:
                     Push("The team can't afford that.", true);
@@ -376,11 +376,11 @@ namespace ProteinUnderground.UI
                     break;
                 case CoverRequestResult.NeedWrappers:
                     Push(DisguiseDirector.Instance != null && DisguiseDirector.Instance.UsesBenchShelf(PackingSession.LastSpot)
-                        ? "The bench shelf has no packaging for that: one per unit. Put silken tofu, rinsed oat-milk cartons or kale bags on the shelves under the bench (E)."
-                        : "No packaging: one per unit. Eggs go under silken tofu, milk in rinsed oat-milk cartons (Green Leaf Co-op, Main Street).", true);
+                        ? "No packaging for that on the bench shelf."
+                        : "No packaging for that.", true);
                     break;
                 case CoverRequestResult.SpotTaken:
-                    Push("Someone is already packing there. Try the other end of the bench.", true);
+                    Push("Someone is already packing there.", true);
                     break;
                 case CoverRequestResult.Busy:
                     Push("You're busy.", true);
@@ -389,10 +389,10 @@ namespace ProteinUnderground.UI
                     if (SinkSession.IsPouring)
                         break; // the sink view counts the cartons itself
                     GameAudio.PlayLocal(SoundId.Glug);
-                    Push($"Glug glug. Poured out {count}: the rinsed cartons are in your backpack. Put them on the bench shelf to pack with.", false);
+                    Push($"Glug glug. Poured out {count}.", false);
                     break;
                 case CoverRequestResult.NothingToPour:
-                    Push("Nothing to pour out. Oat milk and kale smoothies come from the Green Leaf Co-op in town.", true);
+                    Push("Nothing to pour out.", true);
                     break;
             }
         }

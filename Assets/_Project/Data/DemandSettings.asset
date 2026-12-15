@@ -67,7 +67,7 @@ MonoBehaviour:
     PriceMultiplier: 0.75
     OrderBias: 0
     HeatMultiplier: 1
-    Text: Granny Edda's cousin flooded the market with eggs. Eggs sell for 25% less today. Sell something else.
+    Text: Granny Edda's cousin flooded the market with eggs. Eggs sell for 25% less today.
     Short: -25% today
   - Product: {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
     PriceMultiplier: 0.8
