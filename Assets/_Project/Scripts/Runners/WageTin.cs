@@ -15,9 +15,7 @@ namespace ProteinUnderground.Runners
                 var director = RunnerDirector.Instance;
                 if (director == null)
                     return string.Empty;
-                return director.Count > 0
-                    ? $"Wage tin  ·  ${director.Tin} inside, tomorrow's wages ${director.TomorrowsWages()}"
-                    : $"Wage tin  ·  ${director.Tin} inside (for runners)";
+                return $"Wage tin  ·  ${director.Tin}";
             }
         }
 

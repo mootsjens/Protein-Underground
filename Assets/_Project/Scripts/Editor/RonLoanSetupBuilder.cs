@@ -20,9 +20,9 @@ namespace ProteinUnderground.Editor
 
         internal static readonly (float hour, string text)[] k_Welcome =
         {
-            (7.05f, "Morning, rookie. Big Ron. You've got $0, a lock-up that's technically mine, and me. Tap the highlighted step in Ron's Plan at the bottom of this chat. It'll mark my yard on the map. Come see me for a loan."),
-            (7.15f, "Big guy, gold chain, by the bins. You can't miss me. Don't bring anything: that's the whole point of a loan."),
-            (7.3f, "Then: Granny Edda's farm, south through the checkpoint gate. Eggs and milk. Walk up and press E."),
+            (7.05f, "Morning, rookie. Big Ron. You've got $0, a lock-up that's technically mine, and me. Come see me for a loan."),
+            (7.15f, "Big guy, gold chain, by the bins. You can't miss me."),
+            (7.3f, "Then: Granny Edda's farm, south through the checkpoint. Eggs and milk."),
         };
 
         [MenuItem("Protein Underground/Set Up Big Ron's Loan (0.1.18)", priority = 20)]
@@ -115,11 +115,7 @@ namespace ProteinUnderground.Editor
             var old = GameObject.Find(k_Root);
             if (old != null)
                 Object.DestroyImmediate(old);
-            var track = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonTracksuit", new Color(0.42f, 0.18f, 0.55f));
             var stripe = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonStripe", new Color(0.95f, 0.95f, 0.95f));
-            var skin = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonSkin", new Color(0.86f, 0.66f, 0.52f));
-            var gold = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonGold", new Color(1f, 0.8f, 0.2f));
-            var black = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonShades", new Color(0.05f, 0.05f, 0.06f));
             var white = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonChair", new Color(0.92f, 0.92f, 0.9f));
             var bin = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonBin", new Color(0.18f, 0.38f, 0.24f));
             var cooler = HeatSetupBuilder.LoadOrCreateMaterial("GB_RonCooler", new Color(0.2f, 0.45f, 0.85f));
@@ -132,20 +128,14 @@ namespace ProteinUnderground.Editor
                 Object.DestroyImmediate(oldProps);
             var props = new GameObject("RonsOffice").transform;
             props.SetPositionAndRotation(k_RonPosition, Quaternion.Euler(0f, 180f, 0f));
+            props.gameObject.AddComponent<World.RonsOffice>();
 
             var collider = root.AddComponent<CapsuleCollider>();
             collider.center = new Vector3(0f, 1f, 0f);
             collider.height = 2.05f;
             collider.radius = 0.6f;
-            // A big man in a purple tracksuit with a gold chain and shades.
+            root.AddComponent<World.BigRonModel>();
             var t = root.transform;
-            HeatSetupBuilder.Part(t, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.95f, 0f), new Vector3(1.2f, 0.95f, 0.95f), track);
-            HeatSetupBuilder.Part(t, PrimitiveType.Cube, "Stripe_L", new Vector3(-0.56f, 1.05f, 0f), new Vector3(0.04f, 0.9f, 0.12f), stripe);
-            HeatSetupBuilder.Part(t, PrimitiveType.Cube, "Stripe_R", new Vector3(0.56f, 1.05f, 0f), new Vector3(0.04f, 0.9f, 0.12f), stripe);
-            HeatSetupBuilder.Part(t, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.98f, 0f), new Vector3(0.5f, 0.5f, 0.5f), skin);
-            HeatSetupBuilder.Part(t, PrimitiveType.Cube, "Shades", new Vector3(0f, 2.02f, 0.22f), new Vector3(0.42f, 0.09f, 0.05f), black);
-            HeatSetupBuilder.Part(t, PrimitiveType.Cylinder, "Chain", new Vector3(0f, 1.6f, 0.38f), new Vector3(0.42f, 0.015f, 0.3f), gold).transform.localRotation = Quaternion.Euler(-35f, 0f, 0f);
-            HeatSetupBuilder.Part(t, PrimitiveType.Cylinder, "Medallion", new Vector3(0f, 1.42f, 0.5f), new Vector3(0.14f, 0.01f, 0.14f), gold).transform.localRotation = Quaternion.Euler(80f, 0f, 0f);
             var tag = HeatSetupBuilder.Label(t, "BIG RON", new Vector3(0f, 2.55f, 0f), 0.03f, Color.white);
             tag.gameObject.AddComponent<NameTag>();
             root.AddComponent<BigRonNpc>();

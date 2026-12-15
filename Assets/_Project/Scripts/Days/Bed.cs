@@ -23,13 +23,13 @@ namespace ProteinUnderground.Days
                 if (director == null || local == null)
                     return string.Empty;
                 if (!director.CanSleepNow)
-                    return $"Bed: too early to sleep (from {director.Settings.SleepFromHour:00}:00)";
+                    return $"Bed (from {director.Settings.SleepFromHour:00}:00)";
                 var count = $"{director.InBedCount}/{DayDirector.FreePlayers} in bed";
                 var isHost = director.IsServer;
                 if (isHost && director.EveryoneInBed)
                     return "End the day: everyone is in bed";
                 if (director.IsInBed(local.OwnerClientId))
-                    return isHost ? $"Waiting for the others ({count}). Get out of bed" : $"Get out of bed ({count}, the host ends the day)";
+                    return $"Get out of bed ({count})";
                 return $"Sleep ({count})";
             }
         }

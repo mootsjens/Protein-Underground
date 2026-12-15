@@ -148,7 +148,7 @@ namespace ProteinUnderground.Player
                 TeleportTo(m_Identity.SpawnPosition.Value, m_Identity.SpawnYaw.Value);
 
             var blocked = InputBlocked || SearchLocked;
-            UpdateLook(blocked);
+            UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked;
             UpdateCrouch(!rooted && m_Crouch.IsPressed());
             UpdateMovement(rooted);
@@ -181,6 +181,13 @@ namespace ProteinUnderground.Player
             t = Mathf.Clamp01(t);
             m_Yaw = Mathf.LerpAngle(m_Yaw, yaw, t);
             m_Pitch = Mathf.Lerp(m_Pitch, pitch, t);
+        }
+
+        // Late workout framing lasts one frame. UpdateLook and UpdateCrouch restore the original view.
+        internal void WatchSet(Vector3 eye, Vector3 target)
+        {
+            if (m_CameraRoot)
+                m_CameraRoot.SetPositionAndRotation(eye, Quaternion.LookRotation(target-eye));
         }
 
         void UpdateLook(bool blocked)

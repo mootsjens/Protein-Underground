@@ -18,7 +18,6 @@
 
         <ui:VisualElement name="storagePanel" class="menu-backdrop hidden">
             <ui:VisualElement class="menu-panel storage-panel">
-                <ui:Label text="Click a stack to move it to the other side. Click a spoiled stack to throw it away." class="storage-hint" />
                 <ui:VisualElement class="storage-columns">
                     <ui:VisualElement class="storage-column">
                         <ui:Label name="storageLeftTitle" text="YOUR BACKPACK" class="column-title" />

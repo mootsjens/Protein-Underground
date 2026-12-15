@@ -36,7 +36,7 @@ namespace ProteinUnderground.Player
     }
 
     /// <summary>The same model is used by the dressing room and every network player. Faces local +Z.</summary>
-    public sealed class CharacterModel : MonoBehaviour
+    public sealed partial class CharacterModel : MonoBehaviour
     {
         Color m_Skin;
         Color Blush => Color.Lerp(m_Skin, new Color(.65f, .23f, .14f), .32f);
@@ -123,7 +123,8 @@ namespace ProteinUnderground.Player
         void OnDestroy()
         {
             foreach (var mesh in m_Meshes)
-                Destroy(mesh);
+                if (Application.isPlaying) Destroy(mesh);
+                else DestroyImmediate(mesh);
         }
 
         static Transform Pivot(Transform parent, string label, Vector3 position)
@@ -152,7 +153,8 @@ namespace ProteinUnderground.Player
             part.name = label;
             var collider = part.GetComponent<Collider>();
             collider.enabled = false;
-            Destroy(collider);
+            if (Application.isPlaying) Destroy(collider);
+            else DestroyImmediate(collider);
             part.transform.SetParent(parent, false);
             part.transform.localPosition = position;
             part.transform.localScale = size;
@@ -388,6 +390,8 @@ namespace ProteinUnderground.Player
             // Palm faces local +Z. Mirror the digits before turning the thumbs forward.
             hand.localRotation = Quaternion.AngleAxis(-side * 9, Vector3.forward)
                 * Quaternion.Euler(-7, -side * 76, 0);
+            m_Hands[index] = hand;
+            m_RestHands[index] = hand.localRotation;
             Shape(hand, "Palm", m_Skin, new(.03f, -.076f, .014f, 0, .004f),
                 new(.036f, -.062f, .019f), new(.033f, -.036f, .021f),
                 new(.024f, -.012f, .021f), new(.021f, .01f, .021f));
@@ -656,6 +660,7 @@ namespace ProteinUnderground.Player
             delta.y = 0;
             var distance = delta.magnitude;
             m_LastPosition = position;
+            if (AnimateWorkout()) return;
             var dt = Time.deltaTime;
             if (dt > 0)
             {

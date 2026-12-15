@@ -34,10 +34,10 @@ namespace ProteinUnderground.Gains
         [Tooltip("Muscle lost per game hour.")]
         [Min(0f)] public float DecayPerGameHour = 0.4f;
 
-        [Header("Training at the garage gym")]
-        [Tooltip("Game minutes one set of reps takes (the player stays on the bench).")]
+        [Header("Training at the garage and Big Ron's yard")]
+        [Tooltip("Game minutes for one set at any training station.")]
         [Min(1f)] public float SetGameMinutes = 30f;
-        [Tooltip("Muscle gained over one full set.")]
+        [Tooltip("Muscle for a full garage set or ten clean yard reps at the standard weight.")]
         [Min(0f)] public float GainPerSet = 8f;
 
         [Header("Eating your own product")]

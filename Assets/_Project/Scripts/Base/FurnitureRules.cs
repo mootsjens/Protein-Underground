@@ -146,11 +146,11 @@ namespace ProteinUnderground.Base
         {
             PlaceCheck.Ok => "Fits.",
             PlaceCheck.OutsideRoom => "That's outside your place.",
-            PlaceCheck.BlocksDoor => "That blocks the door. Keep the doorway clear.",
+            PlaceCheck.BlocksDoor => "That blocks the door.",
             PlaceCheck.Blocked => "Something's in the way.",
-            PlaceCheck.InUse => "Someone's using it. Wait until they're done.",
-            PlaceCheck.TooFar => "Too far away. Get closer.",
-            PlaceCheck.WrongPlace => "Too big and too loud for here. It goes in the garage.",
+            PlaceCheck.InUse => "Someone's using it.",
+            PlaceCheck.TooFar => "Too far away.",
+            PlaceCheck.WrongPlace => "It goes in the garage.",
             PlaceCheck.NotMovable => "That stays where it is.",
             _ => "Can't put it there.",
         };

@@ -112,8 +112,8 @@ namespace ProteinUnderground.UI
                 var safe = local != null && director.IsSafe(local.transform.position);
                 var end = (DayRules.EndOfDay(DayRules.GameDay(now, s), s) - now) * 24.0;
                 text = safe
-                    ? $"Curfew. You're safe in here. The day ends in {JailRules.FormatTimeLeft(end / 24.0)} (or go to bed)."
-                    : "CURFEW: officers report anyone out on the streets. Get home!";
+                    ? $"Curfew. Safe inside. Day ends in {JailRules.FormatTimeLeft(end / 24.0)}."
+                    : "CURFEW. Get home!";
                 curfewClass = !safe;
                 safeClass = safe;
             }
@@ -138,11 +138,11 @@ namespace ProteinUnderground.UI
             var text = result switch
             {
                 SleepResult.InBed => director != null && director.IsServer
-                    ? "You're in bed. Press again once everyone is in, to end the day."
-                    : "You're in bed. The host ends the day once everyone is in.",
+                    ? "In bed. Press again to end the day."
+                    : "In bed. Waiting for the host.",
                 SleepResult.LeftBed => "You got out of bed.",
-                SleepResult.TooEarly => $"Too early to sleep. Beds open at {(director != null ? director.Settings.SleepFromHour : 18):00}:00.",
-                SleepResult.NotInGarage => "You can only sleep at home: the lock-up, or the garage once it's yours.",
+                SleepResult.TooEarly => $"Too early. Beds open at {(director != null ? director.Settings.SleepFromHour : 18):00}:00.",
+                SleepResult.NotInGarage => "You can only sleep at home.",
                 _ => null,
             };
             if (text == null)
@@ -160,11 +160,11 @@ namespace ProteinUnderground.UI
                 : "02:00. You blacked out mid-thought and woke up in the lock-up, smelling faintly of protein.";
             m_SummaryRows.Clear();
             AddRow("Money earned", $"${summary.Earned}", summary.Earned > 0 ? 1 : 0);
-            AddRow("Money spent (stock, covers, fines, bail)", $"${summary.Spent}", summary.Spent > 0 ? -1 : 0);
+            AddRow("Money spent", $"${summary.Spent}", summary.Spent > 0 ? -1 : 0);
             AddRow("Profit", $"{(summary.Profit >= 0 ? "+" : "-")}${Mathf.Abs(summary.Profit)}", System.Math.Sign(summary.Profit));
             AddRow("Team cash", $"${summary.CashAtEnd}", 0);
             AddRow("Deals done", summary.Deals.ToString(), summary.Deals > 0 ? 1 : 0);
-            AddRow("Deals missed (ignored or no-show)", summary.Missed.ToString(), summary.Missed > 0 ? -1 : 0);
+            AddRow("Deals missed", summary.Missed.ToString(), summary.Missed > 0 ? -1 : 0);
             AddRow("Stock spoiled", $"{summary.Spoiled} units", summary.Spoiled > 0 ? -1 : 0);
             var heatDelta = summary.DistrictHeatEnd - summary.DistrictHeatStart;
             AddRow("Heat in the Burrows", $"{Mathf.RoundToInt(summary.DistrictHeatStart)} → {Mathf.RoundToInt(summary.DistrictHeatEnd)}",

@@ -29,8 +29,7 @@ namespace ProteinUnderground.Gains
                     return string.Empty;
                 if (muscle.IsTraining)
                     return "Stop training";
-                var goal = muscle.Stage == MuscleStage.Noodle ? $" · {Mathf.FloorToInt(muscle.Muscle)}/{s.TonedAt:0} to Toned" : " · Toned, keep it up";
-                return $"Do a set of reps ({s.SetGameMinutes:0} min){goal}";
+                return "Do a set of reps";
             }
         }
 

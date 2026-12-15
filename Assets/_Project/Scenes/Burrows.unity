@@ -1242,6 +1242,7 @@ GameObject:
   - component: {fileID: 34577498}
   - component: {fileID: 34577497}
   - component: {fileID: 34577496}
+  - component: {fileID: 34577499}
   m_Layer: 0
   m_Name: BigRon
   m_TagString: Untagged
@@ -1249,6 +1250,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &34577499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 34577495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dda411d721034633af4fd759799302d1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.BigRonModel
 --- !u!114 &34577496
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38460,7 +38473,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 793689577}
-  m_Text: "the big garage  \xB7  ask Bolt & Brick\n(phone, SHOP) or press E here"
+  m_Text: the big garage
   m_OffsetZ: 0
   m_CharacterSize: 0.017
   m_LineSpacing: 1
@@ -44340,9 +44353,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 880919619}
-  m_Text: 'BED
-
-    (from 18:00)'
+  m_Text: BED
   m_OffsetZ: 0
   m_CharacterSize: 0.025
   m_LineSpacing: 1
@@ -49042,9 +49053,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 955438421}
-  m_Text: 'PACKING SPOT C
-
-    (folding table)'
+  m_Text: PACKING SPOT C
   m_OffsetZ: 0
   m_CharacterSize: 0.012
   m_LineSpacing: 1
@@ -80462,9 +80471,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1649557168}
-  m_Text: 'BIG RON
-
-    (pay here)'
+  m_Text: BIG RON
   m_OffsetZ: 0
   m_CharacterSize: 0.014
   m_LineSpacing: 1
@@ -87975,9 +87982,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1783330327}
-  m_Text: 'WAGE TIN
-
-    (runners)'
+  m_Text: WAGE TIN
   m_OffsetZ: 0
   m_CharacterSize: 0.012
   m_LineSpacing: 1
@@ -88319,6 +88324,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1790250872}
+  - component: {fileID: 1790250873}
   m_Layer: 0
   m_Name: RonsOffice
   m_TagString: Untagged
@@ -88326,6 +88332,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1790250873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790250871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbaaf0ff790432f8b85385aad4bb499, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.RonsOffice
 --- !u!4 &1790250872
 Transform:
   m_ObjectHideFlags: 0
@@ -96601,13 +96619,13 @@ MonoBehaviour:
   m_Guide: {fileID: 11400000, guid: dc17d900a5ac75d4a8d440f868f3d0dc, type: 2}
   m_Hints:
   - Hour: 7.05
-    Text: Morning, rookie. Big Ron. You've got $0, a lock-up that's technically mine, and me. Tap the highlighted step in Ron's Plan at the bottom of this chat. It'll mark my yard on the map. Come see me for a loan.
+    Text: Morning, rookie. Big Ron. You've got $0, a lock-up that's technically mine, and me. Come see me for a loan.
   - Hour: 7.15
-    Text: 'Big guy, gold chain, by the bins. You can''t miss me. Don''t bring anything: that''s the whole point of a loan.'
+    Text: Big guy, gold chain, by the bins. You can't miss me.
   - Hour: 7.3
-    Text: 'Then: Granny Edda''s farm, south through the checkpoint gate. Eggs and milk. Walk up and press E.'
+    Text: 'Then: Granny Edda''s farm, south through the checkpoint. Eggs and milk.'
   - Hour: 7.45
-    Text: 'Nobody texts you out of nowhere. Phone, Onion Browser app, Flexlist: list what you sell (eggs, milk) and the customers who want it start texting.'
+    Text: Nobody texts you out of nowhere. List what you sell on Flexlist.
 --- !u!4 &1953812267
 Transform:
   m_ObjectHideFlags: 0

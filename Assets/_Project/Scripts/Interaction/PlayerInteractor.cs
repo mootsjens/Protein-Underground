@@ -74,6 +74,20 @@ namespace ProteinUnderground.Interaction
             }
 
             var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked;
+            var muscle = Gains.PlayerMuscle.Local;
+            if (muscle && muscle.InYardSet)
+            {
+                m_Target = null;
+                m_Pressing = null;
+                CurrentPrompt = blocked ? string.Empty : $"[{KeyLabel()}] Stop training";
+                if (!blocked && m_InteractAction != null && m_InteractAction.WasPressedThisFrame())
+                    muscle.RequestTrain(Gains.Exercise.Rest);
+                else if (!blocked && !UI.PanelState.IsOpen &&
+                    (Keyboard.current?.spaceKey.wasPressedThisFrame == true ||
+                     Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
+                    muscle.TryRep();
+                return;
+            }
             m_Target = blocked ? null : FindTarget();
             m_Furniture = blocked || m_Hit == null ? null : m_Hit.GetComponentInParent<Base.Furniture>();
             if (m_Furniture != null && !m_Furniture.Movable)

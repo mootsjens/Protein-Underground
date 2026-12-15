@@ -41,8 +41,8 @@ namespace ProteinUnderground.Raids
         {
             var chance = RaidRules.StashChance(Survived, s);
             return chance <= 0f ? "Raids don't look under here. Yet."
-                : chance < 0.35f ? "The board squeaks now. There's a small chance they check it."
-                : "The board is worn shiny. They may well look here next time.";
+                : chance < 0.35f ? "The board squeaks now."
+                : "The board is worn shiny.";
         }
 
         public void ServerSetSurvived(int raids)

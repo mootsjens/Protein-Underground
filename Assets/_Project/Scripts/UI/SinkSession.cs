@@ -184,7 +184,7 @@ namespace ProteinUnderground.UI
             if (product < 0)
             {
                 Stop(m_Poured > 0
-                    ? $"All poured out: {m_Poured} rinsed {(m_Poured == 1 ? "carton" : "cartons")} in your backpack. Put them on the bench shelf to pack with."
+                    ? $"All poured out: {m_Poured} rinsed {(m_Poured == 1 ? "carton" : "cartons")}."
                     : string.Empty);
                 return;
             }
@@ -232,7 +232,7 @@ namespace ProteinUnderground.UI
             m_Phase = Phase.Pouring;
             var left = PourableLeft();
             m_Title.text = $"THE SINK  ·  {name.ToUpperInvariant()}  ·  {left} to pour";
-            m_Instruction.text = "Hold the mouse button and move up to tip it over the drain (or squeeze RT). Empty it right out.";
+            m_Instruction.text = "Tip it over the drain.";
         }
 
         // ================================================================ every frame
@@ -243,7 +243,7 @@ namespace ProteinUnderground.UI
                 return;
             if (CancelPressed())
             {
-                Stop(m_Poured > 0 ? $"Stopped pouring: {m_Poured} rinsed {(m_Poured == 1 ? "carton" : "cartons")} in your backpack." : "Stopped pouring.");
+                Stop(m_Poured > 0 ? $"Stopped pouring: {m_Poured} rinsed {(m_Poured == 1 ? "carton" : "cartons")}." : "Stopped pouring.");
                 return;
             }
             if (m_Sink == null || FirstPersonController.Local == null)
@@ -352,7 +352,7 @@ namespace ProteinUnderground.UI
                 m_Instruction.text = "Empty! A quick rinse under the tap...";
             }
             else if (m_Tilt > 0.1f && !flowing && m_Left < 0.5f)
-                m_Instruction.text = "Nearly empty: tip it further to get the last of it out.";
+                m_Instruction.text = "Nearly empty: tip it further.";
             else if (m_Tilt > s.PourSplashTilt && flowing)
                 Flash("Easy! It's splashing all over the counter.");
         }
@@ -415,7 +415,7 @@ namespace ProteinUnderground.UI
                     m_PhaseUntil = Time.unscaledTime + 0.3f;
                     break;
                 case CoverRequestResult.NoRoom:
-                    Stop("No room in your backpack for the rinsed carton. Make some space, then pour again.");
+                    Stop("No room in your backpack.");
                     break;
                 default:
                     Stop(string.Empty); // the law HUD explains (too far, nothing to pour...)
@@ -467,7 +467,7 @@ namespace ProteinUnderground.UI
         void UpdateStatus()
         {
             var flash = Time.unscaledTime < m_FlashUntil ? $"   ·   {m_Flash}" : string.Empty;
-            m_Status.text = $"Left in this one: {Mathf.RoundToInt(m_Left * 100f)}%   ·   poured out this visit: {m_Poured}{flash}";
+            m_Status.text = $"{Mathf.RoundToInt(m_Left * 100f)}% left{flash}";
         }
 
         static void Toast(string text)

@@ -192,14 +192,7 @@ namespace ProteinUnderground.UI
             }
             m_Storage = container;
             m_StorageRightTitle.text = container.DisplayName.ToUpperInvariant();
-            m_StorageMessage.text = container.Kind == ContainerKind.Fridge ? "Food keeps four times longer in here." : string.Empty;
-            if (GameState.Instance != null && GameState.Instance.Settings != null && container.Kind == ContainerKind.Fridge)
-            {
-                var factor = 1f / Mathf.Max(0.0001f, GameState.Instance.Settings.FridgeSpoilRate);
-                m_StorageMessage.text = $"Food keeps {factor:0.#}x longer in here.";
-            }
-            if (container.Kind == ContainerKind.Shelf)
-                m_StorageMessage.text = "Packaging only: silken tofu, rinsed cartons and kale bags. Your workbench packs with what is stored here.";
+            m_StorageMessage.text = string.Empty;
             if (container.Kind == ContainerKind.Stash && container.TryGetComponent<Raids.HideoutStash>(out var stash))
                 m_StorageMessage.text = stash.Hint(Raids.RaidDirector.Instance != null ? Raids.RaidDirector.Instance.Settings : Raids.RaidSettings.Fallback);
             m_StorageLeft.Clear();
@@ -224,7 +217,7 @@ namespace ProteinUnderground.UI
                 button.EnableInClassList(k_Over, locked && !stack.IsEmpty);
                 SetVisible(button, !locked || !stack.IsEmpty);
                 if (locked && !stack.IsEmpty)
-                    button.text += "\nNO ROOM: move it out";
+                    button.text += "\nNO ROOM";
             }
             for (var i = 0; i < m_RightButtons.Count; i++)
                 ApplySlot(m_RightButtons[i], m_Storage.Get(i), m_Storage.SpoilRate, state, now);
@@ -263,7 +256,7 @@ namespace ProteinUnderground.UI
             var units = product.FormatQuantity(stack.Quantity);
             if (spoiled)
             {
-                button.text = $"{product.SpoiledName}\n{units} · $0\nclick: throw away";
+                button.text = $"{product.SpoiledName}\n{units}";
                 button.style.borderLeftColor = new StyleColor(StyleKeyword.Null);
                 return;
             }
@@ -276,14 +269,14 @@ namespace ProteinUnderground.UI
                 var forWhat = wrapperOf.Product != null ? wrapperOf.Product.DisplayName.ToLowerInvariant() : "goods";
                 var bonus = Law.DisguiseDirector.Instance != null ? Law.DisguiseDirector.Instance.StorePackBonus : 0;
                 button.text = product == wrapperOf.StoreWrapper
-                    ? $"{product.DisplayName}\n{units}\nreal packaging: +{bonus}"
-                    : $"Empty {wrapperOf.PluralName}\n{units}\nfor packing {forWhat}";
+                    ? $"{product.DisplayName}\n{units}"
+                    : $"Empty {wrapperOf.PluralName}\n{units}";
                 button.style.borderLeftColor = product.UiColor;
                 return;
             }
             if (ToPour(product) != null)
             {
-                button.text = $"{product.DisplayName}\n{units}\npour out at a sink";
+                button.text = $"{product.DisplayName}\n{units}";
                 button.style.borderLeftColor = product.UiColor;
                 return;
             }
@@ -345,8 +338,8 @@ namespace ProteinUnderground.UI
             {
                 var refused = state.Catalog.Get(stack.ProductIndex);
                 m_StorageMessage.text = ToPour(refused) != null
-                    ? $"Pour the {refused.DisplayName.ToLowerInvariant()} out at the sink first: only the rinsed cartons go on the {target.DisplayName.ToLowerInvariant()}."
-                    : $"Only packaging goes on the {target.DisplayName.ToLowerInvariant()}: silken tofu, rinsed oat-milk cartons, rinsed kale bags.";
+                    ? $"Pour the {refused.DisplayName.ToLowerInvariant()} out at a sink first."
+                    : $"Only packaging goes on the {target.DisplayName.ToLowerInvariant()}.";
                 return;
             }
             var probe = target.Snapshot();

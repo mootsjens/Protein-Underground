@@ -234,7 +234,7 @@ namespace ProteinUnderground.UI
             {
                 var local = s_PendingNotifications.Dequeue();
                 var unread = UnreadIn(LocalKey(local.Sender), director);
-                ShowNotification(NotificationTitle(local.Sender, unread), local.Text + "   (Tab)", false);
+                ShowNotification(NotificationTitle(local.Sender, unread), local.Text, false);
                 m_NotificationUntil = Time.unscaledTime + k_NotificationSeconds + 3f; // tips are longer than orders
                 m_Dirty = true;
             }
@@ -397,8 +397,8 @@ namespace ProteinUnderground.UI
             if (product == null)
                 return;
             Toast("Flexlist", listed
-                ? $"{product.SaleName} is up. Customers who want it will start texting."
-                : $"{product.SaleName} taken down. Nobody new will text about it.", false);
+                ? $"{product.SaleName} is up."
+                : $"{product.SaleName} taken down.", false);
             m_Dirty = true;
         }
 
@@ -432,14 +432,14 @@ namespace ProteinUnderground.UI
             var bad = message.Kind == MessageKind.Missed || message.Kind == MessageKind.Spooked || message.Kind == MessageKind.Ignored
                 || message.Kind == MessageKind.CounterWalkedAway || message.Kind == MessageKind.DustTooWeak || message.Kind == MessageKind.DustCraving;
             ShowNotification(NotificationTitle(name, UnreadIn(CustomerKey(message.CustomerIndex), director)),
-                SalesText.MessageLine(message, director.Roster, director, state.Catalog) + "   (Tab)", bad);
+                SalesText.MessageLine(message, director.Roster, director, state.Catalog), bad);
             m_Dirty = true;
         }
 
         void OnDealResolved(DealResult result, int payment, int tip)
         {
             if (result == DealResult.Ok)
-                ShowNotification("DEAL DONE", tip > 0 ? $"+${payment} dirty cash (incl. ${tip} freshness tip)" : $"+${payment} dirty cash", false);
+                ShowNotification("DEAL DONE", tip > 0 ? $"+${payment} dirty cash (+${tip} tip)" : $"+${payment} dirty cash", false);
             else
                 ShowNotification("NO DEAL", SalesText.DealResultLine(result), true);
         }
@@ -462,7 +462,7 @@ namespace ProteinUnderground.UI
                 s_Reminded.Add(order.Id);
                 var customer = director.Roster.Get(order.CustomerIndex);
                 ShowNotification($"STILL WAITING · {customer?.DisplayName}",
-                    $"{customer?.DisplayName} wants an answer about {SalesText.Amount(order, state.Catalog)}. Answer soon or they move on.   (Tab)", true);
+                    $"{customer?.DisplayName} wants an answer about {SalesText.Amount(order, state.Catalog)}.", true);
                 Audio.GameAudio.PlayLocal(Audio.SoundId.TextPing);
             }
         }
@@ -479,11 +479,9 @@ namespace ProteinUnderground.UI
                 if (director.GetOrderAt(i).State == OrderState.Pending)
                     pending++;
             }
-            var text = "Tab: phone  ·  M: map";
-            if (unread > 0)
-                text += $"  ·  {unread} unread";
+            var text = unread > 0 ? $"{unread} unread" : string.Empty;
             if (pending > 0)
-                text += pending == 1 ? "  ·  1 order to answer" : $"  ·  {pending} orders to answer";
+                text += (text.Length > 0 ? "  ·  " : string.Empty) + (pending == 1 ? "1 order to answer" : $"{pending} orders to answer");
             m_PhoneHint.text = text;
             m_PhoneHint.EnableInClassList("phone-hint--alert", pending > 0);
         }
@@ -939,8 +937,8 @@ namespace ProteinUnderground.UI
                     () => OpenThread(CustomerKey(order.CustomerIndex)));
             }
             if (!director.SellableProducts().Exists(director.IsListed))
-                return ("Open Flexlist · list what you packed", ShowWeb);
-            return ("Open Texts · wait for a customer to order", ShowMessages);
+                return ("Open Flexlist", ShowWeb);
+            return ("Open Texts", ShowMessages);
         }
 
         static Order FirstSaleOrder(SalesDirector director, double now)
@@ -1043,7 +1041,7 @@ namespace ProteinUnderground.UI
                 ask.text = $"ASK ${price}";
                 ask.SetEnabled(price > order.Price);
                 var chance = director.CounterChance(order, price);
-                hint.text = price <= order.Price ? "Want more? Set your own price. You can ask once."
+                hint.text = price <= order.Price ? string.Empty
                     : chance >= 0.65f ? $"${price}: good chance they'll pay it."
                     : chance >= 0.3f ? $"${price}: could go either way."
                     : chance > 0f ? $"${price}: a long shot."
@@ -1187,13 +1185,8 @@ namespace ProteinUnderground.UI
             ApplyMapView();
 
             // Accepted orders: pick one to set a waypoint.
-            if (!anyOrders)
+            if (anyOrders)
             {
-                AddNote("Customers with accepted orders stand on the map where you meet them. Scroll or +/- to zoom, drag to move.");
-            }
-            else
-            {
-                AddNote("Pick a deal to set a waypoint and zoom to it:");
                 for (var i = 0; i < director.OrderCount; i++)
                 {
                     var order = director.GetOrderAt(i);
@@ -1215,7 +1208,6 @@ namespace ProteinUnderground.UI
                     m_Scroll.Add(row);
                 }
             }
-            AddNote("Officers aren't on the map. Keep your eyes open.");
         }
 
         /// <summary>A customer waiting at a meetup: a little person in their colour with a name tag (0.1.21).</summary>
@@ -1455,9 +1447,6 @@ namespace ProteinUnderground.UI
                 var name = new Label($"{unknown} more out there…");
                 name.AddToClassList("contact-name");
                 box.Add(name);
-                var bio = new Label("Keep your customers happy and they'll pass your number on. Or walk up to someone and offer them something (E).");
-                bio.AddToClassList("contact-bio");
-                box.Add(bio);
                 m_Scroll.Add(box);
             }
         }
@@ -1493,8 +1482,7 @@ namespace ProteinUnderground.UI
             var box = new VisualElement();
             box.AddToClassList("contact");
             box.style.borderLeftColor = new Color(0.95f, 0.6f, 0.25f);
-            var text = new Label("<b>BOLT & BRICK HARDWARE</b>\nNo questions. Some answers.\n\nFurniture comes flat-packed and is left " +
-                                 $"outside the lock-up door: carry it in and put it up. Paid from crew cash (${state.Cash}).");
+            var text = new Label($"<b>BOLT & BRICK HARDWARE</b>\nNo questions. Some answers.\n\nCrew cash: ${state.Cash}");
             text.AddToClassList("contact-bio");
             text.enableRichText = true;
             box.Add(text);
@@ -1626,7 +1614,6 @@ namespace ProteinUnderground.UI
             page.Add(nav);
 
             WebText(page, "<b>Your listings</b>", "web-h1");
-            WebText(page, "Put up what you sell. Customers only text about what's listed: nothing listed, nobody texts. Set your own price: the more you ask above normal, the fewer will buy.", "web-p");
             var trend = Days.DayDirector.Trend;
             if (trend != null && trend.Product != null)
                 WebText(page, $"<b>Trending today:</b> {trend.Product.SaleName}, {trend.Short}.", "web-p");
@@ -1663,18 +1650,18 @@ namespace ProteinUnderground.UI
                 var price = director.ListPrice(index);
                 var hot = trend != null && trend.Product == product ? $"  ·  <b>{trend.Short}</b>" : string.Empty;
                 WebText(body, $"<b>${price}</b> / {product.UnitName}{(price != today ? $" (normally ${today})" : string.Empty)}{hot}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
-                WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: you need the blender setup (Bolt & Brick).</color>" : "<color=#A03030>Locked: nobody trusts you with this yet.</color>"
-                    : listed ? "<color=#2E8B3E><b>LIVE</b></color>  ·  buyers are texting"
+                WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: needs the blender.</color>" : "<color=#A03030>Locked</color>"
+                    : listed ? "<color=#2E8B3E><b>LIVE</b></color>"
                     : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");
                 var i = index;
                 if (available)
                 {
                     var chance = director.ListBuyChance(index);
-                    WebText(body, price < today ? "A bargain: buyers come back sooner."
-                        : chance >= 1f ? "The normal price: everyone who wants it will buy."
-                        : chance >= 0.65f ? "A bit pricey: most buyers will still text."
-                        : chance >= 0.3f ? "Pricey: only some buyers will text."
-                        : chance > 0f ? "Very pricey: hardly anyone will text."
+                    WebText(body, price < today ? "A bargain"
+                        : chance >= 1f ? "Normal price"
+                        : chance >= 0.65f ? "A bit pricey"
+                        : chance >= 0.3f ? "Pricey"
+                        : chance > 0f ? "Very pricey"
                         : "<color=#A03030>Nobody will ever pay this.</color>", "web-listing-meta");
                     var prices = PriceRow(price, 1, p => director.RequestListPrice(i, p), "web-button", $"list{i}", true);
                     if (director.CustomPrice(index) > 0)
@@ -1738,7 +1725,7 @@ namespace ProteinUnderground.UI
             var now = director.Flavour;
             var price = now.PricePercent == 0 ? "normal price" : $"{(now.PricePercent > 0 ? "+" : "")}{now.PricePercent}% price";
             var smell = now.HeatMultiplier > 1.01f ? "smells, so more heat" : now.HeatMultiplier < 0.99f ? "half the heat" : "normal heat";
-            WebText(card, $"{now.Name}: {price}, {smell}. {director.TubsMade} {(director.TubsMade == 1 ? "tub" : "tubs")} made so far.", "web-listing-meta");
+            WebText(card, $"{now.Name}: {price}, {smell}.", "web-listing-meta");
             var save = new Button(() => Save(director.FlavourIndex)) { text = "Print the labels" };
             save.AddToClassList("web-button");
             card.Add(save);
@@ -1810,7 +1797,6 @@ namespace ProteinUnderground.UI
                 AddEmpty("No crew yet. Just you and your conscience.");
                 return;
             }
-            var s = runners.Settings;
             var header = new Label($"Runners: {runners.Count}/{runners.MaxRunners}  ·  wage tin: ${runners.Tin}  ·  tomorrow's wages: ${runners.TomorrowsWages()}");
             header.AddToClassList("message-time");
             m_Scroll.Add(header);
@@ -1821,12 +1807,6 @@ namespace ProteinUnderground.UI
             packed.AddToClassList("map-row");
             m_Scroll.Add(packed);
 
-            if (runners.Count == 0)
-            {
-                AddNote($"Loyal customers (loyalty {s.OfferLoyalty}+) text an offer to run for you once the crew is a Hustler. " +
-                        "Hire them from that text. Runners take stock from your fridge, deliver accepted orders and bring the cash " +
-                        "to the cash drop. Their wages come from the wage tin in the lock-up every morning.");
-            }
             for (var i = 0; i < runners.Count; i++)
             {
                 var r = runners.Get(i);
@@ -1877,8 +1857,6 @@ namespace ProteinUnderground.UI
                 box.Add(buttons);
                 m_Scroll.Add(box);
             }
-            AddNote($"Auto: the runner takes accepted orders nobody else is on, about {s.AutoLeadHours:0.#} hours before they start. " +
-                    "SEND RUNNER on an order sends a free runner straight away. A hired customer stops ordering until you fire them.");
         }
 
         void BuildDecrees(GameState state)
@@ -1890,13 +1868,13 @@ namespace ProteinUnderground.UI
                 return;
             }
             var day = GameClock.DayNumber(state.Now);
-            var next = new Label($"Next decree: end of day {regime.NextDecreeDay(day)} (decrees in force: {regime.ActiveCount}/{(regime.Settings != null ? regime.Settings.MaxActive : 3)})");
+            var next = new Label($"Next decree: end of day {regime.NextDecreeDay(day)}");
             next.AddToClassList("message-time");
             m_Scroll.Add(next);
             var decrees = regime.ActiveDecrees();
             if (decrees.Count == 0)
             {
-                AddEmpty("No decrees yet. The Chancellor is watching what you do.");
+                AddEmpty("No decrees yet.");
                 return;
             }
             var normalCurfew = DayDirector.Instance != null && DayDirector.Instance.Settings != null ? DayDirector.Instance.Settings.CurfewHour : 21f;
@@ -1920,13 +1898,6 @@ namespace ProteinUnderground.UI
         {
             var label = new Label(text);
             label.AddToClassList("empty-label");
-            m_Scroll.Add(label);
-        }
-
-        void AddNote(string text)
-        {
-            var label = new Label(text);
-            label.AddToClassList("map-note");
             m_Scroll.Add(label);
         }
 

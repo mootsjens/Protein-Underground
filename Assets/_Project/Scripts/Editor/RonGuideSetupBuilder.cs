@@ -19,7 +19,7 @@ namespace ProteinUnderground.Editor
         {
             (7.05f, "Morning, rookie. Big Ron. You've got $100, a garage and me. Open my chat (Tab): my plan for you is at the bottom."),
             (7.15f, "Oh, and I lent you $500. Pay it back by the end of day 7, at my envelope by the garage noticeboard (E)."),
-            (7.3f, "Step one: Granny Edda's farm, south through the checkpoint gate. Eggs and milk. Walk up and press E."),
+            (7.3f, "Step one: Granny Edda's farm, south through the checkpoint. Eggs and milk."),
         };
 
         [MenuItem("Protein Underground/Set Up Big Ron Guide (0.1.13)", priority = 15)]

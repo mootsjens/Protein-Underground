@@ -1,84 +1,28 @@
-using System.Collections.Generic;
 using ProteinUnderground.Player;
 using UnityEngine;
 
 namespace ProteinUnderground.World
 {
-    [ExecuteAlways, DisallowMultipleComponent]
-    public sealed class EddaModel : MonoBehaviour
+    public sealed class EddaModel : NpcModel
     {
         const int Skin = 0xF1B18A, Rose = 0xE89077, Lip = 0xAD514C, Ink = 0x402633;
         const int Snow = 0xFFF6DF, Silver = 0xE6E0D9, Ash = 0xA699A3, Gold = 0xECAF4B;
         const int Scarf = 0xC93742, Plum = 0x503455, Knit = 0x86559E, Rib = 0x653F79;
         const int Apron = 0xFFE6B7, Sage = 0x398177, Boot = 0x674039;
-        readonly List<Object> assets = new();
-        readonly List<Renderer> placeholders = new();
-        Transform model, head, arm;
+        protected override string[] PlaceholderNames { get; } = new[] { "Body", "Apron", "Head", "Headscarf", "ScarfKnot", "Glasses" };
+        Transform head, arm;
         readonly Transform[] eyes = new Transform[2];
-        FarmMesh m;
         float glance, nod, greeting, blink;
         bool nearby;
 
-        void OnEnable()
+        protected override void Sculpt()
         {
-#if UNITY_EDITOR
-            if (!Application.isPlaying)
-            {
-                UnityEditor.EditorApplication.delayCall += Build;
-                return;
-            }
-#endif
-            if (gameObject.scene.isLoaded) Build();
-        }
-
-        void Start()
-        {
-            if (Application.isPlaying) Build();
-        }
-
-        void Build()
-        {
-            if (!this || !isActiveAndEnabled || model || !gameObject.scene.isLoaded) return;
-            // Older scenes have a primitive stand-in. Keep the vendor, label and physics on the original object.
-            foreach (string part in new[] { "Body", "Apron", "Head", "Headscarf", "ScarfKnot", "Glasses" })
-            {
-                var child = transform.Find(part);
-                if (!child || !child.TryGetComponent<MeshRenderer>(out var renderer) || renderer.forceRenderingOff) continue;
-                renderer.forceRenderingOff = true;
-                placeholders.Add(renderer);
-            }
-            model = new GameObject("Edda") { hideFlags = HideFlags.DontSave }.transform;
-            model.SetParent(transform, false);
-            model.localScale = Vector3.one * .01f; // Sculpt in centimetres.
             model.localPosition = Vector3.up * .03f;
-            m = new FarmMesh(model, assets);
             Outfit();
             Face();
-            m.Finish();
-            m = null;
             greeting = 4;
             blink = 2;
             nearby = false;
-        }
-
-        void OnDisable()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.delayCall -= Build;
-#endif
-            foreach (var r in placeholders) if (r) r.forceRenderingOff = false;
-            placeholders.Clear();
-            if (model) Release(model.gameObject);
-            model = null;
-            foreach (var asset in assets) Release(asset);
-            assets.Clear();
-        }
-
-        static void Release(Object obj)
-        {
-            if (!obj) return;
-            if (Application.isPlaying) Destroy(obj);
-            else DestroyImmediate(obj);
         }
 
         void Outfit()

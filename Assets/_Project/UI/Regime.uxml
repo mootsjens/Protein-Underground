@@ -12,9 +12,42 @@
                     <ui:VisualElement name="muscleFill" class="muscle-fill" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="muscleHint" text="" class="muscle-hint" picking-mode="Ignore" />
+                <ui:VisualElement name="fatiguePanel" class="hidden" picking-mode="Ignore">
+                    <ui:Label name="fatigueText" class="fatigue-text" picking-mode="Ignore" />
+                    <ui:VisualElement class="muscle-bar" picking-mode="Ignore">
+                        <ui:VisualElement name="fatigueFill" class="fatigue-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="trainingLabel" text="" class="training-label hidden" picking-mode="Ignore" />
+            <ui:VisualElement name="repPanel" class="training-label rep-panel hidden" picking-mode="Ignore">
+                <ui:Label name="repScore" class="rep-score" picking-mode="Ignore" />
+                <ui:VisualElement class="rep-track" picking-mode="Ignore">
+                    <ui:VisualElement name="repZone" class="rep-zone" picking-mode="Ignore" />
+                    <ui:VisualElement name="repCursor" class="rep-cursor" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="repCue" class="rep-cue" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:Label name="muscleNotice" text="" class="muscle-notice hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="weightPicker" class="menu-backdrop hidden">
+            <ui:VisualElement class="menu-panel weight-panel">
+                <ui:Label text="BIG RON’S YARD   /   CHOOSE WEIGHT" class="weight-kicker" />
+                <ui:Label name="weightTitle" class="menu-title" />
+                <ui:Label name="weightHint" class="menu-subtitle" />
+                <ui:VisualElement name="weightOptions" class="button-row" />
+                <ui:Label name="weightReward" class="weight-reward" />
+                <ui:VisualElement class="rep-track">
+                    <ui:VisualElement name="weightZone" class="rep-zone" />
+                </ui:VisualElement>
+                <ui:Label name="weightTiming" class="weight-hint" />
+                <ui:Label name="weightRest" class="fatigue-text" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button name="weightCancel" text="Back   [Esc / B]" class="game-button game-button--secondary" focusable="false" />
+                    <ui:Button name="weightStart" text="Start set   [Enter / A]" class="game-button" focusable="false" />
+                </ui:VisualElement>
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="broadcastPanel" class="broadcast-backdrop hidden">

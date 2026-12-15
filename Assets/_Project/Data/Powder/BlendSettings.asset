@@ -91,7 +91,7 @@ MonoBehaviour:
     FillWhat: milk and raw eggs
     Dry: 0
     DryLabel: OVEN
-    DryText: 'BAKE: click when it''s golden, not before and not after.'
+    DryText: 'BAKE: click when it''s golden.'
     MinBatchSeconds: 6
     MadeInCover: {fileID: 0}
     MixColor: {r: 0.96, g: 0.86, b: 0.72, a: 1}
@@ -111,16 +111,16 @@ MonoBehaviour:
     FillWhat: the batter
     Dry: 1
     DryLabel: OVEN
-    DryText: 'BAKE: the tray''s under the lamp. Click when it''s golden brown, not before and not after.'
+    DryText: 'BAKE: click when it''s golden brown.'
     MinBatchSeconds: 9
     MadeInCover: {fileID: 11400000, guid: e59cb0143980e1c4ba63f8f1b0a94703, type: 2}
     MixColor: {r: 0.86, g: 0.74, b: 0.52, a: 1}
     DoneColor: {r: 0.62, g: 0.42, b: 0.22, a: 1}
-    FirstBatchText: 'Bars! Wrapped as Kale Krunch, so any officer thinks you''re a health nut. Nothing to pack. Don''t flood the street with them though: the Ministry reads wrappers too.'
+    FirstBatchText: Bars! Wrapped as Kale Krunch, so any officer thinks you're a health nut.
   Dust: {fileID: 11400000, guid: 7be82ab10ef323546a7d8307d4efbd37, type: 2}
   PinchUnits: 1
   ScoopUnits: 2
-  FirstDustText: 'Kid. Why is it GLOWING? Listen: whoever eats that comes back for more. And more. Keep them supplied, or they''ll come looking for you. Loudly.'
+  FirstDustText: Kid. Why is it GLOWING? Whoever eats that comes back for more. And more.
   Additives:
   - Product: {fileID: 11400000, guid: 71ec408164e49584d8c5c37de79cbfce, type: 2}
     Line: 'Looks like a vegan pre-workout: 30% less heat per deal. Tastes like soil: -8 grade.'
@@ -184,5 +184,5 @@ MonoBehaviour:
     SearchFactor: 0.7
   FindRefillDays: 3
   DoubleFindChance: 0.35
-  FirstAdditiveText: 'Spicing things up? One additive per batch, kid. The co-op has the boring ones. The good stuff you have to find: ask Edda''s bees, check old lockers, and never ask what grows in the drains.'
-  FirstBatchText: You MADE protein? In a garage? Kid, I have something in my eye. Now name it, slap a label on it and put it on Flexlist.
+  FirstAdditiveText: Spicing things up? The good stuff you have to find, kid. Never ask what grows in the drains.
+  FirstBatchText: You MADE protein? In a garage? Kid, I have something in my eye.

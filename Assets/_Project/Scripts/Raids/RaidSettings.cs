@@ -75,7 +75,7 @@ namespace ProteinUnderground.Raids
         public string TipSender = "Big Ron";
         [TextArea] public string[] WarningTexts =
         {
-            "KID. Nosy Nigel just phoned the Ministry. Thyme's on his way to {place}, you've got a minute. Hide it, pack it or carry it out! There's a loose floorboard by the door. Go go go",
+            "KID. Nosy Nigel just phoned the Ministry. Thyme's on his way to {place}. Go go go",
             "Thyme's coming to {place}. One minute. Floorboard, blender, GO. If anyone asks, you're into macrame.",
         };
         [TextArea] public string[] CleanTexts =
