@@ -56,6 +56,11 @@ namespace ProteinUnderground.Sales
                 case MessageKind.DustTooWeak: return message.Value > 0 ? "A pinch? I felt nothing. I need a scoop." : "This isn't pink. Why isn't it PINK?";
                 case MessageKind.DustCraving: return "WHERE IS THE PINK ONE. I'm at your garage. I'm doing angry push-ups against your door. People are WATCHING.";
                 case MessageKind.DustOverIt: return "I slept. I ate a carrot. I think I'm over the pink stuff. Who WAS I?";
+                case MessageKind.ArcBeat:
+                    var arc = customer.ArcLines ?? new string[0];
+                    if (message.Value < 0 || message.Value >= arc.Length)
+                        return string.Empty;
+                    return arc[message.Value] + (ArcRules.IsLast(message.Value, arc.Length) ? ArcRules.GiftLine(customer.ArcGift, customer.ArcGiftAmount) : string.Empty);
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone when order.IsSpecial:
                     return $"{customer.ThanksLine} And ${order.Bonus} on top, as promised." +

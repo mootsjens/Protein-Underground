@@ -54,3 +54,9 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: Dear, I walk to the shops every day anyway. Put a few things in my trolley. Nobody looks in a granny's trolley.
   RunnerQuirk: Slow as a Sunday. Nobody searches a granny.
+  ArcLines:
+  - 'Dear, the girls at aqua-aerobics asked why I''m suddenly lapping them. I said prunes.'
+  - 'We beat the Ministry''s Over-80s Kale Squad at water polo. Doris cried. Doris is on their team.'
+  - 'The girls all want some now. I''ve told everyone at the pool about you, dear. Very discreetly. Very loudly.'
+  ArcGift: 2
+  ArcGiftAmount: 30

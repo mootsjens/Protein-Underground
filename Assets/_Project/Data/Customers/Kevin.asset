@@ -53,3 +53,9 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: What is ownership, really? Anyway, I'll run your stuff for fifteen a day. Cash. Mostly yours.
   RunnerQuirk: Cheap. Philosophically flexible about whose cash is whose.
+  ArcLines:
+  - 'so i did the maths. six eggs a day and i''m beach ready by june. it''s november. is that enough time. don''t answer.'
+  - 'update: a girl from my seminar said my arms look ''less theoretical''. i''m framing it.'
+  - 'philosophy society voted on whether gains are real. 7-2. the two were vegans. here''s my student loan bonus, i owe u.'
+  ArcGift: 1
+  ArcGiftAmount: 60

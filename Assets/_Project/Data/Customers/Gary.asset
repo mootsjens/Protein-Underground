@@ -52,3 +52,9 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 3
   RunnerPitch: Look. My colleagues never search a colleague. For a fair wage I could... deliver. Off duty. Obviously.
   RunnerQuirk: 'Officers wave him through. If he''s ever caught: front-page scandal, huge heat.'
+  ArcLines:
+  - 'Between us: the Ministry counts every egg in the evidence room. I count them too. Lovingly.'
+  - 'I''ve entered the secret bodybuilding show at the old ice rink. Category: Tired Public Servant. I need to bulk.'
+  - 'Third place! Two of the judges were my sergeant. As a thank-you, some reports about the Burrows got lost today. You didn''t hear it from me.'
+  ArcGift: 3
+  ArcGiftAmount: 25
