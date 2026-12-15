@@ -15,6 +15,8 @@ namespace ProteinUnderground.UI
     /// player (remembered on this PC), and only one unread text at a time. His phone chat ends with Ron's Plan, the crew's
     /// checklist (synced by the host in <see cref="ProgressDirector.Plan"/>). Once the plan is done he stops teaching and comments
     /// on decrees, rank-ups and district heat instead. Everything here is local presentation; nothing is synced.
+    /// 0.1.31: in a new game, day one is a story mission instead, The Kevin Job (<see cref="StoryMission"/>): Ron briefs each step of
+    /// the plan as a part of the job and points the way, and the tips that would repeat him wait until the job is done.
     /// </summary>
     public class BigRonHints : MonoBehaviour
     {
@@ -53,18 +55,30 @@ namespace ProteinUnderground.UI
         PlanStep m_LastPlan = (PlanStep)(-1);
         string m_PendingComment;
 
+        // The Kevin Job (0.1.31): day one's story, per game.
+        bool m_StoryThisGame;      // the story ran in this game, so Ron briefs every step until the job is done
+        bool m_StoryNow;           // and it's still running
+        PlanStep m_Briefed;        // steps Ron has briefed
+        PlanStep m_PendingBriefing;
+        double m_BriefingAt;
+        bool m_MinistrySent, m_Called, m_SearchPassedSent, m_SearchCaughtSent, m_NigelSent;
+        double m_NigelAt = double.MaxValue;
+        GuideObservation m_Last;
+
         void OnEnable()
         {
             Instance = this;
             m_TipsSent = ReadSent();
             ProgressDirector.RankReached += OnRankReached;
             Regime.RegimeDirector.BroadcastReceived += OnDecree;
+            HeatDirector.SearchResolved += OnSearchResolved;
         }
 
         void OnDisable()
         {
             ProgressDirector.RankReached -= OnRankReached;
             Regime.RegimeDirector.BroadcastReceived -= OnDecree;
+            HeatDirector.SearchResolved -= OnSearchResolved;
             if (Instance == this)
                 Instance = null;
         }
@@ -81,6 +95,10 @@ namespace ProteinUnderground.UI
                 m_LastCommentAt = double.NegativeInfinity;
                 m_PendingComment = null;
                 m_LastPlan = (PlanStep)(-1);
+                m_StoryThisGame = m_StoryNow = false;
+                m_Briefed = m_PendingBriefing = PlanStep.None;
+                m_MinistrySent = m_Called = m_SearchPassedSent = m_SearchCaughtSent = m_NigelSent = false;
+                m_NigelAt = double.MaxValue;
             }
             if (!inGame)
                 return;
@@ -93,13 +111,19 @@ namespace ProteinUnderground.UI
                 PhoneController.Refresh();
             }
 
+            // Only once the crew's plan has arrived: a loaded game that sold long ago must not look like day one.
+            m_StoryNow = m_Guide != null && progress != null && progress.IsSpawned && GuideRules.StoryActive(plan, StoryMission.Skipped);
+            m_StoryThisGame |= m_StoryNow;
+            var observation = Observe(state, plan);
+            observation.Story = m_StoryNow;
+            m_Last = observation;
+
             var canSend = m_Guide == null || GuideRules.CanSend(PhoneController.UnreadFrom(m_Sender), state.Now, m_LastSentAt, m_Guide.PatienceMinutes);
-            if (SendWelcome(state, canSend))
+            if (m_StoryThisGame ? UpdateStory(state, plan, observation) : SendWelcome(state, canSend))
                 return;
             if (m_Guide == null || !canSend)
                 return;
 
-            var observation = Observe(state, plan);
             var tip = GuideRules.NextTip(observation, m_TipsSent);
             if (tip.HasValue)
             {
@@ -125,6 +149,92 @@ namespace ProteinUnderground.UI
                 Send(m_PendingComment, state.Now);
                 m_LastCommentAt = state.Now;
                 m_PendingComment = null;
+            }
+        }
+
+        /// <summary>
+        /// The Kevin Job (0.1.31), instead of the welcome texts: the Ministry's morning alert, then Ron's briefing for each step as
+        /// it comes up (with the way there on the HUD), a call when an officer gets close to goods in the open, and Nosy Nigel
+        /// once the job is done. Returns true when it sent something this frame.
+        /// </summary>
+        bool UpdateStory(GameState state, PlanStep plan, in GuideObservation observation)
+        {
+            var now = state.Now;
+            if (!m_MinistrySent)
+            {
+                m_MinistrySent = true;
+                m_BriefingAt = now + m_Guide.BriefingDelayMinutes / 1440.0;
+                if (plan == PlanStep.None && GameClock.DayNumber(now) == 1 && !string.IsNullOrEmpty(m_Guide.MinistryAlert))
+                {
+                    PhoneController.PushLocalText(m_Guide.MinistrySender, m_Guide.MinistryAlert, now);
+                    return true;
+                }
+            }
+
+            var step = GuideRules.BriefingDue(plan, m_Briefed);
+            if (step != m_PendingBriefing)
+            {
+                // A new step: Ron texts about it a few minutes later (the first one right after the Ministry).
+                m_PendingBriefing = step;
+                if (step != PlanStep.None && m_Briefed != PlanStep.None)
+                    m_BriefingAt = now + m_Guide.BriefingDelayMinutes / 1440.0;
+            }
+            if (step != PlanStep.None && now >= m_BriefingAt)
+            {
+                m_Briefed |= step;
+                var index = Array.IndexOf(GuideRules.Steps, step);
+                if (index >= 0 && index < m_Guide.Briefings.Length && !string.IsNullOrEmpty(m_Guide.Briefings[index]))
+                    Send(m_Guide.Briefings[index], now);
+                PhoneController.GuideTo(step);
+                if (step == PlanStep.PayRon && m_NigelAt == double.MaxValue)
+                    m_NigelAt = now + m_Guide.NigelDelayMinutes / 1440.0;
+                return true;
+            }
+
+            if (!m_NigelSent && now >= m_NigelAt)
+            {
+                m_NigelSent = true;
+                Send(m_Guide.NigelLine, now);
+                return true;
+            }
+
+            if (!m_Called && GuideRules.WalkByCall(m_StoryNow, observation.CarryingUnpacked, NearestOfficer(), m_Guide.WalkByRange))
+            {
+                m_Called = true;
+                Send(m_Guide.WalkByCall, now);
+                return true;
+            }
+            return false;
+        }
+
+        static float NearestOfficer()
+        {
+            var me = FirstPersonController.Local;
+            var nearest = float.MaxValue;
+            if (me == null)
+                return nearest;
+            foreach (var officer in OfficerNpc.All)
+            {
+                if (officer != null)
+                    nearest = Mathf.Min(nearest, Vector3.Distance(officer.transform.position, me.transform.position));
+            }
+            return nearest;
+        }
+
+        void OnSearchResolved(ulong clientId, SearchVerdict verdict, int units, int fine, int line)
+        {
+            var network = Unity.Netcode.NetworkManager.Singleton;
+            if (m_Guide == null || !m_StoryNow || network == null || clientId != network.LocalClientId || GameState.Instance == null)
+                return;
+            if (verdict == SearchVerdict.Clean && m_Last.HasPacked && !m_SearchPassedSent)
+            {
+                m_SearchPassedSent = true;
+                Send(m_Guide.SearchPassedLine, GameState.Instance.Now);
+            }
+            else if (verdict == SearchVerdict.Caught && !m_SearchCaughtSent)
+            {
+                m_SearchCaughtSent = true;
+                Send(m_Guide.SearchCaughtLine, GameState.Instance.Now);
             }
         }
 
@@ -154,6 +264,8 @@ namespace ProteinUnderground.UI
 
         void Send(string text, double now)
         {
+            if (string.IsNullOrEmpty(text))
+                return;
             PhoneController.PushLocalText(m_Sender, text, now);
             m_LastSentAt = now;
         }
@@ -247,26 +359,29 @@ namespace ProteinUnderground.UI
             if (!HasPlan)
                 return null;
             var plan = ProgressDirector.Instance.Plan;
+            // During day one's story the plan is the job: its own title and Ron's words for the steps.
+            var story = m_StoryThisGame && m_Guide.MissionSteps != null && m_Guide.MissionSteps.Length >= GuideRules.Steps.Length;
+            var steps = story ? m_Guide.MissionSteps : m_Guide.PlanSteps;
             var card = new VisualElement();
             card.AddToClassList("plan-card");
-            var title = new Label($"{m_Guide.PlanTitle}  ·  {GuideRules.DoneCount(plan)}/{GuideRules.Steps.Length}");
+            var title = new Label($"{(story ? m_Guide.MissionTitle : m_Guide.PlanTitle)}  ·  {GuideRules.DoneCount(plan)}/{GuideRules.Steps.Length}");
             title.AddToClassList("plan-title");
             card.Add(title);
             var current = GuideRules.Current(plan);
-            for (var i = 0; i < GuideRules.Steps.Length && i < m_Guide.PlanSteps.Length; i++)
+            for (var i = 0; i < GuideRules.Steps.Length && i < steps.Length; i++)
             {
                 var step = GuideRules.Steps[i];
                 var done = GuideRules.IsDone(plan, step);
                 if (step == current)
                 {
                     var (label, open) = actionFor(step);
-                    var action = new Button(open) { text = $"»  {m_Guide.PlanSteps[i]}\n{label}" };
+                    var action = new Button(open) { text = $"»  {steps[i]}\n{label}" };
                     action.AddToClassList("plan-step");
                     action.AddToClassList("plan-action");
                     card.Add(action);
                     continue;
                 }
-                var line = new Label($"{(done ? "✓" : "•")}  {m_Guide.PlanSteps[i]}");
+                var line = new Label($"{(done ? "✓" : "•")}  {steps[i]}");
                 line.AddToClassList("plan-step");
                 line.EnableInClassList("plan-step--done", done);
                 card.Add(line);

@@ -25,6 +25,9 @@ namespace ProteinUnderground.Sales
         [Header("Street sales (0.1.6)")]
         [SerializeField] StreetSaleSettings m_StreetSettings;
         [SerializeField] CitizenRoster m_Citizens;
+        [Header("The Kevin Job (0.1.31)")]
+        [Tooltip("While day one's story runs, this customer texts first and nobody else texts until they have.")]
+        [SerializeField] string m_StoryCustomerId = "kevin";
 
         NetworkList<Order> m_Orders;
         NetworkList<PhoneMessage> m_Messages;
@@ -35,6 +38,7 @@ namespace ProteinUnderground.Sales
 
         double[] m_NextOrderAt = new double[0];
         float m_NextTick;
+        bool m_StoryOrderSent; // Kevin has texted in this game (not saved: after a load he texts first again)
 
         public static SalesDirector Instance { get; private set; }
 
@@ -405,6 +409,7 @@ namespace ProteinUnderground.Sales
             m_NextSpecialAt = now;
             m_ListPrices.Clear();
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
+            m_StoryOrderSent = false;
             m_NextOrderAt = new double[m_Roster.Count];
             var known = 0;
             for (var i = 0; i < m_Roster.Count; i++)
@@ -468,9 +473,14 @@ namespace ProteinUnderground.Sales
                     open++;
             }
 
+            // The Kevin Job: while day one's story runs, Kevin is the first to text, as soon as something he wants is listed.
+            var storyCustomer = !m_StoryOrderSent && Progress.StoryMission.Active ? StoryCustomerIndex() : -1;
             for (var c = 0; c < m_Roster.Count && open < m_Settings.MaxOpenOrders; c++)
             {
-                if (!GetCustomerState(c).Known || now < m_NextOrderAt[c] || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c))
+                var story = c == storyCustomer;
+                if (storyCustomer >= 0 && !story)
+                    continue;
+                if (!GetCustomerState(c).Known || (!story && now < m_NextOrderAt[c]) || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c))
                     continue;
                 var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
                 var id = m_LastOrderId.Value + 1;
@@ -485,7 +495,7 @@ namespace ProteinUnderground.Sales
                 }
                 var hook = GetCustomerState(c).Hook;
                 var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings);
-                if (UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings))
+                if (!story && UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings))
                 {
                     // Saw the price on Flexlist and thought better of it: no text, and they look again when they'd next order.
                     m_NextOrderAt[c] = now + delay;
@@ -496,9 +506,29 @@ namespace ProteinUnderground.Sales
                 m_LastOrderId.Value = id;
                 m_Orders.Add(order);
                 open++;
+                if (story)
+                    m_StoryOrderSent = true;
                 ServerAddMessage(c, MessageKind.OrderRequest, id, order.Price);
                 m_NextOrderAt[c] = now + delay / PriceRules.OrderRate(ListPrice(order.ProductIndex), NormalPrice(GameState.Instance.Catalog.Get(order.ProductIndex)), m_Settings);
             }
+        }
+
+        /// <summary>The story's customer (Kevin), by roster index; -1 if the roster hasn't got them, and then nobody waits.</summary>
+        int StoryCustomerIndex()
+        {
+            for (var c = 0; c < m_Roster.Count; c++)
+            {
+                var customer = m_Roster.Get(c);
+                if (customer == null || customer.Id != m_StoryCustomerId)
+                    continue;
+                if (HasOpenOrder(c))
+                {
+                    m_StoryOrderSent = true; // already texted (a loaded game): the others can go ahead
+                    return -1;
+                }
+                return GetCustomerState(c).Known && !Runners.RunnerDirector.IsEmployed(c) ? c : -1;
+            }
+            return -1;
         }
 
         /// <summary>With a time: an accepted special order far enough off doesn't count.</summary>

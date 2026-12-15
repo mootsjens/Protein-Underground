@@ -881,13 +881,9 @@ namespace ProteinUnderground.UI
         {
             var (label, open) = step switch
             {
-                PlanStep.MeetRon => PlanMapAction(step, "BIG RON"),
-                PlanStep.BuyGoods => PlanMapAction(step, "EDDA'S FARM"),
-                PlanStep.GetPackaging => PlanMapAction(step, "CO-OP"),
-                PlanStep.Pack => PlanMapAction(step, Bench.BenchShelf.Instance != null ? "WORKBENCH" : "LOCK-UP"),
                 PlanStep.ListGoods => ("Open Flexlist", (System.Action)ShowWeb),
                 PlanStep.Sell => FirstSaleAction(director, state),
-                PlanStep.PayRon => PlanMapAction(step, "LOCK-UP"),
+                _ when PlanPlace(step) != null => PlanMapAction(step, PlanPlace(step)),
                 _ => ("Open Texts", (System.Action)ShowMessages),
             };
             return (label, () =>
@@ -901,22 +897,56 @@ namespace ProteinUnderground.UI
         (string label, System.Action open) PlanMapAction(PlanStep step, string label) =>
             ($"Show on map · {label}", () =>
             {
-                var shelf = Bench.BenchShelf.Instance;
-                if (label == "WORKBENCH" && shelf != null)
-                {
-                    ShowPlanWaypoint(step, shelf.transform.position, label);
-                    return;
-                }
-                foreach (var pin in MapPin.All)
-                {
-                    if (pin.Label == label)
-                    {
-                        ShowPlanWaypoint(step, pin.transform.position, pin.Label);
-                        return;
-                    }
-                }
-                ShowMap();
+                if (TryFindPlanPlace(label, out var position))
+                    ShowPlanWaypoint(step, position, label);
+                else
+                    ShowMap();
             });
+
+        /// <summary>Where a step of Ron's Plan happens, by its map pin (or the workbench itself).</summary>
+        static bool TryFindPlanPlace(string label, out Vector3 position)
+        {
+            var shelf = Bench.BenchShelf.Instance;
+            if (label == "WORKBENCH" && shelf != null)
+            {
+                position = shelf.transform.position;
+                return true;
+            }
+            foreach (var pin in MapPin.All)
+            {
+                if (pin.Label == label)
+                {
+                    position = pin.transform.position;
+                    return true;
+                }
+            }
+            position = default;
+            return false;
+        }
+
+        /// <summary>The place of a step of Ron's Plan that happens somewhere on the map; null for the phone's own steps.</summary>
+        static string PlanPlace(PlanStep step) => step switch
+        {
+            PlanStep.MeetRon => "BIG RON",
+            PlanStep.BuyGoods => "EDDA'S FARM",
+            PlanStep.GetPackaging => "CO-OP",
+            PlanStep.Pack => Bench.BenchShelf.Instance != null ? "WORKBENCH" : "LOCK-UP",
+            PlanStep.PayRon => "LOCK-UP",
+            _ => null,
+        };
+
+        /// <summary>
+        /// The Kevin Job (0.1.31): Ron points the way to the next step himself. Sets the waypoint without opening the phone, unless
+        /// the player is already following an order.
+        /// </summary>
+        public static void GuideTo(PlanStep step)
+        {
+            var label = PlanPlace(step);
+            if (s_Instance == null || label == null || (Waypoint.Active && Waypoint.OrderId > 0) || !TryFindPlanPlace(label, out var position))
+                return;
+            s_Instance.m_PlanWaypointStep = step;
+            Waypoint.Set(position, label, 0);
+        }
 
         void ShowPlanWaypoint(PlanStep step, Vector3 position, string label)
         {

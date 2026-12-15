@@ -49,6 +49,42 @@ namespace ProteinUnderground.Progress
         };
         public string PlanDoneLine = "Plan done. You're in business.";
 
+        [Header("Day one story: The Kevin Job (0.1.31), by step like the plan")]
+        [Tooltip("Game minutes between a step being done and Ron's text about the next one.")]
+        [Min(0f)] public float BriefingDelayMinutes = 4f;
+        [Tooltip("Ron calls you if an officer comes this close (metres) while you carry goods in the open.")]
+        [Min(0f)] public float WalkByRange = 14f;
+        [Tooltip("Game minutes after the job is done before Ron points out Nosy Nigel.")]
+        [Min(0f)] public float NigelDelayMinutes = 25f;
+        public string MinistrySender = "Ministry Alert";
+        [TextArea(2, 4)] public string MinistryAlert =
+            "MINISTRY OF NUTRITION: Happy Protein Ban Day! One whole year without an illegal omelette. Stay weak. Stay compliant.";
+        public string MissionTitle = "THE KEVIN JOB";
+        public string[] MissionSteps =
+        {
+            "Meet me in the yard",
+            "Get eggs from Granny Edda",
+            "Get silken tofu from Fern",
+            "Hide the eggs in the tofu",
+            "Put the eggs on Flexlist",
+            "Get Kevin his eggs",
+            "Pay back my $500",
+        };
+        [TextArea(2, 5)] public string[] Briefings =
+        {
+            "Yard behind the lock-up. Now. Got a job for you.",
+            "The job: Kevin. Philosophy student, bulking for the beach. It's November. He needs eggs tonight. Granny Edda's expecting you. Say Ron sent you.",
+            "You're walking round with eggs. In this town that's a felony. Fern at the Co-op sells silken tofu. Don't buy the whole shop.",
+            "Lock-up. Eggs go in the tofu. Gently.",
+            "Kevin doesn't text strangers. He checks Flexlist. Put the eggs up.",
+            "Kevin's online. When he texts, say yes and be there on time.",
+            "Job done. Welcome to the business, partner. Now, about my $500.",
+        };
+        [TextArea(1, 3)] public string WalkByCall = "BINS. CROUCH. NOW. Green uniform, right by you.";
+        [TextArea(1, 3)] public string SearchPassedLine = "See? Nobody looks inside tofu.";
+        [TextArea(1, 3)] public string SearchCaughtLine = "They took them. First day's on me: no fine, no cell. Edda's got more. Pack them this time.";
+        [TextArea(1, 3)] public string NigelLine = "Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel. He writes things down.";
+
         [Header("Comments, once the plan is done")]
         [TextArea(1, 3)] public string[] DecreeLines =
         {

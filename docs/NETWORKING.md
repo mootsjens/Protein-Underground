@@ -516,3 +516,10 @@ the view waits for the change before showing the next carton.
 - A loose floorboard is an `InventoryContainer` of kind `Stash` (the last in the enum) with a `HideoutStash`, which syncs how many raids it has come through.
 - Save version 18 adds `RaidCase`, `NextRaidDay`, `NigelPaid`, `Stashes` (sorted by object name) and `BlenderDirty`. Older saves start with none of it.
 - There are new scene objects and RPCs, so 0.1.29 and 0.1.30 can't play together.
+
+## The Kevin Job (0.1.31)
+
+- Nothing new is synced or saved. The story runs while Ron's Plan (already synced) has no sale and the player hasn't chosen "I know the drill" (`StoryMission.Skipped`, in PlayerPrefs).
+- Each machine decides Ron's briefings, calls and the Ministry text locally from the plan, like his other tips.
+- The host's own choice decides the host-side parts: `SalesDirector` lets Kevin text first, and `HeatDirector` goes easy on searches. A guest who skipped the story still gets those if the host didn't.
+- No RPCs changed, so 0.1.30 and 0.1.31 can play together, but the host's version decides how the first day plays.

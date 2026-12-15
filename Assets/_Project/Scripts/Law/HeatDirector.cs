@@ -294,18 +294,24 @@ namespace ProteinUnderground.Law
             var slots = backpack.Snapshot();
             var contraband = ContrabandMask();
             var tooManyWrappers = SearchRules.TooManyWrappers(slots, contraband, m_Settings);
-            var outcome = SearchRules.Search(slots, CurrentProtections(), () => UnityEngine.Random.value, contraband, m_Settings,
-                Powder.BlendDirector.SearchFactors);
+            // The Kevin Job (0.1.31): on day one's story, packed goods always get through, and anything in the open is taken
+            // without a fine, heat or a cell.
+            var story = Progress.StoryMission.Active;
+            var outcome = SearchRules.Search(slots, CurrentProtections(), story ? (Func<float>)(() => 0f) : () => UnityEngine.Random.value,
+                contraband, m_Settings, Powder.BlendDirector.SearchFactors);
             var verdict = SearchVerdict.Clean;
             var fine = 0;
             var units = outcome.UnitsFound;
             if (outcome.Caught)
             {
                 backpack.ServerApply(slots);
+                verdict = SearchVerdict.Caught;
+            }
+            if (outcome.Caught && !story)
+            {
                 fine = SearchRules.Fine(state.Cash, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier);
                 state.TrySpend(fine);
                 ServerAddHeat(target, m_Settings.FailedSearchHeat);
-                verdict = SearchVerdict.Caught;
                 if (SearchRules.ShouldArrest(heatBefore, m_Settings))
                 {
                     units += ServerArrest(target, backpack);
