@@ -577,3 +577,14 @@ the view waits for the change before showing the next carton.
 - The screen (`UI/HandoverView`, built in code inside the offer panel's document) only counts what has been dragged (`HandoverRules`). Nothing leaves the bag until the host settles the sale with the same `DealRpc`/`OfferRpc` as before, and the host still picks the stacks.
 - An officer who reaches a witnessed player starts a `SearchKind.Witnessed` search. Any contraband in the bag, packed or not, means a fine and jail (`SearchRules.ContrabandUnits`).
 
+## Steroids
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| How far the crew is into the story (`ProgressDirector.m_SteroidStep`: none, read the book, asked Ron) | Host | `ReadBookRpc` at the book, `AskRonRpc` at Big Ron |
+| The lab table (an upgrade like any other, `UpgradeEffect.Lab`, `SoldElsewhere`) | Host, in `m_Upgrades` | `ChemistCheckoutRpc(basket)` at the Professor |
+| A batch at the lab (takes whey and syringes, adds doses and heat) | Host | `CookRpc` at the placed lab table |
+
+- The book, the Professor and the lab table are built at runtime on every machine (`SteroidWorld`, from `ProgressDirector.Awake`), at positions in `ProgressSettings`. None of them is a network object. The lab is furniture id 20, so its pose is synced and saved by `FurnitureDirector` as usual.
+- `SteroidRules` is pure. The book needs the loan paid, the garage, blender and brand, and Supplier rank with Maple Heights open. The Professor only deals once Ron has sent you. The lab is left out of the Bolt & Brick catalogue (`ProgressRules.CanBuy` answers Unknown for it).
+- Steroids and syringes are the last two products in the catalog, and the lab table is the last upgrade. Saves are version 20, with `SteroidStep`. Older saves start at the beginning of the story.

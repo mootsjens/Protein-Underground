@@ -53,7 +53,7 @@ namespace ProteinUnderground.Progress
     /// by the whole crew and saved), the lookout, the forged permit and who is dusty. Clients only send requests (pay
     /// Big Ron, buy an upgrade, wash at a sink); every decision is made here with <see cref="ProgressRules"/>.
     /// </summary>
-    public class ProgressDirector : NetworkBehaviour
+    public partial class ProgressDirector : NetworkBehaviour
     {
         const float k_LookoutTick = 1f;
 
@@ -129,6 +129,7 @@ namespace ProteinUnderground.Progress
             RankReached = null;
             Answered = null;
             UpgradeBought = null;
+            ResetSteroidStatics();
         }
 
         // ================================================================ static queries (any machine)
@@ -147,6 +148,7 @@ namespace ProteinUnderground.Progress
             !Ready || product == null
             || (NeedsBlender(product) ? Has(UpgradeEffect.Blender)
                 : product == Instance.m_Settings.Peptides ? Instance.Rank >= Instance.m_Settings.PeptidesRank
+                : product == Instance.m_Settings.Steroids ? Has(UpgradeEffect.Lab)
                 : product != Instance.m_Settings.Whey || Instance.Rank >= Instance.m_Settings.WheyRank);
 
         /// <summary>The rank peptides open at, by name (for locked listings).</summary>
@@ -180,7 +182,11 @@ namespace ProteinUnderground.Progress
 
         // ================================================================ life cycle
 
-        void Awake() => m_Dust = new NetworkList<DustEntry>();
+        void Awake()
+        {
+            m_Dust = new NetworkList<DustEntry>();
+            BuildSteroidWorld();
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -190,6 +196,7 @@ namespace ProteinUnderground.Progress
             m_LoanDueDay.OnValueChanged += OnIntChanged;
             m_Upgrades.OnValueChanged += OnIntChanged;
             m_Plan.OnValueChanged += OnIntChanged;
+            m_SteroidStep.OnValueChanged += OnIntChanged;
             m_LoanPaidOff.OnValueChanged += OnBoolChanged;
             m_LoanTaken.OnValueChanged += OnBoolChanged;
             m_Dust.OnListChanged += OnDustChanged;
@@ -216,6 +223,7 @@ namespace ProteinUnderground.Progress
             m_LoanDueDay.OnValueChanged -= OnIntChanged;
             m_Upgrades.OnValueChanged -= OnIntChanged;
             m_Plan.OnValueChanged -= OnIntChanged;
+            m_SteroidStep.OnValueChanged -= OnIntChanged;
             m_LoanPaidOff.OnValueChanged -= OnBoolChanged;
             m_LoanTaken.OnValueChanged -= OnBoolChanged;
             m_Dust.OnListChanged -= OnDustChanged;
@@ -577,6 +585,7 @@ namespace ProteinUnderground.Progress
             data.PermitUsedDay = m_PermitUsedDay.Value;
             data.PlanSteps = m_Plan.Value;
             data.DmitriTexted = m_DmitriTexted;
+            data.SteroidStep = m_SteroidStep.Value;
         }
 
         public void ServerLoad(SaveData data)
@@ -600,6 +609,7 @@ namespace ProteinUnderground.Progress
             m_Plan.Value = (int)GuideRules.Migrate(data.Version, data.PlanSteps, data.Reputation, m_LoanPaidOff.Value) & ~(int)PlanStep.PayRon;
             m_Dust.Clear();
             ServerSetUpgrades(data.Upgrades);
+            m_SteroidStep.Value = data.Version >= 20 ? (int)SteroidRules.Clean(data.SteroidStep) : 0;
             ServerCheckDmitri();
         }
     }

@@ -50,6 +50,19 @@
     --tint: rgb(84, 94, 120);
 }
 
+/* The Professor's shed: green glow, chemistry-set chic. */
+.shop--lab {
+    --paper: rgb(30, 40, 36);
+    --card: rgb(42, 56, 50);
+    --line: rgb(64, 84, 74);
+    --ink: rgb(232, 242, 234);
+    --soft: rgb(160, 186, 170);
+    --accent: rgb(132, 220, 104);
+    --accent-hover: rgb(160, 240, 132);
+    --accent-ink: rgb(20, 36, 18);
+    --tint: rgb(70, 100, 84);
+}
+
 .shop {
     background-color: var(--paper);
     border-radius: 24px;

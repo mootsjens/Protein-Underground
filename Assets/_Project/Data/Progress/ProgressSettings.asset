@@ -87,6 +87,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 512cae74ad4b1674ea9f6f91ca69b115, type: 2}
   - {fileID: 11400000, guid: 783a5047180a9c342a8cf00b02b354b4, type: 2}
   - {fileID: 11400000, guid: 614ea3d41f8cdeb429bd11b886c54ab8, type: 2}
+  - {fileID: 11400000, guid: f517e98865f147cea54b22a6479d8a53, type: 2}
   Homemade: {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
   MadeAtBlender:
   - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
@@ -97,6 +98,9 @@ MonoBehaviour:
   Peptides: {fileID: 11400000, guid: eeb755f70c384886b1eb08db81fc9e63, type: 2}
   PeptidesRank: 2
   DmitriPeptidesText: Friend. You are big name now, so I show you the cold box. Peptides. Tiny vials, enormous arms. Nobody buys only peptides, they buy peptides AND protein. Is like wine and cheese. Old rail yard.
+  Steroids: {fileID: 11400000, guid: a11cdae037c94d3ba2840fc9595da75f, type: 2}
+  Syringes: {fileID: 11400000, guid: 186702e2c327489fbb8288aee4308568, type: 2}
+  Lab: {fileID: 11400000, guid: f517e98865f147cea54b22a6479d8a53, type: 2}
   DustSpillGrams: 15
   DustHours: 4
   DustSuspicionMultiplier: 2.5

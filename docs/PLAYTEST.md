@@ -56,6 +56,15 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: steroids, an old book and the Professor
+
+- **Finish THE LOCK-UP and THE GARAGE first.** Once Ron's loan is paid, the garage, blender and brand are yours, and you're a Supplier (which opens Maple Heights), an **old book** turns up in the little free library by the Maple Heights fountain. Press E to read it. It's about strongmen from the days before the Wellness Acts, and something called "the juice". The text stays on your phone.
+- **Ask Big Ron about it.** His prompt changes to "Ask about steroids". He explains what steroids were, reckons a smart guy like you could cook them, and sends you to **the Professor**, who sells lab tables and syringes behind the old rail yard, past Dmitri's truck. Until Ron has sent you, the Professor only sells "ferns".
+- **The lab isn't in your place from the start.** Buy the **lab table** ($450) from the Professor. It arrives as a flat-pack box at your door, like Bolt & Brick furniture: carry it in and put it up anywhere in your place (hold E on it later to move it).
+- **Cook at the lab table.** Press E with 1 fresh whey and 2 syringes in your bag to make 3 doses of steroids (syringes come in twos, $12). Cooking adds a little personal heat.
+- **Sell them.** List steroids on Flexlist and Brock, Gary and Priya will order them. Each dose sells for about $90 and grows a customer more than anything else. Steroids are contraband, so the usual rules apply.
+- The book's spot (5.5, 113.5) and the Professor's spot (71, 47) are set in ProgressSettings. Tell us if either is inside something.
+
 ## New: heat and muscle change how officers see you
 
 - **The hotter you are, the further officers notice you.** At 0 heat they spot you at 14 m, as before. At 50 heat it's 21 m, and at 100 heat it's 28 m. They still need a clear line of sight, so buildings and walls block them as before.

@@ -61,6 +61,18 @@ namespace ProteinUnderground.Base
 
         void OnDestroy() => s_All.Remove(this);
 
+        /// <summary>For a piece built at runtime (the chemist's lab table): what the setup would have filled in.</summary>
+        public void Configure(int id, string displayName, Footprint footprint, float height, int requiresUpgrade, string onlyIn = "")
+        {
+            m_Id = id;
+            m_DisplayName = displayName;
+            m_Movable = true;
+            m_Footprint = footprint;
+            m_Height = height;
+            m_RequiresUpgrade = requiresUpgrade;
+            m_OnlyIn = onlyIn ?? string.Empty;
+        }
+
         /// <summary>Shows or hides the piece (its children), for furniture that's not bought or still in its box.</summary>
         public void SetShown(bool shown)
         {

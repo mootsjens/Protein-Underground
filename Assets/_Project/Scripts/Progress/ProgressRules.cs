@@ -181,6 +181,8 @@ namespace ProteinUnderground.Progress
             if (upgrades == null || index < 0 || index >= upgrades.Count || index >= 31 || upgrades[index] == null)
                 return UpgradeResult.Unknown;
             var upgrade = upgrades[index];
+            if (upgrade.SoldElsewhere)
+                return UpgradeResult.Unknown; // the chemist sells it, not the catalogue
             if (Owns(ownedMask, index))
                 return UpgradeResult.AlreadyOwned;
             if (upgrade.RequiresLoanPaid && !loanPaid)

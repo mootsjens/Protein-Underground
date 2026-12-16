@@ -39,6 +39,8 @@ namespace ProteinUnderground.Progress
                     return "Big Ron";
                 if (!director.LoanTaken)
                     return "Big Ron  ·  Ask for a loan";
+                if (director.SteroidStep == SteroidStep.ReadBook)
+                    return "Big Ron  ·  Ask about steroids";
                 return director.LoanPaidOff || director.LoanOwed <= 0
                     ? "Big Ron  ·  Chat"
                     : "Big Ron  ·  Chat";
@@ -53,6 +55,13 @@ namespace ProteinUnderground.Progress
             if (!director.LoanTaken)
             {
                 director.RequestTakeLoan();
+                return;
+            }
+            if (director.SteroidStep == SteroidStep.ReadBook)
+            {
+                // Ron's answer comes back as a text to the whole crew.
+                UI.PhoneController.Toast("Big Ron", "\"Steroids? Sit down, kid. Check your phone, this is a long one.\"", false);
+                director.RequestAskRonAboutSteroids();
                 return;
             }
             var lines = director.LoanPaidOff || director.LoanOwed <= 0 ? m_PaidLines : m_OwedLines;

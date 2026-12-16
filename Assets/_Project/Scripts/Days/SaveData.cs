@@ -29,9 +29,10 @@ namespace ProteinUnderground.Days
         /// 18: raids (0.1.30): the Ministry's case, the next raid day, what Nigel has been paid, the loose floorboards and the dirty blender;
         /// older saves start with none of it.
         /// 19: crew posters: which billboards the crew pasted over and when the painters come; older saves have none up.
+        /// 20: steroids: how far the crew is into the old book's story (the lab itself is an upgrade like any other).
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 19;
+        public const int CurrentVersion = 20;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -71,6 +72,8 @@ namespace ProteinUnderground.Days
         public int Upgrades;
         public int PermitUsedDay;
         public bool DmitriTexted;
+        /// <summary>Version 20: <see cref="Progress.SteroidStep"/> as a number.</summary>
+        public int SteroidStep;
 
         // Runners (version 4).
         public List<RunnerSave> Runners = new List<RunnerSave>();

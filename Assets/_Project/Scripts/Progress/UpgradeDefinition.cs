@@ -18,6 +18,8 @@ namespace ProteinUnderground.Progress
         Garage,
         /// <summary>The blender setup: homemade protein powder in the garage (0.1.23).</summary>
         Blender,
+        /// <summary>The chemist's lab table: cook steroids in your hideout.</summary>
+        Lab,
     }
 
     /// <summary>What a catalogue entry is (0.1.17): gear works at once, furniture comes as a flat-pack box, a property opens up.</summary>
@@ -51,5 +53,7 @@ namespace ProteinUnderground.Progress
         public CatalogueKind Kind;
         [Tooltip("Fridge: spoil rate multiplier. Backpack: extra slots. Others: unused.")]
         public float Value = 1f;
+        [Tooltip("Not in the Bolt & Brick catalogue: someone else sells it (the chemist's lab). Saved like any other upgrade.")]
+        public bool SoldElsewhere;
     }
 }
