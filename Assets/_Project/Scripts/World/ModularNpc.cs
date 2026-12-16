@@ -66,7 +66,10 @@ namespace ProteinUnderground.World
         public void SetMuscle(float value)
         {
             muscle = Mathf.Clamp(value,0,100);
-            if (rig) rig.SetPhysique((muscle + bonus) / 100f);
+            if (!rig) return;
+            rig.SetPhysique((muscle + bonus) / 100f);
+            // Past what protein can do (steroids): the juiced look.
+            rig.SetOvergrowth(BuyerGrowth.Overgrowth(bonus));
         }
 
         void OnEnable()

@@ -64,8 +64,39 @@ namespace ProteinUnderground.Player
             if (fraction == m_Physique)
                 return;
             m_Physique = fraction;
+            ApplyGrowth();
+        }
+
+        // ------------------------------------------------------------------ past the max (steroids)
+
+        /// <summary>How far stretched past the full-size body the stand-in look goes at full overgrowth (0.3 = 30% further).
+        /// Replace with the real juiced visuals; set to 0 to switch the stand-in off.</summary>
+        public static float OvergrowthStretch = 0.3f;
+
+        float m_Overgrowth;
+
+        /// <summary>How far past the muscle maximum this character is: 0 at or below it, 1 at the juiced limit (steroids).</summary>
+        public float Overgrowth => m_Overgrowth;
+
+        /// <summary>Fires on this model when its overgrowth changes: the hook for the juiced visuals (veins, a bigger rig, glow).</summary>
+        public event System.Action<float> OvergrowthChanged;
+
+        public void SetOvergrowth(float amount)
+        {
+            amount = Mathf.Clamp01(amount);
+            if (Mathf.Approximately(amount, m_Overgrowth))
+                return;
+            m_Overgrowth = amount;
+            ApplyGrowth();
+            OvergrowthChanged?.Invoke(amount);
+        }
+
+        /// <summary>The body's growth: physique from 0 to 1, and past full size while juiced (the stand-in stretches the same shapes further).</summary>
+        void ApplyGrowth()
+        {
+            var t = m_Physique + m_Overgrowth * Mathf.Max(0f, OvergrowthStretch);
             foreach (var apply in m_Growth)
-                apply(fraction);
+                apply(t);
         }
 
         void Fit(Transform part, Vector3 offset, float width = 1, float depth = 1)
@@ -76,7 +107,7 @@ namespace ProteinUnderground.Player
             m_Growth.Add(t =>
             {
                 part.localPosition = start + t * offset;
-                part.localScale = Vector3.Lerp(scale, end, t);
+                part.localScale = Vector3.LerpUnclamped(scale, end, t);
             });
         }
         MaterialPropertyBlock m_Tint;
@@ -242,7 +273,7 @@ namespace ProteinUnderground.Player
                 m_Growth.Add(t =>
                 {
                     for (int i = 0; i < buffer.Length; i++)
-                        buffer[i] = Vector3.Lerp(vertices[i], target[i], t);
+                        buffer[i] = Vector3.LerpUnclamped(vertices[i], target[i], t);
                     mesh.vertices = buffer;
                     mesh.RecalculateNormals();
                     mesh.RecalculateBounds();

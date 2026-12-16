@@ -24,6 +24,8 @@ namespace ProteinUnderground.Gains
         StationOccupied,
         YardFinished,
         TooHeavy,
+        /// <summary>A dose took them past the normal maximum (steroids).</summary>
+        BecameJuiced,
     }
 
     /// <summary>
@@ -140,6 +142,7 @@ namespace ProteinUnderground.Gains
             if (m_Identity != null)
             {
                 m_Identity.SetPhysique(MuscleRules.Physique(Muscle, s));
+                m_Identity.SetOvergrowth(MuscleRules.Overgrowth(Muscle, s));
                 if (m_Identity.Model)
                     m_Identity.Model.Workout = InYardSet ? this : null;
             }
@@ -285,13 +288,16 @@ namespace ProteinUnderground.Gains
             if (backpack == null)
                 return MuscleAnswer.NothingToEat;
             var slots = backpack.Snapshot();
-            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null);
+            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null,
+                state.Catalog != null ? state.Catalog.BreaksCapMask() : null, Muscle >= s.MaxMuscle);
             productIndex = MuscleRules.TakeOne(slots, index);
             if (productIndex < 0)
                 return MuscleAnswer.NothingToEat;
             backpack.ServerApply(slots);
-            ServerAdd(MuscleRules.ConsumeGain(state.Catalog.Get(productIndex), s));
-            return MuscleAnswer.Ate;
+            var product = state.Catalog.Get(productIndex);
+            var juicedBefore = MuscleRules.IsJuiced(Muscle, s);
+            ServerAdd(MuscleRules.ConsumeGain(product, s), product != null && product.BreaksMuscleCap);
+            return !juicedBefore && MuscleRules.IsJuiced(Muscle, s) ? MuscleAnswer.BecameJuiced : MuscleAnswer.Ate;
         }
 
         // ================================================================ host simulation
@@ -369,12 +375,21 @@ namespace ProteinUnderground.Gains
             }
         }
 
-        public void ServerAdd(float amount)
+        public void ServerAdd(float amount) => ServerAdd(amount, false);
+
+        /// <param name="breaksCap">Steroids: the gain can go past the maximum.</param>
+        public void ServerAdd(float amount, bool breaksCap)
         {
             var s = Settings;
             if (IsServer && s != null)
-                ServerSet(MuscleRules.Gain(m_Muscle.Value, amount, s));
+                ServerSet(MuscleRules.Gain(m_Muscle.Value, amount, s, breaksCap));
         }
+
+        /// <summary>Past the normal maximum (steroids).</summary>
+        public bool IsJuiced => Settings != null && MuscleRules.IsJuiced(Muscle, Settings);
+
+        /// <summary>0 at or below the maximum, 1 at the juiced limit.</summary>
+        public float Overgrowth => Settings != null ? MuscleRules.Overgrowth(Muscle, Settings) : 0f;
 
         /// <summary>Host: restores muscle from a save (the decay clock starts again from now).</summary>
         public void ServerLoad(float muscle, bool toned)

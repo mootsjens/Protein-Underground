@@ -63,6 +63,7 @@ In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (
 - **The lab isn't in your place from the start.** Buy the **lab table** ($450) from the Professor. It arrives as a flat-pack box at your door, like Bolt & Brick furniture: carry it in and put it up anywhere in your place (hold E on it later to move it).
 - **Cook at the lab table.** Press E with 1 fresh whey and 2 syringes in your bag to make 3 doses of steroids (syringes come in twos, $12). Cooking adds a little personal heat.
 - **Sell them.** List steroids on Flexlist and Brock, Gary and Priya will order them. Each dose sells for about $90 and grows a customer more than anything else. Steroids are contraband, so the usual rules apply.
+- **Past the max.** Steroids are the only thing that takes anyone past full strength. Customers who buy them can grow up to 150 (protein still stops at 100), and the biggest of Brock, Gary and Priya send a new size text at 115. Juiced customers draw more heat. For you, F takes a dose once you're at 100 (below that it eats normal product first). Each dose is +12, up to 150. Your HUD shows **JUICED**, the juice wears off three times faster than normal muscle, and officers come for you even sooner (up to 3.5× suspicion). The look past full size is a stand-in for now: the body keeps stretching up to 30% further.
 - The book's spot (5.5, 113.5) and the Professor's spot (71, 47) are set in ProgressSettings. Tell us if either is inside something.
 
 ## New: heat and muscle change how officers see you

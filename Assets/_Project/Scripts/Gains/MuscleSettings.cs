@@ -34,6 +34,15 @@ namespace ProteinUnderground.Gains
         [Tooltip("Muscle lost per game hour.")]
         [Min(0f)] public float DecayPerGameHour = 0.4f;
 
+        [Header("Juiced: past the max (steroids)")]
+        [Tooltip("How far past MaxMuscle steroids can take a player. Training and food still stop at MaxMuscle. Buyers use " +
+                 "BuyerGrowth.Limit (150).")]
+        [Min(0f)] public float JuicedExtraMuscle = 50f;
+        [Tooltip("Muscle above MaxMuscle fades this many times faster than normal: the juice wears off.")]
+        [Min(1f)] public float JuicedDecayMultiplier = 3f;
+        [Tooltip("Officers' suspicion speed at the very top of the juiced range (SuspicionAtMaxMuscle applies at MaxMuscle).")]
+        [Min(1f)] public float SuspicionAtJuicedLimit = 3.5f;
+
         [Header("Training at the garage and Big Ron's yard")]
         [Tooltip("Game minutes for one set at any training station.")]
         [Min(1f)] public float SetGameMinutes = 30f;

@@ -7,12 +7,47 @@ namespace ProteinUnderground.Gains
     /// <summary>Muscle gain, decay, stages and what they do (pure).</summary>
     public static class MuscleRules
     {
-        public static float Clamp(float muscle, MuscleSettings s) => Mathf.Clamp(muscle, 0f, s.MaxMuscle);
+        /// <summary>The most muscle anyone can have: the maximum, plus what steroids add on top.</summary>
+        public static float Limit(MuscleSettings s) => s.MaxMuscle + Mathf.Max(0f, s.JuicedExtraMuscle);
 
-        public static float Gain(float muscle, float amount, MuscleSettings s) => Clamp(muscle + Mathf.Max(0f, amount), s);
+        public static float Clamp(float muscle, MuscleSettings s) => Mathf.Clamp(muscle, 0f, Limit(s));
 
-        public static float Decay(float muscle, double gameHours, MuscleSettings s) =>
-            Clamp(muscle - (float)Math.Max(0, gameHours) * s.DecayPerGameHour, s);
+        /// <summary>Training and food: up to the maximum, never past it (and never down from juiced muscle).</summary>
+        public static float Gain(float muscle, float amount, MuscleSettings s) => Gain(muscle, amount, s, false);
+
+        /// <summary>With <paramref name="breaksCap"/> (steroids) the gain can go past the maximum, up to <see cref="Limit"/>.</summary>
+        public static float Gain(float muscle, float amount, MuscleSettings s, bool breaksCap)
+        {
+            muscle = Clamp(muscle, s);
+            var cap = breaksCap ? Limit(s) : s.MaxMuscle;
+            if (amount <= 0f || muscle >= cap)
+                return muscle;
+            return Mathf.Min(cap, muscle + amount);
+        }
+
+        /// <summary>Muscle fades every hour; the juiced part above the maximum fades <see cref="MuscleSettings.JuicedDecayMultiplier"/> times faster.</summary>
+        public static float Decay(float muscle, double gameHours, MuscleSettings s)
+        {
+            muscle = Clamp(muscle, s);
+            var hours = (float)Math.Max(0, gameHours);
+            var fast = s.DecayPerGameHour * Mathf.Max(1f, s.JuicedDecayMultiplier);
+            if (muscle > s.MaxMuscle && fast > 0f)
+            {
+                var toMax = (muscle - s.MaxMuscle) / fast;
+                if (hours <= toMax)
+                    return muscle - hours * fast;
+                hours -= toMax;
+                muscle = s.MaxMuscle;
+            }
+            return Clamp(muscle - hours * s.DecayPerGameHour, s);
+        }
+
+        /// <summary>How far past the maximum someone is: 0 at or below it, 1 at the juiced limit. For the "too big" look.</summary>
+        public static float Overgrowth(float muscle, MuscleSettings s) =>
+            s.JuicedExtraMuscle <= 0f ? 0f : Mathf.Clamp01((muscle - s.MaxMuscle) / s.JuicedExtraMuscle);
+
+        /// <summary>Whether someone is past the normal maximum.</summary>
+        public static bool IsJuiced(float muscle, MuscleSettings s) => muscle > s.MaxMuscle + 0.001f;
 
         /// <summary>Muscle from training for <paramref name="gameMinutes"/> (a full set gives <see cref="MuscleSettings.GainPerSet"/>).</summary>
         public static float TrainingGain(double gameMinutes, MuscleSettings s) =>
@@ -41,7 +76,8 @@ namespace ProteinUnderground.Gains
 
         /// <summary>The bigger you are, the faster officers' suspicion turns into them coming for you.</summary>
         public static float SuspicionMultiplier(float muscle, MuscleStage stage, MuscleSettings s) =>
-            Mathf.Max(SuspicionMultiplier(stage, s), Mathf.Lerp(1f, s.SuspicionAtMaxMuscle, Physique(muscle, s)));
+            Mathf.Max(Mathf.Max(SuspicionMultiplier(stage, s), Mathf.Lerp(1f, s.SuspicionAtMaxMuscle, Physique(muscle, s))),
+                IsJuiced(muscle, s) ? Mathf.Lerp(s.SuspicionAtMaxMuscle, Mathf.Max(s.SuspicionAtMaxMuscle, s.SuspicionAtJuicedLimit), Overgrowth(muscle, s)) : 1f);
 
         public static float Physique(float muscle, MuscleSettings s) => Mathf.InverseLerp(0f, s.MaxMuscle, muscle);
 
@@ -53,18 +89,34 @@ namespace ProteinUnderground.Gains
         /// The stack to eat or drink: the fresh one that spoils first (disguised or not). -1 if nothing is fresh.
         /// Only contraband is food: <paramref name="contraband"/> (by product index, null: every product) skips empty wrappers.
         /// </summary>
-        public static int PickConsumable(ItemStack[] slots, double now, bool[] contraband = null)
+        public static int PickConsumable(ItemStack[] slots, double now, bool[] contraband = null) => PickConsumable(slots, now, contraband, null, false);
+
+        /// <summary>
+        /// What F takes. Steroids (<paramref name="breaksCap"/>) are kept for when they're needed: below the maximum F eats normal
+        /// product first (soonest to spoil), and only reaches for a dose when there's nothing else. At the maximum, where food does
+        /// nothing more, F takes a dose first.
+        /// </summary>
+        public static int PickConsumable(ItemStack[] slots, double now, bool[] contraband, bool[] breaksCap, bool atMax)
         {
             var best = -1;
+            var bestJuice = -1;
             for (var i = 0; i < slots.Length; i++)
             {
                 var stack = slots[i];
                 if (stack.IsEmpty || Spoilage.IsSpoiled(stack, now) || !Law.SearchRules.IsContraband(stack.ProductIndex, contraband))
                     continue;
-                if (best < 0 || stack.SpoilAt < slots[best].SpoilAt)
+                var juice = breaksCap != null && stack.ProductIndex >= 0 && stack.ProductIndex < breaksCap.Length && breaksCap[stack.ProductIndex];
+                if (juice)
+                {
+                    if (bestJuice < 0 || stack.SpoilAt < slots[bestJuice].SpoilAt)
+                        bestJuice = i;
+                }
+                else if (best < 0 || stack.SpoilAt < slots[best].SpoilAt)
                     best = i;
             }
-            return best;
+            if (atMax)
+                return bestJuice >= 0 ? bestJuice : best;
+            return best >= 0 ? best : bestJuice;
         }
 
         /// <summary>Takes one unit from a slot. Returns the product eaten, or -1.</summary>

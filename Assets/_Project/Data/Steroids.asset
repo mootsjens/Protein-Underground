@@ -30,3 +30,4 @@ MonoBehaviour:
   BuyerFadePerHour: 0.25
   SoldWithProtein: 0
   ProteinBoost: 0
+  BreaksMuscleCap: 1

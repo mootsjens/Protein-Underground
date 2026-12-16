@@ -13,17 +13,20 @@ namespace ProteinUnderground.Sales
         public readonly float Gain;
         public readonly float RetentionHours;
         public readonly float FadePerHour;
+        /// <summary>Steroids: this dose can take the buyer past <see cref="BuyerGrowth.Max"/>, up to <see cref="BuyerGrowth.Limit"/>.</summary>
+        public readonly bool BreaksCap;
 
-        public BuyerDose(float gain, float retentionHours, float fadePerHour)
+        public BuyerDose(float gain, float retentionHours, float fadePerHour, bool breaksCap = false)
         {
             Gain = Mathf.Max(0f, gain);
             RetentionHours = Mathf.Max(0f, retentionHours);
             FadePerHour = Mathf.Max(0f, fadePerHour);
+            BreaksCap = breaksCap;
         }
 
         public static BuyerDose For(ProductDefinition product, int quantity) => product == null
             ? default
-            : new BuyerDose(product.BuyerMuscle * Mathf.Max(0, quantity), product.BuyerRetentionHours, product.BuyerFadePerHour);
+            : new BuyerDose(product.BuyerMuscle * Mathf.Max(0, quantity), product.BuyerRetentionHours, product.BuyerFadePerHour, product.BreaksMuscleCap);
     }
 
     /// <summary>How fast buyers grow, and the retention used for records saved before products had their own.</summary>
@@ -59,7 +62,13 @@ namespace ProteinUnderground.Sales
     [Serializable]
     public struct BuyerGrowth : INetworkSerializable, IEquatable<BuyerGrowth>
     {
+        /// <summary>The most muscle protein can give a buyer.</summary>
         public const float Max = 100f;
+        /// <summary>The most muscle anything can give a buyer: steroids go past <see cref="Max"/> up to here.</summary>
+        public const float Limit = 150f;
+
+        /// <summary>How far past the normal maximum a buyer is: 0 at or below it, 1 at <see cref="Limit"/>. For the juiced look.</summary>
+        public static float Overgrowth(float bonus) => Mathf.Clamp01((bonus - Max) / (Limit - Max));
 
         public int Buyer;
         public float Earned;
@@ -89,8 +98,8 @@ namespace ProteinUnderground.Sales
             double hours = Math.Max(0, now - Since) * 24d;
             double grow = GrowHours(r);
             if (hours <= grow)
-                return Mathf.Min(Max, Earned + (float)hours * r.PerHour);
-            float peak = Mathf.Min(Max, Mathf.Max(Earned, Target));
+                return Mathf.Min(Limit, Earned + (float)hours * r.PerHour);
+            float peak = Mathf.Min(Limit, Mathf.Max(Earned, Target));
             double idle = hours - grow - RetentionHours(r);
             return idle <= 0 ? peak : Mathf.Max(0f, peak - (float)idle * FadePerHour(r));
         }
@@ -117,7 +126,8 @@ namespace ProteinUnderground.Sales
             HasRetention = true;
             Earned = current;
             Since = now;
-            Target = Mathf.Min(Max, total);
+            // Protein stops at Max; only steroids go past it. A juiced buyer keeps what the juice gave them either way.
+            Target = Mathf.Max(Mathf.Min(dose.BreaksCap ? Limit : Max, total), Mathf.Min(Limit, held));
         }
 
         /// <summary>Officers took their supply and put them on a celery plan: lose a share and start fading at once.</summary>
@@ -150,9 +160,10 @@ namespace ProteinUnderground.Sales
         static float Over(float bonus, float threshold) =>
             threshold >= BuyerGrowth.Max ? 0f : Mathf.Clamp01((bonus - threshold) / (BuyerGrowth.Max - threshold));
 
-        /// <summary>District heat per game hour from one buyer with this much muscle from your product.</summary>
+        /// <summary>District heat per game hour from one buyer with this much muscle from your product. A juiced buyer (past the
+        /// maximum, steroids) draws up to twice as much.</summary>
         public static float ConspicuousHeatPerHour(float bonus, Law.HeatSettings s) =>
-            s == null ? 0f : Over(bonus, s.ConspicuousBonus) * s.ConspicuousHeatPerHour;
+            s == null ? 0f : Over(bonus, s.ConspicuousBonus) * s.ConspicuousHeatPerHour * (1f + BuyerGrowth.Overgrowth(bonus));
 
         /// <summary>Chance that a buyer is stopped and questioned over <paramref name="hours"/> game hours.</summary>
         public static float QuestionChance(float bonus, double hours, Law.HeatSettings s)
@@ -190,7 +201,7 @@ namespace ProteinUnderground.Sales
             var rates = BuyerGrowthRates.Current;
             var peptides = vials > 0 && m_Settings != null ? m_Settings.Peptides : null;
             growth.Purchase(now, new BuyerDose(PeptideRules.ProteinMuscle(product, quantity, peptides, vials),
-                product.BuyerRetentionHours, product.BuyerFadePerHour), rates);
+                product.BuyerRetentionHours, product.BuyerFadePerHour, product.BreaksMuscleCap), rates);
             if (peptides != null)
                 growth.Purchase(now, BuyerDose.For(peptides, vials), rates);
             if (index < 0) m_Growth.Add(growth);

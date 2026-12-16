@@ -27,7 +27,7 @@ namespace ProteinUnderground.Sales
         [Tooltip("Muscle from your product a regular also needs for each beat of their story: the story moves as they grow.")]
         public int[] ArcMuscle = { 0, 15, 35 };
         [Tooltip("Muscle from your product at which a regular sends each size text (how the world reacts to them getting big).")]
-        public int[] SizeThresholds = { 20, 45, 75 };
+        public int[] SizeThresholds = { 20, 45, 75, 115 };
         [Tooltip("Customers only text between these hours.")]
         [Range(0f, 24f)] public float OrdersFromHour = 7f;
         [Range(0f, 24f)] public float OrdersUntilHour = 22f;
