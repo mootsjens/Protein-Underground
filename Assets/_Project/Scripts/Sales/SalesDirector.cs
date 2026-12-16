@@ -595,17 +595,37 @@ namespace ProteinUnderground.Sales
                 ServerAddMessage(newIndex, MessageKind.Referral, 0, customerIndex);
             }
 
-            // 0.1.34: their story, one beat at a time; the last comes with a gift.
-            var lines = customer != null && customer.ArcLines != null ? customer.ArcLines.Length : 0;
-            var beat = ArcRules.NextBeat(state.Loyalty, state.Arc, m_Settings.ArcThresholds, lines);
+            ServerCheckStory(customerIndex, ref state);
+            m_CustomerStates[customerIndex] = state;
+        }
+
+        /// <summary>Host: their story moves on when they trust you enough and have grown enough on your product (0.1.34), and
+        /// they text when their new size starts to show. One beat of each at a time.</summary>
+        bool ServerCheckStory(int customerIndex, ref CustomerState state)
+        {
+            var customer = m_Roster.Get(customerIndex);
+            if (customer == null || !state.Known)
+                return false;
+            var muscle = GrowthAt(customerIndex, GameState.Instance != null ? GameState.Instance.Now : 0);
+            var changed = false;
+            var lines = customer.ArcLines != null ? customer.ArcLines.Length : 0;
+            var beat = ArcRules.NextBeat(state.Loyalty, state.Arc, m_Settings.ArcThresholds, lines, muscle, m_Settings.ArcMuscle);
             if (beat >= 0)
             {
                 state.Arc = beat + 1;
                 ServerAddMessage(customerIndex, MessageKind.ArcBeat, 0, beat);
                 if (ArcRules.IsLast(beat, lines))
                     ServerGiveArcGift(customer);
+                changed = true;
             }
-            m_CustomerStates[customerIndex] = state;
+            var size = ArcRules.NextSize(muscle, state.Size, m_Settings.SizeThresholds, customer.SizeLines != null ? customer.SizeLines.Length : 0);
+            if (size >= 0)
+            {
+                state.Size = size + 1;
+                ServerAddMessage(customerIndex, MessageKind.SizeBeat, 0, size);
+                changed = true;
+            }
+            return changed;
         }
 
         void ServerGiveArcGift(CustomerDefinition customer)
@@ -706,6 +726,8 @@ namespace ProteinUnderground.Sales
                 return OfferOutcome.MissingStock;
 
             var facts = target.ServerOfferTarget(product, productIndex);
+            if (!facts.IsOfficer)
+                facts.RegimeLoyalty *= Regime.RegimeDirector.PosterLoyaltyFactor; // crew posters make the street think twice
             liked = facts.Likes;
             if (targetObject.TryGetComponent<CitizenNpc>(out var citizen))
                 citizen.ServerPause(playerPosition, 4f);

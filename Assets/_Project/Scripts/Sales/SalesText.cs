@@ -68,6 +68,9 @@ namespace ProteinUnderground.Sales
                     if (message.Value < 0 || message.Value >= arc.Length)
                         return string.Empty;
                     return arc[message.Value] + (ArcRules.IsLast(message.Value, arc.Length) ? ArcRules.GiftLine(customer.ArcGift, customer.ArcGiftAmount) : string.Empty);
+                case MessageKind.SizeBeat:
+                    var size = customer.SizeLines ?? new string[0];
+                    return message.Value >= 0 && message.Value < size.Length ? size[message.Value] : string.Empty;
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone when order.IsSpecial:
                     return $"{customer.ThanksLine} And ${order.Bonus} on top, as promised." +

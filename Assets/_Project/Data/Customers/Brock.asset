@@ -64,3 +64,7 @@ MonoBehaviour:
   - 'BRO. Got a key. The underground gym is OPEN. The lads are telling everyone where they get their stuff.'
   ArcGift: 2
   ArcGiftAmount: 40
+  SizeLines:
+  - 'Bro, my mirror at home is too small now. Had to buy a second mirror. Bro, I''m in TWO mirrors.'
+  - 'Bro. Can''t fit through my front door sideways OR frontways. Going in through the garage like a car.'
+  - 'Bro, a Ministry van followed me for three streets. Then the officer rolled his window down and asked for my routine.'

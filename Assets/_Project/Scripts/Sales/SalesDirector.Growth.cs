@@ -242,6 +242,14 @@ namespace ProteinUnderground.Sales
             }
             if (districtHeat > 0f && law != null)
                 law.ServerAddDistrictHeat(districtHeat);
+
+            // They grew since the last check: their story and their size texts may move on.
+            for (int c = 0; c < m_CustomerStates.Count; c++)
+            {
+                var state = m_CustomerStates[c];
+                if (ServerCheckStory(c, ref state))
+                    m_CustomerStates[c] = state;
+            }
         }
 
         public void ServerCaptureGrowth(Days.SaveData data)

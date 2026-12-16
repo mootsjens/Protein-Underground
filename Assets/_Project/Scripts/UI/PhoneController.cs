@@ -1467,6 +1467,10 @@ namespace ProteinUnderground.UI
                 // 0.1.34: how far into their story you are.
                 var beats = customer.ArcLines != null ? customer.ArcLines.Length : 0;
                 var story = beats > 0 ? $" · story {Mathf.Min(state.Arc, beats)}/{beats}" : string.Empty;
+                // Loyal enough for the next part, but the story waits until they've grown on your stuff.
+                if (beats > 0 && GameState.Instance != null && ArcRules.WaitingToGrow(state.Loyalty, state.Arc, director.Settings.ArcThresholds, beats,
+                        director.GrowthAt(i, GameState.Instance.Now), director.Settings.ArcMuscle))
+                    story += " (needs to grow)";
                 var label = new Label($"Loyalty {state.Loyalty} · {state.Deals} deals{story}");
                 label.AddToClassList("loyalty-label");
                 row.Add(label);

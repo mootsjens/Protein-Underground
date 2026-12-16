@@ -554,3 +554,16 @@ the view waits for the change before showing the next carton.
 - `CustomerState` has a new synced field, `Arc` (beats told), saved as `CustomerSave.Arc`. Older saves load with 0.
 - The host sends each beat as a normal phone message of kind `ArcBeat` (Value: the beat). Every peer writes the text from the customer's data, like other messages. The gift (cash, reputation or cooler district heat) is applied on the host.
 - `CustomerState` serialises one more field, so 0.1.33 and 0.1.34 can't play together.
+
+## Stories that grow, and crew posters
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Size texts sent per customer (`CustomerState.Size`) | Host, from the growth tick and loyalty changes | Never |
+| Crew posters up (`RegimeDirector` `m_CrewPosters`, a bit per billboard) | Host | `PasteRpc(billboard)`: the host checks reach, cash and that it isn't ours yet |
+| When the painters come for each poster | Host only, saved | Never |
+
+- Story beats need loyalty (`ArcThresholds`) and muscle from your product (`ArcMuscle`); `ServerCheckStory` runs on every loyalty change and growth tick.
+- Billboards are numbered by `PropagandaDisplay.Billboards`: every `Billboard_...` display, sorted by position, so all machines agree without scene ids. The Ministry TV is not one.
+- Saves are version 19: `CustomerSave.Size`, `CrewPosters` and `PosterPaintAt`. A poster with no saved paint time is treated as painted over.
+

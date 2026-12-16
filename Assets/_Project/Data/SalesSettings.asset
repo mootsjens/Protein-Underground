@@ -80,3 +80,5 @@ MonoBehaviour:
   PeptideBudgetShare: 1.6
   MaxPeptideVials: 2
   ArcThresholds: 1e0000003c0000005a000000
+  ArcMuscle: 000000000f00000023000000
+  SizeThresholds: 140000002d0000004b000000

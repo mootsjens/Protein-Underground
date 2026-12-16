@@ -15,7 +15,7 @@ namespace ProteinUnderground.Regime
     /// Every peer works out the decrees' combined effect (<see cref="Modifiers"/>) and the propaganda slogans
     /// from the synced state.
     /// </summary>
-    public class RegimeDirector : NetworkBehaviour
+    public partial class RegimeDirector : NetworkBehaviour
     {
         [SerializeField] RegimeSettings m_Settings;
 
@@ -65,6 +65,7 @@ namespace ProteinUnderground.Regime
         {
             Instance = this;
             m_Active = new NetworkList<int>();
+            m_PaintAt = new double[PosterRules.MaxPosters];
         }
 
         public override void OnNetworkSpawn()
@@ -314,6 +315,7 @@ namespace ProteinUnderground.Regime
             data.Activity = m_Activity.Copy();
             data.ArrestsToday = m_ArrestsToday;
             data.ArrestsYesterday = m_ArrestsYesterday;
+            ServerCapturePosters(data);
         }
 
         public void ServerLoad(Days.SaveData data)
@@ -338,6 +340,7 @@ namespace ProteinUnderground.Regime
                 m_Activity.Deals = data.Activity.Deals;
                 m_Activity.Arrests = data.Activity.Arrests;
             }
+            ServerLoadPosters(data);
             m_ArrestsToday = data.ArrestsToday;
             m_ArrestsYesterday = data.ArrestsYesterday;
             m_RecentArrests.Value = m_ArrestsToday + m_ArrestsYesterday;

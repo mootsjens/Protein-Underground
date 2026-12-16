@@ -24,6 +24,10 @@ namespace ProteinUnderground.Sales
         [Min(0f)] public float ReferralFirstOrderHours = 0.5f;
         [Tooltip("0.1.34: the loyalty at which a regular tells the next beat of their story.")]
         public int[] ArcThresholds = { 30, 60, 90 };
+        [Tooltip("Muscle from your product a regular also needs for each beat of their story: the story moves as they grow.")]
+        public int[] ArcMuscle = { 0, 15, 35 };
+        [Tooltip("Muscle from your product at which a regular sends each size text (how the world reacts to them getting big).")]
+        public int[] SizeThresholds = { 20, 45, 75 };
         [Tooltip("Customers only text between these hours.")]
         [Range(0f, 24f)] public float OrdersFromHour = 7f;
         [Range(0f, 24f)] public float OrdersUntilHour = 22f;

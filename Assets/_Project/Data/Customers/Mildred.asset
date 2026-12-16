@@ -60,3 +60,7 @@ MonoBehaviour:
   - 'The girls all want some now. I''ve told everyone at the pool about you, dear. Very discreetly. Very loudly.'
   ArcGift: 2
   ArcGiftAmount: 30
+  SizeLines:
+  - 'Dear, I opened a jar of pickled beetroot by myself. The whole bridge club stood up and clapped.'
+  - 'The swimming pool lifeguard asked me to stop doing butterfly. Apparently I''m making waves. Literally, dear.'
+  - 'A young officer asked to see my papers. I lifted him up and put him on the bus shelter. He was very polite after that.'

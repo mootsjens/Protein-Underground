@@ -58,3 +58,7 @@ MonoBehaviour:
   - 'Third place! Two of the judges were my sergeant. As a thank-you, some reports about the Burrows got lost today. You didn''t hear it from me.'
   ArcGift: 3
   ArcGiftAmount: 25
+  SizeLines:
+  - 'My uniform''s tight round the shoulders. Sergeant asked if I''d been eating. I said only regulations, sir.'
+  - 'Had to arrest a man for an egg today. He looked at my arms and said ''really, mate?'' I let him go.'
+  - 'The Ministry sent me a new uniform in size HONESTLY. I am being watched. I am also huge. Mixed feelings.'

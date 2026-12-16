@@ -56,6 +56,17 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: stories that grow with your customers, and crew posters
+
+**The regulars' stories now follow their muscle.** The first text of each story still comes at 30 loyalty. The second also needs them to have put on **15 muscle** from your stuff, and the third **35**. Keep them supplied or the story waits. Contacts says `(needs to grow)` when that's what's holding it up.
+
+**Size texts.** As a regular grows on your product (20, 45 and 75 muscle), they text you about how life is reacting: Brock can't fit through his door, Mildred puts an officer on a bus shelter, Gary's uniform comes in size HONESTLY. Saves keep how many they've sent.
+
+**Crew posters.** Walk up to one of the regime's street billboards and press E: **$10** from the crew pot pastes a crew slogan over it, in orange ("PROTEIN BUILDS REBELLION!", "DO YOU EVEN LIFT, CHANCELLOR?").
+- Each poster up makes people on the street less loyal to the regime, so they report you less (12% per poster, down to 40% of normal).
+- Each one also warms the district by 0.4 heat per game hour, and pasting one costs 8 heat. An officer who sees you do it comes straight over. You get +3 rep per poster.
+- The Ministry's painters cover each poster after 10 to 30 game hours (sooner when the district is hot), and text the crew about it.
+
 ## New: peptides
 
 - At **Supplier** rank Dmitri texts you about his cold box: **peptides**, $32 a vial, two a day to start. They keep 4 days, so put them in the fridge.
@@ -455,6 +466,7 @@ Answer as many as you like. Short answers are fine.
 17. Did you hire a runner? Who, and was it worth the wage? Did a runner ever get caught, skim your cash or quit, and did it feel fair? Did you trust auto mode or send them yourself?
 18. Did stocking the bench shelf with packaging before packing feel natural or like a chore? Did the shelves filling up feel rewarding?
 19. Did peptides feel worth the rank, the fridge space and the heat? Did you ever turn up with the protein but forget the vials?
-20. If you could add or change one thing, what would it be?
+20. Did the size texts make you want to keep certain customers supplied? Did you put posters up, and did the painters feel like a fair fight?
+21. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.
