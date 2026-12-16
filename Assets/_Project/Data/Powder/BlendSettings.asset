@@ -1,0 +1,190 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5bd4e6b452f46f47b0e787526a985e5, type: 3}
+  m_Name: BlendSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Powder.BlendSettings
+  MilkPerBatch: 4
+  TubsPerBatch: 2
+  BonusTubScore: 85
+  MinBatchSeconds: 9
+  LicenceUnits: 5
+  FillTarget: 0.75
+  FillTolerance: 0.03
+  FillMax: 1
+  FillRate: 0.16
+  FillSpeedUp: 0.09
+  SpinUp: 0.5
+  SpinDown: 0.65
+  ZoneCentre: 0.62
+  ZoneHalf: 0.12
+  ZoneDrift: 0.12
+  ZoneDriftSpeed: 0.55
+  BlendSeconds: 9
+  AudibleSpeed: 0.08
+  DrySeconds: 4.5
+  DryTolerance: 0.35
+  DryBurnSeconds: 3
+  PenaltyPerFillPercent: 2
+  PenaltyPerBurnSecond: 7
+  PenaltyPerDrySecond: 16
+  HearRadius: 22
+  CurfewRadiusMultiplier: 1.8
+  SuspicionPerSecond: 0.34
+  HeatPerSecond: 1.2
+  CurfewDistrictHeatPerSecond: 0.6
+  Grades:
+  - Name: Gritty
+    MinScore: 0
+    PricePercent: -25
+  - Name: Decent
+    MinScore: 45
+    PricePercent: 0
+  - Name: Smooth
+    MinScore: 70
+    PricePercent: 15
+  - Name: Legendary
+    MinScore: 90
+    PricePercent: 30
+  Flavours:
+  - Name: Vanilla Rebellion
+    Tagline: Tastes like treason.
+    PricePercent: 0
+    HeatMultiplier: 1
+    Color: {r: 0.96, g: 0.91, b: 0.74, a: 1}
+  - Name: Double Chocolate Defiance
+    Tagline: You can smell it from the Ministry.
+    PricePercent: 12
+    HeatMultiplier: 1.4
+    Color: {r: 0.45, g: 0.28, b: 0.18, a: 1}
+  - Name: Strawberry Uprising
+    Tagline: Pink. Loud. Anabolic.
+    PricePercent: 6
+    HeatMultiplier: 1.2
+    Color: {r: 0.95, g: 0.55, b: 0.6, a: 1}
+  - Name: Kale Camouflage
+    Tagline: Officers walk right past it. So do tongues.
+    PricePercent: -15
+    HeatMultiplier: 0.5
+    Color: {r: 0.5, g: 0.7, b: 0.38, a: 1}
+  DefaultBrand: Homemade powder
+  Recipes:
+  - Name: Shakes
+    Product: {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    Inputs:
+    - Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+      Or: {fileID: 0}
+      Quantity: 2
+    - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+      Or: {fileID: 0}
+      Quantity: 1
+    Yield: 3
+    FillLabel: MIX
+    FillWhat: milk and raw eggs
+    Dry: 0
+    DryLabel: OVEN
+    DryText: 'BAKE: click when it''s golden.'
+    MinBatchSeconds: 6
+    MadeInCover: {fileID: 0}
+    MixColor: {r: 0.96, g: 0.86, b: 0.72, a: 1}
+    DoneColor: {r: 0.96, g: 0.86, b: 0.72, a: 1}
+    FirstBatchText: 'Milk and raw eggs in a blender. Kid, that''s how I won my first trophy. Sell them today: shakes don''t keep.'
+  - Name: Protein bars
+    Product: {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+    Inputs:
+    - Product: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+      Or: {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+      Quantity: 1
+    - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+      Or: {fileID: 0}
+      Quantity: 1
+    Yield: 4
+    FillLabel: BATTER
+    FillWhat: the batter
+    Dry: 1
+    DryLabel: OVEN
+    DryText: 'BAKE: click when it''s golden brown.'
+    MinBatchSeconds: 9
+    MadeInCover: {fileID: 11400000, guid: e59cb0143980e1c4ba63f8f1b0a94703, type: 2}
+    MixColor: {r: 0.86, g: 0.74, b: 0.52, a: 1}
+    DoneColor: {r: 0.62, g: 0.42, b: 0.22, a: 1}
+    FirstBatchText: Bars! Wrapped as Kale Krunch, so any officer thinks you're a health nut.
+  Dust: {fileID: 11400000, guid: 7be82ab10ef323546a7d8307d4efbd37, type: 2}
+  PinchUnits: 1
+  ScoopUnits: 2
+  FirstDustText: Kid. Why is it GLOWING? Whoever eats that comes back for more. And more.
+  Additives:
+  - Product: {fileID: 11400000, guid: 71ec408164e49584d8c5c37de79cbfce, type: 2}
+    Line: 'Looks like a vegan pre-workout: 30% less heat per deal. Tastes like soil: -8 grade. It IS a pre-workout: buyers get a bit snappy.'
+    InStore: 1
+    GradeChange: -8
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 0.7
+    LoyaltyBonus: 0
+    SearchFactor: 1
+    AngerPerUnit: 4
+  - Product: {fileID: 11400000, guid: 6c01c303275f17443b272c70c7ba7189, type: 2}
+    Line: 'Tastes like a holiday that''s still legal: customers pay 10% more.'
+    InStore: 1
+    GradeChange: 0
+    MinGrade: 0
+    PricePercent: 10
+    ExtraUnits: 0
+    HeatMultiplier: 1
+    LoyaltyBonus: 0
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: ac5006283b2e89846af3e4e239cf2a18, type: 2}
+    Line: 'Pure filler: one more unit per batch. People notice: -20 grade.'
+    InStore: 1
+    GradeChange: -20
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 1
+    HeatMultiplier: 1
+    LoyaltyBonus: 0
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: 3ea82227a85d0724499b4e68e2519e46, type: 2}
+    Line: 'Edda''s bees work harder than you: +25 grade.'
+    InStore: 0
+    GradeChange: 25
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 1
+    LoyaltyBonus: 0
+    SearchFactor: 1
+  - Product: {fileID: 11400000, guid: c6db8247109079d498120da51a4ad051, type: 2}
+    Line: 'From before the ban: the batch is always at least Smooth, and a good deal builds 6 more loyalty. Old-school stuff: it makes people angry.'
+    InStore: 0
+    GradeChange: 0
+    MinGrade: 70
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 1
+    LoyaltyBonus: 6
+    SearchFactor: 1
+    AngerPerUnit: 8
+  - Product: {fileID: 11400000, guid: f6f86fa397c9fe847bb3542eb9b5f3b2, type: 2}
+    Line: 'Nobody can look at it for long: half the heat per deal. It glows through the packaging: searches find it more often.'
+    InStore: 0
+    GradeChange: 0
+    MinGrade: 0
+    PricePercent: 0
+    ExtraUnits: 0
+    HeatMultiplier: 0.5
+    LoyaltyBonus: 0
+    SearchFactor: 0.7
+  FindRefillDays: 3
+  DoubleFindChance: 0.35
+  FirstAdditiveText: Spicing things up? The good stuff you have to find, kid. Never ask what grows in the drains.
+  FirstBatchText: You MADE protein? In a garage? Kid, I have something in my eye.

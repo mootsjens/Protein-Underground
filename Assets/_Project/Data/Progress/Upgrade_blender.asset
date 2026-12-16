@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 505b05740d1b42241a1baa2237828d34, type: 3}
+  m_Name: Upgrade_blender
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
+  Id: blender
+  DisplayName: Blender setup
+  Description: An industrial blender, a heat lamp and a stack of empty tubs. Turns milk into your own protein powder. Garage only. Very, very loud.
+  Cost: 400
+  Tier: 2
+  RequiredRank: 1
+  RequiresLoanPaid: 1
+  Requires: {fileID: 11400000, guid: 783a5047180a9c342a8cf00b02b354b4, type: 2}
+  Effect: 6
+  Kind: 1
+  Value: 1

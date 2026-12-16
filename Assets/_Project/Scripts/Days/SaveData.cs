@@ -1,0 +1,412 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using ProteinUnderground.Economy;
+using UnityEngine;
+
+namespace ProteinUnderground.Days
+{
+    /// <summary>Everything the host saves at the end of a day (JSON through JsonUtility).</summary>
+    [Serializable]
+    public class SaveData
+    {
+        /// <summary>
+        /// 2: decrees and muscle (milestone 7). 3: reputation, Big Ron's loan and upgrades (0.1.8). 4: hired runners and the wage tin (0.1.9).
+        /// 5: the bench shelf (0.1.10). 6: the crates are gone (0.1.12): crate wrappers in older saves become store-bought packaging.
+        /// 7: Ron's Plan (0.1.13); an older save with any reputation has the first four steps done.
+        /// 8: furniture poses (0.1.16); an older save has none, so everything stands where the scene puts it.
+        /// 9: the lock-up (0.1.17): an older save with progress owns the garage, with everything where it stood in it
+        /// (<see cref="Base.HideoutRules.Migrate"/>).
+        /// 12: homemade powder (0.1.23): the crew's brand and the grade of each tub; older saves have neither.
+        /// 13: more recipes at the blender (0.1.24): which ones the crew has made; older saves have made none.
+        /// 14: special orders and daily demand (0.1.25): accepted special orders, and the seed the day's trends are drawn from;
+        /// older saves have no special orders, the first one can come straight away, and they draw a new seed.
+        /// 15: the crew's own prices on Flexlist (0.1.26); older saves have none, so everything is at the normal price.
+        /// 16: Pump Dust (0.1.27): the dose in each stack and how hooked each customer is; older saves have neither.
+        /// 17: more additives (0.1.28): which one is in each stack, and when each place to find them fills up again; in older saves
+        /// there are none and every place is full.
+        /// 18: raids (0.1.30): the Ministry's case, the next raid day, what Nigel has been paid, the loose floorboards and the dirty blender;
+        /// older saves start with none of it.
+        /// 19: crew posters: which billboards the crew pasted over and when the painters come; older saves have none up.
+        /// 20: steroids: how far the crew is into the old book's story (the lab itself is an upgrade like any other).
+        /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
+        /// </summary>
+        public const int CurrentVersion = 20;
+
+        public int Version = CurrentVersion;
+        public string SavedAtUtc = string.Empty;
+        public double Time;
+        public int Cash;
+        public float DistrictHeat;
+        public List<PlayerSave> Players = new List<PlayerSave>();
+        public List<StackSave> Fridge = new List<StackSave>();
+        public List<CustomerSave> Customers = new List<CustomerSave>();
+        public List<Sales.BuyerGrowth> BuyerGrowth = new List<Sales.BuyerGrowth>();
+        public List<int> VendorTrust = new List<int>();
+        /// <summary>Unused since 0.1.3 (covers are backpack items now); kept so older saves still load.</summary>
+        public List<int> CoverStock = new List<int>();
+        public List<float> CoverFlags = new List<float>();
+
+        // The regime (version 2).
+        public List<string> ActiveDecrees = new List<string>();
+        public string LastDecree = string.Empty;
+        public Regime.TeamActivity Activity = new Regime.TeamActivity();
+        public int ArrestsToday;
+        public int ArrestsYesterday;
+        // Crew posters (version 19): a bit per billboard the crew has pasted over, and when the painters come for each.
+        public int CrewPosters;
+        public List<double> PosterPaintAt = new List<double>();
+
+        // Progress (version 3).
+        public int Reputation;
+        public bool MapleHeightsUnlocked;
+        public int LoanOwed;
+        public int LoanDueDay;
+        public bool LoanPaidOff;
+        /// <summary>Whether the crew has met Big Ron for the loan (0.1.18, version 10; older saves always had it).</summary>
+        public bool LoanTaken;
+        /// <summary>The products on Flexlist, a bit per catalog index (0.1.19, version 11; older saves list everything).</summary>
+        public int ListedProducts;
+        public int LoanMissed;
+        public int Upgrades;
+        public int PermitUsedDay;
+        public bool DmitriTexted;
+        /// <summary>Version 20: <see cref="Progress.SteroidStep"/> as a number.</summary>
+        public int SteroidStep;
+
+        // Runners (version 4).
+        public List<RunnerSave> Runners = new List<RunnerSave>();
+        public int WageTin;
+        public bool RunnersPackedOnly = true;
+        public long RunnerOffers;
+
+        // Bench shelf (0.1.10, version 5): the empty packaging stored under the garage workbench. Older saves have none,
+        // so it starts empty.
+        public List<StackSave> BenchShelf = new List<StackSave>();
+
+        // Ron's Plan (0.1.13, version 7): PlanStep flags the crew has done.
+        public int PlanSteps;
+
+        // Furniture (0.1.16, version 8): where the crew has moved each piece. Pieces not listed stand where the scene puts them.
+        public List<FurnitureSave> Furniture = new List<FurnitureSave>();
+
+        // Homemade powder (0.1.23, version 12).
+        public string PowderBrand = string.Empty;
+        public int PowderFlavour;
+        public int PowderTubsMade;
+
+        // More blender recipes (0.1.24, version 13): a flag per recipe the crew has made at least once (bit 0 is powder).
+        public int RecipesMade;
+
+        // Daily demand (0.1.25, version 14): the day's trend is drawn from the day and this, so a reloaded day keeps its trend.
+        public int DemandSeed;
+
+        // Special orders (0.1.25, version 14): the accepted ones, and when the next may come.
+        public List<SpecialOrderSave> SpecialOrders = new List<SpecialOrderSave>();
+        public double NextSpecialOrderAt;
+
+        // The crew's own prices on Flexlist (0.1.26, version 15): per catalog index, 0 for the normal price.
+        public List<int> ListPrices = new List<int>();
+
+        // Additives to find (0.1.28, version 17): per place, the first day there is something again.
+        public List<int> FindReady = new List<int>();
+
+        // Raids (0.1.30, version 18).
+        public float RaidCase;
+        public int NextRaidDay;
+        public int NigelPaid;
+        public List<StashSave> Stashes = new List<StashSave>();
+        public bool BlenderDirty;
+    }
+
+    /// <summary>What's under a loose floorboard, and how many raids it has come through.</summary>
+    [Serializable]
+    public class StashSave
+    {
+        public int Survived;
+        public List<StackSave> Slots = new List<StackSave>();
+    }
+
+    /// <summary>An accepted special order, still to be delivered.</summary>
+    [Serializable]
+    public class SpecialOrderSave
+    {
+        public int Customer;
+        public int Product;
+        public int Quantity;
+        public int Price;
+        public int Bonus;
+        public int Spot;
+        public double CreatedAt;
+        public double WindowStart;
+        public double WindowEnd;
+
+        public static SpecialOrderSave From(in Sales.Order o) => new SpecialOrderSave
+        {
+            Customer = o.CustomerIndex, Product = o.ProductIndex, Quantity = o.Quantity, Price = o.Price, Bonus = o.Bonus,
+            Spot = o.SpotIndex, CreatedAt = o.CreatedAt, WindowStart = o.WindowStart, WindowEnd = o.WindowEnd,
+        };
+
+        public Sales.Order ToOrder(int id) => new Sales.Order
+        {
+            Id = id, CustomerIndex = Customer, ProductIndex = Product, Quantity = Quantity, Price = Price, Bonus = Bonus,
+            SpotIndex = Spot, CreatedAt = CreatedAt, WindowStart = WindowStart, WindowEnd = WindowEnd,
+            State = Sales.OrderState.Accepted, Countered = true,
+        };
+    }
+
+    /// <summary>A moved piece of furniture (0.1.16).</summary>
+    [Serializable]
+    public class FurnitureSave
+    {
+        public int Id;
+        public float X;
+        public float Z;
+        public float Yaw;
+    }
+
+    /// <summary>A hired runner (0.1.9): the customer who works for the crew.</summary>
+    [Serializable]
+    public class RunnerSave
+    {
+        public int Customer;
+        public int UnpaidDays;
+        public bool Auto = true;
+        public double JailedUntil;
+        public bool OffDuty;
+    }
+
+    [Serializable]
+    public class PlayerSave
+    {
+        public ushort Look;
+        public string Name = string.Empty;
+        public float Heat;
+        public bool Jailed;
+        public double ReleaseAt;
+        public List<StackSave> Backpack = new List<StackSave>();
+        // Gains (version 2).
+        public float Muscle;
+        public bool Toned;
+        /// <summary>Hidden anger (steroids); older saves have none.</summary>
+        public float Anger;
+    }
+
+    [Serializable]
+    public class StackSave
+    {
+        public int Product = -1;
+        public int Quantity;
+        public double SpoilAt;
+        public int Cover;
+        public int Quality;
+        public int Grade;
+        public int Dust;
+        public int Extra;
+    }
+
+    [Serializable]
+    public class CustomerSave
+    {
+        public bool Known;
+        public int Loyalty;
+        public int Deals;
+        public int ReferralsGiven;
+        public int Hook;
+        public double CraveAt;
+        public bool Craving;
+        /// <summary>0.1.34: beats of their story told. 0 in older saves: loyal customers catch up one beat per deal.</summary>
+        public int Arc;
+        /// <summary>Size texts sent. 0 in older saves: a regular who is already big sends them again, one per growth check.</summary>
+        public int Size;
+    }
+
+    /// <summary>Converting the game's state to and from save data (pure).</summary>
+    public static class SaveRules
+    {
+        public static CustomerSave FromCustomer(Sales.CustomerState c) => new CustomerSave
+        {
+            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
+            Hook = c.Hook, CraveAt = c.CraveAt, Craving = c.Craving, Arc = c.Arc, Size = c.Size,
+        };
+
+        public static Sales.CustomerState ToCustomer(CustomerSave c) => new Sales.CustomerState
+        {
+            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
+            Hook = Mathf.Clamp(c.Hook, 0, Sales.DustRules.MaxHook), CraveAt = c.CraveAt, Craving = c.Craving,
+            Arc = Mathf.Max(0, c.Arc), Size = Mathf.Max(0, c.Size),
+        };
+
+        public static List<StackSave> FromSlots(ItemStack[] slots)
+        {
+            var list = new List<StackSave>(slots.Length);
+            foreach (var s in slots)
+            {
+                list.Add(s.IsEmpty
+                    ? new StackSave()
+                    : new StackSave { Product = s.ProductIndex, Quantity = s.Quantity, SpoilAt = s.SpoilAt, Cover = s.Cover, Quality = s.Quality, Grade = s.Grade, Dust = s.Dust, Extra = s.Extra });
+            }
+            return list;
+        }
+
+        /// <summary>Slots for a container of <paramref name="capacity"/>; extra saved slots are dropped, missing ones are empty.</summary>
+        public static ItemStack[] ToSlots(List<StackSave> saved, int capacity)
+        {
+            var slots = InventoryRules.CreateEmpty(capacity);
+            if (saved == null)
+                return slots;
+            for (var i = 0; i < saved.Count && i < capacity; i++)
+            {
+                var s = saved[i];
+                if (s != null && s.Product >= 0 && s.Quantity > 0)
+                    slots[i] = ItemStack.Create(s.Product, s.Quantity, s.SpoilAt, s.Cover, s.Quality, s.Grade, Sales.DustRules.CleanDose(s.Dust), Math.Max(0, s.Extra));
+            }
+            return slots;
+        }
+
+        /// <summary>
+        /// 0.1.12: swaps product <paramref name="from"/>[i] for <paramref name="to"/>[i] in every saved stack (fridge, bench shelf,
+        /// every backpack), unit for unit. Used to turn the retired crate wrappers in a version 5 or older save into their
+        /// store-bought equivalents. Returns the units changed.
+        /// </summary>
+        public static int ReplaceProducts(SaveData data, int[] from, int[] to)
+        {
+            if (data == null || from == null || to == null)
+                return 0;
+            var changed = 0;
+            void Swap(List<StackSave> stacks)
+            {
+                if (stacks == null)
+                    return;
+                foreach (var s in stacks)
+                {
+                    if (s == null || s.Product < 0 || s.Cover != 0)
+                        continue; // packed goods keep their product: only loose packaging is swapped
+                    for (var i = 0; i < from.Length && i < to.Length; i++)
+                    {
+                        if (from[i] >= 0 && to[i] >= 0 && s.Product == from[i])
+                        {
+                            s.Product = to[i];
+                            changed += s.Quantity;
+                            break;
+                        }
+                    }
+                }
+            }
+            Swap(data.Fridge);
+            Swap(data.BenchShelf);
+            if (data.Players != null)
+            {
+                foreach (var player in data.Players)
+                    Swap(player?.Backpack);
+            }
+            return changed;
+        }
+
+        public static string ToJson(SaveData data) => JsonUtility.ToJson(data, true);
+
+        /// <summary>Null when the text is not a save this version of the game can read.</summary>
+        public static SaveData FromJson(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return null;
+            try
+            {
+                var data = JsonUtility.FromJson<SaveData>(json);
+                return data != null && data.Version >= 1 && data.Version <= SaveData.CurrentVersion ? data : null;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>The saved player with this name that has not been handed out yet (names compare case-insensitively).</summary>
+        public static PlayerSave ClaimPlayer(SaveData data, string name, HashSet<string> claimed)
+        {
+            if (data == null || string.IsNullOrWhiteSpace(name))
+                return null;
+            var key = name.Trim().ToLowerInvariant();
+            if (claimed.Contains(key))
+                return null;
+            foreach (var player in data.Players)
+            {
+                if (player != null && string.Equals(player.Name?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    claimed.Add(key);
+                    return player;
+                }
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The single local save slot in <see cref="Application.persistentDataPath"/>.</summary>
+    public static class SaveFile
+    {
+        public const string FileName = "protein_underground_save1.json";
+        const string BackupSuffix = ".bak";
+
+        /// <summary>Set by the main menu before hosting: the host loads this game once everything has spawned.</summary>
+        public static SaveData PendingLoad { get; set; }
+
+        public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+
+        public static bool Exists => File.Exists(FilePath);
+
+        public static void Write(SaveData data) => Write(data, FilePath);
+
+        public static void Write(SaveData data, string path)
+        {
+            data.Version = SaveData.CurrentVersion;
+            data.SavedAtUtc = DateTime.UtcNow.ToString("o");
+            var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    var bytes = Encoding.UTF8.GetBytes(SaveRules.ToJson(data));
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(flushToDisk: true);
+                }
+
+                if (File.Exists(path))
+                {
+                    // Preserve the last good backup when saving after recovery from a corrupt primary.
+                    var backup = SaveRules.FromJson(File.ReadAllText(path)) != null ? path + BackupSuffix : null;
+                    File.Replace(temp, path, backup);
+                }
+                else
+                {
+                    File.Move(temp, path);
+                }
+            }
+            finally
+            {
+                try { File.Delete(temp); }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    Debug.LogWarning($"Could not remove the temporary save: {e.Message}");
+                }
+            }
+        }
+
+        public static SaveData Read() => Read(FilePath);
+
+        public static SaveData Read(string path) => ReadFile(path) ?? ReadFile(path + BackupSuffix);
+
+        static SaveData ReadFile(string path)
+        {
+            try
+            {
+                return File.Exists(path) ? SaveRules.FromJson(File.ReadAllText(path)) : null;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"Could not read the save file: {e.Message}");
+                return null;
+            }
+        }
+    }
+}

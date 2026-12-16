@@ -1,0 +1,41 @@
+.juice-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.juice-flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    border-width: 18px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+/* Floating "+$48" / "-$12" next to the cash readout (top left). */
+.cash-pops {
+    position: absolute;
+    left: 150px;
+    top: 48px;
+    width: 220px;
+    height: 120px;
+}
+
+.cash-pop {
+    position: absolute;
+    left: 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgb(150, 235, 95);
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.8);
+}
+
+.cash-pop--loss {
+    color: rgb(255, 110, 90);
+    font-size: 20px;
+}

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fec7675bae9b64f4bae80e2c3093c2c8, type: 3}
+  m_Name: Decree_dairy_danger
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Regime.DecreeDefinition
+  Id: dairy_danger
+  DisplayName: Dairy Danger Directive
+  BroadcastText: Milk has been reclassified as a liquid of concern. Officers will now sniff all cartons, bottles and suspiciously creamy moustaches.
+  PosterSlogan: 'GOT MILK?
+
+    GOT ARRESTED.'
+  Trigger: 1
+  TriggerProduct: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  BaseWeight: 1
+  WeightPerTriggerEvent: 0.12
+  ProductEffects:
+  - Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+    BuyPriceMultiplier: 1
+    DailyLimitChange: 0
+    SearchMultiplier: 1.6
+  CoverEffects: []
+  CurfewHour: -1
+  ExtraOfficers: 0
+  SuspicionMultiplier: 1
+  FineMultiplier: 1
+  PackFeePerStack: 0

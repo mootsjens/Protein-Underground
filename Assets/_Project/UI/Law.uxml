@@ -1,0 +1,47 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="Law.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="lawHud" class="law-hud hidden" picking-mode="Ignore">
+            <ui:VisualElement class="heat-box" picking-mode="Ignore">
+                <ui:VisualElement class="heat-row" picking-mode="Ignore">
+                    <ui:Label text="YOUR HEAT" class="heat-caption" picking-mode="Ignore" />
+                    <ui:Label name="heatValue" text="0" class="heat-value" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="heat-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="heatFill" class="heat-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="heat-row" picking-mode="Ignore">
+                    <ui:Label text="THE BURROWS" class="heat-caption" picking-mode="Ignore" />
+                    <ui:Label name="districtValue" text="0" class="heat-value" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="heat-bar heat-bar--thin" picking-mode="Ignore">
+                    <ui:VisualElement name="districtFill" class="heat-fill heat-fill--district" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="covers" text="" class="heat-covers" picking-mode="Ignore" />
+                <ui:VisualElement name="crewList" class="crew-list" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="lawNotice" class="law-notice hidden" picking-mode="Ignore">
+                <ui:Label name="lawNoticeText" text="" class="law-notice-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="searchPanel" class="search-panel hidden" picking-mode="Ignore">
+                <ui:Label name="searchTitle" text="NUTRITION ENFORCEMENT" class="search-title" picking-mode="Ignore" />
+                <ui:Label name="searchOfficer" text="Officer Kale" class="search-officer" picking-mode="Ignore" />
+                <ui:Label name="searchLine" text="" class="search-line" picking-mode="Ignore" />
+                <ui:VisualElement class="search-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="searchFill" class="search-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="searchResult" text="" class="search-result" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="jailPanel" class="jail-panel hidden" picking-mode="Ignore">
+                <ui:Label text="DETAINED BY THE MINISTRY OF NUTRITION" class="jail-title" picking-mode="Ignore" />
+                <ui:Label name="jailLine" text="" class="jail-line" picking-mode="Ignore" />
+                <ui:Label name="jailTime" text="" class="jail-time" picking-mode="Ignore" />
+                <ui:Label name="jailHint" text="" class="jail-hint" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

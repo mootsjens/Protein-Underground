@@ -1,0 +1,34 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="Progress.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="progressHud" class="progress-box hidden" picking-mode="Ignore">
+            <ui:VisualElement class="progress-head" picking-mode="Ignore">
+                <ui:Label name="rankName" text="SCRAWNY" class="rank-name" picking-mode="Ignore" />
+                <ui:Label name="rankValue" text="0/60 rep" class="rank-value" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="rank-bar" picking-mode="Ignore">
+                <ui:VisualElement name="rankFill" class="rank-fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="loanLine" text="" class="loan-line" picking-mode="Ignore" />
+            <ui:Label name="dustLine" text="" class="dust-line hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="rankBanner" class="rank-banner hidden" picking-mode="Ignore">
+            <ui:Label text="RANK UP" class="banner-kicker" picking-mode="Ignore" />
+            <ui:Label name="bannerRank" text="HUSTLER" class="banner-rank" picking-mode="Ignore" />
+            <ui:Label name="bannerSlogan" text="" class="banner-slogan" picking-mode="Ignore" />
+            <ui:Label name="bannerUnlocks" text="" class="banner-unlocks" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="progressPanel" class="menu-backdrop hidden">
+            <ui:VisualElement class="menu-panel progress-panel">
+                <ui:Label name="panelTitle" text="UPGRADE BOARD" class="menu-title" />
+                <ui:Label name="panelSubtitle" text="" class="menu-subtitle" />
+                <ui:ScrollView name="panelRows" class="progress-rows" />
+                <ui:Label name="panelStatus" text="" class="status-label" />
+                <ui:Button name="panelClose" text="CLOSE (Esc)" class="game-button game-button--secondary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

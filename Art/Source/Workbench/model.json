@@ -1,0 +1,8 @@
+{
+  "name": "Workbench",
+  "source": "workbench_prepped.blend",
+  "category": "furniture",
+  "target_height": 1.0,
+  "bake": "always",
+  "rotate_z": 0
+}

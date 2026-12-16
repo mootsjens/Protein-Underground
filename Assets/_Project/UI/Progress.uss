@@ -1,0 +1,167 @@
+/* 0.1.8: street rank, Big Ron's loan, the upgrade board and the rank-up banner. */
+.progress-box {
+    position: absolute;
+    left: 18px;
+    bottom: 150px;
+    width: 300px;
+    padding: 8px 12px 10px 12px;
+    background-color: rgba(24, 18, 28, 0.72);
+    border-radius: 10px;
+}
+
+.progress-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.rank-name {
+    font-size: 20px;
+    color: rgb(255, 215, 110);
+    -unity-font-style: bold;
+}
+
+.rank-value {
+    font-size: 13px;
+    color: rgb(190, 180, 200);
+}
+
+.rank-bar {
+    height: 8px;
+    margin-top: 4px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.rank-fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(255, 215, 110);
+    border-radius: 4px;
+}
+
+.loan-line {
+    margin-top: 5px;
+    font-size: 14px;
+    color: rgb(235, 225, 240);
+    white-space: normal;
+}
+
+.loan-line--late {
+    color: rgb(255, 120, 100);
+}
+
+.loan-line--paid {
+    color: rgb(140, 230, 140);
+}
+
+.dust-line {
+    margin-top: 4px;
+    font-size: 14px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: normal;
+}
+
+.rank-banner {
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    top: 12%;
+    padding: 14px 18px 16px 18px;
+    background-color: rgba(140, 20, 30, 0.92);
+    border-width: 4px;
+    border-color: rgb(255, 220, 120);
+    border-radius: 6px;
+    align-items: center;
+}
+
+.banner-kicker {
+    font-size: 18px;
+    color: rgb(255, 230, 170);
+    letter-spacing: 6px;
+    -unity-font-style: bold;
+}
+
+.banner-rank {
+    font-size: 54px;
+    color: rgb(255, 220, 120);
+    -unity-font-style: bold;
+}
+
+.banner-slogan {
+    font-size: 22px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    -unity-font-style: bold;
+}
+
+.banner-unlocks {
+    margin-top: 8px;
+    font-size: 15px;
+    color: rgb(255, 230, 190);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.progress-panel {
+    width: 640px;
+    max-height: 88%;
+}
+
+.progress-rows {
+    flex-shrink: 1;
+    margin: 8px 0 8px 0;
+}
+
+.progress-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+}
+
+.progress-row--owned {
+    background-color: rgba(120, 220, 120, 0.12);
+}
+
+.progress-row-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 10px;
+}
+
+.progress-row-name {
+    font-size: 17px;
+    color: rgb(255, 235, 200);
+    -unity-font-style: bold;
+}
+
+.progress-row-detail {
+    font-size: 13px;
+    color: rgb(200, 195, 210);
+    white-space: normal;
+}
+
+.progress-row-button {
+    min-width: 150px;
+    margin: 0;
+}
+
+.progress-row-state {
+    min-width: 150px;
+    font-size: 14px;
+    color: rgb(190, 185, 200);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.progress-panel .menu-subtitle {
+    white-space: normal;
+}

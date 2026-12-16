@@ -1,0 +1,500 @@
+# Protein Underground playtest (0.1.34-greybox)
+
+This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
+
+## Install and run
+
+1. Unzip `ProteinUnderground-0.1.34-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
+3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
+4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
+
+The version shows at the bottom of the main menu, for example `v0.1.34-greybox (abc1234)`. Please include it in your feedback.
+
+Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
+
+**Please send us your playtest log with your answers.** It's `playtest_log.txt` in the same folder; paste `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground` into the File Explorer address bar to open it. Every player gets one, host or not. It records each session, day summary, search, deal, missed order, decree and cash change with the time, which helps us match your answers to what happened. If something went wrong, also send `Player.log` from the same folder.
+
+## Host and join
+
+- **Solo or host:** type a name and press **New Game**. A join code appears in the top right.
+- **Join a friend:** type a name and the host's code, then press **Join**. Relay connects you across home networks, so nobody needs to forward ports.
+- The game holds up to 4 players. Everyone must run the same build; the version label shows if you don't.
+- Esc opens the pause menu (**Resume**, **Controls**, **Leave Game**). When the host leaves, the game ends for everyone.
+
+**Two copies on one PC (for testing):** each copy needs its own sign-in profile, or the second one can't join the first. Start them from a command prompt in the game folder:
+
+```
+ProteinUnderground.exe -name Host -host
+ProteinUnderground.exe -name Guest -profile guest -join ABC123
+```
+
+`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
+
+## Controls
+
+The full list is under **Controls** in the main menu and the pause menu. The essentials:
+
+| Action | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Move or look | WASD and the mouse | Both sticks |
+| Sprint, jump, crouch | Shift, Space, Ctrl/C | Left stick press, A, B |
+| Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash, wage tin | E | X / Square |
+| Eat or drink one of your own goods | F | D-pad up |
+| Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
+| Burner phone (texts, map, contacts, decrees, rank, crew) | Tab | View / Select |
+| Phone straight to the map | M | - |
+| Pause | Esc | Start / Menu |
+
+With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out (out of a conversation first, then out of the phone), and d-pad left/right moves a volume slider.
+
+## Sound
+
+The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+
+## What to try
+
+In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New: steroids, an old book and the Professor
+
+- **Finish THE LOCK-UP and THE GARAGE first.** Once Ron's loan is paid, the garage, blender and brand are yours, and you're a Supplier (which opens Maple Heights), an **old book** turns up in the little free library by the Maple Heights fountain. Press E to read it. It's about strongmen from the days before the Wellness Acts, and something called "the juice". The text stays on your phone.
+- **Ask Big Ron about it.** His prompt changes to "Ask about steroids". He explains what steroids were, reckons a smart guy like you could cook them, and sends you to **the Professor**, who sells lab tables and syringes behind the old rail yard, past Dmitri's truck. Until Ron has sent you, the Professor only sells "ferns".
+- **The lab isn't in your place from the start.** Buy the **lab table** ($450) from the Professor. It arrives as a flat-pack box at your door, like Bolt & Brick furniture: carry it in and put it up anywhere in your place (hold E on it later to move it).
+- **Cook at the lab table.** Press E with 1 fresh whey and 2 syringes in your bag to make 3 doses of steroids (syringes come in twos, $12). Cooking adds a little personal heat.
+- **Sell them.** List steroids on Flexlist and Brock, Gary and Priya will order them. Each dose sells for about $90 and grows a customer more than anything else. Steroids are contraband, so the usual rules apply.
+- **Past the max.** Steroids are the only thing that takes anyone past full strength. Customers who buy them can grow up to 150 (protein still stops at 100), and the biggest of Brock, Gary and Priya send a new size text at 115. Juiced customers draw more heat. For you, F takes a dose once you're at 100 (below that it eats normal product first). Each dose is +12, up to 150. Your HUD shows **JUICED**, the juice wears off three times faster than normal muscle, and officers come for you even sooner (up to 3.5× suspicion). The look past full size is a stand-in for now: the body keeps stretching up to 30% further.
+- **Hidden anger.** Only the aggressive stuff fills a hidden anger meter (0 to 100), for you and for customers alike: a steroid dose +30, a peptide vial +8, a unit with Ancient Creatine Crystals +8 or Beetroot Powder (it's a pre-workout) +4, and +5 per step of Pump Dust (a scoop counts twice). Plain protein, eggs and milk never make anyone angry, so nobody rages until you start selling the hard stuff. It drains by 1 an hour. Nothing happens when someone is angry yet, and you can't see the meter. That comes later.
+- **What anger does to you.** Over 50 your hands shake too much for delicate work: no packing, blending, pouring at the sink or cooking at the lab. Over 60 you can only deal with someone who is also over 60. Everyone else backs away. Over 75 you visibly shake (the camera wobbles), and officers notice you 1.75× faster, even with nothing on you. At 100 you **lose control** for 40 seconds. You sprint 35% faster, and any officer who tries to search you is flattened for 6 seconds instead (+5 district heat each, and he remembers you). You can't deal or do anything fiddly. Afterwards you crash down to 40 anger.
+- **Testing anger:** press **F9** (editor and development builds only) to open the development menu. It shows your anger, and has buttons to add 10, 25 or 50, set it to 55, 65 or 80, calm down to 0, or jump to 100 and lose control.
+- **Raging customers kick off.** An Angry customer sometimes loses it (5% per game hour), and a Raging one often does (30%). They storm off to the nearest Ministry billboard or officer within 30 m, their name tag turns red and shouts RAAAGH, and they text you about it. It adds district heat (double for going after an officer). The fun part: up to 2 patrolling officers within 40 m drop everything to break it up, **even mid-chase**. They don't watch anyone on the way, and they stay about 12 seconds taking statements. If an officer reaches the fight, the customer is questioned and loses half their gains. Either way they calm down a bit. Each customer can do this at most once every 6 game hours.
+- The book's spot (5.5, 113.5) and the Professor's spot (71, 47) are set in ProgressSettings. Tell us if either is inside something.
+
+## New: heat and muscle change how officers see you
+
+- **The hotter you are, the further officers notice you.** At 0 heat they spot you at 14 m, as before. At 50 heat it's 21 m, and at 100 heat it's 28 m. They still need a clear line of sight, so buildings and walls block them as before.
+- **The bigger you are, the sooner they come for you.** Suspicion builds faster the more muscle you have: 1.75× at half muscle and 2.5× at full. (Toned players keep at least the old 1.35×.)
+
+## New: hand the goods over yourself
+
+- **Every sale is now a handover.** That includes meeting a regular for their order and selling on the street. Press E on the buyer, and a screen opens with your bag on the left and theirs on the right.
+- **Drag a stack across** to pass as much of it as they're getting, or **click a stack to pass one unit** (on a gamepad, select it). Click something in their bag to take it back. Give the wrong thing and they'll say so. Once they have everything agreed, the sale goes through.
+- On the street you pick what, how many and the price first, then hand it over. They decide once it's in their hands, and if they say no, it all stays in your bag.
+- **Watch your back.** While the handover screen is open you count as dealing. An officer who sees it gets suspicious four times faster than for carrying, and you gain heat while he watches. When he reaches you, **anything illegal on you, packed or not, means jail** (and a fine). If you're clean by then, you're fine. Day one's story keeps its gentler rules.
+- Esc, or walking more than 5 m away, calls it off.
+
+## New: stories that grow with your customers, and crew posters
+
+**The regulars' stories now follow their muscle.** The first text of each story still comes at 30 loyalty. The second also needs them to have put on **15 muscle** from your stuff, and the third **35**. Keep them supplied or the story waits. Contacts says `(needs to grow)` when that's what's holding it up.
+
+**Size texts.** As a regular grows on your product (20, 45 and 75 muscle), they text you about how life is reacting: Brock can't fit through his door, Mildred puts an officer on a bus shelter, Gary's uniform comes in size HONESTLY. Saves keep how many they've sent.
+
+**Crew posters.** Walk up to one of the regime's street billboards and press E: **$10** from the crew pot pastes a crew slogan over it, in orange ("PROTEIN BUILDS REBELLION!", "DO YOU EVEN LIFT, CHANCELLOR?").
+- Each poster up makes people on the street less loyal to the regime, so they report you less (12% per poster, down to 40% of normal).
+- Each one also warms the district by 0.4 heat per game hour, and pasting one costs 8 heat. An officer who sees you do it comes straight over. You get +3 rep per poster.
+- The Ministry's painters cover each poster after 10 to 30 game hours (sooner when the district is hot), and text the crew about it.
+
+## New: peptides
+
+- At **Supplier** rank Dmitri texts you about his cold box: **peptides**, $32 a vial, two a day to start. They keep 4 days, so put them in the fridge.
+- **Nobody buys peptides on their own.** List them on Flexlist and customers who can afford it (not Kevin) add one or two vials to a protein order: "Oh, and 2 vials of peptides. $150 extra for those." Regulars ask more often; a steep Flexlist price puts them off.
+- Bring **both** to the meeting: without the vials there's no deal at all. Runners take both from the fridge or neither.
+- On the street, pick your protein and tap **+ PEPTIDES?** to put vials on top. Offering peptides alone gets you "Nobody buys those alone".
+- They're extra effective: a vial builds more muscle than anything else and lasts three days, and the protein bought with it builds 50% more. They also draw the heat of a tub of whey and then some, and big buyers get questioned.
+## New in 0.1.34: the regulars' stories
+
+Each of the eight regulars now has a story, told in three texts as they come to trust you: one at **30 loyalty**, one at **60** and one at **90**. The last text comes with a thank-you:
+
+| Regular | Their story | The thank-you |
+|---|---|---|
+| Kevin | Bulking for a beach in November, and a philosophy society vote on whether gains are real | $60 |
+| Officer Gary | A secret bodybuilding show at the old ice rink | Some reports get lost: district heat -25 |
+| Granny Mildred | Water polo against the Ministry's Over-80s Kale Squad | Word gets round the pool: +30 rep |
+| Brock | His first leg day, and the old gym | The underground gym opens: +40 rep |
+| Priya | The library, and someone who knows she runs | $70 |
+| Serenity | Mindful Lentil Flow becomes Mindful Gains Flow | $90 |
+| Terry | The under-9s against the vegan academy | The other parents want in: +35 rep |
+| Dolores | The kale plant's night shift | $60 |
+
+**Contacts** shows how far into each story you are, for example `story 1/3`. Saves keep it. In an older save, a loyal regular catches up one text per deal.
+
+**Please tell us:** did you want to raise someone's loyalty to see what happens next? Which story was the funniest, and which fell flat?
+
+## New in 0.1.33: street events and five new decrees
+
+**Street events.** From day 2, on about half the days something is going on in the Burrows. The **Burrows Residents** group chat texts you about it in the morning, with what it means in brackets. It lasts the day.
+
+| Event | What it does |
+|---|---|
+| Kale Pride Parade | 2 more officers out, but they're friendlier (busy waving flags) |
+| Drizzle | Officers are friendlier (they're under the bakery awning) |
+| Quota Day | Fines +75%, officers jumpier |
+| Rookie Training | 1 more officer out, officers jumpier |
+| Kale Sale | Co-op packaging 40% off: a good day to stock up |
+| Hen Strike | Eggs cost 40% more at Edda's, and she sells fewer |
+| Minister's Birthday | Curfew at 20:00 |
+| Power Cut | The blender is much harder to hear, and officers are a bit friendlier (their radios are down) |
+| Rival Crew | A van sells "Muscle Milk" by the school: 40% fewer orders today |
+
+**New decrees** the Chancellor can pick:
+
+| Decree | Effect | More likely after |
+|---|---|---|
+| Egg-Shaped Objects Ordinance | Officers search harder for eggs | Selling eggs |
+| Lentil Levy | Co-op packaging costs 50% more | Packing a lot |
+| Citizen Informant Bounty | Officers are jumpier | Doing many deals |
+| Sleeve Mandate | Fines +50% | Arrests |
+| Powder Registry | Officers search harder for whey | Selling whey |
+
+**Fight a decree.** From Supplier, the Decrees app has an **Envelope for Clerk Parsnip** button on every active decree: $300 of crew cash and he "misplaces" its paperwork, so the decree is gone. He takes one envelope per decree: after that, not until the Chancellor issues the next one.
+
+Saves don't change. A loaded game gets the same event for that day.
+
+**Please tell us:** did an event ever change your plan for the day? Is any of them never worth noticing?
+
+## New in 0.1.32: the story, in chapters
+
+After your first sale, Big Ron's chat no longer shows his plan but the **chapter** you're in, with Ron's goals for it. Finish them all and Ron says so, **Minister Basil Thyme** goes on TV about you, and a little later Ron starts the next chapter.
+
+| Chapter | Ron's goals |
+|---|---|
+| 1. The Lock-Up | Pay back his $500, become a Hustler, buy the big garage |
+| 2. The Garage | Get the blender, name your own brand on Flexlist, become a Supplier |
+| 3. The Network | Have two runners, become a Distributor, become a Kingpin |
+| 4. The Resistance | Become a Liberator |
+
+The finale, Protein Liberation Day, comes in a later update.
+
+**Three new ranks:** **Distributor** at 500 reputation (a third runner), **Kingpin** at 1,000 (a fourth runner) and **Liberator** at 2,000. Each has its own Ministry slogan on the rank-up banner.
+
+Saves don't change. When you load a game, the chapters you already finished pass quietly, without Ron's texts or the TV.
+
+**Please tell us:** did the chapter goals give you something to aim for after paying Ron? Did Thyme's broadcasts come at good moments?
+
+## New in 0.1.31: The Kevin Job
+
+The first day is now a story mission instead of a list of tips. Big Ron has a job for you: Kevin, a philosophy student bulking for the beach (it's November), needs eggs by tonight. Every step of the job teaches one part of the business, and Ron tells you what to do next in his texts.
+
+- **The morning.** The Ministry wishes everyone a happy Protein Ban Day. Then Ron texts: come to the yard.
+- **The job.** Meet Ron for the loan, get eggs from Granny Edda, get silken tofu from Fern at the Co-op, hide the eggs in the tofu at the workbench, put eggs on Flexlist, and get Kevin his eggs. Each time, Ron texts about the next step a few minutes later, and the marker on your screen shows the way.
+- **Kevin texts first.** While the job is on, nobody else orders until Kevin has.
+- **Ron's asides.** On the way to Edda, Ron dares you to do a set on his bench in the yard. Once you have eggs, he tells you to eat one (F). Do it and he answers.
+- **Ron watches your back.** Walk near an officer with eggs in the open and Ron calls you to hide.
+- **The checkpoint.** The first time you walk through the checkpoint with packed goods and nothing in the open, the officer always checks you, and the packing always holds.
+- **The first day is forgiving.** Until your first sale, packed goods always get through a search, and goods in the open are taken without a fine, heat or a cell.
+- **The ending.** Once the job is done, Ron welcomes you to the business, and a little later points out someone by the lock-up with binoculars.
+- **Ron's chat** shows the job's steps in Ron's words instead of Ron's Plan. Paying back his $500 is still the last step.
+- **Skip it.** On the character screen, the **DAY ONE** button switches between **Big Ron's job** and **I know the drill**. With "I know the drill" you get the old welcome texts and tips. Your PC remembers your choice. In co-op, the host's choice decides whether Kevin goes first and whether searches are forgiving.
+
+Saves don't change. A save from before your first sale picks the job up where you are.
+
+**Please tell us:**
+
+- Did you always know what to do next without opening the phone?
+- Did anything feel like a tutorial rather than a job for Ron?
+- Was the walk-by call too late, too early, or did you never get it?
+
+## New in 0.1.30: raids
+
+Minister Basil Thyme of Nutrition Enforcement now comes to your home. He has a tall hat, two officers and no sense of humour.
+
+**When he comes.** From day 3, between 8:00 and 20:00. While the heat of anyone in the crew, or of the Burrows, is 45 or more, the Ministry builds a case. After about three hours of that, a raid follows. The case shrinks slowly when you keep quiet, and after a raid you get at least a day off.
+
+**Nosy Nigel.** He sits next to the lock-up with binoculars and a notebook. He writes down what he hears and sees: a running blender (worse after curfew), and goods in plain sight in your backpack. Talk to him to see how full his notebook is. For a little cash he eats a page. His price goes up every time.
+
+**The warning.** Big Ron texts you and a countdown starts: one minute. The bar at the top shows what's still in the open. What you can do:
+
+- **Hide it.** There's a loose floorboard inside the door of the lock-up, and one in the garage. It holds four stacks. Nobody looks there during the first raid, but every raid it survives makes the next one riskier.
+- **Pack it.** Packed goods may get past the officers, just like in a street search.
+- **Carry it out.** They only search people who are home. Officers on the street still check you.
+- **Wipe the blender.** A dirty or running blender is evidence. It gets dirty every time you use it.
+
+**The search.** Thyme's squad walks in and goes through the fridge, the blender and everyone who is home. Storage is shut while they search. If you leave during the search, it counts as running away.
+
+**The verdict.** Nothing found: your heat drops a lot, and the Burrows' too. Something found: they take it, you pay a fine and your heat goes up. A big find (9 or more) means a bigger fine, and the person carrying the most goes to jail.
+
+Going to bed doesn't stop a raid: they search before the day ends.
+
+![The warning](images/raid-warning.png)
+![The search](images/raid-search.png)
+![The verdict](images/raid-verdict.png)
+
+Please tell us:
+
+- Was one minute exciting, too short, or too long?
+- Did raids come too often, or not often enough?
+- Did you use the floorboard, and did you pay Nigel?
+
+## New in 0.1.29: a real shop screen
+
+The tables at the Green Leaf Co-op are gone. **Cashier Fern** now stands behind a counter in the middle: press E and buy everything the co-op sells from one screen. **Granny Edda** and **Dmitri** use the same screen, each with their own look.
+
+- Every product has a card with its price, what it's for, how many you carry and how many are left today.
+- Use the buttons on a card to fill your basket. The receipt shows the total, your cash afterwards and whether it fits in your backpack. **PAY** buys the whole basket at once, or nothing if something's wrong.
+- At the co-op, the receipt warns you before you buy so much packaging that Fern gets suspicious (more than 20 a day).
+- Dmitri shows his goods from the start, but they're locked until your street rep is high enough.
+- Gamepad: d-pad to move, A to press, Y to pay, B to leave.
+
+**Please try:** shopping at all three, buying more than fits, and shopping with a gamepad. Is anything hard to read or find?
+
+## New in 0.1.28: more additives
+
+Besides Pump Dust there are now six other things to put in a batch. The blender asks **Anything extra?** when you carry any: one additive per batch, or nothing. Each one helps and most have a catch.
+
+| Additive | Where | Good | Bad |
+|---|---|---|---|
+| Beetroot Powder | Green Leaf Co-op, $3 | 30% less heat per deal | -8 grade |
+| Cinnamon | Green Leaf Co-op, $3 | customers pay 10% more | only the price |
+| Oat Fibre | Green Leaf Co-op, $2 | one more unit per batch | -20 grade |
+| Bee Pollen | the two beehives at Granny Edda's farm | +25 grade | rare |
+| Ancient Creatine Crystals | old gym lockers: the rail yard and the west alley | always at least Smooth, +6 loyalty for a good deal | rare |
+| Glow Moss | drains: behind the co-op and in the south-west alley | half the heat per deal | packed goods glow, so searches find them more often |
+
+- Cashier Fern sells the co-op's three under **Baking aisle**. You can buy as many as you like.
+- The others glint when there's something to take: press E for one, sometimes two. A place you've emptied fills up again after three days.
+- The additive stays in the goods, also when you blend that powder into shakes or bars. Your backpack shows what's in each stack.
+- Officers don't mind any of them. Saves from 0.1.27 still load.
+
+**Please try:** finding one of the hidden spots without looking at the table, a batch with Oat Fibre, and walking through the checkpoint with Glow Moss goods. Is one of them always the best choice, or never worth it?
+
+## New in 0.1.27: Pump Dust
+
+Dmitri, at the old rail yard, now also sells **Pump Dust**: a glowing pink powder, $10 a pinch. Officers don't know what it is yet, so you can carry it openly. With some in your backpack, the blender asks how much goes into the batch: **none, a pinch (1) or a scoop (2)**. Any batch can have it: powder, shakes or bars. Pink goods still need packing like the clean ones, and your backpack says which are pink.
+
+**One scoop or two pinches and a customer is hooked.** Hooked customers order more often, mind high prices less (double the normal price still never sells), and ask for **the pink one** by name. Contacts and the order show the dose they want. A deal takes the right dose from your backpack by itself, and customers who aren't hooked get your clean goods first. So to hook someone, carry only pink.
+
+**The catch:** after about four pinches, or three scoops, only **a scoop** will do. Deals build half the loyalty, and the wrong dose builds none. If a hooked customer goes **two days** without it, or you don't show up for a pink order, they panic: you lose loyalty and the district heats up. Give them a dose to calm them down, or wait until they're over it.
+
+Saves are version 16, and older saves still load with nobody hooked.
+
+## New in 0.1.26: set your own prices
+
+**On Flexlist** every listing has a price you can change: **-5, -1, +1, +5**, or type a number. **Normal** puts it back, and a normal price follows the day's trend. Customers then order at your price. The more you ask above normal, the fewer of them text: at 25% more about two in three still do, at 50% more about one in three, and at **double the normal price or more nobody ever does**. Below normal they come back sooner. The card tells you how buyers feel about it.
+
+**In a text**, set any price before you press **ASK** (this replaces +10% and +25%). The phone says how they'll probably take it: a good chance, could go either way, a long shot, or way too much. Loyal customers and hagglers mind less. You can ask once per order. If they say no, their own offer still stands, but ask for **way too much and they walk away**. It counts from the normal price, so a high price on Flexlist leaves less room to ask for more.
+
+Special orders keep their fixed price, and street offers keep their three prices. Saves are version 15, and older saves still load with normal prices.
+
+## New in 0.1.25: special orders
+
+Customers who trust you (about two on-time deals) sometimes text a **special order**: 1 to 3 more than they usually buy, for **tomorrow**, in a 3-hour window. You have 4 in-game hours to say yes or no, and there's no haggling. On time pays the price **plus 40%** and a big loyalty boost. Late means no bonus. Not showing up costs a lot of loyalty. If they like something from the blender and it's on Flexlist, that's what they ask for, so plan tomorrow's batch. The special price is agreed the day before, so today's trend doesn't change it.
+
+## New in 0.1.25: what's hot today
+
+Every morning **Flexlist Trends** texts you what the market wants. Most days one product is hot: it sells for more and customers who like it order it more often. Some days are risky (sniffer dogs: more money, double heat) or flooded (eggs everywhere: 25% less). About one day in five is quiet. Flexlist shows today's trend at the top and the day's price on each listing, and the street offer shows it too. Use it to decide what to make at the blender in the morning. Saves are version 14.
+
+## New in 0.1.24: shakes and protein bars
+
+The blender makes more than powder now. Press **E** on it and pick what to make with **left / right** (A/D, arrows or the d-pad), then click to start.
+
+- **Protein shakes:** 2 milk and 1 dozen eggs make **3 bottles**. Only two steps: fill and blend, no drying. They **spoil in a day**, so make them in the morning and sell them the same day. Pack them in oat-milk cartons, like milk.
+- **Protein bars:** 1 tub of whey (or your own homemade powder) and 1 dozen eggs make **4 packs**. Fill, blend, then bake under the lamp. They keep for two weeks and come out **already wrapped as Kale Krunch bars**, so there's nothing to pack. Make lots of them and the Ministry starts reading wrappers too.
+
+A really good batch (85 or more) makes one extra. The quality sets the price, as with powder. Serenity, Kevin, Brock and Mildred order shakes; Priya, Dolores, Terry and Gary order bars. List them on **Flexlist** first, once the crew owns the blender. Saves are version 13, and older saves still load.
+
+## New in 0.1.23: make your own protein powder
+
+**Buy it.** Bolt & Brick sells a **blender setup** for **$400**, once the crew owns the big garage. It comes flat-packed like other furniture and only goes up **in the garage**.
+
+**Make it.** Bring **4 fresh milk** and press **E** on it. Three steps, all with one button (click, Space or A):
+
+1. **Fill:** hold to pour and let go at the green line. It pours faster the longer you hold.
+2. **Blend:** hold for speed, let go to slow down, and stay in the green zone, which wanders. Too fast cooks the mix.
+3. **Dry:** take it out when it's golden, not before and not after.
+
+You get **2 tubs**, or **3** for a really good batch (85 or more out of 100). The quality sticks to the tub: gritty sells for 25% less, smooth for 15% more and legendary for 30% more.
+
+**It's loud.** An officer in earshot gets suspicious and comes for you if you keep going: let go of the button until they've walked on. After curfew it carries much further and the whole street complains. One of you can blend while another keeps watch or sells. Leaving halfway wastes the milk. The Blender Licensing Law makes each batch cost a fee.
+
+**Your brand.** With the blender bought, **Flexlist** has a **Your brand** card: type a name and pick a flavour. Double chocolate sells best but smells (more heat), kale sells worst but hardly anyone notices. Customers ask for it by your name. Remember to press **List it**. Pack it in rinsed kale smoothie bags, like whey.
+
+Older saves load as before. Saves are version 12.
+
+## New in 0.1.22: M for map
+
+Press **M** to open the phone directly on the **Map**. M again puts the phone away; from another app it switches to the map. The back arrow or Esc goes to the home screen as usual.
+
+## New in 0.1.21: zooming the map
+
+The **Map** app can zoom: use **+** and **-** under the map (1x, 1.5x, 2x, 3x, 4x) or the **mouse wheel** over it (it zooms towards the cursor), and **drag** to move around when zoomed in. **ME** zooms to where you are, **WHOLE MAP** goes back to the full view.
+
+Customers with **accepted orders** now stand on the map **where you meet them**: a little figure in their colour with their name and the time. Picking a deal under the map (or SHOW ON MAP in a conversation) sets the waypoint and zooms in on that meetup.
+
+## New in 0.1.20: phone apps
+
+The phone opens on a **home screen** with the clock and a grid of **apps** instead of a row of tabs: Texts (with a red badge for unread texts and orders to answer), Map, Contacts, Decrees, Rank, Crew, Bolt & Brick (the catalogue) and the **Onion Browser**. Tap an app to open it. To leave an app, use the **back arrow in the top left** (or Esc): in Texts it first goes back from a conversation to the list, then to the home screen. Esc on the home screen puts the phone away.
+
+**Flexlist** now looks like a real (dodgy) website in the Onion Browser: an address bar, a green banner, links, and a listing card for each product with a picture, the price, how many buyers you know, whether it's LIVE, and a List it / Take down button.
+
+## New in 0.1.19: Flexlist, the website on your phone
+
+Customers only text about what you've **put up for sale**. Open the phone (Tab), go to the new **WEB** tab, and you're on **Flexlist** ("definitely a gardening forum"). Each product shows roughly what it sells for and how many customers you know want it. Press **LIST IT** to put it up: customers who want it start texting. Press **TAKE DOWN** to stop new texts about it (orders already agreed still stand).
+
+A new crew has nothing listed, so nobody texts until you list something: list **Eggs** and only egg customers text, asking for eggs. Whey stays locked until Dmitri trusts you. Ron's Plan has a new step, "Put it up for sale on Flexlist", and Ron mentions it on the first morning. Anyone in the crew can change the listings.
+
+Older saves start with everything listed, so nothing changes for them. Saves are version 11.
+
+## New in 0.1.18: start broke, meet Big Ron
+
+**You start with $0.** Big Ron texts on the first morning: come and see him. He holds court in the **yard behind the lock-up**, in off Cross Street (on the phone's MAP as **BIG RON**): a big man in a purple tracksuit with a gold chain and shades, by the bins, with a cooler and a plastic chair. Walk up and press **E** to ask for the loan. He hands over **$200** and wants **$500** back by the end of day 7 (a week counting the day you meet him). The rest is "for his trouble". Anyone in the crew can do it, once; Ron texts the whole crew when it's done.
+
+Ron's Plan now starts with **Come and see me for a loan**. You still pay him back at his envelope in the lock-up; press E on Ron afterwards and he just reminds you. Until you've met him there's nothing owed, so no deadline can pass.
+
+Older saves keep their loan as it was. Saves are version 10.
+
+## New in 0.1.17: a lock-up to start, a garage to buy
+
+**You start small.** The crew now begins in **Lock-Up 7**, a cramped corrugated shed on the main street just south of the big garage (look for the orange door frame and the sign). Everything you need for day 1 is inside: Ron's rickety workbench with its shelf, the fridge, the sink, the bed, the crate gym, Big Ron's envelope, the wage tin and the cash drop. It's tight. That's the point.
+
+**The big garage is for sale.** Its roller door is down with a red FOR SALE sign. Press **E** at the sign (or buy it on the phone) for **$900** of crew cash, once Big Ron is paid off and you're a Hustler. The door goes up and the garage counts as home: you can sleep there, it's safe at curfew, and you can carry your furniture over (hold **E** on a piece) or fill it with new things.
+
+**No more upgrade board.** The phone has a new **SHOP** tab: the **Bolt & Brick Hardware** catalogue, paid from crew cash. Gear works at once (fridge seal kit, hiking rucksacks, Lookout Lenny, the forged permit). **Furniture comes flat-packed**: it's left in a cardboard box outside the lock-up door. Press **E** on the box and you carry the piece, like moving furniture: put it up anywhere at home where it fits. The first one is the **folding packing table** (the old third packing spot), with its own packing spot C.
+
+**More things move.** The bed and the crate gym can now be moved too (hold **E**).
+
+**Older saves.** If your crew had any progress (reputation, Ron's money, plan steps or upgrades), you keep the garage for free and everything stands where it stood; a bought third packing spot becomes the folding table, already put up. A save with no progress starts in the lock-up. Saves are version 9.
+
+## New in 0.1.16: move your furniture
+
+The garage workbench (with its packing spots and the shelf under it) and the fridge can now be moved. Look at one and **hold E**: a see-through copy follows your look across the floor, green where it fits and red where it doesn't. **R** or the mouse wheel turns it, **E** or a click puts it down, right-click or Esc cancels. You can walk around while you carry it. It has to stay inside the garage, keep the doorway clear and not overlap anything, and nobody can be packing at it. Goods stay on the shelf and in the fridge while you move them. Where you put things is saved. Tap E still uses the bench or fridge as before.
+
+This is the first step towards buying furniture and bigger places: please tell us how moving things feels.
+
+## New in 0.1.15: pour it out by hand
+
+At the sink, oat milk and kale smoothies are no longer poured out with one press. Press E and you're looking down into the sink with a carton in your hand: **hold the mouse button and move up** to tip it (or squeeze RT). A full carton pours at a small tilt; the last of it only comes out when you tip it right over. Tip it too hard and it splashes all over the counter (just a mess). When it's empty it gets a quick rinse and goes into your backpack as a rinsed carton, and the next one comes up. Esc stops; the rest stay full.
+
+## New in 0.1.14: a cartoon street
+
+The street got a chunky cartoon look: warm asphalt with patches and manholes, bold yellow and white lines, zebra crossings at the junctions, chunky kerbs, and fat teal-and-gold street lamps that glow at night.
+
+**No more floating text.** Names, places and prices no longer hover in the air. Walk up to something and look at it: its name shows under the crosshair (a customer, Granny Edda, a sink, a deal spot when you look at the ground there). Officers show a chunky **!** over their heads instead of "?" and "!" text: small and yellow while they wonder, big and red when they've seen you, orange and spinning while they search. Tell us if anything you needed to read is now missing.
+
+## New in 0.1.13: Big Ron shows you the ropes
+
+Big Ron is now your guide. On the first morning he sends three short texts. After that he texts a tip **when it becomes useful**: the first time you carry unpacked goods, buy oat milk that needs pouring, have packaging to stock, pack your first unit, get an order you can fill, make your first sale, see your heat climb, near curfew, land in a cell. Each tip comes once (your PC remembers, even across games), and only one unread text at a time, so they don't pile up.
+
+**Ron's Plan.** Open Big Ron's chat on the phone (Tab, TEXTS): at the bottom is the crew's checklist. Buy from Edda, get packaging at the co-op, pack a unit, sell to a customer, pay back his $500. Steps tick off for the whole crew as anyone does them, and the next one is highlighted.
+
+Once the plan is done, Ron stops teaching and starts commenting: new decrees, rank-ups, a district crawling with officers.
+
+## New in 0.1.12: the crates are gone
+
+The crates of empty wrappers (in the garage, in Edda's kitchen and at Dmitri's truck) have been removed. All packaging now comes from the **Green Leaf Co-op**: silken tofu for eggs, oat milk (poured out) for milk, kale smoothies (poured out) for whey. Empty tofu boxes, cartons or bags you had in an older save turn into silken tofu, rinsed cartons and rinsed kale bags when it loads, one for one. Chancellor decrees that raised wrapper prices now raise the co-op's prices.
+
+## New in 0.1.11: real groceries as packaging
+
+**The Green Leaf Co-op.** A health-food shop on Main Street (east side, just south of the billboard; **CO-OP** on the phone map) sells **silken tofu**, **oat milk** and **kale smoothies**, 5 at a time. It's legal, but dearer than the crates' empty wrappers. Buying more than 20 items in one day gets you noticed: Cashier Fern talks, and every extra item adds a little heat.
+
+**Pour it out.** Oat milk and kale smoothies are full. Take them to a **sink** (the one by the garage door, or Edda's kitchen) and press **E**: you pour 5 out at a time (*glug glug*) and keep the rinsed cartons and bags. Silken tofu needs no pouring.
+
+**Packing with real food.** Put rinsed cartons, rinsed kale bags or silken tofu on the bench shelf. The bench uses store-bought packaging first, and it fools officers better: **+20 packing quality**. Eggs packed in silken tofu get a new first step: **scoop** 12 holes in the tofu with the spoon (hold and sweep over each spot), then nest the eggs in the holes. Scoop too long and you go through the bottom, which costs points.
+
+*(0.1.12: the crates of empty wrappers are gone, so the co-op is the only place to get packaging.)*
+
+## New in 0.1.10: a real workbench with a shelf
+
+The grey block in the garage is now a proper wooden workbench on an iron frame (one bench; packing spots A and B are both on its top, so two people can still pack side by side).
+
+**The bench shelf.** Look at the shelves under the bench and press **E** to open the **bench shelf**: 12 slots shared by the whole crew, for **packaging only** (silken tofu and rinsed cartons and kale bags from the co-op). No raw or packed goods. The shelves start bare and fill up with boxes, cartons and bags as you stock them.
+
+**The garage bench packs from the shelf.** At spots A and B, packing uses the empty packaging stored on the bench shelf, not the wrappers in your backpack. With nothing on the shelf the bench can't be used, so buy packaging at the co-op and put it on the shelf first. Finished packs go into your backpack as before. Edda's kitchen and spot X still use the wrappers you carry.
+
+## New in 0.1.9: hired help
+
+Your best customers can now work for you as **runners** who deliver orders while you pack, shop or hide.
+
+**Getting runners.** Once the crew is a **Hustler**, any customer whose loyalty reaches 60 texts you an offer to run for you. Open their text and press **HIRE**; a few ask a small signing fee. A Hustler crew can have one runner and a Supplier crew two. While a customer works for you they stop ordering. Fire them from the phone (no refund) and they go back to being a customer, a little less loyal.
+
+**Every runner is different.** Each one has speed, stealth and honesty, shown as dots. Priya is the fastest. Officer Gary (off duty) is almost never stopped, but if he is caught, the scandal brings a lot of heat. Granny Mildred is slow, but nobody searches a granny. Kevin is cheap and sometimes keeps some of the cash. Find out about the rest yourself.
+
+**Paying them.** There's a **wage tin** on the shelf on the garage's north wall (press **E**). Put money in or take it out; it shows what's inside and tomorrow's wages. Each morning every runner takes their wage from the tin. If the tin can't pay, that runner stays home and texts you a complaint, and after **3 unpaid days in a row** they quit.
+
+**Sending them out.** On the phone's new **CREW** tab you see each runner and what they're doing, and you can switch **AUTO** on or off, **CALL BACK** a runner or **FIRE** them. An accepted order has a **SEND RUNNER** button. On auto, a runner takes accepted orders nobody else is doing, about an hour and a half before the window opens. The runner walks to the garage fridge, takes the goods, meets the customer and brings the cash to the **CASH DROP** crate by the fridge. The money only counts once it's in the crate. By default runners take **packed goods only**; the CREW tab can let them take unpacked goods too, which is riskier.
+
+**Risk.** Runners show on the phone map and text you as they go. They steer away from officers a little, the stealthy ones more. Officers can still stop and search them: unpacked goods are spotted fastest, packed goods less, and cash hardly at all. A caught runner loses the goods and cash, sits in a cell for a day and raises the district's heat. You can bail them out for $60 at the jail desk.
+
+A recruiter for packers and chemists comes in a later update. For now, runners only deliver.
+
+## New in 0.1.8: street rank, Big Ron's loan, whey and upgrades
+
+This update gives you goals beyond tomorrow's orders.
+
+**Street rank.** Every deal makes your name, with extra for being on time, packing neatly (85+) and happy customers. Street sales count too; an arrest costs you. The box above your muscle bar shows your rank and how far it is to the next one: **Scrawny**, then **Hustler** at 60 reputation, then **Supplier** at 200. Each rank-up gets a banner and a word from the Ministry. The phone has a new **RANK** tab with what each rank unlocks and a short goals list. The end-of-day summary shows your rank too.
+
+**Big Ron's loan.** Big Ron fronted you $500 to get started, and he'd like it back by the end of **day 7**. Pay at the envelope pinned next to the upgrade board in the garage (press **E**). Part payments are fine, and the whole crew's cash counts. Miss the deadline and he adds 10%, sends a guilt trip and gives you three more days. It's never game over. Paying it off earns reputation and opens the first upgrades.
+
+**Whey from Dmitri.** Reach Hustler and a trucker called Dmitri texts you. His truck is at the **old rail yard east of the wall** (DMITRI'S TRUCK on the map). Whey tubs cost $18 and sell for about $40 on the street. They never spoil, but carrying whey draws more heat. Gym types (Brock, Priya, Gary, and some citizens) want it.
+
+**Kale smoothie bags.** Whey goes into kale smoothie bags: buy them at the garage crates or at Dmitri's truck. Packing is new: grab the scoop, dip it into the tub, and hold it over the scale to pour (let go to stop). Aim for 500 g, then click the pan (or **Space** / **Y**) to tip it into the bag. Drag along the top to heat-seal it, then click the label while it's straight. **Move a full scoop gently.** Swing it and powder goes everywhere: the bag scores lower, and a big spill leaves you **dusty**. Officers notice dusty people much faster, even with nothing on them. Wash it off at the sink in the garage or in Edda's kitchen, or wait a few hours.
+
+**The garage upgrade board.** Next to Big Ron's envelope. Upgrades are shared by the whole crew, saved, and paid from crew cash:
+
+- **Second-hand fridge** ($150, after the loan): the garage fridge keeps goods fresh twice as long.
+- **Bigger backpack** ($200, after the loan): two more slots for everyone.
+- **Lookout Lenny** ($180, Hustler): he texts when an officer comes near the garage.
+- **Third packing spot** ($220, Hustler): a new spot X at the side table in the garage.
+- **Forged permit** ($350, Supplier): once a day at the checkpoint, the guard treats you as a model citizen (as if your heat were zero), so you are searched less often and more gently.
+
+## New in 0.1.7: Edda's kitchen
+
+Edda's packing table has moved from the barn wall into her farmhouse. Walk in through the open front door (it faces the farm gate): the table with spots C and D stands against the far wall, and her crates of empty wrappers are by the south wall. Inside, officers can't see you packing, so it's the safest place to pack before the checkpoint. The phone map calls it EDDA'S KITCHEN. As Edda puts it: "Not in the barn, dear. The hens talk."
+
+## New in 0.1.6: sell to anyone, a map, and texts by person
+
+**Fixed: "I can't sell to customers who want to buy."** Two things got in the way. An unanswered order lapsed after two in-game hours (under two real minutes) and the pop-up only showed for 5 seconds, so orders disappeared while you were busy at Edda's. And a customer walking to the meeting spot turned back if an officer was anywhere within about 30 m of *them*, even a street away, and their text ("Abort. ABORT.") read as if the deal was off. It wasn't: they came back later, but nothing said so. Now you have three in-game hours to answer, with one reminder half-way; customers only check for officers once they are within 12 m of the spot (and "paranoid" ones look 20 m, not 30); and a spooked customer's text says when they'll be back and that the deal is still on.
+
+**Sell to anyone.** About ten citizens now wander the town. Their name shows when you're close. Walk up to anyone, a citizen or one of your customers, and press **E** to offer them something: pick what, how many, and the price (**cheap**, **fair** or **greedy**). The host decides what happens:
+
+- They **buy**: dirty cash on the spot. A stranger who buys may keep your number and start texting you orders, or pass it to a friend.
+- They **say no politely**, or **get annoyed** and make a scene (your heat goes up a little).
+- They **report you**: heat goes up and the nearest patrolling officer comes straight for you. Run, or hope you packed well.
+- Everyone has secret tastes, a budget and an opinion of the regime. Offering something they don't like, or a greedy price, makes a no (or worse) more likely, and so does an officer watching. Each person needs a couple of hours before they'll hear another offer.
+- Offering to an **officer** gets you searched on the spot. Please try it once.
+
+**The phone's new MAP tab** shows the town and Edda's farm from above, with you, your friends, the garage, Edda's farm and her kitchen, the checkpoint, the fence gap and the jail. Officers are not on it. Accepted orders show as yellow dots with the customer's name and time. Pick one (on the map tab, or **SHOW ON MAP** in the conversation) to set a waypoint: a yellow beacon at the spot and a marker on your screen that points the way.
+
+**Texts are grouped by person**, like a real phone. TEXTS lists your conversations, newest first, with unread badges. Open one to see the chat and answer orders right in it (accept, ask for 10% or 25% more, or decline). Big Ron has his own conversation. Esc (or **B**) goes back to the list.
+
+## Packing goods (new in 0.1.4, at Edda's since 0.1.5, in her kitchen since 0.1.7)
+
+Carrying empty packaging fools nobody: an officer takes any protein that isn't packed. And now you pack it yourself, by hand.
+
+- Buy **silken tofu** (for eggs) and **oat milk** (for milk) at the Green Leaf Co-op on Main Street (since 0.1.12; the old wrapper crates are gone). Pour the oat milk out at a sink to get the cartons. Each unit needs one: a dozen eggs per block of tofu, a litre of milk per carton.
+- **Where to pack:** at the garage workbench (spots A and B, which pack with the empty packaging stored on the bench shelf below them), or in **Granny Edda's kitchen**: walk in through the open door of her farmhouse (spots C and D at the table by the far wall), so you can pack *before* the checkpoint. A good run: buy and pour your packaging, walk out through the checkpoint (groceries are legal), buy eggs and milk from Edda, pack them in her kitchen, and walk back in with everything packed. Or skip the packing and sneak the raw goods in through the fence gap, then pack in the garage.
+- At a packing spot, press **E**. Two friends can pack side by side. The view drops onto the bench and you get a hand: the mouse, or the left stick with **A** to grab.
+- **Milk:** grab the bottle and drag up to tilt it (or squeeze **RT**). Fill the carton to the line. Pour too hard and you spill; stop short and the carton crumples. Then fold the two side flaps in, then the top (top first and it's crooked), drag along the top to seal it, and, if you like, stamp it BEST BEFORE: NEVER while the stamp is straight (**Space** / **Y** skips).
+- **Eggs:** drag the 12 eggs one by one into the foam tray inside the tofu box. Move slowly: dropping an egg fast, or swinging it around, cracks it. Wipe up yolk with the blue cloth. Six cracks and the dozen is ruined (the box is kept). Then slide the silken tofu over the eggs, circle the box to wrap it in cling film, and press the SILKEN TOFU label on while it's straight.
+- Every unit gets a grade out of 100. **Sloppy packing (under 40) gets found much more often; neat packing (85+) slips through a little more.** Your backpack shows the grade on packed stacks.
+- **Esc** (**B**) stops packing; a unit you were in the middle of just stays unpacked. You can't rush it: the host refuses units done impossibly fast.
+- After 10 units of one kind you've had practice, and it gets a little more forgiving.
+- Your backpack shows a packed stack as its cover with the real goods in small print, for example **Tofu (eggs)**. Unpacked goods have a red border and say **RISKY**. Officers don't take empty wrappers, but if you carry 8 or more, they make a remark and your heat goes up a little. Officers who see you packing get suspicious fast, so keep the garage door in mind.
+
+## Questions for playtesters
+
+Answer as many as you like. Short answers are fine.
+
+1. Would you play another day right now? Why or why not?
+2. What was the funniest moment, sign or text?
+3. When were you confused? What did you try that didn't work?
+4. When were you bored or waiting with nothing to do?
+5. How did the checkpoint feel the first time you walked through it with protein? Tense, unfair, or didn't you notice?
+6. Was packing fun, or a chore after a while? Which was best: the milk, the eggs or the whey powder? Did the grades change how careful you were?
+7. Did you ever feel short of money or short of stock? Which one, and when?
+8. (Co-op) Did playing together lead to stories, like a rescue, a blame game or a perfect handoff? Tell us one.
+9. (Co-op) Did anyone end up with nothing to do?
+10. Did the end-of-day summary make you want to beat your score the next day?
+11. Which sound or effect (cash pop-up, checkpoint drumroll, sad trombone, siren) did you notice most? Was any of them annoying?
+12. Did you try selling to strangers? Did the cheap, fair and greedy prices feel like a real choice, and did getting reported feel fair?
+13. Did the map and the waypoint help you find meeting spots? Did you ever miss an order or a customer, and why?
+14. Did you find Edda's kitchen on your own? Did packing there feel safer than the garage?
+15. Did your street rank and Big Ron's loan give you something to aim for? Did you pay him back by day 7, and what did you buy first on the upgrade board?
+16. Was whey worth the trip to Dmitri and the extra heat? Did you ever get dusty, and did the officers seem to notice?
+17. Did you hire a runner? Who, and was it worth the wage? Did a runner ever get caught, skim your cash or quit, and did it feel fair? Did you trust auto mode or send them yourself?
+18. Did stocking the bench shelf with packaging before packing feel natural or like a chore? Did the shelves filling up feel rewarding?
+19. Did peptides feel worth the rank, the fridge space and the heat? Did you ever turn up with the protein but forget the vials?
+20. Did the size texts make you want to keep certain customers supplied? Did you put posters up, and did the painters feel like a fair fight?
+21. Did dragging goods across make deals feel tense in a good way, or slow? Did an officer ever catch you mid-handover?
+22. If you could add or change one thing, what would it be?
+
+Please also tell us how many players you had, how many days you played, and the version from the main menu.

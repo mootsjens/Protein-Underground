@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85a725a5ccbcb3f45881088f8b16e86e, type: 3}
+  m_Name: StreetSaleSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.StreetSaleSettings
+  CheapFactor: 0.8
+  FairFactor: 1.1
+  GreedyFactor: 1.5
+  MaxQuantity: 5
+  LikedBuyChance: 0.7
+  DislikedBuyChance: 0.2
+  CheapBonus: 0.15
+  GreedyPenalty: 0.3
+  LoyaltyBonus: 0.2
+  OverBudgetFactor: 0.25
+  WatchedPenalty: 0.25
+  ReportWeight: 0.35
+  DislikedReportFactor: 1.6
+  GreedyReportFactor: 1.4
+  WatchedReportBonus: 0.25
+  AnnoyedChance: 0.2
+  DislikedAnnoyedBonus: 0.2
+  GreedyAnnoyedBonus: 0.2
+  AnnoyedHeat: 5
+  ReportHeat: 15
+  ReportAlertRadius: 60
+  CooldownHours: 2
+  ReferralChance: 0.25
+  ContactChance: 0.7
+  LoyaltyOnBuy: 4
+  LoyaltyOnAnnoyed: -4
+  BoughtLines:
+  - Is this... real egg? Shut up and take my money.
+  - My gains thank you. My doctor doesn't need to know.
+  - Wrap it in a newspaper. Two newspapers.
+  PoliteLines:
+  - No thanks, I'm on a kale cleanse. Day 400.
+  - Ooh, tempting. But no. Probably. No.
+  - I'll pass. My mum checks my fridge.
+  AnnoyedLines:
+  - Do I LOOK like I lift? Get away from me.
+  - Ugh. Not again. Leave me alone or I'm calling someone.
+  - Disgusting. Animal products, at this hour?
+  ReportLines:
+  - OFFICER! This one's got PROTEIN!
+  - I'm telling the Ministry. They give out stickers for this.
+  - Stay weak, stay compliant! HELP! POLICE!
+  OfficerLines:
+  - You're offering ME? Hands where I can see them.
+  - Bold. Very bold. Empty your bag, please.
+  NotNowLines:
+  - I already said no. Shoo.
+  - Ask me again tomorrow. Or never.
+  DislikedHints:
+  - (They didn't look interested in that.)

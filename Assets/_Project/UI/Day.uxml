@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="GameMenu.uss" />
+    <ui:Style src="Day.uss" />
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="dayHud" class="day-hud hidden" picking-mode="Ignore">
+            <ui:Label name="dayBanner" text="" class="day-banner hidden" picking-mode="Ignore" />
+            <ui:Label name="dayNotice" text="" class="day-notice hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="summaryPanel" class="menu-backdrop summary-backdrop hidden">
+            <ui:VisualElement class="menu-panel summary-panel">
+                <ui:Label name="summaryTitle" text="END OF DAY 1" class="menu-title summary-title" />
+                <ui:Label name="summaryFlavour" text="" class="summary-flavour" />
+                <ui:VisualElement name="summaryRows" class="summary-rows" />
+                <ui:Button name="summaryButton" text="START DAY 2" class="game-button summary-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

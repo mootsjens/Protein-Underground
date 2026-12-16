@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7012f3c36c90a224ea7c969118ab2eb1, type: 3}
+  m_Name: SalesSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.SalesSettings
+  Demand: {fileID: 11400000, guid: 8917832a4ebd11d4e81a07ff2ac6a266, type: 2}
+  BaseHoursBetweenOrders: 5
+  LoyaltyFrequencyBonus: 1.5
+  OrderTimeJitter: 0.3
+  FirstOrderDelayHours: 0.25
+  ReferralFirstOrderHours: 0.5
+  OrdersFromHour: 7
+  OrdersUntilHour: 19
+  MaxOpenOrders: 4
+  ResponseHours: 3
+  MinLeadHours: 1
+  MaxLeadHours: 2
+  WindowHours: 2
+  LateGraceHours: 1
+  TravelLeadHours: 0.4
+  MinPriceFactor: 0.9
+  MaxPriceFactor: 1.1
+  MaxMarkup: 2
+  MarkupCurve: 1.5
+  BargainOrderBonus: 0.3
+  CounterCaution: 2.5
+  CounterHaggleWeight: 0.5
+  CounterLoyaltyWeight: 0.3
+  LoyaltyOnTimeDeal: 12
+  LoyaltyLateDeal: -5
+  LoyaltyMissedDeal: -15
+  LoyaltyDeclined: -1
+  LoyaltyIgnored: -3
+  VeryFreshShare: 0.8
+  VeryFreshTip: 0.15
+  FreshShare: 0.5
+  FreshTip: 0.05
+  SpecialMinLoyalty: 24
+  SpecialHoursBetween: 20
+  SpecialMinExtra: 1
+  SpecialMaxExtra: 3
+  SpecialMaxQuantity: 6
+  SpecialBudgetFactor: 2
+  SpecialBonusShare: 0.4
+  SpecialResponseHours: 4
+  SpecialFromHour: 11
+  SpecialUntilHour: 15.5
+  SpecialWindowHours: 3
+  LoyaltySpecialOnTime: 20
+  LoyaltySpecialMissed: -25
+  MeetingRadius: 5
+  SpookedHours: 0.4
+  WatcherRangeCalm: 6
+  WatcherRangeParanoid: 20
+  SpookCheckRadius: 12
+  ReminderShare: 0.5
+  HookPerPinch: 15
+  HookPerScoop: 25
+  HookedAt: 25
+  ScoopAt: 60
+  HookOrderBonus: 0.6
+  HookPriceEase: 0.6
+  HookLoyaltyShare: 0.5
+  CravingDays: 2
+  CravingLoyalty: -8
+  CravingDistrictHeat: 5
+  HookFadePerDay: 20
+  Peptides: {fileID: 11400000, guid: eeb755f70c384886b1eb08db81fc9e63, type: 2}
+  PeptideChance: 0.3
+  PeptideLoyaltyBonus: 0.35
+  PeptideBudgetShare: 1.6
+  MaxPeptideVials: 2
+  ArcThresholds: 1e0000003c0000005a000000
+  ArcMuscle: 000000000f00000023000000
+  SizeThresholds: 140000002d0000004b00000073000000

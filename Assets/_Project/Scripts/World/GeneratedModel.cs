@@ -1,0 +1,94 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ProteinUnderground.World
+{
+    // Keep generated meshes transient so scene reloads and play mode use the same artwork.
+    [ExecuteAlways, DisallowMultipleComponent]
+    public abstract class GeneratedModel : MonoBehaviour
+    {
+        readonly List<Object> assets = new();
+        readonly List<Renderer> placeholders = new();
+        protected Transform model;
+        private protected FarmMesh m;
+        protected abstract string[] PlaceholderNames { get; }
+        protected virtual float ModelScale => 1;
+        protected abstract void Sculpt();
+
+        protected void OnEnable()
+        {
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                UnityEditor.EditorApplication.delayCall += Build;
+                return;
+            }
+#endif
+            if (gameObject.scene.isLoaded) Build();
+        }
+
+        protected void Start()
+        {
+            if (Application.isPlaying) Build();
+        }
+
+        void Build()
+        {
+            if (!this || !isActiveAndEnabled || model || !gameObject.scene.isLoaded) return;
+            foreach (var part in PlaceholderNames)
+            {
+                var child = transform.Find(part);
+                if (!child) continue;
+                foreach (var renderer in child.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (renderer.forceRenderingOff) continue;
+                    renderer.forceRenderingOff = true;
+                    placeholders.Add(renderer);
+                }
+            }
+            model = new GameObject(name + " model") { hideFlags = HideFlags.DontSave }.transform;
+            model.SetParent(transform, false);
+            model.localScale = Vector3.one * ModelScale;
+            m = new FarmMesh(model, assets);
+            Sculpt();
+            m.Finish();
+            m = null;
+        }
+
+        protected void OnDisable()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.delayCall -= Build;
+#endif
+            ClearModel();
+        }
+
+        protected void RebuildModel()
+        {
+            ClearModel();
+            Build();
+        }
+
+        void ClearModel()
+        {
+            foreach (var r in placeholders) if (r) r.forceRenderingOff = false;
+            placeholders.Clear();
+            if (model)
+            {
+                model.gameObject.SetActive(false);
+                Release(model.gameObject);
+            }
+            model = null;
+            foreach (var asset in assets) Release(asset);
+            assets.Clear();
+        }
+
+        static void Release(Object obj)
+        {
+            if (!obj) return;
+            if (Application.isPlaying) Destroy(obj);
+            else DestroyImmediate(obj);
+        }
+
+    }
+}

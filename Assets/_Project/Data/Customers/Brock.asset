@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Brock
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: brock
+  DisplayName: Brock
+  Bio: Gym bro. Calls every meal 'a feast for the gains'. Has never skipped leg day. Has never been to leg day.
+  Color: {r: 0.95, g: 0.55, b: 0.15, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+  - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+  - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+  - {fileID: 11400000, guid: a11cdae037c94d3ba2840fc9595da75f, type: 2}
+  MinQuantity: 1
+  MaxQuantity: 3
+  BudgetPerOrder: 100
+  Paranoia: 0.15
+  HaggleTolerance: 0.7
+  RegimeLoyalty: 0.05
+  HomePosition: {x: -6, y: 0, z: 40}
+  KnownAtStart: 1
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 3e2b3a39c757ae84d80f15e1862bea45, type: 2}
+    LoyaltyThreshold: 30
+  - Customer: {fileID: 11400000, guid: ce9ba4410d87e47469795951a3b2779b, type: 2}
+    LoyaltyThreshold: 60
+  OrderLines:
+  - BRO. Need {amount}. ${price}. {spot}, {time}. Let's GROW.
+  - Bulk season. {amount} for ${price}? {spot}, {time}. Don't tell my mum.
+  SpecialLines:
+  - BRO. Leg day. The REAL one this time. I need {amount}. {spot}, {time}. ${price}, plus ${bonus} if you're on time. My legs are scared.
+  - Bro I challenged the whole gym. {amount}. ${price} + ${bonus} if it's on time. {spot}, {time}. Do NOT let me lose to Chad.
+  IntroLine: '{referrer} sent me. Heard you can get the good stuff.'
+  ThanksLine: Gains secured. You're a legend, bro.
+  AnnoyedLine: Bro. I waited. My pump is GONE.
+  LateLine: Late, bro. I did forty push-ups while I waited.
+  SpookedLine: Bro, someone's watching. Abort. ABORT.
+  CanRun: 1
+  RunnerSpeed: 0.45
+  RunnerStealth: 0.15
+  RunnerHonesty: 0.75
+  RunnerWage: 30
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1.2
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: Bro. BRO. Let me run for you. I need the cardio and you need the muscle. Literally.
+  RunnerQuirk: Strong, loud, impossible to miss. Carries anything.
+  ArcLines:
+  - 'Bro. Did leg day. My first one. Can''t feel anything below the belt. Worth it?'
+  - 'Bro, I found the old gym. Padlocked, but the squat rack''s still in there. It looked at me, bro.'
+  - 'BRO. Got a key. The underground gym is OPEN. The lads are telling everyone where they get their stuff.'
+  ArcGift: 2
+  ArcGiftAmount: 40
+  SizeLines:
+  - 'Bro, my mirror at home is too small now. Had to buy a second mirror. Bro, I''m in TWO mirrors.'
+  - 'Bro. Can''t fit through my front door sideways OR frontways. Going in through the garage like a car.'
+  - 'Bro, a Ministry van followed me for three streets. Then the officer rolled his window down and asked for my routine.'
+  - 'Bro. BRO. Did the juice thing. Benched the bench. Like, picked up the whole bench, with the bloke still on it. He said thanks.'

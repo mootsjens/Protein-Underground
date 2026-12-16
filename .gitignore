@@ -19,6 +19,7 @@
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.user
 *.userprefs
@@ -41,3 +42,12 @@ crashlytics-build.properties
 
 # Unity Multiplayer Play Mode clones
 /[Ll]ibrary/VP/
+
+# Playtest build: commit hash written at build time
+/[Aa]ssets/_Project/[Rr]esources/build_info.txt
+/[Aa]ssets/_Project/[Rr]esources/build_info.txt.meta
+/[Aa]ssets/_Project/[Rr]esources.meta
+
+# Optimiser by-products (made again by Tools/ArtPipeline/optimize_model.py)
+Art/Source/**/*_clean.blend
+*.blend1

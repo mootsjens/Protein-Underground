@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e83fabad6743a0d42b0936657669a488, type: 3}
+  m_Name: RegimeSettings
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Regime.RegimeSettings
+  Decrees:
+  - {fileID: 11400000, guid: 78adc91e1c8b61c4e8c288e9e0742deb, type: 2}
+  - {fileID: 11400000, guid: e22154b2b976dc946bbe139bee58a553, type: 2}
+  - {fileID: 11400000, guid: e6f27cba476027c4bbc881b59e96aeab, type: 2}
+  - {fileID: 11400000, guid: af15f6eabd04d9344a95ff0b2f7a1387, type: 2}
+  - {fileID: 11400000, guid: 74fa770d721cfba4ab99fa82791c943a, type: 2}
+  - {fileID: 11400000, guid: f4f20bd0a4e68644b80a546a2b18a3be, type: 2}
+  - {fileID: 11400000, guid: de1ed45ce4d24694a48a722e3fec6192, type: 2}
+  - {fileID: 11400000, guid: a26f5b6dd20f4d049dbcc11e9cb82d55, type: 2}
+  - {fileID: 11400000, guid: 48010fcdb58844dc9a33d877c6446d9b, type: 2}
+  - {fileID: 11400000, guid: 521ae96fc2d1415780b0bcdfeec9ac8f, type: 2}
+  - {fileID: 11400000, guid: e8da6b8e1ffe499482bf9b862bd43516, type: 2}
+  DecreeEveryDays: 3
+  MaxActive: 3
+  StreetEvents:
+  - Id: parade
+    Title: 'Kale Pride Parade'
+    Text: 'Reminder: the Kale Pride Parade is on today!! The Ministry wants ''maximum enthusiasm''. More officers out, but they''re busy waving flags.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 2
+    SuspicionMultiplier: 0.75
+    FineMultiplier: 1
+  - Id: drizzle
+    Title: 'Drizzle'
+    Text: 'It''s drizzling. The officers are all standing under the bakery awning again.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 0.7
+    FineMultiplier: 1
+  - Id: quota_day
+    Title: 'Quota Day'
+    Text: 'Last day of the month at the Ministry. Officers have quotas. Linda got fined for walking too confidently.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1.2
+    FineMultiplier: 1.75
+  - Id: rookies
+    Title: 'Rookie Training'
+    Text: 'The Ministry academy is doing street training today. Lots of nervous young officers. One of them searched a pigeon.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 1
+    SuspicionMultiplier: 1.3
+    FineMultiplier: 1
+  - Id: kale_sale
+    Title: 'Kale Sale'
+    Text: 'KALE SALE at the Co-op!! Everything green 40% off today. Fern looks exhausted.'
+    ProductEffects: []
+    CoverEffects:
+    - Cover: {fileID: 11400000, guid: 6be97ba6c5f9d6147805e60f92729074, type: 2}
+      FlagPerUseMultiplier: 1
+      PriceMultiplier: 0.6
+    - Cover: {fileID: 11400000, guid: bd3c74a06bb81b743bc8127ef228cd7f, type: 2}
+      FlagPerUseMultiplier: 1
+      PriceMultiplier: 0.6
+    - Cover: {fileID: 11400000, guid: 6135ac227ce15aa498aecc3339399071, type: 2}
+      FlagPerUseMultiplier: 1
+      PriceMultiplier: 0.6
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+  - Id: hen_strike
+    Title: 'Hen Strike'
+    Text: 'Granny Edda says her hens are on strike. Something about being photographed for the register. Eggs are scarce today.'
+    ProductEffects:
+    - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+      BuyPriceMultiplier: 1.4
+      DailyLimitChange: -1
+      SearchMultiplier: 1
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+  - Id: birthday
+    Title: 'Minister''s Birthday'
+    Text: 'It''s Minister Thyme''s birthday. Curfew is at 20:00 ''so the officers can go to the party''. There will be no cake. Cake is a gateway dessert.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: 20
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+  - Id: power_cut
+    Title: 'Power Cut'
+    Text: 'Power cut across the Burrows!! Everyone''s running generators and the officers'' radios are down. Can''t hear a thing.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 0.85
+    FineMultiplier: 1
+    NoiseMultiplier: 0.4
+    OrderChanceMultiplier: 1
+  - Id: rival_crew
+    Title: 'Rival Crew'
+    Text: 'There''s a new crew selling ''Muscle Milk'' out of a van by the school. Half the street bought some. It was just milk.'
+    ProductEffects: []
+    CoverEffects: []
+    CurfewHour: -1
+    ExtraOfficers: 0
+    SuspicionMultiplier: 1
+    FineMultiplier: 1
+    NoiseMultiplier: 1
+    OrderChanceMultiplier: 0.6
+  EventChance: 0.55
+  EventFirstDay: 2
+  EventSender: Burrows Residents
+  RepealRank: 2
+  RepealCost: 300
+  ClerkName: Clerk Parsnip
+  RepealText: 'Envelope received. The {decree} paperwork has been... misplaced. Don''t
+    write again until the next decree.'
+  ChancellorName: Chancellor Verdana Kale
+  BroadcastHeader: "MINISTRY OF NUTRITION \xB7 EMERGENCY BROADCAST"
+  DismissText: UNDERSTOOD, CHANCELLOR
+  Openings:
+  - Good morning, citizens. Please put down your eggs.
+  - Citizens! I come to you from my lettuce-lined office.
+  - Attention, Burrows. This broadcast is gluten-free and mandatory.
+  Closings:
+  - Stay weak. Stay compliant. Kale be with you.
+  - 'Remember: a hungry citizen is a peaceful citizen.'
+  - This message was brought to you by fibre.
+  DefaultSlogans:
+  - MEAT IS DEFEAT!
+  - 'STAY WEAK.
+
+    STAY COMPLIANT.'
+  - 'REAL CITIZENS
+
+    EAT THEIR GREENS!'
+  - 'ONE SCOOP TOO MANY
+
+    IS ONE SCOOP TOO FAR!'
+  - 'PROTEIN BUILDS
+
+    REBELLION!'
+  ArrestSloganThreshold: 2
+  ArrestSlogans:
+  - 'REPORT YOUR NEIGHBOUR.
+
+    THEY''D REPORT YOU.'
+  - 'ANOTHER SMUGGLER
+
+    COMPOSTED. GOOD JOB!'
+  HeatSloganThreshold: 50
+  HeatSlogans:
+  - 'REPORT THE
+
+    SMOOTHIE MAN!'
+  - 'SEEN A BICEP?
+
+    CALL THE MINISTRY.'
+  SloganGameMinutes: 10
