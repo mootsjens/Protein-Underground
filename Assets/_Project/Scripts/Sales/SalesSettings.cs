@@ -134,6 +134,27 @@ namespace ProteinUnderground.Sales
         [Tooltip("After the panic, the hook fades by this much each day without.")]
         [Range(1, 100)] public int HookFadePerDay = 20;
 
+        [Header("Rage: angry customers kick off (steroids)")]
+        [Tooltip("Chance per game hour that an Angry customer kicks off.")]
+        [Range(0f, 1f)] public float AngryOutburstPerHour = 0.05f;
+        [Tooltip("Chance per game hour that a Raging customer kicks off.")]
+        [Range(0f, 1f)] public float RagingOutburstPerHour = 0.3f;
+        [Tooltip("Game hours before the same customer can kick off again.")]
+        [Min(0f)] public float RageCooldownHours = 6f;
+        [Tooltip("How long an outburst lasts if nobody stops it (real seconds).")]
+        [Min(1f)] public float RageSeconds = 25f;
+        [Tooltip("They go for a Ministry billboard or an officer within this many metres.")]
+        [Min(0f)] public float RageTargetRadius = 30f;
+        [Tooltip("District heat for an outburst (twice this for punching an officer).")]
+        [Min(0f)] public float RageHeat = 4f;
+        [Tooltip("Patrolling or chasing officers within this many metres drop everything to break it up.")]
+        [Min(0f)] public float RageOfficerRadius = 40f;
+        [Min(0)] public int RageOfficersSent = 2;
+        [Tooltip("Seconds an officer stays at the scene taking statements after the fight is over.")]
+        [Min(0f)] public float RageStatementSeconds = 12f;
+        [Tooltip("Anger they let out in an outburst.")]
+        [Min(0f)] public float RageVent = 40f;
+
         [Header("Peptides: only ever bought on top of a protein order")]
         [Tooltip("The add-on product (Peptides). Empty: nobody asks for any.")]
         public ProductDefinition Peptides;

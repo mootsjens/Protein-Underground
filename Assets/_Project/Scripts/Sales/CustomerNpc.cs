@@ -30,6 +30,13 @@ namespace ProteinUnderground.Sales
 
         readonly NetworkVariable<int> m_MeetingOrderId = new NetworkVariable<int>();
         readonly NetworkVariable<bool> m_AtMeeting = new NetworkVariable<bool>();
+        // Steroids: kicking off in the street. Synced so every machine can show it.
+        readonly NetworkVariable<bool> m_Raging = new NetworkVariable<bool>();
+        Vector3 m_RageSpot;
+        float m_RageEndsAt;
+        float m_NextRageShuffle;
+        string m_NameText;
+        Color m_NameColor = Color.white;
 
         NavMeshAgent m_Agent;
         float m_NextThink;
@@ -39,6 +46,8 @@ namespace ProteinUnderground.Sales
 
         public int CustomerIndex => m_CustomerIndex;
         public bool IsAtMeeting => m_AtMeeting.Value;
+        /// <summary>Kicking off in the street right now (steroids). The hook for the rage visuals.</summary>
+        public bool IsRaging => m_Raging.Value;
         public int MeetingOrderId => m_MeetingOrderId.Value;
 
         public static CustomerNpc Find(int customerIndex) =>
@@ -63,7 +72,10 @@ namespace ProteinUnderground.Sales
             if (definition == null)
                 return;
             if (m_NameTag != null)
-                m_NameTag.text = definition.DisplayName;
+            {
+                m_NameTag.text = m_NameText = definition.DisplayName;
+                m_NameColor = m_NameTag.color;
+            }
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", definition.Color);
             foreach (var r in m_TintedRenderers)
@@ -97,6 +109,7 @@ namespace ProteinUnderground.Sales
 
         void Update()
         {
+            ShowRage();
             if (!IsServer || !IsSpawned || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
@@ -111,6 +124,14 @@ namespace ProteinUnderground.Sales
             if (Runners.RunnerDirector.ServerDrive(this, m_Agent))
             {
                 LeaveMeeting();
+                if (m_Raging.Value)
+                    ServerEndRage(false);
+                return;
+            }
+
+            if (m_Raging.Value)
+            {
+                ServerRage();
                 return;
             }
 
@@ -206,12 +227,78 @@ namespace ProteinUnderground.Sales
 
         static float FlatDistance(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
+        // ---------------------------------------------------------------- rage (steroids)
+
+        /// <summary>Host: free to kick off (not working for the crew, not waiting at a meeting, not already at it).</summary>
+        public bool ServerCanRage => IsServer && IsSpawned && !m_Raging.Value && !m_AtMeeting.Value && m_MeetingOrderId.Value == 0
+                                     && !Runners.RunnerDirector.IsEmployed(m_CustomerIndex) && m_Agent.isOnNavMesh;
+
+        /// <summary>Host: storm over to <paramref name="spot"/> (a billboard, an officer, or right here) and kick off for a while.</summary>
+        public bool ServerStartRage(Vector3 spot, float seconds)
+        {
+            if (!ServerCanRage)
+                return false;
+            m_RageSpot = spot;
+            m_RageEndsAt = Time.time + Mathf.Max(1f, seconds);
+            m_Raging.Value = true;
+            return true;
+        }
+
+        /// <summary>Host: an officer got to the fight.</summary>
+        public void ServerCaughtRaging()
+        {
+            if (IsServer && m_Raging.Value)
+                ServerEndRage(true);
+        }
+
+        void ServerRage()
+        {
+            if (Time.time >= m_RageEndsAt)
+            {
+                ServerEndRage(false);
+                return;
+            }
+            m_Agent.speed = k_WalkSpeed * 1.4f;
+            if (FlatDistance(transform.position, m_RageSpot) > 1.8f)
+            {
+                SetDestination(m_RageSpot);
+                return;
+            }
+            // At it: stomp about and swing at the thing.
+            if (Time.time < m_NextRageShuffle)
+                return;
+            m_NextRageShuffle = Time.time + Random.Range(0.6f, 1.4f);
+            SetDestination(m_RageSpot + new Vector3(Random.Range(-1.2f, 1.2f), 0f, Random.Range(-1.2f, 1.2f)));
+        }
+
+        void ServerEndRage(bool caught)
+        {
+            m_Raging.Value = false;
+            if (m_Agent.isOnNavMesh && m_Agent.hasPath)
+                m_Agent.ResetPath();
+            SalesDirector.Instance?.ServerRageEnded(m_CustomerIndex, caught);
+        }
+
+        /// <summary>A stand-in for the rage visuals: the name tag shouts, in red, and shakes a little.</summary>
+        void ShowRage()
+        {
+            if (m_NameTag == null || m_NameText == null)
+                return;
+            var raging = IsSpawned && m_Raging.Value;
+            var text = raging ? $"{m_NameText.ToUpperInvariant()}\nRAAAGH!" : m_NameText;
+            if (m_NameTag.text != text)
+            {
+                m_NameTag.text = text;
+                m_NameTag.color = raging ? new Color(1f, 0.25f, 0.2f) : m_NameColor;
+            }
+        }
+
         // ---------------------------------------------------------------- interaction (local)
 
         bool HasDealHere => m_AtMeeting.Value && m_MeetingOrderId.Value > 0 && CurrentOrder(out _);
 
         // Since 0.1.6 you can offer a customer something any time; at a meeting the button hands over the order instead.
-        public bool CanInteract => IsSpawned && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+        public bool CanInteract => IsSpawned && !m_Raging.Value && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
         public string OfferName => Definition?.DisplayName ?? "Customer";
         int IOfferTarget.CustomerIndex => m_CustomerIndex;

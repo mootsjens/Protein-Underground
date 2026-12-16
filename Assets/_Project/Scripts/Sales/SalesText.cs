@@ -68,6 +68,13 @@ namespace ProteinUnderground.Sales
                     if (message.Value < 0 || message.Value >= arc.Length)
                         return string.Empty;
                     return arc[message.Value] + (ArcRules.IsLast(message.Value, arc.Length) ? ArcRules.GiftLine(customer.ArcGift, customer.ArcGiftAmount) : string.Empty);
+                case MessageKind.Rage:
+                    switch ((RageTarget)message.Value)
+                    {
+                        case RageTarget.Officer: return "AN OFFICER TOLD ME TO \"CALM DOWN\". SO I CALMED HIM DOWN. INTO A HEDGE. Might need to lie low for a bit.";
+                        case RageTarget.Billboard: return "THE BILLBOARD SMILED AT ME. NOBODY SMILES AT ME. It's in pieces now. The cops are on their way, I can hear them.";
+                        default: return "I'M FINE. I'M SO FINE. I JUST YELLED AT A PIGEON FOR TEN MINUTES. Cops are coming over, which is a bit much.";
+                    }
                 case MessageKind.SizeBeat:
                     var size = customer.SizeLines ?? new string[0];
                     return message.Value >= 0 && message.Value < size.Length ? size[message.Value] : string.Empty;

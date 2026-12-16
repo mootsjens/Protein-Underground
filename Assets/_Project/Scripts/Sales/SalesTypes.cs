@@ -65,6 +65,8 @@ namespace ProteinUnderground.Sales
         ArcBeat,
         /// <summary>A regular has grown noticeably on your product and life is reacting. Value: the size step (0, 1, 2).</summary>
         SizeBeat,
+        /// <summary>Steroids: they kicked off in the street. Value: what they went for (<see cref="RageTarget"/>).</summary>
+        Rage,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>

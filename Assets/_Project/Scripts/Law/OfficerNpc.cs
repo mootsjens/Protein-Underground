@@ -13,6 +13,8 @@ namespace ProteinUnderground.Law
         Search,
         OffDuty,
         Post,
+        /// <summary>Breaking up a raging customer's fight (steroids): not watching anyone meanwhile.</summary>
+        Brawl,
     }
 
     /// <summary>
@@ -57,6 +59,11 @@ namespace ProteinUnderground.Law
         // 0.1.9: the runner (customer index) this officer is chasing or searching, or -1.
         int m_RunnerTarget = -1;
         readonly List<Runners.RunnerTarget> m_RunnerTargets = new List<Runners.RunnerTarget>();
+        // Steroids: the raging customer this officer is on his way to, and how long he stays after.
+        CustomerNpc m_Brawler;
+        Vector3 m_BrawlSpot;
+        float m_BrawlLeaveAt = float.MaxValue;
+        float m_StatementSeconds;
 
         public static IReadOnlyList<OfficerNpc> All => s_All;
         public string DisplayName => m_DisplayName;
@@ -190,7 +197,13 @@ namespace ProteinUnderground.Law
             {
                 var mode = m_Mode.Value;
                 var alert = m_Alert.Value;
-                if (mode == OfficerMode.Search)
+                if (mode == OfficerMode.Brawl)
+                {
+                    m_Indicator.text = "BREAK IT UP!";
+                    m_Indicator.color = new Color(0.55f, 0.75f, 1f);
+                    ShowAlertIcon(false, default, 0f, false);
+                }
+                else if (mode == OfficerMode.Search)
                 {
                     m_Indicator.text = "SEARCHING";
                     m_Indicator.color = new Color(1f, 0.85f, 0.3f);
@@ -269,7 +282,60 @@ namespace ProteinUnderground.Law
                     m_Agent.speed = settings.ChaseSpeed;
                     Chase(director, settings);
                     break;
+                case OfficerMode.Brawl:
+                    m_Agent.speed = settings.ChaseSpeed;
+                    Brawl(settings);
+                    break;
             }
+        }
+
+        // ---------------------------------------------------------------- breaking up fights (steroids)
+
+        /// <summary>Free to go: patrolling, or chasing a player (who gets away for now). Not searching, not on a post.</summary>
+        public bool CanRespondToBrawl => IsServer && IsSpawned && (m_Mode.Value == OfficerMode.Patrol
+                                         || (m_Mode.Value == OfficerMode.Chase && m_RunnerTarget < 0));
+
+        /// <summary>Host: drop everything and go and break up this customer's outburst.</summary>
+        public bool ServerRespondToBrawl(CustomerNpc brawler, float statementSeconds)
+        {
+            if (!CanRespondToBrawl || brawler == null)
+                return false;
+            if (m_Mode.Value == OfficerMode.Chase && m_Target != null)
+                m_Suspicion[m_Target.OwnerClientId] = 0.5f; // he'll remember you, though
+            m_Target = null;
+            m_Brawler = brawler;
+            m_BrawlSpot = brawler.transform.position;
+            m_BrawlLeaveAt = float.MaxValue;
+            m_StatementSeconds = statementSeconds;
+            SetAlert(0f);
+            m_Mode.Value = OfficerMode.Brawl;
+            return true;
+        }
+
+        void Brawl(HeatSettings settings)
+        {
+            if (m_Brawler != null && m_Brawler.IsRaging)
+            {
+                m_BrawlSpot = m_Brawler.transform.position;
+                if (FlatDistance(transform.position, m_BrawlSpot) <= settings.SearchDistance)
+                {
+                    m_Brawler.ServerCaughtRaging();
+                    m_BrawlLeaveAt = Time.time + m_StatementSeconds;
+                }
+                else
+                    GoTo(m_BrawlSpot, 0.3f);
+                return;
+            }
+            // It's over: take statements at the scene for a bit, then back to the beat.
+            if (m_BrawlLeaveAt == float.MaxValue)
+                m_BrawlLeaveAt = Time.time + m_StatementSeconds;
+            if (FlatDistance(transform.position, m_BrawlSpot) > settings.SearchDistance)
+                GoTo(m_BrawlSpot);
+            if (Time.time < m_BrawlLeaveAt)
+                return;
+            m_Brawler = null;
+            m_BrawlLeaveAt = float.MaxValue;
+            m_Mode.Value = OfficerMode.Patrol;
         }
 
         void Patrol()

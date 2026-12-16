@@ -290,6 +290,8 @@ namespace ProteinUnderground.Sales
                 var angerNow = AngerLevelOf(growth.AngerAt(now, rates));
                 if (angerNow != angerThen)
                     ServerBuyerAngerChanged?.Invoke(growth.Buyer, angerNow); // calming down
+                if (growth.IsCustomer && growth.Buyer < m_CustomerStates.Count)
+                    ServerMaybeRage(growth.Buyer, angerNow, now, hours);
                 districtHeat += BuyerGrowthRules.ConspicuousHeatPerHour(bonus, heat) * (float)hours;
 
                 if (UnityEngine.Random.value < BuyerGrowthRules.QuestionChance(bonus, hours, heat))
