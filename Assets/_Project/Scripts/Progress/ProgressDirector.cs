@@ -74,6 +74,8 @@ namespace ProteinUnderground.Progress
 
         readonly NetworkVariable<int> m_Reputation = new NetworkVariable<int>();
         readonly NetworkVariable<bool> m_MapleHeights = new NetworkVariable<bool>();
+        readonly NetworkVariable<bool> m_CrownPark = new NetworkVariable<bool>();
+        public static bool CrownParkOpen => Ready && Instance.m_CrownPark.Value;
         public static bool MapleHeightsOpen => Ready && Instance.m_MapleHeights.Value;
         readonly NetworkVariable<int> m_LoanOwed = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_LoanDueDay = new NetworkVariable<int>(7);
@@ -441,6 +443,11 @@ namespace ProteinUnderground.Progress
                 m_MapleHeights.Value = true;
                 CrewTextRpc("Big Ron", "Supplier! They opened the north gate for us. Follow Main Street up to Maple Heights. Look for the fountain.");
             }
+            if (!m_CrownPark.Value && ProgressRules.OpensCrownPark(after, false))
+            {
+                m_CrownPark.Value = true;
+                CrewTextRpc("Big Ron", "Kingpin! Crown Park just opened up. Take the east path by the Maple Heights fountain. Meet your new customers by the golden broccoli statue.");
+            }
             if (after > before)
                 RankUpRpc(after);
             if (m_Settings.Peptides != null && before < m_Settings.PeptidesRank && after >= m_Settings.PeptidesRank)
@@ -576,6 +583,7 @@ namespace ProteinUnderground.Progress
         {
             data.Reputation = m_Reputation.Value;
             data.MapleHeightsUnlocked = m_MapleHeights.Value;
+            data.CrownParkUnlocked = m_CrownPark.Value;
             data.LoanOwed = m_LoanOwed.Value;
             data.LoanDueDay = m_LoanDueDay.Value;
             data.LoanPaidOff = m_LoanPaidOff.Value;
@@ -596,7 +604,8 @@ namespace ProteinUnderground.Progress
             var due = data.LoanDueDay;
             ProgressRules.MigrateLoan(data.Version, GameClock.DayNumber(data.Time), m_Settings, ref owed, ref due);
             m_Reputation.Value = Math.Max(0, data.Reputation);
-            m_MapleHeights.Value = ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
+            m_CrownPark.Value = ProgressRules.OpensCrownPark(Rank, data.CrownParkUnlocked);
+            m_MapleHeights.Value = m_CrownPark.Value || ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
             m_ReputationAtDayStart = m_Reputation.Value;
             m_LoanOwed.Value = Math.Max(0, owed);
             m_LoanDueDay.Value = due;

@@ -89,7 +89,6 @@ namespace ProteinUnderground.Editor
                     Style(11,Skin.Peach,Hair.Bald,Silver,Eyes.Suspicious,Outfit.Hoodie,0x9C7651,Beard.Moustache,glasses:Glasses.RoundGlasses);
                     npc.seated=true;
                     break;
-                case "MinisterThyme": Style(4,Skin.Peach,Hair.SideSweep,Black,Eyes.RaisedBrow,Outfit.Tee,0x233B47,Beard.Moustache,Hat.Minister,height:1.13f); break;
                 default:
                     bool senior = npc.name=="Sergeant_Lentil";
                     bool raid = npc.name.StartsWith("RaidOfficer_");

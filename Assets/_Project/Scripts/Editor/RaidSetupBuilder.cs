@@ -186,6 +186,10 @@ namespace ProteinUnderground.Editor
             reach.center = new Vector3(0f, 1.1f, 0.1f); // up to eye height: he's sitting, you aren't
             reach.height = 2.3f;
             reach.radius = 0.5f;
+            // The trigger is for talking. This keeps the player out of him and his chair.
+            var solid = nigel.gameObject.AddComponent<BoxCollider>();
+            solid.center = new Vector3(0f, 0.75f, 0.05f);
+            solid.size = new Vector3(0.55f, 1.5f, 0.7f);
             // People walk round him.
             var obstacle = nigel.gameObject.AddComponent<NavMeshObstacle>();
             obstacle.center = new Vector3(0f, 0.8f, 0.1f);
@@ -199,11 +203,6 @@ namespace ProteinUnderground.Editor
             var uniform = HeatSetupBuilder.LoadOrCreateMaterial("GB_Officer", new Color(0.62f, 0.88f, 0.64f));
             var cap = HeatSetupBuilder.LoadOrCreateMaterial("GB_OfficerCap", new Color(0.18f, 0.42f, 0.24f));
             var badge = HeatSetupBuilder.LoadOrCreateMaterial("GB_OfficerBadge", new Color(0.98f, 0.85f, 0.25f));
-            var skin = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopSkin", new Color(0.9f, 0.75f, 0.62f));
-            var coat = HeatSetupBuilder.LoadOrCreateMaterial("Raid_ThymeCoat", new Color(0.16f, 0.3f, 0.2f));
-            var leaf = HeatSetupBuilder.LoadOrCreateMaterial("Raid_ThymeLeaf", new Color(0.42f, 0.72f, 0.32f));
-            var dark = HeatSetupBuilder.LoadOrCreateMaterial("Raid_Binoculars", new Color(0.14f, 0.14f, 0.16f));
-
             var squad = new GameObject("RaidSquad").transform;
             squad.SetParent(root, false);
             var members = new Transform[3];
@@ -211,20 +210,7 @@ namespace ProteinUnderground.Editor
             // Minister Basil Thyme: tall, thin, a long coat, a tall hat with a sprig in it, a thin moustache and a magnifying glass.
             var thyme = members[0] = new GameObject("MinisterThyme").transform;
             thyme.SetParent(squad, false);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Cylinder, "Coat", new Vector3(0f, 0.72f, 0f), new Vector3(0.52f, 0.66f, 0.44f), coat);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Capsule, "Chest", new Vector3(0f, 1.3f, 0f), new Vector3(0.46f, 0.42f, 0.36f), coat);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Cube, "Sash", new Vector3(0f, 1.25f, 0.19f), new Vector3(0.1f, 0.62f, 0.02f), badge).transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.86f, 0f), new Vector3(0.28f, 0.4f, 0.3f), skin);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Sphere, "Nose", new Vector3(0f, 1.87f, 0.18f), new Vector3(0.06f, 0.06f, 0.18f), skin);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Cube, "Moustache", new Vector3(0f, 1.79f, 0.15f), new Vector3(0.26f, 0.02f, 0.03f), dark);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Cylinder, "HatBrim", new Vector3(0f, 2.02f, 0f), new Vector3(0.5f, 0.015f, 0.5f), dark);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Cylinder, "Hat", new Vector3(0f, 2.2f, 0f), new Vector3(0.31f, 0.18f, 0.31f), coat);
-            for (var i = 0; i < 3; i++)
-                HeatSetupBuilder.Part(thyme, PrimitiveType.Sphere, "Sprig", new Vector3(0.16f, 2.2f + i * 0.11f, 0.06f), new Vector3(0.05f, 0.13f, 0.09f), leaf)
-                    .transform.localRotation = Quaternion.Euler(0f, 0f, -20f + i * 20f);
-            var glass = HeatSetupBuilder.Part(thyme, PrimitiveType.Cylinder, "Glass", new Vector3(0.36f, 1.35f, 0.3f), new Vector3(0.26f, 0.015f, 0.26f), badge);
-            glass.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            HeatSetupBuilder.Part(thyme, PrimitiveType.Cylinder, "GlassHandle", new Vector3(0.36f, 1.12f, 0.3f), new Vector3(0.04f, 0.12f, 0.04f), dark);
+            thyme.gameObject.AddComponent<World.MinisterThymeModel>();
             HeatSetupBuilder.Label(thyme, "MINISTER BASIL THYME", new Vector3(0f, 2.75f, 0f), 0.025f, new Color(1f, 0.85f, 0.5f)).gameObject.AddComponent<NameTag>();
 
             for (var i = 1; i < members.Length; i++)
@@ -239,7 +225,7 @@ namespace ProteinUnderground.Editor
             }
             foreach (var member in members)
             {
-                NpcRosterBuilder.Attach(member.gameObject);
+                if (member != thyme) NpcRosterBuilder.Attach(member.gameObject);
                 member.gameObject.SetActive(false);
             }
 

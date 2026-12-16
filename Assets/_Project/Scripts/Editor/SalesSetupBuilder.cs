@@ -303,6 +303,8 @@ namespace ProteinUnderground.Editor
             }
             var fountain = GameObject.Find("Greybox/Maple Heights/Fountain");
             if (fountain && fountain.TryGetComponent<MeetingSpot>(out var spotAtFountain)) spots.Add(spotAtFountain);
+            var monument = GameObject.Find("Greybox/Crown Park/Golden Broccoli");
+            if (monument && monument.TryGetComponent<MeetingSpot>(out var atMonument)) spots.Add(atMonument);
             return spots.ToArray();
         }
 
@@ -429,8 +431,10 @@ namespace ProteinUnderground.Editor
             go.transform.localPosition = position;
             go.transform.localScale = scale;
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
-            // Props are decoration: keep them out of the way of the NavMesh and customers.
-            Object.DestroyImmediate(go.GetComponent<Collider>());
+            // Solid for the player (the cube keeps its collider). Customers walk round it.
+            var obstacle = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            obstacle.carving = true;
             return go;
         }
 

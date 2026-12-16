@@ -32,6 +32,10 @@ namespace ProteinUnderground.Progress
         public static bool OpensMapleHeights(int rank, bool previouslyUnlocked) =>
             previouslyUnlocked || rank >= MapleHeightsRank;
 
+        public const int CrownParkRank = 4;
+        public static bool OpensCrownPark(int rank, bool previouslyUnlocked) =>
+            previouslyUnlocked || rank >= CrownParkRank;
+
         // ---------------------------------------------------------------- ranks
 
         /// <summary>Index of the highest rank whose threshold the reputation has reached (0 when there are no ranks).</summary>

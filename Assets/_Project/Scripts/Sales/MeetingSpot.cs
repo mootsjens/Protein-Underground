@@ -7,7 +7,9 @@ namespace ProteinUnderground.Sales
     {
         [SerializeField] string m_DisplayName = "Meeting spot";
         public bool requiresMapleHeights;
-        public bool Available => !requiresMapleHeights || Progress.ProgressDirector.MapleHeightsOpen;
+        public bool requiresCrownPark;
+        public bool Available => (!requiresMapleHeights || Progress.ProgressDirector.MapleHeightsOpen)
+            && (!requiresCrownPark || Progress.ProgressDirector.CrownParkOpen);
 
         public string DisplayName => m_DisplayName;
 

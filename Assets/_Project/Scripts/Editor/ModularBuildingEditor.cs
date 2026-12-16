@@ -84,7 +84,7 @@ namespace ProteinUnderground.Editor
                     break;
                 case 8:
                     Design(Street.Back|Street.Left,Frontage.Shops,Paint.Honey,Paint.Sage,Trim.Pine,Finish.Masonry,Skyline.Stepped,Glazing.Arched,Rooftop.WaterTower);
-                    b.coop=true; b.billboardSide=Street.Left; b.billboardOffset=-4.5f;
+                    BurrowsExpansionBuilder.MakeRoom(b);
                     break;
                 case 9: Design(Street.Back,Frontage.Workshops,Paint.Cranberry,Paint.Apricot,Trim.Navy,Finish.Timber,Skyline.Cornice,Glazing.Factory,Rooftop.Vents); break;
                 default: throw new System.ArgumentOutOfRangeException(nameof(index));

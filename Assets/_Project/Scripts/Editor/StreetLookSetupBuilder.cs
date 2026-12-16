@@ -317,28 +317,6 @@ namespace ProteinUnderground.Editor
             var fixedCount = 0;
             var board = Mat("CT_SignBoard", new Color(0.25f, 0.2f, 0.16f));
             var post = Mat("CT_SignPost", new Color(0.35f, 0.27f, 0.2f));
-            var cream = Mat("CT_SignCream", new Color(0.97f, 0.94f, 0.82f));
-
-            // The co-op's name and motto go flat on its shop front, on a cream board.
-            var coop = GameObject.Find("GreenLeafCoop");
-            if (coop != null)
-            {
-                foreach (var text in coop.GetComponentsInChildren<TextMesh>(true))
-                {
-                    if (text.transform.parent != coop.transform || (text.text != "GREEN LEAF CO-OP" && !text.text.StartsWith("Plants.")))
-                        continue;
-                    var tag = text.GetComponent<NameTag>();
-                    if (tag != null)
-                        Object.DestroyImmediate(tag);
-                    text.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // read from the street
-                    text.GetComponent<Renderer>().enabled = true;
-                    var big = text.text == "GREEN LEAF CO-OP";
-                    var plate = HeatSetupBuilder.Part(coop.transform, PrimitiveType.Cube, $"SignBoard_{(big ? "Name" : "Motto")}",
-                        text.transform.localPosition + new Vector3(0f, 0f, -0.06f), big ? new Vector3(5.2f, 0.75f, 0.05f) : new Vector3(3.6f, 0.36f, 0.05f), cream);
-                    plate.name = plate.name; // keeps the inspector tidy
-                    fixedCount++;
-                }
-            }
 
             // Free-standing flat signs (the town gate, Edda's farm gate, the fridge's joke): a board behind them, and posts
             // down to the ground when nothing holds them up.
@@ -372,8 +350,13 @@ namespace ProteinUnderground.Editor
                 {
                     foreach (var side in new[] { -1f, 1f })
                     {
-                        HeatSetupBuilder.Part(holder, PrimitiveType.Cylinder, "Post", new Vector3(side * (name.StartsWith("GRANNY") ? size.x * 0.5f + 0.05f : k_MainHalf + 0.5f), -bottom * 0.5f - (size.y + 0.25f) * 0.5f, 0.1f),
+                        var pole = HeatSetupBuilder.Part(holder, PrimitiveType.Cylinder, "Post", new Vector3(side * (name.StartsWith("GRANNY") ? size.x * 0.5f + 0.05f : k_MainHalf + 0.5f), -bottom * 0.5f - (size.y + 0.25f) * 0.5f, 0.1f),
                             new Vector3(0.16f, (t.position.y) * 0.5f, 0.16f), post);
+                        if (name.StartsWith("GRANNY"))
+                            continue; // EddaFarm hides these and brings its own gate posts
+                        var solid = pole.AddComponent<CapsuleCollider>();
+                        solid.radius = 0.5f;
+                        solid.height = 2f;
                     }
                 }
                 fixedCount++;

@@ -22,11 +22,6 @@ namespace ProteinUnderground.Editor
         const string k_LawFolder = "Assets/_Project/Data/Law";
         const string k_Root = "GreenLeafCoop";
 
-        // The co-op's shop front: on the face of the building east of Main Street, north of the cross street. Its local +z
-        // points out of the wall towards the street (west).
-        static readonly Vector3 k_ShopFront = new Vector3(7f, 0f, 35.5f); // just south of the REAL CITIZENS billboard
-        const float k_ShopYaw = -90f;
-
         internal const string OldTipStart = "Store-bought beats crate-bought.";
         const string k_Tip = "Don't buy the whole Green Leaf Co-op in one day: past 20 items Cashier Fern starts talking, and talk is heat. " +
                              "At the bench, scoop the tofu gently: go through the bottom and the eggs show.";
@@ -74,15 +69,13 @@ namespace ProteinUnderground.Editor
             SetGrocery(kaleCover, smoothie, kaleBag, 3);
 
             // ---- the shop
-            var old = GameObject.Find(k_Root);
-            if (old != null)
-                Object.DestroyImmediate(old);
+            var market = GameObject.Find(k_Root);
+            if (!market || !market.GetComponent<World.GreenLeafMarket>())
+                return "Grocery setup failed: the Green Leaf shop building is missing.";
             var director = Object.FindAnyObjectByType<DisguiseDirector>(FindObjectsInactive.Include);
             if (director == null)
                 return $"{benchReport} Grocery setup failed: no disguise director.";
-            var root = new GameObject(k_Root).transform;
-            root.SetPositionAndRotation(k_ShopFront, Quaternion.Euler(0f, k_ShopYaw, 0f));
-            BuildFront(root);
+            var root = market.transform;
             var counter = ShopSetupBuilder.BuildCounter(root);
 
             // ---- the director: settings, the counter, and the sinks (the whey-washing ones in the garage and kitchen)
@@ -135,25 +128,6 @@ namespace ProteinUnderground.Editor
             cover.Grocery = grocery;
             cover.StoreWrapper = storeWrapper;
             EditorUtility.SetDirty(cover);
-        }
-
-        static void BuildFront(Transform root)
-        {
-            var green = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopGreen", new Color(0.55f, 0.78f, 0.5f));
-            var cream = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopCream", new Color(0.96f, 0.94f, 0.85f));
-            var glass = HeatSetupBuilder.LoadOrCreateMaterial("GB_CoopGlass", new Color(0.25f, 0.35f, 0.35f));
-
-            // Shop front on the wall, a door, and a striped awning.
-            HeatSetupBuilder.Part(root, PrimitiveType.Cube, "Facade", new Vector3(0f, 2f, 0.05f), new Vector3(8.4f, 4f, 0.1f), green);
-            HeatSetupBuilder.Part(root, PrimitiveType.Cube, "Window", new Vector3(0f, 1.25f, 0.11f), new Vector3(2.6f, 2.3f, 0.02f), glass);
-            for (var i = 0; i < 7; i++)
-            {
-                var stripe = HeatSetupBuilder.Part(root, PrimitiveType.Cube, $"Awning_{i}", new Vector3(-3.6f + i * 1.2f, 3.05f, 0.85f),
-                    new Vector3(1.2f, 0.08f, 1.7f), i % 2 == 0 ? green : cream);
-                stripe.transform.localRotation = Quaternion.Euler(-14f, 0f, 0f);
-            }
-            Sign(root, "GREEN LEAF CO-OP", new Vector3(0f, 3.75f, 0.2f), 0.06f, new Color(0.15f, 0.4f, 0.15f));
-            Sign(root, "Plants. Peace. Compliance.", new Vector3(0f, 3.4f, 0.2f), 0.025f, new Color(0.2f, 0.35f, 0.2f));
         }
 
         internal static void Sign(Transform parent, string text, Vector3 position, float size, Color color)

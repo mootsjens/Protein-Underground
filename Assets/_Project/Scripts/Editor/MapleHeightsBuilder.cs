@@ -58,6 +58,7 @@ namespace ProteinUnderground.Editor
             so.FindProperty("m_Label").stringValue = "MAPLE HEIGHTS";
             so.FindProperty("m_Color").colorValue = new Color(1,.66f,.29f);
             so.ApplyModifiedPropertiesWithoutUndo();
+            EstateBuilder.Build(root,lettering);
             return district;
         }
 

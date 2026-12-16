@@ -186,6 +186,8 @@ namespace ProteinUnderground.World
                     r*new Vector3(0,1.6f,1.61f),r*new Vector3(0,.65f,1.85f));
             }
             Block(p+Vector3.up*.5f,new(5.37f,1,5.37f));
+            // The rim can be jumped onto, so the centrepiece needs its own volume.
+            Block(p+Vector3.up*1.7f,new(1.7f,1.4f,1.7f));
             m.Space(Vector3.zero);
         }
 
@@ -194,9 +196,20 @@ namespace ProteinUnderground.World
             foreach(int s in Sides)
             {
                 // A continuous boundary prevents approaching the locked district via the farm.
-                m.Box(new(26*s,1.86f,39.5f),new(.53f,3.72f,79.4f),Moss);
-                Block(new(26*s,2.6f,39.5f),new(.56f,5.2f,79.4f));
-                for(int i=0;i<16;i++) Tree(23.8f*s,2.7f+4.86f*i,i);
+                void Hedge(float start,float end)
+                {
+                    float mid=(start+end)/2;
+                    m.Box(new(26*s,1.86f,mid),new(.53f,3.72f,end-start),Moss);
+                    Block(new(26*s,2.6f,mid),new(.56f,5.2f,end-start));
+                }
+                if (s<0) Hedge(-.2f,79.2f);
+                else
+                {
+                    Hedge(-.2f,57.8f);
+                    Hedge(64.2f,79.2f);
+                }
+                for(int i=0;i<16;i++)
+                    if (s<0 || i!=12) Tree(23.8f*s,2.7f+4.86f*i,i);
                 for(int i=0;i<3;i++) Tree(s*7.86f,18.9f+18*i,i);
                 for(int i=0;i<4;i++) Lamp(s*5.47f,10+16*i);
                 m.Space(new(s*5.15f,0,58),s*-90);

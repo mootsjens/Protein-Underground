@@ -201,7 +201,8 @@ namespace ProteinUnderground.Raids
         static void Place(Transform member, Vector3 position, Vector3 direction, bool walking)
         {
             direction.y = 0f;
-            member.position = position + Vector3.up * (walking ? Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.06f : 0f);
+            // Thyme plants his own feet using distance travelled.
+            member.position = position + Vector3.up * (walking && !member.TryGetComponent<World.MinisterThymeModel>(out _) ? Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.06f : 0f);
             if (direction.sqrMagnitude > 0.001f)
                 member.rotation = Quaternion.Slerp(member.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-10f * Time.deltaTime));
         }

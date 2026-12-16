@@ -68,6 +68,7 @@ namespace ProteinUnderground.Editor
             BuildFarm(root.transform);
             BuildJail(root.transform);
             BuildSigns(root.transform);
+            BurrowsExpansionBuilder.Build(root.transform,s_TextMaterial);
             BuildSpawnPoints(root.transform);
             FrameMenuCamera();
 
@@ -300,7 +301,7 @@ namespace ProteinUnderground.Editor
 
             var north = Box(group, "Wall_N", new Vector3(0f, y, w), new Vector3(w * 2f + t, k_WallHeight, t), "Wall");
             MapleHeightsBuilder.Build(root, north, s_TextMaterial);
-            Box(group, "Wall_W", new Vector3(-w, y, 0f), new Vector3(t, k_WallHeight, w * 2f), "Wall");
+            Box(group, "Wall_W", new Vector3(-96f, y, 0f), new Vector3(t, k_WallHeight, w * 2f), "Wall");
 
             // East wall has a narrow gap in a chain-link section: the smuggler's shortcut.
             const float gap = 2.5f;
@@ -313,8 +314,8 @@ namespace ProteinUnderground.Editor
             var fenceHalf = (fenceLength - gap) * 0.5f;
             Box(fence, "Fence_S", new Vector3(w, 1.75f, fenceStart + fenceHalf * 0.5f), new Vector3(0.1f, 3.5f, fenceHalf), "Fence");
             Box(fence, "Fence_N", new Vector3(w, 1.75f, fenceEnd - fenceHalf * 0.5f), new Vector3(0.1f, 3.5f, fenceHalf), "Fence");
-            Box(fence, "BentPanel", new Vector3(w + 0.8f, 0.9f, k_FenceGapZ), new Vector3(0.1f, 1.8f, 2.2f), "Fence")
-                .transform.rotation = Quaternion.Euler(0f, 0f, -35f);
+            Box(fence, "BentPanel", new Vector3(w + 1.1f, 0.9f, k_FenceGapZ - gap * .5f), new Vector3(0.1f, 1.8f, 2.2f), "Fence")
+                .transform.rotation = Quaternion.Euler(0f, 90f, 0f);
             foreach (var z in new[] { fenceStart, fenceStart + fenceHalf, fenceEnd - fenceHalf, fenceEnd })
                 Box(fence, "Post", new Vector3(w, 1.9f, z), new Vector3(0.25f, 3.8f, 0.25f), "Wall");
 
@@ -332,6 +333,7 @@ namespace ProteinUnderground.Editor
             // Barrier arm across the road lane; the pedestrian lane beside it stays open.
             Box(checkpoint, "BarrierArm", new Vector3(-1.5f, 1.1f, -w - 1f), new Vector3(5.5f, 0.2f, 0.2f), "Barrier");
             Box(checkpoint, "BarrierPost", new Vector3(-4.3f, 0.6f, -w - 1f), new Vector3(0.4f, 1.2f, 0.4f), "Checkpoint");
+            group.gameObject.AddComponent<World.Outskirts>().Rebuild();
         }
 
         static void WallSpan(Transform parent, string name, Vector3 from, Vector3 to, float thickness)
@@ -456,7 +458,7 @@ namespace ProteinUnderground.Editor
             // Propaganda billboards facing the streets.
             Billboard(group, "MEAT IS DEFEAT!", new Vector3(-k_MainStreetHalfWidth - 1.6f, 0f, -12f), -90f);
             Billboard(group, "STAY WEAK.\nSTAY COMPLIANT.", new Vector3(-30f, 0f, k_CrossStreetZ[1] - k_CrossStreetHalfWidth - 1.6f), 180f);
-            Billboard(group, "REAL CITIZENS\nEAT THEIR GREENS!", new Vector3(k_MainStreetHalfWidth + 1.6f, 0f, 40f), 90f);
+            Billboard(group, "REAL CITIZENS\nEAT THEIR GREENS!", new Vector3(k_MainStreetHalfWidth + 1.6f, 0f, BurrowsExpansionBuilder.BillboardZ), 90f);
             Billboard(group, "ONE SCOOP TOO MANY\nIS ONE SCOOP TOO FAR!", new Vector3(-k_MainStreetHalfWidth - 1.6f, 0f, 45f), -90f);
         }
 

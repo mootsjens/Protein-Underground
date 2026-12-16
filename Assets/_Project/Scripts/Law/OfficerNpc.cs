@@ -63,7 +63,10 @@ namespace ProteinUnderground.Law
         readonly List<Runners.RunnerTarget> m_RunnerTargets = new List<Runners.RunnerTarget>();
         // Steroids: the raging customer this officer is on his way to, and how long he stays after.
         CustomerNpc m_Brawler;
-        float m_UpAt;
+        readonly NetworkVariable<double> m_FellAt = new();
+        readonly NetworkVariable<double> m_UpAt = new();
+        readonly NetworkVariable<Vector3> m_FallDirection = new();
+        Player.CharacterModel m_DownedModel;
         Vector3 m_BrawlSpot;
         float m_BrawlLeaveAt = float.MaxValue;
         float m_StatementSeconds;
@@ -71,7 +74,7 @@ namespace ProteinUnderground.Law
         public static IReadOnlyList<OfficerNpc> All => s_All;
         public string DisplayName => m_DisplayName;
         public OfficerMode Mode => m_Mode.Value;
-        public bool IsOnDuty => m_Mode.Value != OfficerMode.OffDuty;
+        public bool IsOnDuty => Mode != OfficerMode.OffDuty && Mode != OfficerMode.Down;
         public float Alert => m_Alert.Value;
 
         HeatSettings Settings => HeatDirector.Instance != null ? HeatDirector.Instance.Settings : null;
@@ -160,7 +163,17 @@ namespace ProteinUnderground.Law
         void OnModeChanged(OfficerMode previous, OfficerMode current) => ApplyTag();
 
         /// <summary>Off-duty officers wait inside the station and do not count as watchers.</summary>
-        void ApplyTag() => gameObject.tag = m_Mode.Value == OfficerMode.OffDuty ? "Untagged" : CustomerNpc.WatcherTag;
+        void ApplyTag()
+        {
+            gameObject.tag = IsOnDuty ? CustomerNpc.WatcherTag : "Untagged";
+            // Keep the navigation root upright. The fallen body must let the player pass.
+            GetComponent<CapsuleCollider>().isTrigger = Mode == OfficerMode.Down;
+            if (Mode != OfficerMode.Down && m_DownedModel)
+            {
+                m_DownedModel.EndOfficerFall();
+                m_DownedModel = null;
+            }
+        }
 
         // ---------------------------------------------------------------- shared helpers
 
@@ -196,6 +209,14 @@ namespace ProteinUnderground.Law
 
         void Update()
         {
+            if (IsSpawned && Mode == OfficerMode.Down)
+            {
+                double now = NetworkManager.ServerTime.Time;
+                if (!m_DownedModel) m_DownedModel = GetComponentInChildren<Player.CharacterModel>();
+                if (m_DownedModel)
+                    m_DownedModel.OfficerFall(m_FallDirection.Value, (float)(now - m_FellAt.Value), (float)(m_UpAt.Value - now));
+                if (IsServer && now >= m_UpAt.Value) GetUp();
+            }
             if (m_Indicator != null)
             {
                 var mode = m_Mode.Value;
@@ -295,10 +316,6 @@ namespace ProteinUnderground.Law
                     m_Agent.speed = settings.ChaseSpeed;
                     Brawl(settings);
                     break;
-                case OfficerMode.Down:
-                    if (Time.time >= m_UpAt)
-                        GetUp();
-                    break;
             }
         }
 
@@ -315,7 +332,12 @@ namespace ProteinUnderground.Law
             m_Target = null;
             m_RunnerTarget = -1;
             m_Brawler = null;
-            m_UpAt = Time.time + seconds;
+            ReleasePatrol();
+            var away = by ? transform.position - by.transform.position : -transform.forward;
+            away.y = 0;
+            m_FallDirection.Value = away.sqrMagnitude > .001f ? away.normalized : -transform.forward;
+            m_FellAt.Value = NetworkManager.ServerTime.Time;
+            m_UpAt.Value = m_FellAt.Value + seconds;
             if (m_Agent.isOnNavMesh)
             {
                 if (m_Agent.hasPath)
@@ -324,15 +346,12 @@ namespace ProteinUnderground.Law
                 m_Agent.isStopped = true;
             }
             m_Agent.updateRotation = false;
-            // A stand-in for a proper fall: tipped onto his back.
-            transform.rotation = Quaternion.Euler(-80f, transform.eulerAngles.y, 0f);
             SetAlert(0f);
             m_Mode.Value = OfficerMode.Down;
         }
 
         void GetUp()
         {
-            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             m_Agent.updateRotation = true;
             if (m_Agent.isOnNavMesh)
                 m_Agent.isStopped = false;

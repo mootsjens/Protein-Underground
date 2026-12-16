@@ -272,7 +272,7 @@ namespace ProteinUnderground.Law
 
         public bool ServerStartSearch(PlayerHeat target, OfficerNpc officer, SearchKind kind, bool permit = false)
         {
-            if (!IsServer || target == null || officer == null || target.IsBusy || IsSearching(officer))
+            if (!IsServer || target == null || officer == null || !officer.IsOnDuty || target.IsBusy || IsSearching(officer))
                 return false;
             // Out of control with rage: whoever grabs them hits the floor instead.
             var rage = target.GetComponent<Gains.PlayerMuscle>();

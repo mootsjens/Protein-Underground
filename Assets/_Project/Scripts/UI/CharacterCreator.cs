@@ -22,7 +22,7 @@ namespace ProteinUnderground.UI
         bool m_CloseUp;
 #if UNITY_EDITOR
         readonly VisualElement m_TestPanel = new VisualElement();
-        readonly SliderInt m_TestStrength = new SliderInt(0, 100);
+        readonly SliderInt m_TestStrength = new SliderInt(0, 150);
         FlexPose m_TestPose;
 #endif
         int m_DragPointer = -1;
@@ -106,8 +106,10 @@ namespace ProteinUnderground.UI
             m_Preview.parent.Add(m_TestPanel);
             m_TestStrength.RegisterValueChangedCallback(evt =>
             {
-                caption.text = $"Strength preview · {evt.newValue}%";
-                m_Model.SetPhysique(evt.newValue / 100f);
+                caption.text = evt.newValue > 100
+                    ? $"Strength preview · {evt.newValue}% (juiced)"
+                    : $"Strength preview · {evt.newValue}%";
+                PreviewStrength();
             });
 #endif
             FramePreview();
@@ -195,6 +197,14 @@ namespace ProteinUnderground.UI
             m_Camera.transform.localPosition = new Vector3(0, m_CloseUp ? 1.58f : .91f, 3);
         }
 
+#if UNITY_EDITOR
+        void PreviewStrength()
+        {
+            m_Model.SetPhysique(m_TestStrength.value / 100f);
+            m_Model.SetOvergrowth(Mathf.InverseLerp(100, m_TestStrength.highValue, m_TestStrength.value));
+        }
+#endif
+
         void Rebuild()
         {
             var rotation = Quaternion.identity;
@@ -207,7 +217,7 @@ namespace ProteinUnderground.UI
             m_Model = CharacterModel.Create(m_Stage.transform, m_Material, m_Look);
             m_Model.transform.localRotation = rotation;
 #if UNITY_EDITOR
-            m_Model.SetPhysique(m_TestStrength.value / 100f);
+            PreviewStrength();
             m_Model.Pose = m_TestPose;
 #endif
         }

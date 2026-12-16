@@ -61,6 +61,7 @@ namespace ProteinUnderground.Days
         // Progress (version 3).
         public int Reputation;
         public bool MapleHeightsUnlocked;
+        public bool CrownParkUnlocked;
         public int LoanOwed;
         public int LoanDueDay;
         public bool LoanPaidOff;

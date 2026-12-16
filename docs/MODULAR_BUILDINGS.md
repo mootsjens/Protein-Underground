@@ -1,0 +1,25 @@
+# Burrows buildings
+
+![Main Street in Burrows](images/burrows.png)
+
+Use **Protein Underground → Houses → Add Modular Building** in Unity. Place the root at ground level and select the faces that border a street. Front is local +Z and right is local +X. Pick shops, apartments, workshops or a mix. The remaining elevations face service lanes.
+
+**Shuffle architecture** changes the palette, windows, roof and finishes. It keeps the lot dimensions and frontage type. The ten original lots are under **Greybox → Blocks**. Keep the billboard offsets when restyling them. Building_08 now occupies only the northern part of its lot so the co-op has room on Main Street. Rebake navigation if you move or resize a lot.
+
+## Willow Green
+
+Follow either cross street west to Willow Lane. The park between the two junctions has a phone map pin, a duck pond and a walkable bandstand. The four homes flanking it use the regular Modular House component. They are closed exterior sets.
+
+![Willow Green](images/willow-overview.png)
+![Willow Lane](images/willow-lane.png)
+
+## Green Leaf Co-op
+
+The Main Street map pin marks the entrance. Walk down the central aisle to shop with Fern. The displays are decorative. The shell, shelves, lighting and signs come from GreenLeafMarket on Greybox/GreenLeafCoop. Keep CashierFern under that root so the checkout trigger and the counter move together.
+
+![Green Leaf storefront](images/green-leaf.png)
+![Green Leaf checkout](images/green-leaf-inside.png)
+
+BurrowsExpansionBuilder places both sites during a greybox rebuild. The garage, lock-up and detention wing use separate Town Exterior components.
+
+![Garage and Lock-Up 7](images/burrows-garage.png)

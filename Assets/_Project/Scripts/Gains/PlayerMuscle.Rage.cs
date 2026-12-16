@@ -132,11 +132,33 @@ namespace ProteinUnderground.Gains
             ControlRpc(false, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
         }
 
+        // Movement is owner-authoritative. Only report an actual contact while moving into the officer.
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (!IsOwner || !IsOutOfControl || !hit.collider.TryGetComponent<OfficerNpc>(out var officer)
+                || !officer.IsSpawned || !officer.IsOnDuty || officer.Mode == OfficerMode.Search) return;
+            var travel = Vector3.ProjectOnPlane(hit.moveDirection, Vector3.up);
+            if (Vector3.Dot(travel, hit.normal) < -.15f)
+                OfficerContactRpc(officer.NetworkObject);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void OfficerContactRpc(NetworkObjectReference reference)
+        {
+            if (!IsOutOfControl || IsTraining || !reference.TryGet(out var target)
+                || !target.TryGetComponent<OfficerNpc>(out var officer) || officer.Mode == OfficerMode.Search
+                || !officer.IsOnDuty || !TryGetComponent<PlayerHeat>(out var heat) || heat.IsBusy) return;
+            // Allow a short lead for the owner's interpolated position on the host.
+            var delta = officer.transform.position - transform.position;
+            if (Mathf.Abs(delta.y) > 1.6f || delta.sqrMagnitude > 2.25f * 2.25f) return;
+            ServerKnockedDown(officer);
+        }
+
         /// <summary>Host: an officer tried to stop this player while they're out of control.</summary>
         public void ServerKnockedDown(OfficerNpc officer)
         {
             var s = Settings;
-            if (!IsServer || s == null || officer == null)
+            if (!IsServer || !IsOutOfControl || s == null || officer == null || !officer.IsOnDuty)
                 return;
             officer.ServerKnockDown(s.KnockdownSeconds, GetComponent<PlayerHeat>());
             HeatDirector.Instance?.ServerAddDistrictHeat(s.KnockdownHeat);

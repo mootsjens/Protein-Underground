@@ -83,6 +83,23 @@ namespace ProteinUnderground.World
             owned.Clear();
         }
 
+        // Collision for the pieces that have no greybox original underneath.
+        void Block(Vector3 center, Vector3 size, bool avoid = false)
+        {
+            var box = art.AddComponent<BoxCollider>();
+            box.center = center;
+            box.size = size;
+            if (!avoid || !Application.isPlaying) return;
+            // The baked navigation does not know about these, so carve them out while playing.
+            var go = new GameObject("Farm obstacle") { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(art.transform, false);
+            go.transform.localPosition = center;
+            var obstacle = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            obstacle.size = size;
+            obstacle.carving = true;
+        }
+
         static void Release(Object item)
         {
             if (item == null) return;
@@ -211,6 +228,7 @@ namespace ProteinUnderground.World
                 float x = 2.5f + 1.59f * s;
                 m.Box(new(x, 1.46f, 1.69f), new(.18f, 2.76f, .18f), Ivory);
                 m.Box(new(x, .45f, 1.69f), new(.33f, .7f, .33f), Pine);
+                Block(new(20 + x, 1.42f, -136.31f), new(.3f, 2.84f, .3f), true);
                 m.Box(new(x, .79f, 1.69f), new(.4f, .13f, .4f), Sage);
                 m.Box(new(x - s * .27f, 2.43f, 1.69f), new(.13f, .88f, .16f), Cream, .025f, new(0, 0, s * 45));
             }
@@ -290,6 +308,7 @@ namespace ProteinUnderground.World
                 m.Box(new(0, 5.33f, .12f), new(14, .25f, .21f), Ivory);
                 m.Box(new(0, .26f, .12f), new(14, .5f, .18f), Stone);
                 BarnDoors(0, 2.56f, 5.2f, 5);
+                Block(new(40, 2.6f, -144 + s * 5.22f), new(5.56f, 5.2f, .48f));
                 BarnDoors(0, 7.2f, 3.14f, 2.78f);
                 RoundWindow(0, 9.88f, .77f);
                 foreach (int edge in new[] { -1, 1 })
@@ -534,6 +553,7 @@ namespace ProteinUnderground.World
                 float x = side * 3.05f;
                 m.Box(new(x, -1.05f, -.35f), new(.29f, 3.15f, .32f), Wood, .047f);
                 m.Box(new(x, -2.34f, -.35f), new(.48f, .64f, .52f), Stone, .075f);
+                Block(new(30 + x, 1.56f, -129.35f), new(.36f, 3.12f, .38f), true);
                 m.Box(new(x - .36f * side, -.99f, -.34f), new(.16f, 1.2f, .21f), Oak, .03f, new(0, 0, side * 45));
                 Lantern(new(x, -1, -.02f));
                 m.Oval(new(side * 2.69f, 0, -.004f), new(.145f, .21f, .045f), Ivory, 14);
@@ -610,6 +630,7 @@ namespace ProteinUnderground.World
         void Tree(Vector3 p, float size)
         {
             m.Space(p, Range(0, 360));
+            Block(p + Vector3.up * (2 * size), new Vector3(.69f, 4, .69f) * size, true);
             m.Box(new(0, 1.89f * size, 0), new Vector3(.69f, 4.2f, .69f) * size, Wood, .26f, new(0,0,5));
             foreach (int s in new[] { -1, 1 })
                 m.Box(new Vector3(s * .67f, 3.01f, 0) * size, new Vector3(.39f, 2.38f, .41f) * size, Wood, .12f, new(0, 0, -42 * s));

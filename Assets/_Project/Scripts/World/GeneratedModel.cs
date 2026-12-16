@@ -40,11 +40,7 @@ namespace ProteinUnderground.World
                 var child = transform.Find(part);
                 if (!child) continue;
                 foreach (var renderer in child.GetComponentsInChildren<MeshRenderer>(true))
-                {
-                    if (renderer.forceRenderingOff) continue;
-                    renderer.forceRenderingOff = true;
-                    placeholders.Add(renderer);
-                }
+                    HidePlaceholder(renderer);
             }
             model = new GameObject(name + " model") { hideFlags = HideFlags.DontSave }.transform;
             model.SetParent(transform, false);
@@ -53,6 +49,13 @@ namespace ProteinUnderground.World
             Sculpt();
             m.Finish();
             m = null;
+        }
+
+        protected void HidePlaceholder(Renderer renderer)
+        {
+            if (!renderer || renderer.forceRenderingOff) return;
+            renderer.forceRenderingOff = true;
+            placeholders.Add(renderer);
         }
 
         protected void OnDisable()

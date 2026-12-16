@@ -69,16 +69,12 @@ namespace ProteinUnderground.Player
 
         // ------------------------------------------------------------------ past the max (steroids)
 
-        /// <summary>How far stretched past the full-size body the stand-in look goes at full overgrowth (0.3 = 30% further).
-        /// Replace with the real juiced visuals; set to 0 to switch the stand-in off.</summary>
-        public static float OvergrowthStretch = 0.3f;
-
         float m_Overgrowth;
 
         /// <summary>How far past the muscle maximum this character is: 0 at or below it, 1 at the juiced limit (steroids).</summary>
         public float Overgrowth => m_Overgrowth;
 
-        /// <summary>Fires on this model when its overgrowth changes: the hook for the juiced visuals (veins, a bigger rig, glow).</summary>
+        /// <summary>Fires on this model when its overgrowth changes: the value is normalized to the configured extra range.</summary>
         public event System.Action<float> OvergrowthChanged;
 
         public void SetOvergrowth(float amount)
@@ -91,10 +87,10 @@ namespace ProteinUnderground.Player
             OvergrowthChanged?.Invoke(amount);
         }
 
-        /// <summary>The body's growth: physique from 0 to 1, and past full size while juiced (the stand-in stretches the same shapes further).</summary>
+        // Clothing and joint positions follow the broader frame. Bare arms have their own sculpt.
         void ApplyGrowth()
         {
-            var t = m_Physique + m_Overgrowth * Mathf.Max(0f, OvergrowthStretch);
+            var t = m_Physique + .48f * m_Overgrowth;
             foreach (var apply in m_Growth)
                 apply(t);
         }
@@ -270,10 +266,21 @@ namespace ProteinUnderground.Player
                 var mesh = joint == null ? part.GetComponent<MeshFilter>().sharedMesh
                     : part.GetComponent<SkinnedMeshRenderer>().sharedMesh;
                 var buffer = new Vector3[vertices.Length];
+                // Deepen the separation of the pecs without inflating the waist or the collar.
+                bool chest = System.Array.Exists(rings, r => r.Chest > 0);
                 m_Growth.Add(t =>
                 {
                     for (int i = 0; i < buffer.Length; i++)
+                    {
                         buffer[i] = Vector3.LerpUnclamped(vertices[i], target[i], t);
+                        if (!chest || m_Overgrowth <= 0) continue;
+                        var ring = rings[i / sides];
+                        float front = (vertices[i].z-ring.Z)/ring.Depth;
+                        if (front <= 0 || ring.Chest <= 0) continue;
+                        float lateral = Mathf.Abs(vertices[i].x-ring.X)/ring.Width;
+                        float relief = Mathf.Sin(lateral*Mathf.PI) - .42f*Mathf.Exp(-80*lateral*lateral);
+                        buffer[i].z += m_Overgrowth * ring.Chest * front * relief * .52f;
+                    }
                     mesh.vertices = buffer;
                     mesh.RecalculateNormals();
                     mesh.RecalculateBounds();
@@ -333,7 +340,7 @@ namespace ProteinUnderground.Player
             Shape(m_UpperBody, "Neck", m_Skin, new(.075f, 1.292f, .065f, maxW: 0.102f, maxD: 0.087f),
                 new(.049f, 1.343f, .046f, maxW: 0.083f, maxD: 0.076f),
                 new(.04f, 1.394f, .041f, maxW: 0.062f, maxD: 0.06f), new(.047f, 1.492f, .048f, maxW: 0.047f, maxD: 0.048f));
-            Shape(m_UpperBody, "Shirt", shirt, new(.136f, .881f, .092f, maxW: 0.164f, maxD: 0.111f),
+            var torso = Shape(m_UpperBody, "Shirt", shirt, new(.136f, .881f, .092f, maxW: 0.164f, maxD: 0.111f),
                 new(.134f, .91f, .092f, maxW: 0.158f, maxD: 0.11f),
                 new(.129f, .929f, .088f, .003f, maxW: 0.156f, maxD: 0.107f),
                 new(.133f, .942f, .093f, -.002f, maxW: 0.155f, maxD: 0.11f),
@@ -374,9 +381,10 @@ namespace ProteinUnderground.Player
                     var max = height < 1 ? .155f : height < 1.1f ? .15f : height < 1.2f ? .19f : .242f;
                     var depth = height < 1.1f ? .113f : height < 1.2f ? .13f : .15f;
                     var pec = height > 1.2f ? .031f : 0;
-                    Shape(m_UpperBody, "Stripe", Denim,
+                    var stripe = Shape(m_UpperBody, "Stripe", Denim,
                         new(width, height, .098f, maxW: max, maxD: depth, chest: pec),
                         new(width + .006f, height + .032f, .098f, maxW: max + .018f, maxD: depth, chest: pec));
+                    FitStripe(torso, stripe);
                 }
             }
             for (var i = 0; i < 2; i++)
@@ -394,7 +402,8 @@ namespace ProteinUnderground.Player
             var longSleeve = outfit == 2;
             var fabric = longSleeve ? shirt : m_Skin;
             var elbow = m_Elbows[index] = Pivot(arm, "Elbow", new(0, -.279f, -.027f));
-            var armMesh = Shape(arm, elbow, "Forearm and upper arm", fabric,
+            var contour = new Ring[]
+            {
                 new(.024f, -.537f, .023f, .023f * side, .022f, maxW: 0.027f, maxD: 0.026f),
                 new(.021f, -.505f, .022f, .02f * side, .018f, maxW: 0.029f, maxD: 0.029f),
                 new(.031f, -.39f, .033f, .012f * side, .002f, maxW: 0.051f, maxD: 0.054f),
@@ -408,7 +417,9 @@ namespace ProteinUnderground.Player
                 new(.042f, -.068f, .046f, maxW: 0.08f, maxD: 0.084f),
                 new(.047f, -.01f, .049f, maxW: 0.093f, maxD: 0.095f),
                 new(.035f, .026f, .039f, maxW: 0.076f, maxD: 0.078f, rise: 0.015f),
-                new(.013f, .04f, .02f, maxW: 0.024f, maxD: 0.036f, rise: 0.03f));
+                new(.013f, .04f, .02f, maxW: 0.024f, maxD: 0.036f, rise: 0.03f)
+            };
+            var armMesh = Shape(arm, elbow, "Forearm and upper arm", fabric, contour);
             m_Biceps[index] = armMesh.GetComponent<SkinnedMeshRenderer>();
             var mesh = m_Biceps[index].sharedMesh;
             var peak = mesh.vertices;
@@ -420,6 +431,7 @@ namespace ProteinUnderground.Player
                 peak[i] = Vector3.forward * (.022f * bulge * Mathf.InverseLerp(-.012f, .028f, v.z));
             }
             mesh.AddBlendShapeFrame("Flex", 100, peak, null, null);
+            if (!longSleeve) RegisterArmDetail(index,side,contour,outfit==1);
             if (outfit != 1)
             {
                 Shape(arm, "Set-in sleeve", shirt, new(.055f, -.136f, .059f, maxW: 0.081f, maxD: 0.094f),
@@ -780,6 +792,7 @@ namespace ProteinUnderground.Player
                 Mathf.Sin(time * .72f) * 1.2f + swing * m_Swing * 4 - turn * .6f, -.5f - 4 * m_PoseWeights.z);
             if (m_Seated) SeatPose();
             ApplyPatrolPose();
+            if (m_OfficerDown) PoseDownedOfficer();
         }
     }
 }

@@ -95,7 +95,7 @@ namespace ProteinUnderground.Editor
             return old.Count;
         }
 
-        /// <summary>Cashier Fern behind a counter in front of the window. Her local +z points at the street.</summary>
+        /// <summary>Cashier Fern at the rear of the shop. Her local +z points at the street.</summary>
         internal static Transform BuildCounter(Transform coop)
         {
             foreach (var name in new[] { k_Counter, "Counter" })
@@ -113,7 +113,7 @@ namespace ProteinUnderground.Editor
 
             var fern = new GameObject(k_Counter).transform;
             fern.SetParent(coop, false);
-            fern.localPosition = new Vector3(0f, 0f, 0.5f);
+            fern.localPosition = World.GreenLeafMarket.Cashier;
             HeatSetupBuilder.Part(fern, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.85f, 0f), new Vector3(0.5f, 0.85f, 0.4f), apron);
             HeatSetupBuilder.Part(fern, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.85f, 0f), new Vector3(0.32f, 0.36f, 0.32f), skin);
             HeatSetupBuilder.Part(fern, PrimitiveType.Cube, "Badge", new Vector3(0f, 1.25f, 0.21f), new Vector3(0.12f, 0.06f, 0.01f), cream);

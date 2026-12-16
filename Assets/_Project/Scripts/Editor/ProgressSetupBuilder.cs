@@ -276,7 +276,7 @@ namespace ProteinUnderground.Editor
                 {
                     Name = "Kingpin", Threshold = 1000,
                     Slogan = "A STRONG CITIZEN IS A SUSPICIOUS CITIZEN!\n(You are extremely suspicious.)",
-                    Unlocks = "A fourth runner\nMinister Thyme's personal attention",
+                    Unlocks = "A fourth runner\nCrown Park estates and Golden Broccoli deliveries east of Maple Square\nMinister Thyme's personal attention",
                 },
                 new RankDefinition
                 {
@@ -500,6 +500,7 @@ namespace ProteinUnderground.Editor
             sign.transform.localRotation = Quaternion.Euler(0f, 90f, 0f); // painted on the west side
             var yard = HeatSetupBuilder.Label(root, "OLD RAIL YARD", new Vector3(72f, 3.2f, 40f), 0.05f, new Color(1f, 0.92f, 0.6f));
             yard.gameObject.AddComponent<NameTag>();
+            root.gameObject.AddComponent<World.RailYard>();
         }
 
         static void Solid(Transform parent, string name, Vector3 position, Vector3 size, Material material)

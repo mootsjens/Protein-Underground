@@ -55,7 +55,7 @@ namespace ProteinUnderground.Law
 
         void ReleasePatrol()
         {
-            if (m_HoldingPatrol && m_Agent && m_Agent.isOnNavMesh && Mode != OfficerMode.Search)
+            if (m_HoldingPatrol && m_Agent && m_Agent.isOnNavMesh && Mode != OfficerMode.Search && Mode != OfficerMode.Down)
                 m_Agent.isStopped = false;
             m_HoldingPatrol = false;
             CancelReaction();
