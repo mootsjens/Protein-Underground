@@ -83,6 +83,6 @@ namespace ProteinUnderground.Regime
 
         /// <summary>The morning text: what's going on, then what it means, in brackets.</summary>
         public static string Announcement(StreetEvent e, float normalCurfew) =>
-            e == null ? string.Empty : $"{e.Text}\n({string.Join(" · ", RegimeRules.Describe(e.AsDecree(), normalCurfew))})";
+            e == null ? string.Empty : $"{e.Text}\n({string.Join(" · ", RegimeModifiers.Describe(e.AsDecree(), normalCurfew))})";
     }
 }

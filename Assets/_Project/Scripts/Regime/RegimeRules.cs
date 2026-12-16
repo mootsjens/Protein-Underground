@@ -137,6 +137,20 @@ namespace ProteinUnderground.Regime
             return false;
         }
 
+        /// <summary>Whether Clerk Parsnip will lose a decree's paperwork (0.1.33): once per decree, for a price, from a rank.</summary>
+        public static RepealResult CheckRepeal(bool usedSinceLastDecree, int rank, int minRank, bool isActive, int cash, int cost)
+        {
+            if (rank < minRank)
+                return RepealResult.RankTooLow;
+            if (!isActive)
+                return RepealResult.NotActive;
+            if (usedSinceLastDecree)
+                return RepealResult.AlreadyUsed;
+            if (cash < cost)
+                return RepealResult.TooPoor;
+            return RepealResult.Ok;
+        }
+
         // ---------------------------------------------------------------- propaganda
 
         /// <summary>
@@ -423,20 +437,6 @@ namespace ProteinUnderground.Regime
             if (lines.Count == 0)
                 lines.Add("No effect whatsoever. Smile anyway.");
             return lines;
-        }
-
-        /// <summary>Whether Clerk Parsnip will lose a decree's paperwork (0.1.33): once per decree, for a price, from a rank.</summary>
-        public static RepealResult CheckRepeal(bool usedSinceLastDecree, int rank, int minRank, bool isActive, int cash, int cost)
-        {
-            if (rank < minRank)
-                return RepealResult.RankTooLow;
-            if (!isActive)
-                return RepealResult.NotActive;
-            if (usedSinceLastDecree)
-                return RepealResult.AlreadyUsed;
-            if (cash < cost)
-                return RepealResult.TooPoor;
-            return RepealResult.Ok;
         }
 
         static string Percent(float multiplier)
