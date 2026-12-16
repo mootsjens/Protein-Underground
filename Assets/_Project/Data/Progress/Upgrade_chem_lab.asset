@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 505b05740d1b42241a1baa2237828d34, type: 3}
+  m_Name: Upgrade_chem_lab
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
+  Id: chem_lab
+  DisplayName: Lab table
+  Description: A steel table, a burner, a fume hood and a rack of test tubes, from the Professor. Cook steroids from whey and syringes. Goes anywhere in your place.
+  Cost: 450
+  Tier: 3
+  RequiredRank: 2
+  RequiresLoanPaid: 1
+  Requires: {fileID: 0}
+  Effect: 7
+  Kind: 1
+  Value: 1
+  SoldElsewhere: 1

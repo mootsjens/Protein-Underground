@@ -80,5 +80,38 @@ namespace ProteinUnderground.Regime
         [Min(1)] public int MinSlogans = 4;
         [Tooltip("Game minutes each slogan stays up before the next one.")]
         [Min(1f)] public float SloganGameMinutes = 10f;
+
+        [Header("Crew posters: the crew pastes over the regime's billboards")]
+        [Tooltip("What printing one poster costs, from crew cash.")]
+        [Min(0)] public int PosterCost = 10;
+        [Tooltip("Player heat for pasting one up; an officer who sees it comes straight over.")]
+        [Min(0f)] public float PasteHeat = 8f;
+        [Tooltip("Reputation for each poster pasted.")]
+        [Min(0)] public int PasteReputation = 3;
+        [Tooltip("District heat per game hour from each crew poster that is up.")]
+        [Min(0f)] public float PosterHeatPerHour = 0.4f;
+        [Tooltip("Each crew poster up makes passers-by this much less loyal to the regime (less likely to report you).")]
+        [Range(0f, 1f)] public float PosterLoyaltyDrop = 0.12f;
+        [Tooltip("Never less loyal than this share of normal, however many posters are up.")]
+        [Range(0f, 1f)] public float PosterLoyaltyFloor = 0.4f;
+        [Tooltip("Game hours before the Ministry's painters cover a poster: somewhere between these. Faster when the district is hot.")]
+        [Min(0.5f)] public float PaintMinHours = 10f;
+        [Min(0.5f)] public float PaintMaxHours = 30f;
+        [Tooltip("At 100 district heat the painters come this much sooner (0.5 = in half the time).")]
+        [Range(0f, 0.9f)] public float PaintHeatHaste = 0.5f;
+        public string[] CrewSlogans =
+        {
+            "PROTEIN BUILDS\nREBELLION!",
+            "EAT THE EGG.\nBE THE EGG.",
+            "THEY CAN'T BAN\nBICEPS",
+            "DO YOU EVEN LIFT,\nCHANCELLOR?",
+            "GAINS ARE A\nHUMAN RIGHT",
+        };
+        public string[] PaintedOverTexts =
+        {
+            "Ministry Painting Dept.: your poster at {place} has been corrected. It now says EAT YOUR GREENS. You're welcome.",
+            "Ministry Painting Dept.: unauthorised enthusiasm removed from {place}. Three coats of beige. Do not try again.",
+            "Ministry Painting Dept.: {place} is clean again. The painter needed a lie down. He'd read the poster.",
+        };
     }
 }

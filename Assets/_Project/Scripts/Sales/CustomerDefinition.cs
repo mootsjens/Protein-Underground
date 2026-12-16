@@ -52,6 +52,8 @@ namespace ProteinUnderground.Sales
         public ArcGift ArcGift;
         [Tooltip("Dollars, reputation, or district heat cooled, by the gift.")]
         [Min(0)] public int ArcGiftAmount;
+        [Tooltip("Three texts as they grow on your product (the sales settings' size thresholds): how life reacts to their new size.")]
+        [TextArea(2, 4)] public string[] SizeLines = new string[0];
 
         [Header("Texts")]
         [Tooltip("Order texts. Placeholders: {amount} {price} {spot} {time}.")]

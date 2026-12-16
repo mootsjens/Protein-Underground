@@ -32,6 +32,27 @@ namespace ProteinUnderground.Economy
         [Tooltip("Heat from a deal in this product is multiplied by this (whey draws more attention than eggs).")]
         [Min(0f)] public float HeatWeight = 1f;
 
+        [Header("Buyers (contraband you sell)")]
+        [Tooltip("Muscle a customer or citizen gains from one unit (whey builds more than milk).")]
+        [Min(0f)] public float BuyerMuscle = 4f;
+        [Tooltip("Game hours a buyer keeps those gains after using it up.")]
+        [Min(0f)] public float BuyerRetentionHours = 24f;
+        [Tooltip("Muscle per game hour a buyer loses after that.")]
+        [Min(0f)] public float BuyerFadePerHour = 0.5f;
+
+        [Header("Add-on (peptides)")]
+        [Tooltip("Only ever sold on top of protein: nobody buys it alone. Customers add it to a protein order, and on the street it " +
+                 "goes with whatever protein you offer.")]
+        public bool SoldWithProtein;
+        [Tooltip("For an add-on: extra muscle from the protein it was bought with (0.5 = the protein in that deal builds 50% more).")]
+        [Min(0f)] public float ProteinBoost;
+
+        [Header("Past the max (steroids)")]
+        [Tooltip("Can take a player or a buyer past the normal muscle maximum, up to the juiced limit. Everything else stops at the maximum.")]
+        public bool BreaksMuscleCap;
+        [Tooltip("Hidden anger (0-100) one unit adds to whoever takes it, player or buyer. It drains by itself over time.")]
+        [Min(0f)] public float AngerPerUnit;
+
         /// <summary>Shelf lives this long count as never spoiling (whey).</summary>
         public bool NeverSpoils => ShelfLifeDays >= 1000f;
 

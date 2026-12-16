@@ -298,6 +298,8 @@ namespace ProteinUnderground.Law
             var backpack = FindBackpack(sender);
             if (state == null || backpack == null || m_GrocerySettings == null)
                 return CoverRequestResult.Invalid;
+            if (Gains.PlayerMuscle.ServerBlocksDelicate(sender))
+                return CoverRequestResult.Busy;
             var atSink = false;
             foreach (var sink in m_Sinks)
                 atSink |= sink != null && InteractionRules.IsClientInRange(NetworkManager, sender, sink.position);
@@ -421,6 +423,8 @@ namespace ProteinUnderground.Law
                 return CoverRequestResult.Invalid;
             if (!AtSpot(sender, spot))
                 return CoverRequestResult.TooFar;
+            if (Gains.PlayerMuscle.ServerBlocksDelicate(sender))
+                return CoverRequestResult.Busy;
             if (!SpotUnlocked(spot))
                 return CoverRequestResult.Invalid;
             if (player.IsBusy || m_Jobs.ContainsKey(sender))

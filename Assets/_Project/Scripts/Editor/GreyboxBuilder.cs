@@ -136,7 +136,6 @@ namespace ProteinUnderground.Editor
 
             // Deterministic heights so every rebuild looks the same.
             float[] heights = { 9f, 14f, 7f, 18f, 11f, 8f, 16f, 10f, 12f, 6f, 15f, 9f };
-            string[] materials = { "Building", "BuildingAlt", "Building", "BuildingWarm" };
             var index = 0;
 
             for (var zi = 0; zi < zBands.Count; zi++)
@@ -163,12 +162,7 @@ namespace ProteinUnderground.Editor
                         var height = heights[index % heights.Length];
                         var size = new Vector3(b - a, height, zMax - zMin);
                         var centre = new Vector3((a + b) * 0.5f, height * 0.5f, (zMin + zMax) * 0.5f);
-                        var building = Box(group, $"Building_{index:00}", centre, size, materials[index % materials.Length]);
-
-                        // A flat roof cap in a darker shade reads better from street level.
-                        Box(building.transform, "Roof", Vector3.zero, Vector3.one, "Roof", local: true,
-                            localPosition: new Vector3(0f, 0.5f + 0.15f / height, 0f),
-                            localScale: new Vector3(1.02f, 0.3f / height, 1.02f));
+                        ModularBuildingEditor.CreateLot(group,index,centre,size);
                         index++;
                     }
                 }
@@ -180,6 +174,7 @@ namespace ProteinUnderground.Editor
         static void BuildGarage(Transform root)
         {
             var group = Group(root, "PlayerGarage");
+            group.gameObject.AddComponent<World.TownExterior>().site = World.TownExterior.Site.Garage;
             // Plot: street side of the middle-east block. Door faces the main street (west).
             const float x0 = 8f, x1 = 22f, z0 = -7f, z1 = 7f, h = 5f, t = 0.4f;
             var cx = (x0 + x1) * 0.5f;
@@ -230,6 +225,7 @@ namespace ProteinUnderground.Editor
         static void BuildJail(Transform root)
         {
             var group = Group(root, "Jail");
+            group.gameObject.AddComponent<World.TownExterior>().site = World.TownExterior.Site.DetentionWing;
             const float x0 = k_JailX0, x1 = k_JailX1, z0 = k_JailZ0, z1 = k_JailZ1, h = k_JailHeight, t = 0.4f;
             var cx = (x0 + x1) * 0.5f;
             var cz = (z0 + z1) * 0.5f;
@@ -302,8 +298,8 @@ namespace ProteinUnderground.Editor
             var w = k_WallOffset;
             var y = k_WallHeight * 0.5f;
 
-            // North and west walls are solid.
-            Box(group, "Wall_N", new Vector3(0f, y, w), new Vector3(w * 2f + t, k_WallHeight, t), "Wall");
+            var north = Box(group, "Wall_N", new Vector3(0f, y, w), new Vector3(w * 2f + t, k_WallHeight, t), "Wall");
+            MapleHeightsBuilder.Build(root, north, s_TextMaterial);
             Box(group, "Wall_W", new Vector3(-w, y, 0f), new Vector3(t, k_WallHeight, w * 2f), "Wall");
 
             // East wall has a narrow gap in a chain-link section: the smuggler's shortcut.

@@ -27,5 +27,14 @@ namespace ProteinUnderground.Economy
                 mask[i] = Products[i] == null || Products[i].IsContraband;
             return mask;
         }
+
+        /// <summary>Which products can take someone past the muscle maximum (steroids).</summary>
+        public bool[] BreaksCapMask()
+        {
+            var mask = new bool[Products.Count];
+            for (var i = 0; i < mask.Length; i++)
+                mask[i] = Products[i] != null && Products[i].BreaksMuscleCap;
+            return mask;
+        }
     }
 }

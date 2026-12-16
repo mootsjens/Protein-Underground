@@ -84,6 +84,11 @@ namespace ProteinUnderground.Sales
             for (var p = 0; p < catalog.Count; p++)
             {
                 var product = catalog.Get(p);
+                if (product != null && product == Peptides)
+                {
+                    list.Add(p); // nobody wants them alone, but anyone may add them to an order
+                    continue;
+                }
                 for (var c = 0; c < m_Roster.Count; c++)
                 {
                     var customer = m_Roster.Get(c);
@@ -164,6 +169,7 @@ namespace ProteinUnderground.Sales
             m_Orders = new NetworkList<Order>();
             m_Messages = new NetworkList<PhoneMessage>();
             m_CustomerStates = new NetworkList<CustomerState>();
+            m_Growth = new NetworkList<BuyerGrowth>();
             m_ListPrices = new NetworkList<int>();
         }
 
@@ -240,6 +246,20 @@ namespace ProteinUnderground.Sales
             return false;
         }
 
+        // Preserve saved spot indices. Only the choice of new destinations is gated.
+        int ChooseMeetingSpot()
+        {
+            if (m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance) return -1;
+            int count = 0;
+            foreach (var spot in m_Spots)
+                if (spot && spot.Available) count++;
+            if (count == 0) return -1;
+            int choice = UnityEngine.Random.Range(0, count);
+            for (int i = 0; i < m_Spots.Length; i++)
+                if (m_Spots[i] && m_Spots[i].Available && choice-- == 0) return i;
+            return -1;
+        }
+
         public Vector3 SpotPosition(in Order order)
         {
             if (order.SpotIndex >= 0 && order.SpotIndex < m_Spots.Length && m_Spots[order.SpotIndex] != null)
@@ -304,6 +324,7 @@ namespace ProteinUnderground.Sales
         {
             var sender = rpcParams.Receive.SenderClientId;
             var result = ServerDeal(sender, orderId, out var payment, out var tip);
+            ServerEndHandover(sender);
             DealResultRpc(result, payment, tip, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
@@ -324,6 +345,8 @@ namespace ProteinUnderground.Sales
                 return DealResult.MissingStock;
 
             var order = m_Orders[index];
+            if (Gains.PlayerMuscle.ServerBlocksDeal(sender, AngerAt(order.CustomerIndex, state.Now)))
+                return DealResult.TooAngry;
             var spot = SpotPosition(order);
             var playerPosition = client.PlayerObject.transform.position;
             var distance = Vector2.Distance(new Vector2(playerPosition.x, playerPosition.z), new Vector2(spot.x, spot.z));
@@ -359,7 +382,10 @@ namespace ProteinUnderground.Sales
             m_Orders[index] = order;
             state.AddCash(outcome.Payment);
             ServerDealDone?.Invoke();
+            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now, null, order.Peptides,
+                RageRules.FromGoods(extra.Anger, dose, order.Quantity, m_Settings));
             ServerSold?.Invoke(order.ProductIndex, order.Quantity, sender);
+            ServerSoldPeptides(order.Peptides, sender);
             payment = outcome.Payment;
             tip = outcome.Tip;
 
@@ -374,7 +400,7 @@ namespace ProteinUnderground.Sales
             // Every deal warms you up a little; one an officer sees warms you up a lot.
             if (Law.HeatDirector.Instance != null)
                 Law.HeatDirector.Instance.ServerReportDeal(sender, playerPosition,
-                    Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat);
+                    WithPeptideHeat(Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat, order.Peptides));
             return DealResult.Ok;
         }
 
@@ -385,7 +411,7 @@ namespace ProteinUnderground.Sales
             if (!Powder.BlendDirector.IsMade(product))
                 return;
             outcome.Tip = Powder.BlendDirector.PriceChange(product, order.Price, grade, extraPercent);
-            outcome.Payment = order.Price + outcome.Tip + outcome.Bonus;
+            outcome.Payment = order.Price + outcome.Tip + outcome.Bonus + outcome.PeptidePayment;
         }
 
         static InventoryContainer FindBackpack(NetworkObject player)
@@ -406,6 +432,8 @@ namespace ProteinUnderground.Sales
             m_Orders.Clear();
             m_Messages.Clear();
             m_CustomerStates.Clear();
+            m_Growth.Clear();
+            m_LastGrowthTick = double.NaN;
             m_NextSpecialAt = now;
             m_ListPrices.Clear();
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
@@ -460,6 +488,8 @@ namespace ProteinUnderground.Sales
                     m_Orders.RemoveAt(i);
             }
 
+            ServerTickGrowth(now);
+
             if (!SalesRules.IsOrderingHour(now, m_Settings))
                 return;
 
@@ -482,7 +512,7 @@ namespace ProteinUnderground.Sales
                     continue;
                 if (!GetCustomerState(c).Known || (!story && now < m_NextOrderAt[c]) || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c))
                     continue;
-                var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
+                var spot = ChooseMeetingSpot();
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
@@ -505,6 +535,7 @@ namespace ProteinUnderground.Sales
                 }
                 if (Powder.BlendDirector.IsMade(GameState.Instance.Catalog.Get(order.ProductIndex)))
                     order.Dust = WantedDust(c);
+                ServerMaybeAddPeptides(ref order, c);
                 m_LastOrderId.Value = id;
                 m_Orders.Add(order);
                 open++;
@@ -568,17 +599,37 @@ namespace ProteinUnderground.Sales
                 ServerAddMessage(newIndex, MessageKind.Referral, 0, customerIndex);
             }
 
-            // 0.1.34: their story, one beat at a time; the last comes with a gift.
-            var lines = customer != null && customer.ArcLines != null ? customer.ArcLines.Length : 0;
-            var beat = ArcRules.NextBeat(state.Loyalty, state.Arc, m_Settings.ArcThresholds, lines);
+            ServerCheckStory(customerIndex, ref state);
+            m_CustomerStates[customerIndex] = state;
+        }
+
+        /// <summary>Host: their story moves on when they trust you enough and have grown enough on your product (0.1.34), and
+        /// they text when their new size starts to show. One beat of each at a time.</summary>
+        bool ServerCheckStory(int customerIndex, ref CustomerState state)
+        {
+            var customer = m_Roster.Get(customerIndex);
+            if (customer == null || !state.Known)
+                return false;
+            var muscle = GrowthAt(customerIndex, GameState.Instance != null ? GameState.Instance.Now : 0);
+            var changed = false;
+            var lines = customer.ArcLines != null ? customer.ArcLines.Length : 0;
+            var beat = ArcRules.NextBeat(state.Loyalty, state.Arc, m_Settings.ArcThresholds, lines, muscle, m_Settings.ArcMuscle);
             if (beat >= 0)
             {
                 state.Arc = beat + 1;
                 ServerAddMessage(customerIndex, MessageKind.ArcBeat, 0, beat);
                 if (ArcRules.IsLast(beat, lines))
                     ServerGiveArcGift(customer);
+                changed = true;
             }
-            m_CustomerStates[customerIndex] = state;
+            var size = ArcRules.NextSize(muscle, state.Size, m_Settings.SizeThresholds, customer.SizeLines != null ? customer.SizeLines.Length : 0);
+            if (size >= 0)
+            {
+                state.Size = size + 1;
+                ServerAddMessage(customerIndex, MessageKind.SizeBeat, 0, size);
+                changed = true;
+            }
+            return changed;
         }
 
         void ServerGiveArcGift(CustomerDefinition customer)
@@ -621,17 +672,20 @@ namespace ProteinUnderground.Sales
         readonly Dictionary<ulong, double> m_LastOfferAt = new Dictionary<ulong, double>();
 
         /// <summary>Local: offer goods to anyone. The host answers with <see cref="OfferResolved"/>.</summary>
-        public void RequestOffer(IOfferTarget target, int productIndex, int quantity, PriceTier tier)
+        /// <param name="peptides">Vials of peptides on top of the protein (0: none). Peptides are never offered alone.</param>
+        public void RequestOffer(IOfferTarget target, int productIndex, int quantity, PriceTier tier, int peptides = 0)
         {
             if (target?.NetworkObject != null)
-                OfferRpc(target.NetworkObject, productIndex, quantity, tier);
+                OfferRpc(target.NetworkObject, productIndex, quantity, tier, peptides);
         }
 
         [Rpc(SendTo.Server)]
-        void OfferRpc(NetworkObjectReference targetRef, int productIndex, int quantity, PriceTier tier, RpcParams rpcParams = default)
+        void OfferRpc(NetworkObjectReference targetRef, int productIndex, int quantity, PriceTier tier, int peptides,
+            RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            var outcome = ServerOffer(sender, targetRef, productIndex, quantity, tier, out var payment, out var liked);
+            var outcome = ServerOffer(sender, targetRef, productIndex, quantity, tier, peptides, out var payment, out var liked);
+            ServerEndHandover(sender);
             var lines = m_StreetSettings != null ? StreetSaleRules.LinesFor(outcome, m_StreetSettings) : null;
             var line = StreetSaleRules.PickLine(lines, UnityEngine.Random.value);
             OfferResultRpc(outcome, payment, line, liked, RpcTarget.Single(sender, RpcTargetUse.Temp));
@@ -642,7 +696,7 @@ namespace ProteinUnderground.Sales
             OfferResolved?.Invoke(outcome, payment, line, liked);
 
         OfferOutcome ServerOffer(ulong sender, NetworkObjectReference targetRef, int productIndex, int quantity, PriceTier tier,
-            out int payment, out bool liked)
+            int peptides, out int payment, out bool liked)
         {
             payment = 0;
             liked = false;
@@ -654,10 +708,17 @@ namespace ProteinUnderground.Sales
             var product = state.Catalog.Get(productIndex);
             if (target == null || product == null || product.BaseSellPrice <= 0 || quantity < 1 || quantity > s.MaxQuantity)
                 return OfferOutcome.Invalid;
+            // Peptides only go on top of protein, and only when they're unlocked.
+            var peptideIndex = PeptideIndex;
+            if (PeptideRules.IsAddOn(product) || peptides < 0 || peptides > (m_Settings != null ? m_Settings.MaxPeptideVials : 0)
+                || (peptides > 0 && (peptideIndex < 0 || !PeptideRules.CanCarryAddOn(product) || !Progress.ProgressDirector.IsProductAvailable(Peptides))))
+                return OfferOutcome.Invalid;
             if (!NetworkManager.ConnectedClients.TryGetValue(sender, out var client) || client.PlayerObject == null)
                 return OfferOutcome.Invalid;
             var heat = client.PlayerObject.GetComponentInChildren<Law.PlayerHeat>();
             if (heat != null && heat.IsBusy)
+                return OfferOutcome.Invalid;
+            if (Gains.PlayerMuscle.ServerBlocksDeal(sender, BuyerAngerOf(target, state.Now)))
                 return OfferOutcome.Invalid;
             var playerPosition = client.PlayerObject.transform.position;
             if (Vector3.Distance(playerPosition, targetObject.transform.position) > k_OfferReach)
@@ -667,10 +728,13 @@ namespace ProteinUnderground.Sales
                 return OfferOutcome.MissingStock;
             var slots = backpack.Snapshot();
             var now = state.Now;
-            if (SalesRules.CountFresh(slots, productIndex, now) < quantity)
+            if (SalesRules.CountFresh(slots, productIndex, now) < quantity
+                || (peptides > 0 && SalesRules.CountFresh(slots, peptideIndex, now) < peptides))
                 return OfferOutcome.MissingStock;
 
             var facts = target.ServerOfferTarget(product, productIndex);
+            if (!facts.IsOfficer)
+                facts.RegimeLoyalty *= Regime.RegimeDirector.PosterLoyaltyFactor; // crew posters make the street think twice
             liked = facts.Likes;
             if (targetObject.TryGetComponent<CitizenNpc>(out var citizen))
                 citizen.ServerPause(playerPosition, 4f);
@@ -685,7 +749,10 @@ namespace ProteinUnderground.Sales
                     watched = true;
             }
             var total = DemandRules.Apply(StreetSaleRules.TotalPrice(product, tier, quantity, s), Days.DayDirector.PriceFactor(product));
-            var outcome = StreetSaleRules.Resolve(facts, tier, total, watched, UnityEngine.Random.value, UnityEngine.Random.value, s);
+            var peptideTotal = peptides > 0
+                ? DemandRules.Apply(StreetSaleRules.TotalPrice(Peptides, tier, peptides, s), Days.DayDirector.PriceFactor(Peptides))
+                : 0;
+            var outcome = StreetSaleRules.Resolve(facts, tier, total + peptideTotal, watched, UnityEngine.Random.value, UnityEngine.Random.value, s);
             m_LastOfferAt[key] = now;
             var customerIndex = target.CustomerIndex;
             var wanted = WantedDust(customerIndex);
@@ -699,13 +766,18 @@ namespace ProteinUnderground.Sales
                     var dose = DustRules.DoseTaken(slots, productIndex, quantity, now, wanted);
                     if (!SalesRules.TryTakeFresh(slots, productIndex, quantity, now, backpack.SpoilRate, product.ShelfLifeDays, out _, wanted))
                         return OfferOutcome.MissingStock;
+                    if (peptides > 0)
+                        SalesRules.TryTakeFresh(slots, peptideIndex, peptides, now, backpack.SpoilRate, Peptides.ShelfLifeDays, out _);
+                    total += peptideTotal;
                     backpack.ServerApply(slots);
                     state.AddCash(total);
                     payment = total;
                     ServerDealDone?.Invoke();
+                    ServerFeedBuyer(customerIndex, product, quantity, now, citizen, peptides, RageRules.FromGoods(extra.Anger, dose, quantity, m_Settings));
                     ServerSold?.Invoke(productIndex, quantity, sender);
+                    ServerSoldPeptides(peptides, sender);
                     if (lawDirector != null)
-                        lawDirector.ServerReportDeal(sender, playerPosition, Powder.BlendDirector.HeatWeight(product) * extra.Heat);
+                        lawDirector.ServerReportDeal(sender, playerPosition, WithPeptideHeat(Powder.BlendDirector.HeatWeight(product) * extra.Heat, peptides));
                     ServerAfterStreetSale(customerIndex, citizen);
                     if (GetCustomerState(customerIndex).Known)
                         ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
@@ -869,7 +941,10 @@ namespace ProteinUnderground.Sales
             m_Orders[index] = order;
             payment = outcome.Payment;
             ServerDealDone?.Invoke();
+            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now, null, order.Peptides,
+                RageRules.FromGoods(extra.Anger, dose, order.Quantity, m_Settings));
             ServerSold?.Invoke(order.ProductIndex, order.Quantity, NetworkManager.ServerClientId);
+            ServerSoldPeptides(order.Peptides, NetworkManager.ServerClientId);
             var customerState = m_CustomerStates[order.CustomerIndex];
             customerState.Deals++;
             m_CustomerStates[order.CustomerIndex] = customerState;
@@ -879,7 +954,7 @@ namespace ProteinUnderground.Sales
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
             if (Law.HeatDirector.Instance != null)
                 Law.HeatDirector.Instance.ServerReportRunnerDeal(suspicionKey, runnerPosition,
-                    Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat);
+                    WithPeptideHeat(Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat, order.Peptides));
             return DealResult.Ok;
         }
 

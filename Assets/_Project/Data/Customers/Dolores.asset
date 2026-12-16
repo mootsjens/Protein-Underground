@@ -56,3 +56,7 @@ MonoBehaviour:
   - 'I''ve been quietly selling the plant''s spare smoothie bags. Ministry property. Here''s your share. Don''t ask.'
   ArcGift: 1
   ArcGiftAmount: 60
+  SizeLines:
+  - 'Lifted a full kale pallet by hand at the plant. The forklift driver hasn''t spoken to me since.'
+  - 'Ministry put a poster in the break room: ''BIG ARMS? REPORT IT.'' Someone put my photo next to it. It was me.'
+  - 'Supervisor tried to write me up for ''excessive productivity''. I tore the form in half. And the clipboard. And his chair, a bit.'

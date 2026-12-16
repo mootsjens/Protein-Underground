@@ -31,13 +31,18 @@ namespace ProteinUnderground.Sales
                 : "Need {amount}. ${price}? {spot}, {time}.";
             var pink = order.Dust <= 0 ? string.Empty : order.Dust == DustRules.Pinch ? " The pink one, please. You know the one."
                 : " THE PINK ONE. A full scoop. A pinch does nothing any more.";
+            var peptides = order.Peptides <= 0 ? string.Empty
+                : $" Oh, and {PeptideRules.Amount(catalog.Get(PeptideIndex(catalog)), order.Peptides)}. ${order.PeptidePrice} extra for those. Cold, please.";
             return template
                 .Replace("{amount}", Amount(order, catalog))
                 .Replace("{price}", order.Price.ToString())
                 .Replace("{bonus}", order.Bonus.ToString())
                 .Replace("{spot}", spotName)
-                .Replace("{time}", Window(order)) + pink;
+                .Replace("{time}", Window(order)) + pink + peptides;
         }
+
+        static int PeptideIndex(ProductCatalog catalog) =>
+            SalesDirector.Instance != null ? PeptideRules.Index(catalog, SalesDirector.Instance.Settings) : -1;
 
         public static string MessageLine(in PhoneMessage message, CustomerRoster roster, SalesDirector director, ProductCatalog catalog)
         {
@@ -55,12 +60,24 @@ namespace ProteinUnderground.Sales
                 case MessageKind.DustWantsScoop: return "The pink one's gone quiet. I can't even hear colours any more. Next time: a SCOOP.";
                 case MessageKind.DustTooWeak: return message.Value > 0 ? "A pinch? I felt nothing. I need a scoop." : "This isn't pink. Why isn't it PINK?";
                 case MessageKind.DustCraving: return "WHERE IS THE PINK ONE. I'm at your garage. I'm doing angry push-ups against your door. People are WATCHING.";
+                case MessageKind.Shrinking: return "My sleeves fit again. MY SLEEVES FIT AGAIN. When can you drop off more?";
+                case MessageKind.Questioned: return "Two officers stopped me for \"excessive shoulders\". Took my shaker. I said it was lentils. They did not believe me. Lie low.";
                 case MessageKind.DustOverIt: return "I slept. I ate a carrot. I think I'm over the pink stuff. Who WAS I?";
                 case MessageKind.ArcBeat:
                     var arc = customer.ArcLines ?? new string[0];
                     if (message.Value < 0 || message.Value >= arc.Length)
                         return string.Empty;
                     return arc[message.Value] + (ArcRules.IsLast(message.Value, arc.Length) ? ArcRules.GiftLine(customer.ArcGift, customer.ArcGiftAmount) : string.Empty);
+                case MessageKind.Rage:
+                    switch ((RageTarget)message.Value)
+                    {
+                        case RageTarget.Officer: return "AN OFFICER TOLD ME TO \"CALM DOWN\". SO I CALMED HIM DOWN. INTO A HEDGE. Might need to lie low for a bit.";
+                        case RageTarget.Billboard: return "THE BILLBOARD SMILED AT ME. NOBODY SMILES AT ME. It's in pieces now. The cops are on their way, I can hear them.";
+                        default: return "I'M FINE. I'M SO FINE. I JUST YELLED AT A PIGEON FOR TEN MINUTES. Cops are coming over, which is a bit much.";
+                    }
+                case MessageKind.SizeBeat:
+                    var size = customer.SizeLines ?? new string[0];
+                    return message.Value >= 0 && message.Value < size.Length ? size[message.Value] : string.Empty;
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone when order.IsSpecial:
                     return $"{customer.ThanksLine} And ${order.Bonus} on top, as promised." +
@@ -105,6 +122,7 @@ namespace ProteinUnderground.Sales
                 case DealResult.MissingStock: return "You don't have enough in your backpack.";
                 case DealResult.SpoiledStock: return "They won't take spoiled stock.";
                 case DealResult.NotAccepted: return "That order isn't on any more.";
+                case DealResult.TooAngry: return "You're too wound up. They backed away from you.";
                 default: return "That didn't work.";
             }
         }

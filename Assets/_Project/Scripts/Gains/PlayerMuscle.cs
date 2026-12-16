@@ -24,13 +24,15 @@ namespace ProteinUnderground.Gains
         StationOccupied,
         YardFinished,
         TooHeavy,
+        /// <summary>A dose took them past the normal maximum (steroids).</summary>
+        BecameJuiced,
     }
 
     /// <summary>
     /// One player's muscle, on the player prefab. The host writes the value and the stage; the owner rides along
     /// (no moving while training, faster sprint when Toned) and every peer displays the same physique.
     /// </summary>
-    public class PlayerMuscle : NetworkBehaviour
+    public partial class PlayerMuscle : NetworkBehaviour
     {
         const float k_TickSeconds = 0.5f;
 
@@ -47,6 +49,10 @@ namespace ProteinUnderground.Gains
         // Snapshot at set start/end. Every peer can derive fatigue without per-frame writes.
         readonly NetworkVariable<float> m_Fatigue = new NetworkVariable<float>();
         readonly NetworkVariable<double> m_RestStarted = new NetworkVariable<double>();
+        // Hidden anger (steroids): the value at a moment; every machine works out the rest from the game clock.
+        readonly NetworkVariable<float> m_Anger = new NetworkVariable<float>();
+        readonly NetworkVariable<double> m_AngerSince = new NetworkVariable<double>();
+        AngerLevel m_AngerLevel;
         float m_SetGain;
         int m_LastSentRep = -1;
         double m_LastSentSet;
@@ -95,6 +101,54 @@ namespace ProteinUnderground.Gains
         /// <summary>The value is a product index for Ate or a successful rep count for YardFinished.</summary>
         public static event Action<MuscleAnswer, int, float> Answered;
 
+        /// <summary>
+        /// Host: a player's hidden anger moved to another level (up after a dose, down as it wears off). Nothing listens yet: this
+        /// is where angry behaviour goes.
+        /// </summary>
+        public static event Action<PlayerMuscle, AngerLevel> ServerAngerChanged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetAngerStatics() => ServerAngerChanged = null;
+
+        /// <summary>Hidden anger now (0-100), on any machine. Never shown to the player.</summary>
+        public float Anger => GameState.Instance != null && Settings != null
+            ? AngerRules.At(m_Anger.Value, m_AngerSince.Value, GameState.Instance.Now, Settings.AngerFadePerHour)
+            : 0f;
+
+        public AngerLevel AngerLevel => Settings != null ? AngerRules.LevelFor(Anger, Settings.AngerThresholds) : AngerLevel.Calm;
+
+        /// <summary>Host: makes the player angrier (or sets it outright when loading).</summary>
+        public void ServerAddAnger(float amount)
+        {
+            var s = Settings;
+            var state = GameState.Instance;
+            if (!IsServer || s == null || state == null || amount <= 0f)
+                return;
+            m_Anger.Value = AngerRules.Add(m_Anger.Value, m_AngerSince.Value, state.Now, s.AngerFadePerHour, amount);
+            m_AngerSince.Value = state.Now;
+            ServerCheckAnger();
+            if (AngerRules.LosesControl(m_Anger.Value))
+                ServerLoseControl();
+        }
+
+        public void ServerLoadAnger(float anger)
+        {
+            if (!IsServer)
+                return;
+            m_Anger.Value = Mathf.Clamp(anger, 0f, AngerRules.Max);
+            m_AngerSince.Value = GameState.Instance != null ? GameState.Instance.Now : 0.0;
+            m_AngerLevel = AngerLevel;
+        }
+
+        void ServerCheckAnger()
+        {
+            var level = AngerLevel;
+            if (level == m_AngerLevel)
+                return;
+            m_AngerLevel = level;
+            ServerAngerChanged?.Invoke(this, level);
+        }
+
         static MuscleSettings Settings => MuscleConfig.Settings;
 
         public override void OnNetworkSpawn()
@@ -140,6 +194,7 @@ namespace ProteinUnderground.Gains
             if (m_Identity != null)
             {
                 m_Identity.SetPhysique(MuscleRules.Physique(Muscle, s));
+                m_Identity.SetOvergrowth(MuscleRules.Overgrowth(Muscle, s));
                 if (m_Identity.Model)
                     m_Identity.Model.Workout = InYardSet ? this : null;
             }
@@ -153,7 +208,9 @@ namespace ProteinUnderground.Gains
             if (IsOwner)
             {
                 FirstPersonController.TrainingLocked = IsTraining;
-                FirstPersonController.SprintMultiplier = MuscleRules.SprintMultiplier(m_Stage.Value, s);
+                FirstPersonController.SprintMultiplier = MuscleRules.SprintMultiplier(m_Stage.Value, s)
+                                                         * (IsOutOfControl ? s.LoseControlSprintMultiplier : 1f);
+                FirstPersonController.ShakeDegrees = AngerRules.ShakeDegrees(Anger, IsOutOfControl, s);
             }
 
             if (IsServer && Time.time >= m_NextTick)
@@ -161,6 +218,7 @@ namespace ProteinUnderground.Gains
                 m_NextTick = Time.time + k_TickSeconds;
                 if (GameState.Instance != null && GameState.Instance.IsSpawned)
                     ServerTick(GameState.Instance.Now, false);
+                ServerCheckControl();
                 ApplyBackpackSlots(); // also catches the backpack spawning after this component
             }
         }
@@ -285,13 +343,20 @@ namespace ProteinUnderground.Gains
             if (backpack == null)
                 return MuscleAnswer.NothingToEat;
             var slots = backpack.Snapshot();
-            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null);
+            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null,
+                state.Catalog != null ? state.Catalog.BreaksCapMask() : null, Muscle >= s.MaxMuscle);
+            var eaten = index >= 0 ? slots[index] : ItemStack.Empty;
             productIndex = MuscleRules.TakeOne(slots, index);
             if (productIndex < 0)
                 return MuscleAnswer.NothingToEat;
             backpack.ServerApply(slots);
-            ServerAdd(MuscleRules.ConsumeGain(state.Catalog.Get(productIndex), s));
-            return MuscleAnswer.Ate;
+            var product = state.Catalog.Get(productIndex);
+            var juicedBefore = MuscleRules.IsJuiced(Muscle, s);
+            ServerAdd(MuscleRules.ConsumeGain(product, s), product != null && product.BreaksMuscleCap);
+            var sales = Sales.SalesDirector.Instance;
+            ServerAddAnger(AngerRules.For(product, 1)
+                           + Sales.RageRules.FromGoods(Powder.BlendDirector.AngerOf(eaten.Extra), eaten.Dust, 1, sales != null ? sales.Settings : null));
+            return !juicedBefore && MuscleRules.IsJuiced(Muscle, s) ? MuscleAnswer.BecameJuiced : MuscleAnswer.Ate;
         }
 
         // ================================================================ host simulation
@@ -356,6 +421,7 @@ namespace ProteinUnderground.Gains
                 muscle = MuscleRules.Decay(muscle, elapsed * 24, s);
             }
             ServerSet(muscle);
+            ServerCheckAnger(); // calming down
         }
 
         /// <summary>Host: stops a set at the end of the day (it counts up to then).</summary>
@@ -369,12 +435,21 @@ namespace ProteinUnderground.Gains
             }
         }
 
-        public void ServerAdd(float amount)
+        public void ServerAdd(float amount) => ServerAdd(amount, false);
+
+        /// <param name="breaksCap">Steroids: the gain can go past the maximum.</param>
+        public void ServerAdd(float amount, bool breaksCap)
         {
             var s = Settings;
             if (IsServer && s != null)
-                ServerSet(MuscleRules.Gain(m_Muscle.Value, amount, s));
+                ServerSet(MuscleRules.Gain(m_Muscle.Value, amount, s, breaksCap));
         }
+
+        /// <summary>Past the normal maximum (steroids).</summary>
+        public bool IsJuiced => Settings != null && MuscleRules.IsJuiced(Muscle, Settings);
+
+        /// <summary>0 at or below the maximum, 1 at the juiced limit.</summary>
+        public float Overgrowth => Settings != null ? MuscleRules.Overgrowth(Muscle, Settings) : 0f;
 
         /// <summary>Host: restores muscle from a save (the decay clock starts again from now).</summary>
         public void ServerLoad(float muscle, bool toned)

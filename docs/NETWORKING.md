@@ -537,8 +537,59 @@ the view waits for the change before showing the next carton.
 - A new `NetworkVariable` was added, so 0.1.32 and 0.1.33 can't play together.
 - Clerk Parsnip: clients send `RepealRpc` (a decree index); the host checks rank, cash and `m_RepealUsed` (synced, not saved, reset by the next decree) with `RegimeRules.CheckRepeal`. `RepealAnswerRpc` answers the sender and `RepealedRpc` texts everyone.
 
+## Peptides
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Vials on an order and what they pay (`Order.Peptides`, `Order.PeptidePrice`) | Host, when the order is made | Never |
+| Vials offered on the street | | `OfferRpc(..., peptides)`: the host checks the backpack, the rank and that the product they ride on is protein |
+
+- `PeptideRules` is pure. Peptides are an add-on (`ProductDefinition.SoldWithProtein`): never the product of an order, never offered alone.
+- `SalesRules.ValidateDeal` and `TryCompleteDeal` need the vials as well as the protein, all or nothing; `RunnerRules.TryTakeForOrder(fridge, order, ...)` does the same for runners.
+- Peptides are the last product in the catalog. Orders aren't saved (special orders never carry peptides), so the save version doesn't change.
+- Dmitri's offer has its own `RequiredRank` (Supplier); `ShopItem.Left` is 0 below it on every machine.
+
 ## Regulars' stories (0.1.34)
 
 - `CustomerState` has a new synced field, `Arc` (beats told), saved as `CustomerSave.Arc`. Older saves load with 0.
 - The host sends each beat as a normal phone message of kind `ArcBeat` (Value: the beat). Every peer writes the text from the customer's data, like other messages. The gift (cash, reputation or cooler district heat) is applied on the host.
 - `CustomerState` serialises one more field, so 0.1.33 and 0.1.34 can't play together.
+
+## Stories that grow, and crew posters
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Size texts sent per customer (`CustomerState.Size`) | Host, from the growth tick and loyalty changes | Never |
+| Crew posters up (`RegimeDirector` `m_CrewPosters`, a bit per billboard) | Host | `PasteRpc(billboard)`: the host checks reach, cash and that it isn't ours yet |
+| When the painters come for each poster | Host only, saved | Never |
+
+- Story beats need loyalty (`ArcThresholds`) and muscle from your product (`ArcMuscle`); `ServerCheckStory` runs on every loyalty change and growth tick.
+- Billboards are numbered by `PropagandaDisplay.Billboards`: every `Billboard_...` display, sorted by position, so all machines agree without scene ids. The Ministry TV is not one.
+- Saves are version 19: `CustomerSave.Size`, `CrewPosters` and `PosterPaintAt`. A poster with no saved paint time is treated as painted over.
+
+## Handing goods over
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Who is mid-handover (`SalesDirector` host dictionary, with a real-time timeout) | Host | `HandoverRpc(true/false)` when the screen opens or is cancelled; `DealRpc` and `OfferRpc` end it |
+| Officers who saw a handover or a deal (`OfficerNpc.m_Witnessed`) | Host only | Never |
+
+- The screen (`UI/HandoverView`, built in code inside the offer panel's document) only counts what has been dragged (`HandoverRules`). Nothing leaves the bag until the host settles the sale with the same `DealRpc`/`OfferRpc` as before, and the host still picks the stacks.
+- An officer who reaches a witnessed player starts a `SearchKind.Witnessed` search. Any contraband in the bag, packed or not, means a fine and jail (`SearchRules.ContrabandUnits`).
+
+## Steroids
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| How far the crew is into the story (`ProgressDirector.m_SteroidStep`: none, read the book, asked Ron) | Host | `ReadBookRpc` at the book, `AskRonRpc` at Big Ron |
+| The lab table (an upgrade like any other, `UpgradeEffect.Lab`, `SoldElsewhere`) | Host, in `m_Upgrades` | `ChemistCheckoutRpc(basket)` at the Professor |
+| A batch at the lab (takes whey and syringes, adds doses and heat) | Host | `CookRpc` at the placed lab table |
+
+- The book, the Professor and the lab table are built at runtime on every machine (`SteroidWorld`, from `ProgressDirector.Awake`), at positions in `ProgressSettings`. None of them is a network object. The lab is furniture id 20, so its pose is synced and saved by `FurnitureDirector` as usual.
+- `SteroidRules` is pure. The book needs the loan paid, the garage, blender and brand, and Supplier rank with Maple Heights open. The Professor only deals once Ron has sent you. The lab is left out of the Bolt & Brick catalogue (`ProgressRules.CanBuy` answers Unknown for it).
+- Steroids and syringes are the last two products in the catalog, and the lab table is the last upgrade. Saves are version 20, with `SteroidStep`. Older saves start at the beginning of the story.
+- **Past the max:** `ProductDefinition.BreaksMuscleCap` (steroids). Buyers can grow up to `BuyerGrowth.Limit` (150) on such doses, while other doses stop at `Max` (100). Players can reach `MaxMuscle + JuicedExtraMuscle` (`MuscleRules.Gain(..., breaksCap)`), and the part above the max decays `JuicedDecayMultiplier` times faster. Both are the same synced values as before (`m_Growth`, `PlayerMuscle.m_Muscle`), so nothing new is sent over the network. Every machine works out `Overgrowth` (0 to 1) and passes it to `CharacterModel.SetOvergrowth`. The `OvergrowthChanged` event there is the hook for the real juiced visuals, and `CharacterModel.OvergrowthStretch` controls the stand-in.
+- **Hidden anger:** `ProductDefinition.AngerPerUnit` (steroids 30) fills a 0 to 100 meter that drains `MuscleSettings.AngerFadePerHour` (1) per game hour (`AngerRules`). It's stored as a value at a moment, so it costs no per-frame writes. For buyers that's `BuyerGrowth.Anger`/`AngerSince` (synced in `m_Growth`, saved with it). For players it's `PlayerMuscle.m_Anger`/`m_AngerSince` (synced, and saved as `PlayerSave.Anger`). Read it with `SalesDirector.AngerAt(buyer, now)` / `AngerLevelAt` and `PlayerMuscle.Anger` / `AngerLevel`. The host fires `SalesDirector.ServerBuyerAngerChanged` and `PlayerMuscle.ServerAngerChanged` when someone moves between Calm, Grumpy (25), Angry (50) and Raging (75). Nothing listens yet.
+- **Rage:** the host rolls `RageRules.OutburstChance` for Angry and Raging customers on the growth tick (`SalesDirector.Rage`). `CustomerNpc.m_Raging` is synced (`IsRaging`, for visuals), and the host walks them to the target. Officers get `OfficerMode.Brawl` through `ServerRespondToBrawl`. A chased player keeps 0.5 suspicion. Reaching the customer calls `ServerCaughtRaging` → `SalesDirector.ServerRageEnded` (vents anger, and questions them if caught). `SalesDirector.ServerRageStarted` is there for effects. `MessageKind.Rage` sends the text. Tuning is on Sales Settings → Rage.
+- **Where anger comes from:** `ProductDefinition.AngerPerUnit` (steroids 30, peptides 8), `BlendAdditive.AngerPerUnit` (Ancient Creatine 8, Beetroot 4; averaged into `AdditiveEffect.Anger`) and `SalesSettings.AngerPerDustDose` (5 per Pump Dust step). Deals pass `RageRules.FromGoods` to `ServerFeedBuyer`, and eating uses the stack's `Extra` and `Dust`.
+- **Player anger effects** (`PlayerMuscle.Rage`, rules in `AngerRules`, tuning in Muscle Settings → What anger does to a player). The thresholds are checked from the synced anger on both sides. The client refuses early with a toast (`LocalDelicateBlock`, `LocalDealBlock`), and the host refuses again (`ServerBlocksDelicate` in packing, blending, pouring and cooking; `ServerBlocksDeal` in `ServerDeal` → `DealResult.TooAngry` and `ServerOffer`). Losing control is `m_OutOfControlUntil` in server time (synced). `HeatDirector.ServerStartSearch` turns a search of an out-of-control player into `OfficerNpc.ServerKnockDown` (new `OfficerMode.Down`). Officers multiply suspicion by `AngerSuspicionMultiplier` and notice shaking players empty-handed. The camera shake is `FirstPersonController.ShakeDegrees`, a stand-in for the real visuals; `PlayerMuscle.IsShaking`/`IsOutOfControl` are the hooks.

@@ -123,7 +123,7 @@ MonoBehaviour:
   FirstDustText: Kid. Why is it GLOWING? Whoever eats that comes back for more. And more.
   Additives:
   - Product: {fileID: 11400000, guid: 71ec408164e49584d8c5c37de79cbfce, type: 2}
-    Line: 'Looks like a vegan pre-workout: 30% less heat per deal. Tastes like soil: -8 grade.'
+    Line: 'Looks like a vegan pre-workout: 30% less heat per deal. Tastes like soil: -8 grade. It IS a pre-workout: buyers get a bit snappy.'
     InStore: 1
     GradeChange: -8
     MinGrade: 0
@@ -132,6 +132,7 @@ MonoBehaviour:
     HeatMultiplier: 0.7
     LoyaltyBonus: 0
     SearchFactor: 1
+    AngerPerUnit: 4
   - Product: {fileID: 11400000, guid: 6c01c303275f17443b272c70c7ba7189, type: 2}
     Line: 'Tastes like a holiday that''s still legal: customers pay 10% more.'
     InStore: 1
@@ -163,7 +164,7 @@ MonoBehaviour:
     LoyaltyBonus: 0
     SearchFactor: 1
   - Product: {fileID: 11400000, guid: c6db8247109079d498120da51a4ad051, type: 2}
-    Line: 'From before the ban: the batch is always at least Smooth, and a good deal builds 6 more loyalty.'
+    Line: 'From before the ban: the batch is always at least Smooth, and a good deal builds 6 more loyalty. Old-school stuff: it makes people angry.'
     InStore: 0
     GradeChange: 0
     MinGrade: 70
@@ -172,6 +173,7 @@ MonoBehaviour:
     HeatMultiplier: 1
     LoyaltyBonus: 6
     SearchFactor: 1
+    AngerPerUnit: 8
   - Product: {fileID: 11400000, guid: f6f86fa397c9fe847bb3542eb9b5f3b2, type: 2}
     Line: 'Nobody can look at it for long: half the heat per deal. It glows through the packaging: searches find it more often.'
     InStore: 0

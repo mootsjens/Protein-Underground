@@ -101,6 +101,8 @@ namespace ProteinUnderground
                 case MessageKind.DustTooWeak:
                 case MessageKind.DustCraving:
                 case MessageKind.DustOverIt: Write($"Pump Dust: {name} {message.Kind}"); break;
+                case MessageKind.Shrinking:
+                case MessageKind.Questioned: Write($"Muscle economy: {name} {message.Kind}"); break;
                 case MessageKind.Missed: Write($"MISSED order #{message.OrderId} from {name}"); break;
                 case MessageKind.Ignored: Write($"Order #{message.OrderId} from {name} went unanswered"); break;
                 case MessageKind.Spooked: Write($"{name} got spooked (order #{message.OrderId})"); break;

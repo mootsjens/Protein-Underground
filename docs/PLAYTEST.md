@@ -56,6 +56,51 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: steroids, an old book and the Professor
+
+- **Finish THE LOCK-UP and THE GARAGE first.** Once Ron's loan is paid, the garage, blender and brand are yours, and you're a Supplier (which opens Maple Heights), an **old book** turns up in the little free library by the Maple Heights fountain. Press E to read it. It's about strongmen from the days before the Wellness Acts, and something called "the juice". The text stays on your phone.
+- **Ask Big Ron about it.** His prompt changes to "Ask about steroids". He explains what steroids were, reckons a smart guy like you could cook them, and sends you to **the Professor**, who sells lab tables and syringes behind the old rail yard, past Dmitri's truck. Until Ron has sent you, the Professor only sells "ferns".
+- **The lab isn't in your place from the start.** Buy the **lab table** ($450) from the Professor. It arrives as a flat-pack box at your door, like Bolt & Brick furniture: carry it in and put it up anywhere in your place (hold E on it later to move it).
+- **Cook at the lab table.** Press E with 1 fresh whey and 2 syringes in your bag to make 3 doses of steroids (syringes come in twos, $12). Cooking adds a little personal heat.
+- **Sell them.** List steroids on Flexlist and Brock, Gary and Priya will order them. Each dose sells for about $90 and grows a customer more than anything else. Steroids are contraband, so the usual rules apply.
+- **Past the max.** Steroids are the only thing that takes anyone past full strength. Customers who buy them can grow up to 150 (protein still stops at 100), and the biggest of Brock, Gary and Priya send a new size text at 115. Juiced customers draw more heat. For you, F takes a dose once you're at 100 (below that it eats normal product first). Each dose is +12, up to 150. Your HUD shows **JUICED**, the juice wears off three times faster than normal muscle, and officers come for you even sooner (up to 3.5× suspicion). The look past full size is a stand-in for now: the body keeps stretching up to 30% further.
+- **Hidden anger.** Only the aggressive stuff fills a hidden anger meter (0 to 100), for you and for customers alike: a steroid dose +30, a peptide vial +8, a unit with Ancient Creatine Crystals +8 or Beetroot Powder (it's a pre-workout) +4, and +5 per step of Pump Dust (a scoop counts twice). Plain protein, eggs and milk never make anyone angry, so nobody rages until you start selling the hard stuff. It drains by 1 an hour. Nothing happens when someone is angry yet, and you can't see the meter. That comes later.
+- **What anger does to you.** Over 50 your hands shake too much for delicate work: no packing, blending, pouring at the sink or cooking at the lab. Over 60 you can only deal with someone who is also over 60. Everyone else backs away. Over 75 you visibly shake (the camera wobbles), and officers notice you 1.75× faster, even with nothing on you. At 100 you **lose control** for 40 seconds. You sprint 35% faster, and any officer who tries to search you is flattened for 6 seconds instead (+5 district heat each, and he remembers you). You can't deal or do anything fiddly. Afterwards you crash down to 40 anger.
+- **Testing anger:** press **F9** (editor and development builds only) to open the development menu. It shows your anger, and has buttons to add 10, 25 or 50, set it to 55, 65 or 80, calm down to 0, or jump to 100 and lose control.
+- **Raging customers kick off.** An Angry customer sometimes loses it (5% per game hour), and a Raging one often does (30%). They storm off to the nearest Ministry billboard or officer within 30 m, their name tag turns red and shouts RAAAGH, and they text you about it. It adds district heat (double for going after an officer). The fun part: up to 2 patrolling officers within 40 m drop everything to break it up, **even mid-chase**. They don't watch anyone on the way, and they stay about 12 seconds taking statements. If an officer reaches the fight, the customer is questioned and loses half their gains. Either way they calm down a bit. Each customer can do this at most once every 6 game hours.
+- The book's spot (5.5, 113.5) and the Professor's spot (71, 47) are set in ProgressSettings. Tell us if either is inside something.
+
+## New: heat and muscle change how officers see you
+
+- **The hotter you are, the further officers notice you.** At 0 heat they spot you at 14 m, as before. At 50 heat it's 21 m, and at 100 heat it's 28 m. They still need a clear line of sight, so buildings and walls block them as before.
+- **The bigger you are, the sooner they come for you.** Suspicion builds faster the more muscle you have: 1.75× at half muscle and 2.5× at full. (Toned players keep at least the old 1.35×.)
+
+## New: hand the goods over yourself
+
+- **Every sale is now a handover.** That includes meeting a regular for their order and selling on the street. Press E on the buyer, and a screen opens with your bag on the left and theirs on the right.
+- **Drag a stack across** to pass as much of it as they're getting, or **click a stack to pass one unit** (on a gamepad, select it). Click something in their bag to take it back. Give the wrong thing and they'll say so. Once they have everything agreed, the sale goes through.
+- On the street you pick what, how many and the price first, then hand it over. They decide once it's in their hands, and if they say no, it all stays in your bag.
+- **Watch your back.** While the handover screen is open you count as dealing. An officer who sees it gets suspicious four times faster than for carrying, and you gain heat while he watches. When he reaches you, **anything illegal on you, packed or not, means jail** (and a fine). If you're clean by then, you're fine. Day one's story keeps its gentler rules.
+- Esc, or walking more than 5 m away, calls it off.
+
+## New: stories that grow with your customers, and crew posters
+
+**The regulars' stories now follow their muscle.** The first text of each story still comes at 30 loyalty. The second also needs them to have put on **15 muscle** from your stuff, and the third **35**. Keep them supplied or the story waits. Contacts says `(needs to grow)` when that's what's holding it up.
+
+**Size texts.** As a regular grows on your product (20, 45 and 75 muscle), they text you about how life is reacting: Brock can't fit through his door, Mildred puts an officer on a bus shelter, Gary's uniform comes in size HONESTLY. Saves keep how many they've sent.
+
+**Crew posters.** Walk up to one of the regime's street billboards and press E: **$10** from the crew pot pastes a crew slogan over it, in orange ("PROTEIN BUILDS REBELLION!", "DO YOU EVEN LIFT, CHANCELLOR?").
+- Each poster up makes people on the street less loyal to the regime, so they report you less (12% per poster, down to 40% of normal).
+- Each one also warms the district by 0.4 heat per game hour, and pasting one costs 8 heat. An officer who sees you do it comes straight over. You get +3 rep per poster.
+- The Ministry's painters cover each poster after 10 to 30 game hours (sooner when the district is hot), and text the crew about it.
+
+## New: peptides
+
+- At **Supplier** rank Dmitri texts you about his cold box: **peptides**, $32 a vial, two a day to start. They keep 4 days, so put them in the fridge.
+- **Nobody buys peptides on their own.** List them on Flexlist and customers who can afford it (not Kevin) add one or two vials to a protein order: "Oh, and 2 vials of peptides. $150 extra for those." Regulars ask more often; a steep Flexlist price puts them off.
+- Bring **both** to the meeting: without the vials there's no deal at all. Runners take both from the fridge or neither.
+- On the street, pick your protein and tap **+ PEPTIDES?** to put vials on top. Offering peptides alone gets you "Nobody buys those alone".
+- They're extra effective: a vial builds more muscle than anything else and lasts three days, and the protein bought with it builds 50% more. They also draw the heat of a tub of whey and then some, and big buyers get questioned.
 ## New in 0.1.34: the regulars' stories
 
 Each of the eight regulars now has a story, told in three texts as they come to trust you: one at **30 loyalty**, one at **60** and one at **90**. The last text comes with a thank-you:
@@ -447,6 +492,9 @@ Answer as many as you like. Short answers are fine.
 16. Was whey worth the trip to Dmitri and the extra heat? Did you ever get dusty, and did the officers seem to notice?
 17. Did you hire a runner? Who, and was it worth the wage? Did a runner ever get caught, skim your cash or quit, and did it feel fair? Did you trust auto mode or send them yourself?
 18. Did stocking the bench shelf with packaging before packing feel natural or like a chore? Did the shelves filling up feel rewarding?
-19. If you could add or change one thing, what would it be?
+19. Did peptides feel worth the rank, the fridge space and the heat? Did you ever turn up with the protein but forget the vials?
+20. Did the size texts make you want to keep certain customers supplied? Did you put posters up, and did the painters feel like a fair fight?
+21. Did dragging goods across make deals feel tense in a good way, or slow? Did an officer ever catch you mid-handover?
+22. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

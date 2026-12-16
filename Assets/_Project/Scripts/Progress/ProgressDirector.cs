@@ -53,7 +53,7 @@ namespace ProteinUnderground.Progress
     /// by the whole crew and saved), the lookout, the forged permit and who is dusty. Clients only send requests (pay
     /// Big Ron, buy an upgrade, wash at a sink); every decision is made here with <see cref="ProgressRules"/>.
     /// </summary>
-    public class ProgressDirector : NetworkBehaviour
+    public partial class ProgressDirector : NetworkBehaviour
     {
         const float k_LookoutTick = 1f;
 
@@ -73,6 +73,8 @@ namespace ProteinUnderground.Progress
         };
 
         readonly NetworkVariable<int> m_Reputation = new NetworkVariable<int>();
+        readonly NetworkVariable<bool> m_MapleHeights = new NetworkVariable<bool>();
+        public static bool MapleHeightsOpen => Ready && Instance.m_MapleHeights.Value;
         readonly NetworkVariable<int> m_LoanOwed = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_LoanDueDay = new NetworkVariable<int>(7);
         readonly NetworkVariable<bool> m_LoanPaidOff = new NetworkVariable<bool>();
@@ -127,6 +129,7 @@ namespace ProteinUnderground.Progress
             RankReached = null;
             Answered = null;
             UpgradeBought = null;
+            ResetSteroidStatics();
         }
 
         // ================================================================ static queries (any machine)
@@ -144,7 +147,14 @@ namespace ProteinUnderground.Progress
         public static bool IsProductAvailable(ProductDefinition product) =>
             !Ready || product == null
             || (NeedsBlender(product) ? Has(UpgradeEffect.Blender)
+                : product == Instance.m_Settings.Peptides ? Instance.Rank >= Instance.m_Settings.PeptidesRank
+                : product == Instance.m_Settings.Steroids ? Has(UpgradeEffect.Lab)
                 : product != Instance.m_Settings.Whey || Instance.Rank >= Instance.m_Settings.WheyRank);
+
+        /// <summary>The rank peptides open at, by name (for locked listings).</summary>
+        public static string PeptidesRankName => Ready ? RankNameOf(Instance.m_Settings.PeptidesRank) : string.Empty;
+
+        public static string RankNameOf(int rank) => Ready ? ProgressRules.RankName(rank, Instance.m_Settings.Ranks) : $"{rank}";
 
         /// <summary>Made at the blender: locked until the crew owns one.</summary>
         public static bool NeedsBlender(ProductDefinition product) =>
@@ -172,7 +182,11 @@ namespace ProteinUnderground.Progress
 
         // ================================================================ life cycle
 
-        void Awake() => m_Dust = new NetworkList<DustEntry>();
+        void Awake()
+        {
+            m_Dust = new NetworkList<DustEntry>();
+            BuildSteroidWorld();
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -182,6 +196,7 @@ namespace ProteinUnderground.Progress
             m_LoanDueDay.OnValueChanged += OnIntChanged;
             m_Upgrades.OnValueChanged += OnIntChanged;
             m_Plan.OnValueChanged += OnIntChanged;
+            m_SteroidStep.OnValueChanged += OnIntChanged;
             m_LoanPaidOff.OnValueChanged += OnBoolChanged;
             m_LoanTaken.OnValueChanged += OnBoolChanged;
             m_Dust.OnListChanged += OnDustChanged;
@@ -208,6 +223,7 @@ namespace ProteinUnderground.Progress
             m_LoanDueDay.OnValueChanged -= OnIntChanged;
             m_Upgrades.OnValueChanged -= OnIntChanged;
             m_Plan.OnValueChanged -= OnIntChanged;
+            m_SteroidStep.OnValueChanged -= OnIntChanged;
             m_LoanPaidOff.OnValueChanged -= OnBoolChanged;
             m_LoanTaken.OnValueChanged -= OnBoolChanged;
             m_Dust.OnListChanged -= OnDustChanged;
@@ -420,8 +436,15 @@ namespace ProteinUnderground.Progress
             var before = Rank;
             m_Reputation.Value = ProgressRules.AddReputation(m_Reputation.Value, delta);
             var after = Rank;
+            if (!m_MapleHeights.Value && ProgressRules.OpensMapleHeights(after, false))
+            {
+                m_MapleHeights.Value = true;
+                CrewTextRpc("Big Ron", "Supplier! They opened the north gate for us. Follow Main Street up to Maple Heights. Look for the fountain.");
+            }
             if (after > before)
                 RankUpRpc(after);
+            if (m_Settings.Peptides != null && before < m_Settings.PeptidesRank && after >= m_Settings.PeptidesRank)
+                CrewTextRpc("Dmitri", m_Settings.DmitriPeptidesText);
             ServerCheckDmitri();
         }
 
@@ -552,6 +575,7 @@ namespace ProteinUnderground.Progress
         public void ServerCapture(SaveData data)
         {
             data.Reputation = m_Reputation.Value;
+            data.MapleHeightsUnlocked = m_MapleHeights.Value;
             data.LoanOwed = m_LoanOwed.Value;
             data.LoanDueDay = m_LoanDueDay.Value;
             data.LoanPaidOff = m_LoanPaidOff.Value;
@@ -561,6 +585,7 @@ namespace ProteinUnderground.Progress
             data.PermitUsedDay = m_PermitUsedDay.Value;
             data.PlanSteps = m_Plan.Value;
             data.DmitriTexted = m_DmitriTexted;
+            data.SteroidStep = m_SteroidStep.Value;
         }
 
         public void ServerLoad(SaveData data)
@@ -571,6 +596,7 @@ namespace ProteinUnderground.Progress
             var due = data.LoanDueDay;
             ProgressRules.MigrateLoan(data.Version, GameClock.DayNumber(data.Time), m_Settings, ref owed, ref due);
             m_Reputation.Value = Math.Max(0, data.Reputation);
+            m_MapleHeights.Value = ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
             m_ReputationAtDayStart = m_Reputation.Value;
             m_LoanOwed.Value = Math.Max(0, owed);
             m_LoanDueDay.Value = due;
@@ -583,6 +609,7 @@ namespace ProteinUnderground.Progress
             m_Plan.Value = (int)GuideRules.Migrate(data.Version, data.PlanSteps, data.Reputation, m_LoanPaidOff.Value) & ~(int)PlanStep.PayRon;
             m_Dust.Clear();
             ServerSetUpgrades(data.Upgrades);
+            m_SteroidStep.Value = data.Version >= 20 ? (int)SteroidRules.Clean(data.SteroidStep) : 0;
             ServerCheckDmitri();
         }
     }

@@ -32,6 +32,12 @@ namespace ProteinUnderground.Progress
             var manager = NetworkManager.Singleton;
             if (manager != null && !ProgressDirector.IsDusty(manager.LocalClientId) && Pourable(out _) > 0)
             {
+                var tooAngry = Gains.PlayerMuscle.LocalDelicateBlock();
+                if (tooAngry != null)
+                {
+                    UI.PhoneController.Toast("Too angry", tooAngry, true);
+                    return;
+                }
                 if (!UI.SinkSession.Begin(transform.parent != null ? transform.parent : transform))
                     Law.DisguiseDirector.Instance?.RequestPour(); // no sink view in this scene: the old one-press pour
             }

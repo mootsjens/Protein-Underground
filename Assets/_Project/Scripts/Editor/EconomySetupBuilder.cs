@@ -48,6 +48,9 @@ namespace ProteinUnderground.Editor
                 p.SlotSize = 1;
                 p.MaxStack = 4;
                 p.UiColor = new Color(0.98f, 0.82f, 0.45f);
+                p.BuyerMuscle = 6f;
+                p.BuyerRetentionHours = 24f;
+                p.BuyerFadePerHour = 0.5f;
             });
             var milk = LoadOrCreate<ProductDefinition>("Milk", p =>
             {
@@ -62,6 +65,9 @@ namespace ProteinUnderground.Editor
                 p.SlotSize = 1;
                 p.MaxStack = 4;
                 p.UiColor = new Color(0.72f, 0.86f, 1f);
+                p.BuyerMuscle = 3f;
+                p.BuyerRetentionHours = 12f;
+                p.BuyerFadePerHour = 0.8f;
             });
             var catalog = LoadOrCreate<ProductCatalog>("ProductCatalog", c => { });
             if (!catalog.Products.Contains(eggs)) catalog.Products.Add(eggs);

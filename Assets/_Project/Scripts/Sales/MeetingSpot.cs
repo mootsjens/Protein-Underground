@@ -6,6 +6,8 @@ namespace ProteinUnderground.Sales
     public class MeetingSpot : MonoBehaviour
     {
         [SerializeField] string m_DisplayName = "Meeting spot";
+        public bool requiresMapleHeights;
+        public bool Available => !requiresMapleHeights || Progress.ProgressDirector.MapleHeightsOpen;
 
         public string DisplayName => m_DisplayName;
 

@@ -36,7 +36,7 @@ namespace ProteinUnderground.Sales
         bool ServerTrySpecial(int customerIndex, double now)
         {
             var catalog = GameState.Instance.Catalog;
-            var spot = m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance ? -1 : UnityEngine.Random.Range(0, m_Spots.Length);
+            var spot = ChooseMeetingSpot();
             var id = m_LastOrderId.Value + 1;
             if (!SpecialOrderRules.TryCreate(id, customerIndex, m_Roster.Get(customerIndex), catalog, now, spot, m_Settings,
                     UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,

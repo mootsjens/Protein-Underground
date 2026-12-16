@@ -196,9 +196,13 @@ namespace ProteinUnderground.UI
             }
 
             var toned = muscle.Stage == MuscleStage.Toned;
-            m_Stage.text = toned ? "TONED" : "NOODLE";
+            var juiced = MuscleRules.IsJuiced(muscle.Muscle, s);
+            m_Stage.text = juiced ? "JUICED" : toned ? "TONED" : "NOODLE";
             m_Stage.EnableInClassList("muscle-stage--toned", toned);
-            m_Value.text = toned
+            m_Stage.EnableInClassList("muscle-stage--juiced", juiced);
+            m_Value.text = juiced
+                ? $"{muscle.Muscle:0}/{s.MaxMuscle:0}  (+{muscle.Muscle - s.MaxMuscle:0} juice, wearing off)"
+                : toned
                 ? $"{muscle.Muscle:0}/{s.MaxMuscle:0}"
                 : $"{muscle.Muscle:0}/{s.TonedAt:0} to Toned";
             var fraction = toned ? muscle.Muscle / s.MaxMuscle : muscle.Muscle / Mathf.Max(1f, s.TonedAt);
@@ -259,7 +263,10 @@ namespace ProteinUnderground.UI
             if (backpack == null || !backpack.IsSpawned)
                 return string.Empty;
             var slots = backpack.Snapshot();
-            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null);
+            var muscle = PlayerMuscle.Local;
+            var atMax = muscle != null && muscle.Muscle >= s.MaxMuscle;
+            var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null,
+                state.Catalog != null ? state.Catalog.BreaksCapMask() : null, atMax);
             var overloaded = backpack.IsOverloaded ? "\nBackpack overloaded." : string.Empty;
             if (index < 0)
                 return overloaded.TrimStart('\n');
@@ -290,6 +297,9 @@ namespace ProteinUnderground.UI
                 case MuscleAnswer.TooHeavy: text = "Build more strength before lifting that weight."; break;
                 case MuscleAnswer.Busy: text = "Finish your set first."; break;
                 case MuscleAnswer.Ate: text = item != null ? $"Mmm. One {item.UnitName} down. Contraband never tasted so good." : "Gains."; break;
+                case MuscleAnswer.BecameJuiced:
+                    text = "JUICED! Past the max. Your veins have veins. It wears off fast, and officers will notice.";
+                    break;
                 case MuscleAnswer.NothingToEat: text = "Nothing fresh in your backpack to eat."; break;
                 case MuscleAnswer.BecameToned:
                     text = $"YOU ARE TONED! +{(s != null ? s.ExtraBackpackSlots : 2)} backpack slots.";

@@ -48,6 +48,8 @@ namespace ProteinUnderground.Player
         CharacterModel m_Model;
         internal CharacterModel Model => m_Model;
         public void SetPhysique(float fraction) => m_Model?.SetPhysique(fraction);
+        /// <summary>Past the muscle maximum (steroids): 0 to 1.</summary>
+        public void SetOvergrowth(float amount) => m_Model?.SetOvergrowth(amount);
         bool m_RestoredLook;
 
         MaterialPropertyBlock m_Block;

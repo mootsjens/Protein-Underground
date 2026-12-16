@@ -24,6 +24,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
   - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
   - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+  - {fileID: 11400000, guid: a11cdae037c94d3ba2840fc9595da75f, type: 2}
   MinQuantity: 1
   MaxQuantity: 3
   BudgetPerOrder: 100
@@ -64,3 +65,8 @@ MonoBehaviour:
   - 'BRO. Got a key. The underground gym is OPEN. The lads are telling everyone where they get their stuff.'
   ArcGift: 2
   ArcGiftAmount: 40
+  SizeLines:
+  - 'Bro, my mirror at home is too small now. Had to buy a second mirror. Bro, I''m in TWO mirrors.'
+  - 'Bro. Can''t fit through my front door sideways OR frontways. Going in through the garage like a car.'
+  - 'Bro, a Ministry van followed me for three streets. Then the officer rolled his window down and asked for my routine.'
+  - 'Bro. BRO. Did the juice thing. Benched the bench. Like, picked up the whole bench, with the bloke still on it. He said thanks.'

@@ -122,6 +122,9 @@ namespace ProteinUnderground.Editor
                 p.UiColor = new Color(0.95f, 0.9f, 0.75f);
                 p.IsContraband = true;
                 p.HeatWeight = 2f;
+                p.BuyerMuscle = 14f;
+                p.BuyerRetentionHours = 48f;
+                p.BuyerFadePerHour = 0.4f;
             });
 
         static ProductDefinition CreateKaleBagWrapper() =>
@@ -260,7 +263,7 @@ namespace ProteinUnderground.Editor
                 {
                     Name = "Supplier", Threshold = 200,
                     Slogan = "ONE SCOOP TOO MANY IS ONE SCOOP TOO FAR!\n(You have had several.)",
-                    Unlocks = "A forged checkpoint permit on the board\nBragging rights in the Burrows",
+                    Unlocks = "A forged checkpoint permit on the board\nMaple Heights and fountain deliveries via the north gate",
                 },
                 // 0.1.32: ranks past Supplier, for the story's later chapters.
                 new RankDefinition
@@ -535,6 +538,7 @@ namespace ProteinUnderground.Editor
 
             var tag = HeatSetupBuilder.Label(root.transform, vendor.DisplayName, new Vector3(0f, 2.45f, 0f), 0.03f, Color.white);
             tag.gameObject.AddComponent<NameTag>();
+            NpcRosterBuilder.Attach(root);
             var npc = root.AddComponent<VendorNpc>();
             var so = new SerializedObject(npc);
             so.FindProperty("m_Vendor").objectReferenceValue = vendor;

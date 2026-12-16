@@ -28,6 +28,10 @@ namespace ProteinUnderground.Progress
     /// <summary>Reputation, ranks, Big Ron's loan, upgrades and dust (pure, so every rule is testable).</summary>
     public static class ProgressRules
     {
+        public const int MapleHeightsRank = 2;
+        public static bool OpensMapleHeights(int rank, bool previouslyUnlocked) =>
+            previouslyUnlocked || rank >= MapleHeightsRank;
+
         // ---------------------------------------------------------------- ranks
 
         /// <summary>Index of the highest rank whose threshold the reputation has reached (0 when there are no ranks).</summary>
@@ -177,6 +181,8 @@ namespace ProteinUnderground.Progress
             if (upgrades == null || index < 0 || index >= upgrades.Count || index >= 31 || upgrades[index] == null)
                 return UpgradeResult.Unknown;
             var upgrade = upgrades[index];
+            if (upgrade.SoldElsewhere)
+                return UpgradeResult.Unknown; // the chemist sells it, not the catalogue
             if (Owns(ownedMask, index))
                 return UpgradeResult.AlreadyOwned;
             if (upgrade.RequiresLoanPaid && !loanPaid)

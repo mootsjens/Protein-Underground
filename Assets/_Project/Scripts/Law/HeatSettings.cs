@@ -28,6 +28,20 @@ namespace ProteinUnderground.Law
         [Tooltip("District heat lost per game hour.")]
         public float DistrictDecayPerHour = 1f;
 
+        [Header("Conspicuous buyers (muscle you sold them, 0-100)")]
+        [Tooltip("Buyers with more muscle from your product than this start heating up the district.")]
+        [Range(0f, 100f)] public float ConspicuousBonus = 30f;
+        [Tooltip("District heat per game hour from one buyer at 100 bonus muscle (scales down to 0 at the threshold).")]
+        [Min(0f)] public float ConspicuousHeatPerHour = 0.6f;
+        [Tooltip("Buyers with more muscle from your product than this can be stopped and questioned.")]
+        [Range(0f, 100f)] public float QuestionBonus = 60f;
+        [Tooltip("Chance per game hour that a buyer at 100 bonus muscle is questioned (scales down to 0 at the threshold).")]
+        [Range(0f, 1f)] public float QuestionChancePerHour = 0.03f;
+        [Tooltip("District heat when a buyer is questioned.")]
+        [Min(0f)] public float QuestionHeat = 8f;
+        [Tooltip("Share of the buyer's bonus muscle lost when questioned (confiscated shaker, celery plan).")]
+        [Range(0f, 1f)] public float QuestionBonusLost = 0.5f;
+
         [Header("Checkpoint search chance (0-1)")]
         public float CheckpointBaseChance = 0.05f;
         [Tooltip("Added per point of personal heat.")]
@@ -56,6 +70,9 @@ namespace ProteinUnderground.Law
 
         [Header("Officers")]
         public float VisionRange = 14f;
+        [Tooltip("The hotter you are, the further officers notice you (still only in line of sight): at 100 personal heat their " +
+                 "range is this much longer. 1 = twice as far.")]
+        [Min(0f)] public float HeatVisionBonus = 1f;
         [Tooltip("Full width of the vision cone in degrees.")]
         public float VisionAngle = 70f;
         [Tooltip("Suspicion (0-1) per second while an officer sees undisguised contraband.")]
@@ -74,6 +91,14 @@ namespace ProteinUnderground.Law
         public float SearchDistance = 2.6f;
         [Tooltip("Real seconds a search takes.")]
         public float SearchSeconds = 3.5f;
+
+        [Header("Handing goods over")]
+        [Tooltip("An officer who sees you handing goods over gets suspicious this many times faster than for carrying.")]
+        [Min(0f)] public float HandoverSeenSuspicionMultiplier = 4f;
+        [Tooltip("Heat per second while an officer watches you hand goods over.")]
+        [Min(0f)] public float HandoverSeenHeatPerSecond = 3f;
+        [Tooltip("Real seconds a handover counts as going on without news from the player (a crash or a closed game).")]
+        [Min(1f)] public float HandoverTimeoutSeconds = 30f;
 
         [Header("Packing")]
         [Tooltip("An officer who sees you packing gets suspicious this many times faster than for carrying.")]

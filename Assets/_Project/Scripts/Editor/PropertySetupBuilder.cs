@@ -89,7 +89,7 @@ namespace ProteinUnderground.Editor
                     settings.Ranks[0].Unlocks = "Big Ron's loan\nThe Bolt & Brick catalogue on your phone";
                     settings.Ranks[1].Unlocks = "Dmitri's whey truck at the old rail yard\nWhey orders from gym types\n" +
                                                 "The big garage, Lookout Lenny and a folding packing table in the catalogue";
-                    settings.Ranks[2].Unlocks = "A forged checkpoint permit in the catalogue\nBragging rights in the Burrows";
+                    settings.Ranks[2].Unlocks = "A forged checkpoint permit in the catalogue\nMaple Heights and fountain deliveries via the north gate";
                 }
                 settings.GarageCentre = new Vector3((k_X0 + k_X1) * 0.5f, 0f, k_DoorZ);
                 EditorUtility.SetDirty(settings);
@@ -104,6 +104,7 @@ namespace ProteinUnderground.Editor
             var lockUp = new GameObject("LockUp7").transform;
             lockUp.SetParent(greybox != null ? greybox.transform : null, false);
             BuildLockUp(lockUp);
+            lockUp.gameObject.AddComponent<World.TownExterior>().site = World.TownExterior.Site.LockUp;
 
             // --- the stations move in (all keep their rotation; labels are children).
             var moved = new List<string>();

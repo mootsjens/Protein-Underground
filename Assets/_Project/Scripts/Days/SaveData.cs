@@ -28,9 +28,11 @@ namespace ProteinUnderground.Days
         /// there are none and every place is full.
         /// 18: raids (0.1.30): the Ministry's case, the next raid day, what Nigel has been paid, the loose floorboards and the dirty blender;
         /// older saves start with none of it.
+        /// 19: crew posters: which billboards the crew pasted over and when the painters come; older saves have none up.
+        /// 20: steroids: how far the crew is into the old book's story (the lab itself is an upgrade like any other).
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 18;
+        public const int CurrentVersion = 20;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -40,6 +42,7 @@ namespace ProteinUnderground.Days
         public List<PlayerSave> Players = new List<PlayerSave>();
         public List<StackSave> Fridge = new List<StackSave>();
         public List<CustomerSave> Customers = new List<CustomerSave>();
+        public List<Sales.BuyerGrowth> BuyerGrowth = new List<Sales.BuyerGrowth>();
         public List<int> VendorTrust = new List<int>();
         /// <summary>Unused since 0.1.3 (covers are backpack items now); kept so older saves still load.</summary>
         public List<int> CoverStock = new List<int>();
@@ -51,9 +54,13 @@ namespace ProteinUnderground.Days
         public Regime.TeamActivity Activity = new Regime.TeamActivity();
         public int ArrestsToday;
         public int ArrestsYesterday;
+        // Crew posters (version 19): a bit per billboard the crew has pasted over, and when the painters come for each.
+        public int CrewPosters;
+        public List<double> PosterPaintAt = new List<double>();
 
         // Progress (version 3).
         public int Reputation;
+        public bool MapleHeightsUnlocked;
         public int LoanOwed;
         public int LoanDueDay;
         public bool LoanPaidOff;
@@ -65,6 +72,8 @@ namespace ProteinUnderground.Days
         public int Upgrades;
         public int PermitUsedDay;
         public bool DmitriTexted;
+        /// <summary>Version 20: <see cref="Progress.SteroidStep"/> as a number.</summary>
+        public int SteroidStep;
 
         // Runners (version 4).
         public List<RunnerSave> Runners = new List<RunnerSave>();
@@ -180,6 +189,8 @@ namespace ProteinUnderground.Days
         // Gains (version 2).
         public float Muscle;
         public bool Toned;
+        /// <summary>Hidden anger (steroids); older saves have none.</summary>
+        public float Anger;
     }
 
     [Serializable]
@@ -207,6 +218,8 @@ namespace ProteinUnderground.Days
         public bool Craving;
         /// <summary>0.1.34: beats of their story told. 0 in older saves: loyal customers catch up one beat per deal.</summary>
         public int Arc;
+        /// <summary>Size texts sent. 0 in older saves: a regular who is already big sends them again, one per growth check.</summary>
+        public int Size;
     }
 
     /// <summary>Converting the game's state to and from save data (pure).</summary>
@@ -215,14 +228,14 @@ namespace ProteinUnderground.Days
         public static CustomerSave FromCustomer(Sales.CustomerState c) => new CustomerSave
         {
             Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
-            Hook = c.Hook, CraveAt = c.CraveAt, Craving = c.Craving, Arc = c.Arc,
+            Hook = c.Hook, CraveAt = c.CraveAt, Craving = c.Craving, Arc = c.Arc, Size = c.Size,
         };
 
         public static Sales.CustomerState ToCustomer(CustomerSave c) => new Sales.CustomerState
         {
             Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
             Hook = Mathf.Clamp(c.Hook, 0, Sales.DustRules.MaxHook), CraveAt = c.CraveAt, Craving = c.Craving,
-            Arc = Mathf.Max(0, c.Arc),
+            Arc = Mathf.Max(0, c.Arc), Size = Mathf.Max(0, c.Size),
         };
 
         public static List<StackSave> FromSlots(ItemStack[] slots)

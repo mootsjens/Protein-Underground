@@ -1,3 +1,4 @@
+using ProteinUnderground.Economy;
 using UnityEngine;
 
 namespace ProteinUnderground.Sales
@@ -23,6 +24,10 @@ namespace ProteinUnderground.Sales
         [Min(0f)] public float ReferralFirstOrderHours = 0.5f;
         [Tooltip("0.1.34: the loyalty at which a regular tells the next beat of their story.")]
         public int[] ArcThresholds = { 30, 60, 90 };
+        [Tooltip("Muscle from your product a regular also needs for each beat of their story: the story moves as they grow.")]
+        public int[] ArcMuscle = { 0, 15, 35 };
+        [Tooltip("Muscle from your product at which a regular sends each size text (how the world reacts to them getting big).")]
+        public int[] SizeThresholds = { 20, 45, 75, 115 };
         [Tooltip("Customers only text between these hours.")]
         [Range(0f, 24f)] public float OrdersFromHour = 7f;
         [Range(0f, 24f)] public float OrdersUntilHour = 22f;
@@ -128,5 +133,40 @@ namespace ProteinUnderground.Sales
         [Min(0f)] public float CravingDistrictHeat = 5f;
         [Tooltip("After the panic, the hook fades by this much each day without.")]
         [Range(1, 100)] public int HookFadePerDay = 20;
+
+        [Header("Rage: angry customers kick off (steroids)")]
+        [Tooltip("Chance per game hour that an Angry customer kicks off.")]
+        [Range(0f, 1f)] public float AngryOutburstPerHour = 0.05f;
+        [Tooltip("Chance per game hour that a Raging customer kicks off.")]
+        [Range(0f, 1f)] public float RagingOutburstPerHour = 0.3f;
+        [Tooltip("Game hours before the same customer can kick off again.")]
+        [Min(0f)] public float RageCooldownHours = 6f;
+        [Tooltip("How long an outburst lasts if nobody stops it (real seconds).")]
+        [Min(1f)] public float RageSeconds = 25f;
+        [Tooltip("They go for a Ministry billboard or an officer within this many metres.")]
+        [Min(0f)] public float RageTargetRadius = 30f;
+        [Tooltip("District heat for an outburst (twice this for punching an officer).")]
+        [Min(0f)] public float RageHeat = 4f;
+        [Tooltip("Patrolling or chasing officers within this many metres drop everything to break it up.")]
+        [Min(0f)] public float RageOfficerRadius = 40f;
+        [Min(0)] public int RageOfficersSent = 2;
+        [Tooltip("Seconds an officer stays at the scene taking statements after the fight is over.")]
+        [Min(0f)] public float RageStatementSeconds = 12f;
+        [Tooltip("Hidden anger per unit for each step of Pump Dust in it (a pinch counts once, a scoop twice). Pink makes you mean.")]
+        [Min(0f)] public float AngerPerDustDose = 5f;
+        [Tooltip("Anger they let out in an outburst.")]
+        [Min(0f)] public float RageVent = 40f;
+
+        [Header("Peptides: only ever bought on top of a protein order")]
+        [Tooltip("The add-on product (Peptides). Empty: nobody asks for any.")]
+        public ProductDefinition Peptides;
+        [Tooltip("Chance that a customer who can afford them adds peptides to an order, at loyalty 0.")]
+        [Range(0f, 1f)] public float PeptideChance = 0.3f;
+        [Tooltip("Added to that chance at full loyalty: regulars trust you with the serious stuff.")]
+        [Range(0f, 1f)] public float PeptideLoyaltyBonus = 0.35f;
+        [Tooltip("What a customer will spend on peptides, as a share of their order budget (on top of the protein).")]
+        [Min(0f)] public float PeptideBudgetShare = 1.6f;
+        [Tooltip("Most vials on one order.")]
+        [Min(1)] public int MaxPeptideVials = 2;
     }
 }

@@ -68,6 +68,9 @@ namespace ProteinUnderground.Editor
                 p.MaxStack = 6;
                 p.IsContraband = true;
                 p.HeatWeight = 0.8f;
+                p.BuyerMuscle = 5f;
+                p.BuyerRetentionHours = 16f;
+                p.BuyerFadePerHour = 0.7f;
                 p.UiColor = new Color(0.95f, 0.78f, 0.7f);
             });
             var bars = HeatSetupBuilder.LoadOrCreate<ProductDefinition>($"{k_Folder}/ProteinBars.asset", p =>
@@ -84,6 +87,9 @@ namespace ProteinUnderground.Editor
                 p.MaxStack = 8;
                 p.IsContraband = true;
                 p.HeatWeight = 0.6f;
+                p.BuyerMuscle = 4f;
+                p.BuyerRetentionHours = 30f;
+                p.BuyerFadePerHour = 0.4f;
                 p.UiColor = new Color(0.7f, 0.5f, 0.3f);
             });
             foreach (var product in new[] { shake, bars })

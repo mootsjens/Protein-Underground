@@ -348,7 +348,7 @@ namespace ProteinUnderground.UI
             for (var i = 0; i < s.Upgrades.Count; i++)
             {
                 var upgrade = s.Upgrades[i];
-                if (upgrade == null)
+                if (upgrade == null || upgrade.SoldElsewhere)
                     continue;
                 var index = i;
                 var result = ProgressRules.CanBuy(s.Upgrades, i, director.UpgradeMask, director.Rank, director.LoanPaidOff, state.Cash);
@@ -450,13 +450,30 @@ namespace ProteinUnderground.UI
                 text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
             if (director.Rank >= s.WheyRank)
                 text.Append("• Dmitri sells whey at the old rail yard\n");
+            if (s.Peptides != null && director.Rank >= s.PeptidesRank)
+                text.Append("• Peptides from Dmitri's cold box: list them on Flexlist, customers add vials to protein orders\n");
+            if (s.Steroids != null)
+            {
+                if (director.OwnsLab)
+                    text.Append("✓ The lab table: cook steroids from whey and syringes, then list them on Flexlist\n");
+                else if (director.SteroidStep == SteroidStep.AskedRon)
+                    text.Append("• Buy a lab table and syringes from the Professor, behind the old rail yard\n");
+                else if (director.SteroidStep == SteroidStep.ReadBook)
+                    text.Append("• Ask Big Ron about \"the juice\" from the old book\n");
+                else if (ProgressDirector.BookAvailable)
+                    text.Append("• Someone left an old book in the little free library by the Maple Heights fountain\n");
+            }
             var owned = 0;
+            var listed = 0;
             for (var i = 0; i < s.Upgrades.Count; i++)
             {
+                if (s.Upgrades[i] == null || s.Upgrades[i].SoldElsewhere)
+                    continue;
+                listed++;
                 if (director.Owns(i))
                     owned++;
             }
-            text.Append(owned >= s.Upgrades.Count ? "✓ " : "• ").Append($"Bolt & Brick catalogue: {owned}/{s.Upgrades.Count} bought\n\n");
+            text.Append(owned >= listed ? "✓ " : "• ").Append($"Bolt & Brick catalogue: {owned}/{listed} bought\n\n");
             text.Append("<b>RANKS</b>\n");
             for (var i = 0; i < s.Ranks.Count; i++)
             {

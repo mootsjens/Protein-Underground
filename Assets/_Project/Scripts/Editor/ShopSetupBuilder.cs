@@ -131,6 +131,7 @@ namespace ProteinUnderground.Editor
             reach.isTrigger = true;
             reach.center = new Vector3(0f, 1.1f, 0.5f);
             reach.size = new Vector3(2.7f, 2.2f, 1.2f);
+            NpcRosterBuilder.Attach(fern.gameObject);
             fern.gameObject.AddComponent<CoopCounter>();
             return fern;
         }

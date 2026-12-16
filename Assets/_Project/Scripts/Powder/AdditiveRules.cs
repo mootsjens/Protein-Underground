@@ -27,6 +27,8 @@ namespace ProteinUnderground.Powder
         public int LoyaltyBonus;
         [Tooltip("Multiplies how well packed goods pass a search.")]
         [Range(0f, 1f)] public float SearchFactor = 1f;
+        [Tooltip("Hidden anger (0-100) each unit of goods with this in it adds to whoever takes it. Only the aggressive ones.")]
+        [Min(0f)] public float AngerPerUnit;
     }
 
     /// <summary>What the additives in a deal's goods do to it, averaged over the units.</summary>
@@ -35,6 +37,8 @@ namespace ProteinUnderground.Powder
         public float PricePercent;
         public float Heat;
         public float Loyalty;
+        /// <summary>Hidden anger per unit (steroid-like additives).</summary>
+        public float Anger;
 
         public static AdditiveEffect None => new AdditiveEffect { Heat = 1f };
     }
@@ -101,12 +105,14 @@ namespace ProteinUnderground.Powder
                 sum.PricePercent += (a?.PricePercent ?? 0) * take;
                 sum.Heat += (a?.HeatMultiplier ?? 1f) * take;
                 sum.Loyalty += (a?.LoyaltyBonus ?? 0) * take;
+                sum.Anger += (a?.AngerPerUnit ?? 0f) * take;
                 work[best].Quantity -= take;
                 left -= take;
             }
             sum.PricePercent /= quantity;
             sum.Heat /= quantity;
             sum.Loyalty /= quantity;
+            sum.Anger /= quantity;
             return sum;
         }
 

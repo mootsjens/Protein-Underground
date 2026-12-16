@@ -32,6 +32,10 @@
     color: rgb(255, 170, 60);
 }
 
+.muscle-stage--juiced {
+    color: rgb(140, 240, 110);
+}
+
 .muscle-value {
     font-size: 13px;
     color: rgb(170, 180, 160);

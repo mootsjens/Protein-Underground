@@ -163,6 +163,37 @@ namespace ProteinUnderground.UI
                     Leaf(46, 53, 6, k_Leaf);
                     Leaf(54, 53, 6, k_Leaf);
                     break;
+                case "syringes": // two syringes, crossed
+                    Ellipse(50, 91, 28, 4, k_Shade);
+                    Line(24, 78, 70, 26, 9f, new Color(0.88f, 0.94f, 0.96f));
+                    Line(30, 72, 58, 40, 5f, color);
+                    Line(70, 26, 80, 15, 2f, k_Dark);
+                    Line(20, 82, 14, 89, 5f, k_Dark);
+                    Line(76, 78, 30, 26, 9f, new Color(0.88f, 0.94f, 0.96f));
+                    Line(70, 72, 42, 40, 5f, color);
+                    Line(30, 26, 20, 15, 2f, k_Dark);
+                    Line(80, 82, 86, 89, 5f, k_Dark);
+                    break;
+                case "steroids": // a brown glass vial with a hand-written label
+                    Ellipse(50, 91, 22, 4, k_Shade);
+                    Box(34, 30, 32, 60, 8, new Color(0.45f, 0.27f, 0.12f));
+                    Box(38, 20, 24, 12, 3, new Color(0.65f, 0.67f, 0.7f));
+                    Box(36, 48, 28, 24, 3, k_White);
+                    Line(40, 56, 60, 56, 2.2f, color);
+                    Line(40, 64, 54, 64, 2.2f, color);
+                    Ellipse(44, 40, 3, 6, new Color(1f, 1f, 1f, 0.35f));
+                    break;
+                case "lab-table": // a table with a flask and a test tube rack
+                    Ellipse(50, 91, 40, 5, k_Shade);
+                    Box(12, 56, 76, 8, 2, k_Brown);
+                    Box(16, 62, 6, 28, 1, k_Brown);
+                    Box(78, 62, 6, 28, 1, k_Brown);
+                    Poly(new Color(0.8f, 0.92f, 0.95f), 26, 56, 46, 56, 40, 34, 40, 20, 32, 20, 32, 34);
+                    Poly(color, 28, 54, 44, 54, 40, 44, 32, 44);
+                    for (var i = 0; i < 3; i++)
+                        Box(56 + i * 9, 30, 6, 26, 3, i == 1 ? color : new Color(0.8f, 0.92f, 0.95f));
+                    Box(53, 44, 30, 4, 1, k_Dark);
+                    break;
                 default:
                     Jar(color);
                     break;
@@ -204,6 +235,21 @@ namespace ProteinUnderground.UI
                     Ellipse(36, 53, 3.5f, 2.2f, new Color(0.97f, 0.65f, 0.58f, 0.7f));
                     Ellipse(64, 53, 3.5f, 2.2f, new Color(0.97f, 0.65f, 0.58f, 0.7f));
                     Box(44, 87, 12, 6, 1.5f, k_White);
+                    break;
+                case "lab": // The Professor: wild white hair, goggles up on the forehead, a lab coat with a burn on it
+                    Ellipse(50, 110, 44, 38, k_White);
+                    Poly(new Color(0.4f, 0.55f, 0.35f), 42, 76, 50, 100, 58, 76);
+                    Ellipse(62, 100, 5, 4, new Color(0.25f, 0.22f, 0.2f));
+                    Box(42, 62, 16, 18, 5, new Color(0.88f, 0.72f, 0.6f));
+                    Ellipse(30, 34, 12, 14, new Color(0.93f, 0.93f, 0.95f));
+                    Ellipse(70, 34, 12, 14, new Color(0.93f, 0.93f, 0.95f));
+                    Ellipse(50, 22, 16, 10, new Color(0.93f, 0.93f, 0.95f));
+                    Ellipse(50, 48, 19, 22, k_Skin);
+                    Box(31, 28, 38, 6, 3, k_Dark);
+                    Ellipse(41, 31, 6, 5, new Color(0.55f, 0.85f, 0.45f));
+                    Ellipse(59, 31, 6, 5, new Color(0.55f, 0.85f, 0.45f));
+                    Eyes(46, 7.5f, 2.6f);
+                    Arc(50, 56, 7, 20, 160, 2f, new Color(0.7f, 0.35f, 0.3f));
                     break;
                 case "truck": // Dmitri: ushanka, eyebrows, moustache
                     var fur = new Color(0.42f, 0.31f, 0.23f);

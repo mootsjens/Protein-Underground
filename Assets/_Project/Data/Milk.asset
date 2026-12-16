@@ -23,3 +23,6 @@ MonoBehaviour:
   SlotSize: 1
   MaxStack: 4
   UiColor: {r: 0.72, g: 0.86, b: 1, a: 1}
+  BuyerMuscle: 3
+  BuyerRetentionHours: 12
+  BuyerFadePerHour: 0.8

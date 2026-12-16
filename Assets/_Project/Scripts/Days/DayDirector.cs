@@ -426,6 +426,7 @@ namespace ProteinUnderground.Days
                     Look = player.GetComponent<PlayerIdentity>()?.Look ?? 0,
                     Muscle = muscle != null ? muscle.Muscle : 0f,
                     Toned = muscle != null && muscle.Stage == Gains.MuscleStage.Toned,
+                    Anger = muscle != null ? muscle.Anger : 0f,
                     Name = player.DisplayName,
                     Heat = player.Heat,
                     Jailed = player.IsJailed,
@@ -459,6 +460,7 @@ namespace ProteinUnderground.Days
             data.ListedProducts = SalesDirector.Instance.ServerCaptureListed();
             }
 
+            sales.ServerCaptureGrowth(data);
             sales.ServerCaptureSpecial(data);
             sales.ServerCapturePrices(data);
 
@@ -545,6 +547,7 @@ namespace ProteinUnderground.Days
                 SalesDirector.Instance.ServerLoadCustomers(data.Customers
                     .Select(SaveRules.ToCustomer)
                     .ToList());
+                SalesDirector.Instance.ServerLoadGrowth(data.BuyerGrowth);
                 SalesDirector.Instance.ServerLoadSpecial(data);
                 if (Runners.RunnerDirector.Instance != null)
                     Runners.RunnerDirector.Instance.ServerLoad(data);
@@ -588,7 +591,10 @@ namespace ProteinUnderground.Days
                 player.ServerSetHeat(saved.Heat);
                 var muscle = player.GetComponent<Gains.PlayerMuscle>();
                 if (muscle != null)
+                {
                     muscle.ServerLoad(saved.Muscle, saved.Toned);
+                    muscle.ServerLoadAnger(saved.Anger);
+                }
                 if (saved.Jailed && saved.ReleaseAt > Now)
                     HeatDirector.Instance.ServerJailOnLoad(player, saved.ReleaseAt);
             }

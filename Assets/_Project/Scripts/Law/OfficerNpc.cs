@@ -13,6 +13,10 @@ namespace ProteinUnderground.Law
         Search,
         OffDuty,
         Post,
+        /// <summary>Breaking up a raging customer's fight (steroids): not watching anyone meanwhile.</summary>
+        Brawl,
+        /// <summary>Flattened by a player who lost control (steroids): on the floor for a few seconds.</summary>
+        Down,
     }
 
     /// <summary>
@@ -23,7 +27,7 @@ namespace ProteinUnderground.Law
     /// A reserve officer only goes on duty when the district is hot.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class OfficerNpc : NetworkBehaviour, Interaction.IInteractable, IOfferTarget
+    public partial class OfficerNpc : NetworkBehaviour, Interaction.IInteractable, IOfferTarget
     {
         const float k_ThinkSeconds = 0.2f;
         const float k_WaypointReach = 1.2f;
@@ -47,6 +51,8 @@ namespace ProteinUnderground.Law
         readonly NetworkVariable<float> m_Alert = new NetworkVariable<float>();
 
         readonly Dictionary<ulong, float> m_Suspicion = new Dictionary<ulong, float>();
+        // Players this officer saw handing goods over: when he gets to them, it's a search that ends in jail if they carry anything.
+        readonly HashSet<ulong> m_Witnessed = new HashSet<ulong>();
         NavMeshAgent m_Agent;
         float m_NextThink;
         int m_Waypoint;
@@ -55,6 +61,12 @@ namespace ProteinUnderground.Law
         // 0.1.9: the runner (customer index) this officer is chasing or searching, or -1.
         int m_RunnerTarget = -1;
         readonly List<Runners.RunnerTarget> m_RunnerTargets = new List<Runners.RunnerTarget>();
+        // Steroids: the raging customer this officer is on his way to, and how long he stays after.
+        CustomerNpc m_Brawler;
+        float m_UpAt;
+        Vector3 m_BrawlSpot;
+        float m_BrawlLeaveAt = float.MaxValue;
+        float m_StatementSeconds;
 
         public static IReadOnlyList<OfficerNpc> All => s_All;
         public string DisplayName => m_DisplayName;
@@ -67,6 +79,7 @@ namespace ProteinUnderground.Law
         void Awake()
         {
             m_Agent = GetComponent<NavMeshAgent>();
+            EnsureHitbox(gameObject);
             BuildAlertIcon();
         }
 
@@ -140,6 +153,7 @@ namespace ProteinUnderground.Law
         public override void OnNetworkDespawn()
         {
             s_All.Remove(this);
+            ReleasePatrol();
             m_Mode.OnValueChanged -= OnModeChanged;
         }
 
@@ -173,7 +187,8 @@ namespace ProteinUnderground.Law
                 return false;
             var eye = transform.position + Vector3.up * k_EyeHeight;
             var target = player.transform.position + Vector3.up * 1.2f;
-            if (!HeatRules.InVisionCone(eye, transform.forward, target, settings.VisionRange, settings.VisionAngle))
+            // Hot players are noticed from further away; walls still block the view.
+            if (!HeatRules.InVisionCone(eye, transform.forward, target, HeatRules.VisionRangeFor(player.Heat, settings), settings.VisionAngle))
                 return false;
             return !Physics.Linecast(eye, target, out var hit, ~0, QueryTriggerInteraction.Ignore)
                    || hit.transform.IsChildOf(player.transform) || hit.transform.IsChildOf(transform);
@@ -185,7 +200,19 @@ namespace ProteinUnderground.Law
             {
                 var mode = m_Mode.Value;
                 var alert = m_Alert.Value;
-                if (mode == OfficerMode.Search)
+                if (mode == OfficerMode.Down)
+                {
+                    m_Indicator.text = "OOF";
+                    m_Indicator.color = new Color(0.8f, 0.8f, 0.8f);
+                    ShowAlertIcon(false, default, 0f, false);
+                }
+                else if (mode == OfficerMode.Brawl)
+                {
+                    m_Indicator.text = "BREAK IT UP!";
+                    m_Indicator.color = new Color(0.55f, 0.75f, 1f);
+                    ShowAlertIcon(false, default, 0f, false);
+                }
+                else if (mode == OfficerMode.Search)
                 {
                     m_Indicator.text = "SEARCHING";
                     m_Indicator.color = new Color(1f, 0.85f, 0.3f);
@@ -216,6 +243,7 @@ namespace ProteinUnderground.Law
                 m_NextThink = Time.time + k_ThinkSeconds;
                 ServerThink(Mathf.Clamp(dt, 0f, 1f));
             }
+            if (IsServer && IsSpawned) CheckPatrolPath();
         }
 
         // ---------------------------------------------------------------- host behaviour
@@ -263,7 +291,101 @@ namespace ProteinUnderground.Law
                     m_Agent.speed = settings.ChaseSpeed;
                     Chase(director, settings);
                     break;
+                case OfficerMode.Brawl:
+                    m_Agent.speed = settings.ChaseSpeed;
+                    Brawl(settings);
+                    break;
+                case OfficerMode.Down:
+                    if (Time.time >= m_UpAt)
+                        GetUp();
+                    break;
             }
+        }
+
+        // ---------------------------------------------------------------- flattened (steroids)
+
+        /// <summary>Host: a player out of control flattened this officer. He drops the chase or search and lies there a while,
+        /// still suspicious of them when he gets up.</summary>
+        public void ServerKnockDown(float seconds, PlayerHeat by)
+        {
+            if (!IsServer || m_Mode.Value == OfficerMode.OffDuty || m_Mode.Value == OfficerMode.Down)
+                return;
+            if (by != null)
+                m_Suspicion[by.OwnerClientId] = 0.6f;
+            m_Target = null;
+            m_RunnerTarget = -1;
+            m_Brawler = null;
+            m_UpAt = Time.time + seconds;
+            if (m_Agent.isOnNavMesh)
+            {
+                if (m_Agent.hasPath)
+                    m_Agent.ResetPath();
+                m_Agent.velocity = Vector3.zero;
+                m_Agent.isStopped = true;
+            }
+            m_Agent.updateRotation = false;
+            // A stand-in for a proper fall: tipped onto his back.
+            transform.rotation = Quaternion.Euler(-80f, transform.eulerAngles.y, 0f);
+            SetAlert(0f);
+            m_Mode.Value = OfficerMode.Down;
+        }
+
+        void GetUp()
+        {
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            m_Agent.updateRotation = true;
+            if (m_Agent.isOnNavMesh)
+                m_Agent.isStopped = false;
+            m_Mode.Value = m_Post ? OfficerMode.Post : OfficerMode.Patrol;
+        }
+
+        // ---------------------------------------------------------------- breaking up fights (steroids)
+
+        /// <summary>Free to go: patrolling, or chasing a player (who gets away for now). Not searching, not on a post.</summary>
+        public bool CanRespondToBrawl => IsServer && IsSpawned && (m_Mode.Value == OfficerMode.Patrol
+                                         || (m_Mode.Value == OfficerMode.Chase && m_RunnerTarget < 0));
+
+        /// <summary>Host: drop everything and go and break up this customer's outburst.</summary>
+        public bool ServerRespondToBrawl(CustomerNpc brawler, float statementSeconds)
+        {
+            if (!CanRespondToBrawl || brawler == null)
+                return false;
+            if (m_Mode.Value == OfficerMode.Chase && m_Target != null)
+                m_Suspicion[m_Target.OwnerClientId] = 0.5f; // he'll remember you, though
+            m_Target = null;
+            m_Brawler = brawler;
+            m_BrawlSpot = brawler.transform.position;
+            m_BrawlLeaveAt = float.MaxValue;
+            m_StatementSeconds = statementSeconds;
+            SetAlert(0f);
+            m_Mode.Value = OfficerMode.Brawl;
+            return true;
+        }
+
+        void Brawl(HeatSettings settings)
+        {
+            if (m_Brawler != null && m_Brawler.IsRaging)
+            {
+                m_BrawlSpot = m_Brawler.transform.position;
+                if (FlatDistance(transform.position, m_BrawlSpot) <= settings.SearchDistance)
+                {
+                    m_Brawler.ServerCaughtRaging();
+                    m_BrawlLeaveAt = Time.time + m_StatementSeconds;
+                }
+                else
+                    GoTo(m_BrawlSpot, 0.3f);
+                return;
+            }
+            // It's over: take statements at the scene for a bit, then back to the beat.
+            if (m_BrawlLeaveAt == float.MaxValue)
+                m_BrawlLeaveAt = Time.time + m_StatementSeconds;
+            if (FlatDistance(transform.position, m_BrawlSpot) > settings.SearchDistance)
+                GoTo(m_BrawlSpot);
+            if (Time.time < m_BrawlLeaveAt)
+                return;
+            m_Brawler = null;
+            m_BrawlLeaveAt = float.MaxValue;
+            m_Mode.Value = OfficerMode.Patrol;
         }
 
         void Patrol()
@@ -303,13 +425,22 @@ namespace ProteinUnderground.Law
                 // Wrapping goods in plain sight is even more suspicious than carrying them.
                 var wrapping = seesPlayer && ((DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(id))
                                               || Powder.BlendDirector.IsBlending(id));
-                var carrying = wrapping || HeatDirector.CarriesUndisguised(player);
+                // Handing goods over in plain sight (any deal, a regular too): the worst thing to be seen doing.
+                var handing = seesPlayer && Sales.SalesDirector.IsHandingOver(id);
+                if (handing)
+                    m_Witnessed.Add(id);
+                var carrying = wrapping || handing || HeatDirector.CarriesUndisguised(player);
                 // Covered in spilled whey: nobody in this town has ever been that white. Suspicious even empty-handed.
                 var dust = Progress.ProgressDirector.DustSuspicionMultiplier(id);
-                var sees = seesPlayer && (carrying || dust > 1f);
-                var multiplier = baseMultiplier * dust;
+                // Shaking with rage (steroids): suspicious even empty-handed, and noticed faster.
+                var rageMuscle = player.GetComponent<Gains.PlayerMuscle>();
+                var shaking = rageMuscle != null && rageMuscle.IsShaking;
+                var sees = seesPlayer && (carrying || dust > 1f || shaking);
+                var multiplier = baseMultiplier * dust * (rageMuscle != null ? rageMuscle.AngerSuspicionMultiplier : 1f);
                 if (wrapping)
                     multiplier *= settings.WrapSeenSuspicionMultiplier;
+                if (handing)
+                    multiplier *= settings.HandoverSeenSuspicionMultiplier;
                 if (sees)
                 {
                     var backpack = HeatDirector.FindBackpack(player.NetworkObject);
@@ -317,12 +448,15 @@ namespace ProteinUnderground.Law
                         multiplier *= regime.VisibleSearchMultiplier(backpack.Snapshot(), catalog);
                     var muscle = Gains.PlayerMuscle.Find(id);
                     if (muscle != null && muscleSettings != null)
-                        multiplier *= Gains.MuscleRules.SuspicionMultiplier(muscle.Stage, muscleSettings);
+                        multiplier *= Gains.MuscleRules.SuspicionMultiplier(muscle.Muscle, muscle.Stage, muscleSettings);
                 }
                 suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, multiplier, settings);
                 m_Suspicion[id] = suspicion;
+                if (suspicion <= 0f)
+                    m_Witnessed.Remove(id); // lost interest before getting there
                 if (sees && carrying)
-                    director.ServerAddHeat(player, (wrapping ? settings.WrapSeenHeatPerSecond : settings.ContrabandSeenHeatPerSecond) * dt);
+                    director.ServerAddHeat(player, (handing ? settings.HandoverSeenHeatPerSecond
+                        : wrapping ? settings.WrapSeenHeatPerSecond : settings.ContrabandSeenHeatPerSecond) * dt);
                 // A full bar (for example from seeing a deal) sends the officer over even if it is fading.
                 if (before >= 1f)
                     suspicion = 1f;
@@ -458,7 +592,8 @@ namespace ProteinUnderground.Law
             {
                 if (m_Agent.hasPath)
                     m_Agent.ResetPath();
-                director.ServerStartSearch(m_Target, this, SearchKind.Patrol);
+                director.ServerStartSearch(m_Target, this,
+                    m_Witnessed.Contains(m_Target.OwnerClientId) ? SearchKind.Witnessed : SearchKind.Patrol);
                 return;
             }
             GoTo(targetPosition, 0.3f);
@@ -474,6 +609,7 @@ namespace ProteinUnderground.Law
         void ForgetAll()
         {
             m_Suspicion.Clear();
+            m_Witnessed.Clear();
             m_Target = null;
             m_RunnerTarget = -1;
             SetAlert(0f);
@@ -513,12 +649,22 @@ namespace ProteinUnderground.Law
             Face(target.transform.position);
         }
 
+        /// <summary>Host: this officer saw the player hand goods over.</summary>
+        public void ServerWitnessed(ulong clientId)
+        {
+            if (IsServer)
+                m_Witnessed.Add(clientId);
+        }
+
         public void ServerEndSearch(bool caught)
         {
             if (!IsServer)
                 return;
             if (m_Target != null)
+            {
                 m_Suspicion[m_Target.OwnerClientId] = 0f;
+                m_Witnessed.Remove(m_Target.OwnerClientId);
+            }
             m_Target = null;
             if (m_RunnerTarget >= 0)
                 m_Suspicion[Runners.RunnerRules.SuspicionKey(m_RunnerTarget)] = 0f;

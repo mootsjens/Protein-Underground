@@ -607,8 +607,8 @@ namespace ProteinUnderground.Runners
                     if (m_Fridge == null || !WalkTo(agent, position, m_Fridge.transform.position, k_ArriveDistance + 0.6f))
                         return;
                     var fridge = m_Fridge.Snapshot();
-                    if (!RunnerRules.TryTakeForOrder(fridge, order.ProductIndex, order.Quantity, now, m_PackedOnly.Value, m_Fridge.SpoilRate,
-                            out var carried, order.Dust))
+                    if (!RunnerRules.TryTakeForOrder(fridge, order, sales != null ? sales.PeptideIndex : -1, now, m_PackedOnly.Value,
+                            m_Fridge.SpoilRate, out var carried))
                     {
                         ServerText(r.CustomerIndex, Line(m_Settings.NoStockLines, r.CustomerIndex, order));
                         brain.SkipOrderId = order.Id;
@@ -696,8 +696,8 @@ namespace ProteinUnderground.Runners
                 if (order.Id == brain.SkipOrderId || !RunnerRules.AutoTakes(order, now, RunnerOnOrder(order.Id) >= 0, m_Settings))
                     continue;
                 // Only jobs the fridge can cover, so an empty fridge does not send them back and forth.
-                if (m_Fridge == null || !RunnerRules.TryTakeForOrder(m_Fridge.Snapshot(), order.ProductIndex, order.Quantity, now,
-                        m_PackedOnly.Value, m_Fridge.SpoilRate, out _, order.Dust))
+                if (m_Fridge == null || !RunnerRules.TryTakeForOrder(m_Fridge.Snapshot(), order, sales.PeptideIndex, now,
+                        m_PackedOnly.Value, m_Fridge.SpoilRate, out _))
                     continue;
                 ServerAssign(i, order.Id);
                 return true;

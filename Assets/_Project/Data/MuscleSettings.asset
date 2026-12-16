@@ -25,6 +25,9 @@ MonoBehaviour:
   - Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
     Gain: 1
     Verb: drink 1 milk
+  - Product: {fileID: 11400000, guid: a11cdae037c94d3ba2840fc9595da75f, type: 2}
+    Gain: 12
+    Verb: inject 1 dose
   DefaultConsumeGain: 1
   ExtraBackpackSlots: 2
   SprintMultiplier: 1.15

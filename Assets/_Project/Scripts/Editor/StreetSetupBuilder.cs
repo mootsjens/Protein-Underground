@@ -218,6 +218,7 @@ namespace ProteinUnderground.Editor
                 var tinted = so.FindProperty("m_TintedRenderers");
                 tinted.arraySize = 2;
                 tinted.GetArrayElementAtIndex(0).objectReferenceValue = bodyPart.GetComponent<MeshRenderer>();
+                NpcRosterBuilder.Attach(go);
                 tinted.GetArrayElementAtIndex(1).objectReferenceValue = go.transform.Find("Head").GetComponent<MeshRenderer>();
                 so.ApplyModifiedPropertiesWithoutUndo();
             }

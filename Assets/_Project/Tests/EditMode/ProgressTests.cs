@@ -12,6 +12,15 @@ namespace ProteinUnderground.Tests
     /// <summary>0.1.8: reputation and ranks, Big Ron's loan, upgrades, whey, powder packing, dust and save migration.</summary>
     public class ProgressTests
     {
+        [TestCase(0, false, false)]
+        [TestCase(1, false, false)]
+        [TestCase(2, false, true)]
+        [TestCase(1, true, true)]
+        public void MapleHeights_UnlocksAtSupplierAndStaysOpen(int rank, bool unlocked, bool expected)
+        {
+            Assert.AreEqual(expected, ProgressRules.OpensMapleHeights(rank, unlocked));
+        }
+
         ProgressSettings m_Settings;
         readonly List<Object> m_Created = new List<Object>();
 

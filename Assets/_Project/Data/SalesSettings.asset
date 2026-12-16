@@ -74,4 +74,11 @@ MonoBehaviour:
   CravingLoyalty: -8
   CravingDistrictHeat: 5
   HookFadePerDay: 20
+  Peptides: {fileID: 11400000, guid: eeb755f70c384886b1eb08db81fc9e63, type: 2}
+  PeptideChance: 0.3
+  PeptideLoyaltyBonus: 0.35
+  PeptideBudgetShare: 1.6
+  MaxPeptideVials: 2
   ArcThresholds: 1e0000003c0000005a000000
+  ArcMuscle: 000000000f00000023000000
+  SizeThresholds: 140000002d0000004b00000073000000

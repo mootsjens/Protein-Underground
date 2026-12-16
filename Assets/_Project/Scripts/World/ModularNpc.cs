@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using ProteinUnderground.Player;
+using ProteinUnderground.Sales;
+using ProteinUnderground.Economy;
+using UnityEngine;
+
+namespace ProteinUnderground.World
+{
+    [Serializable]
+    public struct NpcAppearance
+    {
+        // Ordering matches CharacterLook. Extra NPC options stay out of player save data.
+        public enum Hair { SideSweep, Curls, TopKnot, Bald }
+        public enum Beard { CleanShaven, Moustache, Goatee, FullBeard }
+        public enum Eyes { Bright, Suspicious, WideBlue, RaisedBrow }
+        public enum Skin { Peach, Tan, Chestnut, Espresso }
+        public enum Outfit { Tee, Tank, Hoodie, Stripes }
+        public enum Hat { None, Cap, Beanie, Officer, Minister }
+        public enum Eyewear { None, RoundGlasses, Shades }
+        public enum Badge { None, Star, NameTag }
+
+        public Skin skin;
+        public Eyes eyes;
+        public Hair hair;
+        public Beard facialHair;
+        public Color hairColour;
+        public Outfit clothes;
+        public Color shirt;
+        public Color trousers;
+        public Hat hat;
+        public Eyewear glasses;
+        public Badge badge;
+
+        public CharacterLook Look => new CharacterLook(0)
+            .Cycle(Feature.Hair,(int)hair).Cycle(Feature.FacialHair,(int)facialHair)
+            .Cycle(Feature.Eyes,(int)eyes).Cycle(Feature.SkinTone,(int)skin).Cycle(Feature.Clothes,(int)clothes);
+
+        public static NpcAppearance Default => new()
+        {
+            hairColour = new Color(.19f,.095f,.065f),
+            shirt = new Color(.16f,.54f,.48f),
+            trousers = new Color(.16f,.23f,.32f)
+        };
+    }
+
+    /// <summary>Visual layer only. Navigation, interaction and network identity stay on the NPC root.</summary>
+    [ExecuteAlways, SelectionBase, DisallowMultipleComponent, AddComponentMenu("Protein Underground/Modular NPC")]
+    public sealed class ModularNpc : MonoBehaviour
+    {
+        public NpcAppearance appearance = NpcAppearance.Default;
+        [Range(0,100)] public float muscle = 25;
+        [Range(.85f,1.15f)] public float height = 1;
+        public bool seated;
+        [HideInInspector] public Material characterMaterial;
+        [HideInInspector] public Renderer[] placeholders = Array.Empty<Renderer>();
+
+        readonly List<Renderer> hidden = new();
+        CharacterModel rig;
+        Material fallback;
+        NpcAppearance built;
+        bool dirty;
+        int? buyer;
+        float bonus, nextGrowthCheck;
+
+        public void SetMuscle(float value)
+        {
+            muscle = Mathf.Clamp(value,0,100);
+            if (!rig) return;
+            rig.SetPhysique((muscle + bonus) / 100f);
+            // Past what protein can do (steroids): the juiced look.
+            rig.SetOvergrowth(BuyerGrowth.Overgrowth(bonus));
+        }
+
+        void OnEnable()
+        {
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                UnityEditor.EditorApplication.delayCall += Refresh;
+                return;
+            }
+#endif
+            if (TryGetComponent<CustomerNpc>(out var customer)) buyer = customer.CustomerIndex;
+            else if (TryGetComponent<CitizenNpc>(out var citizen)) buyer = BuyerGrowth.CitizenKey(citizen.CitizenIndex);
+            nextGrowthCheck = 0;
+            Refresh();
+        }
+
+        void Start()
+        {
+            if (Application.isPlaying && !rig) Refresh();
+        }
+
+        void OnValidate() => dirty = true;
+
+        void Update()
+        {
+            if (dirty) Refresh();
+            if (!Application.isPlaying || !buyer.HasValue || Time.unscaledTime < nextGrowthCheck) return;
+            nextGrowthCheck = Time.unscaledTime + .5f;
+            var sales = SalesDirector.Instance;
+            var clock = GameState.Instance;
+            float growth = sales && sales.IsSpawned && clock && clock.IsSpawned
+                ? sales.GrowthAt(buyer.Value, clock.Now) : 0;
+            if (growth == bonus) return;
+            bonus = growth;
+            SetMuscle(muscle);
+        }
+
+        public void Refresh()
+        {
+            if (!this || !isActiveAndEnabled || !gameObject.scene.isLoaded) return;
+            dirty = false;
+            if (!rig || !built.Equals(appearance))
+            {
+                // A duplicated scene object may already contain a copy of the transient rig.
+                for (int i=transform.childCount-1; i>=0; --i)
+                {
+                    var child = transform.GetChild(i);
+                    if ((child.gameObject.hideFlags & HideFlags.DontSaveInEditor) != 0 &&
+                        child.TryGetComponent<CharacterModel>(out _)) Retire(child.gameObject);
+                }
+                if (!characterMaterial && !fallback)
+                    fallback = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.DontSave };
+                rig = CharacterModel.Create(transform, characterMaterial ? characterMaterial : fallback,
+                    appearance.Look, npc: appearance);
+                built = appearance;
+                foreach (var part in placeholders)
+                {
+                    if (!part || part.forceRenderingOff) continue;
+                    hidden.Add(part);
+                    part.forceRenderingOff = true;
+                }
+            }
+            rig.transform.localScale = Vector3.one * Mathf.Clamp(height,.85f,1.15f);
+            SetMuscle(muscle);
+            rig.SetSeated(seated);
+        }
+
+        void OnDisable()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.delayCall -= Refresh;
+#endif
+            foreach (var part in hidden) if (part) part.forceRenderingOff = false;
+            hidden.Clear();
+            if (rig) Retire(rig.gameObject);
+            rig = null;
+            if (fallback)
+            {
+                if (Application.isPlaying) Destroy(fallback);
+                else DestroyImmediate(fallback);
+            }
+            fallback = null;
+        }
+
+        static void Retire(GameObject child)
+        {
+            child.SetActive(false);
+            if (Application.isPlaying) Destroy(child);
+            else
+            {
+                child.GetComponent<CharacterModel>().ReleaseMeshes();
+                DestroyImmediate(child);
+            }
+        }
+    }
+}
