@@ -61,6 +61,8 @@ namespace ProteinUnderground.Sales
         Shrinking,
         /// <summary>Muscle economy: officers stopped them over their suspicious size.</summary>
         Questioned,
+        /// <summary>0.1.34: the next beat of a regular's story. Value: the beat (0, 1, 2); the last one comes with a gift.</summary>
+        ArcBeat,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>
@@ -136,6 +138,8 @@ namespace ProteinUnderground.Sales
         /// <summary>Game time when the next craving starts, or the hook fades a step further.</summary>
         public double CraveAt;
         public bool Craving;
+        /// <summary>Beats of their story told so far (0.1.34, 0-3).</summary>
+        public int Arc;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -146,10 +150,11 @@ namespace ProteinUnderground.Sales
             serializer.SerializeValue(ref Hook);
             serializer.SerializeValue(ref CraveAt);
             serializer.SerializeValue(ref Craving);
+            serializer.SerializeValue(ref Arc);
         }
 
         public bool Equals(CustomerState o) => Known == o.Known && Loyalty == o.Loyalty && Deals == o.Deals && ReferralsGiven == o.ReferralsGiven
-            && Hook == o.Hook && CraveAt.Equals(o.CraveAt) && Craving == o.Craving;
+            && Hook == o.Hook && CraveAt.Equals(o.CraveAt) && Craving == o.Craving && Arc == o.Arc;
         public override bool Equals(object obj) => obj is CustomerState o && Equals(o);
         public override int GetHashCode() => HashCode.Combine(Known, Loyalty, Deals, ReferralsGiven, Hook, CraveAt, Craving);
     }

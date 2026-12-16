@@ -549,3 +549,8 @@ the view waits for the change before showing the next carton.
 - Peptides are the last product in the catalog. Orders aren't saved (special orders never carry peptides), so the save version doesn't change.
 - Dmitri's offer has its own `RequiredRank` (Supplier); `ShopItem.Left` is 0 below it on every machine.
 
+## Regulars' stories (0.1.34)
+
+- `CustomerState` has a new synced field, `Arc` (beats told), saved as `CustomerSave.Arc`. Older saves load with 0.
+- The host sends each beat as a normal phone message of kind `ArcBeat` (Value: the beat). Every peer writes the text from the customer's data, like other messages. The gift (cash, reputation or cooler district heat) is applied on the host.
+- `CustomerState` serialises one more field, so 0.1.33 and 0.1.34 can't play together.

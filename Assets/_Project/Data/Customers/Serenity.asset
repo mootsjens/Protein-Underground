@@ -51,3 +51,9 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: The universe told me to help you. Also my lentil classes don't pay. I'll deliver, mindfully.
   RunnerQuirk: Breathes calmly through any search. Namaste-ly stealthy.
+  ArcLines:
+  - 'My lentil class asked why I glow. I said inner peace. It''s whey.'
+  - 'A student caught me with the shaker. I told her it was a sound bath. Now she wants one.'
+  - 'Half my class is on your stuff now. We renamed it Mindful Gains Flow. Namaste. Here''s the class fund.'
+  ArcGift: 1
+  ArcGiftAmount: 90

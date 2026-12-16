@@ -207,6 +207,8 @@ namespace ProteinUnderground.Days
         public int Hook;
         public double CraveAt;
         public bool Craving;
+        /// <summary>0.1.34: beats of their story told. 0 in older saves: loyal customers catch up one beat per deal.</summary>
+        public int Arc;
     }
 
     /// <summary>Converting the game's state to and from save data (pure).</summary>
@@ -215,13 +217,14 @@ namespace ProteinUnderground.Days
         public static CustomerSave FromCustomer(Sales.CustomerState c) => new CustomerSave
         {
             Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
-            Hook = c.Hook, CraveAt = c.CraveAt, Craving = c.Craving,
+            Hook = c.Hook, CraveAt = c.CraveAt, Craving = c.Craving, Arc = c.Arc,
         };
 
         public static Sales.CustomerState ToCustomer(CustomerSave c) => new Sales.CustomerState
         {
             Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
             Hook = Mathf.Clamp(c.Hook, 0, Sales.DustRules.MaxHook), CraveAt = c.CraveAt, Craving = c.Craving,
+            Arc = Mathf.Max(0, c.Arc),
         };
 
         public static List<StackSave> FromSlots(ItemStack[] slots)

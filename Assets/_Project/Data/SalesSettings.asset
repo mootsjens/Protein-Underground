@@ -79,3 +79,4 @@ MonoBehaviour:
   PeptideLoyaltyBonus: 0.35
   PeptideBudgetShare: 1.6
   MaxPeptideVials: 2
+  ArcThresholds: 1e0000003c0000005a000000

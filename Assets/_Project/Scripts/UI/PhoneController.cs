@@ -1464,7 +1464,10 @@ namespace ProteinUnderground.UI
                 fill.style.width = Length.Percent(Mathf.Clamp(state.Loyalty, 0, SalesRules.MaxLoyalty));
                 bar.Add(fill);
                 row.Add(bar);
-                var label = new Label($"Loyalty {state.Loyalty} · {state.Deals} deals");
+                // 0.1.34: how far into their story you are.
+                var beats = customer.ArcLines != null ? customer.ArcLines.Length : 0;
+                var story = beats > 0 ? $" · story {Mathf.Min(state.Arc, beats)}/{beats}" : string.Empty;
+                var label = new Label($"Loyalty {state.Loyalty} · {state.Deals} deals{story}");
                 label.AddToClassList("loyalty-label");
                 row.Add(label);
                 box.Add(row);

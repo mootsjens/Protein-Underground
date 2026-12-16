@@ -63,6 +63,11 @@ namespace ProteinUnderground.Sales
                 case MessageKind.Shrinking: return "My sleeves fit again. MY SLEEVES FIT AGAIN. When can you drop off more?";
                 case MessageKind.Questioned: return "Two officers stopped me for \"excessive shoulders\". Took my shaker. I said it was lentils. They did not believe me. Lie low.";
                 case MessageKind.DustOverIt: return "I slept. I ate a carrot. I think I'm over the pink stuff. Who WAS I?";
+                case MessageKind.ArcBeat:
+                    var arc = customer.ArcLines ?? new string[0];
+                    if (message.Value < 0 || message.Value >= arc.Length)
+                        return string.Empty;
+                    return arc[message.Value] + (ArcRules.IsLast(message.Value, arc.Length) ? ArcRules.GiftLine(customer.ArcGift, customer.ArcGiftAmount) : string.Empty);
                 case MessageKind.CounterRefused: return "Ha. No. Original price or nothing.";
                 case MessageKind.DealDone when order.IsSpecial:
                     return $"{customer.ThanksLine} And ${order.Bonus} on top, as promised." +

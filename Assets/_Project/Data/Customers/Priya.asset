@@ -52,3 +52,9 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: Nobody needs to know I can do the hundred in eleven seconds. But your customers could get their orders in eleven seconds.
   RunnerQuirk: The fastest legs in the district. Nobody must know.
+  ArcLines:
+  - 'Ran past the Ministry fitness test by accident. They timed me. I had to pretend to fall over.'
+  - 'Someone left ''Born to Run'' on my desk at the library. Nobody reads that. Am I being watched?'
+  - 'False alarm: it was the head librarian. She runs too. The overdue fines have been very good this month. Your cut.'
+  ArcGift: 1
+  ArcGiftAmount: 70

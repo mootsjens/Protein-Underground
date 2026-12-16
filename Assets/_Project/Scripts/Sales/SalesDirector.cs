@@ -594,7 +594,36 @@ namespace ProteinUnderground.Sales
                 m_NextOrderAt[newIndex] = now + SalesRules.Hours(m_Settings.ReferralFirstOrderHours);
                 ServerAddMessage(newIndex, MessageKind.Referral, 0, customerIndex);
             }
+
+            // 0.1.34: their story, one beat at a time; the last comes with a gift.
+            var lines = customer != null && customer.ArcLines != null ? customer.ArcLines.Length : 0;
+            var beat = ArcRules.NextBeat(state.Loyalty, state.Arc, m_Settings.ArcThresholds, lines);
+            if (beat >= 0)
+            {
+                state.Arc = beat + 1;
+                ServerAddMessage(customerIndex, MessageKind.ArcBeat, 0, beat);
+                if (ArcRules.IsLast(beat, lines))
+                    ServerGiveArcGift(customer);
+            }
             m_CustomerStates[customerIndex] = state;
+        }
+
+        void ServerGiveArcGift(CustomerDefinition customer)
+        {
+            var amount = customer.ArcGiftAmount;
+            switch (customer.ArcGift)
+            {
+                case ArcGift.Cash:
+                    GameState.Instance?.AddCash(amount);
+                    break;
+                case ArcGift.Reputation:
+                    Progress.ProgressDirector.Instance?.ServerAddReputation(amount);
+                    break;
+                case ArcGift.CoolDistrict:
+                    Law.HeatDirector.Instance?.ServerCoolDistrict(amount);
+                    break;
+            }
+            Debug.Log($"[Sales] {customer.DisplayName}'s story is done: {customer.ArcGift} {amount}.");
         }
 
         /// <summary>Server only: a customer saw a watcher and left the meeting.</summary>

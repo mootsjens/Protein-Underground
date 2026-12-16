@@ -1,15 +1,15 @@
-# Protein Underground playtest (0.1.33-greybox)
+# Protein Underground playtest (0.1.34-greybox)
 
 This is an early greybox build: there's no art yet, just blocks, signs and placeholder UI. We want to know whether the loop is fun: buy protein, pack it into vegan packaging, smuggle it past the regime, sell it, and make it home before curfew. It plays solo or in co-op for 2 to 4 friends.
 
 ## Install and run
 
-1. Unzip `ProteinUnderground-0.1.33-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
+1. Unzip `ProteinUnderground-0.1.34-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
-The version shows at the bottom of the main menu, for example `v0.1.33-greybox (abc1234)`. Please include it in your feedback.
+The version shows at the bottom of the main menu, for example `v0.1.34-greybox (abc1234)`. Please include it in your feedback.
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
@@ -63,6 +63,24 @@ In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (
 - Bring **both** to the meeting: without the vials there's no deal at all. Runners take both from the fridge or neither.
 - On the street, pick your protein and tap **+ PEPTIDES?** to put vials on top. Offering peptides alone gets you "Nobody buys those alone".
 - They're extra effective: a vial builds more muscle than anything else and lasts three days, and the protein bought with it builds 50% more. They also draw the heat of a tub of whey and then some, and big buyers get questioned.
+## New in 0.1.34: the regulars' stories
+
+Each of the eight regulars now has a story, told in three texts as they come to trust you: one at **30 loyalty**, one at **60** and one at **90**. The last text comes with a thank-you:
+
+| Regular | Their story | The thank-you |
+|---|---|---|
+| Kevin | Bulking for a beach in November, and a philosophy society vote on whether gains are real | $60 |
+| Officer Gary | A secret bodybuilding show at the old ice rink | Some reports get lost: district heat -25 |
+| Granny Mildred | Water polo against the Ministry's Over-80s Kale Squad | Word gets round the pool: +30 rep |
+| Brock | His first leg day, and the old gym | The underground gym opens: +40 rep |
+| Priya | The library, and someone who knows she runs | $70 |
+| Serenity | Mindful Lentil Flow becomes Mindful Gains Flow | $90 |
+| Terry | The under-9s against the vegan academy | The other parents want in: +35 rep |
+| Dolores | The kale plant's night shift | $60 |
+
+**Contacts** shows how far into each story you are, for example `story 1/3`. Saves keep it. In an older save, a loyal regular catches up one text per deal.
+
+**Please tell us:** did you want to raise someone's loyalty to see what happens next? Which story was the funniest, and which fell flat?
 
 ## New in 0.1.33: street events and five new decrees
 
