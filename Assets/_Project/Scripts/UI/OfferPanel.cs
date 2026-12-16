@@ -28,6 +28,9 @@ namespace ProteinUnderground.UI
         int m_Product = -1;
         int m_Amount = 1;
         PriceTier m_Tier = PriceTier.Fair;
+        // Peptides never go alone: they're a toggle on top of the protein you offer.
+        int m_Peptides;
+        int m_PeptidesHave;
 
         void OnEnable()
         {
@@ -104,11 +107,16 @@ namespace ProteinUnderground.UI
             m_ProductChoices.Clear();
             m_Have.Clear();
             var slots = backpack.Snapshot();
+            var peptides = director.Peptides;
+            m_PeptidesHave = peptides != null && Progress.ProgressDirector.IsProductAvailable(peptides)
+                ? Mathf.Min(director.Settings.MaxPeptideVials, SalesRules.CountFresh(slots, director.PeptideIndex, state.Now))
+                : 0;
+            m_Peptides = Mathf.Min(m_Peptides, m_PeptidesHave);
             for (var p = 0; p < state.Catalog.Count; p++)
             {
                 var product = state.Catalog.Get(p);
-                if (product == null || product.BaseSellPrice <= 0)
-                    continue; // empty wrappers and the like
+                if (product == null || product.BaseSellPrice <= 0 || PeptideRules.IsAddOn(product))
+                    continue; // empty wrappers and the like; peptides go on top of protein, below
                 var have = SalesRules.CountFresh(slots, p, state.Now);
                 if (have <= 0)
                     continue;
@@ -117,7 +125,8 @@ namespace ProteinUnderground.UI
             }
             if (m_ProductChoices.Count == 0)
             {
-                PhoneController.Toast(target.OfferName, "Nothing to sell.", true);
+                PhoneController.Toast(target.OfferName, m_PeptidesHave > 0
+                    ? "Just peptides? Nobody buys those alone. Bring some protein to go with them." : "Nothing to sell.", true);
                 return;
             }
             if (!PanelState.TryOpen(this))
@@ -181,23 +190,39 @@ namespace ProteinUnderground.UI
                 button.EnableInClassList("offer-choice--on", p == m_Product);
                 m_Products.Add(button);
             }
+            var selected = state.Catalog.Get(m_Product);
+            var withPeptides = m_PeptidesHave > 0 && PeptideRules.CanCarryAddOn(selected);
+            if (!withPeptides)
+                m_Peptides = 0;
+            if (withPeptides)
+            {
+                var vials = new Button(() => { m_Peptides = m_Peptides >= m_PeptidesHave ? 0 : m_Peptides + 1; Rebuild(); })
+                {
+                    text = m_Peptides > 0 ? $"+ {m_Peptides} PEPTIDES" : "+ PEPTIDES?",
+                };
+                vials.AddToClassList("offer-choice");
+                vials.EnableInClassList("offer-choice--on", m_Peptides > 0);
+                m_Products.Add(vials);
+            }
             m_Quantity.text = m_Amount.ToString();
 
-            var selected = state.Catalog.Get(m_Product);
             m_Prices.Clear();
             foreach (var tier in new[] { PriceTier.Cheap, PriceTier.Fair, PriceTier.Greedy })
             {
-                var total = DemandRules.Apply(StreetSaleRules.TotalPrice(selected, tier, m_Amount, settings), Days.DayDirector.PriceFactor(selected));
+                var total = DemandRules.Apply(StreetSaleRules.TotalPrice(selected, tier, m_Amount, settings), Days.DayDirector.PriceFactor(selected))
+                    + PeptideTotal(director, tier);
                 var captured = tier;
                 var button = new Button(() => { m_Tier = captured; Rebuild(); }) { text = $"{tier.ToString().ToUpperInvariant()} ${total}" };
                 button.AddToClassList("offer-choice");
                 button.EnableInClassList("offer-choice--on", tier == m_Tier);
                 m_Prices.Add(button);
             }
-            var price = DemandRules.Apply(StreetSaleRules.TotalPrice(selected, m_Tier, m_Amount, settings), Days.DayDirector.PriceFactor(selected));
+            var price = DemandRules.Apply(StreetSaleRules.TotalPrice(selected, m_Tier, m_Amount, settings), Days.DayDirector.PriceFactor(selected))
+                + PeptideTotal(director, m_Tier);
             var trend = Days.DayDirector.Trend;
             var mood = trend != null && trend.Product == selected ? $" ({trend.Short})" : string.Empty;
-            m_Info.text = $"{selected.FormatAmount(m_Amount)} for ${price}{mood}";
+            var extra = m_Peptides > 0 ? $" + {PeptideRules.Amount(director.Peptides, m_Peptides)}" : string.Empty;
+            m_Info.text = $"{selected.FormatAmount(m_Amount)}{extra} for ${price}{mood}";
             if (focusRow != null && focusRow.childCount > 0)
                 focusRow[Mathf.Clamp(focusIndex, 0, focusRow.childCount - 1)].Focus();
         }
@@ -207,9 +232,13 @@ namespace ProteinUnderground.UI
             var director = SalesDirector.Instance;
             if (director == null || m_Target == null || m_Product < 0)
                 return;
-            director.RequestOffer(m_Target, m_Product, m_Amount, m_Tier);
+            director.RequestOffer(m_Target, m_Product, m_Amount, m_Tier, m_Peptides);
             Close();
         }
+
+        int PeptideTotal(SalesDirector director, PriceTier tier) => m_Peptides <= 0 || director.Peptides == null ? 0
+            : DemandRules.Apply(StreetSaleRules.TotalPrice(director.Peptides, tier, m_Peptides, director.StreetSettings),
+                Days.DayDirector.PriceFactor(director.Peptides));
 
         void OnOfferResolved(OfferOutcome outcome, int payment, int line, bool liked)
         {

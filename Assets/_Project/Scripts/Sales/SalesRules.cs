@@ -20,6 +20,8 @@ namespace ProteinUnderground.Sales
         public int Tip;
         /// <summary>The on-time bonus of a special order.</summary>
         public int Bonus;
+        /// <summary>What the peptides on the order paid (part of <see cref="Payment"/>).</summary>
+        public int PeptidePayment;
         public int LoyaltyDelta;
         public bool Late;
     }
@@ -204,6 +206,10 @@ namespace ProteinUnderground.Sales
                 return DealResult.CustomerNotThere;
             if (CountFresh(backpack, order.ProductIndex, now) < order.Quantity)
                 return CountSpoiled(backpack, order.ProductIndex, now) > 0 ? DealResult.SpoiledStock : DealResult.MissingStock;
+            // Peptides come with the protein: no vials, no deal.
+            var peptides = PeptideRules.Index(catalog, s);
+            if (!PeptideRules.HasVials(order, backpack, peptides, now))
+                return peptides >= 0 && CountSpoiled(backpack, peptides, now) > 0 ? DealResult.SpoiledStock : DealResult.MissingStock;
             return catalog.Get(order.ProductIndex) == null ? DealResult.NoSuchOrder : DealResult.Ok;
         }
 
@@ -291,14 +297,22 @@ namespace ProteinUnderground.Sales
             var product = catalog.Get(order.ProductIndex);
             if (order.State != OrderState.Accepted || product == null)
                 return false;
+            var peptideIndex = PeptideRules.Index(catalog, s);
+            if (!PeptideRules.HasVials(order, backpack, peptideIndex, now))
+                return false; // checked first, so nothing is taken
             if (!TryTakeFresh(backpack, order.ProductIndex, order.Quantity, now, backpackSpoilRate, product.ShelfLifeDays, out var share, order.Dust))
                 return false;
+            if (order.Peptides > 0)
+            {
+                TryTakeFresh(backpack, peptideIndex, order.Peptides, now, backpackSpoilRate, s.Peptides.ShelfLifeDays, out _);
+                outcome.PeptidePayment = order.PeptidePrice;
+            }
 
             var late = now > order.WindowEnd;
             outcome.Late = late;
             outcome.Tip = late ? 0 : Tip(order.Price, share, s);
             outcome.Bonus = late ? 0 : order.Bonus;
-            outcome.Payment = order.Price + outcome.Tip + outcome.Bonus;
+            outcome.Payment = order.Price + outcome.Tip + outcome.Bonus + outcome.PeptidePayment;
             outcome.LoyaltyDelta = late ? s.LoyaltyLateDeal : order.IsSpecial ? s.LoyaltySpecialOnTime : s.LoyaltyOnTimeDeal;
             order.State = OrderState.Completed;
             return true;

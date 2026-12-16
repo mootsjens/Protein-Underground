@@ -987,7 +987,8 @@ namespace ProteinUnderground.UI
                     continue;
 
                 // First prefer orders the player can fill, then ones already accepted.
-                var canFill = stock != null && SalesRules.CountFresh(stock, order.ProductIndex, now) >= order.Quantity;
+                var canFill = stock != null && SalesRules.CountFresh(stock, order.ProductIndex, now) >= order.Quantity
+                    && PeptideRules.HasVials(order, stock, director.PeptideIndex, now);
                 var priority = (canFill ? 2 : 0) + (order.State == OrderState.Accepted ? 1 : 0);
                 if (priority > bestPriority || (priority == bestPriority && order.WindowEnd < best.WindowEnd))
                 {
@@ -1012,6 +1013,17 @@ namespace ProteinUnderground.UI
                 pink.style.whiteSpace = WhiteSpace.Normal;
                 card.Add(pink);
             }
+            if (order.HasPeptides && order.IsOpen)
+            {
+                var catalog = GameState.Instance != null ? GameState.Instance.Catalog : null;
+                var have = InventoryContainer.LocalBackpack != null && catalog != null
+                    ? SalesRules.CountFresh(InventoryContainer.LocalBackpack.Snapshot(), director.PeptideIndex, GameState.Instance.Now) : 0;
+                var vials = new Label($"+ {PeptideRules.Amount(director.Peptides, order.Peptides)}: ${order.PeptidePrice} on top. Bring both."
+                    + (have < order.Peptides ? $" (you carry {have})" : string.Empty));
+                vials.style.color = new Color(0.45f, 0.85f, 1f);
+                vials.style.whiteSpace = WhiteSpace.Normal;
+                card.Add(vials);
+            }
             switch (order.State)
             {
                 case OrderState.Pending:
@@ -1027,7 +1039,7 @@ namespace ProteinUnderground.UI
                         AddAskRow(card, director, order);
                     break;
                 case OrderState.Accepted:
-                    status.text = $"ON · ${order.Price}{(order.IsSpecial ? $" + ${order.Bonus} if on time" : string.Empty)} · {director.SpotName(order)} · {SalesText.Window(order)}";
+                    status.text = $"ON · ${order.TotalPrice}{(order.IsSpecial ? $" + ${order.Bonus} if on time" : string.Empty)} · {director.SpotName(order)} · {SalesText.Window(order)}";
                     var row = new VisualElement();
                     row.AddToClassList("order-buttons");
                     var active = Waypoint.Active && Waypoint.OrderId == order.Id;
@@ -1659,7 +1671,8 @@ namespace ProteinUnderground.UI
                     continue;
                 var listed = director.IsListed(index);
                 var available = Progress.ProgressDirector.IsProductAvailable(product);
-                var wanting = director.KnownCustomersWanting(index);
+                var addOn = PeptideRules.IsAddOn(product);
+                var wanting = addOn ? director.KnownPeptideBuyers() : director.KnownCustomersWanting(index);
 
                 var card = new VisualElement();
                 card.AddToClassList("web-listing");
@@ -1682,7 +1695,10 @@ namespace ProteinUnderground.UI
                 var price = director.ListPrice(index);
                 var hot = trend != null && trend.Product == product ? $"  ·  <b>{trend.Short}</b>" : string.Empty;
                 WebText(body, $"<b>${price}</b> / {product.UnitName}{(price != today ? $" (normally ${today})" : string.Empty)}{hot}  ·  {wanting} buyer{(wanting == 1 ? "" : "s")} you know", "web-listing-meta");
-                WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: needs the blender.</color>" : "<color=#A03030>Locked</color>"
+                if (addOn)
+                    WebText(body, "<i>Nobody buys these alone: customers add vials to a protein order.</i>", "web-listing-meta");
+                WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: needs the blender.</color>"
+                    : addOn ? $"<color=#A03030>Locked: needs rank {Progress.ProgressDirector.PeptidesRankName}.</color>" : "<color=#A03030>Locked</color>"
                     : listed ? "<color=#2E8B3E><b>LIVE</b></color>"
                     : "<color=#7A7A7A>Not listed</color>", "web-listing-meta");
                 var i = index;

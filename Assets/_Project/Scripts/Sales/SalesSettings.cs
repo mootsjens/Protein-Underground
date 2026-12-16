@@ -1,3 +1,4 @@
+using ProteinUnderground.Economy;
 using UnityEngine;
 
 namespace ProteinUnderground.Sales
@@ -126,5 +127,17 @@ namespace ProteinUnderground.Sales
         [Min(0f)] public float CravingDistrictHeat = 5f;
         [Tooltip("After the panic, the hook fades by this much each day without.")]
         [Range(1, 100)] public int HookFadePerDay = 20;
+
+        [Header("Peptides: only ever bought on top of a protein order")]
+        [Tooltip("The add-on product (Peptides). Empty: nobody asks for any.")]
+        public ProductDefinition Peptides;
+        [Tooltip("Chance that a customer who can afford them adds peptides to an order, at loyalty 0.")]
+        [Range(0f, 1f)] public float PeptideChance = 0.3f;
+        [Tooltip("Added to that chance at full loyalty: regulars trust you with the serious stuff.")]
+        [Range(0f, 1f)] public float PeptideLoyaltyBonus = 0.35f;
+        [Tooltip("What a customer will spend on peptides, as a share of their order budget (on top of the protein).")]
+        [Min(0f)] public float PeptideBudgetShare = 1.6f;
+        [Tooltip("Most vials on one order.")]
+        [Min(1)] public int MaxPeptideVials = 2;
     }
 }

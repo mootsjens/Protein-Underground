@@ -198,6 +198,28 @@ namespace ProteinUnderground.Runners
             return true;
         }
 
+        /// <summary>
+        /// Takes everything an order needs: the protein and, when the order has them, the peptides that go with it. All or nothing:
+        /// a runner never leaves with protein but no vials.
+        /// </summary>
+        public static bool TryTakeForOrder(ItemStack[] fridge, in Order order, int peptideIndex, double now, bool packedOnly,
+            float fridgeRate, out ItemStack[] carried)
+        {
+            carried = Array.Empty<ItemStack>();
+            var copy = (ItemStack[])fridge.Clone();
+            if (!TryTakeForOrder(copy, order.ProductIndex, order.Quantity, now, packedOnly, fridgeRate, out var protein, order.Dust))
+                return false;
+            var vials = Array.Empty<ItemStack>();
+            if (order.Peptides > 0 && (peptideIndex < 0
+                    || !TryTakeForOrder(copy, peptideIndex, order.Peptides, now, packedOnly, fridgeRate, out vials)))
+                return false;
+            Array.Copy(copy, fridge, fridge.Length);
+            carried = new ItemStack[protein.Length + vials.Length];
+            protein.CopyTo(carried, 0);
+            vials.CopyTo(carried, protein.Length);
+            return true;
+        }
+
         static bool Usable(in ItemStack stack, int productIndex, double now, bool packedOnly) =>
             !stack.IsEmpty && stack.ProductIndex == productIndex && !Spoilage.IsSpoiled(stack, now) && (!packedOnly || stack.IsDisguised);
 

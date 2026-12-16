@@ -56,6 +56,14 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: peptides
+
+- At **Supplier** rank Dmitri texts you about his cold box: **peptides**, $32 a vial, two a day to start. They keep 4 days, so put them in the fridge.
+- **Nobody buys peptides on their own.** List them on Flexlist and customers who can afford it (not Kevin) add one or two vials to a protein order: "Oh, and 2 vials of peptides. $150 extra for those." Regulars ask more often; a steep Flexlist price puts them off.
+- Bring **both** to the meeting: without the vials there's no deal at all. Runners take both from the fridge or neither.
+- On the street, pick your protein and tap **+ PEPTIDES?** to put vials on top. Offering peptides alone gets you "Nobody buys those alone".
+- They're extra effective: a vial builds more muscle than anything else and lasts three days, and the protein bought with it builds 50% more. They also draw the heat of a tub of whey and then some, and big buyers get questioned.
+
 ## New in 0.1.33: street events and five new decrees
 
 **Street events.** From day 2, on about half the days something is going on in the Burrows. The **Burrows Residents** group chat texts you about it in the morning, with what it means in brackets. It lasts the day.
@@ -428,6 +436,7 @@ Answer as many as you like. Short answers are fine.
 16. Was whey worth the trip to Dmitri and the extra heat? Did you ever get dusty, and did the officers seem to notice?
 17. Did you hire a runner? Who, and was it worth the wage? Did a runner ever get caught, skim your cash or quit, and did it feel fair? Did you trust auto mode or send them yourself?
 18. Did stocking the bench shelf with packaging before packing feel natural or like a chore? Did the shelves filling up feel rewarding?
-19. If you could add or change one thing, what would it be?
+19. Did peptides feel worth the rank, the fridge space and the heat? Did you ever turn up with the protein but forget the vials?
+20. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

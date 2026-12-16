@@ -25,6 +25,11 @@ MonoBehaviour:
     BaseDailyLimit: 4
     DailyLimitPerTrust: 0.5
     MaxDailyLimit: 12
+  - Product: {fileID: 11400000, guid: eeb755f70c384886b1eb08db81fc9e63, type: 2}
+    BaseDailyLimit: 2
+    DailyLimitPerTrust: 0.25
+    MaxDailyLimit: 6
+    RequiredRank: 2
   StartingTrust: 0
   TrustPerPurchase: 1
   MaxTrust: 20
@@ -33,6 +38,7 @@ MonoBehaviour:
   - Tubs fresh from the truck. Never spoils. Like my love for my mother.
   - You want gains? I have gains. In tubs. Vanilla only, I am not a magician.
   - The pink powder? Nobody knows what is in it. Not even the pink. A pinch, customers smile. A scoop, customers move in.
+  - 'The cold box? Peptides. Nobody buys only peptides, friend. They buy protein, and THEN peptides. Like a hat on a bigger hat.'
   ThanksLines:
   - Pleasure. Put it in kale bags. Nobody looks twice at kale.
   - Go. Walk careful. Scoop careful. Powder on your shirt is a confession.

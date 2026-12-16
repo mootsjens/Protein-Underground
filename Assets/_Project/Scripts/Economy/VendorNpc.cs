@@ -207,14 +207,21 @@ namespace ProteinUnderground.Economy
                     continue; // skipped on every machine alike
                 var price = UnitPrice(i);
                 var fresh = product.NeverSpoils ? "Never spoils" : $"Keeps {product.ShelfLifeDays:0.#} days";
+                var line = product.BaseSellPrice > 0 ? $"Street ~${product.BaseSellPrice}  ·  {fresh}" : fresh;
+                if (product.SoldWithProtein)
+                    line += "  ·  Only sells on top of protein";
+                // Under the counter until the crew is big enough (peptides): shown, but none to buy.
+                var underCounter = !Progress.ProgressDirector.HasRank(m_Vendor.Offers[i].RequiredRank);
+                if (underCounter)
+                    line = $"\"Not for you. Not yet.\" Needs rank {Progress.ProgressDirector.RankNameOf(m_Vendor.Offers[i].RequiredRank)}";
                 items.Add(new ShopItem
                 {
                     Product = product,
                     Section = "Today's goods",
-                    Line = product.BaseSellPrice > 0 ? $"Street ~${product.BaseSellPrice}  ·  {fresh}" : fresh,
+                    Line = line,
                     Price = price,
                     Raised = price > product.BuyPrice,
-                    Left = RemainingToday(i),
+                    Left = underCounter ? 0 : RemainingToday(i),
                 });
             }
             return items;

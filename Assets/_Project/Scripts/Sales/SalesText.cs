@@ -31,13 +31,18 @@ namespace ProteinUnderground.Sales
                 : "Need {amount}. ${price}? {spot}, {time}.";
             var pink = order.Dust <= 0 ? string.Empty : order.Dust == DustRules.Pinch ? " The pink one, please. You know the one."
                 : " THE PINK ONE. A full scoop. A pinch does nothing any more.";
+            var peptides = order.Peptides <= 0 ? string.Empty
+                : $" Oh, and {PeptideRules.Amount(catalog.Get(PeptideIndex(catalog)), order.Peptides)}. ${order.PeptidePrice} extra for those. Cold, please.";
             return template
                 .Replace("{amount}", Amount(order, catalog))
                 .Replace("{price}", order.Price.ToString())
                 .Replace("{bonus}", order.Bonus.ToString())
                 .Replace("{spot}", spotName)
-                .Replace("{time}", Window(order)) + pink;
+                .Replace("{time}", Window(order)) + pink + peptides;
         }
+
+        static int PeptideIndex(ProductCatalog catalog) =>
+            SalesDirector.Instance != null ? PeptideRules.Index(catalog, SalesDirector.Instance.Settings) : -1;
 
         public static string MessageLine(in PhoneMessage message, CustomerRoster roster, SalesDirector director, ProductCatalog catalog)
         {

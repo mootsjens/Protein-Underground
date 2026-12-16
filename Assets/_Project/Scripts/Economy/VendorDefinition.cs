@@ -14,6 +14,8 @@ namespace ProteinUnderground.Economy
         [Min(0f)] public float DailyLimitPerTrust = 0.5f;
         [Tooltip("The daily limit never goes above this.")]
         [Min(0)] public int MaxDailyLimit = 12;
+        [Tooltip("This one stays under the counter until the crew reaches this street rank (peptides). 0: always on sale.")]
+        [Min(0)] public int RequiredRank;
     }
 
     /// <summary>A supplier: what they sell, how trust works, and what they say.</summary>

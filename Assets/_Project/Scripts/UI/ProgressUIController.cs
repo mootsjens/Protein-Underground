@@ -450,6 +450,8 @@ namespace ProteinUnderground.UI
                 text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
             if (director.Rank >= s.WheyRank)
                 text.Append("• Dmitri sells whey at the old rail yard\n");
+            if (s.Peptides != null && director.Rank >= s.PeptidesRank)
+                text.Append("• Peptides from Dmitri's cold box: list them on Flexlist, customers add vials to protein orders\n");
             var owned = 0;
             for (var i = 0; i < s.Upgrades.Count; i++)
             {

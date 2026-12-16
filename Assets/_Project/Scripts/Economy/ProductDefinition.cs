@@ -40,6 +40,13 @@ namespace ProteinUnderground.Economy
         [Tooltip("Muscle per game hour a buyer loses after that.")]
         [Min(0f)] public float BuyerFadePerHour = 0.5f;
 
+        [Header("Add-on (peptides)")]
+        [Tooltip("Only ever sold on top of protein: nobody buys it alone. Customers add it to a protein order, and on the street it " +
+                 "goes with whatever protein you offer.")]
+        public bool SoldWithProtein;
+        [Tooltip("For an add-on: extra muscle from the protein it was bought with (0.5 = the protein in that deal builds 50% more).")]
+        [Min(0f)] public float ProteinBoost;
+
         /// <summary>Shelf lives this long count as never spoiling (whey).</summary>
         public bool NeverSpoils => ShelfLifeDays >= 1000f;
 

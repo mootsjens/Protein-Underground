@@ -536,3 +536,16 @@ the view waits for the change before showing the next carton.
 - The host picks it each morning in `DayDirector.ServerUpdateDemand`, from the same saved seed as the trend, so nothing new is saved and a load gets the same event. `EventTextRpc` sends the morning text.
 - A new `NetworkVariable` was added, so 0.1.32 and 0.1.33 can't play together.
 - Clerk Parsnip: clients send `RepealRpc` (a decree index); the host checks rank, cash and `m_RepealUsed` (synced, not saved, reset by the next decree) with `RegimeRules.CheckRepeal`. `RepealAnswerRpc` answers the sender and `RepealedRpc` texts everyone.
+
+## Peptides
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Vials on an order and what they pay (`Order.Peptides`, `Order.PeptidePrice`) | Host, when the order is made | Never |
+| Vials offered on the street | | `OfferRpc(..., peptides)`: the host checks the backpack, the rank and that the product they ride on is protein |
+
+- `PeptideRules` is pure. Peptides are an add-on (`ProductDefinition.SoldWithProtein`): never the product of an order, never offered alone.
+- `SalesRules.ValidateDeal` and `TryCompleteDeal` need the vials as well as the protein, all or nothing; `RunnerRules.TryTakeForOrder(fridge, order, ...)` does the same for runners.
+- Peptides are the last product in the catalog. Orders aren't saved (special orders never carry peptides), so the save version doesn't change.
+- Dmitri's offer has its own `RequiredRank` (Supplier); `ShopItem.Left` is 0 below it on every machine.
+

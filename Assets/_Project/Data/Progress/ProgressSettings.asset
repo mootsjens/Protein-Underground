@@ -36,7 +36,9 @@ MonoBehaviour:
       (You have had several.)'
     Unlocks: 'A forged checkpoint permit in the catalogue
 
-      Maple Heights and fountain deliveries via the north gate'
+      Maple Heights and fountain deliveries via the north gate
+
+      Peptides from Dmitri''s cold box, sold on top of protein'
   - Name: Distributor
     Threshold: 500
     Slogan: 'PROTEIN IS A GATEWAY NUTRIENT!
@@ -92,6 +94,9 @@ MonoBehaviour:
   Whey: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
   WheyRank: 1
   DmitriIntroText: Friend. I hear your name around. I have truck, I have whey. Old rail yard, east of the wall. Come alone. Or with friends. I am not picky.
+  Peptides: {fileID: 11400000, guid: eeb755f70c384886b1eb08db81fc9e63, type: 2}
+  PeptidesRank: 2
+  DmitriPeptidesText: Friend. You are big name now, so I show you the cold box. Peptides. Tiny vials, enormous arms. Nobody buys only peptides, they buy peptides AND protein. Is like wine and cheese. Old rail yard.
   DustSpillGrams: 15
   DustHours: 4
   DustSuspicionMultiplier: 2.5

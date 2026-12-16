@@ -95,6 +95,9 @@ namespace ProteinUnderground.Sales
             return idle <= 0 ? peak : Mathf.Max(0f, peak - (float)idle * FadePerHour(r));
         }
 
+        /// <summary>Whether these gains fade at all once retention runs out.</summary>
+        public bool FadesAtAll(in BuyerGrowthRates r) => FadePerHour(r) > 0f;
+
         /// <summary>Growth still to come from earlier purchases.</summary>
         public float Pending(double now, in BuyerGrowthRates r) =>
             (now - Since) * 24d < GrowHours(r) ? Mathf.Max(0f, Target - At(now, r)) : 0f;
@@ -177,13 +180,19 @@ namespace ProteinUnderground.Sales
             return index < 0 ? 0 : m_Growth[index].At(now);
         }
 
-        void ServerFeedBuyer(int customer, ProductDefinition product, int quantity, double now, CitizenNpc citizen = null)
+        /// <param name="vials">Peptides that came with the protein: they add their own muscle and boost the protein's.</param>
+        void ServerFeedBuyer(int customer, ProductDefinition product, int quantity, double now, CitizenNpc citizen = null, int vials = 0)
         {
             if (product == null || !product.IsContraband || quantity <= 0 || (customer < 0 && !citizen)) return;
             int buyer = citizen ? BuyerGrowth.CitizenKey(citizen.CitizenIndex) : customer;
             int index = GrowthIndex(buyer);
             var growth = index < 0 ? new BuyerGrowth { Buyer = buyer } : m_Growth[index];
-            growth.Purchase(now, BuyerDose.For(product, quantity), BuyerGrowthRates.Current);
+            var rates = BuyerGrowthRates.Current;
+            var peptides = vials > 0 && m_Settings != null ? m_Settings.Peptides : null;
+            growth.Purchase(now, new BuyerDose(PeptideRules.ProteinMuscle(product, quantity, peptides, vials),
+                product.BuyerRetentionHours, product.BuyerFadePerHour), rates);
+            if (peptides != null)
+                growth.Purchase(now, BuyerDose.For(peptides, vials), rates);
             if (index < 0) m_Growth.Add(growth);
             else m_Growth[index] = growth;
         }
@@ -227,7 +236,7 @@ namespace ProteinUnderground.Sales
                 }
 
                 double shrink = growth.ShrinkStartsAt(rates);
-                if (growth.IsCustomer && growth.Buyer < m_CustomerStates.Count && rates.ShrinkPerHour > 0
+                if (growth.IsCustomer && growth.Buyer < m_CustomerStates.Count && growth.FadesAtAll(rates)
                     && previous < shrink && now >= shrink && bonus >= 5f)
                     ServerAddMessage(growth.Buyer, MessageKind.Shrinking, 0, 0);
             }
