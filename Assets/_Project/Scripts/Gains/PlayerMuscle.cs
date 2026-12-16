@@ -32,7 +32,7 @@ namespace ProteinUnderground.Gains
     /// One player's muscle, on the player prefab. The host writes the value and the stage; the owner rides along
     /// (no moving while training, faster sprint when Toned) and every peer displays the same physique.
     /// </summary>
-    public class PlayerMuscle : NetworkBehaviour
+    public partial class PlayerMuscle : NetworkBehaviour
     {
         const float k_TickSeconds = 0.5f;
 
@@ -127,6 +127,8 @@ namespace ProteinUnderground.Gains
             m_Anger.Value = AngerRules.Add(m_Anger.Value, m_AngerSince.Value, state.Now, s.AngerFadePerHour, amount);
             m_AngerSince.Value = state.Now;
             ServerCheckAnger();
+            if (AngerRules.LosesControl(m_Anger.Value))
+                ServerLoseControl();
         }
 
         public void ServerLoadAnger(float anger)
@@ -206,7 +208,9 @@ namespace ProteinUnderground.Gains
             if (IsOwner)
             {
                 FirstPersonController.TrainingLocked = IsTraining;
-                FirstPersonController.SprintMultiplier = MuscleRules.SprintMultiplier(m_Stage.Value, s);
+                FirstPersonController.SprintMultiplier = MuscleRules.SprintMultiplier(m_Stage.Value, s)
+                                                         * (IsOutOfControl ? s.LoseControlSprintMultiplier : 1f);
+                FirstPersonController.ShakeDegrees = AngerRules.ShakeDegrees(Anger, IsOutOfControl, s);
             }
 
             if (IsServer && Time.time >= m_NextTick)
@@ -214,6 +218,7 @@ namespace ProteinUnderground.Gains
                 m_NextTick = Time.time + k_TickSeconds;
                 if (GameState.Instance != null && GameState.Instance.IsSpawned)
                     ServerTick(GameState.Instance.Now, false);
+                ServerCheckControl();
                 ApplyBackpackSlots(); // also catches the backpack spawning after this component
             }
         }

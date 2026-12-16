@@ -30,6 +30,8 @@ namespace ProteinUnderground.Sales
         CustomerNotThere,
         MissingStock,
         SpoiledStock,
+        /// <summary>The dealer is too angry to deal with someone this calm (steroids).</summary>
+        TooAngry,
     }
 
     public enum MessageKind : byte

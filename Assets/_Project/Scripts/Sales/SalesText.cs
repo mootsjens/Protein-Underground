@@ -122,6 +122,7 @@ namespace ProteinUnderground.Sales
                 case DealResult.MissingStock: return "You don't have enough in your backpack.";
                 case DealResult.SpoiledStock: return "They won't take spoiled stock.";
                 case DealResult.NotAccepted: return "That order isn't on any more.";
+                case DealResult.TooAngry: return "You're too wound up. They backed away from you.";
                 default: return "That didn't work.";
             }
         }

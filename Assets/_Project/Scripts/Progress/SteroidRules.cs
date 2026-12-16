@@ -21,6 +21,8 @@ namespace ProteinUnderground.Progress
         NoSyringes,
         BagFull,
         TooFar,
+        /// <summary>Hands shaking with rage: no fiddly chemistry.</summary>
+        TooAngry,
     }
 
     /// <summary>What the crew has now, as far as the steroids story cares.</summary>

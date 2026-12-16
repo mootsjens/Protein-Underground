@@ -15,6 +15,8 @@ namespace ProteinUnderground.Law
         Post,
         /// <summary>Breaking up a raging customer's fight (steroids): not watching anyone meanwhile.</summary>
         Brawl,
+        /// <summary>Flattened by a player who lost control (steroids): on the floor for a few seconds.</summary>
+        Down,
     }
 
     /// <summary>
@@ -61,6 +63,7 @@ namespace ProteinUnderground.Law
         readonly List<Runners.RunnerTarget> m_RunnerTargets = new List<Runners.RunnerTarget>();
         // Steroids: the raging customer this officer is on his way to, and how long he stays after.
         CustomerNpc m_Brawler;
+        float m_UpAt;
         Vector3 m_BrawlSpot;
         float m_BrawlLeaveAt = float.MaxValue;
         float m_StatementSeconds;
@@ -197,7 +200,13 @@ namespace ProteinUnderground.Law
             {
                 var mode = m_Mode.Value;
                 var alert = m_Alert.Value;
-                if (mode == OfficerMode.Brawl)
+                if (mode == OfficerMode.Down)
+                {
+                    m_Indicator.text = "OOF";
+                    m_Indicator.color = new Color(0.8f, 0.8f, 0.8f);
+                    ShowAlertIcon(false, default, 0f, false);
+                }
+                else if (mode == OfficerMode.Brawl)
                 {
                     m_Indicator.text = "BREAK IT UP!";
                     m_Indicator.color = new Color(0.55f, 0.75f, 1f);
@@ -286,7 +295,48 @@ namespace ProteinUnderground.Law
                     m_Agent.speed = settings.ChaseSpeed;
                     Brawl(settings);
                     break;
+                case OfficerMode.Down:
+                    if (Time.time >= m_UpAt)
+                        GetUp();
+                    break;
             }
+        }
+
+        // ---------------------------------------------------------------- flattened (steroids)
+
+        /// <summary>Host: a player out of control flattened this officer. He drops the chase or search and lies there a while,
+        /// still suspicious of them when he gets up.</summary>
+        public void ServerKnockDown(float seconds, PlayerHeat by)
+        {
+            if (!IsServer || m_Mode.Value == OfficerMode.OffDuty || m_Mode.Value == OfficerMode.Down)
+                return;
+            if (by != null)
+                m_Suspicion[by.OwnerClientId] = 0.6f;
+            m_Target = null;
+            m_RunnerTarget = -1;
+            m_Brawler = null;
+            m_UpAt = Time.time + seconds;
+            if (m_Agent.isOnNavMesh)
+            {
+                if (m_Agent.hasPath)
+                    m_Agent.ResetPath();
+                m_Agent.velocity = Vector3.zero;
+                m_Agent.isStopped = true;
+            }
+            m_Agent.updateRotation = false;
+            // A stand-in for a proper fall: tipped onto his back.
+            transform.rotation = Quaternion.Euler(-80f, transform.eulerAngles.y, 0f);
+            SetAlert(0f);
+            m_Mode.Value = OfficerMode.Down;
+        }
+
+        void GetUp()
+        {
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            m_Agent.updateRotation = true;
+            if (m_Agent.isOnNavMesh)
+                m_Agent.isStopped = false;
+            m_Mode.Value = m_Post ? OfficerMode.Post : OfficerMode.Patrol;
         }
 
         // ---------------------------------------------------------------- breaking up fights (steroids)
@@ -382,8 +432,11 @@ namespace ProteinUnderground.Law
                 var carrying = wrapping || handing || HeatDirector.CarriesUndisguised(player);
                 // Covered in spilled whey: nobody in this town has ever been that white. Suspicious even empty-handed.
                 var dust = Progress.ProgressDirector.DustSuspicionMultiplier(id);
-                var sees = seesPlayer && (carrying || dust > 1f);
-                var multiplier = baseMultiplier * dust;
+                // Shaking with rage (steroids): suspicious even empty-handed, and noticed faster.
+                var rageMuscle = player.GetComponent<Gains.PlayerMuscle>();
+                var shaking = rageMuscle != null && rageMuscle.IsShaking;
+                var sees = seesPlayer && (carrying || dust > 1f || shaking);
+                var multiplier = baseMultiplier * dust * (rageMuscle != null ? rageMuscle.AngerSuspicionMultiplier : 1f);
                 if (wrapping)
                     multiplier *= settings.WrapSeenSuspicionMultiplier;
                 if (handing)

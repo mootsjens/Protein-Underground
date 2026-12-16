@@ -65,5 +65,53 @@ namespace ProteinUnderground.Tests
             Assert.AreEqual(45f, buyer.AngerAt(15 * Hour, rates), 1e-3f);
             Assert.AreEqual(0f, buyer.AngerAt(100 * Hour, rates));
         }
+
+        static MuscleSettings Settings()
+        {
+            var s = ScriptableObject.CreateInstance<MuscleSettings>();
+            s.DelicateWorkAnger = 50f;
+            s.DealAnger = 60f;
+            s.ShakeAnger = 75f;
+            s.ShakeSuspicionMultiplier = 1.75f;
+            return s;
+        }
+
+        [Test]
+        public void Over50_NoDelicateWork()
+        {
+            var s = Settings();
+            Assert.IsTrue(AngerRules.CanDoDelicateWork(50f, false, s));
+            Assert.IsFalse(AngerRules.CanDoDelicateWork(51f, false, s));
+            Assert.IsFalse(AngerRules.CanDoDelicateWork(0f, true, s), "never while out of control");
+            Object.DestroyImmediate(s);
+        }
+
+        [Test]
+        public void Over60_OnlyDealWithSomeoneJustAsAngry()
+        {
+            var s = Settings();
+            Assert.IsTrue(AngerRules.CanDeal(60f, 0f, false, s));
+            Assert.IsFalse(AngerRules.CanDeal(61f, 10f, false, s));
+            Assert.IsFalse(AngerRules.CanDeal(80f, 60f, false, s));
+            Assert.IsTrue(AngerRules.CanDeal(80f, 61f, false, s), "two angry people get on fine");
+            Assert.IsFalse(AngerRules.CanDeal(100f, 100f, true, s), "nobody while out of control");
+            Object.DestroyImmediate(s);
+        }
+
+        [Test]
+        public void Over75_ShakingAndNoticed_At100_LoseControl()
+        {
+            var s = Settings();
+            Assert.IsFalse(AngerRules.IsShaking(75f, s));
+            Assert.IsTrue(AngerRules.IsShaking(76f, s));
+            Assert.AreEqual(1f, AngerRules.SuspicionMultiplier(70f, s));
+            Assert.AreEqual(1.75f, AngerRules.SuspicionMultiplier(90f, s), 1e-4f);
+            Assert.AreEqual(0f, AngerRules.ShakeDegrees(70f, false, s));
+            Assert.Greater(AngerRules.ShakeDegrees(99f, false, s), AngerRules.ShakeDegrees(80f, false, s));
+            Assert.Greater(AngerRules.ShakeDegrees(10f, true, s), AngerRules.ShakeDegrees(99f, false, s));
+            Assert.IsFalse(AngerRules.LosesControl(99f));
+            Assert.IsTrue(AngerRules.LosesControl(100f));
+            Object.DestroyImmediate(s);
+        }
     }
 }

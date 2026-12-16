@@ -91,7 +91,16 @@ namespace ProteinUnderground.Law
             }
         }
 
-        public void Interact() => UI.PackingSession.Begin(m_Spot);
+        public void Interact()
+        {
+            var tooAngry = Gains.PlayerMuscle.LocalDelicateBlock();
+            if (tooAngry != null)
+            {
+                UI.PhoneController.Toast("Too angry", tooAngry, true);
+                return;
+            }
+            UI.PackingSession.Begin(m_Spot);
+        }
 
         void Update()
         {

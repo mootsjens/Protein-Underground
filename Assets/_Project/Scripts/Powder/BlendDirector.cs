@@ -296,6 +296,8 @@ namespace ProteinUnderground.Powder
                 return BlendAnswer.Invalid;
             if (!AtBlender(sender))
                 return BlendAnswer.TooFar;
+            if (Gains.PlayerMuscle.ServerBlocksDelicate(sender))
+                return BlendAnswer.Busy;
             if (Raids.RaidDirector.IsActive || player.IsBusy || (DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(sender)))
                 return BlendAnswer.Busy;
             if (m_User.Value != k_Free)

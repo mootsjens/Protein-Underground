@@ -345,6 +345,8 @@ namespace ProteinUnderground.Sales
                 return DealResult.MissingStock;
 
             var order = m_Orders[index];
+            if (Gains.PlayerMuscle.ServerBlocksDeal(sender, AngerAt(order.CustomerIndex, state.Now)))
+                return DealResult.TooAngry;
             var spot = SpotPosition(order);
             var playerPosition = client.PlayerObject.transform.position;
             var distance = Vector2.Distance(new Vector2(playerPosition.x, playerPosition.z), new Vector2(spot.x, spot.z));
@@ -715,6 +717,8 @@ namespace ProteinUnderground.Sales
                 return OfferOutcome.Invalid;
             var heat = client.PlayerObject.GetComponentInChildren<Law.PlayerHeat>();
             if (heat != null && heat.IsBusy)
+                return OfferOutcome.Invalid;
+            if (Gains.PlayerMuscle.ServerBlocksDeal(sender, BuyerAngerOf(target, state.Now)))
                 return OfferOutcome.Invalid;
             var playerPosition = client.PlayerObject.transform.position;
             if (Vector3.Distance(playerPosition, targetObject.transform.position) > k_OfferReach)

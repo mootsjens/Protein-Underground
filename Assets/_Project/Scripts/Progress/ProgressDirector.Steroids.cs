@@ -262,6 +262,9 @@ namespace ProteinUnderground.Progress
                 return CookResult.NoLab;
             if (!InteractionRules.IsClientInRange(NetworkManager, sender, furniture.transform.position))
                 return CookResult.TooFar;
+            var muscle = Gains.PlayerMuscle.Find(sender);
+            if (muscle != null && !muscle.CanDoDelicateWork)
+                return CookResult.TooAngry;
             var backpack = FindBackpack(sender);
             if (backpack == null)
                 return CookResult.BagFull;
@@ -314,6 +317,7 @@ namespace ProteinUnderground.Progress
                 case CookResult.NoSyringes: return $"You need {(s != null ? s.SyringesPerBatch : 2)} syringes. The Professor sells them.";
                 case CookResult.BagFull: return "No room in your bag for the doses.";
                 case CookResult.TooFar: return "Get closer to the lab table.";
+                case CookResult.TooAngry: return "Your hands are shaking with rage. Chemistry and rage don't mix. Well, they do. Loudly.";
                 default: return string.Empty;
             }
         }

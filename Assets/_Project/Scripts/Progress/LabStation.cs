@@ -26,6 +26,15 @@ namespace ProteinUnderground.Progress
             ? $"Cook a batch ({Settings.WheyPerBatch} whey + {Settings.SyringesPerBatch} syringes = {Settings.DosesPerBatch} doses)"
             : "Cook a batch";
 
-        public void Interact() => ProgressDirector.Instance?.RequestCook();
+        public void Interact()
+        {
+            var tooAngry = Gains.PlayerMuscle.LocalDelicateBlock();
+            if (tooAngry != null)
+            {
+                UI.PhoneController.Toast("Too angry", tooAngry, true);
+                return;
+            }
+            ProgressDirector.Instance?.RequestCook();
+        }
     }
 }

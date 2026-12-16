@@ -74,7 +74,15 @@ namespace ProteinUnderground.Powder
         public void Interact()
         {
             if (!Raids.RaidDirector.IsActive)
+            {
+                var tooAngry = Gains.PlayerMuscle.LocalDelicateBlock();
+                if (tooAngry != null)
+                {
+                    UI.PhoneController.Toast("Too angry", tooAngry, true);
+                    return;
+                }
                 UI.BlendSession.Begin(this);
+            }
             else if (BlendDirector.Instance.IsDirty)
                 BlendDirector.Instance.RequestWipe();
         }

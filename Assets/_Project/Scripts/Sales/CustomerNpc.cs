@@ -348,6 +348,12 @@ namespace ProteinUnderground.Sales
             }
             if (director == null || state == null || !CurrentOrder(out var order) || state.Now < order.WindowStart)
                 return;
+            var tooAngry = SalesDirector.LocalDealBlock(this);
+            if (tooAngry != null)
+            {
+                UI.PhoneController.Toast("Too angry", tooAngry, true);
+                return;
+            }
             // Drag the goods into their bag first, in plain sight of anyone watching.
             var request = new HandoverRequest { BuyerName = OfferName, Buyer = NetworkObject, Done = () => director.RequestDeal(order.Id) };
             request.Needs.Add(new HandoverNeed(order.ProductIndex, order.Quantity));

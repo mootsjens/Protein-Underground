@@ -53,5 +53,33 @@ namespace ProteinUnderground.Gains
         }
 
         public static readonly float[] DefaultThresholds = { 25f, 50f, 75f };
+
+        // ---------------------------------------------------------------- what it does to a player
+
+        /// <summary>Packing, blending, pouring and cooking need steady hands.</summary>
+        public static bool CanDoDelicateWork(float anger, bool outOfControl, MuscleSettings s) =>
+            !outOfControl && (s == null || anger <= s.DelicateWorkAnger);
+
+        /// <summary>Above the deal threshold you can only deal with someone just as wound up. Never while out of control.</summary>
+        public static bool CanDeal(float playerAnger, float buyerAnger, bool outOfControl, MuscleSettings s) =>
+            !outOfControl && (s == null || playerAnger <= s.DealAnger || buyerAnger > s.DealAnger);
+
+        public static bool IsShaking(float anger, MuscleSettings s) => s != null && anger > s.ShakeAnger;
+
+        /// <summary>How much faster officers' suspicion builds.</summary>
+        public static float SuspicionMultiplier(float anger, MuscleSettings s) => IsShaking(anger, s) ? s.ShakeSuspicionMultiplier : 1f;
+
+        /// <summary>How hard the camera shakes (degrees): from nothing at the shake threshold to a lot when out of control.</summary>
+        public static float ShakeDegrees(float anger, bool outOfControl, MuscleSettings s)
+        {
+            if (outOfControl)
+                return 2.5f;
+            if (!IsShaking(anger, s))
+                return 0f;
+            return Mathf.Lerp(0.3f, 1.4f, Mathf.InverseLerp(s.ShakeAnger, Max, anger));
+        }
+
+        /// <summary>Full anger: you lose control.</summary>
+        public static bool LosesControl(float anger) => anger >= Max - 0.01f;
     }
 }

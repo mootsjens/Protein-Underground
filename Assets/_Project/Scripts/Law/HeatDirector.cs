@@ -274,6 +274,13 @@ namespace ProteinUnderground.Law
         {
             if (!IsServer || target == null || officer == null || target.IsBusy || IsSearching(officer))
                 return false;
+            // Out of control with rage: whoever grabs them hits the floor instead.
+            var rage = target.GetComponent<Gains.PlayerMuscle>();
+            if (rage != null && rage.IsOutOfControl)
+            {
+                rage.ServerKnockedDown(officer);
+                return false;
+            }
             var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.SearchLines.Length));
             target.ServerStartSearch(officer.transform.position, kind, line);
             officer.ServerBeginSearch(target);

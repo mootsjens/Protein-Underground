@@ -49,6 +49,25 @@ namespace ProteinUnderground.Gains
         [Tooltip("Anger at which someone becomes Grumpy, Angry and Raging.")]
         public float[] AngerThresholds = { 25f, 50f, 75f };
 
+        [Header("What anger does to a player")]
+        [Tooltip("Above this, no delicate work: packing, blending, pouring at the sink, cooking at the lab.")]
+        public float DelicateWorkAnger = 50f;
+        [Tooltip("Above this, you can only deal with people who are this angry too.")]
+        public float DealAnger = 60f;
+        [Tooltip("Above this you shake, and officers notice you faster (even empty-handed).")]
+        public float ShakeAnger = 75f;
+        [Min(1f)] public float ShakeSuspicionMultiplier = 1.75f;
+        [Tooltip("At full anger you lose control for this many real seconds.")]
+        [Min(1f)] public float LoseControlSeconds = 40f;
+        [Tooltip("Sprint speed while out of control.")]
+        [Min(1f)] public float LoseControlSprintMultiplier = 1.35f;
+        [Tooltip("An officer who tries to stop you while you're out of control is flattened for this many seconds.")]
+        [Min(0f)] public float KnockdownSeconds = 6f;
+        [Tooltip("District heat for each officer you flatten.")]
+        [Min(0f)] public float KnockdownHeat = 5f;
+        [Tooltip("Anger left once it's over: the crash.")]
+        [Min(0f)] public float CrashAnger = 40f;
+
         [Header("Training at the garage and Big Ron's yard")]
         [Tooltip("Game minutes for one set at any training station.")]
         [Min(1f)] public float SetGameMinutes = 30f;

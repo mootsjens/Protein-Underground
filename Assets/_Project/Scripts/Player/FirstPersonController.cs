@@ -48,6 +48,8 @@ namespace ProteinUnderground.Player
 
         /// <summary>Sprint speed is multiplied by this (a Toned player runs faster).</summary>
         public static float SprintMultiplier { get; set; } = 1f;
+        /// <summary>Camera shake in degrees (anger): 0 for none. A stand-in until the real shaking visuals.</summary>
+        public static float ShakeDegrees { get; set; }
 
         /// <summary>The local (owned) player, if one is spawned.</summary>
         public static FirstPersonController Local { get; private set; }
@@ -91,6 +93,7 @@ namespace ProteinUnderground.Player
             SearchLocked = false;
             TrainingLocked = false;
             SprintMultiplier = 1f;
+            ShakeDegrees = 0f;
             m_Yaw = transform.eulerAngles.y;
             // Your own body only casts a shadow; otherwise the visor blocks the bottom of your view.
             if (m_Body != null)
@@ -115,6 +118,7 @@ namespace ProteinUnderground.Player
             SearchLocked = false;
             TrainingLocked = false;
             SprintMultiplier = 1f;
+            ShakeDegrees = 0f;
             DisposeInput();
             RestoreSceneCamera();
             SetCursorLocked(false);
@@ -207,7 +211,14 @@ namespace ProteinUnderground.Player
 
             transform.rotation = Quaternion.Euler(0f, m_Yaw, 0f);
             if (m_CameraRoot != null)
-                m_CameraRoot.localRotation = Quaternion.Euler(m_Pitch, 0f, 0f);
+            {
+                var shake = ShakeDegrees;
+                var t = Time.time * 23f;
+                m_CameraRoot.localRotation = shake > 0f
+                    ? Quaternion.Euler(m_Pitch + (Mathf.PerlinNoise(t, 0.3f) - 0.5f) * 2f * shake, (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 2f * shake,
+                        (Mathf.PerlinNoise(t, 5.1f) - 0.5f) * shake)
+                    : Quaternion.Euler(m_Pitch, 0f, 0f);
+            }
         }
 
         void UpdateCrouch(bool wantsCrouch)

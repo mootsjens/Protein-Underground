@@ -44,7 +44,16 @@ namespace ProteinUnderground.Sales
     {
         public static event Action<IOfferTarget> OpenRequested;
 
-        public static void Open(IOfferTarget target) => OpenRequested?.Invoke(target);
+        public static void Open(IOfferTarget target)
+        {
+            var tooAngry = SalesDirector.LocalDealBlock(target);
+            if (tooAngry != null)
+            {
+                UI.PhoneController.Toast("Too angry", tooAngry, true);
+                return;
+            }
+            OpenRequested?.Invoke(target);
+        }
 
         /// <summary>Every sale starts with handing the goods over: the UI listens and calls <see cref="HandoverRequest.Done"/>.</summary>
         public static event Action<HandoverRequest> HandoverRequested;

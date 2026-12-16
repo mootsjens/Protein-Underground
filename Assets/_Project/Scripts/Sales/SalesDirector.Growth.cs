@@ -232,6 +232,26 @@ namespace ProteinUnderground.Sales
 
         public Gains.AngerLevel AngerLevelAt(int buyer, double now) => AngerLevelOf(AngerAt(buyer, now));
 
+        /// <summary>Anger of whoever is being offered to: a customer, a citizen, or 0 for anyone else (officers).</summary>
+        public float BuyerAngerOf(IOfferTarget target, double now)
+        {
+            if (target == null)
+                return 0f;
+            if (target.CustomerIndex >= 0)
+                return AngerAt(target.CustomerIndex, now);
+            return target is CitizenNpc citizen ? AngerAt(BuyerGrowth.CitizenKey(citizen.CitizenIndex), now) : 0f;
+        }
+
+        /// <summary>Local player: null when they can deal with this buyer, or why not.</summary>
+        public static string LocalDealBlock(IOfferTarget target)
+        {
+            var director = Instance;
+            var state = GameState.Instance;
+            if (director == null || state == null)
+                return null;
+            return Gains.PlayerMuscle.LocalDealBlock(director.BuyerAngerOf(target, state.Now));
+        }
+
         static Gains.AngerLevel AngerLevelOf(float anger)
         {
             var s = MuscleConfig.Settings;
