@@ -567,3 +567,13 @@ the view waits for the change before showing the next carton.
 - Billboards are numbered by `PropagandaDisplay.Billboards`: every `Billboard_...` display, sorted by position, so all machines agree without scene ids. The Ministry TV is not one.
 - Saves are version 19: `CustomerSave.Size`, `CrewPosters` and `PosterPaintAt`. A poster with no saved paint time is treated as painted over.
 
+## Handing goods over
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Who is mid-handover (`SalesDirector` host dictionary, with a real-time timeout) | Host | `HandoverRpc(true/false)` when the screen opens or is cancelled; `DealRpc` and `OfferRpc` end it |
+| Officers who saw a handover or a deal (`OfficerNpc.m_Witnessed`) | Host only | Never |
+
+- The screen (`UI/HandoverView`, built in code inside the offer panel's document) only counts what has been dragged (`HandoverRules`). Nothing leaves the bag until the host settles the sale with the same `DealRpc`/`OfferRpc` as before, and the host still picks the stacks.
+- An officer who reaches a witnessed player starts a `SearchKind.Witnessed` search. Any contraband in the bag, packed or not, means a fine and jail (`SearchRules.ContrabandUnits`).
+

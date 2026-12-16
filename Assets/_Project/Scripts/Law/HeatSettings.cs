@@ -89,6 +89,14 @@ namespace ProteinUnderground.Law
         [Tooltip("Real seconds a search takes.")]
         public float SearchSeconds = 3.5f;
 
+        [Header("Handing goods over")]
+        [Tooltip("An officer who sees you handing goods over gets suspicious this many times faster than for carrying.")]
+        [Min(0f)] public float HandoverSeenSuspicionMultiplier = 4f;
+        [Tooltip("Heat per second while an officer watches you hand goods over.")]
+        [Min(0f)] public float HandoverSeenHeatPerSecond = 3f;
+        [Tooltip("Real seconds a handover counts as going on without news from the player (a crash or a closed game).")]
+        [Min(1f)] public float HandoverTimeoutSeconds = 30f;
+
         [Header("Packing")]
         [Tooltip("An officer who sees you packing gets suspicious this many times faster than for carrying.")]
         [Min(0f)] public float WrapSeenSuspicionMultiplier = 3f;

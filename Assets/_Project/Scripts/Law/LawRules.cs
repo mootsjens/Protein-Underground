@@ -167,6 +167,8 @@ namespace ProteinUnderground.Law
     {
         Patrol,
         Checkpoint,
+        /// <summary>The officer watched you hand goods over: anything illegal on you, packed or not, and you go to jail.</summary>
+        Witnessed,
     }
 
     public enum SearchVerdict : byte
@@ -293,6 +295,18 @@ namespace ProteinUnderground.Law
             }
             outcome.Caught = outcome.StacksFound > 0;
             return outcome;
+        }
+
+        /// <summary>Contraband units on someone, packed or not: what an officer who saw the deal finds.</summary>
+        public static int ContrabandUnits(ItemStack[] slots, bool[] contraband = null)
+        {
+            var units = 0;
+            foreach (var stack in slots)
+            {
+                if (!stack.IsEmpty && IsContraband(stack.ProductIndex, contraband))
+                    units += stack.Quantity;
+            }
+            return units;
         }
 
         /// <summary>Removes everything (on arrest), wrappers too. Returns the contraband units taken.</summary>

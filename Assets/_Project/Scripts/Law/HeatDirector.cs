@@ -149,6 +149,7 @@ namespace ProteinUnderground.Law
                     continue;
                 seen = true;
                 officer.ServerAddSuspicion(clientId, m_Settings.DealSeenSuspicion);
+                officer.ServerWitnessed(clientId);
             }
             ServerAddHeat(player, m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f));
             if (seen)
@@ -304,6 +305,21 @@ namespace ProteinUnderground.Law
             var verdict = SearchVerdict.Clean;
             var fine = 0;
             var units = outcome.UnitsFound;
+            // Seen handing goods over: no cover story works. Anything illegal on you, and you go to jail. (Not on day one's story,
+            // which keeps its gentle rules.) The normal search above worked on a copy, so this looks at the whole bag again.
+            if (search.Kind == SearchKind.Witnessed && !story && SearchRules.ContrabandUnits(backpack.Snapshot(), contraband) > 0)
+            {
+                fine = SearchRules.Fine(state.Cash, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier);
+                state.TrySpend(fine);
+                ServerAddHeat(target, m_Settings.FailedSearchHeat);
+                units = ServerArrest(target, backpack);
+                target.ServerEndSearch();
+                if (search.Officer != null)
+                    search.Officer.ServerEndSearch(true);
+                var caughtLine = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.CaughtLines.Length));
+                SearchResultRpc(target.OwnerClientId, SearchVerdict.Arrested, units, fine, caughtLine);
+                return;
+            }
             if (outcome.Caught)
             {
                 backpack.ServerApply(slots);

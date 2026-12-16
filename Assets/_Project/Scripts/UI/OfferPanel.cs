@@ -31,6 +31,8 @@ namespace ProteinUnderground.UI
         // Peptides never go alone: they're a toggle on top of the protein you offer.
         int m_Peptides;
         int m_PeptidesHave;
+        // Every sale ends with dragging the goods into the buyer's bag.
+        HandoverView m_Handover;
 
         void OnEnable()
         {
@@ -52,7 +54,9 @@ namespace ProteinUnderground.UI
             m_Send.clicked += Send;
             m_Cancel.clicked += Close;
             StreetOffer.OpenRequested += Open;
+            StreetOffer.HandoverRequested += OpenHandover;
             SalesDirector.OfferResolved += OnOfferResolved;
+            m_Handover ??= new HandoverView(root, this);
             m_CloseAction = new InputAction("CloseOffer", InputActionType.Button, "<Keyboard>/escape");
             m_CloseAction.AddBinding("<Gamepad>/buttonEast");
             m_CloseAction.performed += OnClosePerformed;
@@ -69,7 +73,9 @@ namespace ProteinUnderground.UI
             m_Send.clicked -= Send;
             m_Cancel.clicked -= Close;
             StreetOffer.OpenRequested -= Open;
+            StreetOffer.HandoverRequested -= OpenHandover;
             SalesDirector.OfferResolved -= OnOfferResolved;
+            m_Handover?.Cancel();
             if (m_CloseAction != null)
             {
                 m_CloseAction.performed -= OnClosePerformed;
@@ -81,12 +87,21 @@ namespace ProteinUnderground.UI
 
         void OnClosePerformed(InputAction.CallbackContext context)
         {
-            if (PanelState.IsOpenBy(this))
+            if (m_Handover != null && m_Handover.IsOpen)
+                m_Handover.Cancel();
+            else if (PanelState.IsOpenBy(this))
                 Close();
         }
 
+        void OpenHandover(HandoverRequest request) => m_Handover?.Open(request);
+
         void Update()
         {
+            if (m_Handover != null && m_Handover.IsOpen)
+            {
+                m_Handover.Update();
+                return;
+            }
             // Walked away, got searched, or the target is gone: put it away.
             if (!PanelState.IsOpenBy(this))
                 return;
@@ -232,8 +247,21 @@ namespace ProteinUnderground.UI
             var director = SalesDirector.Instance;
             if (director == null || m_Target == null || m_Product < 0)
                 return;
-            director.RequestOffer(m_Target, m_Product, m_Amount, m_Tier, m_Peptides);
+            // They haven't said yes yet: you hold the goods out, and they decide once they have them in hand.
+            var target = m_Target;
+            int product = m_Product, amount = m_Amount, peptides = m_Peptides;
+            var tier = m_Tier;
+            var request = new HandoverRequest
+            {
+                BuyerName = m_TargetName,
+                Buyer = target.NetworkObject,
+                Done = () => SalesDirector.Instance?.RequestOffer(target, product, amount, tier, peptides),
+            };
+            request.Needs.Add(new HandoverNeed(product, amount));
+            if (peptides > 0)
+                request.Needs.Add(new HandoverNeed(director.PeptideIndex, peptides));
             Close();
+            m_Handover?.Open(request);
         }
 
         int PeptideTotal(SalesDirector director, PriceTier tier) => m_Peptides <= 0 || director.Peptides == null ? 0

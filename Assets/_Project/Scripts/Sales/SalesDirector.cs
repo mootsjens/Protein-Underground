@@ -324,6 +324,7 @@ namespace ProteinUnderground.Sales
         {
             var sender = rpcParams.Receive.SenderClientId;
             var result = ServerDeal(sender, orderId, out var payment, out var tip);
+            ServerEndHandover(sender);
             DealResultRpc(result, payment, tip, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
@@ -681,6 +682,7 @@ namespace ProteinUnderground.Sales
         {
             var sender = rpcParams.Receive.SenderClientId;
             var outcome = ServerOffer(sender, targetRef, productIndex, quantity, tier, peptides, out var payment, out var liked);
+            ServerEndHandover(sender);
             var lines = m_StreetSettings != null ? StreetSaleRules.LinesFor(outcome, m_StreetSettings) : null;
             var line = StreetSaleRules.PickLine(lines, UnityEngine.Random.value);
             OfferResultRpc(outcome, payment, line, liked, RpcTarget.Single(sender, RpcTargetUse.Temp));

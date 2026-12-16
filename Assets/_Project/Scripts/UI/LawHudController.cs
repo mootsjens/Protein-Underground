@@ -126,7 +126,8 @@ namespace ProteinUnderground.UI
                     m_SearchResult.text = string.Empty;
                 }
                 var officer = NearestOfficer(local.SearcherPosition);
-                m_SearchTitle.text = local.SearchKind == SearchKind.Checkpoint ? "CHECKPOINT INSPECTION" : "NUTRITION ENFORCEMENT";
+                m_SearchTitle.text = local.SearchKind == SearchKind.Checkpoint ? "CHECKPOINT INSPECTION"
+                    : local.SearchKind == SearchKind.Witnessed ? "CAUGHT IN THE ACT" : "NUTRITION ENFORCEMENT";
                 m_SearchOfficer.text = officer != null ? officer.DisplayName : "Officer";
                 m_SearchLine.text = $"\"{SearchRules.Pick(settings.SearchLines, local.SearchLine)}\"";
                 var elapsed = NetworkManager.Singleton != null ? NetworkManager.Singleton.ServerTime.Time - local.SearchStartedAt : 0;

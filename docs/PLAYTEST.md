@@ -56,6 +56,14 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: hand the goods over yourself
+
+- **Every sale is now a handover.** That includes meeting a regular for their order and selling on the street. Press E on the buyer, and a screen opens with your bag on the left and theirs on the right.
+- **Drag a stack across** to pass as much of it as they're getting, or **click a stack to pass one unit** (on a gamepad, select it). Click something in their bag to take it back. Give the wrong thing and they'll say so. Once they have everything agreed, the sale goes through.
+- On the street you pick what, how many and the price first, then hand it over. They decide once it's in their hands, and if they say no, it all stays in your bag.
+- **Watch your back.** While the handover screen is open you count as dealing. An officer who sees it gets suspicious four times faster than for carrying, and you gain heat while he watches. When he reaches you, **anything illegal on you, packed or not, means jail** (and a fine). If you're clean by then, you're fine. Day one's story keeps its gentler rules.
+- Esc, or walking more than 5 m away, calls it off.
+
 ## New: stories that grow with your customers, and crew posters
 
 **The regulars' stories now follow their muscle.** The first text of each story still comes at 30 loyalty. The second also needs them to have put on **15 muscle** from your stuff, and the third **35**. Keep them supplied or the story waits. Contacts says `(needs to grow)` when that's what's holding it up.
@@ -467,6 +475,7 @@ Answer as many as you like. Short answers are fine.
 18. Did stocking the bench shelf with packaging before packing feel natural or like a chore? Did the shelves filling up feel rewarding?
 19. Did peptides feel worth the rank, the fridge space and the heat? Did you ever turn up with the protein but forget the vials?
 20. Did the size texts make you want to keep certain customers supplied? Did you put posters up, and did the painters feel like a fair fight?
-21. If you could add or change one thing, what would it be?
+21. Did dragging goods across make deals feel tense in a good way, or slow? Did an officer ever catch you mid-handover?
+22. If you could add or change one thing, what would it be?
 
 Please also tell us how many players you had, how many days you played, and the version from the main menu.

@@ -1152,3 +1152,61 @@
     font-size: 15px;
     -unity-text-align: middle-center;
 }
+
+/* Handing goods over: drag from your bag into theirs. */
+.handover {
+    width: 760px;
+}
+
+.handover-bags {
+    flex-direction: row;
+    margin-top: 8px;
+}
+
+.handover-bag {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 220px;
+    margin-right: 10px;
+    padding: 8px;
+    border-width: 2px;
+    border-radius: 10px;
+    border-color: rgb(70, 78, 66);
+    background-color: rgb(24, 27, 23);
+}
+
+.handover-bag--theirs {
+    margin-right: 0;
+    border-color: rgb(140, 200, 70);
+    background-color: rgb(28, 36, 24);
+}
+
+.handover-items {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.handover-item {
+    height: 40px;
+    margin: 4px 4px 0 0;
+    padding: 0 10px;
+    font-size: 15px;
+    -unity-text-align: middle-left;
+    color: rgb(230, 235, 220);
+    background-color: rgb(52, 58, 50);
+    border-radius: 8px;
+    border-left-width: 6px;
+}
+
+.handover-item:hover, .handover-item:focus {
+    background-color: rgb(75, 84, 70);
+}
+
+.handover-item--spoiled {
+    opacity: 0.5;
+}
+
+.handover-ghost {
+    position: absolute;
+    opacity: 0.85;
+}

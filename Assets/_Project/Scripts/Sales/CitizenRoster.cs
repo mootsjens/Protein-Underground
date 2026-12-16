@@ -46,7 +46,21 @@ namespace ProteinUnderground.Sales
 
         public static void Open(IOfferTarget target) => OpenRequested?.Invoke(target);
 
+        /// <summary>Every sale starts with handing the goods over: the UI listens and calls <see cref="HandoverRequest.Done"/>.</summary>
+        public static event Action<HandoverRequest> HandoverRequested;
+
+        public static void Handover(HandoverRequest request) => HandoverRequested?.Invoke(request);
+
         public static bool Likes(List<ProductDefinition> likes, ProductDefinition product) =>
             product != null && likes != null && likes.Contains(product);
+    }
+
+    /// <summary>A sale waiting for its goods: who gets them, what they get, and what to send the host once they have it all.</summary>
+    public sealed class HandoverRequest
+    {
+        public string BuyerName = string.Empty;
+        public Unity.Netcode.NetworkObject Buyer;
+        public List<HandoverNeed> Needs = new List<HandoverNeed>();
+        public Action Done;
     }
 }

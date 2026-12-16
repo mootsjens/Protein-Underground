@@ -47,6 +47,8 @@ namespace ProteinUnderground.Law
         readonly NetworkVariable<float> m_Alert = new NetworkVariable<float>();
 
         readonly Dictionary<ulong, float> m_Suspicion = new Dictionary<ulong, float>();
+        // Players this officer saw handing goods over: when he gets to them, it's a search that ends in jail if they carry anything.
+        readonly HashSet<ulong> m_Witnessed = new HashSet<ulong>();
         NavMeshAgent m_Agent;
         float m_NextThink;
         int m_Waypoint;
@@ -306,13 +308,19 @@ namespace ProteinUnderground.Law
                 // Wrapping goods in plain sight is even more suspicious than carrying them.
                 var wrapping = seesPlayer && ((DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(id))
                                               || Powder.BlendDirector.IsBlending(id));
-                var carrying = wrapping || HeatDirector.CarriesUndisguised(player);
+                // Handing goods over in plain sight (any deal, a regular too): the worst thing to be seen doing.
+                var handing = seesPlayer && Sales.SalesDirector.IsHandingOver(id);
+                if (handing)
+                    m_Witnessed.Add(id);
+                var carrying = wrapping || handing || HeatDirector.CarriesUndisguised(player);
                 // Covered in spilled whey: nobody in this town has ever been that white. Suspicious even empty-handed.
                 var dust = Progress.ProgressDirector.DustSuspicionMultiplier(id);
                 var sees = seesPlayer && (carrying || dust > 1f);
                 var multiplier = baseMultiplier * dust;
                 if (wrapping)
                     multiplier *= settings.WrapSeenSuspicionMultiplier;
+                if (handing)
+                    multiplier *= settings.HandoverSeenSuspicionMultiplier;
                 if (sees)
                 {
                     var backpack = HeatDirector.FindBackpack(player.NetworkObject);
@@ -324,8 +332,11 @@ namespace ProteinUnderground.Law
                 }
                 suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, multiplier, settings);
                 m_Suspicion[id] = suspicion;
+                if (suspicion <= 0f)
+                    m_Witnessed.Remove(id); // lost interest before getting there
                 if (sees && carrying)
-                    director.ServerAddHeat(player, (wrapping ? settings.WrapSeenHeatPerSecond : settings.ContrabandSeenHeatPerSecond) * dt);
+                    director.ServerAddHeat(player, (handing ? settings.HandoverSeenHeatPerSecond
+                        : wrapping ? settings.WrapSeenHeatPerSecond : settings.ContrabandSeenHeatPerSecond) * dt);
                 // A full bar (for example from seeing a deal) sends the officer over even if it is fading.
                 if (before >= 1f)
                     suspicion = 1f;
@@ -461,7 +472,8 @@ namespace ProteinUnderground.Law
             {
                 if (m_Agent.hasPath)
                     m_Agent.ResetPath();
-                director.ServerStartSearch(m_Target, this, SearchKind.Patrol);
+                director.ServerStartSearch(m_Target, this,
+                    m_Witnessed.Contains(m_Target.OwnerClientId) ? SearchKind.Witnessed : SearchKind.Patrol);
                 return;
             }
             GoTo(targetPosition, 0.3f);
@@ -477,6 +489,7 @@ namespace ProteinUnderground.Law
         void ForgetAll()
         {
             m_Suspicion.Clear();
+            m_Witnessed.Clear();
             m_Target = null;
             m_RunnerTarget = -1;
             SetAlert(0f);
@@ -516,12 +529,22 @@ namespace ProteinUnderground.Law
             Face(target.transform.position);
         }
 
+        /// <summary>Host: this officer saw the player hand goods over.</summary>
+        public void ServerWitnessed(ulong clientId)
+        {
+            if (IsServer)
+                m_Witnessed.Add(clientId);
+        }
+
         public void ServerEndSearch(bool caught)
         {
             if (!IsServer)
                 return;
             if (m_Target != null)
+            {
                 m_Suspicion[m_Target.OwnerClientId] = 0f;
+                m_Witnessed.Remove(m_Target.OwnerClientId);
+            }
             m_Target = null;
             if (m_RunnerTarget >= 0)
                 m_Suspicion[Runners.RunnerRules.SuspicionKey(m_RunnerTarget)] = 0f;
