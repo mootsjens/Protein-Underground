@@ -177,7 +177,8 @@ namespace ProteinUnderground.Law
                 return false;
             var eye = transform.position + Vector3.up * k_EyeHeight;
             var target = player.transform.position + Vector3.up * 1.2f;
-            if (!HeatRules.InVisionCone(eye, transform.forward, target, settings.VisionRange, settings.VisionAngle))
+            // Hot players are noticed from further away; walls still block the view.
+            if (!HeatRules.InVisionCone(eye, transform.forward, target, HeatRules.VisionRangeFor(player.Heat, settings), settings.VisionAngle))
                 return false;
             return !Physics.Linecast(eye, target, out var hit, ~0, QueryTriggerInteraction.Ignore)
                    || hit.transform.IsChildOf(player.transform) || hit.transform.IsChildOf(transform);
@@ -328,7 +329,7 @@ namespace ProteinUnderground.Law
                         multiplier *= regime.VisibleSearchMultiplier(backpack.Snapshot(), catalog);
                     var muscle = Gains.PlayerMuscle.Find(id);
                     if (muscle != null && muscleSettings != null)
-                        multiplier *= Gains.MuscleRules.SuspicionMultiplier(muscle.Stage, muscleSettings);
+                        multiplier *= Gains.MuscleRules.SuspicionMultiplier(muscle.Muscle, muscle.Stage, muscleSettings);
                 }
                 suspicion = HeatRules.StepSuspicion(suspicion, sees, dt, multiplier, settings);
                 m_Suspicion[id] = suspicion;

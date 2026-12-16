@@ -54,6 +54,9 @@ namespace ProteinUnderground.Gains
         [Min(1f)] public float SprintMultiplier = 1.15f;
         [Tooltip("Officers' suspicion of a Toned player builds this much faster.")]
         [Min(1f)] public float SuspicionMultiplier = 1.35f;
+        [Tooltip("However big you are: at full muscle, officers' suspicion builds this many times faster (and they come for you " +
+                 "that much sooner). It scales with your muscle; a Toned player never gets less than the Toned multiplier above.")]
+        [Min(1f)] public float SuspicionAtMaxMuscle = 2.5f;
         [Tooltip("Customers haggle less with a Toned dealer: payment is raised by this share.")]
         [Range(0f, 1f)] public float DealBonus = 0.1f;
 

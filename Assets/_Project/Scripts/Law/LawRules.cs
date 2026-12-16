@@ -23,6 +23,10 @@ namespace ProteinUnderground.Law
         public static float NoticeMultiplier(float districtHeat, HeatSettings s) =>
             1f + (s.DistrictNoticeMultiplier - 1f) * Clamp(districtHeat) / MaxHeat;
 
+        /// <summary>How far an officer notices a player with this much personal heat: further the hotter they are.</summary>
+        public static float VisionRangeFor(float playerHeat, HeatSettings s) =>
+            s.VisionRange * (1f + Mathf.Max(0f, s.HeatVisionBonus) * Clamp(playerHeat) / MaxHeat);
+
         public static bool ReserveOfficerOnDuty(float districtHeat, HeatSettings s) => districtHeat >= s.ExtraOfficerHeat;
 
         /// <summary>Officer suspicion of one player (0-1) after <paramref name="seconds"/>.</summary>

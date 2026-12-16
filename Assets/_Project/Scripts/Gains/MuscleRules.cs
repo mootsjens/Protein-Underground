@@ -39,6 +39,10 @@ namespace ProteinUnderground.Gains
 
         public static float SuspicionMultiplier(MuscleStage stage, MuscleSettings s) => stage == MuscleStage.Toned ? s.SuspicionMultiplier : 1f;
 
+        /// <summary>The bigger you are, the faster officers' suspicion turns into them coming for you.</summary>
+        public static float SuspicionMultiplier(float muscle, MuscleStage stage, MuscleSettings s) =>
+            Mathf.Max(SuspicionMultiplier(stage, s), Mathf.Lerp(1f, s.SuspicionAtMaxMuscle, Physique(muscle, s)));
+
         public static float Physique(float muscle, MuscleSettings s) => Mathf.InverseLerp(0f, s.MaxMuscle, muscle);
 
         /// <summary>Extra payment a Toned dealer gets because customers do not haggle with them.</summary>

@@ -70,6 +70,9 @@ namespace ProteinUnderground.Law
 
         [Header("Officers")]
         public float VisionRange = 14f;
+        [Tooltip("The hotter you are, the further officers notice you (still only in line of sight): at 100 personal heat their " +
+                 "range is this much longer. 1 = twice as far.")]
+        [Min(0f)] public float HeatVisionBonus = 1f;
         [Tooltip("Full width of the vision cone in degrees.")]
         public float VisionAngle = 70f;
         [Tooltip("Suspicion (0-1) per second while an officer sees undisguised contraband.")]
