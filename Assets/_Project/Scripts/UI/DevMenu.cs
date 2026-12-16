@@ -1,0 +1,102 @@
+using ProteinUnderground.Gains;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ProteinUnderground.UI
+{
+    /// <summary>
+    /// The development menu: F9 opens it, in the editor and development builds only. For now it only tests anger: add some, calm
+    /// down, or jump straight to losing control. Changes go through the host like everything else.
+    /// </summary>
+    public class DevMenu : MonoBehaviour
+    {
+        const float k_Width = 280f;
+
+        static DevMenu s_Instance;
+        bool m_Open;
+        GUIStyle m_Title;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Create()
+        {
+            if (!Debug.isDebugBuild || s_Instance != null)
+                return;
+            var go = new GameObject("DevMenu");
+            DontDestroyOnLoad(go);
+            s_Instance = go.AddComponent<DevMenu>();
+        }
+
+        void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard.f9Key.wasPressedThisFrame)
+                return;
+            if (m_Open)
+                Close();
+            else if (PanelState.TryOpen(this))
+                m_Open = true;
+        }
+
+        void Close()
+        {
+            m_Open = false;
+            PanelState.Close(this);
+        }
+
+        void OnDisable()
+        {
+            if (m_Open)
+                Close();
+        }
+
+        void OnGUI()
+        {
+            if (!m_Open)
+                return;
+            m_Title ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 15 };
+            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 330f), GUI.skin.box);
+            GUILayout.Label("DEVELOPMENT MENU  (F9 to close)", m_Title);
+
+            var muscle = PlayerMuscle.Local;
+            if (muscle == null)
+            {
+                GUILayout.Label("Join a game first.");
+                GUILayout.EndArea();
+                return;
+            }
+
+            GUILayout.Space(6f);
+            GUILayout.Label("ANGER", m_Title);
+            GUILayout.Label($"Anger: {muscle.Anger:0} / 100   ({muscle.AngerLevel})");
+            GUILayout.Label(muscle.IsOutOfControl ? "LOST CONTROL" : muscle.IsShaking ? "Shaking" : "Steady");
+            GUILayout.Label("Over 50: no delicate work.  Over 60: only angry buyers.\nOver 75: shaking, noticed faster.  100: lose control.");
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("+10"))
+                muscle.RequestDevAnger(10f, false);
+            if (GUILayout.Button("+25"))
+                muscle.RequestDevAnger(25f, false);
+            if (GUILayout.Button("+50"))
+                muscle.RequestDevAnger(50f, false);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Set 55"))
+                muscle.RequestDevAnger(55f, true);
+            if (GUILayout.Button("Set 65"))
+                muscle.RequestDevAnger(65f, true);
+            if (GUILayout.Button("Set 80"))
+                muscle.RequestDevAnger(80f, true);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Calm (0)"))
+                muscle.RequestDevAnger(0f, true);
+            if (GUILayout.Button("Lose control (100)"))
+                muscle.RequestDevAnger(100f, true);
+            GUILayout.EndHorizontal();
+
+            GUILayout.EndArea();
+        }
+    }
+}

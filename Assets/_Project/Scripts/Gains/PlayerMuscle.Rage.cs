@@ -79,6 +79,34 @@ namespace ProteinUnderground.Gains
         [Rpc(SendTo.SpecifiedInParams)]
         void TooAngryRpc(string text, RpcParams rpcParams) => UI.PhoneController.Toast("Too angry", text, true);
 
+        // ---------------------------------------------------------------- development menu
+
+        /// <summary>Development menu (editor and development builds only): add anger, or set it outright.</summary>
+        public void RequestDevAnger(float amount, bool set)
+        {
+            if (Debug.isDebugBuild)
+                DevAngerRpc(amount, set);
+        }
+
+        [Rpc(SendTo.Server)]
+        void DevAngerRpc(float amount, bool set, RpcParams rpcParams = default)
+        {
+            // Only in editor/development builds, and only for your own player.
+            if (!Debug.isDebugBuild || rpcParams.Receive.SenderClientId != OwnerClientId)
+                return;
+            if (set)
+            {
+                ServerLoadAnger(amount);
+                if (amount < AngerRules.Max - 0.01f)
+                    m_OutOfControlUntil.Value = 0; // set below full: back in control at once, no crash
+                ServerCheckAnger();
+                if (AngerRules.LosesControl(m_Anger.Value))
+                    ServerLoseControl();
+            }
+            else
+                ServerAddAnger(amount);
+        }
+
         // ---------------------------------------------------------------- losing control (host)
 
         void ServerLoseControl()
