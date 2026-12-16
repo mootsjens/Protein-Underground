@@ -46,6 +46,13 @@ namespace ProteinUnderground.Sales
         public bool KnownAtStart;
         public List<CustomerReferral> Referrals = new List<CustomerReferral>();
 
+        [Header("Story arc (0.1.34)")]
+        [Tooltip("Three texts, sent as loyalty passes the sales settings' arc thresholds. The last comes with the gift below.")]
+        [TextArea(2, 4)] public string[] ArcLines = new string[0];
+        public ArcGift ArcGift;
+        [Tooltip("Dollars, reputation, or district heat cooled, by the gift.")]
+        [Min(0)] public int ArcGiftAmount;
+
         [Header("Texts")]
         [Tooltip("Order texts. Placeholders: {amount} {price} {spot} {time}.")]
         [TextArea] public string[] OrderLines = new string[0];

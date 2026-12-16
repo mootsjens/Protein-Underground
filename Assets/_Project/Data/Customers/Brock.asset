@@ -58,3 +58,9 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: Bro. BRO. Let me run for you. I need the cardio and you need the muscle. Literally.
   RunnerQuirk: Strong, loud, impossible to miss. Carries anything.
+  ArcLines:
+  - 'Bro. Did leg day. My first one. Can''t feel anything below the belt. Worth it?'
+  - 'Bro, I found the old gym. Padlocked, but the squat rack''s still in there. It looked at me, bro.'
+  - 'BRO. Got a key. The underground gym is OPEN. The lads are telling everyone where they get their stuff.'
+  ArcGift: 2
+  ArcGiftAmount: 40

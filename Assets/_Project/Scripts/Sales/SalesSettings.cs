@@ -21,6 +21,8 @@ namespace ProteinUnderground.Sales
         [Min(0f)] public float FirstOrderDelayHours = 0.25f;
         [Tooltip("Hours after a referral before the new customer's first order.")]
         [Min(0f)] public float ReferralFirstOrderHours = 0.5f;
+        [Tooltip("0.1.34: the loyalty at which a regular tells the next beat of their story.")]
+        public int[] ArcThresholds = { 30, 60, 90 };
         [Tooltip("Customers only text between these hours.")]
         [Range(0f, 24f)] public float OrdersFromHour = 7f;
         [Range(0f, 24f)] public float OrdersUntilHour = 22f;

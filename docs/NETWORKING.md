@@ -536,3 +536,9 @@ the view waits for the change before showing the next carton.
 - The host picks it each morning in `DayDirector.ServerUpdateDemand`, from the same saved seed as the trend, so nothing new is saved and a load gets the same event. `EventTextRpc` sends the morning text.
 - A new `NetworkVariable` was added, so 0.1.32 and 0.1.33 can't play together.
 - Clerk Parsnip: clients send `RepealRpc` (a decree index); the host checks rank, cash and `m_RepealUsed` (synced, not saved, reset by the next decree) with `RegimeRules.CheckRepeal`. `RepealAnswerRpc` answers the sender and `RepealedRpc` texts everyone.
+
+## Regulars' stories (0.1.34)
+
+- `CustomerState` has a new synced field, `Arc` (beats told), saved as `CustomerSave.Arc`. Older saves load with 0.
+- The host sends each beat as a normal phone message of kind `ArcBeat` (Value: the beat). Every peer writes the text from the customer's data, like other messages. The gift (cash, reputation or cooler district heat) is applied on the host.
+- `CustomerState` serialises one more field, so 0.1.33 and 0.1.34 can't play together.

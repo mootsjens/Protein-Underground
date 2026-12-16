@@ -74,3 +74,4 @@ MonoBehaviour:
   CravingLoyalty: -8
   CravingDistrictHeat: 5
   HookFadePerDay: 20
+  ArcThresholds: 1e0000003c0000005a000000
