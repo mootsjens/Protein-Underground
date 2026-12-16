@@ -35,12 +35,15 @@ namespace ProteinUnderground.Sales
         public readonly float PerHour;
         public readonly float LegacyRetentionHours;
         public readonly float LegacyFadePerHour;
+        /// <summary>Hidden anger a buyer loses per game hour.</summary>
+        public readonly float AngerFadePerHour;
 
-        public BuyerGrowthRates(float perHour, float legacyRetentionHours = 24f, float legacyFadePerHour = 0.5f)
+        public BuyerGrowthRates(float perHour, float legacyRetentionHours = 24f, float legacyFadePerHour = 0.5f, float angerFadePerHour = 1f)
         {
             PerHour = Mathf.Max(0.01f, perHour);
             LegacyRetentionHours = Mathf.Max(0f, legacyRetentionHours);
             LegacyFadePerHour = Mathf.Max(0f, legacyFadePerHour);
+            AngerFadePerHour = Mathf.Max(0f, angerFadePerHour);
         }
 
         public static readonly BuyerGrowthRates Default = new BuyerGrowthRates(2f);
@@ -51,7 +54,7 @@ namespace ProteinUnderground.Sales
             get
             {
                 var s = MuscleConfig.Settings;
-                return s == null ? Default : new BuyerGrowthRates(s.BuyerGrowthPerHour);
+                return s == null ? Default : new BuyerGrowthRates(s.BuyerGrowthPerHour, angerFadePerHour: s.AngerFadePerHour);
             }
         }
     }
@@ -78,6 +81,20 @@ namespace ProteinUnderground.Sales
         public float Fade;
         /// <summary>False on records from saves made before products had their own retention.</summary>
         public bool HasRetention;
+        /// <summary>Hidden anger (0-100) at <see cref="AngerSince"/>; older saves have none.</summary>
+        public float Anger;
+        public double AngerSince;
+
+        /// <summary>The buyer's hidden anger now.</summary>
+        public float AngerAt(double now, in BuyerGrowthRates r) => Gains.AngerRules.At(Anger, AngerSince, now, r.AngerFadePerHour);
+
+        /// <summary>Makes the buyer angrier (steroids).</summary>
+        public void AddAnger(double now, float amount, in BuyerGrowthRates r)
+        {
+            if (amount <= 0f) return;
+            Anger = Gains.AngerRules.Add(Anger, AngerSince, now, r.AngerFadePerHour, amount);
+            AngerSince = now;
+        }
 
         // Customer indices are non-negative. Citizens occupy a separate range starting at -1.
         public static int CitizenKey(int index) => ~index;
@@ -147,11 +164,14 @@ namespace ProteinUnderground.Sales
             serializer.SerializeValue(ref Retention);
             serializer.SerializeValue(ref Fade);
             serializer.SerializeValue(ref HasRetention);
+            serializer.SerializeValue(ref Anger);
+            serializer.SerializeValue(ref AngerSince);
         }
 
         public bool Equals(BuyerGrowth other) => Buyer == other.Buyer && Earned == other.Earned
             && Target == other.Target && Since == other.Since && Retention == other.Retention
-            && Fade == other.Fade && HasRetention == other.HasRetention;
+            && Fade == other.Fade && HasRetention == other.HasRetention
+            && Anger == other.Anger && AngerSince == other.AngerSince;
     }
 
     /// <summary>Muscle economy: what big buyers cost you in heat. Pure, so it can be tested.</summary>
@@ -191,6 +211,33 @@ namespace ProteinUnderground.Sales
             return index < 0 ? 0 : m_Growth[index].At(now);
         }
 
+        // ------------------------------------------------------------------ hidden anger (steroids)
+
+        /// <summary>
+        /// Host: a buyer's anger moved to another level (buyer key: a customer index, or <see cref="BuyerGrowth.CitizenKey"/> for a
+        /// citizen). Fires when a sale makes them angrier and when they calm down. Nothing listens yet: this is where angry
+        /// behaviour goes.
+        /// </summary>
+        public static event Action<int, Gains.AngerLevel> ServerBuyerAngerChanged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetAngerStatics() => ServerBuyerAngerChanged = null;
+
+        /// <summary>A buyer's hidden anger now (0-100), on any machine.</summary>
+        public float AngerAt(int buyer, double now)
+        {
+            int index = GrowthIndex(buyer);
+            return index < 0 ? 0f : m_Growth[index].AngerAt(now, BuyerGrowthRates.Current);
+        }
+
+        public Gains.AngerLevel AngerLevelAt(int buyer, double now) => AngerLevelOf(AngerAt(buyer, now));
+
+        static Gains.AngerLevel AngerLevelOf(float anger)
+        {
+            var s = MuscleConfig.Settings;
+            return Gains.AngerRules.LevelFor(anger, s != null ? s.AngerThresholds : Gains.AngerRules.DefaultThresholds);
+        }
+
         /// <param name="vials">Peptides that came with the protein: they add their own muscle and boost the protein's.</param>
         void ServerFeedBuyer(int customer, ProductDefinition product, int quantity, double now, CitizenNpc citizen = null, int vials = 0)
         {
@@ -204,8 +251,13 @@ namespace ProteinUnderground.Sales
                 product.BuyerRetentionHours, product.BuyerFadePerHour, product.BreaksMuscleCap), rates);
             if (peptides != null)
                 growth.Purchase(now, BuyerDose.For(peptides, vials), rates);
+            var calmBefore = AngerLevelOf(growth.AngerAt(now, rates));
+            growth.AddAnger(now, Gains.AngerRules.For(product, quantity) + Gains.AngerRules.For(peptides, vials), rates);
             if (index < 0) m_Growth.Add(growth);
             else m_Growth[index] = growth;
+            var angerNow = AngerLevelOf(growth.AngerAt(now, rates));
+            if (angerNow != calmBefore)
+                ServerBuyerAngerChanged?.Invoke(buyer, angerNow);
         }
 
         // Longest catch-up per tick, so sleeping through the night cannot roll a week of questioning at once.
@@ -234,6 +286,10 @@ namespace ProteinUnderground.Sales
             {
                 var growth = m_Growth[i];
                 float bonus = growth.At(now, rates);
+                var angerThen = AngerLevelOf(growth.AngerAt(previous, rates));
+                var angerNow = AngerLevelOf(growth.AngerAt(now, rates));
+                if (angerNow != angerThen)
+                    ServerBuyerAngerChanged?.Invoke(growth.Buyer, angerNow); // calming down
                 districtHeat += BuyerGrowthRules.ConspicuousHeatPerHour(bonus, heat) * (float)hours;
 
                 if (UnityEngine.Random.value < BuyerGrowthRules.QuestionChance(bonus, hours, heat))

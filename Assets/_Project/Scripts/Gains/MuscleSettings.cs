@@ -43,6 +43,12 @@ namespace ProteinUnderground.Gains
         [Tooltip("Officers' suspicion speed at the very top of the juiced range (SuspicionAtMaxMuscle applies at MaxMuscle).")]
         [Min(1f)] public float SuspicionAtJuicedLimit = 3.5f;
 
+        [Header("Anger (hidden, 0-100): steroids fill it")]
+        [Tooltip("Anger lost per game hour, for players and buyers.")]
+        [Min(0f)] public float AngerFadePerHour = 1f;
+        [Tooltip("Anger at which someone becomes Grumpy, Angry and Raging.")]
+        public float[] AngerThresholds = { 25f, 50f, 75f };
+
         [Header("Training at the garage and Big Ron's yard")]
         [Tooltip("Game minutes for one set at any training station.")]
         [Min(1f)] public float SetGameMinutes = 30f;

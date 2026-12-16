@@ -189,6 +189,8 @@ namespace ProteinUnderground.Days
         // Gains (version 2).
         public float Muscle;
         public bool Toned;
+        /// <summary>Hidden anger (steroids); older saves have none.</summary>
+        public float Anger;
     }
 
     [Serializable]

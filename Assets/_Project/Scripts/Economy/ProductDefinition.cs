@@ -50,6 +50,8 @@ namespace ProteinUnderground.Economy
         [Header("Past the max (steroids)")]
         [Tooltip("Can take a player or a buyer past the normal muscle maximum, up to the juiced limit. Everything else stops at the maximum.")]
         public bool BreaksMuscleCap;
+        [Tooltip("Hidden anger (0-100) one unit adds to whoever takes it, player or buyer. It drains by itself over time.")]
+        [Min(0f)] public float AngerPerUnit;
 
         /// <summary>Shelf lives this long count as never spoiling (whey).</summary>
         public bool NeverSpoils => ShelfLifeDays >= 1000f;

@@ -426,6 +426,7 @@ namespace ProteinUnderground.Days
                     Look = player.GetComponent<PlayerIdentity>()?.Look ?? 0,
                     Muscle = muscle != null ? muscle.Muscle : 0f,
                     Toned = muscle != null && muscle.Stage == Gains.MuscleStage.Toned,
+                    Anger = muscle != null ? muscle.Anger : 0f,
                     Name = player.DisplayName,
                     Heat = player.Heat,
                     Jailed = player.IsJailed,
@@ -590,7 +591,10 @@ namespace ProteinUnderground.Days
                 player.ServerSetHeat(saved.Heat);
                 var muscle = player.GetComponent<Gains.PlayerMuscle>();
                 if (muscle != null)
+                {
                     muscle.ServerLoad(saved.Muscle, saved.Toned);
+                    muscle.ServerLoadAnger(saved.Anger);
+                }
                 if (saved.Jailed && saved.ReleaseAt > Now)
                     HeatDirector.Instance.ServerJailOnLoad(player, saved.ReleaseAt);
             }
