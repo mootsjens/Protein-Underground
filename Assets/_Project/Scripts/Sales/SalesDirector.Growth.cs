@@ -239,7 +239,8 @@ namespace ProteinUnderground.Sales
         }
 
         /// <param name="vials">Peptides that came with the protein: they add their own muscle and boost the protein's.</param>
-        void ServerFeedBuyer(int customer, ProductDefinition product, int quantity, double now, CitizenNpc citizen = null, int vials = 0)
+        /// <param name="goodsAnger">Hidden anger from what was in the goods (aggressive additives, Pump Dust): see <see cref="RageRules.FromGoods"/>.</param>
+        void ServerFeedBuyer(int customer, ProductDefinition product, int quantity, double now, CitizenNpc citizen = null, int vials = 0, float goodsAnger = 0f)
         {
             if (product == null || !product.IsContraband || quantity <= 0 || (customer < 0 && !citizen)) return;
             int buyer = citizen ? BuyerGrowth.CitizenKey(citizen.CitizenIndex) : customer;
@@ -252,7 +253,7 @@ namespace ProteinUnderground.Sales
             if (peptides != null)
                 growth.Purchase(now, BuyerDose.For(peptides, vials), rates);
             var calmBefore = AngerLevelOf(growth.AngerAt(now, rates));
-            growth.AddAnger(now, Gains.AngerRules.For(product, quantity) + Gains.AngerRules.For(peptides, vials), rates);
+            growth.AddAnger(now, Gains.AngerRules.For(product, quantity) + Gains.AngerRules.For(peptides, vials) + goodsAnger, rates);
             if (index < 0) m_Growth.Add(growth);
             else m_Growth[index] = growth;
             var angerNow = AngerLevelOf(growth.AngerAt(now, rates));

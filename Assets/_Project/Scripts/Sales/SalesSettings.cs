@@ -152,6 +152,8 @@ namespace ProteinUnderground.Sales
         [Min(0)] public int RageOfficersSent = 2;
         [Tooltip("Seconds an officer stays at the scene taking statements after the fight is over.")]
         [Min(0f)] public float RageStatementSeconds = 12f;
+        [Tooltip("Hidden anger per unit for each step of Pump Dust in it (a pinch counts once, a scoop twice). Pink makes you mean.")]
+        [Min(0f)] public float AngerPerDustDose = 5f;
         [Tooltip("Anger they let out in an outburst.")]
         [Min(0f)] public float RageVent = 40f;
 

@@ -62,8 +62,8 @@ namespace ProteinUnderground.Editor
                 new BlendAdditive
                 {
                     Product = Product(catalog, "BeetrootPowder", "beetroot_powder", "Beetroot Powder", "scoop", "scoops", 3, new Color(0.6f, 0.1f, 0.3f)),
-                    Line = "Looks like a vegan pre-workout: 30% less heat per deal. Tastes like soil: -8 grade.",
-                    InStore = true, GradeChange = -8, HeatMultiplier = 0.7f,
+                    Line = "Looks like a vegan pre-workout: 30% less heat per deal. Tastes like soil: -8 grade. It IS a pre-workout: buyers get a bit snappy.",
+                    InStore = true, GradeChange = -8, HeatMultiplier = 0.7f, AngerPerUnit = 4f,
                 },
                 new BlendAdditive
                 {
@@ -86,8 +86,8 @@ namespace ProteinUnderground.Editor
                 new BlendAdditive
                 {
                     Product = Product(catalog, "AncientCreatine", "ancient_creatine", "Ancient Creatine Crystals", "pouch", "pouches", 0, new Color(0.75f, 0.9f, 1f)),
-                    Line = "From before the ban: the batch is always at least Smooth, and a good deal builds 6 more loyalty.",
-                    MinGrade = 70, LoyaltyBonus = 6,
+                    Line = "From before the ban: the batch is always at least Smooth, and a good deal builds 6 more loyalty. Old-school stuff: it makes people angry.",
+                    MinGrade = 70, LoyaltyBonus = 6, AngerPerUnit = 8f,
                 },
                 new BlendAdditive
                 {

@@ -58,5 +58,33 @@ namespace ProteinUnderground.Tests
             Assert.AreEqual(40f, RageRules.Vented(80f, m_Settings));
             Assert.AreEqual(0f, RageRules.Vented(30f, m_Settings));
         }
+
+        [Test]
+        public void OnlyAggressiveGoodsMakePeopleAngry()
+        {
+            m_Settings.AngerPerDustDose = 5f;
+            Assert.AreEqual(0f, RageRules.FromGoods(0f, 0, 3, m_Settings), "plain protein: nobody gets angry");
+            Assert.AreEqual(24f, RageRules.FromGoods(8f, 0, 3, m_Settings), 1e-4f, "ancient creatine");
+            Assert.AreEqual(20f, RageRules.FromGoods(0f, 2, 2, m_Settings), 1e-4f, "a scoop of Pump Dust in each");
+            Assert.AreEqual(0f, RageRules.FromGoods(8f, 2, 0, m_Settings));
+        }
+
+        [Test]
+        public void TheAdditivesAngerIsAveragedOverWhatWasSold()
+        {
+            var settings = ScriptableObject.CreateInstance<ProteinUnderground.Powder.BlendSettings>();
+            settings.Additives = new[]
+            {
+                new ProteinUnderground.Powder.BlendAdditive { AngerPerUnit = 8f },
+            };
+            var slots = new[]
+            {
+                ProteinUnderground.Economy.ItemStack.Create(0, 1, 10, extra: 1),
+                ProteinUnderground.Economy.ItemStack.Create(0, 1, 11),
+            };
+            var effect = ProteinUnderground.Powder.AdditiveRules.Taken(slots, 0, 2, 0, 0, settings);
+            Assert.AreEqual(4f, effect.Anger, 1e-4f);
+            Object.DestroyImmediate(settings);
+        }
     }
 }

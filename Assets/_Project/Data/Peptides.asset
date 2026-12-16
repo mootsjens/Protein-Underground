@@ -30,3 +30,4 @@ MonoBehaviour:
   BuyerFadePerHour: 0.3
   SoldWithProtein: 1
   ProteinBoost: 0.5
+  AngerPerUnit: 8

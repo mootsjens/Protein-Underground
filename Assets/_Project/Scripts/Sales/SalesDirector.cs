@@ -380,7 +380,8 @@ namespace ProteinUnderground.Sales
             m_Orders[index] = order;
             state.AddCash(outcome.Payment);
             ServerDealDone?.Invoke();
-            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now, null, order.Peptides);
+            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now, null, order.Peptides,
+                RageRules.FromGoods(extra.Anger, dose, order.Quantity, m_Settings));
             ServerSold?.Invoke(order.ProductIndex, order.Quantity, sender);
             ServerSoldPeptides(order.Peptides, sender);
             payment = outcome.Payment;
@@ -768,7 +769,7 @@ namespace ProteinUnderground.Sales
                     state.AddCash(total);
                     payment = total;
                     ServerDealDone?.Invoke();
-                    ServerFeedBuyer(customerIndex, product, quantity, now, citizen, peptides);
+                    ServerFeedBuyer(customerIndex, product, quantity, now, citizen, peptides, RageRules.FromGoods(extra.Anger, dose, quantity, m_Settings));
                     ServerSold?.Invoke(productIndex, quantity, sender);
                     ServerSoldPeptides(peptides, sender);
                     if (lawDirector != null)
@@ -936,7 +937,8 @@ namespace ProteinUnderground.Sales
             m_Orders[index] = order;
             payment = outcome.Payment;
             ServerDealDone?.Invoke();
-            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now, null, order.Peptides);
+            ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now, null, order.Peptides,
+                RageRules.FromGoods(extra.Anger, dose, order.Quantity, m_Settings));
             ServerSold?.Invoke(order.ProductIndex, order.Quantity, NetworkManager.ServerClientId);
             ServerSoldPeptides(order.Peptides, NetworkManager.ServerClientId);
             var customerState = m_CustomerStates[order.CustomerIndex];

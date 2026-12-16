@@ -340,6 +340,7 @@ namespace ProteinUnderground.Gains
             var slots = backpack.Snapshot();
             var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null,
                 state.Catalog != null ? state.Catalog.BreaksCapMask() : null, Muscle >= s.MaxMuscle);
+            var eaten = index >= 0 ? slots[index] : ItemStack.Empty;
             productIndex = MuscleRules.TakeOne(slots, index);
             if (productIndex < 0)
                 return MuscleAnswer.NothingToEat;
@@ -347,7 +348,9 @@ namespace ProteinUnderground.Gains
             var product = state.Catalog.Get(productIndex);
             var juicedBefore = MuscleRules.IsJuiced(Muscle, s);
             ServerAdd(MuscleRules.ConsumeGain(product, s), product != null && product.BreaksMuscleCap);
-            ServerAddAnger(AngerRules.For(product, 1));
+            var sales = Sales.SalesDirector.Instance;
+            ServerAddAnger(AngerRules.For(product, 1)
+                           + Sales.RageRules.FromGoods(Powder.BlendDirector.AngerOf(eaten.Extra), eaten.Dust, 1, sales != null ? sales.Settings : null));
             return !juicedBefore && MuscleRules.IsJuiced(Muscle, s) ? MuscleAnswer.BecameJuiced : MuscleAnswer.Ate;
         }
 

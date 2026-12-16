@@ -75,6 +75,10 @@ namespace ProteinUnderground.Sales
         /// <summary>Anger left after the outburst: letting it out helps.</summary>
         public static float Vented(float anger, SalesSettings s) => Math.Max(0f, anger - (s != null ? s.RageVent : 0f));
 
+        /// <summary>Hidden anger from what was in the goods: aggressive additives and Pump Dust, per unit.</summary>
+        public static float FromGoods(float additiveAngerPerUnit, int dustDose, int units, SalesSettings s) =>
+            Math.Max(0, units) * (Math.Max(0f, additiveAngerPerUnit) + Math.Max(0, dustDose) * (s != null ? s.AngerPerDustDose : 0f));
+
         static float Flat(Vector3 v) => v.x * v.x + v.z * v.z;
     }
 }

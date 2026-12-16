@@ -29,6 +29,9 @@ namespace ProteinUnderground.Powder
         void Awake() => m_FindReady = new NetworkList<int>();
 
         /// <summary>What the additives in the goods a deal will take do to it.</summary>
+        /// <summary>Hidden anger one unit with this additive (<see cref="ItemStack.Extra"/>) gives whoever takes it.</summary>
+        public static float AngerOf(int extra) => Ready ? AdditiveRules.Get(extra, Instance.m_Settings)?.AngerPerUnit ?? 0f : 0f;
+
         public static AdditiveEffect EffectTaken(ItemStack[] slots, int productIndex, int quantity, double now, int wantedDust) =>
             Ready ? AdditiveRules.Taken(slots, productIndex, quantity, now, wantedDust, Instance.m_Settings) : AdditiveEffect.None;
 
