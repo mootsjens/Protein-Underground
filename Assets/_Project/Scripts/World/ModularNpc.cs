@@ -46,7 +46,7 @@ namespace ProteinUnderground.World
 
     /// <summary>Visual layer only. Navigation, interaction and network identity stay on the NPC root.</summary>
     [ExecuteAlways, SelectionBase, DisallowMultipleComponent, AddComponentMenu("Protein Underground/Modular NPC")]
-    public sealed class ModularNpc : MonoBehaviour
+    public sealed partial class ModularNpc : MonoBehaviour
     {
         public NpcAppearance appearance = NpcAppearance.Default;
         [Range(0,100)] public float muscle = 25;
@@ -97,6 +97,7 @@ namespace ProteinUnderground.World
         void Update()
         {
             if (dirty) Refresh();
+            UpdateReply();
             if (!Application.isPlaying || !buyer.HasValue || Time.unscaledTime < nextGrowthCheck) return;
             nextGrowthCheck = Time.unscaledTime + .5f;
             var sales = SalesDirector.Instance;
@@ -140,6 +141,7 @@ namespace ProteinUnderground.World
 
         void OnDisable()
         {
+            FinishReply();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.delayCall -= Refresh;
 #endif

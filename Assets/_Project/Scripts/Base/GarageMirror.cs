@@ -198,7 +198,7 @@ namespace ProteinUnderground.Base
             }
             finally
             {
-                model.ShowInMirror(FirstPersonController.Local && FirstPersonController.Local.Emoting);
+                model.ShowInMirror(false);
                 m_Glass.forceRenderingOff = false;
             }
         }

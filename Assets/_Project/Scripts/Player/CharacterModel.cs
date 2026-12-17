@@ -773,7 +773,6 @@ namespace ProteinUnderground.Player
                 var bend = Mathf.Lerp(14, 77, run) + phase * 9;
                 var arm = Quaternion.Euler(Mathf.Lerp(side, shoulder, m_Swing) - .45f * breath, 0, side * armSpread);
                 PoseArm(i, side, flex, arm, bend * m_Swing);
-                if (side > 0) GestureArm(i);
 
                 // Solve the two equal leg segments from the ankle target. Only the returning foot lifts.
                 var recovery = Mathf.Max(0, -side * Mathf.Cos(m_Stride));
@@ -793,6 +792,7 @@ namespace ProteinUnderground.Player
             m_Head.localRotation = Quaternion.Euler(-.55f * breath - lean * .75f,
                 Mathf.Sin(time * .72f) * 1.2f + swing * m_Swing * 4 - turn * .6f, -.5f - 4 * m_PoseWeights.z);
             if (m_Seated) SeatPose();
+            GestureArm(1);
             ApplyPatrolPose();
             if (m_OfficerDown) PoseDownedOfficer();
         }

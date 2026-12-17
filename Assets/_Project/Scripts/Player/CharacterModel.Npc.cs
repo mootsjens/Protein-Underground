@@ -11,8 +11,20 @@ namespace ProteinUnderground.Player
         Mesh m_OvalMesh;
         NpcStride m_Step;
 
+        internal Transform ReplyTo { get; set; }
+        internal Vector3 NpcFacing => m_Rig.forward;
+
         void AdvanceNpc(Vector3 delta, float distance, float dt)
         {
+            if (ReplyTo)
+            {
+                var look = Vector3.ProjectOnPlane(ReplyTo.position-transform.position,Vector3.up);
+                if (look.sqrMagnitude > .001f)
+                    m_Rig.rotation = Quaternion.RotateTowards(m_Rig.rotation,Quaternion.LookRotation(look),dt*360);
+                m_Step = default;
+                m_Swing = m_Speed = 0;
+                return;
+            }
             if (distance > 1.5f || m_Seated)
             {
                 m_Step = default;

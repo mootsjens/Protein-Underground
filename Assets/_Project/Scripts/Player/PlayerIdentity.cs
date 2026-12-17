@@ -1,3 +1,4 @@
+using ProteinUnderground.World;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -43,6 +44,33 @@ namespace ProteinUnderground.Player
         {
             if (m_Model != null)
                 m_Model.Pose = current;
+            if (IsServer && current is FlexPose.Wave or FlexPose.FlipOff)
+                StartCoroutine(WaitForReply(current));
+        }
+
+        System.Collections.IEnumerator WaitForReply(FlexPose pose)
+        {
+            // Let the hand rise before anyone reacts.
+            yield return new WaitForSeconds(.35f);
+            if (!IsSpawned || Pose != pose) yield break;
+            var listener = ModularNpc.Listener(transform);
+            if (!listener) yield break;
+            // Moving civilians have network identities. Stationary townsfolk like Fern are local scene props.
+            if (listener.TryGetComponent<NetworkObject>(out var obj) && obj.IsSpawned)
+                ReplyRpc(obj.NetworkObjectId, default, pose);
+            else
+                ReplyRpc(0, new FixedString64Bytes(listener.name), pose);
+        }
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        void ReplyRpc(ulong objectId, FixedString64Bytes sceneName, FlexPose pose)
+        {
+            GameObject target;
+            if (sceneName.Length > 0) target = GameObject.Find(sceneName.ToString());
+            else if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(objectId, out var obj)) target = obj.gameObject;
+            else return;
+            if (!target || !target.TryGetComponent<ModularNpc>(out var npc)) return;
+            npc.Respond(transform, pose, IsServer);
         }
         public ushort Look => m_Look.Value;
         CharacterModel m_Model;

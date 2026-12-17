@@ -21,10 +21,10 @@ namespace ProteinUnderground.Player
 
         void GestureArm(int i)
         {
-            if (m_Npc) return;
+            if (m_Npc && gestureWeight <= 0 && gesture == FlexPose.Relaxed) return;
             var hand = m_Hands[i];
             hand.localRotation = m_RestHands[i];
-            if (gestureWeight <= 0) return;
+            if (gestureWeight <= 0) { gesture = FlexPose.Relaxed; return; }
             bool wave = gesture == FlexPose.Wave;
             float weight = Mathf.SmoothStep(0,1,gestureWeight);
             float sway = Mathf.Sin(gestureTime*12);

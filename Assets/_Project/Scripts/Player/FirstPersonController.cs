@@ -162,14 +162,13 @@ namespace ProteinUnderground.Player
             if (KnockedDown && SearchLocked) EndFall();
             var blocked = InputBlocked || SearchLocked || KnockedDown;
             UpdateEmote(blocked);
-            UpdateLook(blocked || Emoting || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
+            UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked;
             BikeInput(rooted || Emoting);
             UpdateCrouch(!Riding && !rooted && m_Crouch.IsPressed());
             if (Riding) Ride(rooted);
             else UpdateMovement(rooted);
             DrawBike();
-            if (Emoting) FrameEmote();
             if (KnockedDown) UpdateFall();
         }
 

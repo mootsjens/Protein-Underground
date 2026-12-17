@@ -53,6 +53,12 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## Civilian emote replies
+
+Face a passer-by or customer within seven metres who can see you. Hold C, hover over Wave and release. Watch for a pause, a wave back and a return to their route. Try Flip Off and check for a scowl and a matching hand gesture. Check that the view stays in first person and you can look around normally once you release C, including during the reply.
+
+Try waving through a wall and flexing in front of a civilian. Neither should cause a reply. In co-op, check that both players see the same civilian respond. Officers keep their search response to Flip Off.
+
 ## Edda's rusty bicycle
 
 Buy from Edda and finish three customer orders as a crew. Each player gets a bicycle just inside her farm gate. Previous orders count.
