@@ -38,7 +38,8 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 | Action | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Move or look | WASD and the mouse | Both sticks |
-| Sprint, jump, crouch | Shift, Space, Ctrl/C | Left stick press, A, B |
+| Sprint, jump, crouch | Shift, Space, Left Ctrl | Left stick press, A, B |
+| Emote | Hold C, hover a pose and release C. Release in the centre or press Esc to cancel. | — |
 | Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash, wage tin | E | X / Square |
 | Eat or drink one of your own goods | F | D-pad up |
 | Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
@@ -51,6 +52,16 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 ## Sound
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+
+## Edda's rusty bicycle
+
+Buy from Edda and finish three customer orders as a crew. Each player gets a bicycle just inside her farm gate. Previous orders count.
+
+- Press **B** or **D-pad down** nearby to ride or park. From farther away this reports the distance and direction. Use it at the farm gate to recover a misplaced bicycle.
+- **W** pedals, **A/D** steer and **S** or **Space** brakes. On a controller use the left stick and the south button. **H** or pressing the right stick rings the bell.
+- Try the ride to town after a workout and again when rested. Strength raises top speed and fatigue reduces it.
+- The basket adds two carrying slots while mounted. Parking keeps the goods in your inventory. Park before talking to customers or shopping.
+- In co-op, check that each rider can park separately and see the other rider lean and pedal. Save and continue, then locate both bikes again.
 
 ## What to try
 

@@ -491,6 +491,8 @@ namespace ProteinUnderground.Gains
             if (s == null || backpack == null || !backpack.IsSpawned || backpack.Capacity == 0)
                 return;
             var usable = Mathf.Min(backpack.Capacity, MuscleRules.BackpackSlots(m_Stage.Value, backpack.BaseSlots, s) + Progress.ProgressDirector.ExtraBackpackSlots);
+            if (TryGetComponent<FirstPersonController>(out var rider) && rider.Riding)
+                usable = Mathf.Min(backpack.Capacity, usable + FirstPersonController.BasketSlots);
             if (backpack.UsableSlots != usable)
                 backpack.ServerSetUsableSlots(usable);
         }

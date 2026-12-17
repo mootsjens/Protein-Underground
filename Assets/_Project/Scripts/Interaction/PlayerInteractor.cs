@@ -74,7 +74,15 @@ namespace ProteinUnderground.Interaction
             }
 
             var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked
-                || (FirstPersonController.Local && FirstPersonController.Local.KnockedDown);
+                || (FirstPersonController.Local && (FirstPersonController.Local.KnockedDown || FirstPersonController.Local.Emoting));
+            var rider = FirstPersonController.Local;
+            if (rider && rider.Riding)
+            {
+                m_Target = null;
+                m_Pressing = null;
+                CurrentPrompt = blocked ? "" : rider.BikePrompt();
+                return;
+            }
             var muscle = Gains.PlayerMuscle.Local;
             if (muscle && muscle.InYardSet)
             {
@@ -98,6 +106,7 @@ namespace ProteinUnderground.Interaction
                 prompt = Combine(prompt, $"[hold {KeyLabel()}] Move the {m_Furniture.DisplayName.ToLowerInvariant()}");
             var title = blocked || m_Hit == null ? string.Empty : LabelFor(m_Hit, m_HitPoint);
             CurrentPrompt = Combine(title, prompt);
+            if (!blocked && rider && string.IsNullOrEmpty(CurrentPrompt)) CurrentPrompt = rider.BikePrompt();
 
             if (m_InteractAction == null)
                 return;

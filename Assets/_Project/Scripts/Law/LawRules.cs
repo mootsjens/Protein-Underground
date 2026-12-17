@@ -36,6 +36,14 @@ namespace ProteinUnderground.Law
             return Mathf.Clamp01(suspicion + change * seconds);
         }
 
+        /// <summary>Only officers in front of the player can be the intended recipient.</summary>
+        public static bool GestureDirectedAt(Vector3 player, Vector3 forward, Vector3 officer)
+        {
+            var direction = Vector3.ProjectOnPlane(officer - player, Vector3.up);
+            var facing = Vector3.ProjectOnPlane(forward, Vector3.up);
+            return Vector3.Dot(facing.normalized, direction.normalized) >= Mathf.Cos(40f * Mathf.Deg2Rad);
+        }
+
         /// <summary>Whether a point is inside a vision cone (range and full angle in degrees), ignoring walls.</summary>
         public static bool InVisionCone(Vector3 eye, Vector3 forward, Vector3 target, float range, float angle)
         {

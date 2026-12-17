@@ -49,7 +49,7 @@ namespace ProteinUnderground.Base
 
         void Relax()
         {
-            if (m_Poser != null)
+            if (m_Poser != null && !(FirstPersonController.Local && FirstPersonController.Local.Emoting))
                 m_Poser.SetPose(FlexPose.Relaxed);
             m_Poser = null;
             m_Interactor = null;
@@ -198,7 +198,7 @@ namespace ProteinUnderground.Base
             }
             finally
             {
-                model.ShowInMirror(false);
+                model.ShowInMirror(FirstPersonController.Local && FirstPersonController.Local.Emoting);
                 m_Glass.forceRenderingOff = false;
             }
         }

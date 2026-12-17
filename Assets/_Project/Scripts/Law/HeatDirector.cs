@@ -430,7 +430,9 @@ namespace ProteinUnderground.Law
 
             foreach (var player in PlayerHeat.All)
             {
-                if (player != null && player.IsJailed && JailRules.ShouldRelease(now, player.ReleaseAt))
+                if (player == null || !player.IsSpawned) continue;
+                player.ServerCheckGesture();
+                if (player.IsJailed && JailRules.ShouldRelease(now, player.ReleaseAt))
                     ServerRelease(player, false, player.OwnerClientId);
             }
 
@@ -490,7 +492,7 @@ namespace ProteinUnderground.Law
                 var inside = bounds.Contains(player.transform.position + Vector3.up * 0.5f);
                 m_InGate.TryGetValue(id, out var wasInside);
                 m_InGate[id] = inside;
-                if (!inside || wasInside || player.IsBusy)
+                if (!inside || wasInside || player.IsBusy || (m_CheckpointOfficer && !m_CheckpointOfficer.AtCheckpoint))
                     continue;
                 if (m_GateCooldownUntil.TryGetValue(id, out var until) && Time.time < until)
                     continue;

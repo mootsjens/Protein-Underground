@@ -593,7 +593,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   m_Kind: 0
   m_DisplayName: Backpack
-  m_LockedExtraSlots: 4
+  m_LockedExtraSlots: 6
   m_SlotCount: 0
   m_PackagingOnly: 0
 --- !u!114 &4339177642111429658

@@ -23,7 +23,7 @@ namespace ProteinUnderground.Law
     /// A Nutrition Enforcement Officer. The host walks it along a patrol route on the NavMesh. It watches a
     /// cone in front of it: seeing a player with undisguised contraband builds suspicion of that player, and
     /// at full suspicion it walks over and searches them. Tagged "Watcher", so customers get nervous near it.
-    /// A post officer (the checkpoint) stands still and only searches when the checkpoint asks.
+    /// The checkpoint officer can leave the post to pursue a player who provokes them.
     /// A reserve officer only goes on duty when the district is hot.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
@@ -49,6 +49,8 @@ namespace ProteinUnderground.Law
 
         readonly NetworkVariable<OfficerMode> m_Mode = new NetworkVariable<OfficerMode>();
         readonly NetworkVariable<float> m_Alert = new NetworkVariable<float>();
+        readonly NetworkVariable<bool> m_Provoked = new();
+        Player.CharacterModel m_ScowlingModel;
 
         readonly Dictionary<ulong, float> m_Suspicion = new Dictionary<ulong, float>();
         // Players this officer saw handing goods over: when he gets to them, it's a search that ends in jail if they carry anything.
@@ -156,11 +158,26 @@ namespace ProteinUnderground.Law
         public override void OnNetworkDespawn()
         {
             s_All.Remove(this);
+            SetScowl(false);
             ReleasePatrol();
             m_Mode.OnValueChanged -= OnModeChanged;
         }
 
-        void OnModeChanged(OfficerMode previous, OfficerMode current) => ApplyTag();
+        void OnModeChanged(OfficerMode previous, OfficerMode current)
+        {
+            if (IsServer && current is not (OfficerMode.Chase or OfficerMode.Search))
+                m_Provoked.Value = false;
+            ApplyTag();
+        }
+
+        void SetScowl(bool active)
+        {
+            // The modular character can spawn after the officer or be rebuilt mid-chase.
+            if (active && !m_ScowlingModel)
+                m_ScowlingModel = GetComponentInChildren<Player.CharacterModel>();
+            if (m_ScowlingModel) m_ScowlingModel.GestureScowl = active;
+            if (!active) m_ScowlingModel = null;
+        }
 
         /// <summary>Off-duty officers wait inside the station and do not count as watchers.</summary>
         void ApplyTag()
@@ -193,6 +210,41 @@ namespace ProteinUnderground.Law
             return hit.distance >= distance - 0.6f || hit.transform.IsChildOf(transform);
         }
 
+        internal bool AtCheckpoint => Mode == OfficerMode.Post &&
+            FlatDistance(transform.position, m_Station) <= k_WaypointReach;
+
+        // The host uses the replicated pose and facing. A client cannot nominate an officer or another player.
+        internal static bool ServerNoticeGesture(PlayerHeat player)
+        {
+            OfficerNpc nearest = null;
+            float best = float.PositiveInfinity;
+            var origin = player.transform.position;
+            foreach (var officer in s_All)
+            {
+                if (!officer || !officer.IsSpawned || !officer.IsServer) continue;
+                if (officer.Mode == OfficerMode.Chase && officer.m_Target == player)
+                {
+                    if (HeatRules.GestureDirectedAt(origin, player.transform.forward, officer.transform.position)
+                        && officer.CanSeePlayer(player))
+                        officer.m_Provoked.Value = true;
+                    return officer.m_Provoked.Value;
+                }
+                if (officer.Mode is not (OfficerMode.Patrol or OfficerMode.Post) || !officer.m_Agent.isOnNavMesh) continue;
+                var position = officer.transform.position;
+                float distance = (position - origin).sqrMagnitude;
+                if (distance >= best || !HeatRules.GestureDirectedAt(origin, player.transform.forward, position)
+                    || !officer.CanSeePlayer(player)) continue;
+                nearest = officer;
+                best = distance;
+            }
+            if (!nearest) return false;
+            nearest.ReleasePatrol();
+            nearest.SetAlert(1f);
+            nearest.StartPlayerChase(player);
+            nearest.m_Provoked.Value = true;
+            return true;
+        }
+
         bool CanSeePlayer(PlayerHeat player)
         {
             var settings = Settings;
@@ -203,12 +255,20 @@ namespace ProteinUnderground.Law
             // Hot players are noticed from further away; walls still block the view.
             if (!HeatRules.InVisionCone(eye, transform.forward, target, HeatRules.VisionRangeFor(player.Heat, settings), settings.VisionAngle))
                 return false;
+            return ClearViewOf(player);
+        }
+
+        bool ClearViewOf(PlayerHeat player)
+        {
+            var eye = transform.position + Vector3.up * k_EyeHeight;
+            var target = player.transform.position + Vector3.up * 1.2f;
             return !Physics.Linecast(eye, target, out var hit, ~0, QueryTriggerInteraction.Ignore)
                    || hit.transform.IsChildOf(player.transform) || hit.transform.IsChildOf(transform);
         }
 
         void Update()
         {
+            SetScowl(IsSpawned && m_Provoked.Value);
             if (IsSpawned && Mode == OfficerMode.Down)
             {
                 double now = NetworkManager.ServerTime.Time;
@@ -361,7 +421,7 @@ namespace ProteinUnderground.Law
         // ---------------------------------------------------------------- breaking up fights (steroids)
 
         /// <summary>Free to go: patrolling, or chasing a player (who gets away for now). Not searching, not on a post.</summary>
-        public bool CanRespondToBrawl => IsServer && IsSpawned && (m_Mode.Value == OfficerMode.Patrol
+        public bool CanRespondToBrawl => IsServer && IsSpawned && !m_Post && (m_Mode.Value == OfficerMode.Patrol
                                          || (m_Mode.Value == OfficerMode.Chase && m_RunnerTarget < 0));
 
         /// <summary>Host: drop everything and go and break up this customer's outburst.</summary>
@@ -512,10 +572,7 @@ namespace ProteinUnderground.Law
             SetAlert(Mathf.Max(highest, runnerHighest));
             if (suspect != null && highest >= 1f)
             {
-                m_Target = suspect;
-                m_RunnerTarget = -1;
-                m_ChaseStartedAt = Time.time;
-                m_Mode.Value = OfficerMode.Chase;
+                StartPlayerChase(suspect);
             }
             else if (runnerSuspect >= 0 && runnerHighest >= 1f)
             {
@@ -524,6 +581,14 @@ namespace ProteinUnderground.Law
                 m_ChaseStartedAt = Time.time;
                 m_Mode.Value = OfficerMode.Chase;
             }
+        }
+
+        void StartPlayerChase(PlayerHeat player)
+        {
+            m_Target = player;
+            m_RunnerTarget = -1;
+            m_ChaseStartedAt = Time.time;
+            m_Mode.Value = OfficerMode.Chase;
         }
 
         void ChaseRunner(HeatSettings settings)
@@ -607,7 +672,7 @@ namespace ProteinUnderground.Law
                 return;
             }
             var targetPosition = m_Target.transform.position;
-            if (FlatDistance(transform.position, targetPosition) <= settings.SearchDistance)
+            if (FlatDistance(transform.position, targetPosition) <= settings.SearchDistance && ClearViewOf(m_Target))
             {
                 if (m_Agent.hasPath)
                     m_Agent.ResetPath();
@@ -622,7 +687,7 @@ namespace ProteinUnderground.Law
         {
             m_Target = null;
             m_RunnerTarget = -1;
-            m_Mode.Value = OfficerMode.Patrol;
+            m_Mode.Value = m_Post ? OfficerMode.Post : OfficerMode.Patrol;
         }
 
         void ForgetAll()

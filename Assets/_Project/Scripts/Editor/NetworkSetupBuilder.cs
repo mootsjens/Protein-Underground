@@ -162,7 +162,7 @@ namespace ProteinUnderground.Editor
                 backpackSo.FindProperty("m_Kind").enumValueIndex = (int)ContainerKind.Backpack;
                 backpackSo.FindProperty("m_DisplayName").stringValue = "Backpack";
                 // Milestone 7: two extra slots that only open up while the player is Toned; 0.1.8: two more for the bigger backpack upgrade.
-                backpackSo.FindProperty("m_LockedExtraSlots").intValue = 4;
+                backpackSo.FindProperty("m_LockedExtraSlots").intValue = 6;
                 backpackSo.ApplyModifiedPropertiesWithoutUndo();
 
                 var interactor = root.AddComponent<PlayerInteractor>();

@@ -26,6 +26,21 @@ namespace ProteinUnderground.Law
         readonly NetworkVariable<SearchKind> m_SearchKind = new NetworkVariable<SearchKind>();
 
         PlayerIdentity m_Identity;
+        bool m_GestureNoticed;
+
+        // Keep looking during the animation, but only dispatch once per gesture.
+        internal void ServerCheckGesture()
+        {
+            if (!m_Identity) m_Identity = GetComponent<PlayerIdentity>();
+            if (!m_Identity || m_Identity.Pose != FlexPose.FlipOff)
+            {
+                m_GestureNoticed = false;
+                return;
+            }
+            if (m_GestureNoticed || IsBusy) return;
+            if (Days.DayDirector.Instance && Days.DayDirector.Instance.IsSafe(transform.position)) return;
+            m_GestureNoticed = OfficerNpc.ServerNoticeGesture(this);
+        }
 
         public static IReadOnlyList<PlayerHeat> All => s_All;
         public static PlayerHeat Local { get; private set; }

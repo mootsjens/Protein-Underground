@@ -26,6 +26,7 @@ namespace ProteinUnderground.UI
         /// <summary>True while a gameplay panel is open, or on the frame one was closed with Escape.</summary>
         public static bool BlocksPause => PanelState.BlocksPause;
 
+        EmoteWheel m_Emotes;
         VisualElement m_Hud, m_BackpackBar, m_StoragePanel, m_StorageLeft, m_StorageRight;
         Label m_Clock, m_Cash, m_Prompt, m_Toast, m_StorageMessage, m_StorageRightTitle;
         Button m_StorageClose;
@@ -43,6 +44,8 @@ namespace ProteinUnderground.UI
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_Hud = root.Q("gameplayHud");
+            m_Emotes = new EmoteWheel();
+            root.Add(m_Emotes);
             m_BackpackBar = root.Q("backpackBar");
             m_Clock = root.Q<Label>("clockLabel");
             m_Cash = root.Q<Label>("cashLabel");
@@ -67,6 +70,8 @@ namespace ProteinUnderground.UI
 
         void OnDisable()
         {
+            m_Emotes.Close();
+            m_Emotes.RemoveFromHierarchy();
             ClosePanels();
             m_StorageClose.clicked -= ClosePanels;
             StorageInteractable.OpenRequested -= OpenStorage;
@@ -84,6 +89,7 @@ namespace ProteinUnderground.UI
             var state = GameState.Instance;
             var inGame = FirstPersonController.Local != null && state != null && state.IsSpawned;
             SetVisible(m_Hud, inGame);
+            m_Emotes.Tick(inGame ? FirstPersonController.Local : null);
             if (!inGame)
             {
                 if (PanelState.IsOpenBy(this))

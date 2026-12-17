@@ -181,6 +181,7 @@ namespace ProteinUnderground.Days
     [Serializable]
     public class PlayerSave
     {
+        public Vector4 Bicycle;
         public ushort Look;
         public string Name = string.Empty;
         public float Heat;

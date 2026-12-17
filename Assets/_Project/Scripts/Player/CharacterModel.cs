@@ -8,7 +8,7 @@ namespace ProteinUnderground.Player
     // Four choices per feature, two bits each. Physique belongs to PlayerMuscle.
     public enum Feature { Hair, FacialHair, Eyes, Clothes, SkinTone }
 
-    internal enum FlexPose : byte { Relaxed, DoubleBiceps, LatSpread, Archer }
+    internal enum FlexPose : byte { Relaxed, DoubleBiceps, LatSpread, Archer, Wave, FlipOff }
 
     internal static class FlexPoses
     {
@@ -727,7 +727,7 @@ namespace ProteinUnderground.Player
             delta.y = 0;
             var distance = delta.magnitude;
             m_LastPosition = position;
-            if (AnimateWorkout()) return;
+            if (CyclePose() || AnimateWorkout()) return;
             var dt = Time.deltaTime;
             if (dt > 0)
             {
@@ -757,6 +757,7 @@ namespace ProteinUnderground.Player
             var waist = Vector3.up * .89f;
             var lean = Mathf.Lerp(2, 10, run) * m_Swing;
             var flex = UpdateFlex();
+            UpdateGesture();
             var turn = 17 * m_PoseWeights.z;
             var torso = Quaternion.Euler(lean - 4 * flex, -swing * m_Swing * 5 + turn, 6 * m_PoseWeights.z);
             m_UpperBody.localRotation = torso;
@@ -772,6 +773,7 @@ namespace ProteinUnderground.Player
                 var bend = Mathf.Lerp(14, 77, run) + phase * 9;
                 var arm = Quaternion.Euler(Mathf.Lerp(side, shoulder, m_Swing) - .45f * breath, 0, side * armSpread);
                 PoseArm(i, side, flex, arm, bend * m_Swing);
+                if (side > 0) GestureArm(i);
 
                 // Solve the two equal leg segments from the ankle target. Only the returning foot lifts.
                 var recovery = Mathf.Max(0, -side * Mathf.Cos(m_Stride));

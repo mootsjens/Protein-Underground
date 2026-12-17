@@ -423,6 +423,7 @@ namespace ProteinUnderground.Days
                 var muscle = player.GetComponent<Gains.PlayerMuscle>();
                 data.Players.Add(new PlayerSave
                 {
+                    Bicycle = player.GetComponent<FirstPersonController>()?.SavedBike ?? Vector4.zero,
                     Look = player.GetComponent<PlayerIdentity>()?.Look ?? 0,
                     Muscle = muscle != null ? muscle.Muscle : 0f,
                     Toned = muscle != null && muscle.Stage == Gains.MuscleStage.Toned,
@@ -585,6 +586,7 @@ namespace ProteinUnderground.Days
                     continue; // somebody new: an empty backpack
                 if (identity != null)
                     identity.ServerRestoreLook(saved.Look);
+                player.GetComponent<FirstPersonController>()?.RestoreBike(saved.Bicycle);
                 var backpack = HeatDirector.FindBackpack(player.NetworkObject);
                 if (backpack != null)
                     backpack.ServerApply(SaveRules.ToSlots(saved.Backpack, backpack.Capacity));

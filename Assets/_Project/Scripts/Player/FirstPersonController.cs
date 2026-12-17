@@ -74,6 +74,8 @@ namespace ProteinUnderground.Player
             m_Controller = GetComponent<CharacterController>();
             m_NetworkTransform = GetComponent<NetworkTransform>();
             m_Identity = GetComponent<PlayerIdentity>();
+            riderHeat = GetComponent<Law.PlayerHeat>();
+            riderMuscle = GetComponent<Gains.PlayerMuscle>();
             m_CurrentHeight = m_StandHeight;
         }
 
@@ -108,7 +110,9 @@ namespace ProteinUnderground.Player
 
         public override void OnNetworkDespawn()
         {
+            EndEmote();
             EndFall();
+            ReleaseBike();
             m_Crouching.OnValueChanged -= OnCrouchingChanged;
             if (Local != this)
                 return;
@@ -132,13 +136,16 @@ namespace ProteinUnderground.Player
                 DisposeInput();
                 RestoreSceneCamera();
             }
+            ReleaseBike();
             base.OnDestroy();
         }
 
         void Update()
         {
-            if (!IsSpawned || !IsOwner)
-                return;
+            if (!IsSpawned) return;
+            CheckBike();
+            if (IsServer && Riding && ((riderHeat && riderHeat.IsBusy) || (riderMuscle && riderMuscle.IsTraining))) Park();
+            if (!IsOwner) { DrawBike(); return; }
 
             if (!m_SpawnApplied)
             {
@@ -154,16 +161,23 @@ namespace ProteinUnderground.Player
 
             if (KnockedDown && SearchLocked) EndFall();
             var blocked = InputBlocked || SearchLocked || KnockedDown;
-            UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
+            UpdateEmote(blocked);
+            UpdateLook(blocked || Emoting || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked;
-            UpdateCrouch(!rooted && m_Crouch.IsPressed());
-            UpdateMovement(rooted);
+            BikeInput(rooted || Emoting);
+            UpdateCrouch(!Riding && !rooted && m_Crouch.IsPressed());
+            if (Riding) Ride(rooted);
+            else UpdateMovement(rooted);
+            DrawBike();
+            if (Emoting) FrameEmote();
             if (KnockedDown) UpdateFall();
         }
 
         /// <summary>Moves the owner to a point without interpolating through the world on other screens.</summary>
         public void TeleportTo(Vector3 position, float yaw)
         {
+            EndEmote();
+            if (Riding && IsOwner) DismountRpc();
             EndFall();
             var rotation = Quaternion.Euler(0f, yaw, 0f);
             m_Controller.enabled = false;
@@ -205,7 +219,7 @@ namespace ProteinUnderground.Player
                 var mouse = m_LookMouse.ReadValue<Vector2>() * m_MouseSensitivity;
                 var stick = m_LookStick.ReadValue<Vector2>() * (m_StickDegreesPerSecond * Time.deltaTime);
                 var delta = mouse + stick;
-                m_Yaw += delta.x;
+                if (!Riding) m_Yaw += delta.x;
                 m_Pitch = Mathf.Clamp(m_Pitch - delta.y, -m_MaxPitch, m_MaxPitch);
             }
 
@@ -300,7 +314,6 @@ namespace ProteinUnderground.Player
             m_Sprint.AddBinding("<Gamepad>/leftStickPress");
 
             m_Crouch = new InputAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
-            m_Crouch.AddBinding("<Keyboard>/c");
             m_Crouch.AddBinding("<Gamepad>/buttonEast");
 
             foreach (var action in AllActions())

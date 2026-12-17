@@ -15,6 +15,8 @@ namespace ProteinUnderground.Player
         Transform m_Smile, m_OpenMouth, m_Teeth;
         float m_ReactionStart, m_ShoutStart, m_CalmAt;
         bool m_Reacting;
+        internal bool GestureScowl { get; set; }
+        float m_GestureScowlWeight;
 
         internal void PushForward(bool heavy, bool rebuffed)
         {
@@ -37,8 +39,11 @@ namespace ProteinUnderground.Player
             if (m_Reacting) m_CalmAt = Time.time + .22f;
         }
 
-        void ReactToResistance()
+        void ApplyOfficerReaction()
         {
+            // Skip the surprised beat and shove pose when the officer sees an insult.
+            m_GestureScowlWeight = Mathf.MoveTowards(m_GestureScowlWeight, GestureScowl ? 1 : 0, Time.deltaTime * 6);
+            bool gesture = m_GestureScowlWeight > 0;
             if (!m_OpenMouth)
             {
                 m_OpenMouth = Pivot(m_Head, "Shout", new Vector3(0, -.078f, .115f));
@@ -47,15 +52,15 @@ namespace ProteinUnderground.Player
                 m_Teeth = Oval(m_OpenMouth, "Teeth", Cream, new(0,.008f,.006f), new(.064f,.014f,.005f));
             }
             float elapsed = Time.time - m_ReactionStart;
-            float fade = Mathf.SmoothStep(0, 1, (m_CalmAt - Time.time) / .22f);
-            float anger = Mathf.SmoothStep(0, 1, (elapsed - 1.24f) / .3f);
-            float weight = Mathf.SmoothStep(0, 1, (elapsed - .19f) / .14f) * fade;
+            float fade = m_Reacting ? Mathf.SmoothStep(0, 1, (m_CalmAt - Time.time) / .22f) : 0;
+            float anger = gesture ? 1 : Mathf.SmoothStep(0, 1, (elapsed - 1.24f) / .3f);
+            float weight = Mathf.Max(m_GestureScowlWeight, Mathf.SmoothStep(0, 1, (elapsed - .19f) / .14f) * fade);
             float surprise = (1 - anger) * weight;
             float scowl = anger * weight;
             // Match the three stressed vowels of the second call, then hold a clenched jaw.
             float voice = Time.time - m_ShoutStart;
             float Vowel(float center, float width) => Mathf.SmoothStep(1, 0, Mathf.Abs(voice - center) / width);
-            float yell = scowl * (.65f * Vowel(.12f,.13f) + .75f * Vowel(.33f,.18f) + Vowel(.8f,.28f));
+            float yell = gesture ? 0 : scowl * (.65f * Vowel(.12f,.13f) + .75f * Vowel(.33f,.18f) + Vowel(.8f,.28f));
             for (int i = 0; i < 2; i++)
             {
                 int side = i * 2 - 1;
@@ -66,7 +71,7 @@ namespace ProteinUnderground.Player
                     Quaternion.Euler(0, side * 24, side * Mathf.Lerp(-103, -57, anger)), weight);
                 var eye = m_Eyes[i];
                 eye.localScale = Vector3.Lerp(eye.localScale, new Vector3(1.1f, Mathf.Lerp(1.63f,.63f,anger),1), weight);
-                if (!m_HeavyPush)
+                if (!gesture && !m_HeavyPush)
                 {
                     m_Arms[i].localRotation *= Quaternion.Euler(-12 * scowl, 0, side * (9 * surprise + 5 * scowl));
                     m_Elbows[i].localRotation *= Quaternion.Euler(-32 * scowl, 0, 0);
@@ -102,7 +107,7 @@ namespace ProteinUnderground.Player
 
         void ApplyPatrolPose()
         {
-            if (m_Reacting) ReactToResistance();
+            if (m_Reacting || GestureScowl || m_GestureScowlWeight > 0) ApplyOfficerReaction();
             if (m_PushUntil > Time.time)
             {
                 float duration = m_Rebuffed ? .87f : .48f;

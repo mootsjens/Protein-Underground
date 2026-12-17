@@ -19,6 +19,16 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void GestureMustBeAimedAtTheOfficer()
+        {
+            var player = new Vector3(8, 0, -3);
+            var facing = Vector3.right;
+            Assert.IsTrue(HeatRules.GestureDirectedAt(player, facing, player + new Vector3(5, 1, 2)));
+            Assert.IsFalse(HeatRules.GestureDirectedAt(player, facing, player + Vector3.forward));
+            Assert.IsFalse(HeatRules.GestureDirectedAt(player, facing, player - facing));
+        }
+
+        [Test]
         public void OnlyPlayersInThePatrolLaneBlockIt()
         {
             Vector3 forward = new Vector3(1, 0, 1).normalized;
