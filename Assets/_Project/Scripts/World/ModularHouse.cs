@@ -117,6 +117,10 @@ namespace ProteinUnderground.World
             m.Batch("Garden and extensions");
         }
 
+        /// <summary>The front door, on the porch side.</summary>
+        public void AddDoorways(System.Collections.Generic.List<Doorway> into) =>
+            into.Add(Doorway.Local(transform, new Vector3(0, 0, 4.25f), Vector3.forward, true));
+
         void Block(Vector3 center, Vector3 size)
         {
             var box = model.gameObject.AddComponent<BoxCollider>();

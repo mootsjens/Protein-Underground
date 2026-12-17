@@ -1,0 +1,258 @@
+using System.Collections.Generic;
+using ProteinUnderground.Days;
+using ProteinUnderground.World;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ProteinUnderground.Sales
+{
+    /// <summary>
+    /// Citizens live in the town's houses and flats. Now and then the host walks one to its own front door,
+    /// or to a shop or workshop door nearby, steps it through the doorway and hides it for a while.
+    /// It comes back out of the same door. During curfew everyone goes home and stays in.
+    /// </summary>
+    public partial class CitizenNpc
+    {
+        const float k_StepSpeed = 1.1f;
+        const float k_ErrandRange = 35f;
+
+        enum Trip { None, Walking, StepIn, Inside, StepOut }
+
+        /// <summary>A door and the pavement spot in front of it that the navmesh can reach.</summary>
+        readonly struct Entrance
+        {
+            public readonly Vector3 Inside;
+            public readonly Vector3 Street;
+            public readonly bool Home;
+
+            public Entrance(Vector3 inside, Vector3 street, bool home)
+            {
+                Inside = inside;
+                Street = street;
+                Home = home;
+            }
+        }
+
+        static List<Entrance> s_Entrances;
+        static Object s_EntrancesOwner; // the citizen that found them; gone when its scene unloads
+
+        readonly NetworkVariable<bool> m_Indoors = new();
+        readonly List<GameObject> m_HiddenParts = new();
+        Trip m_Trip;
+        int m_Door = -1;
+        int m_Home = -1;
+        Vector3 m_StepFrom;
+        float m_Step;
+        float m_OutAt;
+
+        /// <summary>Inside a building, so out of sight. Synced to every player.</summary>
+        public bool Indoors => m_Indoors.Value;
+
+        /// <summary>Host: in a doorway or inside, so nobody should stop them for a chat or a wave.</summary>
+        internal bool AtDoor => Indoors || m_Trip >= Trip.StepIn;
+
+        static bool Curfew => DayDirector.Instance != null && DayDirector.Instance.IsCurfewNow;
+
+        void SpawnHomes()
+        {
+            m_Indoors.OnValueChanged += OnIndoorsChanged;
+            if (m_Indoors.Value)
+                ShowBody(false);
+            if (!IsServer)
+                return;
+            var entrances = Entrances();
+            var homes = new List<int>();
+            for (var i = 0; i < entrances.Count; i++)
+            {
+                if (entrances[i].Home)
+                    homes.Add(i);
+            }
+            m_Home = homes.Count == 0 ? -1 : homes[(m_CitizenIndex * 37 + 11) % homes.Count];
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            m_Indoors.OnValueChanged -= OnIndoorsChanged;
+            ShowBody(true);
+            m_Trip = Trip.None;
+            base.OnNetworkDespawn();
+        }
+
+        static List<Entrance> Entrances()
+        {
+            if (s_Entrances != null && s_EntrancesOwner)
+                return s_Entrances;
+            s_Entrances = new List<Entrance>();
+            foreach (var door in Doorway.All())
+            {
+                // The pavement in front of the step. Porches and steps are not always on the navmesh.
+                if (!UnityEngine.AI.NavMesh.SamplePosition(door.Position + door.Outward * 0.8f, out var hit, 2.5f, UnityEngine.AI.NavMesh.AllAreas))
+                    continue;
+                var offset = hit.position - door.Position;
+                offset.y = 0f;
+                if (offset.magnitude > 3f || Vector3.Dot(offset, door.Outward) < 0.1f)
+                    continue;
+                s_Entrances.Add(new Entrance(door.Position - door.Outward * 0.35f, hit.position, door.Home));
+            }
+            s_EntrancesOwner = FindAnyObjectByType<CitizenNpc>();
+            return s_Entrances;
+        }
+
+        void OnIndoorsChanged(bool was, bool now) => ShowBody(!now);
+
+        // Hide every part of the body and the name tag, and restore only what was showing before.
+        void ShowBody(bool show)
+        {
+            if (!show)
+            {
+                if (m_HiddenParts.Count > 0)
+                    return;
+                foreach (Transform child in transform)
+                {
+                    if (!child.gameObject.activeSelf)
+                        continue;
+                    m_HiddenParts.Add(child.gameObject);
+                    child.gameObject.SetActive(false);
+                }
+            }
+            else
+            {
+                foreach (var part in m_HiddenParts)
+                {
+                    if (part)
+                        part.SetActive(true);
+                }
+                m_HiddenParts.Clear();
+                m_TagShown = true; // let the distance check decide again
+            }
+            if (TryGetComponent<Collider>(out var body))
+                body.enabled = show;
+        }
+
+        // ---------------------------------------------------------------- host
+
+        /// <summary>Host, every frame: steps through doorways and waits inside. True while that is going on.</summary>
+        bool ServerDoorTick()
+        {
+            if (m_Trip < Trip.StepIn || m_Door < 0)
+                return false;
+            var entrance = Entrances()[m_Door];
+            switch (m_Trip)
+            {
+                case Trip.StepIn:
+                    if (Stepped(entrance.Inside))
+                    {
+                        m_Indoors.Value = true;
+                        m_Trip = Trip.Inside;
+                        m_OutAt = Time.time + (m_Door == m_Home ? Random.Range(30f, 90f) : Random.Range(10f, 30f));
+                    }
+                    break;
+                case Trip.Inside:
+                    if (Time.time >= m_OutAt && !(m_Door == m_Home && Curfew))
+                    {
+                        m_Indoors.Value = false;
+                        m_Trip = Trip.StepOut;
+                        m_StepFrom = transform.position;
+                        m_Step = 0f;
+                    }
+                    break;
+                case Trip.StepOut:
+                    if (Stepped(entrance.Street))
+                    {
+                        m_Agent.enabled = true;
+                        m_Agent.Warp(entrance.Street);
+                        m_Agent.isStopped = false; // a wave reply can leave it paused
+                        m_Trip = Trip.None;
+                        m_Door = -1;
+                        m_WaitUntil = Time.time + Random.Range(0.5f, 2f); // look up and down the street first
+                    }
+                    break;
+            }
+            return true;
+        }
+
+        // Walk the last metre or two by hand: the doorway is off the navmesh. The rig animates from the movement.
+        bool Stepped(Vector3 to)
+        {
+            var path = to - m_StepFrom;
+            var length = path.magnitude;
+            m_Step += Time.deltaTime * k_StepSpeed;
+            var t = length < 0.01f ? 1f : Mathf.Clamp01(m_Step / length);
+            transform.position = Vector3.Lerp(m_StepFrom, to, t);
+            path.y = 0f;
+            if (path.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(path), 540f * Time.deltaTime);
+            return t >= 1f;
+        }
+
+        /// <summary>Host: after a wait in the street, sometimes head home or into a shop nearby.</summary>
+        bool ServerStartDoorTrip()
+        {
+            if (m_Home < 0)
+                return false;
+            var roll = Random.value;
+            if (roll < 0.3f)
+                return WalkToDoor(m_Home);
+            return roll < 0.5f && WalkToDoor(NearbyErrand());
+        }
+
+        /// <summary>Host: at curfew, drop whatever they were doing and go home.</summary>
+        bool ServerCurfewWalkHome()
+        {
+            if (m_Home < 0 || m_Trip != Trip.None && m_Trip != Trip.Walking || m_Door == m_Home || !Curfew)
+                return false;
+            m_WaitUntil = 0f;
+            return WalkToDoor(m_Home);
+        }
+
+        /// <summary>Host: at the end of a walk to a door, start stepping inside. False if it was not a door trip.</summary>
+        bool ServerReachedDoor()
+        {
+            if (m_Trip != Trip.Walking)
+                return false;
+            var street = Entrances()[m_Door].Street;
+            var gap = street - transform.position;
+            gap.y = 0f;
+            if (gap.magnitude > 1.2f) // the path ran out short of the door
+            {
+                CancelDoorTrip();
+                return false;
+            }
+            m_Agent.ResetPath();
+            m_Agent.enabled = false; // the doorway is off the navmesh
+            m_Trip = Trip.StepIn;
+            m_StepFrom = transform.position;
+            m_Step = 0f;
+            return true;
+        }
+
+        void CancelDoorTrip()
+        {
+            if (m_Trip != Trip.Walking)
+                return;
+            m_Trip = Trip.None;
+            m_Door = -1;
+        }
+
+        int NearbyErrand()
+        {
+            var entrances = Entrances();
+            var choices = new List<int>();
+            for (var i = 0; i < entrances.Count; i++)
+            {
+                if (!entrances[i].Home && (entrances[i].Street - transform.position).sqrMagnitude < k_ErrandRange * k_ErrandRange)
+                    choices.Add(i);
+            }
+            return choices.Count == 0 ? -1 : choices[Random.Range(0, choices.Count)];
+        }
+
+        bool WalkToDoor(int door)
+        {
+            if (door < 0 || !m_Agent.isOnNavMesh || !m_Agent.SetDestination(Entrances()[door].Street))
+                return false;
+            m_Trip = Trip.Walking;
+            m_Door = door;
+            return true;
+        }
+    }
+}

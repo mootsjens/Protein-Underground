@@ -23,3 +23,7 @@ The Main Street map pin marks the entrance. Walk down the central aisle to shop 
 BurrowsExpansionBuilder places both sites during a greybox rebuild. The garage, lock-up and detention wing use separate Town Exterior components.
 
 ![Garage and Lock-Up 7](images/burrows-garage.png)
+
+## Doors for passers-by
+
+Passers-by walk in and out of the ground-floor doors. `ModularBuilding.AddDoorways` works out where Store, Workshop and Lobby draw each door, so if you move a door in `Elevation`, move it there too. `DoorwayTests` checks the result. Apartment lobbies count as homes and shop and workshop doors count as errands. Houses and villas use their front door, and the Minister's residence has none.

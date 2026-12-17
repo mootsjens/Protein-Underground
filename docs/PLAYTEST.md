@@ -53,6 +53,12 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## Passers-by live in the town
+
+Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.
+
+Watch a few doors for a while. Check that people walk right up to the door before they disappear and that nobody vanishes in the middle of the pavement. Check that they come out again and that nobody gets stuck in a doorway. Nobody should walk into the Minister's residence. While someone is inside, you can't offer them goods or wave at them. In co-op, check that both players see the same person go in and come out. Tell us if a door looks wrong, for example on a side wall, behind a fence or around the back of a shop.
+
 ## Civilian emote replies
 
 Face a passer-by or customer within seven metres who can see you. Hold C, hover over Wave and release. Watch for a pause, a wave back and a return to their route. Try Flip Off and check for a scowl and a matching hand gesture. Check that the view stays in first person and you can look around normally once you release C, including during the reply.

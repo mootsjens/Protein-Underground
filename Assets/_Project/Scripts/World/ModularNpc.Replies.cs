@@ -13,6 +13,8 @@ namespace ProteinUnderground.World
         float replyUntil;
         NavMeshAgent pausedAgent;
 
+        bool Indoors => TryGetComponent<CitizenNpc>(out var citizen) && citizen.AtDoor;
+
         bool BusyCustomer => TryGetComponent<CustomerNpc>(out var customer)
             && (customer.IsRaging || Runners.RunnerDirector.IsEmployed(customer.CustomerIndex));
 
@@ -32,7 +34,7 @@ namespace ProteinUnderground.World
                 float alignment = Vector3.Dot(source.forward,direction);
                 if (delta.sqrMagnitude > 49 || alignment < .88f || Vector3.Dot(npc.rig.NpcFacing,-direction) < .1f) continue;
                 float score = delta.magnitude + 30*(1-alignment);
-                if (score >= bestScore || npc.BusyCustomer) continue;
+                if (score >= bestScore || npc.BusyCustomer || npc.Indoors) continue;
                 if (Physics.Linecast(eye,point,out var hit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                     && !hit.transform.IsChildOf(npc.transform)) continue;
                 bestScore = score;

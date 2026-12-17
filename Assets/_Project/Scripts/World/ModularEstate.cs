@@ -33,6 +33,13 @@ namespace ProteinUnderground.World
         void OnValidate() => dirty = true;
         void Update() { if (dirty && model) Rebuild(); }
 #endif
+        /// <summary>The double doors under the portico. Nobody lets themselves into the Minister's.</summary>
+        public void AddDoorways(System.Collections.Generic.List<Doorway> into)
+        {
+            if (!villainResidence)
+                into.Add(Doorway.Local(transform, new Vector3(0, 0, 5.3f), Vector3.forward, true));
+        }
+
         void Block(Vector3 centre, Vector3 size)
         {
             var box = model.gameObject.AddComponent<BoxCollider>();

@@ -106,6 +106,40 @@ namespace ProteinUnderground.World
             m.Batch("Roof and fittings");
         }
 
+        enum Ground { Lobby, Store, Workshop }
+
+        Ground Front(int id, bool street)
+        {
+            bool retail = frontage==Frontage.Shops || (frontage==Frontage.Mixed && id%3!=1);
+            if (street && retail) return Ground.Store;
+            return frontage==Frontage.Workshops || (!street && id%3==1) ? Ground.Workshop : Ground.Lobby;
+        }
+
+        /// <summary>The ground-floor door of every bay, where Store, Workshop and Lobby draw it.</summary>
+        public void AddDoorways(System.Collections.Generic.List<Doorway> into)
+        {
+            for (int i=0; i<4; i++)
+            {
+                var face = (Street)(1<<i);
+                float span = i%2==0 ? width : depth;
+                float radius = (i%2==0 ? depth : width)/2;
+                var turn = Quaternion.Euler(0,i*90,0);
+                int bays = Mathf.Max(1,Mathf.RoundToInt(span/8.8f));
+                float bay = span/bays;
+                for (int j=0;j<bays;j++)
+                {
+                    if (coop && face==Street.Left && j==0) continue; // Fern's counter, not a door
+                    int id = variation+i*7+j;
+                    var kind = Front(id,(streets & face)!=0);
+                    float door = kind == Ground.Store ? -(id%2==0 ? 1 : -1)*bay*.31f
+                        : kind == Ground.Workshop ? -bay*.308f : 0;
+                    float x = (j+.5f)*bay-span/2 + door;
+                    // Apartment lobbies are homes; shop and workshop doors are errands.
+                    into.Add(Doorway.Local(transform,turn*new Vector3(x,0,radius+.2f),turn*Vector3.forward,kind == Ground.Lobby));
+                }
+            }
+        }
+
         void Elevation(float w, int id, bool street, bool sign, bool shop)
         {
             int wall = Paint(id%2==0 ? paint : secondary);
@@ -131,9 +165,9 @@ namespace ProteinUnderground.World
             else
             {
                 m.Box(new(0,.23f,.035f),new(w,.46f,.14f),Stone);
-                bool retail = frontage==Frontage.Shops || (frontage==Frontage.Mixed && id%3!=1);
-                if (street && retail) Store(w,id,accent,!sign);
-                else if (frontage==Frontage.Workshops || (!street && id%3==1)) Workshop(w,accent);
+                var kind = Front(id,street);
+                if (kind == Ground.Store) Store(w,id,accent,!sign);
+                else if (kind == Ground.Workshop) Workshop(w,accent);
                 else Lobby(w,accent,street && !sign);
             }
             for (int s=-1; s<=1; s+=2)

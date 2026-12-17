@@ -11,7 +11,7 @@ namespace ProteinUnderground.Sales
     /// Players can walk up and offer it goods (the host decides the answer). The name tag only shows up close.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class CitizenNpc : NetworkBehaviour, IInteractable, IOfferTarget
+    public partial class CitizenNpc : NetworkBehaviour, IInteractable, IOfferTarget
     {
         const float k_ThinkSeconds = 0.3f;
         const float k_TagDistance = 7f;
@@ -70,15 +70,20 @@ namespace ProteinUnderground.Sales
                 if (NavMesh.SamplePosition(transform.position, out var hit, 4f, NavMesh.AllAreas))
                     m_Agent.Warp(hit.position);
             }
+            SpawnHomes();
         }
 
         void Update()
         {
             ShowTagWhenClose();
-            if (!IsServer || !IsSpawned || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
+            if (!IsServer || !IsSpawned || ServerDoorTick() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
+            if (ServerCurfewWalkHome())
+                return;
             if (m_Agent.pathPending || m_Agent.remainingDistance > 0.4f)
+                return;
+            if (ServerReachedDoor())
                 return;
             if (m_WaitUntil == 0f)
             {
@@ -88,6 +93,8 @@ namespace ProteinUnderground.Sales
             if (Time.time < m_WaitUntil)
                 return;
             m_WaitUntil = 0f;
+            if (ServerStartDoorTrip())
+                return;
             for (var tries = 0; tries < 5; tries++)
             {
                 var target = new Vector3(Random.Range(m_WanderMin.x, m_WanderMax.x), 0f, Random.Range(m_WanderMin.y, m_WanderMax.y));
@@ -104,7 +111,7 @@ namespace ProteinUnderground.Sales
             if (m_NameTag == null)
                 return;
             var camera = Camera.main;
-            var show = camera != null && (camera.transform.position - transform.position).sqrMagnitude < k_TagDistance * k_TagDistance;
+            var show = !Indoors && camera != null && (camera.transform.position - transform.position).sqrMagnitude < k_TagDistance * k_TagDistance;
             if (show != m_TagShown)
             {
                 m_TagShown = show;
@@ -115,8 +122,9 @@ namespace ProteinUnderground.Sales
         /// <summary>Host: stand still and face the player while they are offering.</summary>
         public void ServerPause(Vector3 lookAt, float seconds)
         {
-            if (!IsServer || !m_Agent.isOnNavMesh)
+            if (!IsServer || Indoors || !m_Agent.isOnNavMesh)
                 return;
+            CancelDoorTrip();
             m_Agent.ResetPath();
             m_WaitUntil = Time.time + seconds;
             var to = lookAt - transform.position;
@@ -135,7 +143,7 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- interaction (local)
 
-        public bool CanInteract => IsSpawned && SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null;
+        public bool CanInteract => IsSpawned && !Indoors && SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null;
 
         public string InteractionText => $"Offer {OfferName} something";
 
