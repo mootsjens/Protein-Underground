@@ -13,7 +13,7 @@ Use **Protein Underground → Houses → Add Modular House** in Unity. The new h
 
 The main shell is 10 m wide and 8 m deep. The origin is the centre of the ground floor. Leave about 6.5 m to each side, 5 m behind and 9 m in front for the garden and fence. Allow another 5 m on the garage side. **Garage On Left** means the negative local X side. Place the lot on level ground.
 
-These are exterior buildings with closed doors and windows. The carport is open. The shell, porch, garage, mailbox and fences generate box colliders. The front path and driveway have openings in the fence. For AI navigation, include the house in the level's navigation surface and rebake after placement.
+These are exterior buildings with closed doors and windows. Townspeople can still go in: each generated front door registers a doorway (`Doorways` in `World/Doorway.cs`), and citizens pick one in their part of town as their home. Modular buildings and estates do the same. Keep the ground just outside a front door on the navigation surface so they can reach it. The carport is open. The shell, porch, garage, mailbox and fences generate box colliders. The front path and driveway have openings in the fence. For AI navigation, include the house in the level's navigation surface and rebake after placement.
 
 ## Extending a design
 

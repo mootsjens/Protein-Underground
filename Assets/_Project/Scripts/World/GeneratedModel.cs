@@ -9,6 +9,7 @@ namespace ProteinUnderground.World
     {
         readonly List<Object> assets = new();
         readonly List<Renderer> placeholders = new();
+        readonly List<(Vector3 point, Vector3 outward)> doors = new();
         protected Transform model;
         private protected FarmMesh m;
         protected abstract string[] PlaceholderNames { get; }
@@ -46,9 +47,11 @@ namespace ProteinUnderground.World
             model.SetParent(transform, false);
             model.localScale = Vector3.one * ModelScale;
             m = new FarmMesh(model, assets);
+            doors.Clear();
             Sculpt();
             m.Finish();
             m = null;
+            if (doors.Count > 0) Doorways.Register(this);
         }
 
         protected void HidePlaceholder(Renderer renderer)
@@ -72,8 +75,26 @@ namespace ProteinUnderground.World
             Build();
         }
 
+        /// <summary>Sculpt: mark a door that townspeople can walk into, at a point in the current space
+        /// just in front of it. The space's +Z must face out of the building.</summary>
+        private protected void AddDoorway(Vector3 threshold) => doors.Add((m.At(threshold), m.Facing));
+
+        /// <summary>The doors marked while sculpting, in world space.</summary>
+        public void CollectDoorways(List<Doorway> into)
+        {
+            if (!model) return;
+            foreach (var (point, outward) in doors)
+            {
+                var direction = model.TransformDirection(outward);
+                direction.y = 0;
+                into.Add(new Doorway(model.TransformPoint(point), direction.normalized, this));
+            }
+        }
+
         void ClearModel()
         {
+            Doorways.Unregister(this);
+            doors.Clear();
             foreach (var r in placeholders) if (r) r.forceRenderingOff = false;
             placeholders.Clear();
             if (model)
