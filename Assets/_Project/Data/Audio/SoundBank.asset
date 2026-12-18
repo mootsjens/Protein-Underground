@@ -139,5 +139,11 @@ MonoBehaviour:
     Volume: 0.6
     PitchJitter: 0
     MinInterval: 0.05
+  - Id: 21
+    Clip: {fileID: 8300000, guid: f0530cbb46bc45e0887d47b25a7a7ad7, type: 3}
+    Bus: 2
+    Volume: 0.8
+    PitchJitter: 0.06
+    MinInterval: 0.3
   NearDistance: 4
   FarDistance: 30

@@ -27,6 +27,7 @@ namespace ProteinUnderground.Audio
         TvJingle,
         Glug,
         BlenderLoop,
+        Knock,
     }
 
     /// <summary>The mixer group (and volume slider) a sound belongs to. Master is above all four.</summary>

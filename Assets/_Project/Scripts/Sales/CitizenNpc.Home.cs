@@ -10,6 +10,7 @@ namespace ProteinUnderground.Sales
     /// Every citizen lives behind one front door in town. Now and then they walk home, step through the door
     /// and stay in for a while. At curfew they all head home and stay in until morning.
     /// The host runs the errand; clients follow the synced transform and the Inside flag.
+    /// While they are in, players can knock on the door and they come out to see who it is (not after curfew).
     /// </summary>
     public partial class CitizenNpc
     {
@@ -17,6 +18,8 @@ namespace ProteinUnderground.Sales
 
         const float k_DoorReach = 0.5f;
         const float k_DoorStepSpeed = 1.1f;
+        const float k_AnswerSeconds = 1.4f;
+        const float k_ChatSeconds = 6f;
 
         [Header("Home")]
         [Tooltip("Walks around town this many times (min/max) before popping home.")]
@@ -32,6 +35,8 @@ namespace ProteinUnderground.Sales
         bool m_HasHome, m_LookedForHome;
         int m_WalksLeft = -1;
         float m_InsideUntil, m_NextHomeSearch;
+        bool m_Answering;
+        Vector3 m_Knocker;
 
         /// <summary>True while the citizen is indoors and out of sight.</summary>
         public bool IsInside => m_Inside.Value;
@@ -76,8 +81,9 @@ namespace ProteinUnderground.Sales
                 m_HiddenParts.Clear();
                 m_TagShown = m_NameTag != null && m_NameTag.gameObject.activeSelf;
             }
+            // Indoors the body stays in the doorway as a trigger, so players can still aim at the door and knock.
             if (m_Body != null)
-                m_Body.enabled = !inside;
+                m_Body.isTrigger = inside;
         }
 
         /// <summary>Host: returns true while the home errand owns the citizen this frame.</summary>
@@ -127,7 +133,7 @@ namespace ProteinUnderground.Sales
                     return true;
 
                 case Errand.Inside:
-                    if (Curfew)
+                    if (Curfew && !m_Answering)
                         m_InsideUntil = Time.time + Random.Range(1f, 25f); // spill out in ones and twos once it lifts
                     if (Time.time < m_InsideUntil)
                         return true;
@@ -145,10 +151,44 @@ namespace ProteinUnderground.Sales
                     m_WalksLeft = Random.Range(m_WalksBetweenVisits.x, m_WalksBetweenVisits.y + 1);
                     m_WaitUntil = 0f;
                     m_Errand = Errand.Wander;
+                    if (m_Answering)
+                    {
+                        // Stand on the doorstep facing whoever knocked, long enough to be offered something.
+                        m_Answering = false;
+                        ServerPause(m_Knocker, k_ChatSeconds);
+                    }
                     return false;
             }
             return false;
         }
+
+        // ---------------------------------------------------------------- knocking
+
+        string KnockText => "Knock on the door";
+
+        void Knock()
+        {
+            if (Curfew)
+                UI.PhoneController.Toast("No answer", "Nobody opens their door after curfew. Not even for protein.", true);
+            var camera = Camera.main;
+            KnockRpc(camera != null ? camera.transform.position : transform.position);
+        }
+
+        [Rpc(SendTo.Server)]
+        void KnockRpc(Vector3 knocker)
+        {
+            if (m_Errand != Errand.Inside || !m_HasHome || (knocker - m_Home.Position).sqrMagnitude > 25f)
+                return;
+            KnockSoundRpc();
+            if (m_Answering || Curfew)
+                return;
+            m_Answering = true;
+            m_Knocker = knocker;
+            m_InsideUntil = Time.time + k_AnswerSeconds; // a moment to get to the door
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void KnockSoundRpc() => Audio.GameAudio.Instance?.PlayAt(Audio.SoundId.Knock, m_HasHome ? m_Home.Position : transform.position);
 
         /// <summary>Host, wandering: counts a finished walk and heads home when it is time.</summary>
         bool ServerTimeToGoHome()

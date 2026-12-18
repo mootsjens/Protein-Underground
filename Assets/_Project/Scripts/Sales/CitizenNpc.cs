@@ -139,10 +139,16 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- interaction (local)
 
-        public bool CanInteract => IsSpawned && !IsInside && SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null;
+        public bool CanInteract => IsSpawned && (IsInside || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
-        public string InteractionText => $"Offer {OfferName} something";
+        public string InteractionText => IsInside ? KnockText : $"Offer {OfferName} something";
 
-        public void Interact() => StreetOffer.Open(this);
+        public void Interact()
+        {
+            if (IsInside)
+                Knock();
+            else
+                StreetOffer.Open(this);
+        }
     }
 }
