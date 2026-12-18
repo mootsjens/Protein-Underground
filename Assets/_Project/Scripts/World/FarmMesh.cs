@@ -43,6 +43,12 @@ namespace ProteinUnderground.World
             rotation = Quaternion.Euler(0, yaw, 0);
         }
 
+        /// <summary>A point in the current space, in model coordinates.</summary>
+        public Vector3 At(Vector3 p) => origin + rotation * p;
+
+        /// <summary>The current space's +Z (the way the elevation faces), in model coordinates.</summary>
+        public Vector3 Facing => rotation * Vector3.forward;
+
         void Colour(int rgb)
         {
             if (swatches.TryGetValue(rgb, out tint)) return;

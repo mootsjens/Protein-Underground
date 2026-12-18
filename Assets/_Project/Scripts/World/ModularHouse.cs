@@ -111,6 +111,7 @@ namespace ProteinUnderground.World
             m.Space(new(0, 0, 4));
             Entrance();
             BuildPorch();
+            AddDoorway(new(0, 0, .75f));
             m.Batch("Entrance");
             if (garage != Garage.None) BuildGarage();
             Garden();

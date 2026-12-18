@@ -9,9 +9,10 @@ namespace ProteinUnderground.Sales
     /// <summary>
     /// A passer-by (0.1.6). The host walks it between random points in town; everyone follows the synced transform.
     /// Players can walk up and offer it goods (the host decides the answer). The name tag only shows up close.
+    /// Each citizen also lives behind a front door in town (CitizenNpc.Home.cs).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public class CitizenNpc : NetworkBehaviour, IInteractable, IOfferTarget
+    public partial class CitizenNpc : NetworkBehaviour, IInteractable, IOfferTarget
     {
         const float k_ThinkSeconds = 0.3f;
         const float k_TagDistance = 7f;
@@ -63,6 +64,7 @@ namespace ProteinUnderground.Sales
 
         public override void OnNetworkSpawn()
         {
+            SpawnHome();
             m_Agent.enabled = IsServer;
             if (IsServer)
             {
@@ -75,7 +77,7 @@ namespace ProteinUnderground.Sales
         void Update()
         {
             ShowTagWhenClose();
-            if (!IsServer || !IsSpawned || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
+            if (!IsServer || !IsSpawned || ServerUpdateHome() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
             if (m_Agent.pathPending || m_Agent.remainingDistance > 0.4f)
@@ -88,6 +90,8 @@ namespace ProteinUnderground.Sales
             if (Time.time < m_WaitUntil)
                 return;
             m_WaitUntil = 0f;
+            if (ServerTimeToGoHome())
+                return;
             for (var tries = 0; tries < 5; tries++)
             {
                 var target = new Vector3(Random.Range(m_WanderMin.x, m_WanderMax.x), 0f, Random.Range(m_WanderMin.y, m_WanderMax.y));
@@ -101,7 +105,7 @@ namespace ProteinUnderground.Sales
 
         void ShowTagWhenClose()
         {
-            if (m_NameTag == null)
+            if (m_NameTag == null || IsInside)
                 return;
             var camera = Camera.main;
             var show = camera != null && (camera.transform.position - transform.position).sqrMagnitude < k_TagDistance * k_TagDistance;
@@ -135,10 +139,16 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- interaction (local)
 
-        public bool CanInteract => IsSpawned && SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null;
+        public bool CanInteract => IsSpawned && (IsInside || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
-        public string InteractionText => $"Offer {OfferName} something";
+        public string InteractionText => IsInside ? KnockText : $"Offer {OfferName} something";
 
-        public void Interact() => StreetOffer.Open(this);
+        public void Interact()
+        {
+            if (IsInside)
+                Knock();
+            else
+                StreetOffer.Open(this);
+        }
     }
 }

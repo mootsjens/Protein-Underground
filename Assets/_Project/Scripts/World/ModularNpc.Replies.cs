@@ -24,7 +24,7 @@ namespace ProteinUnderground.World
             var eye = source.position + Vector3.up*1.55f;
             foreach (var npc in FindObjectsByType<ModularNpc>())
             {
-                if (!npc.isActiveAndEnabled || !npc.rig || npc.audience ||
+                if (!npc.isActiveAndEnabled || !npc.rig || !npc.rig.gameObject.activeInHierarchy || npc.audience ||
                     npc.appearance.hat == NpcAppearance.Hat.Officer || npc.TryGetComponent<Law.OfficerNpc>(out _)) continue;
                 var point = npc.transform.position + Vector3.up*(1.44f*npc.height - (npc.seated ? .31f : 0));
                 var delta = point-eye;

@@ -87,6 +87,12 @@ namespace ProteinUnderground.World
             m.Batch("Pavilions and gardens");
             Portico();
             m.Batch("Grand entrance");
+            // The Minister's front door is not for ordinary citizens.
+            if (!villainResidence)
+            {
+                m.Space(new(0,0,5));
+                AddDoorway(new(0,0,1));
+            }
             if (villainResidence) CeremonialFacade();
         }
 
