@@ -7,9 +7,6 @@ namespace ProteinUnderground.Sales
     /// <summary>A citizen with a tip about the crew, on the way to a snitch box (see <see cref="SalesDirector"/>.Snitch).</summary>
     public partial class CitizenNpc
     {
-        const float k_BoxReach = 1.6f;
-        const float k_SnitchSpeedUp = 1.35f; // they walk with purpose
-
         static readonly List<CitizenNpc> s_All = new();
 
         /// <summary>Every citizen in the loaded scenes.</summary>
@@ -26,15 +23,13 @@ namespace ProteinUnderground.Sales
         }
 
         readonly NetworkVariable<bool> m_Snitching = new();
-        int m_SnitchBox = -1;
-        Vector3 m_SnitchSpot;
-        string m_SnitchAbout;
+        readonly SnitchWalk m_SnitchWalk = new();
         bool m_TagSnitching;
-        int m_SnitchRepaths;
         Color m_TagColour;
 
         /// <summary>On the way to a snitch box with a tip. Synced, so players can see and stop them.</summary>
         public bool Snitching => m_Snitching.Value;
+        int ISnitch.SnitchBuyerKey => BuyerGrowth.CitizenKey(m_CitizenIndex);
 
         void OnEnable() => s_All.Add(this);
         void OnDisable() => s_All.Remove(this);
@@ -61,23 +56,17 @@ namespace ProteinUnderground.Sales
         {
             if (!IsServer || AtDoor || Snitching || !m_Agent.isOnNavMesh)
                 return false;
-            if (!UnityEngine.AI.NavMesh.SamplePosition(spot, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas))
-                return false;
             CancelDoorTrip();
-            if (!m_Agent.SetDestination(hit.position))
+            if (!m_SnitchWalk.Start(m_Agent, box, spot, about))
                 return false;
-            m_SnitchBox = box;
-            m_SnitchSpot = hit.position;
-            m_SnitchAbout = about;
             m_WaitUntil = 0f;
-            m_SnitchRepaths = 0;
-            m_Agent.speed = m_WalkSpeed * k_SnitchSpeedUp;
+            m_Agent.speed = m_WalkSpeed * SnitchWalk.SpeedUp;
             m_Snitching.Value = true;
             return true;
         }
 
         /// <summary>Host: a player talked them out of it. They stop and glare for a moment.</summary>
-        internal void ServerStopSnitch(Vector3 player)
+        public void ServerStopSnitch(Vector3 player)
         {
             EndSnitch();
             ServerPause(player, 4f);
@@ -85,8 +74,7 @@ namespace ProteinUnderground.Sales
 
         void EndSnitch()
         {
-            m_SnitchBox = -1;
-            m_SnitchAbout = null;
+            m_SnitchWalk.End();
             m_Agent.speed = m_WalkSpeed;
             if (m_Snitching.Value)
                 m_Snitching.Value = false;
@@ -95,37 +83,22 @@ namespace ProteinUnderground.Sales
         /// <summary>Host, each think: walking to the box, and posting the tip there. True while that is going on.</summary>
         bool ServerSnitchTick()
         {
-            if (m_SnitchBox < 0)
+            if (!m_SnitchWalk.Active)
                 return false;
-            var sales = SalesDirector.Instance;
-            if (sales == null || Curfew || !sales.BoxUp(m_SnitchBox))
+            if (Curfew)
             {
                 EndSnitch(); // the box is gone, or it's curfew: home instead
                 return false;
             }
             if (Time.time < m_WaitUntil || m_Agent.pathPending)
                 return true; // someone stopped them for a chat: they carry on afterwards
-            var gap = m_SnitchSpot - transform.position;
-            gap.y = 0f;
-            if (gap.magnitude > k_BoxReach)
-            {
-                if (m_Agent.hasPath && m_Agent.remainingDistance > 0.4f)
-                    return true;
-                if (++m_SnitchRepaths > 3 || !m_Agent.SetDestination(m_SnitchSpot)) // the path keeps running out short of the box
-                {
-                    EndSnitch();
-                    return false;
-                }
+            var step = m_SnitchWalk.Tick(m_Agent, transform, false);
+            if (step == SnitchWalk.Step.Walking)
                 return true;
-            }
-            sales.ServerPostTip(m_SnitchBox, m_SnitchAbout, false);
-            var face = sales.BoxSiteAt(m_SnitchBox).Position - transform.position;
             EndSnitch();
-            m_Agent.ResetPath();
+            if (step == SnitchWalk.Step.GaveUp)
+                return false;
             m_WaitUntil = Time.time + 2.5f; // stand at the box a moment, looking pleased with themselves
-            face.y = 0f;
-            if (face.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.LookRotation(face);
             return true;
         }
 
@@ -138,8 +111,8 @@ namespace ProteinUnderground.Sales
                 m_TagColour = m_NameTag.color;
             m_TagSnitching = Snitching;
             var name = Profile?.DisplayName ?? "Citizen";
-            m_NameTag.text = Snitching ? $"{name}\n(tip in hand)" : name;
-            m_NameTag.color = Snitching ? new Color(1f, 0.85f, 0.1f) : m_TagColour;
+            m_NameTag.text = SnitchWalk.Tag(name, Snitching);
+            m_NameTag.color = Snitching ? SnitchWalk.TagColour : m_TagColour;
         }
     }
 }

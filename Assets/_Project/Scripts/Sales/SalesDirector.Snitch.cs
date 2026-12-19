@@ -56,7 +56,7 @@ namespace ProteinUnderground.Sales
         NetworkList<SnitchBoxState> m_Boxes;
         NetworkList<WardenState> m_Wardens;
         readonly List<SnitchTip> m_Tips = new();            // host
-        readonly Dictionary<int, double> m_NextTipAt = new(); // host: citizen index -> game time
+        readonly Dictionary<int, double> m_NextTipAt = new(); // host: NpcMemory key (customer index or citizen key) -> game time
         List<BoxSite> m_BoxSites;
         readonly List<SnitchBox> m_BoxFixtures = new();
         readonly List<WardenFlag> m_FlagFixtures = new();
@@ -207,7 +207,7 @@ namespace ProteinUnderground.Sales
                 var law = HeatDirector.Instance;
                 if (law != null)
                     law.ServerAddHeat(player, tip.Heat);
-                TipCollectedRpc(tip.Warden, Mathf.RoundToInt(tip.Heat), RpcTarget.Single(player.OwnerClientId, RpcTargetUse.Temp));
+                TipCollectedRpc(tip.Warden, tip.Customer, Mathf.RoundToInt(tip.Heat), RpcTarget.Single(player.OwnerClientId, RpcTargetUse.Temp));
             }
         }
 
@@ -245,14 +245,14 @@ namespace ProteinUnderground.Sales
                     continue;
                 var memory = MemoryOf(BuyerGrowth.CitizenKey(npc.CitizenIndex));
                 var seen = NearestSeenPlayer(npc.transform.position + Vector3.up * 1.55f, s.NoticeRange);
-                m_NextTipAt.TryGetValue(npc.CitizenIndex, out var next);
+                m_NextTipAt.TryGetValue(BuyerGrowth.CitizenKey(npc.CitizenIndex), out var next);
                 if (!SnitchRules.WantsToTip(memory.Upset(now), memory.Score(now), profile.RegimeLoyalty, seen != null, now, next,
                         UnityEngine.Random.value, s))
                     continue;
                 var box = SnitchRules.NearestBox(m_BoxSites, up, npc.transform.position);
                 if (box < 0 || !npc.ServerStartSnitch(box, m_BoxSites[box].Position, seen.DisplayName))
                     continue;
-                m_NextTipAt[npc.CitizenIndex] = now + s.TipCooldownDays;
+                m_NextTipAt[BuyerGrowth.CitizenKey(npc.CitizenIndex)] = now + s.TipCooldownDays;
             }
         }
 
@@ -289,11 +289,11 @@ namespace ProteinUnderground.Sales
         }
 
         /// <summary>Host: a citizen reached the box. False if the box is down (they give up).</summary>
-        internal bool ServerPostTip(int box, string player, bool warden)
+        internal bool ServerPostTip(int box, string player, bool warden, bool customer = false)
         {
             if (!BoxUp(box) || GameState.Instance == null)
                 return false;
-            m_Tips.Add(new SnitchTip { Box = box, Player = player, CollectAt = SnitchRules.CollectAt(GameState.Instance.Now, Snitch), Heat = Snitch.TipHeat, Warden = warden });
+            m_Tips.Add(new SnitchTip { Box = box, Player = player, CollectAt = SnitchRules.CollectAt(GameState.Instance.Now, Snitch), Heat = Snitch.TipHeat, Warden = warden, Customer = customer });
             ServerCountTips();
             return true;
         }
@@ -344,6 +344,41 @@ namespace ProteinUnderground.Sales
                     m_Tips.Add(new SnitchTip { Box = -1, Player = player.DisplayName, CollectAt = SnitchRules.CollectAt(state.Now, Snitch), Heat = Snitch.TipHeat, Warden = true });
                 WardenSawRpc(m_Citizens.Get(w.Citizen)?.DisplayName ?? "The block warden", box, RpcTarget.Single(sender, RpcTargetUse.Temp));
                 return;
+            }
+        }
+
+        /// <summary>Host, after any deal: customers who dislike the crew and saw it (not the buyer) go and post a tip.</summary>
+        void CheckWitnesses(ulong sender, Vector3 position, int buyerCustomer)
+        {
+            var player = HeatDirector.FindPlayer(sender);
+            var state = GameState.Instance;
+            if (player == null || state == null || m_BoxSites == null || !DecreesActive)
+                return;
+            var up = new List<bool>();
+            for (var b = 0; b < m_Boxes.Count; b++)
+                up.Add(BoxUp(b));
+            if (!up.Contains(true))
+                return;
+            var s = Snitch;
+            var target = position + Vector3.up * 1.25f;
+            foreach (var npc in new List<CustomerNpc>(CustomerNpc.All))
+            {
+                if (npc == null || !npc.ServerFreeToSnitch)
+                    continue;
+                var eye = npc.transform.position + Vector3.up * 1.6f;
+                var saw = (target - eye).sqrMagnitude <= s.WitnessRange * s.WitnessRange
+                    && (!Physics.Linecast(eye, target, out var hit, ~0, QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(player.transform.root));
+                var key = npc.CustomerIndex;
+                var memory = MemoryOf(key);
+                m_NextTipAt.TryGetValue(key, out var next);
+                if (!SnitchRules.WitnessTips(memory.Upset(state.Now), memory.Score(state.Now), saw, key == buyerCustomer, true, state.Now, next,
+                        UnityEngine.Random.value, s))
+                    continue;
+                var box = SnitchRules.NearestBox(m_BoxSites, up, npc.transform.position);
+                if (box < 0 || !npc.ServerStartSnitch(box, m_BoxSites[box].Position, player.DisplayName))
+                    continue;
+                m_NextTipAt[key] = state.Now + s.TipCooldownDays;
+                Debug.Log($"[Snitch] {npc.OfferName} saw {player.DisplayName} deal and is off to snitch box {box}.");
             }
         }
 
@@ -405,28 +440,28 @@ namespace ProteinUnderground.Sales
             BribeAnswerRpc(true, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
-        internal void RequestStopTip(CitizenNpc citizen) => StopTipRpc(citizen.NetworkObject);
+        internal void RequestStopTip(ISnitch snitch) => StopTipRpc(snitch.NetworkObject);
 
         [Rpc(SendTo.Server)]
         void StopTipRpc(NetworkObjectReference target, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
             var player = HeatDirector.FindPlayer(sender);
-            if (player == null || player.IsBusy || !target.TryGet(out var obj) || !obj.TryGetComponent<CitizenNpc>(out var citizen)
+            if (player == null || player.IsBusy || !target.TryGet(out var obj) || !obj.TryGetComponent<ISnitch>(out var citizen)
                 || !citizen.Snitching || (player.transform.position - citizen.transform.position).sqrMagnitude > Snitch.Reach * Snitch.Reach)
                 return;
             citizen.ServerStopSnitch(player.transform.position);
             // They didn't enjoy being stopped, but there's no tip.
-            ServerRemember(BuyerGrowth.CitizenKey(citizen.CitizenIndex), Encounter.Annoyed);
+            ServerRemember(citizen.SnitchBuyerKey, Encounter.Annoyed);
             TipStoppedRpc(citizen.OfferName, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
         // ---------------------------------------------------------------- answers (local)
 
         [Rpc(SendTo.SpecifiedInParams)]
-        void TipCollectedRpc(bool warden, int heat, RpcParams rpcParams) =>
+        void TipCollectedRpc(bool warden, bool customer, int heat, RpcParams rpcParams) =>
             UI.PhoneController.Toast("Snitch box emptied",
-                $"{(warden ? "A block warden's" : "A citizen's")} tip about you reached the Ministry. Heat +{heat}.", true);
+                $"{(warden ? "A block warden's" : customer ? "One of your own customers'" : "A citizen's")} tip about you reached the Ministry. Heat +{heat}.", true);
 
         [Rpc(SendTo.SpecifiedInParams)]
         void WardenSawRpc(string warden, int box, RpcParams rpcParams) =>

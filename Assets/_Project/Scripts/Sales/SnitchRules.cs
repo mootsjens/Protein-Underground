@@ -32,6 +32,12 @@ namespace ProteinUnderground.Sales
         [Tooltip("Reach for smashing a box or stopping a citizen (metres).")]
         [Min(1f)] public float Reach = 3.5f;
 
+        [Header("Customers who see a deal")]
+        [Tooltip("A customer who is wary of or upset with the crew and sees a deal this close (metres) may post a tip.")]
+        [Min(1f)] public float WitnessRange = 16f;
+        [Tooltip("Chance they do, per deal they see.")]
+        [Range(0f, 1f)] public float WitnessTipChance = 0.8f;
+
         [Header("Block wardens")]
         [Tooltip("The most loyal citizens, one per street, become block wardens.")]
         [Min(0)] public int Wardens = 3;
@@ -62,6 +68,8 @@ namespace ProteinUnderground.Sales
         public float Heat;
         /// <summary>Whether a block warden posted it (for the message).</summary>
         public bool Warden;
+        /// <summary>Whether one of the crew's own customers posted it (for the message).</summary>
+        public bool Customer;
     }
 
     public readonly struct BoxSite
@@ -130,6 +138,17 @@ namespace ProteinUnderground.Sales
                 return false;
             var chance = s.TipChance * Mathf.Clamp01(loyalty) * (upset ? 2f : 1f);
             return roll < chance;
+        }
+
+        /// <summary>Whether a customer who saw a deal goes to post a tip: only if they dislike the crew, it wasn't their own deal,
+        /// nothing more important is on (a meeting, a runner job, a rage) and they haven't posted one lately.</summary>
+        public static bool WitnessTips(bool upset, float score, bool sawDeal, bool theirDeal, bool free, double now, double nextTipAt, float roll, SnitchSettings s)
+        {
+            if (!sawDeal || theirDeal || !free || now < nextTipAt || s == null)
+                return false;
+            if (!upset && score > -4f) // only the wary and the upset
+                return false;
+            return roll < s.WitnessTipChance;
         }
 
         /// <summary>The nearest box that's up, or -1.</summary>

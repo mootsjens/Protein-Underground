@@ -419,6 +419,7 @@ namespace ProteinUnderground.Sales
 
             if (order.IsDelivery) CheckNeighbours(sender, playerPosition);
             CheckWardens(sender, playerPosition);
+            CheckWitnesses(sender, playerPosition, order.CustomerIndex);
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
             if (Law.HeatDirector.Instance != null)
@@ -811,6 +812,7 @@ namespace ProteinUnderground.Sales
                         lawDirector.ServerReportDeal(sender, playerPosition, WithPeptideHeat(Powder.BlendDirector.HeatWeight(product) * extra.Heat, peptides));
                     ServerAfterStreetSale(customerIndex, citizen);
                     CheckWardens(sender, playerPosition);
+                    CheckWitnesses(sender, playerPosition, customerIndex);
                     if (GetCustomerState(customerIndex).Known)
                         ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
                     ServerDeliverDust(customerIndex, dose, 0);

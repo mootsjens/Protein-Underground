@@ -11,7 +11,7 @@ namespace ProteinUnderground.Sales
     /// Players can walk up and offer it goods (the host decides the answer). The name tag only shows up close.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public partial class CitizenNpc : NetworkBehaviour, IInteractable, IOfferTarget
+    public partial class CitizenNpc : NetworkBehaviour, IInteractable, IOfferTarget, ISnitch
     {
         const float k_ThinkSeconds = 0.3f;
         const float k_TagDistance = 7f;

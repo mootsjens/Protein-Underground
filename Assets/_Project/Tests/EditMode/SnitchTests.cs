@@ -50,6 +50,19 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void CustomersWhoDislikeTheCrew_TipAboutDealsTheySee()
+        {
+            Assert.IsTrue(SnitchRules.WitnessTips(false, -10f, true, false, true, 0, 0, 0.5f, m_Settings), "wary and saw it");
+            Assert.IsTrue(SnitchRules.WitnessTips(true, 0f, true, false, true, 0, 0, 0.5f, m_Settings), "upset");
+            Assert.IsFalse(SnitchRules.WitnessTips(false, 10f, true, false, true, 0, 0, 0f, m_Settings), "they like you");
+            Assert.IsFalse(SnitchRules.WitnessTips(true, -30f, false, false, true, 0, 0, 0f, m_Settings), "didn't see it");
+            Assert.IsFalse(SnitchRules.WitnessTips(true, -30f, true, true, true, 0, 0, 0f, m_Settings), "their own deal");
+            Assert.IsFalse(SnitchRules.WitnessTips(true, -30f, true, false, false, 0, 0, 0f, m_Settings), "busy: meeting, runner job or rage");
+            Assert.IsFalse(SnitchRules.WitnessTips(true, -30f, true, false, true, 1, 2, 0f, m_Settings), "posted one lately");
+            Assert.IsFalse(SnitchRules.WitnessTips(true, -30f, true, false, true, 0, 0, 0.95f, m_Settings), "the chance");
+        }
+
+        [Test]
         public void NearestBox_SkipsSmashedOnes()
         {
             var sites = new List<BoxSite> { new BoxSite(Vector3.zero, Vector3.forward), new BoxSite(new Vector3(30f, 0f, 0f), Vector3.forward) };
@@ -102,12 +115,13 @@ namespace ProteinUnderground.Tests
         public void SnitchState_SurvivesASave()
         {
             var data = new SaveData();
-            data.SnitchTips.Add(new SnitchTip { Box = 2, Player = "Mats", CollectAt = 4.5, Heat = 12f, Warden = true });
+            data.SnitchTips.Add(new SnitchTip { Box = 2, Player = "Mats", CollectAt = 4.5, Heat = 12f, Warden = true, Customer = true });
             data.SnitchBoxesDownUntil.Add(7.25);
             data.WardenBribes.Add(new WardenBribeSave { Citizen = 3, Until = 9 });
             var back = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));
             Assert.AreEqual("Mats", back.SnitchTips[0].Player);
             Assert.IsTrue(back.SnitchTips[0].Warden);
+            Assert.IsTrue(back.SnitchTips[0].Customer);
             Assert.AreEqual(7.25, back.SnitchBoxesDownUntil[0]);
             Assert.AreEqual(3, back.WardenBribes[0].Citizen);
             var old = JsonUtility.FromJson<SaveData>("{\"Version\":24}");

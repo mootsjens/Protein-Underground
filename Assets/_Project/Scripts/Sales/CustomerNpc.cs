@@ -127,6 +127,7 @@ namespace ProteinUnderground.Sales
             // 0.1.9: a customer who works for the crew is walked by the runner director instead.
             if (Runners.RunnerDirector.ServerDrive(this, m_Agent))
             {
+                ServerDropSnitch();
                 LeaveMeeting();
                 if (m_Raging.Value)
                     ServerEndRage(false);
@@ -135,6 +136,7 @@ namespace ProteinUnderground.Sales
 
             if (m_Raging.Value)
             {
+                ServerDropSnitch();
                 ServerRage();
                 return;
             }
@@ -142,6 +144,7 @@ namespace ProteinUnderground.Sales
             var now = state.Now;
             if (now >= m_SpookedUntil && director.TryGetMeetingOrder(m_CustomerIndex, now, out var order))
             {
+                ServerDropSnitch(); // the crew's order comes before the Ministry's
                 if (director.DeliveryHome(order, out var home))
                 {
                     VisitHome(order, home, now);
@@ -176,6 +179,8 @@ namespace ProteinUnderground.Sales
             }
 
             LeaveMeeting();
+            if (ServerSnitchTick())
+                return;
             Idle(definition.HomePosition);
         }
 
@@ -296,11 +301,12 @@ namespace ProteinUnderground.Sales
             if (m_NameTag == null || m_NameText == null)
                 return;
             var raging = IsSpawned && m_Raging.Value;
-            var text = raging ? $"{m_NameText.ToUpperInvariant()}\nRAAAGH!" : m_NameText;
+            var snitching = IsSpawned && Snitching;
+            var text = raging ? $"{m_NameText.ToUpperInvariant()}\nRAAAGH!" : SnitchWalk.Tag(m_NameText, snitching);
             if (m_NameTag.text != text)
             {
                 m_NameTag.text = text;
-                m_NameTag.color = raging ? new Color(1f, 0.25f, 0.2f) : m_NameColor;
+                m_NameTag.color = raging ? new Color(1f, 0.25f, 0.2f) : snitching ? SnitchWalk.TagColour : m_NameColor;
             }
         }
 
@@ -337,6 +343,8 @@ namespace ProteinUnderground.Sales
             {
                 if (Runners.RunnerDirector.IsEmployed(m_CustomerIndex))
                     return $"{OfferName} (your runner): {Runners.RunnerText.Status(m_CustomerIndex)}";
+                if (Snitching)
+                    return $"Talk {OfferName} out of posting that tip";
                 if (!HasDealHere || !CurrentOrder(out var order))
                     return $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(CustomerIndex)}";
                 var state = GameState.Instance;
@@ -350,6 +358,11 @@ namespace ProteinUnderground.Sales
         {
             if (Runners.RunnerDirector.IsEmployed(m_CustomerIndex))
                 return;
+            if (Snitching)
+            {
+                SalesDirector.Instance?.RequestStopTip(this);
+                return;
+            }
             var director = SalesDirector.Instance;
             var state = GameState.Instance;
             if (!HasDealHere)
