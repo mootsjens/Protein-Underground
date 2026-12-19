@@ -37,6 +37,9 @@ namespace ProteinUnderground.Sales
             if (!memory.Remember(what, GameState.Instance.Now, product)) return;
             if (i >= 0) m_Memories[i] = memory;
             else m_Memories.Add(memory);
+            // A fair deal on the street wins the town over: it counts against decrees whose repeal task is winning it over.
+            if (what is Encounter.StreetSale or Encounter.Delivery or Encounter.OnTime)
+                Regime.RegimeDirector.Instance?.ServerResistanceAct(Regime.RepealTask.WinOver);
         }
 
         public static string MemoryLine(in NpcMemory memory, GameState state)

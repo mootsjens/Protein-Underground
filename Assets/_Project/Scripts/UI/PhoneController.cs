@@ -91,6 +91,7 @@ namespace ProteinUnderground.UI
             m_AppBack.clicked += GoBack;
             RegimeDirector.Changed += MarkDirty;
             RegimeDirector.RepealAnswered += OnRepealAnswered;
+            RegimeDirector.PayOffAnswered += OnPayOffAnswered;
             SalesDirector.ListingAnswered += OnListingAnswered;
             Runners.RunnerDirector.Changed += MarkDirty;
             Powder.BlendDirector.Changed += MarkDirty;
@@ -117,6 +118,7 @@ namespace ProteinUnderground.UI
             m_AppBack.clicked -= GoBack;
             RegimeDirector.Changed -= MarkDirty;
             RegimeDirector.RepealAnswered -= OnRepealAnswered;
+            RegimeDirector.PayOffAnswered -= OnPayOffAnswered;
             SalesDirector.ListingAnswered -= OnListingAnswered;
             Runners.RunnerDirector.Changed -= MarkDirty;
             Powder.BlendDirector.Changed -= MarkDirty;
@@ -1953,6 +1955,12 @@ namespace ProteinUnderground.UI
             var next = new Label($"Next decree: end of day {regime.NextDecreeDay(day)}");
             next.AddToClassList("message-time");
             m_Scroll.Add(next);
+            if (regime.Resistance > 0)
+            {
+                var grip = new Label($"Regime's grip: {Mathf.RoundToInt(regime.Grip * 100f)}%  ·  Resistance {regime.Resistance}");
+                grip.AddToClassList("message-time");
+                m_Scroll.Add(grip);
+            }
             var decrees = regime.ActiveDecrees();
             if (decrees.Count == 0)
             {
@@ -1992,12 +2000,33 @@ namespace ProteinUnderground.UI
                 var effects = new Label("· " + string.Join("\n· ", RegimeModifiers.Describe(decree, normalCurfew)));
                 effects.AddToClassList("contact-bio");
                 box.Add(effects);
-                if (canBribe && !regime.RepealUsed)
+                var plan = regime.PlanFor(decree);
+                var fight = new Label("Fight back: " + RepealRules.Describe(plan, regime.RepealProgress(decree)));
+                fight.AddToClassList("contact-bio");
+                fight.style.whiteSpace = WhiteSpace.Normal;
+                fight.style.color = new Color(1f, 0.8f, 0.35f);
+                box.Add(fight);
+                var decreeIndex = s != null ? s.Decrees.IndexOf(decree) : -1;
+                var payOff = plan.Fightable && plan.Task == RepealTask.Bribe;
+                if (payOff)
+                    box.Add(OrderButton($"Envelope for {plan.Official} · ${plan.Cost}", null, () => regime.RequestPayOff(decreeIndex), state.Cash >= plan.Cost));
+                if (canBribe && !regime.RepealUsed && !payOff)
                 {
                     var index = s.Decrees.IndexOf(decree);
                     box.Add(OrderButton($"Envelope for {s.ClerkName} · ${s.RepealCost}", null, () => regime.RequestRepeal(index), state.Cash >= s.RepealCost));
                 }
                 m_Scroll.Add(box);
+            }
+        }
+
+        static void OnPayOffAnswered(PayOffResult result)
+        {
+            switch (result)
+            {
+                case PayOffResult.TooPoor: Toast("Envelope", "The crew can't afford that envelope.", true); break;
+                case PayOffResult.Busy: Toast("Envelope", "Not now. You're a little busy with the law.", true); break;
+                case PayOffResult.NotActive: Toast("Envelope", "That decree is already gone.", true); break;
+                case PayOffResult.NotABribe: Toast("Envelope", "Nobody takes envelopes for that one.", true); break;
             }
         }
 

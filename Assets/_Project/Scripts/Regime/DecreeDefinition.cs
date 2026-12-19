@@ -91,5 +91,17 @@ namespace ProteinUnderground.Regime
         [Min(0)] public int AssemblyLimit;
         [Tooltip("Days the decree stays in force (0: until newer decrees push it out).")]
         [Min(0)] public int DurationDays;
+
+        [Header("Fighting back")]
+        [Tooltip("How the crew can force it out early. Auto: the built-in task for this Id (see RepealRules).")]
+        public RepealTask RepealTask = RepealTask.Auto;
+        [Tooltip("Posters to paste, good deals to do or snitch boxes to smash (0: the built-in number, or 2).")]
+        [Min(0)] public int RepealGoal;
+        [Tooltip("For a bribe: what the official wants (0: the built-in price, or $250).")]
+        [Min(0)] public int RepealCost;
+        [Tooltip("For a bribe: who takes the envelope. Empty: the built-in official.")]
+        public string RepealOfficial = string.Empty;
+        [Tooltip("What the Ministry says when it gives in. {decree} = the decree's name. Empty: the built-in line.")]
+        [TextArea(2, 4)] public string RepealBroadcast = string.Empty;
     }
 }

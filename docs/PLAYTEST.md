@@ -88,6 +88,19 @@ While any decree is in force, yellow Ministry snitch boxes stand beside shop doo
 
 **Please test:** annoy a citizen, then watch whether they go to a box. Can you catch them in time? Did a block warden ever catch you? Did you work out why? Is the bribe worth it?
 
+## Fight back
+
+Every decree can now be forced out early. In the phone's Decrees app, each decree has a gold "Fight back" line that says what to do and how far you've got:
+
+- **Paste posters:** put crew posters over Ministry billboards (Curfew, Smile Mondays, Egg-Shaped Objects, Powder Registry, Assembly Limit).
+- **Win the street over:** fair deals with locals, on the street or delivered on time. Greedy prices don't count (Hen Registration, Kale Watch, Lentil Levy, Walk, Don't Run).
+- **Pay off an official:** one envelope from the phone (Dairy Danger, Blender Licensing, Sleeve Mandate).
+- **Smash snitch boxes** (Informant Bounty).
+
+When you finish a task, the Chancellor repeals the decree and everyone gets a text. Repeals, posters and smashed boxes build up resistance, and the regime's grip (shown in the Decrees app) loosens. A weak Ministry sometimes can't agree on a new decree at all. Clerk Parsnip's envelope still works for decrees that aren't a bribe.
+
+**Please test:** did you go out of your way to fight a decree? Which task felt best? Did forcing one out feel like a win?
+
 ## Passers-by live in the town
 
 Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.

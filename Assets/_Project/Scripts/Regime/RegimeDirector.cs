@@ -75,6 +75,7 @@ namespace ProteinUnderground.Regime
             Instance = this;
             m_Active.OnListChanged += OnActiveChanged;
             m_Event.OnValueChanged += OnEventChanged;
+            SubscribeFightBack();
             RebuildModifiers();
             if (IsServer)
             {
@@ -89,6 +90,7 @@ namespace ProteinUnderground.Regime
         {
             m_Active.OnListChanged -= OnActiveChanged;
             m_Event.OnValueChanged -= OnEventChanged;
+            UnsubscribeFightBack();
             SalesDirector.ServerSold -= OnServerSold;
             DisguiseDirector.ServerPacked -= OnServerPacked;
             HeatDirector.ServerCurfewBroken -= OnServerCurfewBroken;
@@ -198,6 +200,8 @@ namespace ProteinUnderground.Regime
 
             ServerExpireDecrees(endedDay);
             if (!RegimeRules.IsDecreeDay(endedDay, m_Settings.DecreeEveryDays))
+                return -1;
+            if (ServerStalls(endedDay))
                 return -1;
             var catalog = GameState.Instance != null ? GameState.Instance.Catalog : null;
             var active = ActiveIndices();
@@ -354,6 +358,7 @@ namespace ProteinUnderground.Regime
             data.ArrestsYesterday = m_ArrestsYesterday;
             ServerCapturePosters(data);
             CaptureReasons(data);
+            data.Resistance = m_Resistance.Value;
         }
 
         public void ServerLoad(Days.SaveData data)
@@ -369,6 +374,7 @@ namespace ProteinUnderground.Regime
             }
             ServerSetActive(active);
             LoadReasons(data);
+            m_Resistance.Value = Math.Max(0, data.Resistance);
             m_LastPicked.Value = m_Settings.Decrees.FindIndex(d => d != null && d.Id == data.LastDecree);
             m_Activity.Clear();
             if (data.Activity != null)

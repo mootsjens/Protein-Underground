@@ -36,9 +36,10 @@ namespace ProteinUnderground.Days
         /// 23: why the Ministry enacted each active decree (in the same order as ActiveDecrees); older saves get a quiet reason.
         /// 24: the last day each active decree is in force (0: until pushed out), for decrees with a set length.
         /// 25: snitch boxes and block wardens: tips waiting in boxes, smashed boxes, and paid-off wardens.
+        /// 26: fighting back: how far the crew got with forcing out each active decree, and the town's resistance.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 25;
+        public const int CurrentVersion = 26;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -67,6 +68,10 @@ namespace ProteinUnderground.Days
         public List<double> SnitchBoxesDownUntil = new List<double>();
         /// <summary>Version 25: block wardens who have been paid to look away, and until when.</summary>
         public List<WardenBribeSave> WardenBribes = new List<WardenBribeSave>();
+        /// <summary>Version 26: repeal progress for each active decree, in the same order as ActiveDecrees.</summary>
+        public List<int> DecreeRepealProgress = new List<int>();
+        /// <summary>Version 26: resistance points (repeals, posters, smashed boxes): the regime's grip loosens as they grow.</summary>
+        public int Resistance;
         public string LastDecree = string.Empty;
         public Regime.TeamActivity Activity = new Regime.TeamActivity();
         public int ArrestsToday;
