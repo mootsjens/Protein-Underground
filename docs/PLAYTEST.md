@@ -57,7 +57,7 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.
 
-Watch a few doors for a while. Check that people walk right up to the door before they disappear and that nobody vanishes in the middle of the pavement. Check that they come out again and that nobody gets stuck in a doorway. Nobody should walk into the Minister's residence. While someone is inside, you can't offer them goods or wave at them. In co-op, check that both players see the same person go in and come out. Tell us if a door looks wrong, for example on a side wall, behind a fence or around the back of a shop.
+Watch a few doors for a while. Check that people walk right up to the door before they disappear and that nobody vanishes in the middle of the pavement. Check that they come out again and that nobody gets stuck in a doorway. Nobody should walk into the Minister's residence. While someone is inside, you can't offer them goods or wave at them, but you can aim at their door and choose **Knock on the door**. Everyone nearby hears three knocks, and a moment later the person comes out and stands on the doorstep facing you for a few seconds, so you can offer them something. After curfew nobody answers and you get a "No answer" message. In co-op, check that both players see the same person go in and come out. Tell us if a door looks wrong, for example on a side wall, behind a fence or around the back of a shop.
 
 ## Civilian emote replies
 

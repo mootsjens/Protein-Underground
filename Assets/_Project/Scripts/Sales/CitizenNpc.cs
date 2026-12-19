@@ -143,10 +143,19 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- interaction (local)
 
-        public bool CanInteract => IsSpawned && !Indoors && SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null;
+        // Indoors the only thing to do is knock on the door they went through.
+        public bool CanInteract => IsSpawned && (Indoors || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
-        public string InteractionText => $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
+        public string InteractionText => Indoors
+            ? KnockText
+            : $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
 
-        public void Interact() => StreetOffer.Open(this);
+        public void Interact()
+        {
+            if (Indoors)
+                Knock();
+            else
+                StreetOffer.Open(this);
+        }
     }
 }

@@ -15,6 +15,9 @@ namespace ProteinUnderground.Sales
     {
         const float k_StepSpeed = 1.1f;
         const float k_ErrandRange = 35f;
+        const float k_AnswerSeconds = 1.4f; // a moment to get to the door
+        const float k_ChatSeconds = 6f;     // on the doorstep, long enough to be offered something
+        const float k_KnockReach = 5f;
 
         enum Trip { None, Walking, StepIn, Inside, StepOut }
 
@@ -44,6 +47,9 @@ namespace ProteinUnderground.Sales
         Vector3 m_StepFrom;
         float m_Step;
         float m_OutAt;
+        bool m_Answering;
+        Vector3 m_Knocker;
+        GameObject m_DoorTarget;
 
         /// <summary>Inside a building, so out of sight. Synced to every player.</summary>
         public bool Indoors => m_Indoors.Value;
@@ -75,6 +81,7 @@ namespace ProteinUnderground.Sales
             m_Indoors.OnValueChanged -= OnIndoorsChanged;
             ShowBody(true);
             m_Trip = Trip.None;
+            m_Answering = false;
             base.OnNetworkDespawn();
         }
 
@@ -114,9 +121,11 @@ namespace ProteinUnderground.Sales
                     m_HiddenParts.Add(child.gameObject);
                     child.gameObject.SetActive(false);
                 }
+                ShowDoorTarget(true);
             }
             else
             {
+                ShowDoorTarget(false);
                 foreach (var part in m_HiddenParts)
                 {
                     if (part)
@@ -165,6 +174,11 @@ namespace ProteinUnderground.Sales
                         m_Trip = Trip.None;
                         m_Door = -1;
                         m_WaitUntil = Time.time + Random.Range(0.5f, 2f); // look up and down the street first
+                        if (m_Answering)
+                        {
+                            m_Answering = false;
+                            ServerPause(m_Knocker, k_ChatSeconds);
+                        }
                     }
                     break;
             }
@@ -254,5 +268,60 @@ namespace ProteinUnderground.Sales
             m_Door = door;
             return true;
         }
+
+        // ---------------------------------------------------------------- knocking
+
+        const string KnockText = "Knock on the door";
+
+        // While they are in, the body collider is off, so a thin trigger just outside the door lets players aim at it
+        // and knock. They stepped in facing the building, so the doorway is behind them.
+        void ShowDoorTarget(bool show)
+        {
+            if (!show)
+            {
+                if (m_DoorTarget)
+                    m_DoorTarget.SetActive(false);
+                return;
+            }
+            if (!m_DoorTarget)
+            {
+                m_DoorTarget = new GameObject("Door (knock)") { layer = gameObject.layer };
+                m_DoorTarget.transform.SetParent(transform, false);
+                var box = m_DoorTarget.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.center = new Vector3(0f, 1.1f, -0.5f);
+                box.size = new Vector3(1.3f, 2.2f, 0.3f);
+            }
+            m_DoorTarget.SetActive(true);
+        }
+
+        /// <summary>Local: knock on the door they went through. Nobody answers after curfew.</summary>
+        void Knock()
+        {
+            if (Curfew)
+                UI.PhoneController.Toast("No answer", "Nobody opens their door after curfew. Not even for protein.", true);
+            var camera = Camera.main;
+            KnockRpc(camera != null ? camera.transform.position : transform.position);
+        }
+
+        [Rpc(SendTo.Server)]
+        void KnockRpc(Vector3 knocker)
+        {
+            if (m_Trip != Trip.Inside || m_Door < 0)
+                return;
+            var street = Entrances()[m_Door].Street;
+            if ((knocker - street).sqrMagnitude > k_KnockReach * k_KnockReach)
+                return;
+            KnockSoundRpc(street);
+            if (m_Answering || Curfew)
+                return;
+            // Come out a moment later and stand on the doorstep facing whoever knocked (see ServerDoorTick).
+            m_Answering = true;
+            m_Knocker = knocker;
+            m_OutAt = Time.time + k_AnswerSeconds;
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void KnockSoundRpc(Vector3 door) => Audio.GameAudio.Instance?.PlayAt(Audio.SoundId.Knock, door);
     }
 }

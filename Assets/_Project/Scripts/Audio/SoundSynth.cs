@@ -42,6 +42,7 @@ namespace ProteinUnderground.Audio
                 SoundId.TvJingle => TvJingle(),
                 SoundId.Glug => Glug(),
                 SoundId.BlenderLoop => BlenderLoop(),
+                SoundId.Knock => Knock(),
                 _ => new float[SampleRate / 10],
             };
             if (!IsLoop(id))
@@ -271,6 +272,26 @@ namespace ProteinUnderground.Audio
                 s[i] = Noise(rng) * grain * Env(t, 0.55f, 0.02f, 0.12f);
             }
             return BandPass(s, 3200f, 1.4f);
+        }
+
+        static float[] Knock()
+        {
+            // Three knuckle raps on a wooden front door: a hollow low thump with a short, dry woody click.
+            var s = Buffer(0.7f);
+            float[] at = { 0.01f, 0.2f, 0.39f };
+            for (var k = 0; k < at.Length; k++)
+            {
+                var first = Index(at[k]);
+                var amp = k == 2 ? 1f : 0.8f;
+                for (var i = first; i < s.Length && i < first + Index(0.25f); i++)
+                {
+                    var t = (i - first) / (float)SampleRate;
+                    var body = Sine(110f * t) * (float)Math.Exp(-t * 26f) + 0.45f * Sine(172f * t) * (float)Math.Exp(-t * 38f);
+                    var wood = (0.5f * Sine(430f * t) + 0.3f * Sine(745f * t)) * (float)Math.Exp(-t * 95f);
+                    s[i] += amp * Math.Min(1f, t / 0.0015f) * (body + wood);
+                }
+            }
+            return s;
         }
 
         static float[] Glug()
