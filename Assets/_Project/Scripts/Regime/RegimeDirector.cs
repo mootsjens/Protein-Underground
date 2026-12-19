@@ -4,6 +4,7 @@ using System.Linq;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.Sales;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -65,6 +66,7 @@ namespace ProteinUnderground.Regime
         {
             Instance = this;
             m_Active = new NetworkList<int>();
+            m_Reasons = new NetworkList<DecreeReason>();
             m_PaintAt = new double[PosterRules.MaxPosters];
         }
 
@@ -205,14 +207,16 @@ namespace ProteinUnderground.Regime
                 ? $"{d.DisplayName} {RegimeRules.Weight(d, m_Activity, catalog):0.#}"
                 : $"{d.DisplayName} (not eligible)");
             Debug.Log($"[Regime] End of day {endedDay}: the Ministry enacts '{GetDecree(picked).DisplayName}'. Weights: {string.Join(", ", weights)}");
-            ServerEnact(picked);
+            var reason = ServerReason(picked, m_Activity);
+            ServerEnact(picked, reason);
             m_Activity.Clear();
-            BroadcastRpc(picked);
+            BroadcastRpc(picked, ToFixed(reason));
             return picked;
         }
 
-        /// <summary>Host: puts a decree in force now (the oldest expires past the limit).</summary>
-        public void ServerEnact(int decree)
+        /// <summary>Host: puts a decree in force now (the oldest expires past the limit). <paramref name="reason"/>: what the Ministry
+        /// says caused it; null for a quiet one.</summary>
+        public void ServerEnact(int decree, string reason = null)
         {
             if (!IsServer || GetDecree(decree) == null)
                 return;
@@ -221,6 +225,7 @@ namespace ProteinUnderground.Regime
             ServerSetActive(active);
             m_LastPicked.Value = decree;
             m_RepealUsed.Value = false; // a new decree: Clerk Parsnip takes envelopes again
+            ServerSetReason(decree, reason ?? ServerReason(decree, null));
         }
 
         /// <summary>Asks Clerk Parsnip to lose an active decree's paperwork, for an envelope of crew cash.</summary>
@@ -273,6 +278,7 @@ namespace ProteinUnderground.Regime
             m_Active.Clear();
             foreach (var index in active)
                 m_Active.Add(index);
+            ServerPruneReasons();
         }
 
         /// <summary>Host, each morning (and after a load): today's street event, texted to everyone when there is one.</summary>
@@ -299,11 +305,15 @@ namespace ProteinUnderground.Regime
         public void ServerBroadcast(int decree)
         {
             if (IsServer && GetDecree(decree) != null)
-                BroadcastRpc(decree);
+                BroadcastRpc(decree, ToFixed(ReasonFor(decree)));
         }
 
         [Rpc(SendTo.Everyone)]
-        void BroadcastRpc(int decree) => BroadcastReceived?.Invoke(decree);
+        void BroadcastRpc(int decree, FixedString512Bytes reason)
+        {
+            s_BroadcastReasons[decree] = reason.ToString();
+            BroadcastReceived?.Invoke(decree);
+        }
 
         // ---------------------------------------------------------------- saving (host)
 
@@ -316,6 +326,7 @@ namespace ProteinUnderground.Regime
             data.ArrestsToday = m_ArrestsToday;
             data.ArrestsYesterday = m_ArrestsYesterday;
             ServerCapturePosters(data);
+            CaptureReasons(data);
         }
 
         public void ServerLoad(Days.SaveData data)
@@ -330,6 +341,7 @@ namespace ProteinUnderground.Regime
                     active.Add(index);
             }
             ServerSetActive(active);
+            LoadReasons(data);
             m_LastPicked.Value = m_Settings.Decrees.FindIndex(d => d != null && d.Id == data.LastDecree);
             m_Activity.Clear();
             if (data.Activity != null)

@@ -1978,6 +1978,15 @@ namespace ProteinUnderground.UI
                 var name = new Label(decree.DisplayName + (i == 0 && decrees.Count >= (regime.Settings != null ? regime.Settings.MaxActive : 3) ? "   (expires next)" : string.Empty));
                 name.AddToClassList("contact-name");
                 box.Add(name);
+                var reason = regime.ReasonFor(decree);
+                if (!string.IsNullOrWhiteSpace(reason))
+                {
+                    var why = new Label($"“{reason}”");
+                    why.AddToClassList("contact-bio");
+                    why.style.unityFontStyleAndWeight = FontStyle.Italic;
+                    why.style.whiteSpace = WhiteSpace.Normal;
+                    box.Add(why);
+                }
                 var effects = new Label("· " + string.Join("\n· ", RegimeModifiers.Describe(decree, normalCurfew)));
                 effects.AddToClassList("contact-bio");
                 box.Add(effects);

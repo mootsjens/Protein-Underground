@@ -61,6 +61,12 @@ Quitting doesn't get you out of trouble. No autosave happens while anyone is bei
 
 **Please test:** play for 10 minutes, then quit from the pause menu in the middle of the day and load the game. Is everything where you left it? In co-op, have a friend leave and rejoin. Do they come back where they stood, with their backpack? Tell us if anyone appears inside a wall or under the map.
 
+## Decrees come with reasons
+
+The Chancellor now tells you why she enacted each decree, and the reason is about what you did since the last decree: "Since my last address, 14 dozen eggs have been sold in the Burrows. Ministry experts have traced the yolk to Gainz & Co." Once you've named your brand on Flexlist, she uses it. Before that you're "a certain protein hooligan". If you did nothing to cause it, she gives an official reason instead. The reason also shows in the phone's Decrees app.
+
+**Please tell us:** did a reason ever make you laugh, or make you feel the Ministry was watching you? Did one not match what you did?
+
 ## Passers-by live in the town
 
 Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.

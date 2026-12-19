@@ -51,6 +51,11 @@ namespace ProteinUnderground.Regime
         [TextArea(3, 8)] public string BroadcastText = "Citizens.";
         [Tooltip("Goes up on billboards and the square screen while the decree is active.")]
         public string PosterSlogan = "OBEY.";
+        [Tooltip("Why the Ministry says it did this, when the crew caused it (said before the broadcast text). {count} = what the trigger " +
+                 "counted since the last decree, {brand} = the crew's brand, {product} = the trigger product. Empty: the built-in line for this Id.")]
+        [TextArea(2, 4)] public string Reason = string.Empty;
+        [Tooltip("The reason when the crew did nothing to cause it. Empty: the built-in line for this Id.")]
+        [TextArea(2, 4)] public string QuietReason = string.Empty;
 
         [Header("Why the Ministry picks it")]
         public DecreeTrigger Trigger = DecreeTrigger.None;

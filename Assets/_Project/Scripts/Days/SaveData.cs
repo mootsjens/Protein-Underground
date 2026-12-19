@@ -33,9 +33,10 @@ namespace ProteinUnderground.Days
         /// Version 21 adds the crew's relationship and recent encounters with each buyer.
         /// 22: autosave (mid-day saves): where each player stood, whether they left mid-search or mid-chase, and every accepted order
         /// (not only special ones) with its Pump Dust and peptides. Older saves have no positions, so everyone wakes at their spawn.
+        /// 23: why the Ministry enacted each active decree (in the same order as ActiveDecrees); older saves get a quiet reason.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 22;
+        public const int CurrentVersion = 23;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -54,6 +55,8 @@ namespace ProteinUnderground.Days
 
         // The regime (version 2).
         public List<string> ActiveDecrees = new List<string>();
+        /// <summary>Version 23: the official reason for each active decree, in the same order.</summary>
+        public List<string> DecreeReasons = new List<string>();
         public string LastDecree = string.Empty;
         public Regime.TeamActivity Activity = new Regime.TeamActivity();
         public int ArrestsToday;
