@@ -65,14 +65,16 @@ namespace ProteinUnderground.Sales
 
         // ================================================================ saving (version 14)
 
-        /// <summary>Host: the special orders the crew has promised to deliver. Unanswered ones lapse overnight anyway.</summary>
+        /// <summary>Host: the orders the crew has promised to deliver: every special one, and (for a mid-day save) the ordinary
+        /// ones whose window is still open. Unanswered ones lapse anyway.</summary>
         public void ServerCaptureSpecial(Days.SaveData data)
         {
             data.NextSpecialOrderAt = m_NextSpecialAt;
             data.SpecialOrders.Clear();
             for (var i = 0; i < m_Orders.Count; i++)
             {
-                if (m_Orders[i].IsSpecial && m_Orders[i].State == OrderState.Accepted)
+                var o = m_Orders[i];
+                if (o.State == OrderState.Accepted && (o.IsSpecial || o.WindowEnd > GameState.Instance.Now))
                     data.SpecialOrders.Add(Days.SpecialOrderSave.From(m_Orders[i]));
             }
         }
@@ -90,7 +92,7 @@ namespace ProteinUnderground.Sales
                 if (saved == null)
                     continue;
                 var order = saved.ToOrder(m_LastOrderId.Value + 1);
-                if (order.IsSpecial && order.Quantity > 0 && m_Roster.Get(order.CustomerIndex) != null
+                if (order.Quantity > 0 && (order.IsSpecial || order.WindowEnd > GameState.Instance.Now) && m_Roster.Get(order.CustomerIndex) != null
                     && GameState.Instance.Catalog.Get(order.ProductIndex) != null)
                     ServerAddOrder(order);
             }

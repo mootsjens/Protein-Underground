@@ -127,6 +127,9 @@ namespace ProteinUnderground.Networking
             if (Session == null)
                 return;
 
+            // The host saves before the game shuts down (does nothing on a client).
+            if (Days.DayDirector.Instance != null)
+                Days.DayDirector.Instance.ServerSaveOnLeave();
             var session = Session;
             Detach();
             SetPhase(SessionPhase.Busy, "Leaving...");
