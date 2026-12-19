@@ -96,6 +96,9 @@ namespace ProteinUnderground.Sales
             "(They didn't look interested in that.)",
         };
 
+        [Header("Snitch boxes and block wardens")]
+        public SnitchSettings Snitch = new SnitchSettings();
+
         public float FactorFor(PriceTier tier) =>
             tier == PriceTier.Cheap ? CheapFactor : tier == PriceTier.Greedy ? GreedyFactor : FairFactor;
     }

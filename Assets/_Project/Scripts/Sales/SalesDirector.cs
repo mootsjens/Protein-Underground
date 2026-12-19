@@ -172,12 +172,14 @@ namespace ProteinUnderground.Sales
             m_Growth = new NetworkList<BuyerGrowth>();
             m_Memories = new NetworkList<NpcMemory>();
             m_ListPrices = new NetworkList<int>();
+            CreateSnitchLists();
         }
 
         public override void OnNetworkSpawn()
         {
             Instance = this;
             FindHomes();
+            SpawnSnitchFixtures();
             m_Orders.OnListChanged += OnOrdersChanged;
             m_Messages.OnListChanged += OnMessagesChanged;
             m_CustomerStates.OnListChanged += OnCustomersChanged;
@@ -191,6 +193,7 @@ namespace ProteinUnderground.Sales
         public override void OnNetworkDespawn()
         {
             ClearHomes();
+            ClearSnitchFixtures();
             m_Orders.OnListChanged -= OnOrdersChanged;
             m_Messages.OnListChanged -= OnMessagesChanged;
             m_CustomerStates.OnListChanged -= OnCustomersChanged;
@@ -415,6 +418,7 @@ namespace ProteinUnderground.Sales
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
 
             if (order.IsDelivery) CheckNeighbours(sender, playerPosition);
+            CheckWardens(sender, playerPosition);
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
             if (Law.HeatDirector.Instance != null)
@@ -458,6 +462,7 @@ namespace ProteinUnderground.Sales
             m_ListPrices.Clear();
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
             m_StoryOrderSent = false;
+            ServerResetSnitch();
             m_NextOrderAt = new double[m_Roster.Count];
             var known = 0;
             for (var i = 0; i < m_Roster.Count; i++)
@@ -480,6 +485,7 @@ namespace ProteinUnderground.Sales
                 return;
             m_NextTick = Time.unscaledTime + k_TickSeconds;
             ServerTick(GameState.Instance.Now);
+            ServerSnitchTick(GameState.Instance.Now);
         }
 
         void ServerTick(double now)
@@ -804,6 +810,7 @@ namespace ProteinUnderground.Sales
                     if (lawDirector != null)
                         lawDirector.ServerReportDeal(sender, playerPosition, WithPeptideHeat(Powder.BlendDirector.HeatWeight(product) * extra.Heat, peptides));
                     ServerAfterStreetSale(customerIndex, citizen);
+                    CheckWardens(sender, playerPosition);
                     if (GetCustomerState(customerIndex).Known)
                         ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
                     ServerDeliverDust(customerIndex, dose, 0);

@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ProteinUnderground.Sales
+{
+    /// <summary>Snitch boxes and block wardens. Defaults live here, so settings assets made before them still work.</summary>
+    [Serializable]
+    public class SnitchSettings
+    {
+        [Header("Snitch boxes")]
+        [Tooltip("Yellow Ministry boxes beside shop doors, put up while any decree is in force.")]
+        [Min(0)] public int Boxes = 6;
+        [Tooltip("Boxes are at least this far apart (metres).")]
+        [Min(0f)] public float BoxSpacing = 22f;
+        [Tooltip("Real seconds between checks for citizens who want to post a tip.")]
+        [Min(1f)] public float CheckSeconds = 6f;
+        [Tooltip("A citizen who dislikes the crew notices a player this close (metres).")]
+        [Min(1f)] public float NoticeRange = 14f;
+        [Tooltip("Chance per check that a citizen who dislikes the crew (and saw a player) heads for a box, times their regime loyalty (doubled when upset).")]
+        [Range(0f, 1f)] public float TipChance = 0.25f;
+        [Tooltip("Game days a citizen waits before posting another tip.")]
+        [Min(0f)] public float TipCooldownDays = 1f;
+        [Tooltip("Game hours after a tip is posted before the Ministry empties the box and acts on it. Smash the box first and the tip is lost.")]
+        [Min(0f)] public float CollectHours = 2f;
+        [Tooltip("Heat for each tip the Ministry acts on.")]
+        [Min(0f)] public float TipHeat = 12f;
+        [Tooltip("Game days a smashed box stays down.")]
+        [Min(0f)] public float SmashedDays = 1f;
+        [Tooltip("Heat for smashing a box where an officer can see it.")]
+        [Min(0f)] public float SmashSeenHeat = 18f;
+        [Tooltip("Reach for smashing a box or stopping a citizen (metres).")]
+        [Min(1f)] public float Reach = 3.5f;
+
+        [Header("Block wardens")]
+        [Tooltip("The most loyal citizens, one per street, become block wardens.")]
+        [Min(0)] public int Wardens = 3;
+        [Tooltip("Only citizens at least this loyal to the regime become wardens.")]
+        [Range(0f, 1f)] public float WardenMinLoyalty = 0.5f;
+        [Tooltip("Wardens live at least this far apart (metres).")]
+        [Min(0f)] public float WardenSpacing = 30f;
+        [Tooltip("While at home with the light on, a warden sees deals this close to their door (metres) that they have a clear view of.")]
+        [Min(1f)] public float WardenRange = 22f;
+        [Tooltip("The warden's light is on from this hour...")]
+        [Range(0f, 24f)] public float LightOnHour = 6f;
+        [Tooltip("...until this hour (wardens go to bed late).")]
+        [Range(0f, 24f)] public float LightOffHour = 23.5f;
+        [Tooltip("Envelope under the warden's door: they look away for a while.")]
+        [Min(0)] public int BribeCost = 150;
+        [Min(0f)] public float BribeDays = 2f;
+    }
+
+    /// <summary>A tip waiting in a snitch box (or phoned in by a warden when no box is up) for the Ministry to collect.</summary>
+    [Serializable]
+    public struct SnitchTip
+    {
+        /// <summary>Which box it was posted in; -1 when phoned straight in (can't be stopped by smashing).</summary>
+        public int Box;
+        /// <summary>The player it's about (display name, so it survives a rejoin).</summary>
+        public string Player;
+        public double CollectAt;
+        public float Heat;
+        /// <summary>Whether a block warden posted it (for the message).</summary>
+        public bool Warden;
+    }
+
+    public readonly struct BoxSite
+    {
+        public readonly Vector3 Position;
+        public readonly Vector3 Forward;
+
+        public BoxSite(Vector3 position, Vector3 forward)
+        {
+            Position = position;
+            Forward = forward;
+        }
+    }
+
+    /// <summary>Pure rules for snitch boxes and block wardens.</summary>
+    public static class SnitchRules
+    {
+        /// <summary>Boxes go beside shop and workshop doors (not homes), spread out. The doors come sorted, so every peer
+        /// picks the same sites.</summary>
+        public static List<BoxSite> ChooseBoxSites(IReadOnlyList<World.Doorway> doors, int count, float spacing)
+        {
+            var sites = new List<BoxSite>();
+            if (doors == null)
+                return sites;
+            // Start from the middle of town and work outwards, so a small count still covers the centre.
+            var order = new List<int>();
+            for (var i = 0; i < doors.Count; i++)
+            {
+                if (!doors[i].Home)
+                    order.Add(i);
+            }
+            order.Sort((a, b) => Flat(doors[a].Position).sqrMagnitude.CompareTo(Flat(doors[b].Position).sqrMagnitude));
+            foreach (var i in order)
+            {
+                if (sites.Count >= count)
+                    break;
+                var door = doors[i];
+                var side = Vector3.Cross(Vector3.up, door.Outward).normalized;
+                var spot = door.Position + door.Outward * 1.1f + side * 1.5f;
+                var free = true;
+                foreach (var site in sites)
+                {
+                    if (Flat(site.Position - spot).sqrMagnitude < spacing * spacing)
+                    {
+                        free = false;
+                        break;
+                    }
+                }
+                if (free)
+                    sites.Add(new BoxSite(spot, door.Outward));
+            }
+            return sites;
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        /// <summary>A box is up while a decree is in force and it isn't smashed.</summary>
+        public static bool BoxUp(bool decreesActive, double downUntil, double now) => decreesActive && now >= downUntil;
+
+        /// <summary>Whether a citizen sets off to post a tip about the crew.</summary>
+        public static bool WantsToTip(bool upset, float score, float loyalty, bool sawPlayer, double now, double nextTipAt, float roll, SnitchSettings s)
+        {
+            if (!sawPlayer || now < nextTipAt || s == null)
+                return false;
+            if (!upset && score > -4f) // only the wary and the upset
+                return false;
+            var chance = s.TipChance * Mathf.Clamp01(loyalty) * (upset ? 2f : 1f);
+            return roll < chance;
+        }
+
+        /// <summary>The nearest box that's up, or -1.</summary>
+        public static int NearestBox(IReadOnlyList<BoxSite> sites, IReadOnlyList<bool> up, Vector3 from)
+        {
+            var best = -1;
+            var bestDistance = float.PositiveInfinity;
+            for (var i = 0; i < sites.Count; i++)
+            {
+                if (!up[i])
+                    continue;
+                var d = Flat(sites[i].Position - from).sqrMagnitude;
+                if (d < bestDistance)
+                {
+                    best = i;
+                    bestDistance = d;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>The most loyal citizens with a home, living at least <paramref name="spacing"/> apart (one per street).</summary>
+        public static List<int> ChooseWardens(IReadOnlyList<float> loyalty, IReadOnlyList<Vector3?> homes, int count, float minLoyalty, float spacing)
+        {
+            var order = new List<int>();
+            for (var i = 0; i < loyalty.Count && i < homes.Count; i++)
+            {
+                if (homes[i].HasValue && loyalty[i] >= minLoyalty)
+                    order.Add(i);
+            }
+            order.Sort((a, b) => loyalty[b] != loyalty[a] ? loyalty[b].CompareTo(loyalty[a]) : a.CompareTo(b));
+            var chosen = new List<int>();
+            foreach (var i in order)
+            {
+                if (chosen.Count >= count)
+                    break;
+                var free = true;
+                foreach (var c in chosen)
+                {
+                    if (Flat(homes[c].Value - homes[i].Value).sqrMagnitude < spacing * spacing)
+                    {
+                        free = false;
+                        break;
+                    }
+                }
+                if (free)
+                    chosen.Add(i);
+            }
+            return chosen;
+        }
+
+        /// <summary>The warden's light is on: they're home and awake.</summary>
+        public static bool LightOn(bool atHome, float hour, SnitchSettings s) =>
+            atHome && s != null && (s.LightOnHour <= s.LightOffHour
+                ? hour >= s.LightOnHour && hour < s.LightOffHour
+                : hour >= s.LightOnHour || hour < s.LightOffHour);
+
+        /// <summary>A warden who likes the crew, or has been paid, looks away.</summary>
+        public static bool LooksAway(bool friendly, double bribedUntil, double now) => friendly || now < bribedUntil;
+
+        /// <summary>When a tip will be collected.</summary>
+        public static double CollectAt(double postedAt, SnitchSettings s) => postedAt + (s != null ? s.CollectHours : 2f) / 24.0;
+
+        /// <summary>Smashing a box loses every tip in it that the Ministry hasn't collected yet.</summary>
+        public static int DropTipsIn(List<SnitchTip> tips, int box)
+        {
+            if (tips == null || box < 0)
+                return 0;
+            return tips.RemoveAll(t => t.Box == box);
+        }
+    }
+}

@@ -76,9 +76,12 @@ namespace ProteinUnderground.Sales
         void Update()
         {
             ShowTagWhenClose();
+            ShowSnitchTag();
             if (!IsServer || !IsSpawned || ServerDoorTick() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
+            if (ServerSnitchTick())
+                return;
             if (ServerCurfewWalkHome())
                 return;
             if (m_Agent.pathPending || m_Agent.remainingDistance > 0.4f)
@@ -148,12 +151,16 @@ namespace ProteinUnderground.Sales
 
         public string InteractionText => Indoors
             ? KnockText
+            : Snitching
+            ? $"Talk {OfferName} out of posting that tip"
             : $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
 
         public void Interact()
         {
             if (Indoors)
                 Knock();
+            else if (Snitching)
+                SalesDirector.Instance?.RequestStopTip(this);
             else
                 StreetOffer.Open(this);
         }

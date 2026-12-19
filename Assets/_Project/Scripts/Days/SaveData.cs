@@ -35,9 +35,10 @@ namespace ProteinUnderground.Days
         /// (not only special ones) with its Pump Dust and peptides. Older saves have no positions, so everyone wakes at their spawn.
         /// 23: why the Ministry enacted each active decree (in the same order as ActiveDecrees); older saves get a quiet reason.
         /// 24: the last day each active decree is in force (0: until pushed out), for decrees with a set length.
+        /// 25: snitch boxes and block wardens: tips waiting in boxes, smashed boxes, and paid-off wardens.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 24;
+        public const int CurrentVersion = 25;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -60,6 +61,12 @@ namespace ProteinUnderground.Days
         public List<string> DecreeReasons = new List<string>();
         /// <summary>Version 24: the last day each active decree is in force, in the same order (0: no end).</summary>
         public List<int> DecreeEndDays = new List<int>();
+        /// <summary>Version 25: tips not yet collected by the Ministry.</summary>
+        public List<Sales.SnitchTip> SnitchTips = new List<Sales.SnitchTip>();
+        /// <summary>Version 25: when each smashed snitch box comes back (game time; 0 = up).</summary>
+        public List<double> SnitchBoxesDownUntil = new List<double>();
+        /// <summary>Version 25: block wardens who have been paid to look away, and until when.</summary>
+        public List<WardenBribeSave> WardenBribes = new List<WardenBribeSave>();
         public string LastDecree = string.Empty;
         public Regime.TeamActivity Activity = new Regime.TeamActivity();
         public int ArrestsToday;
@@ -133,6 +140,13 @@ namespace ProteinUnderground.Days
     }
 
     /// <summary>What's under a loose floorboard, and how many raids it has come through.</summary>
+    [Serializable]
+    public class WardenBribeSave
+    {
+        public int Citizen;
+        public double Until;
+    }
+
     [Serializable]
     public class StashSave
     {

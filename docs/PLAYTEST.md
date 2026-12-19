@@ -78,6 +78,16 @@ Each player can be caught for this once every 20 seconds at most.
 
 **Please test:** in co-op, walk around town together as three while the Assembly Limit is on. Is splitting up fun or just annoying? Under the Walk, Don't Run Act, does walking past officers feel tense? Did you get caught when it felt unfair?
 
+## Snitch boxes and block wardens
+
+While any decree is in force, yellow Ministry snitch boxes stand beside shop doors in town.
+
+- **Snitches:** citizens who dislike the crew (you insulted them, overcharged them, or annoyed them with offers) sometimes see you and head for the nearest box with a tip. Their name tag turns yellow and says "(tip in hand)". Walk up to them to talk them out of it. They won't like you more for it. If they get there, the Ministry empties the box about two game hours later and the tip adds heat to whoever it's about.
+- **Smash a box:** use it to smash it. Every tip still inside is lost. If an officer sees you, your heat goes up. A new box goes up the next day.
+- **Block wardens:** the most loyal citizen on a few streets is a block warden. Their house has a green Ministry flag and a lamp in the window. While they're home and the lamp is lit, any deal they can see from the window gets reported to the nearest box. Ways around a warden: sell to them or wave until they're Friendly, slip $150 under their door (they look away for 2 days), or deal while the lamp is off.
+
+**Please test:** annoy a citizen, then watch whether they go to a box. Can you catch them in time? Did a block warden ever catch you? Did you work out why? Is the bribe worth it?
+
 ## Passers-by live in the town
 
 Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.
