@@ -67,6 +67,17 @@ The Chancellor now tells you why she enacted each decree, and the reason is abou
 
 **Please tell us:** did a reason ever make you laugh, or make you feel the Ministry was watching you? Did one not match what you did?
 
+## Walk, Don't Run and the Assembly Limit
+
+Two new decrees, and each lasts only a few days. The phone's Decrees app shows when each one ends.
+
+- **Walk, Don't Run Act** (2 days): sprinting, or cycling faster than walking pace, in town is against the law. The first time you hurry, the phone reminds you. If an officer sees you hurrying, your heat goes up. Your home, the road out past the checkpoint and Edda's farm don't count.
+- **Assembly Limit** (3 days): no more than two people together in public. If three or more of your crew stand within about 4 m of each other in town and an officer sees it, everyone in the group gets heat. Co-op crews will have to split up.
+
+Each player can be caught for this once every 20 seconds at most.
+
+**Please test:** in co-op, walk around town together as three while the Assembly Limit is on. Is splitting up fun or just annoying? Under the Walk, Don't Run Act, does walking past officers feel tense? Did you get caught when it felt unfair?
+
 ## Passers-by live in the town
 
 Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.

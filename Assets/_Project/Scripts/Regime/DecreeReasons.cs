@@ -50,6 +50,12 @@ namespace ProteinUnderground.Regime
             ["powder_registry"] = (
                 "{count} tubs of {product} were sold in the Burrows under the name {brand}. Powder is now a controlled substance. All powder.",
                 "A flour delivery made a grown man flex. Flour is under review."),
+            ["walk_dont_run"] = (
+                "Citizens were seen out after curfew {count} times, and every one of them was running. Innocent people stroll. The guilty sprint.",
+                "A jogger passed the Ministry this morning looking far too pleased with himself. Pace is a privilege."),
+            ["assembly_limit"] = (
+                "{count} deals were done in the Burrows since my last address, and none of them were done alone. Somebody is organising. Somebody called {brand}.",
+                "Three citizens were seen laughing together outside the bakery. Nobody laughs that hard about bread."),
         };
 
         static readonly string[] s_GenericBlame =

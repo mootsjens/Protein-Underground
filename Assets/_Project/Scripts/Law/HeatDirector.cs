@@ -18,6 +18,10 @@ namespace ProteinUnderground.Law
         LooseWrappers,
         /// <summary>The forged permit was shown at the checkpoint (once a day).</summary>
         PermitShown,
+        /// <summary>An officer saw them running or cycling under the Walk, Don't Run Act.</summary>
+        RunningSeen,
+        /// <summary>An officer saw them in a group larger than the Assembly Limit (other = the group size).</summary>
+        AssemblySeen,
     }
 
     /// <summary>
@@ -25,7 +29,7 @@ namespace ProteinUnderground.Law
     /// checkpoint), fines, arrests, jail time and bail. Every decision is made here with the pure rules in
     /// <see cref="HeatRules"/>, <see cref="SearchRules"/> and <see cref="JailRules"/>; clients only ask for bail.
     /// </summary>
-    public class HeatDirector : NetworkBehaviour
+    public partial class HeatDirector : NetworkBehaviour
     {
         const float k_TickSeconds = 0.2f;
 
@@ -429,12 +433,14 @@ namespace ProteinUnderground.Law
         void Update()
         {
             var state = GameState.Instance;
+            ClientWarnPublicOrder();
             if (!IsServer || !IsSpawned || state == null || !state.IsSpawned || Time.time < m_NextTick)
                 return;
             m_NextTick = Time.time + k_TickSeconds;
             var now = state.Now;
 
             DecayHeat(now);
+            ServerCheckPublicOrder();
 
             foreach (var player in PlayerHeat.All)
             {

@@ -83,5 +83,13 @@ namespace ProteinUnderground.Regime
         [Min(0f)] public float NoiseMultiplier = 1f;
         [Tooltip("Chance that a customer who'd order actually texts (0.1.33; below 1: fewer orders).")]
         [Min(0f)] public float OrderChanceMultiplier = 1f;
+
+        [Header("Public order")]
+        [Tooltip("Sprinting or cycling in public where an officer can see it raises heat (the Walk, Don't Run Act).")]
+        public bool NoRunning;
+        [Tooltip("At most this many players may stand together in public; more, in an officer's sight, raises heat (0: no limit).")]
+        [Min(0)] public int AssemblyLimit;
+        [Tooltip("Days the decree stays in force (0: until newer decrees push it out).")]
+        [Min(0)] public int DurationDays;
     }
 }

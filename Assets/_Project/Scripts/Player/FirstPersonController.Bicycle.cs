@@ -205,6 +205,7 @@ namespace ProteinUnderground.Player
             m_VerticalVelocity+=m_Gravity*dt;
             var flags=m_Controller.Move((transform.forward*bikeSpeed+Vector3.up*m_VerticalVelocity)*dt);
             if((flags & CollisionFlags.Sides)!=0) bikeSpeed*=Mathf.Exp(-8*dt);
+            var pedalling=bikeSpeed>m_WalkSpeed; if(m_Hurrying.Value!=pedalling) m_Hurrying.Value=pedalling; // Walk, Don't Run Act
             Vector3 aim=transform.position+Vector3.up*1.18f;
             Vector3 back=Quaternion.Euler(Mathf.Clamp(m_Pitch+14,5,46),m_Yaw,0)*Vector3.back;
             float range=Physics.SphereCast(aim,.21f,back,out var hit,3.45f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)

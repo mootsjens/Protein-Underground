@@ -10,14 +10,17 @@ namespace ProteinUnderground.Regime
     {
         public int Decree;
         public FixedString512Bytes Text;
+        /// <summary>The last day it is in force (0: until newer decrees push it out).</summary>
+        public int EndsAfterDay;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref Decree);
             serializer.SerializeValue(ref Text);
+            serializer.SerializeValue(ref EndsAfterDay);
         }
 
-        public bool Equals(DecreeReason other) => Decree == other.Decree && Text.Equals(other.Text);
+        public bool Equals(DecreeReason other) => Decree == other.Decree && EndsAfterDay == other.EndsAfterDay && Text.Equals(other.Text);
         public override bool Equals(object obj) => obj is DecreeReason other && Equals(other);
         public override int GetHashCode() => Decree;
     }
@@ -78,7 +81,7 @@ namespace ProteinUnderground.Regime
         }
 
         /// <summary>Host: records a decree's reason (replacing an older one) and drops reasons for decrees no longer active.</summary>
-        void ServerSetReason(int decree, string reason)
+        void ServerSetReason(int decree, string reason, int endsAfterDay = 0)
         {
             for (var i = m_Reasons.Count - 1; i >= 0; i--)
             {
@@ -86,8 +89,24 @@ namespace ProteinUnderground.Regime
                     m_Reasons.RemoveAt(i);
             }
             if (m_Active.Contains(decree))
-                m_Reasons.Add(new DecreeReason { Decree = decree, Text = ToFixed(reason) });
+                m_Reasons.Add(new DecreeReason { Decree = decree, Text = ToFixed(reason), EndsAfterDay = endsAfterDay });
         }
+
+        /// <summary>The last day a decree is in force, or 0 when it lasts until newer decrees push it out.</summary>
+        public int EndsAfterDay(int decree)
+        {
+            if (m_Reasons == null)
+                return 0;
+            for (var i = 0; i < m_Reasons.Count; i++)
+            {
+                if (m_Reasons[i].Decree == decree)
+                    return m_Reasons[i].EndsAfterDay;
+            }
+            return 0;
+        }
+
+        public int EndsAfterDay(DecreeDefinition decree) =>
+            decree != null && m_Settings != null ? EndsAfterDay(m_Settings.Decrees.IndexOf(decree)) : 0;
 
         void ServerPruneReasons()
         {
@@ -101,8 +120,12 @@ namespace ProteinUnderground.Regime
         void CaptureReasons(Days.SaveData data)
         {
             data.DecreeReasons = new List<string>();
+            data.DecreeEndDays = new List<int>();
             foreach (var decree in ActiveDecrees())
+            {
                 data.DecreeReasons.Add(ReasonFor(decree));
+                data.DecreeEndDays.Add(EndsAfterDay(decree));
+            }
         }
 
         /// <summary>Host, after the active list is loaded: each decree's saved reason, or a quiet one for older saves.</summary>
@@ -117,7 +140,8 @@ namespace ProteinUnderground.Regime
                 var reason = saved >= 0 && saved < data.DecreeReasons.Count && !string.IsNullOrWhiteSpace(data.DecreeReasons[saved])
                     ? data.DecreeReasons[saved]
                     : ServerReason(decree, null);
-                m_Reasons.Add(new DecreeReason { Decree = decree, Text = ToFixed(reason) });
+                var ends = saved >= 0 && data.DecreeEndDays != null && saved < data.DecreeEndDays.Count ? data.DecreeEndDays[saved] : 0;
+                m_Reasons.Add(new DecreeReason { Decree = decree, Text = ToFixed(reason), EndsAfterDay = ends });
             }
         }
     }

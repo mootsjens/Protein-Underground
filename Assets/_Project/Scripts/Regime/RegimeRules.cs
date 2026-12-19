@@ -50,6 +50,12 @@ namespace ProteinUnderground.Regime
         /// <summary>Whether a new decree comes at the end of this day.</summary>
         public static bool IsDecreeDay(int endedDay, int everyDays) => everyDays > 0 && endedDay > 0 && endedDay % everyDays == 0;
 
+        /// <summary>The last day a decree enacted on the morning of <paramref name="firstDay"/> is in force (0: no end).</summary>
+        public static int EndsAfterDay(int firstDay, int durationDays) => durationDays > 0 ? firstDay + durationDays - 1 : 0;
+
+        /// <summary>Whether a decree with that last day runs out at the end of <paramref name="endedDay"/>.</summary>
+        public static bool RunsOut(int endsAfterDay, int endedDay) => endsAfterDay > 0 && endedDay >= endsAfterDay;
+
         public static int TriggerCount(DecreeDefinition decree, TeamActivity activity, ProductCatalog catalog)
         {
             if (decree == null || activity == null)
@@ -300,6 +306,35 @@ namespace ProteinUnderground.Regime
             return hour;
         }
 
+        /// <summary>Whether running and cycling in public are against the law (the Walk, Don't Run Act).</summary>
+        public bool NoRunning
+        {
+            get
+            {
+                foreach (var d in m_Decrees)
+                {
+                    if (d.NoRunning)
+                        return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>The strictest assembly limit in force (most players allowed together), or 0 when there is none.</summary>
+        public int AssemblyLimit
+        {
+            get
+            {
+                var limit = 0;
+                foreach (var d in m_Decrees)
+                {
+                    if (d.AssemblyLimit > 0 && (limit == 0 || d.AssemblyLimit < limit))
+                        limit = d.AssemblyLimit;
+                }
+                return limit;
+            }
+        }
+
         public int ExtraOfficers
         {
             get
@@ -434,6 +469,12 @@ namespace ProteinUnderground.Regime
                 lines.Add(d.NoiseMultiplier < 1f ? "The blender is hard to hear" : "The blender carries further");
             if (!Mathf.Approximately(d.OrderChanceMultiplier, 1f))
                 lines.Add(d.OrderChanceMultiplier < 1f ? $"Fewer orders ({Percent(d.OrderChanceMultiplier)})" : $"More orders ({Percent(d.OrderChanceMultiplier)})");
+            if (d.NoRunning)
+                lines.Add("No running or cycling in public: officers who see it add heat");
+            if (d.AssemblyLimit > 0)
+                lines.Add($"No more than {d.AssemblyLimit} people together in public");
+            if (d.DurationDays > 0)
+                lines.Add($"Lasts {d.DurationDays} day{(d.DurationDays > 1 ? "s" : "")}");
             if (lines.Count == 0)
                 lines.Add("No effect whatsoever. Smile anyway.");
             return lines;

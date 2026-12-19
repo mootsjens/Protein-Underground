@@ -58,6 +58,18 @@ namespace ProteinUnderground.Editor
             {
                 s.Decrees = new List<DecreeDefinition>(decrees);
             });
+            // Settings made before a decree existed: add the decrees they are missing, keeping their order.
+            var added = false;
+            foreach (var decree in decrees)
+            {
+                if (decree != null && !settings.Decrees.Contains(decree))
+                {
+                    settings.Decrees.Add(decree);
+                    added = true;
+                }
+            }
+            if (added)
+                EditorUtility.SetDirty(settings);
             var muscle = HeatSetupBuilder.LoadOrCreate<MuscleSettings>($"{k_DataFolder}/MuscleSettings.asset", s =>
             {
                 s.ConsumeGains = new List<ConsumeGain>
@@ -207,6 +219,22 @@ namespace ProteinUnderground.Editor
                     d.PosterSlogan = "UNREGISTERED POWDER\nIS UNREGISTERED DANGER.";
                     d.Trigger = DecreeTrigger.ProductSold; d.TriggerProduct = whey; d.WeightPerTriggerEvent = 0.15f;
                     d.ProductEffects.Add(new ProductDecreeEffect { Product = whey, SearchMultiplier = 1.6f });
+                }),
+                Decree("walk_dont_run", "Walk, Don't Run Act", d =>
+                {
+                    d.BroadcastText = "Running is the body's way of preparing to flee the authorities. From tomorrow, citizens will walk. " +
+                                      "Bicycles will be walked too. Officers will judge your pace. A brisk walk is permitted, if it looks sorry.";
+                    d.PosterSlogan = "WALK, DON'T RUN.\nRUNNING IS FOR CRIMINALS.";
+                    d.Trigger = DecreeTrigger.CurfewBreaks; d.WeightPerTriggerEvent = 0.35f;
+                    d.NoRunning = true; d.DurationDays = 2;
+                }),
+                Decree("assembly_limit", "Assembly Limit", d =>
+                {
+                    d.BroadcastText = "Groups are where ideas happen, and ideas are where muscles happen. From tomorrow, no more than two people " +
+                                      "may stand together in public. Crews of three or more will split up, or be split up. Friends may wave at each other from a safe distance.";
+                    d.PosterSlogan = "TWO IS COMPANY.\nTHREE IS A CONSPIRACY.";
+                    d.Trigger = DecreeTrigger.DealsDone; d.WeightPerTriggerEvent = 0.15f;
+                    d.AssemblyLimit = 2; d.DurationDays = 3;
                 }),
             };
         }

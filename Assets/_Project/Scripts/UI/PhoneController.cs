@@ -1975,7 +1975,9 @@ namespace ProteinUnderground.UI
                 var box = new VisualElement();
                 box.AddToClassList("contact");
                 box.style.borderLeftColor = new Color(0.45f, 0.75f, 0.35f);
-                var name = new Label(decree.DisplayName + (i == 0 && decrees.Count >= (regime.Settings != null ? regime.Settings.MaxActive : 3) ? "   (expires next)" : string.Empty));
+                var endsAfter = regime.EndsAfterDay(decree);
+                var until = endsAfter > 0 ? $"   (ends after day {endsAfter})" : string.Empty;
+                var name = new Label(decree.DisplayName + (endsAfter > 0 ? until : i == 0 && decrees.Count >= (regime.Settings != null ? regime.Settings.MaxActive : 3) ? "   (expires next)" : string.Empty));
                 name.AddToClassList("contact-name");
                 box.Add(name);
                 var reason = regime.ReasonFor(decree);

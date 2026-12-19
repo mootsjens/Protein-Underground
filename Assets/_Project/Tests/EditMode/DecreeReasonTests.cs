@@ -10,7 +10,7 @@ namespace ProteinUnderground.Tests
         static readonly string[] k_ShippedIds =
         {
             "hen_registration", "dairy_danger", "early_curfew", "kale_watch", "blender_licensing", "smile_mondays",
-            "egg_shape_ordinance", "lentil_levy", "informant_bounty", "sleeve_mandate", "powder_registry",
+            "egg_shape_ordinance", "lentil_levy", "informant_bounty", "sleeve_mandate", "powder_registry", "walk_dont_run", "assembly_limit",
         };
 
         DecreeDefinition m_Decree;

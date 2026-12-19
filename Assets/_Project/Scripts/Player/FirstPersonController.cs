@@ -57,6 +57,12 @@ namespace ProteinUnderground.Player
         /// <summary>Crouch pose, written by the owner (part of owner-authoritative movement) so others see it.</summary>
         readonly NetworkVariable<bool> m_Crouching = new NetworkVariable<bool>(false,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        // Sprinting with somewhere to go (the Walk, Don't Run Act). Owner-written: the host only reads it.
+        readonly NetworkVariable<bool> m_Hurrying = new NetworkVariable<bool>(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>Sprinting, or cycling faster than walking pace, right now, on every peer.</summary>
+        public bool IsHurrying => m_Hurrying.Value;
 
         CharacterController m_Controller;
         NetworkTransform m_NetworkTransform;
@@ -269,6 +275,9 @@ namespace ProteinUnderground.Player
             var crouched = m_Crouching.Value;
             var sprinting = !blocked && !crouched && input.y > 0.1f && m_Sprint.IsPressed();
             var speed = crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed * SprintMultiplier : m_WalkSpeed;
+            var hurrying = sprinting && grounded;
+            if (m_Hurrying.Value != hurrying)
+                m_Hurrying.Value = hurrying;
 
             if (!blocked && grounded && !crouched && m_Jump.WasPressedThisFrame())
                 m_VerticalVelocity = Mathf.Sqrt(m_JumpHeight * -2f * m_Gravity);

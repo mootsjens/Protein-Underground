@@ -196,6 +196,7 @@ namespace ProteinUnderground.Regime
             m_ArrestsToday = 0;
             m_RecentArrests.Value = m_ArrestsYesterday;
 
+            ServerExpireDecrees(endedDay);
             if (!RegimeRules.IsDecreeDay(endedDay, m_Settings.DecreeEveryDays))
                 return -1;
             var catalog = GameState.Instance != null ? GameState.Instance.Catalog : null;
@@ -225,7 +226,33 @@ namespace ProteinUnderground.Regime
             ServerSetActive(active);
             m_LastPicked.Value = decree;
             m_RepealUsed.Value = false; // a new decree: Clerk Parsnip takes envelopes again
-            ServerSetReason(decree, reason ?? ServerReason(decree, null));
+            var today = GameState.Instance != null ? GameState.Instance.Day : 0;
+            ServerSetReason(decree, reason ?? ServerReason(decree, null), RegimeRules.EndsAfterDay(today, GetDecree(decree).DurationDays));
+        }
+
+        /// <summary>Host, at the end of a day: decrees with a set length that run out today end, with a word from the Ministry.</summary>
+        void ServerExpireDecrees(int endedDay)
+        {
+            var active = ActiveIndices();
+            var ended = active.Where(d => RegimeRules.RunsOut(EndsAfterDay(d), endedDay)).ToList();
+            if (ended.Count == 0)
+                return;
+            foreach (var decree in ended)
+            {
+                active.Remove(decree);
+                Debug.Log($"[Regime] '{GetDecree(decree)?.DisplayName}' ran out at the end of day {endedDay}.");
+            }
+            ServerSetActive(active);
+            foreach (var decree in ended)
+                ExpiredRpc(decree);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void ExpiredRpc(int decree)
+        {
+            var d = GetDecree(decree);
+            if (d != null && m_Settings != null && GameState.Instance != null)
+                UI.PhoneController.PushLocalText(m_Settings.ChancellorName, $"The {d.DisplayName} has ended. Citizens behaved adequately. Do not get used to it.", GameState.Instance.Now);
         }
 
         /// <summary>Asks Clerk Parsnip to lose an active decree's paperwork, for an envelope of crew cash.</summary>
