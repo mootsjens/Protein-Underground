@@ -194,6 +194,14 @@ namespace ProteinUnderground.Law
                 ServerArrest(target, backpack);
         }
 
+        /// <summary>Host (autosave): they left in the middle of a search or a chase, so they are caught the moment they come back.</summary>
+        public void ServerArrestOnReturn(PlayerHeat target)
+        {
+            var backpack = target != null ? FindBackpack(target.NetworkObject) : null;
+            if (IsServer && backpack != null && !target.IsJailed)
+                ServerArrest(target, backpack);
+        }
+
         public static float[] ProtectionsNow() => CurrentProtections();
 
         /// <summary>Host hook for milestone 6: a player was seen out after curfew.</summary>

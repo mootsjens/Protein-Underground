@@ -185,6 +185,7 @@ namespace ProteinUnderground.Player
             m_Yaw = yaw;
             m_Pitch = 0f;
             m_VerticalVelocity = 0f;
+            m_SpawnApplied = true; // a teleport from the host (a saved spot) must not be undone by the first spawn placement
             if (m_NetworkTransform != null && m_NetworkTransform.CanCommitToTransform)
                 m_NetworkTransform.Teleport(position, rotation, transform.localScale);
         }

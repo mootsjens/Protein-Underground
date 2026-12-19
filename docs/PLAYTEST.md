@@ -53,6 +53,14 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## Autosave
+
+The host's game now saves itself every 3 in-game hours (about every 2½ minutes), when the host leaves or quits, and at the end of the day as before. A save keeps the time, money, heat, stock, accepted orders and where everyone stands. Load it and everyone appears where they were. A friend who leaves early keeps their backpack, heat and spot too, and comes back there when they rejoin under the same name. Whatever a runner was carrying goes back into the fridge and cash.
+
+Quitting doesn't get you out of trouble. No autosave happens while anyone is being searched or chased, or during a raid. If the host quits in the middle of a raid, the raid comes again. If you leave, or the host quits, while you're being searched or chased, you're arrested when you come back. Older saves still load, and everyone wakes at their usual spot.
+
+**Please test:** play for 10 minutes, then quit from the pause menu in the middle of the day and load the game. Is everything where you left it? In co-op, have a friend leave and rejoin. Do they come back where they stood, with their backpack? Tell us if anyone appears inside a wall or under the map.
+
 ## Passers-by live in the town
 
 Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.

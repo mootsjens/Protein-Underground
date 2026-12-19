@@ -24,6 +24,10 @@ namespace ProteinUnderground.Days
         public Bounds Garage = new Bounds(new Vector3(15f, 2f, 0f), new Vector3(14f, 6f, 14f));
         public Bounds Jail = new Bounds(new Vector3(-47f, 2f, 41f), new Vector3(18f, 6f, 16f));
 
+        [Header("Saving")]
+        [Tooltip("In-game hours between autosaves on the host (0 = only at the end of the day). The game also saves when the host leaves.")]
+        [Min(0f)] public float AutosaveHours = 3f;
+
         [Header("Summary")]
         [Tooltip("Real seconds the end-of-day summary stays up unless closed.")]
         public float SummarySeconds = 25f;

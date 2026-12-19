@@ -71,6 +71,9 @@ namespace ProteinUnderground.Law
         /// <summary>Raised on every peer when any player's heat, search or jail state changes.</summary>
         public static event Action Changed;
 
+        /// <summary>Host only: a player object is about to go (they left, or the session is ending).</summary>
+        public static event Action<PlayerHeat> ServerDespawning;
+
         public override void OnNetworkSpawn()
         {
             if (!s_All.Contains(this))
@@ -85,6 +88,9 @@ namespace ProteinUnderground.Law
 
         public override void OnNetworkDespawn()
         {
+            // Before anything is torn down, so the host can still read their backpack and position (autosave).
+            if (IsServer)
+                ServerDespawning?.Invoke(this);
             s_All.Remove(this);
             if (Local == this)
             {
