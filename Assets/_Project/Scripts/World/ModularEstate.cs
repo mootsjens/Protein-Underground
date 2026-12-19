@@ -49,6 +49,7 @@ namespace ProteinUnderground.World
 
         protected override void Sculpt()
         {
+            m.WindowGlass(Lake, Sky);
 #if UNITY_EDITOR
             dirty = false;
 #endif

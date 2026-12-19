@@ -123,7 +123,15 @@ namespace ProteinUnderground.UI
             m_Panel.AddToClassList(k_Hidden);
             PanelState.Close(m_Owner);
             if (done)
-                request.Done?.Invoke(); // the host ends the handover when it settles the sale
+            {
+                for (int i = 0; i < m_Bag.Length; i++)
+                {
+                    if (m_Rules.GivenFrom(i) <= 0) continue;
+                    Player.FirstPersonController.Local?.HandOver(m_Bag[i]);
+                    break;
+                }
+                request.Done?.Invoke();
+            } // the host ends the handover when it settles the sale
             else
                 SalesDirector.Instance?.RequestHandover(false);
         }

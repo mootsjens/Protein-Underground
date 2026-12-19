@@ -104,6 +104,8 @@ namespace ProteinUnderground.World
             var clock = GameState.Instance;
             float growth = sales && sales.IsSpawned && clock && clock.IsSpawned
                 ? sales.GrowthAt(buyer.Value, clock.Now) : 0;
+            if (sales && sales.IsSpawned && sales.IsServer && clock && clock.IsSpawned)
+                CheckRecognition(sales, buyer.Value, clock.Now);
             if (growth == bonus) return;
             bonus = growth;
             SetMuscle(muscle);

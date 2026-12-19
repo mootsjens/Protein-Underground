@@ -91,18 +91,16 @@ namespace ProteinUnderground.Player
                 return;
 
             Local = this;
+            BindHandActions();
             InputBlocked = false;
             SearchLocked = false;
             TrainingLocked = false;
             SprintMultiplier = 1f;
             ShakeDegrees = 0f;
             m_Yaw = transform.eulerAngles.y;
-            // Your own body only casts a shadow; otherwise the visor blocks the bottom of your view.
-            if (m_Body != null)
-            {
-                foreach (var bodyRenderer in m_Body.GetComponentsInChildren<Renderer>())
-                    bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-            }
+            // Only hide the fallback capsule. CharacterModel owns visibility for the clothing and limbs.
+            if (m_Body && m_Body.TryGetComponent<Renderer>(out var capsule))
+                capsule.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             CreateInput();
             TakeOverSceneCamera();
             SetCursorLocked(true);
@@ -110,6 +108,7 @@ namespace ProteinUnderground.Player
 
         public override void OnNetworkDespawn()
         {
+            UnbindHandActions();
             EndEmote();
             EndFall();
             ReleaseBike();
@@ -159,9 +158,10 @@ namespace ProteinUnderground.Player
             if (transform.position.y < k_FallRescueHeight && m_Identity != null && m_Identity.HasSpawn)
                 TeleportTo(m_Identity.SpawnPosition.Value, m_Identity.SpawnYaw.Value);
 
-            if (KnockedDown && SearchLocked) EndFall();
+            if (KnockedDown && SearchLocked && !m_Tackled) EndFall();
             var blocked = InputBlocked || SearchLocked || KnockedDown;
             UpdateEmote(blocked);
+            UpdateHeldSlot(blocked || Riding || TrainingLocked);
             UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked;
             BikeInput(rooted || Emoting);

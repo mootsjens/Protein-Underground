@@ -38,7 +38,8 @@ namespace ProteinUnderground.Sales
                 .Replace("{price}", order.Price.ToString())
                 .Replace("{bonus}", order.Bonus.ToString())
                 .Replace("{spot}", spotName)
-                .Replace("{time}", Window(order)) + pink + peptides;
+                .Replace("{time}", Window(order)) + pink + peptides
+                + (order.IsDelivery ? $" Ring my doorbell. I'll tip ${SalesRules.DeliveryTip(order, spotName)} if you're on time." : "");
         }
 
         static int PeptideIndex(ProductCatalog catalog) =>

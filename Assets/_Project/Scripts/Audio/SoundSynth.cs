@@ -21,6 +21,7 @@ namespace ProteinUnderground.Audio
             float[] s = id switch
             {
                 SoundId.PhoneBuzz => PhoneBuzz(),
+                SoundId.Doorbell => Doorbell(),
                 SoundId.TextPing => TextPing(),
                 SoundId.CashIn => CashIn(),
                 SoundId.CashOut => CashOut(),
@@ -60,6 +61,14 @@ namespace ProteinUnderground.Audio
         };
 
         // ================================================================ recipes
+
+        static float[] Doorbell()
+        {
+            var s = Buffer(1.6f);
+            AddBell(s, 0f, .9f, 784f, .52f);
+            AddBell(s, .42f, 1.15f, 622f, .48f);
+            return s;
+        }
 
         static float[] PhoneBuzz()
         {

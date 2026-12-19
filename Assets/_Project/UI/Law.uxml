@@ -4,6 +4,16 @@
     <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
         <ui:VisualElement name="lawHud" class="law-hud hidden" picking-mode="Ignore">
             <ui:VisualElement class="heat-box" picking-mode="Ignore">
+                <ui:VisualElement name="pursuit" class="pursuit hidden" picking-mode="Ignore">
+                    <ui:VisualElement class="heat-row" picking-mode="Ignore">
+                        <ui:Label name="pursuitTitle" class="pursuit-title" picking-mode="Ignore" />
+                        <ui:Label name="pursuitCount" class="pursuit-count" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="pursuitHint" class="pursuit-hint" picking-mode="Ignore" />
+                    <ui:VisualElement name="escapeTrack" class="heat-bar heat-bar--thin" picking-mode="Ignore">
+                        <ui:VisualElement name="escapeFill" class="escape-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement class="heat-row" picking-mode="Ignore">
                     <ui:Label text="YOUR HEAT" class="heat-caption" picking-mode="Ignore" />
                     <ui:Label name="heatValue" text="0" class="heat-value" picking-mode="Ignore" />

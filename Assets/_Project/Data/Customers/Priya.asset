@@ -30,6 +30,7 @@ MonoBehaviour:
   HaggleTolerance: 0.6
   RegimeLoyalty: 0.1
   HomePosition: {x: 20, y: 0, z: 30}
+  HomeAddress: 4 Crown Avenue
   KnownAtStart: 0
   Referrals: []
   OrderLines:

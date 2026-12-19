@@ -33,6 +33,7 @@ namespace ProteinUnderground.Sales
         public bool IsKnownCustomer;
         public int Loyalty;
         public bool IsOfficer;
+        public float Relationship;
     }
 
     /// <summary>
@@ -60,6 +61,7 @@ namespace ProteinUnderground.Sales
                 chance += Clamp01(target.Loyalty / (float)SalesRules.MaxLoyalty) * s.LoyaltyBonus;
             if (watched)
                 chance -= s.WatchedPenalty;
+            chance += target.Relationship;
             if (total > target.Budget)
                 chance *= s.OverBudgetFactor;
             return Clamp01(chance);
@@ -74,6 +76,7 @@ namespace ProteinUnderground.Sales
                 chance *= s.GreedyReportFactor;
             if (watched)
                 chance += s.WatchedReportBonus;
+            chance *= 1f - 2f * target.Relationship;
             return Clamp01(chance);
         }
 

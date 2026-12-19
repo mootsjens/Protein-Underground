@@ -1,6 +1,7 @@
 using ProteinUnderground.Player;
 using ProteinUnderground.Sales;
 using UnityEngine;
+using Unity.Netcode;
 using UnityEngine.AI;
 
 namespace ProteinUnderground.World
@@ -12,11 +13,40 @@ namespace ProteinUnderground.World
         FlexPose reply;
         float replyUntil;
         NavMeshAgent pausedAgent;
+        bool greeting, replying, greetedNearby;
+        float greetAfter;
+
+        // Called on the host at the existing half-second buyer update. One greeting per encounter.
+        void CheckRecognition(SalesDirector sales, int key, double now)
+        {
+            if (!rig || replying || Indoors || BusyCustomer
+                || !TryGetComponent<NetworkObject>(out var body) || !body.IsSpawned) return;
+            var memory = sales.MemoryOf(key);
+            bool friendly = memory.Friendly(now);
+            if (!friendly && !memory.Upset(now)) return;
+            bool nearby = false;
+            foreach (var client in sales.NetworkManager.ConnectedClientsList)
+            {
+                var player = client.PlayerObject;
+                if (!player) continue;
+                var delta = player.transform.position - transform.position;
+                if (delta.sqrMagnitude > 100) continue;
+                nearby = true;
+                if (greetedNearby || Time.time < greetAfter || delta.sqrMagnitude > 25 || Vector3.Dot(rig.NpcFacing, delta.normalized) < .35f
+                    || !player.TryGetComponent<PlayerIdentity>(out var identity) || identity.Pose != FlexPose.Relaxed) continue;
+                var eye = transform.position + Vector3.up * (1.45f * height);
+                if (Physics.Linecast(eye, player.transform.position + Vector3.up * 1.45f, out var hit,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(player.transform)) continue;
+                identity.ServerRecognizedBy(body, friendly);
+                return;
+            }
+            if (!nearby) greetedNearby = false;
+        }
 
         bool Indoors => TryGetComponent<CitizenNpc>(out var citizen) && citizen.AtDoor;
 
         bool BusyCustomer => TryGetComponent<CustomerNpc>(out var customer)
-            && (customer.IsRaging || Runners.RunnerDirector.IsEmployed(customer.CustomerIndex));
+            && (customer.InsideHome || customer.Answering || customer.IsRaging || Runners.RunnerDirector.IsEmployed(customer.CustomerIndex));
 
         // The host picks a single visible civilian, favouring the person the player is aiming at.
         internal static ModularNpc Listener(Transform source)
@@ -26,7 +56,7 @@ namespace ProteinUnderground.World
             var eye = source.position + Vector3.up*1.55f;
             foreach (var npc in FindObjectsByType<ModularNpc>())
             {
-                if (!npc.isActiveAndEnabled || !npc.rig || npc.audience ||
+                if (!npc.isActiveAndEnabled || !npc.rig || (npc.replying && !npc.greeting) ||
                     npc.appearance.hat == NpcAppearance.Hat.Officer || npc.TryGetComponent<Law.OfficerNpc>(out _)) continue;
                 var point = npc.transform.position + Vector3.up*(1.44f*npc.height - (npc.seated ? .31f : 0));
                 var delta = point-eye;
@@ -43,8 +73,12 @@ namespace ProteinUnderground.World
             return best;
         }
 
-        internal void Respond(Transform source, FlexPose pose, bool host)
+        internal void Respond(Transform source, FlexPose pose, bool host, bool unsolicited)
         {
+            greeting = unsolicited;
+            replying = true;
+            greetedNearby = true;
+            greetAfter = Time.time + (unsolicited ? 15f : 5f);
             audience = source;
             reply = pose;
             replyUntil = Time.time + ReplyDuration;
@@ -58,7 +92,7 @@ namespace ProteinUnderground.World
 
         void UpdateReply()
         {
-            if (reply == FlexPose.Relaxed) return;
+            if (!replying) return;
             if (!audience || !rig || Time.time >= replyUntil || BusyCustomer)
             {
                 FinishReply();
@@ -66,14 +100,15 @@ namespace ProteinUnderground.World
             }
             rig.ReplyTo = audience;
             rig.Pose = reply;
-            rig.GestureScowl = reply == FlexPose.FlipOff;
+            rig.GestureScowl = reply == FlexPose.FlipOff || (greeting && reply == FlexPose.Relaxed);
         }
 
         void FinishReply()
         {
-            if (reply == FlexPose.Relaxed) return;
+            if (!replying) return;
             if (pausedAgent && pausedAgent.isActiveAndEnabled && pausedAgent.isOnNavMesh)
                 pausedAgent.isStopped = false;
+            replying = false;
             pausedAgent = null;
             audience = null;
             reply = FlexPose.Relaxed;

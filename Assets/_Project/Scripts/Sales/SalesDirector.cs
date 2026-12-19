@@ -170,15 +170,18 @@ namespace ProteinUnderground.Sales
             m_Messages = new NetworkList<PhoneMessage>();
             m_CustomerStates = new NetworkList<CustomerState>();
             m_Growth = new NetworkList<BuyerGrowth>();
+            m_Memories = new NetworkList<NpcMemory>();
             m_ListPrices = new NetworkList<int>();
         }
 
         public override void OnNetworkSpawn()
         {
             Instance = this;
+            FindHomes();
             m_Orders.OnListChanged += OnOrdersChanged;
             m_Messages.OnListChanged += OnMessagesChanged;
             m_CustomerStates.OnListChanged += OnCustomersChanged;
+            m_Memories.OnListChanged += OnMemoryChanged;
             m_Listed.OnValueChanged += OnListedChanged;
             m_ListPrices.OnListChanged += OnListPricesChanged;
             if (IsServer)
@@ -187,9 +190,11 @@ namespace ProteinUnderground.Sales
 
         public override void OnNetworkDespawn()
         {
+            ClearHomes();
             m_Orders.OnListChanged -= OnOrdersChanged;
             m_Messages.OnListChanged -= OnMessagesChanged;
             m_CustomerStates.OnListChanged -= OnCustomersChanged;
+            m_Memories.OnListChanged -= OnMemoryChanged;
             m_Listed.OnValueChanged -= OnListedChanged;
             m_ListPrices.OnListChanged -= OnListPricesChanged;
         }
@@ -203,7 +208,11 @@ namespace ProteinUnderground.Sales
             base.OnDestroy();
         }
 
-        void OnOrdersChanged(NetworkListEvent<Order> e) => Changed?.Invoke();
+        void OnOrdersChanged(NetworkListEvent<Order> e)
+        {
+            foreach (var home in m_Homes.Values) home.Refresh(this);
+            Changed?.Invoke();
+        }
         void OnCustomersChanged(NetworkListEvent<CustomerState> e) => Changed?.Invoke();
 
         void OnMessagesChanged(NetworkListEvent<PhoneMessage> e)
@@ -247,9 +256,13 @@ namespace ProteinUnderground.Sales
         }
 
         // Preserve saved spot indices. Only the choice of new destinations is gated.
-        int ChooseMeetingSpot()
+        int ChooseMeetingSpot(int customer = -1)
         {
-            if (m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance) return -1;
+            if (m_Spots.Length == 0 || UnityEngine.Random.value < m_DoorMeetingChance)
+            {
+                if (customer < 0) return -1;
+                if (m_Homes.TryGetValue(customer, out var home) && home.Available) return Order.DeliverySpot;
+            }
             int count = 0;
             foreach (var spot in m_Spots)
                 if (spot && spot.Available) count++;
@@ -262,6 +275,7 @@ namespace ProteinUnderground.Sales
 
         public Vector3 SpotPosition(in Order order)
         {
+            if (DeliveryHome(order, out var home)) return home.Step;
             if (order.SpotIndex >= 0 && order.SpotIndex < m_Spots.Length && m_Spots[order.SpotIndex] != null)
                 return m_Spots[order.SpotIndex].transform.position;
             var customer = m_Roster.Get(order.CustomerIndex);
@@ -270,10 +284,11 @@ namespace ProteinUnderground.Sales
 
         public string SpotName(in Order order)
         {
+            if (DeliveryHome(order, out var home)) return home.Address;
             if (order.SpotIndex >= 0 && order.SpotIndex < m_Spots.Length && m_Spots[order.SpotIndex] != null)
                 return m_Spots[order.SpotIndex].DisplayName;
             var customer = m_Roster.Get(order.CustomerIndex);
-            return customer != null ? $"{customer.DisplayName}'s front door" : "their door";
+            return customer != null ? $"{customer.DisplayName}'s hangout" : "their hangout";
         }
 
         int FindOrderIndex(int id)
@@ -365,6 +380,7 @@ namespace ProteinUnderground.Sales
             if (!SalesRules.TryCompleteDeal(ref order, slots, now, backpack.SpoilRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
             ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, extra.PricePercent, ref outcome);
+            ApplyDeliveryTip(order, ref outcome);
             outcome.LoyaltyDelta = Powder.AdditiveRules.Loyalty(outcome.LoyaltyDelta, extra);
             if (dose < order.Dust)
                 outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta); // not what they asked for
@@ -393,9 +409,12 @@ namespace ProteinUnderground.Sales
             customerState.Deals++;
             m_CustomerStates[order.CustomerIndex] = customerState;
             ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
+            ServerRemember(order.CustomerIndex, outcome.Late ? Encounter.Late : order.IsDelivery ? Encounter.Delivery : Encounter.OnTime, order.ProductIndex);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
+
+            if (order.IsDelivery) CheckNeighbours(sender, playerPosition);
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
             if (Law.HeatDirector.Instance != null)
@@ -433,6 +452,7 @@ namespace ProteinUnderground.Sales
             m_Messages.Clear();
             m_CustomerStates.Clear();
             m_Growth.Clear();
+            m_Memories.Clear();
             m_LastGrowthTick = double.NaN;
             m_NextSpecialAt = now;
             m_ListPrices.Clear();
@@ -471,6 +491,7 @@ namespace ProteinUnderground.Sales
                 if (!order.IsOpen || !SalesRules.Expire(ref order, now, m_Settings))
                     continue;
                 m_Orders[i] = order;
+                if (order.State == OrderState.Missed) ServerRemember(order.CustomerIndex, Encounter.Missed);
                 ServerChangeLoyalty(order.CustomerIndex, SalesRules.LoyaltyChangeFor(order, m_Settings));
                 ServerAddMessage(order.CustomerIndex, order.State == OrderState.Missed ? MessageKind.Missed : MessageKind.Ignored, order.Id, 0);
                 if (order.State == OrderState.Missed && order.Dust > 0)
@@ -512,7 +533,7 @@ namespace ProteinUnderground.Sales
                     continue;
                 if (!GetCustomerState(c).Known || (!story && now < m_NextOrderAt[c]) || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c))
                     continue;
-                var spot = ChooseMeetingSpot();
+                var spot = ChooseMeetingSpot(story ? -1 : c);
                 var id = m_LastOrderId.Value + 1;
                 if (!SalesRules.TryCreateOrder(id, c, m_Roster.Get(c), GameState.Instance.Catalog, now, spot, m_Settings,
                         UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, UnityEngine.Random.value, out var order,
@@ -705,6 +726,8 @@ namespace ProteinUnderground.Sales
             if (state == null || s == null || !targetRef.TryGet(out var targetObject))
                 return OfferOutcome.Invalid;
             var target = targetObject.GetComponent<IOfferTarget>();
+            if (target is CustomerNpc customerNpc && (customerNpc.InsideHome || customerNpc.Answering))
+                return OfferOutcome.Invalid;
             var product = state.Catalog.Get(productIndex);
             if (target == null || product == null || product.BaseSellPrice <= 0 || quantity < 1 || quantity > s.MaxQuantity)
                 return OfferOutcome.Invalid;
@@ -733,6 +756,8 @@ namespace ProteinUnderground.Sales
                 return OfferOutcome.MissingStock;
 
             var facts = target.ServerOfferTarget(product, productIndex);
+            var buyerKey = BuyerKey(target);
+            if (buyerKey.HasValue) facts.Relationship = MemoryOf(buyerKey.Value).TradeModifier(now);
             if (!facts.IsOfficer)
                 facts.RegimeLoyalty *= Regime.RegimeDirector.PosterLoyaltyFactor; // crew posters make the street think twice
             liked = facts.Likes;
@@ -803,6 +828,14 @@ namespace ProteinUnderground.Sales
                         lawDirector.ServerStartSearch(heat, officerNpc, Law.SearchKind.Patrol);
                     break;
             }
+            if (buyerKey.HasValue)
+                ServerRemember(buyerKey.Value, outcome switch
+                {
+                    OfferOutcome.Bought => tier == PriceTier.Greedy ? Encounter.GreedySale : Encounter.StreetSale,
+                    OfferOutcome.DeclinedAnnoyed => Encounter.Annoyed,
+                    OfferOutcome.Reported => Encounter.Reported,
+                    _ => Encounter.None
+                }, productIndex);
             return outcome;
         }
 
@@ -924,6 +957,8 @@ namespace ProteinUnderground.Sales
             var spot = SpotPosition(order);
             var distance = Vector2.Distance(new Vector2(runnerPosition.x, runnerPosition.z), new Vector2(spot.x, spot.z));
             var npc = CustomerNpc.Find(order.CustomerIndex);
+            if (npc && distance <= m_Settings.MeetingRadius && now >= order.WindowStart && DeliveryHome(order, out _))
+                npc.ServerRing(order);
             var result = SalesRules.ValidateDeal(order, now, m_Settings, distance, npc != null && npc.IsAtMeetingFor(order.Id), carried,
                 state.Catalog);
             if (result != DealResult.Ok)
@@ -935,6 +970,7 @@ namespace ProteinUnderground.Sales
             if (!SalesRules.TryCompleteDeal(ref order, carried, now, Spoilage.NormalRate, state.Catalog, m_Settings, out var outcome))
                 return DealResult.MissingStock;
             ApplyPowder(state.Catalog.Get(order.ProductIndex), order, grade, extra.PricePercent, ref outcome);
+            ApplyDeliveryTip(order, ref outcome);
             outcome.LoyaltyDelta = Powder.AdditiveRules.Loyalty(outcome.LoyaltyDelta, extra);
             if (dose < order.Dust)
                 outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta);
@@ -949,6 +985,7 @@ namespace ProteinUnderground.Sales
             customerState.Deals++;
             m_CustomerStates[order.CustomerIndex] = customerState;
             ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
+            ServerRemember(order.CustomerIndex, outcome.Late ? Encounter.Late : order.IsDelivery ? Encounter.Delivery : Encounter.OnTime, order.ProductIndex);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);

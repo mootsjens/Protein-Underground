@@ -20,6 +20,7 @@ namespace ProteinUnderground.Audio
         public static float DefaultFor(AudioBus bus) => bus switch
         {
             AudioBus.Music => 0.6f,
+            AudioBus.Ambience => 0.5f,
             _ => 0.8f,
         };
 
@@ -61,6 +62,7 @@ namespace ProteinUnderground.Audio
             AudioBus.Sfx => "SfxVolume",
             AudioBus.Ui => "UiVolume",
             AudioBus.Voice => "VoiceVolume",
+            AudioBus.Ambience => "AmbienceVolume",
             _ => "MasterVolume",
         };
 

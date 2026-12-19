@@ -32,6 +32,7 @@ MonoBehaviour:
   HaggleTolerance: 0.7
   RegimeLoyalty: 0.05
   HomePosition: {x: -6, y: 0, z: 40}
+  HomeAddress: 2 Maple Avenue
   KnownAtStart: 1
   Referrals:
   - Customer: {fileID: 11400000, guid: 3e2b3a39c757ae84d80f15e1862bea45, type: 2}

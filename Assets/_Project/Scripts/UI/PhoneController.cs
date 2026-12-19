@@ -253,7 +253,12 @@ namespace ProteinUnderground.UI
             {
                 m_PhoneClock.text = SalesText.Clock(state.Now);
                 if (m_Tab == Tab.Home && m_Scroll.Q<Label>("homeClock") is Label homeClock)
+                {
                     homeClock.text = m_PhoneClock.text;
+                    int period = World.Weather.Period(state.Now);
+                    if (period != m_ForecastPeriod && m_Forecast != null)
+                        m_Forecast.text = World.Weather.Outlook(m_ForecastPeriod = period);
+                }
                 if (m_Dirty && !Typing)
                     RebuildPanel(director, state);
                 if (m_Tab == Tab.Map)
@@ -1039,7 +1044,11 @@ namespace ProteinUnderground.UI
                         AddAskRow(card, director, order);
                     break;
                 case OrderState.Accepted:
-                    status.text = $"ON · ${order.TotalPrice}{(order.IsSpecial ? $" + ${order.Bonus} if on time" : string.Empty)} · {director.SpotName(order)} · {SalesText.Window(order)}";
+                    var destination = director.SpotName(order);
+                    var incentive = order.IsDelivery
+                        ? $" + ${SalesRules.DeliveryTip(order, destination)} on time · Ring bell"
+                        : order.IsSpecial ? $" + ${order.Bonus} if on time" : string.Empty;
+                    status.text = $"ON · ${order.TotalPrice}{incentive} · {destination} · {SalesText.Window(order)}";
                     var row = new VisualElement();
                     row.AddToClassList("order-buttons");
                     var active = Waypoint.Active && Waypoint.OrderId == order.Id;
@@ -1475,6 +1484,13 @@ namespace ProteinUnderground.UI
                 label.AddToClassList("loyalty-label");
                 row.Add(label);
                 box.Add(row);
+                var memory = director.MemoryOf(i);
+                if (memory.Last != Encounter.None && GameState.Instance)
+                {
+                    var note = new Label(SalesDirector.MemoryLine(memory, GameState.Instance));
+                    note.AddToClassList("contact-bio");
+                    box.Add(note);
+                }
                 var wants = director.WantedDust(i);
                 if (wants > 0)
                 {
@@ -1565,6 +1581,9 @@ namespace ProteinUnderground.UI
             }
         }
 
+        Label m_Forecast;
+        int m_ForecastPeriod;
+
         void BuildHome(SalesDirector director, GameState state)
         {
             var clock = new Label(SalesText.Clock(state.Now)) { name = "homeClock" };
@@ -1573,6 +1592,12 @@ namespace ProteinUnderground.UI
             var day = new Label($"Day {state.Day}  ·  ${state.Cash} in the crew pot");
             day.AddToClassList("home-date");
             m_Scroll.Add(day);
+            day.style.marginBottom = 3;
+            m_ForecastPeriod = World.Weather.Period(state.Now);
+            m_Forecast = new Label(World.Weather.Outlook(m_ForecastPeriod));
+            m_Forecast.AddToClassList("home-date");
+            m_Forecast.style.marginBottom = 10;
+            m_Scroll.Add(m_Forecast);
 
             var unread = PhoneThreads.TotalUnread(BuildThreads(director, out _, out _));
             var pending = 0;

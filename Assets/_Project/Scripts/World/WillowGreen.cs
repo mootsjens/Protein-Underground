@@ -10,8 +10,6 @@ namespace ProteinUnderground.World
             Gravel=0xDFC095, Moss=0x396F47, Leaf=0x689840, Lake=0x439FAE;
         static readonly int[] Sides={-1,1};
         public Material lettering;
-        DayNightLighting clock;
-        readonly System.Collections.Generic.List<Light> lights=new();
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
         public void Rebuild()=>RebuildModel();
 
@@ -24,8 +22,7 @@ namespace ProteinUnderground.World
 
         protected override void Sculpt()
         {
-            lights.Clear();
-            clock=FindAnyObjectByType<DayNightLighting>();
+            m.WindowGlass(0xFFE3A0, 0);
             Street();
             Welcome();
             m.Batch("West street and garden paths");
@@ -185,22 +182,7 @@ namespace ProteinUnderground.World
             m.Oval(p+Vector3.up*3.42f,Vector3.one*.33f,0xFFE3A0,16);
             m.Box(p+Vector3.up*3.13f,new(.52f,.14f,.52f),Pine);
             Block(p+Vector3.up*1.6f,new(.2f,3.2f,.2f));
-            if (!Application.isPlaying) return;
-            var go=new GameObject("Park lamp"){hideFlags=HideFlags.DontSave};
-            go.transform.SetParent(model,false);
-            go.transform.localPosition=p+Vector3.up*3.06f;
-            var lamp=go.AddComponent<Light>();
-            lamp.range=9;
-            lamp.intensity=4;
-            lamp.color=new(1,.77f,.49f);
-            lamp.enabled=clock && clock.LampsOn;
-            lights.Add(lamp);
-        }
-
-        void Update()
-        {
-            if (!clock || lights.Count==0 || lights[0].enabled==clock.LampsOn) return;
-            foreach(var lamp in lights) lamp.enabled=clock.LampsOn;
+            m.StreetLight(p + Vector3.up * 3.06f);
         }
 
         void Welcome()

@@ -32,6 +32,17 @@ namespace ProteinUnderground.Sales
     /// </summary>
     public static class SalesRules
     {
+        public static bool DeliveryAvailable(string address, bool mapleOpen, bool crownOpen) =>
+            !string.IsNullOrEmpty(address) && (address.Contains(" Willow ") ||
+                (mapleOpen && address.Contains(" Maple ")) || (crownOpen && address.Contains(" Crown ")));
+
+        public static int DeliveryTip(in Order order, string address, bool late = false)
+        {
+            if (!order.IsDelivery || late || order.Price <= 0 || !DeliveryAvailable(address, true, true)) return 0;
+            int percent = address.Contains(" Crown ") ? 25 : address.Contains(" Maple ") ? 15 : 10;
+            return System.Math.Max(1, (order.Price * percent + 50) / 100);
+        }
+
         public const int MaxLoyalty = 100;
 
         public static double Hours(float hours) => hours / 24.0;
@@ -181,10 +192,10 @@ namespace ProteinUnderground.Sales
             return false;
         }
 
-        /// <summary>The customer heads out or waits at the spot from shortly before the window until the grace runs out.</summary>
+        /// <summary>Head home on acceptance to allow for the walk across town. Street meetings keep their shorter lead time.</summary>
         public static bool CustomerShouldBeAtMeeting(in Order order, double now, SalesSettings s) =>
             order.State == OrderState.Accepted
-            && now >= order.WindowStart - Hours(s.TravelLeadHours)
+            && (order.IsDelivery || now >= order.WindowStart - Hours(s.TravelLeadHours))
             && now <= order.WindowEnd + Hours(s.LateGraceHours);
 
         // ---------------------------------------------------------------- deals

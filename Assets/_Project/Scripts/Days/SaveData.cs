@@ -30,9 +30,10 @@ namespace ProteinUnderground.Days
         /// older saves start with none of it.
         /// 19: crew posters: which billboards the crew pasted over and when the painters come; older saves have none up.
         /// 20: steroids: how far the crew is into the old book's story (the lab itself is an upgrade like any other).
+        /// Version 21 adds the crew's relationship and recent encounters with each buyer.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 20;
+        public const int CurrentVersion = 21;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -42,6 +43,7 @@ namespace ProteinUnderground.Days
         public List<PlayerSave> Players = new List<PlayerSave>();
         public List<StackSave> Fridge = new List<StackSave>();
         public List<CustomerSave> Customers = new List<CustomerSave>();
+        public List<Sales.NpcMemory> Memories = new List<Sales.NpcMemory>();
         public List<Sales.BuyerGrowth> BuyerGrowth = new List<Sales.BuyerGrowth>();
         public List<int> VendorTrust = new List<int>();
         /// <summary>Unused since 0.1.3 (covers are backpack items now); kept so older saves still load.</summary>

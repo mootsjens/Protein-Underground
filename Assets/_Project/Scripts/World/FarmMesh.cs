@@ -224,6 +224,51 @@ namespace ProteinUnderground.World
             return go.transform;
         }
 
-        public void Finish() => palette.Apply(false, true);
+        List<Light> lamps;
+
+        public void StreetLight(Vector3 position)
+        {
+            if (!Application.isPlaying) return;
+            var go = new GameObject("Streetlight") { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = position;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 9;
+            light.color = new Color(1,.78f,.48f);
+            light.intensity = 5.5f;
+            light.enabled = false;
+            lamps ??= new List<Light>();
+            lamps.Add(light);
+        }
+
+        int glass, reflection;
+
+        // Opt in only for buildings and lamp globes. A second palette masks the existing panes on the batched mesh.
+        public void WindowGlass(int pane, int highlight)
+        {
+            glass = pane;
+            reflection = highlight;
+        }
+
+        public void Finish()
+        {
+            palette.Apply(false, true);
+            if (!Application.isPlaying || glass == 0 || !swatches.ContainsKey(glass)) return;
+            var mask = new Texture2D(palette.width, 1, TextureFormat.RGBA32, false, true)
+            {
+                name = "Window mask", filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave
+            };
+            var pixels = new Color[palette.width];
+            pixels[(int)(swatches[glass] * palette.width)] = Color.white;
+            if (reflection != 0 && swatches.TryGetValue(reflection, out var highlight))
+                pixels[(int)(highlight * palette.width)] = new Color(.78f,.7f,.57f);
+            mask.SetPixels(pixels);
+            mask.Apply(false, true);
+            owned.Add(mask);
+            paint.EnableKeyword("_EMISSION");
+            paint.SetTexture("_EmissionMap", mask);
+            root.gameObject.AddComponent<WindowLights>().Bind(paint, lamps);
+        }
     }
 }

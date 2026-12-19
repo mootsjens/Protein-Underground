@@ -17,7 +17,7 @@ namespace ProteinUnderground.Audio
     /// summary, broadcasts) and decides locally what to play. Each sound goes to its bus's mixer group when the
     /// GameMixer exists; without one, the bus volumes are applied to the sources directly.
     /// </summary>
-    public class GameAudio : MonoBehaviour
+    public partial class GameAudio : MonoBehaviour
     {
         const int k_PoolSize = 12;
         const float k_QuietAfterJoinSeconds = 2f;
@@ -81,10 +81,15 @@ namespace ProteinUnderground.Audio
             DisguiseDirector.RequestAnswered -= OnCoverAnswer;
             PlayerMuscle.Answered -= OnMuscleAnswer;
             SetState(null);
+            StopAmbience();
         }
+
+        AudioClip m_Chime;
 
         void OnDestroy()
         {
+            if (m_Chime) Destroy(m_Chime);
+            if (m_AmbientClip) Destroy(m_AmbientClip);
             if (Instance == this)
                 Instance = null;
         }
@@ -102,6 +107,7 @@ namespace ProteinUnderground.Audio
             var state = GameState.Instance != null && GameState.Instance.IsSpawned ? GameState.Instance : null;
             if (state != m_State)
                 SetState(state);
+            UpdateAmbience();
             if (m_State == null)
             {
                 m_WasSearched = m_WasJailed = m_HaveCurfew = false;
@@ -147,6 +153,17 @@ namespace ProteinUnderground.Audio
         void PlayInternal(SoundId id, Vector3? position)
         {
             var entry = m_Bank != null ? m_Bank.Find(id) : null;
+            if (id == SoundId.Doorbell && m_Bank && (entry == null || !entry.Clip))
+            {
+                if (!m_Chime)
+                {
+                    var samples = SoundSynth.Generate(id);
+                    m_Chime = AudioClip.Create("Doorbell", samples.Length, 1, SoundSynth.SampleRate, false);
+                    m_Chime.SetData(samples, 0);
+                }
+                entry = SoundBank.Default(id);
+                entry.Clip = m_Chime;
+            }
             if (entry == null || entry.Clip == null)
                 return;
             if (m_LastPlayed.TryGetValue(id, out var last) && Time.unscaledTime - last < entry.MinInterval)
@@ -268,6 +285,8 @@ namespace ProteinUnderground.Audio
             {
                 foreach (AudioBus bus in System.Enum.GetValues(typeof(AudioBus)))
                 {
+                    // The procedural stream applies its own master and ambience gains.
+                    if (bus == AudioBus.Ambience) continue;
                     if (!m_Mixer.SetFloat(AudioVolumes.ParameterName(bus), AudioVolumes.ToDecibels(AudioVolumes.Get(bus))))
                     {
                         Debug.LogWarning($"[GameAudio] GameMixer has no exposed parameter '{AudioVolumes.ParameterName(bus)}'. " +

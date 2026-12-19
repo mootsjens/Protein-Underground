@@ -165,6 +165,12 @@ namespace ProteinUnderground.Law
 
         void OnModeChanged(OfficerMode previous, OfficerMode current)
         {
+            if (IsServer && previous == OfficerMode.Chase && current != OfficerMode.Chase)
+            {
+                SetTackle(TacklePhase.None);
+                m_Pursued.Value = ulong.MaxValue;
+                m_Escape.Value = 0;
+            }
             if (IsServer && current is not (OfficerMode.Chase or OfficerMode.Search))
                 m_Provoked.Value = false;
             ApplyTag();
@@ -238,7 +244,6 @@ namespace ProteinUnderground.Law
                 best = distance;
             }
             if (!nearest) return false;
-            nearest.ReleasePatrol();
             nearest.SetAlert(1f);
             nearest.StartPlayerChase(player);
             nearest.m_Provoked.Value = true;
@@ -268,7 +273,8 @@ namespace ProteinUnderground.Law
 
         void Update()
         {
-            SetScowl(IsSpawned && m_Provoked.Value);
+            if (IsSpawned) UpdateTackle();
+            SetScowl(IsSpawned && (m_Provoked.Value || Tackling));
             if (IsSpawned && Mode == OfficerMode.Down)
             {
                 double now = NetworkManager.ServerTime.Time;
@@ -298,6 +304,12 @@ namespace ProteinUnderground.Law
                     m_Indicator.text = "SEARCHING";
                     m_Indicator.color = new Color(1f, 0.85f, 0.3f);
                     ShowAlertIcon(true, new Color(1f, 0.55f, 0.15f), 1.1f, true);
+                }
+                else if (LookingForPlayer)
+                {
+                    m_Indicator.text = "?";
+                    m_Indicator.color = new Color(1f, .75f, .15f);
+                    ShowAlertIcon(true, m_Indicator.color, 1f, true);
                 }
                 else if (mode == OfficerMode.Chase || alert >= 0.999f)
                 {
@@ -537,7 +549,7 @@ namespace ProteinUnderground.Law
                     director.ServerAddHeat(player, (handing ? settings.HandoverSeenHeatPerSecond
                         : wrapping ? settings.WrapSeenHeatPerSecond : settings.ContrabandSeenHeatPerSecond) * dt);
                 // A full bar (for example from seeing a deal) sends the officer over even if it is fading.
-                if (before >= 1f)
+                if (before >= 1f || (seesPlayer && OtherPursuer(player)))
                     suspicion = 1f;
                 if (suspicion > highest && !player.IsBusy)
                 {
@@ -581,14 +593,6 @@ namespace ProteinUnderground.Law
                 m_ChaseStartedAt = Time.time;
                 m_Mode.Value = OfficerMode.Chase;
             }
-        }
-
-        void StartPlayerChase(PlayerHeat player)
-        {
-            m_Target = player;
-            m_RunnerTarget = -1;
-            m_ChaseStartedAt = Time.time;
-            m_Mode.Value = OfficerMode.Chase;
         }
 
         void ChaseRunner(HeatSettings settings)
@@ -642,49 +646,10 @@ namespace ProteinUnderground.Law
             Face(position);
         }
 
-        void Chase(HeatDirector director, HeatSettings settings)
-        {
-            if (m_RunnerTarget >= 0)
-            {
-                ChaseRunner(settings);
-                return;
-            }
-            if (m_Target == null || !m_Target.IsSpawned || m_Target.IsJailed)
-            {
-                StopChase();
-                return;
-            }
-            if (m_Target.IsSearched)
-                return; // someone else got there first; wait
-            var days = Days.DayDirector.Instance;
-            if (days != null && days.IsSafe(m_Target.transform.position))
-            {
-                // Made it home (or into the jail): officers do not barge into the garage.
-                m_Suspicion[m_Target.OwnerClientId] = 0f;
-                StopChase();
-                return;
-            }
-            if (Time.time - m_ChaseStartedAt > settings.ChaseGiveUpSeconds)
-            {
-                director.ServerReportFled(m_Target);
-                m_Suspicion[m_Target.OwnerClientId] = 0.5f;
-                StopChase();
-                return;
-            }
-            var targetPosition = m_Target.transform.position;
-            if (FlatDistance(transform.position, targetPosition) <= settings.SearchDistance && ClearViewOf(m_Target))
-            {
-                if (m_Agent.hasPath)
-                    m_Agent.ResetPath();
-                director.ServerStartSearch(m_Target, this,
-                    m_Witnessed.Contains(m_Target.OwnerClientId) ? SearchKind.Witnessed : SearchKind.Patrol);
-                return;
-            }
-            GoTo(targetPosition, 0.3f);
-        }
-
         void StopChase()
         {
+            if (m_Agent.isOnNavMesh) m_Agent.ResetPath();
+            SetAlert(0f);
             m_Target = null;
             m_RunnerTarget = -1;
             m_Mode.Value = m_Post ? OfficerMode.Post : OfficerMode.Patrol;

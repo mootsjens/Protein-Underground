@@ -34,6 +34,7 @@ namespace ProteinUnderground.World
 
         protected override void Sculpt()
         {
+            m.WindowGlass(0xFFDA79, 0);
             Boundary(new(35,1.9f,23.5f),new(70.6f,3.8f,.68f));
             Boundary(new(35,1.9f,-23.5f),new(70.6f,3.8f,.68f));
             Boundary(new(70,1.9f,0),new(.68f,3.8f,47));
@@ -54,6 +55,7 @@ namespace ProteinUnderground.World
                     for(int j=0;j<3;j++)
                         m.Oval(p+Vector3.up*(3.4f+j*1.33f),new(1.75f-j*.34f,1.43f,1.75f-j*.34f),j%2==0?0x468155:0x659748,14);
                     var lamp=new Vector3(x,0,s*4.17f);
+                    m.StreetLight(lamp + Vector3.up * 3.1f);
                     m.Tube(Ink,.093f,lamp,lamp+Vector3.up*3.37f);
                     m.Box(lamp+Vector3.up*.4f,new(.39f,.8f,.39f),Pine);
                     m.Oval(lamp+Vector3.up*3.49f,Vector3.one*.37f,0xFFDA79,16);

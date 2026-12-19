@@ -145,7 +145,7 @@ namespace ProteinUnderground.Sales
 
         public bool CanInteract => IsSpawned && !Indoors && SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null;
 
-        public string InteractionText => $"Offer {OfferName} something";
+        public string InteractionText => $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
 
         public void Interact() => StreetOffer.Open(this);
     }

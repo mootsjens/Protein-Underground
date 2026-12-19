@@ -86,9 +86,17 @@ namespace ProteinUnderground.Law
         public float ExtraOfficerHeat = 40f;
         public float PatrolSpeed = 2f;
         public float ChaseSpeed = 4.2f;
-        [Tooltip("Real seconds an officer chases before giving up.")]
+        [Tooltip("Real seconds before giving up on a hired runner. Player chases depend on sight.")]
         public float ChaseGiveUpSeconds = 25f;
         public float SearchDistance = 2.6f;
+
+        [Header("Player pursuit")]
+        [Min(1f)] public float PursuitSpeed = 6.25f;
+        [Min(1f)] public float HotPursuitSpeed = 7.1f;
+        [Min(0f)] public float ReactionSeconds = 1.25f;
+        [Min(.5f)] public float CatchDistance = 1.65f;
+        [Min(1f)] public float LoseSightSeconds = 7f;
+        [Min(0f)] public float ExtraSearchSeconds = 5f;
         [Tooltip("Real seconds a search takes.")]
         public float SearchSeconds = 3.5f;
 

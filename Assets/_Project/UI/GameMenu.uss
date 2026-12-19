@@ -338,7 +338,7 @@
 .volume-row {
     flex-direction: row;
     align-items: center;
-    height: 30px;
+    height: 25px;
 }
 
 .volume-name {
