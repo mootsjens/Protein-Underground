@@ -31,9 +31,15 @@ namespace ProteinUnderground.Days
         /// 19: crew posters: which billboards the crew pasted over and when the painters come; older saves have none up.
         /// 20: steroids: how far the crew is into the old book's story (the lab itself is an upgrade like any other).
         /// Version 21 adds the crew's relationship and recent encounters with each buyer.
+        /// 22: autosave (mid-day saves): where each player stood, whether they left mid-search or mid-chase, and every accepted order
+        /// (not only special ones) with its Pump Dust and peptides. Older saves have no positions, so everyone wakes at their spawn.
+        /// 23: why the Ministry enacted each active decree (in the same order as ActiveDecrees); older saves get a quiet reason.
+        /// 24: the last day each active decree is in force (0: until pushed out), for decrees with a set length.
+        /// 25: snitch boxes and block wardens: tips waiting in boxes, smashed boxes, and paid-off wardens.
+        /// 26: fighting back: how far the crew got with forcing out each active decree, and the town's resistance.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 21;
+        public const int CurrentVersion = 26;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -52,6 +58,20 @@ namespace ProteinUnderground.Days
 
         // The regime (version 2).
         public List<string> ActiveDecrees = new List<string>();
+        /// <summary>Version 23: the official reason for each active decree, in the same order.</summary>
+        public List<string> DecreeReasons = new List<string>();
+        /// <summary>Version 24: the last day each active decree is in force, in the same order (0: no end).</summary>
+        public List<int> DecreeEndDays = new List<int>();
+        /// <summary>Version 25: tips not yet collected by the Ministry.</summary>
+        public List<Sales.SnitchTip> SnitchTips = new List<Sales.SnitchTip>();
+        /// <summary>Version 25: when each smashed snitch box comes back (game time; 0 = up).</summary>
+        public List<double> SnitchBoxesDownUntil = new List<double>();
+        /// <summary>Version 25: block wardens who have been paid to look away, and until when.</summary>
+        public List<WardenBribeSave> WardenBribes = new List<WardenBribeSave>();
+        /// <summary>Version 26: repeal progress for each active decree, in the same order as ActiveDecrees.</summary>
+        public List<int> DecreeRepealProgress = new List<int>();
+        /// <summary>Version 26: resistance points (repeals, posters, smashed boxes): the regime's grip loosens as they grow.</summary>
+        public int Resistance;
         public string LastDecree = string.Empty;
         public Regime.TeamActivity Activity = new Regime.TeamActivity();
         public int ArrestsToday;
@@ -105,7 +125,8 @@ namespace ProteinUnderground.Days
         // Daily demand (0.1.25, version 14): the day's trend is drawn from the day and this, so a reloaded day keeps its trend.
         public int DemandSeed;
 
-        // Special orders (0.1.25, version 14): the accepted ones, and when the next may come.
+        // Special orders (0.1.25, version 14): the accepted ones, and when the next may come. Since version 22 this holds every
+        // accepted order still open, so a mid-day save keeps ordinary ones too.
         public List<SpecialOrderSave> SpecialOrders = new List<SpecialOrderSave>();
         public double NextSpecialOrderAt;
 
@@ -125,6 +146,13 @@ namespace ProteinUnderground.Days
 
     /// <summary>What's under a loose floorboard, and how many raids it has come through.</summary>
     [Serializable]
+    public class WardenBribeSave
+    {
+        public int Citizen;
+        public double Until;
+    }
+
+    [Serializable]
     public class StashSave
     {
         public int Survived;
@@ -141,6 +169,9 @@ namespace ProteinUnderground.Days
         public int Price;
         public int Bonus;
         public int Spot;
+        public int Dust;
+        public int Peptides;
+        public int PeptidePrice;
         public double CreatedAt;
         public double WindowStart;
         public double WindowEnd;
@@ -149,12 +180,14 @@ namespace ProteinUnderground.Days
         {
             Customer = o.CustomerIndex, Product = o.ProductIndex, Quantity = o.Quantity, Price = o.Price, Bonus = o.Bonus,
             Spot = o.SpotIndex, CreatedAt = o.CreatedAt, WindowStart = o.WindowStart, WindowEnd = o.WindowEnd,
+            Dust = o.Dust, Peptides = o.Peptides, PeptidePrice = o.PeptidePrice,
         };
 
         public Sales.Order ToOrder(int id) => new Sales.Order
         {
             Id = id, CustomerIndex = Customer, ProductIndex = Product, Quantity = Quantity, Price = Price, Bonus = Bonus,
             SpotIndex = Spot, CreatedAt = CreatedAt, WindowStart = WindowStart, WindowEnd = WindowEnd,
+            Dust = Dust, Peptides = Peptides, PeptidePrice = PeptidePrice,
             State = Sales.OrderState.Accepted, Countered = true,
         };
     }
@@ -195,6 +228,12 @@ namespace ProteinUnderground.Days
         public bool Toned;
         /// <summary>Hidden anger (steroids); older saves have none.</summary>
         public float Anger;
+        // Version 22: where they stood at a mid-day save, or when they left. False: they wake at their spawn point.
+        public bool HasPosition;
+        public Vector3 Position;
+        public float Yaw;
+        /// <summary>Left (or the host quit) while being searched or chased: they are arrested when they come back.</summary>
+        public bool FledArrest;
     }
 
     [Serializable]
@@ -306,6 +345,55 @@ namespace ProteinUnderground.Days
                     Swap(player?.Backpack);
             }
             return changed;
+        }
+
+        // ================================================================ autosave (version 22)
+
+        /// <summary>Game time (in days) of the next autosave after <paramref name="now"/>; never when the interval is 0 or less.</summary>
+        public static double NextAutosave(double now, float hours) =>
+            hours > 0f ? now + hours / 24.0 : double.PositiveInfinity;
+
+        /// <summary>
+        /// Whether an autosave has to wait: nobody may be searched or chased, and no raid may be on, or a reload would undo
+        /// the outcome. The save is tried again a moment later.
+        /// </summary>
+        public static bool AutosaveBlocked(bool anyoneSearched, bool anyoneChased, bool raidOn) =>
+            anyoneSearched || anyoneChased || raidOn;
+
+        /// <summary>Puts this player's state into the save, replacing an earlier entry with the same name.</summary>
+        public static void UpsertPlayer(SaveData data, PlayerSave player)
+        {
+            if (data == null || player == null || string.IsNullOrWhiteSpace(player.Name))
+                return;
+            data.Players ??= new List<PlayerSave>();
+            for (var i = 0; i < data.Players.Count; i++)
+            {
+                var other = data.Players[i];
+                if (other != null && string.Equals(other.Name?.Trim(), player.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    data.Players[i] = player;
+                    return;
+                }
+            }
+            data.Players.Add(player);
+        }
+
+        /// <summary>Where a returning player should appear: their saved spot, unless there is none, they are in a cell or on
+        /// their way there, or the spot is inside the jail.</summary>
+        public static bool TryRestorePosition(PlayerSave saved, Bounds jail, out Vector3 position, out float yaw)
+        {
+            position = default;
+            yaw = 0f;
+            if (saved == null || !saved.HasPosition || saved.Jailed || saved.FledArrest)
+                return false;
+            var p = saved.Position;
+            if (float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(p.z) || float.IsInfinity(p.x) || float.IsInfinity(p.y) || float.IsInfinity(p.z))
+                return false;
+            if (jail.Contains(p + Vector3.up * 0.5f))
+                return false;
+            position = p;
+            yaw = saved.Yaw;
+            return true;
         }
 
         public static string ToJson(SaveData data) => JsonUtility.ToJson(data, true);

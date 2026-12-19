@@ -125,6 +125,16 @@ namespace ProteinUnderground.Law
         [Min(1)] public int LooseWrapperThreshold = 8;
         [Tooltip("Heat for being searched with that many empty wrappers.")]
         [Min(0f)] public float LooseWrapperHeat = 4f;
+        [Header("Public order (Walk, Don't Run Act and Assembly Limit)")]
+        [Tooltip("Heat when an officer sees a player break a public-order decree.")]
+        [Min(0f)] public float PublicOrderHeat = 6f;
+        [Tooltip("How much that officer's suspicion of the player grows.")]
+        [Range(0f, 1f)] public float PublicOrderSuspicion = 0.35f;
+        [Tooltip("Real seconds before the same player can be caught breaking it again.")]
+        [Min(0f)] public float PublicOrderCooldownSeconds = 20f;
+        [Tooltip("Players this close together (metres) count as one gathering.")]
+        [Min(0.5f)] public float AssemblyRadius = 4f;
+
         public string[] LooseWrapperLines =
         {
             "That's a lot of tofu boxes for one person.",

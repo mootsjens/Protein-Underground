@@ -216,6 +216,9 @@ namespace ProteinUnderground.Law
             return hit.distance >= distance - 0.6f || hit.transform.IsChildOf(transform);
         }
 
+        /// <summary>Host: whether this officer can see the player now (heat-scaled range, walls block).</summary>
+        public bool ServerSees(PlayerHeat player) => player != null && CanSeePlayer(player);
+
         internal bool AtCheckpoint => Mode == OfficerMode.Post &&
             FlatDistance(transform.position, m_Station) <= k_WaypointReach;
 

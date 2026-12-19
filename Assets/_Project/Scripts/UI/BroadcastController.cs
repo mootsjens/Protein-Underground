@@ -115,7 +115,10 @@ namespace ProteinUnderground.UI
             m_Header.text = s.BroadcastHeader;
             m_Name.text = s.ChancellorName;
             m_Title.text = decree.DisplayName.ToUpperInvariant();
-            m_Text.text = $"“{opening} {decree.BroadcastText} {closing}”";
+            var reason = director.ReasonFor(index);
+            m_Text.text = string.IsNullOrWhiteSpace(reason)
+                ? $"“{opening} {decree.BroadcastText} {closing}”"
+                : $"“{opening} {reason} {decree.BroadcastText} {closing}”";
             var normalCurfew = DayDirector.Instance != null && DayDirector.Instance.Settings != null ? DayDirector.Instance.Settings.CurfewHour : 21f;
             m_Effects.text = "IN FORCE NOW:  " + string.Join("   ·   ", RegimeModifiers.Describe(decree, normalCurfew));
             m_Slogan.text = decree.PosterSlogan.Replace('\n', ' ');

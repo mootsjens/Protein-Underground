@@ -51,6 +51,11 @@ namespace ProteinUnderground.Regime
         [TextArea(3, 8)] public string BroadcastText = "Citizens.";
         [Tooltip("Goes up on billboards and the square screen while the decree is active.")]
         public string PosterSlogan = "OBEY.";
+        [Tooltip("Why the Ministry says it did this, when the crew caused it (said before the broadcast text). {count} = what the trigger " +
+                 "counted since the last decree, {brand} = the crew's brand, {product} = the trigger product. Empty: the built-in line for this Id.")]
+        [TextArea(2, 4)] public string Reason = string.Empty;
+        [Tooltip("The reason when the crew did nothing to cause it. Empty: the built-in line for this Id.")]
+        [TextArea(2, 4)] public string QuietReason = string.Empty;
 
         [Header("Why the Ministry picks it")]
         public DecreeTrigger Trigger = DecreeTrigger.None;
@@ -78,5 +83,25 @@ namespace ProteinUnderground.Regime
         [Min(0f)] public float NoiseMultiplier = 1f;
         [Tooltip("Chance that a customer who'd order actually texts (0.1.33; below 1: fewer orders).")]
         [Min(0f)] public float OrderChanceMultiplier = 1f;
+
+        [Header("Public order")]
+        [Tooltip("Sprinting or cycling in public where an officer can see it raises heat (the Walk, Don't Run Act).")]
+        public bool NoRunning;
+        [Tooltip("At most this many players may stand together in public; more, in an officer's sight, raises heat (0: no limit).")]
+        [Min(0)] public int AssemblyLimit;
+        [Tooltip("Days the decree stays in force (0: until newer decrees push it out).")]
+        [Min(0)] public int DurationDays;
+
+        [Header("Fighting back")]
+        [Tooltip("How the crew can force it out early. Auto: the built-in task for this Id (see RepealRules).")]
+        public RepealTask RepealTask = RepealTask.Auto;
+        [Tooltip("Posters to paste, good deals to do or snitch boxes to smash (0: the built-in number, or 2).")]
+        [Min(0)] public int RepealGoal;
+        [Tooltip("For a bribe: what the official wants (0: the built-in price, or $250).")]
+        [Min(0)] public int RepealCost;
+        [Tooltip("For a bribe: who takes the envelope. Empty: the built-in official.")]
+        public string RepealOfficial = string.Empty;
+        [Tooltip("What the Ministry says when it gives in. {decree} = the decree's name. Empty: the built-in line.")]
+        [TextArea(2, 4)] public string RepealBroadcast = string.Empty;
     }
 }

@@ -53,6 +53,54 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## Autosave
+
+The host's game now saves itself every 3 in-game hours (about every 2½ minutes), when the host leaves or quits, and at the end of the day as before. A save keeps the time, money, heat, stock, accepted orders and where everyone stands. Load it and everyone appears where they were. A friend who leaves early keeps their backpack, heat and spot too, and comes back there when they rejoin under the same name. Whatever a runner was carrying goes back into the fridge and cash.
+
+Quitting doesn't get you out of trouble. No autosave happens while anyone is being searched or chased, or during a raid. If the host quits in the middle of a raid, the raid comes again. If you leave, or the host quits, while you're being searched or chased, you're arrested when you come back. Older saves still load, and everyone wakes at their usual spot.
+
+**Please test:** play for 10 minutes, then quit from the pause menu in the middle of the day and load the game. Is everything where you left it? In co-op, have a friend leave and rejoin. Do they come back where they stood, with their backpack? Tell us if anyone appears inside a wall or under the map.
+
+## Decrees come with reasons
+
+The Chancellor now tells you why she enacted each decree, and the reason is about what you did since the last decree: "Since my last address, 14 dozen eggs have been sold in the Burrows. Ministry experts have traced the yolk to Gainz & Co." Once you've named your brand on Flexlist, she uses it. Before that you're "a certain protein hooligan". If you did nothing to cause it, she gives an official reason instead. The reason also shows in the phone's Decrees app.
+
+**Please tell us:** did a reason ever make you laugh, or make you feel the Ministry was watching you? Did one not match what you did?
+
+## Walk, Don't Run and the Assembly Limit
+
+Two new decrees, and each lasts only a few days. The phone's Decrees app shows when each one ends.
+
+- **Walk, Don't Run Act** (2 days): sprinting, or cycling faster than walking pace, in town is against the law. The first time you hurry, the phone reminds you. If an officer sees you hurrying, your heat goes up. Your home, the road out past the checkpoint and Edda's farm don't count.
+- **Assembly Limit** (3 days): no more than two people together in public. If three or more of your crew stand within about 4 m of each other in town and an officer sees it, everyone in the group gets heat. Co-op crews will have to split up.
+
+Each player can be caught for this once every 20 seconds at most.
+
+**Please test:** in co-op, walk around town together as three while the Assembly Limit is on. Is splitting up fun or just annoying? Under the Walk, Don't Run Act, does walking past officers feel tense? Did you get caught when it felt unfair?
+
+## Snitch boxes and block wardens
+
+While any decree is in force, yellow Ministry snitch boxes stand beside shop doors in town.
+
+- **Snitches:** citizens who dislike the crew (you insulted them, overcharged them, or annoyed them with offers) sometimes see you and head for the nearest box with a tip. Their name tag turns yellow and says "(tip in hand)". Walk up to them to talk them out of it. They won't like you more for it. If they get there, the Ministry empties the box about two game hours later and the tip adds heat to whoever it's about.
+- **Smash a box:** use it to smash it. Every tip still inside is lost. If an officer sees you, your heat goes up. A new box goes up the next day.
+- **Block wardens:** the most loyal citizen on a few streets is a block warden. Their house has a green Ministry flag and a lamp in the window. While they're home and the lamp is lit, any deal they can see from the window gets reported to the nearest box. Ways around a warden: sell to them or wave until they're Friendly, slip $150 under their door (they look away for 2 days), or deal while the lamp is off.
+
+**Please test:** annoy a citizen, then watch whether they go to a box. Can you catch them in time? Did a block warden ever catch you? Did you work out why? Is the bribe worth it?
+
+## Fight back
+
+Every decree can now be forced out early. In the phone's Decrees app, each decree has a gold "Fight back" line that says what to do and how far you've got:
+
+- **Paste posters:** put crew posters over Ministry billboards (Curfew, Smile Mondays, Egg-Shaped Objects, Powder Registry, Assembly Limit).
+- **Win the street over:** fair deals with locals, on the street or delivered on time. Greedy prices don't count (Hen Registration, Kale Watch, Lentil Levy, Walk, Don't Run).
+- **Pay off an official:** one envelope from the phone (Dairy Danger, Blender Licensing, Sleeve Mandate).
+- **Smash snitch boxes** (Informant Bounty).
+
+When you finish a task, the Chancellor repeals the decree and everyone gets a text. Repeals, posters and smashed boxes build up resistance, and the regime's grip (shown in the Decrees app) loosens. A weak Ministry sometimes can't agree on a new decree at all. Clerk Parsnip's envelope still works for decrees that aren't a bribe.
+
+**Please test:** did you go out of your way to fight a decree? Which task felt best? Did forcing one out feel like a win?
+
 ## Passers-by live in the town
 
 Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.

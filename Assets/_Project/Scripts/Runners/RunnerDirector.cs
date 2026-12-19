@@ -1041,6 +1041,31 @@ namespace ProteinUnderground.Runners
             }
         }
 
+        /// <summary>
+        /// Host, mid-day save (autosave): a runner's job does not survive a reload, so what they carry is saved as if they had
+        /// dropped it off: goods in the saved fridge, cash (less any skim) in the saved cash. Nothing changes in the game.
+        /// </summary>
+        public void ServerCaptureCarried(SaveData data)
+        {
+            var state = GameState.Instance;
+            if (!IsServer || state == null || data == null)
+                return;
+            ItemStack[] fridge = null;
+            for (var i = 0; i < Count; i++)
+            {
+                var r = m_Runners[i];
+                if (!m_Brains.TryGetValue(r.CustomerIndex, out var brain) || brain == null)
+                    continue;
+                data.Cash += Mathf.Max(0, r.CarryCash - brain.Skim);
+                if (brain.Carried.Length == 0 || m_Fridge == null)
+                    continue;
+                fridge ??= SaveRules.ToSlots(data.Fridge, m_Fridge.Capacity);
+                RunnerRules.ReturnToFridge(fridge, brain.Carried, state.Now, m_Fridge.SpoilRate, state.Catalog);
+            }
+            if (fridge != null)
+                data.Fridge = SaveRules.FromSlots(fridge);
+        }
+
         public void ServerLoad(SaveData data)
         {
             if (!IsServer)

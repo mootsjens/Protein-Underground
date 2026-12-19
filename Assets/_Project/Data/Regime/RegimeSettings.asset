@@ -24,6 +24,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 48010fcdb58844dc9a33d877c6446d9b, type: 2}
   - {fileID: 11400000, guid: 521ae96fc2d1415780b0bcdfeec9ac8f, type: 2}
   - {fileID: 11400000, guid: e8da6b8e1ffe499482bf9b862bd43516, type: 2}
+  - {fileID: 11400000, guid: c798ea3e893658fba948412c10e519af, type: 2}
+  - {fileID: 11400000, guid: da97526556af99df7f840ef4b4d3e632, type: 2}
   DecreeEveryDays: 3
   MaxActive: 3
   StreetEvents:

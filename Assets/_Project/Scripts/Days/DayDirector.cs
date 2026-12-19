@@ -45,6 +45,8 @@ namespace ProteinUnderground.Days
         readonly HashSet<string> m_ClaimedNames = new HashSet<string>();
         readonly HashSet<ulong> m_PlayersHandled = new HashSet<ulong>();
         readonly Dictionary<ulong, float> m_FirstSeen = new Dictionary<ulong, float>();
+        double m_NextAutosaveAt = double.PositiveInfinity;
+        bool m_SavedOnLeave;
 
         public static DayDirector Instance { get; private set; }
 
@@ -124,6 +126,11 @@ namespace ProteinUnderground.Days
                 SalesDirector.ServerDealDone += OnServerDeal;
                 SalesDirector.ServerOrderMissed += OnServerMissed;
                 HeatDirector.ServerArrested += OnServerArrested;
+                PlayerHeat.ServerDespawning += OnServerPlayerLeaving;
+                Application.wantsToQuit += OnWantsToQuit;
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
+#endif
             }
         }
 
@@ -137,6 +144,11 @@ namespace ProteinUnderground.Days
                 SalesDirector.ServerDealDone -= OnServerDeal;
                 SalesDirector.ServerOrderMissed -= OnServerMissed;
                 HeatDirector.ServerArrested -= OnServerArrested;
+                PlayerHeat.ServerDespawning -= OnServerPlayerLeaving;
+                Application.wantsToQuit -= OnWantsToQuit;
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+#endif
             }
         }
 
@@ -251,12 +263,20 @@ namespace ProteinUnderground.Days
                     ServerApplyWorld(m_Loaded);
                 OpenLedger();
                 m_Started = true;
+                m_NextAutosaveAt = SaveRules.NextAutosave(state.Now, AutosaveHours);
             }
             if (m_Loaded != null)
                 ServerClaimPlayers();
             ServerUpdateDemand();
 
             var now = state.Now;
+            if (now >= m_NextAutosaveAt)
+                ServerTryAutosave(now);
+            if (m_SaveAfterLeave && !SaveRules.AutosaveBlocked(PlayerHeat.All.Any(p => p != null && p.IsSearched), AnyoneChased(), Raids.RaidDirector.IsActive))
+            {
+                m_SaveAfterLeave = false;
+                ServerSave();
+            }
             if (now >= DayRules.EndOfDay(m_Ledger.Day, m_Settings))
             {
                 ServerEndDay(false);
@@ -365,7 +385,8 @@ namespace ProteinUnderground.Days
             if (Runners.RunnerDirector.Instance != null)
                 Runners.RunnerDirector.Instance.ServerOnNewDay();
             OpenLedger();
-            ServerSave();
+            ServerSave(midDay: false);
+            m_NextAutosaveAt = SaveRules.NextAutosave(state.Now, AutosaveHours);
         }
 
         static (Vector3, float) Home(PlayerHeat player)
@@ -379,13 +400,15 @@ namespace ProteinUnderground.Days
 
         // ================================================================ saving and loading (host)
 
-        public string ServerSave()
+        /// <summary>Host: saves now. <paramref name="midDay"/>: an autosave or a save on leaving, so where everyone stands, what the
+        /// runners carry and who is in the middle of a search or chase is kept too. The end-of-day save sends everyone home instead.</summary>
+        public string ServerSave(bool midDay = true)
         {
             if (!IsServer)
                 return null;
             try
             {
-                var data = Capture();
+                var data = Capture(midDay);
                 SaveFile.Write(data);
                 m_Loaded = data; // absent players keep their backpacks in the next save too
                 m_ClaimedNames.Clear();
@@ -404,7 +427,7 @@ namespace ProteinUnderground.Days
             }
         }
 
-        SaveData Capture()
+        SaveData Capture(bool midDay)
         {
             var state = GameState.Instance;
             var data = new SaveData
@@ -419,21 +442,7 @@ namespace ProteinUnderground.Days
             {
                 if (player == null)
                     continue;
-                var backpack = HeatDirector.FindBackpack(player.NetworkObject);
-                var muscle = player.GetComponent<Gains.PlayerMuscle>();
-                data.Players.Add(new PlayerSave
-                {
-                    Bicycle = player.GetComponent<FirstPersonController>()?.SavedBike ?? Vector4.zero,
-                    Look = player.GetComponent<PlayerIdentity>()?.Look ?? 0,
-                    Muscle = muscle != null ? muscle.Muscle : 0f,
-                    Toned = muscle != null && muscle.Stage == Gains.MuscleStage.Toned,
-                    Anger = muscle != null ? muscle.Anger : 0f,
-                    Name = player.DisplayName,
-                    Heat = player.Heat,
-                    Jailed = player.IsJailed,
-                    ReleaseAt = player.ReleaseAt,
-                    Backpack = backpack != null ? SaveRules.FromSlots(backpack.Snapshot()) : new List<StackSave>(),
-                });
+                data.Players.Add(CapturePlayer(player, midDay));
                 present.Add(player.DisplayName.Trim().ToLowerInvariant());
             }
             // Friends who did not join this session keep what they had.
@@ -463,6 +472,7 @@ namespace ProteinUnderground.Days
 
             sales.ServerCaptureGrowth(data);
             sales.ServerCaptureMemories(data);
+            sales.ServerCaptureSnitch(data);
             sales.ServerCaptureSpecial(data);
             sales.ServerCapturePrices(data);
 
@@ -490,8 +500,139 @@ namespace ProteinUnderground.Days
             var disguises = DisguiseDirector.Instance;
             for (var i = 0; i < disguises.CoverCount; i++)
                 data.CoverFlags.Add(disguises.Flag(i));
+            // Last: it adds to the cash and the fridge captured above.
+            if (midDay && Runners.RunnerDirector.Instance != null)
+                Runners.RunnerDirector.Instance.ServerCaptureCarried(data);
             return data;
         }
+
+        /// <summary>One player's state. <paramref name="midDay"/>: also where they stand, and whether they are being searched or
+        /// chased (then they are arrested when the game is loaded or when they come back).</summary>
+        static PlayerSave CapturePlayer(PlayerHeat player, bool midDay)
+        {
+            var backpack = HeatDirector.FindBackpack(player.NetworkObject);
+            var muscle = player.GetComponent<Gains.PlayerMuscle>();
+            var saved = new PlayerSave
+            {
+                Bicycle = player.GetComponent<FirstPersonController>()?.SavedBike ?? Vector4.zero,
+                Look = player.GetComponent<PlayerIdentity>()?.Look ?? 0,
+                Muscle = muscle != null ? muscle.Muscle : 0f,
+                Toned = muscle != null && muscle.Stage == Gains.MuscleStage.Toned,
+                Anger = muscle != null ? muscle.Anger : 0f,
+                Name = player.DisplayName,
+                Heat = player.Heat,
+                Jailed = player.IsJailed,
+                ReleaseAt = player.ReleaseAt,
+                Backpack = backpack != null ? SaveRules.FromSlots(backpack.Snapshot()) : new List<StackSave>(),
+            };
+            if (midDay && !player.IsJailed)
+            {
+                saved.FledArrest = player.IsSearched || IsChased(player.OwnerClientId);
+                saved.HasPosition = !saved.FledArrest;
+                saved.Position = player.transform.position;
+                saved.Yaw = player.transform.eulerAngles.y;
+            }
+            return saved;
+        }
+
+        static bool IsChased(ulong clientId)
+        {
+            foreach (var officer in OfficerNpc.All)
+            {
+                if (officer != null && officer.Pursuing(clientId))
+                    return true;
+            }
+            return false;
+        }
+
+        static bool AnyoneChased()
+        {
+            foreach (var officer in OfficerNpc.All)
+            {
+                if (officer != null && officer.Mode == OfficerMode.Chase)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Host: solid ground just below, and room to stand (nothing built there since, nobody standing on it).</summary>
+        static bool IsClearSpot(Vector3 position)
+        {
+            if (!Physics.Raycast(position + Vector3.up, Vector3.down, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return false;
+            return !Physics.CheckCapsule(position + Vector3.up * 0.55f, position + Vector3.up * 1.45f, 0.3f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+
+        float AutosaveHours => m_Settings != null ? m_Settings.AutosaveHours : 3f;
+
+        // ================================================================ autosave (host)
+
+        /// <summary>Host: the autosave is due. It waits while anyone is searched or chased or a raid is on.</summary>
+        void ServerTryAutosave(double now)
+        {
+            var searched = PlayerHeat.All.Any(p => p != null && p.IsSearched);
+            if (SaveRules.AutosaveBlocked(searched, AnyoneChased(), Raids.RaidDirector.IsActive))
+                return; // tried again on the next tick
+            if (ServerSave() != null)
+                Debug.Log($"Autosaved at {GameClock.Format(now)}.");
+            m_NextAutosaveAt = SaveRules.NextAutosave(now, AutosaveHours);
+        }
+
+        /// <summary>
+        /// Host: the host is leaving (back to the menu or quitting), so save now. During a raid the last autosave stands, so the
+        /// raid comes again. Anyone in the middle of a search or chase is saved as caught.
+        /// </summary>
+        public void ServerSaveOnLeave()
+        {
+            if (m_SavedOnLeave || !IsServer || !IsSpawned || !m_Started || Raids.RaidDirector.IsActive)
+                return;
+            m_SavedOnLeave = true;
+            if (ServerSave() != null)
+                Debug.Log("Saved the game on leaving.");
+        }
+
+        bool OnWantsToQuit()
+        {
+            ServerSaveOnLeave();
+            return true;
+        }
+
+#if UNITY_EDITOR
+        void OnPlayModeChanged(UnityEditor.PlayModeStateChange change)
+        {
+            if (change == UnityEditor.PlayModeStateChange.ExitingPlayMode)
+                ServerSaveOnLeave();
+        }
+#endif
+
+        /// <summary>
+        /// Host: a friend left. Their state goes into the saved list (and the file), so they come back where they left, with what
+        /// they had. Leaving in the middle of a search or chase counts as being caught.
+        /// </summary>
+        void OnServerPlayerLeaving(PlayerHeat player)
+        {
+            var manager = NetworkManager;
+            if (!m_Started || player == null || manager == null || manager.ShutdownInProgress || player.OwnerClientId == NetworkManager.ServerClientId)
+                return;
+            try
+            {
+                m_Loaded ??= new SaveData();
+                SaveRules.UpsertPlayer(m_Loaded, CapturePlayer(player, true));
+                m_ClaimedNames.Remove(player.DisplayName.Trim().ToLowerInvariant());
+                m_PlayersHandled.Remove(player.NetworkObjectId);
+                m_FirstSeen.Remove(player.NetworkObjectId);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Could not keep {player.DisplayName}'s state: {e.Message}");
+                return;
+            }
+            // Written at once (after their object is gone), so a host crash later does not lose it.
+            m_SaveAfterLeave = true;
+        }
+
+        bool m_SaveAfterLeave;
 
         static IEnumerable<VendorNpc> Vendors() =>
             FindObjectsByType<VendorNpc>().OrderBy(v => v.name);
@@ -551,6 +692,7 @@ namespace ProteinUnderground.Days
                     .ToList());
                 SalesDirector.Instance.ServerLoadGrowth(data.BuyerGrowth);
                 SalesDirector.Instance.ServerLoadMemories(data.Memories);
+                SalesDirector.Instance.ServerLoadSnitch(data);
                 SalesDirector.Instance.ServerLoadSpecial(data);
                 if (Runners.RunnerDirector.Instance != null)
                     Runners.RunnerDirector.Instance.ServerLoad(data);
@@ -601,6 +743,11 @@ namespace ProteinUnderground.Days
                 }
                 if (saved.Jailed && saved.ReleaseAt > Now)
                     HeatDirector.Instance.ServerJailOnLoad(player, saved.ReleaseAt);
+                else if (saved.FledArrest)
+                    HeatDirector.Instance.ServerArrestOnReturn(player); // left mid-search or mid-chase: caught on return
+                else if (SaveRules.TryRestorePosition(saved, m_Settings != null ? m_Settings.Jail : default, out var position, out var yaw)
+                         && IsClearSpot(position))
+                    player.TeleportRpc(position, yaw); // back where they stood; otherwise they stay at their spawn point
             }
         }
     }

@@ -4,6 +4,7 @@ using System.Linq;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.Sales;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -65,6 +66,7 @@ namespace ProteinUnderground.Regime
         {
             Instance = this;
             m_Active = new NetworkList<int>();
+            m_Reasons = new NetworkList<DecreeReason>();
             m_PaintAt = new double[PosterRules.MaxPosters];
         }
 
@@ -73,6 +75,7 @@ namespace ProteinUnderground.Regime
             Instance = this;
             m_Active.OnListChanged += OnActiveChanged;
             m_Event.OnValueChanged += OnEventChanged;
+            SubscribeFightBack();
             RebuildModifiers();
             if (IsServer)
             {
@@ -87,6 +90,7 @@ namespace ProteinUnderground.Regime
         {
             m_Active.OnListChanged -= OnActiveChanged;
             m_Event.OnValueChanged -= OnEventChanged;
+            UnsubscribeFightBack();
             SalesDirector.ServerSold -= OnServerSold;
             DisguiseDirector.ServerPacked -= OnServerPacked;
             HeatDirector.ServerCurfewBroken -= OnServerCurfewBroken;
@@ -194,7 +198,10 @@ namespace ProteinUnderground.Regime
             m_ArrestsToday = 0;
             m_RecentArrests.Value = m_ArrestsYesterday;
 
+            ServerExpireDecrees(endedDay);
             if (!RegimeRules.IsDecreeDay(endedDay, m_Settings.DecreeEveryDays))
+                return -1;
+            if (ServerStalls(endedDay))
                 return -1;
             var catalog = GameState.Instance != null ? GameState.Instance.Catalog : null;
             var active = ActiveIndices();
@@ -205,14 +212,16 @@ namespace ProteinUnderground.Regime
                 ? $"{d.DisplayName} {RegimeRules.Weight(d, m_Activity, catalog):0.#}"
                 : $"{d.DisplayName} (not eligible)");
             Debug.Log($"[Regime] End of day {endedDay}: the Ministry enacts '{GetDecree(picked).DisplayName}'. Weights: {string.Join(", ", weights)}");
-            ServerEnact(picked);
+            var reason = ServerReason(picked, m_Activity);
+            ServerEnact(picked, reason);
             m_Activity.Clear();
-            BroadcastRpc(picked);
+            BroadcastRpc(picked, ToFixed(reason));
             return picked;
         }
 
-        /// <summary>Host: puts a decree in force now (the oldest expires past the limit).</summary>
-        public void ServerEnact(int decree)
+        /// <summary>Host: puts a decree in force now (the oldest expires past the limit). <paramref name="reason"/>: what the Ministry
+        /// says caused it; null for a quiet one.</summary>
+        public void ServerEnact(int decree, string reason = null)
         {
             if (!IsServer || GetDecree(decree) == null)
                 return;
@@ -221,6 +230,33 @@ namespace ProteinUnderground.Regime
             ServerSetActive(active);
             m_LastPicked.Value = decree;
             m_RepealUsed.Value = false; // a new decree: Clerk Parsnip takes envelopes again
+            var today = GameState.Instance != null ? GameState.Instance.Day : 0;
+            ServerSetReason(decree, reason ?? ServerReason(decree, null), RegimeRules.EndsAfterDay(today, GetDecree(decree).DurationDays));
+        }
+
+        /// <summary>Host, at the end of a day: decrees with a set length that run out today end, with a word from the Ministry.</summary>
+        void ServerExpireDecrees(int endedDay)
+        {
+            var active = ActiveIndices();
+            var ended = active.Where(d => RegimeRules.RunsOut(EndsAfterDay(d), endedDay)).ToList();
+            if (ended.Count == 0)
+                return;
+            foreach (var decree in ended)
+            {
+                active.Remove(decree);
+                Debug.Log($"[Regime] '{GetDecree(decree)?.DisplayName}' ran out at the end of day {endedDay}.");
+            }
+            ServerSetActive(active);
+            foreach (var decree in ended)
+                ExpiredRpc(decree);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void ExpiredRpc(int decree)
+        {
+            var d = GetDecree(decree);
+            if (d != null && m_Settings != null && GameState.Instance != null)
+                UI.PhoneController.PushLocalText(m_Settings.ChancellorName, $"The {d.DisplayName} has ended. Citizens behaved adequately. Do not get used to it.", GameState.Instance.Now);
         }
 
         /// <summary>Asks Clerk Parsnip to lose an active decree's paperwork, for an envelope of crew cash.</summary>
@@ -273,6 +309,7 @@ namespace ProteinUnderground.Regime
             m_Active.Clear();
             foreach (var index in active)
                 m_Active.Add(index);
+            ServerPruneReasons();
         }
 
         /// <summary>Host, each morning (and after a load): today's street event, texted to everyone when there is one.</summary>
@@ -299,11 +336,15 @@ namespace ProteinUnderground.Regime
         public void ServerBroadcast(int decree)
         {
             if (IsServer && GetDecree(decree) != null)
-                BroadcastRpc(decree);
+                BroadcastRpc(decree, ToFixed(ReasonFor(decree)));
         }
 
         [Rpc(SendTo.Everyone)]
-        void BroadcastRpc(int decree) => BroadcastReceived?.Invoke(decree);
+        void BroadcastRpc(int decree, FixedString512Bytes reason)
+        {
+            s_BroadcastReasons[decree] = reason.ToString();
+            BroadcastReceived?.Invoke(decree);
+        }
 
         // ---------------------------------------------------------------- saving (host)
 
@@ -316,6 +357,8 @@ namespace ProteinUnderground.Regime
             data.ArrestsToday = m_ArrestsToday;
             data.ArrestsYesterday = m_ArrestsYesterday;
             ServerCapturePosters(data);
+            CaptureReasons(data);
+            data.Resistance = m_Resistance.Value;
         }
 
         public void ServerLoad(Days.SaveData data)
@@ -330,6 +373,8 @@ namespace ProteinUnderground.Regime
                     active.Add(index);
             }
             ServerSetActive(active);
+            LoadReasons(data);
+            m_Resistance.Value = Math.Max(0, data.Resistance);
             m_LastPicked.Value = m_Settings.Decrees.FindIndex(d => d != null && d.Id == data.LastDecree);
             m_Activity.Clear();
             if (data.Activity != null)

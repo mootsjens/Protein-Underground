@@ -384,6 +384,12 @@ namespace ProteinUnderground.UI
                 case LawNotice.LooseWrappers when local:
                     Push($"\"{SearchRules.Pick(settings != null ? settings.LooseWrapperLines : null, (int)other)}\" Heat +{Mathf.RoundToInt(settings != null ? settings.LooseWrapperHeat : 0)}.", true);
                     break;
+                case LawNotice.RunningSeen when local:
+                    Push($"\"Walk, citizen! Walking is the law.\" An officer saw you hurrying. Heat +{Mathf.RoundToInt(settings != null ? settings.PublicOrderHeat : 0)}.", true);
+                    break;
+                case LawNotice.AssemblySeen when local:
+                    Push($"\"Break it up! That's a gathering of {other}.\" Split up before the officer writes you down. Heat +{Mathf.RoundToInt(settings != null ? settings.PublicOrderHeat : 0)}.", true);
+                    break;
                 case LawNotice.Released:
                     Push(local ? "Released. Try to look less muscular." : $"{NameOf(clientId)} served their time and is out.", false);
                     break;
