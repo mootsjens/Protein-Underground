@@ -36,6 +36,7 @@
         <ui:VisualElement name="offerPanel" class="menu-backdrop offer-backdrop hidden">
             <ui:VisualElement class="offer">
                 <ui:Label name="offerTitle" text="OFFER" class="offer-title" />
+                <ui:Label name="offerGreeting" class="offer-greeting hidden" />
                 <ui:Label text="WHAT" class="offer-heading" />
                 <ui:VisualElement name="offerProducts" class="offer-row" />
                 <ui:Label text="HOW MANY" class="offer-heading" />

@@ -462,6 +462,7 @@ namespace ProteinUnderground.Days
             }
 
             sales.ServerCaptureGrowth(data);
+            sales.ServerCaptureMemories(data);
             sales.ServerCaptureSpecial(data);
             sales.ServerCapturePrices(data);
 
@@ -549,6 +550,7 @@ namespace ProteinUnderground.Days
                     .Select(SaveRules.ToCustomer)
                     .ToList());
                 SalesDirector.Instance.ServerLoadGrowth(data.BuyerGrowth);
+                SalesDirector.Instance.ServerLoadMemories(data.Memories);
                 SalesDirector.Instance.ServerLoadSpecial(data);
                 if (Runners.RunnerDirector.Instance != null)
                     Runners.RunnerDirector.Instance.ServerLoad(data);

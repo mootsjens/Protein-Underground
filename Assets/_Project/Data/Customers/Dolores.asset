@@ -27,6 +27,7 @@ MonoBehaviour:
   HaggleTolerance: 0.4
   RegimeLoyalty: 0.25
   HomePosition: {x: -20, y: 0, z: -30}
+  HomeAddress: 3 Willow Lane
   KnownAtStart: 0
   Referrals: []
   OrderLines:

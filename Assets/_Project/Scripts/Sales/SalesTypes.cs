@@ -79,8 +79,10 @@ namespace ProteinUnderground.Sales
         public int ProductIndex;
         public int Quantity;
         public int Price;
-        /// <summary>-1 = the customer's front door, otherwise an index into the scene's meeting spots.</summary>
+        /// <summary>-2 = home delivery, -1 = street hangout, otherwise a scene meeting spot index.</summary>
         public int SpotIndex;
+        public const int DeliverySpot = -2;
+        public bool IsDelivery => SpotIndex == DeliverySpot;
         public double CreatedAt;
         public double WindowStart;
         public double WindowEnd;

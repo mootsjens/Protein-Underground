@@ -33,6 +33,13 @@ namespace ProteinUnderground.World
         void OnValidate() => dirty = true;
         void Update() { if (dirty && model) Rebuild(); }
 #endif
+        /// <summary>The double doors under the portico. Nobody lets themselves into the Minister's.</summary>
+        public void AddDoorways(System.Collections.Generic.List<Doorway> into)
+        {
+            if (!villainResidence)
+                into.Add(Doorway.Local(transform, new Vector3(0, 0, 5.3f), Vector3.forward, true));
+        }
+
         void Block(Vector3 centre, Vector3 size)
         {
             var box = model.gameObject.AddComponent<BoxCollider>();
@@ -42,6 +49,7 @@ namespace ProteinUnderground.World
 
         protected override void Sculpt()
         {
+            m.WindowGlass(Lake, Sky);
 #if UNITY_EDITOR
             dirty = false;
 #endif
@@ -87,12 +95,6 @@ namespace ProteinUnderground.World
             m.Batch("Pavilions and gardens");
             Portico();
             m.Batch("Grand entrance");
-            // The Minister's front door is not for ordinary citizens.
-            if (!villainResidence)
-            {
-                m.Space(new(0,0,5));
-                AddDoorway(new(0,0,1));
-            }
             if (villainResidence) CeremonialFacade();
         }
 

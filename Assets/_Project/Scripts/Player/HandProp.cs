@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using ProteinUnderground.World;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace ProteinUnderground.Player
+{
+    // Local visual only. Neither equipping a slot nor displaying a sale changes inventory.
+    internal sealed class HandProp : MonoBehaviour
+    {
+        readonly List<Object> owned = new();
+        readonly Dictionary<string, Transform> models = new();
+        Transform current;
+        string showing;
+
+        internal void Display(string id)
+        {
+            if (showing == id) return;
+            if (current) current.gameObject.SetActive(false);
+            showing = id;
+            if (id == null) return;
+            if (!models.TryGetValue(id, out current))
+            {
+                var m = new FarmMesh(transform, owned);
+                Build(m, id);
+                current = m.Batch(id);
+                current.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                m.Finish();
+                models.Add(id, current);
+            }
+            current.gameObject.SetActive(true);
+        }
+
+        void OnDestroy()
+        {
+            foreach (var asset in owned) if (asset) Destroy(asset);
+        }
+
+        const int Cream = 0xFFF0C7, Ink = 0x203441, Gold = 0xFFBA32, Pine = 0x24654D;
+        static void Build(FarmMesh m, string id)
+        {
+            if (id == "eggs")
+            {
+                m.Box(new(0,.014f,0),new(.213f,.035f,.124f),0x81ADA4,.014f);
+                for (int i=-1;i<=1;i++)
+                    for (int j=-1;j<=1;j+=2)
+                    {
+                        var p = new Vector3(i*.065f,.027f,j*.029f);
+                        m.Oval(p,new(.035f,.026f,.033f),0x96C0AE,14);
+                        m.Oval(p+Vector3.up*.023f,new(.025f,.036f,.025f),i==j?0xEDB581:Cream,16);
+                    }
+                return;
+            }
+            if (id == "cash")
+            {
+                for (int i=0;i<5;i++)
+                    m.Box(new(0,.003f+i*.003f,0),new(.164f,.003f,.078f),i%2==0?0x87B26E:0x487653,.001f,new(0,i-2,0));
+                m.Box(new(0,.016f,0),new(.151f,.002f,.067f),0x366458,.001f);
+                m.Oval(new(0,.018f,0),new(.029f,.002f,.028f),0xB2D889,16);
+                m.Box(new(-.048f,.01f,0),new(.021f,.022f,.081f),Cream,.001f);
+                return;
+            }
+            if (id is "whey" or "protein_shake" or "milk" or "peptides" or "steroids")
+            {
+                bool tub = id == "whey";
+                float r = tub ? .074f : id is "peptides" or "steroids" ? .029f : .043f;
+                float h = r < .03f ? .1f : .17f;
+                float lip = tub ? r*.9f : r*.64f;
+                int accent = id switch { "whey" => Gold, "milk" => 0x53A6C5, "protein_shake" => 0xE56A43, _ => 0xB15977 };
+                m.Profile(tub?Ink:Cream,180,(0,0,0,0),(0,r*.85f,r*.85f,0),(.009f,r,r,0),
+                    (h*.78f,r,r,0),(h*.85f,lip,lip,0),(h,lip,lip,0));
+                m.Profile(accent,180,(h*.12f,r+.001f,r+.001f,0),(h*.65f,r+.001f,r+.001f,0));
+                m.Profile(Ink,180,(h*.88f,lip+.005f,lip+.005f,0),(h,lip+.005f,lip+.005f,0),(h+.003f,0,0,0));
+                m.Oval(new(0,h*.39f,-r),new(r*.51f,h*.2f,.005f),Ink,16);
+                for (int j=-1;j<=1;j++)
+                    m.Box(new(j*r*.24f,h*.39f,-r-.006f),new(r*.13f,h*(j==0?.08f:.23f),.005f),Cream,.002f);
+                return;
+            }
+            bool carton = id.Contains("milk") || id.Contains("carton");
+            bool flat = id.Contains("tofu") || id.Contains("bar") || id == "kale_krunch" || id == "syringes";
+            int colour = id switch
+            {
+                "protein_bars" => 0x814331, "pump_dust" => 0xD9529A, "beetroot_powder" => 0xAB345D,
+                "cinnamon" => 0xAE5526, "bee_pollen" or "oat_fibre" => Gold, "homemade_powder" => 0x835C9E,
+                "syringes" or "ancient_creatine" => 0x468AB6, _ => Pine
+            };
+            float w = flat ? .173f : carton ? .086f : .135f;
+            float height = flat ? .059f : .165f;
+            m.Box(new(0,height/2,0),new(w,height,.079f),colour,.009f);
+            m.Box(new(0,height*.56f,-.04f),new(w*.82f,height*.57f,.004f),Cream,.002f);
+            m.Oval(new(0,height*.57f,-.044f),new(w*.21f,height*.19f,.004f),colour,14);
+            m.Box(new(0,height,0),new(w+.003f,.009f,flat?.08f:.028f),Gold,.003f);
+            if (carton) m.Oval(new(.021f,height+.007f,-.023f),new(.016f,.009f,.016f),Cream);
+        }
+    }
+}

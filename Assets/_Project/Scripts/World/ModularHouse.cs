@@ -76,6 +76,7 @@ namespace ProteinUnderground.World
 
         protected override void Sculpt()
         {
+            m.WindowGlass(Glass, Sky);
 #if UNITY_EDITOR
             dirty = false;
 #endif
@@ -111,12 +112,15 @@ namespace ProteinUnderground.World
             m.Space(new(0, 0, 4));
             Entrance();
             BuildPorch();
-            AddDoorway(new(0, 0, .75f));
             m.Batch("Entrance");
             if (garage != Garage.None) BuildGarage();
             Garden();
             m.Batch("Garden and extensions");
         }
+
+        /// <summary>The front door, on the porch side.</summary>
+        public void AddDoorways(System.Collections.Generic.List<Doorway> into) =>
+            into.Add(Doorway.Local(transform, new Vector3(0, 0, 4.25f), Vector3.forward, true));
 
         void Block(Vector3 center, Vector3 size)
         {

@@ -662,6 +662,16 @@
     border-radius: 18px;
 }
 
+.offer-greeting {
+    white-space: normal;
+    font-size: 15px;
+    color: rgb(230, 239, 207);
+    margin-bottom: 6px;
+    padding-left: 8px;
+    border-left-width: 3px;
+    border-left-color: rgb(140, 200, 70);
+}
+
 .offer-title {
     font-size: 22px;
     margin-bottom: 6px;

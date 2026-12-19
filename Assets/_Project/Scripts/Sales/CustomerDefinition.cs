@@ -40,8 +40,10 @@ namespace ProteinUnderground.Sales
         [Range(0f, 1f)] public float RegimeLoyalty = 0.1f;
 
         [Header("Home")]
-        [Tooltip("Where their front door is in the Burrows. They idle near it and can meet you there.")]
+        [Tooltip("Their usual street hangout and fallback meeting point.")]
         public Vector3 HomePosition;
+        [Tooltip("Scene name of their modular house or estate. Leave blank for street meetings only.")]
+        public string HomeAddress;
         [Tooltip("Knows you from the start of a new game.")]
         public bool KnownAtStart;
         public List<CustomerReferral> Referrals = new List<CustomerReferral>();

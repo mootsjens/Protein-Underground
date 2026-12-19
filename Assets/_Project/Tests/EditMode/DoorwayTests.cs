@@ -1,54 +1,107 @@
+using System.Collections.Generic;
 using NUnit.Framework;
-using UnityEngine;
 using ProteinUnderground.World;
+using UnityEngine;
 
 namespace ProteinUnderground.Tests
 {
-    public sealed class DoorwayTests
+    public class DoorwayTests
     {
-        static readonly Vector2 Everywhere = Vector2.one * 1000f;
-
         [Test]
-        public void HouseDoorSitsJustOutsideTheFrontAndFacesTheStreet()
+        public void HouseDoorTurnsWithTheHouseAndIsAHome()
         {
-            var house = new GameObject("Door test house").AddComponent<ModularHouse>();
+            var go = new GameObject("House");
             try
             {
-                house.transform.SetPositionAndRotation(new Vector3(10, 0, 5), Quaternion.Euler(0, 90, 0));
-                house.Rebuild();
-                var doors = Doorways.Within(-Everywhere, Everywhere).FindAll(d => d.Building == house);
+                go.transform.SetPositionAndRotation(new Vector3(10, 0, 5), Quaternion.Euler(0, 90, 0));
+                var doors = new List<Doorway>();
+                go.AddComponent<ModularHouse>().AddDoorways(doors);
                 Assert.AreEqual(1, doors.Count);
-                Assert.Less(Vector3.Distance(house.transform.TransformPoint(0, 0, 4.75f), doors[0].Position), .01f);
-                Assert.Greater(Vector3.Dot(house.transform.forward, doors[0].Outward), .99f);
-                Assert.Less(Vector3.Distance(house.transform.TransformPoint(0, 0, 4.15f), doors[0].Inside), .01f);
+                Assert.Less(Vector3.Distance(new Vector3(14.25f, 0, 5), doors[0].Position), .01f);
+                Assert.Greater(Vector3.Dot(Vector3.right, doors[0].Outward), .99f);
+                Assert.IsTrue(doors[0].Home);
             }
-            finally { Object.DestroyImmediate(house.gameObject); }
-            Assert.IsEmpty(Doorways.Within(-Everywhere, Everywhere).FindAll(d => d.Building == house));
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         [Test]
-        public void BlockDoorsAreOnTheOutsideOfEveryElevation()
+        public void BlocksHaveADoorInEveryBayOnTheWallExceptFernsCounter()
         {
-            var block = new GameObject("Door test block").AddComponent<ModularBuilding>();
+            var go = new GameObject("Block");
             try
             {
-                block.width = 23.5f;
-                block.depth = 27;
-                block.frontage = ModularBuilding.Frontage.Mixed;
-                block.Rebuild();
-                var doors = Doorways.Within(-Everywhere, Everywhere).FindAll(d => d.Building == block);
-                Assert.Greater(doors.Count, 4);
+                var block = go.AddComponent<ModularBuilding>();
+                block.width = 16;
+                block.depth = 12;
+                var doors = new List<Doorway>();
+                block.AddDoorways(doors);
+                Assert.AreEqual(6, doors.Count, "two bays front and back, one on each side");
                 foreach (var door in doors)
                 {
-                    var p = door.Position;
-                    bool outside = Mathf.Abs(p.x) > block.width / 2 || Mathf.Abs(p.z) > block.depth / 2;
-                    Assert.IsTrue(outside, $"Door at {p} is inside the block");
-                    Assert.AreEqual(1f, door.Outward.magnitude, .001f);
-                    // Stepping outward from the door moves away from the middle of the block.
-                    Assert.Greater(Vector3.Dot(door.Outward, new Vector3(p.x, 0, p.z)), 0f);
+                    float half = Mathf.Abs(door.Outward.z) > .5f ? block.depth / 2 : block.width / 2;
+                    Assert.AreEqual(half + .2f, Vector3.Dot(door.Position, door.Outward), .01f, "on the wall, just outside");
+                    float along = Mathf.Abs(Vector3.Cross(door.Outward, door.Position).y);
+                    float span = Mathf.Abs(door.Outward.z) > .5f ? block.width : block.depth;
+                    Assert.Less(along, span / 2 - .5f, "inside its own wall");
                 }
+
+                block.coop = true;
+                doors.Clear();
+                block.AddDoorways(doors);
+                Assert.AreEqual(5, doors.Count);
             }
-            finally { Object.DestroyImmediate(block.gameObject); }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void ShopsAreErrandsAndApartmentLobbiesAreHomes()
+        {
+            var go = new GameObject("Block");
+            try
+            {
+                var block = go.AddComponent<ModularBuilding>();
+                var doors = new List<Doorway>();
+                block.frontage = ModularBuilding.Frontage.Shops;
+                block.streets = ModularBuilding.Street.Front | ModularBuilding.Street.Right | ModularBuilding.Street.Back | ModularBuilding.Street.Left;
+                block.AddDoorways(doors);
+                Assert.IsTrue(doors.TrueForAll(d => !d.Home));
+
+                doors.Clear();
+                block.frontage = ModularBuilding.Frontage.Apartments;
+                block.AddDoorways(doors);
+                Assert.IsTrue(doors.TrueForAll(d => d.Home));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void NobodyWalksIntoTheMinistersResidence()
+        {
+            var go = new GameObject("Estate");
+            try
+            {
+                var estate = go.AddComponent<ModularEstate>();
+                var doors = new List<Doorway>();
+                estate.AddDoorways(doors);
+                Assert.AreEqual(1, doors.Count);
+                estate.villainResidence = true;
+                doors.Clear();
+                estate.AddDoorways(doors);
+                Assert.AreEqual(0, doors.Count);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
     }
 }

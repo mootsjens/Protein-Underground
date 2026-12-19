@@ -17,7 +17,7 @@ namespace ProteinUnderground.UI
         const string k_Hidden = "hidden";
 
         VisualElement m_Panel, m_Products, m_Prices;
-        Label m_Title, m_Quantity, m_Info;
+        Label m_Title, m_Quantity, m_Info, m_Greeting;
         Button m_Less, m_More, m_Send, m_Cancel;
         InputAction m_CloseAction;
 
@@ -43,6 +43,7 @@ namespace ProteinUnderground.UI
             m_Products = root.Q("offerProducts");
             m_Prices = root.Q("offerPrices");
             m_Title = root.Q<Label>("offerTitle");
+            m_Greeting = root.Q<Label>("offerGreeting");
             m_Quantity = root.Q<Label>("offerQuantity");
             m_Info = root.Q<Label>("offerInfo");
             m_Less = root.Q<Button>("offerLess");
@@ -153,6 +154,12 @@ namespace ProteinUnderground.UI
             m_Amount = Mathf.Clamp(m_Amount, 1, MaxAmount(director));
             m_Tier = PriceTier.Fair;
             m_Title.text = $"OFFER {m_TargetName.ToUpperInvariant()} SOMETHING";
+            if (m_Greeting != null)
+            {
+                var memory = SalesDirector.BuyerKey(target) is int key ? director.MemoryOf(key) : default;
+                m_Greeting.EnableInClassList(k_Hidden, memory.Last == Encounter.None);
+                m_Greeting.text = SalesDirector.MemoryLine(memory, state);
+            }
             m_Panel.RemoveFromClassList(k_Hidden);
             Rebuild();
             m_Send.schedule.Execute(() => m_Send.Focus()).StartingIn(20);

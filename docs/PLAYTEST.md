@@ -53,6 +53,12 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## Passers-by live in the town
+
+Each passer-by has a home: a house, a villa or a flat above the shops. Now and then they walk to their own front door, or into a shop or workshop nearby. They step through the door and are gone. A little later they come back out of the same door. When curfew starts, everyone heads home and stays in until morning.
+
+Watch a few doors for a while. Check that people walk right up to the door before they disappear and that nobody vanishes in the middle of the pavement. Check that they come out again and that nobody gets stuck in a doorway. Nobody should walk into the Minister's residence. While someone is inside, you can't offer them goods or wave at them, but you can aim at their door and choose **Knock on the door**. Everyone nearby hears three knocks, and a moment later the person comes out and stands on the doorstep facing you for a few seconds, so you can offer them something. After curfew nobody answers and you get a "No answer" message. In co-op, check that both players see the same person go in and come out. Tell us if a door looks wrong, for example on a side wall, behind a fence or around the back of a shop.
+
 ## Civilian emote replies
 
 Face a passer-by or customer within seven metres who can see you. Hold C, hover over Wave and release. Watch for a pause, a wave back and a return to their route. Try Flip Off and check for a scowl and a matching hand gesture. Check that the view stays in first person and you can look around normally once you release C, including during the reply.
@@ -91,6 +97,60 @@ In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (
 
 - **The hotter you are, the further officers notice you.** At 0 heat they spot you at 14 m, as before. At 50 heat it's 21 m, and at 100 heat it's 28 m. They still need a clear line of sight, so buildings and walls block them as before.
 - **The bigger you are, the sooner they come for you.** Suspicion builds faster the more muscle you have: 1.75× at half muscle and 2.5× at full. (Toned players keep at least the old 1.35×.)
+
+## Weather
+
+- Check the phone home screen for the current conditions and the next change. On day one, expect a clear morning, cloud building from noon and a shower from 16:00. Weather changes gradually over about half a game hour. The streets take longer to dry.
+- Walk down Main Street in the rain and go indoors. Check that puddles stay outside and the sound softens. During thunderstorms, look for a brief glow in the clouds followed by distant thunder. The pause menu's Ambience slider controls weather sounds too.
+- In Unity Play Mode, select DayNightLighting, enable Preview and change Preview Weather and Preview Hour. Turn Preview off to return to the shared clock. The phone always reports the game forecast.
+- In co-op, compare conditions and the phone forecast after joining in the middle of a shower. Save and continue to check the same time and weather.
+
+## Neighbourhood audio
+
+- In the pause menu, turn Music down and listen near Willow Green and Edda's farm. Listen for occasional birds in daylight and crickets after dark. Step inside the farmhouse and back out to check the fade.
+- Walk past the Maple Heights fountain and turn around. The water should pan with the view. The rail yard has a low machinery sound. Check that phone messages and police cues remain clear.
+- Set Ambience to zero. Music, UI and effects should still play. Check that the slider stays at zero after relaunching, then restore it to 50%.
+
+## First-person hands
+
+- Walk, sprint and look down. Check the arm swing, shirt, trousers and shoes. Compare a starter character with a muscular one and try long sleeves.
+- Use the wheel to cycle occupied backpack slots and empty hands. Keys 1–9 toggle slots and 0 clears the selection. The highlight controls the held visual only. F still uses the game's automatic food selection.
+- Hold C and release over a wave, middle finger or flex. The item should disappear, the gesture should play in first person and the item should return without moving the camera.
+- Complete a handover. Check that the product goes out before cash comes back. A rejected sale should never show payment.
+- Check raised hands during a standing search, then try the garage mirror, a bench set and cycling. Look for duplicate arms or a missing head in the full-body views.
+
+## Police chases
+
+Get a patrolling officer's attention with the middle finger emote, a witnessed sale, or a curfew violation. The red **POLICE CHASE** panel shows the number of officers after you and the distance to the nearest one who can see you. You have a brief head start. Stand still to risk a tackle or sprint away. Other patrols who spot you can join in.
+
+- Round a corner and keep moving away from the last place they saw you. Officers check that spot and look around. The amber **OUT OF SIGHT** bar fills only while all pursuers have lost sight of you.
+- Step back into view. The officer should give chase again. Staying visible for 25 seconds no longer ends a player chase.
+- Hide for 7 seconds at zero heat or up to 12 seconds at maximum heat. A successful escape adds 10 heat once, even with several officers. Reaching a safe zone still ends pursuit without a fleeing penalty.
+- When **DODGE!** appears, sidestep with your usual movement controls. The officer commits to the direction they were facing. A miss leaves them stumbling for 1.65 seconds. Other officers can still pursue you.
+- Let a tackle connect. Strength gives you a chance to shrug it off, up to 75% at maximum regular strength. Otherwise you fall and the normal search and contraband rules apply. In co-op, check that only the pursued player's HUD shows the warning.
+
+## Relationships and memory
+
+The crew shares a reputation with each customer and passer-by. Look at someone up close to see their standing. Check the offer panel or a known customer's Contacts card for what they remember. Loyalty still tracks order frequency, referrals and story progress.
+
+- Use **C** to wave at a civilian who can see you. Waves can improve the relationship once every 24 game hours. A wall should block recognition.
+- Complete a home delivery on time, leave the area, and walk back into the customer's view. Friendly buyers can wave first. Keep showing up to become trusted.
+- Flip someone off, leave and come back. They can scowl on sight. Even a trusted buyer takes four game hours to cool down. A wave cannot cancel that reaction.
+- Miss an accepted order or charge greedy prices. Look for a change in their next greeting. Fair sales, prompt orders and time help repair a bad relationship.
+- Compare street offers. Friendly buyers are more likely to buy and less likely to report the crew. A neighbour who dislikes you is more likely to report a handover they witness.
+- Save, reload and check the same people. Starting a new game clears memories. Older saves retain loyalty and start with blank memories.
+
+## Day and night
+
+In Unity Play Mode, select **DayNightLighting** in the Hierarchy. In the Inspector, enable **Preview** and drag **Preview Hour** from 0 to 24. This changes the local lighting only. Orders, curfew and NPC schedules continue on the game clock. Turn Preview off to follow the clock again.
+
+Check Willow Lane at 07:00 for warm morning light and at 19:30 for sunset and the streetlights. Look again at 22:00 and after midnight. Windows should go dark at different times, while the road stays lit until 06:30. Check that the moon and clouds move smoothly across midnight.
+
+## Home deliveries
+
+After Kevin's introductory job, look for a text asking you to ring the bell. Accept it and choose **Show on map**. Follow the waypoint to the porch, get off your bicycle and look at the front door. Before the window opens the prompt shows the return time. When the green light comes on, press **E** or the west gamepad button. Wait for the customer, then interact with them to hand over the order.
+
+On-time deliveries add 10% on Willow Lane, 15% in Maple Heights and 25% in Crown Park, rounded to the nearest dollar. The later addresses appear as their districts open. The grace period still allows a sale but costs you the delivery tip. Watch for regime loyalists facing the handover. They can report you if they have a clear view.
 
 ## New: hand the goods over yourself
 

@@ -52,8 +52,15 @@ namespace ProteinUnderground.Player
 
         internal void ShowInMirror(bool visible)
         {
+            visible |= m_Lifting || Bicycle;
+            if (m_ViewHands)
+            {
+                m_ViewHands.gameObject.SetActive(!visible && !m_ViewHands.m_Wearer.KnockedDown);
+                if (!m_Lifting && !Bicycle) PositionLocalBody(visible);
+            }
             foreach (var part in m_FirstPersonParts)
-                part.shadowCastingMode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+                part.shadowCastingMode = visible
+                    ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
         }
         readonly List<System.Action<float>> m_Growth = new List<System.Action<float>>();
         float m_Physique;
@@ -153,7 +160,16 @@ namespace ProteinUnderground.Player
             return model;
         }
 
-        void OnDestroy() => ReleaseMeshes();
+        void OnDisable()
+        {
+            if (m_ViewHands) m_ViewHands.gameObject.SetActive(false);
+        }
+
+        void OnDestroy()
+        {
+            if (m_ViewHands) Destroy(m_ViewHands.gameObject);
+            ReleaseMeshes();
+        }
 
         internal void ReleaseMeshes()
         {
@@ -176,7 +192,8 @@ namespace ProteinUnderground.Player
             renderer.sharedMaterial = m_Material;
             m_Tint.SetColor(BaseColor, color);
             renderer.SetPropertyBlock(m_Tint);
-            if (m_ShadowOnly)
+            if (m_ViewOnly) renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (m_ShadowOnly && !m_ConstructingBody)
             {
                 m_FirstPersonParts.Add(renderer);
                 renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
@@ -340,6 +357,8 @@ namespace ProteinUnderground.Player
             Shape(m_UpperBody, "Neck", m_Skin, new(.075f, 1.292f, .065f, maxW: 0.102f, maxD: 0.087f),
                 new(.049f, 1.343f, .046f, maxW: 0.083f, maxD: 0.076f),
                 new(.04f, 1.394f, .041f, maxW: 0.062f, maxD: 0.06f), new(.047f, 1.492f, .048f, maxW: 0.047f, maxD: 0.048f));
+            m_ConstructingBody = true;
+            m_ShirtColor = shirt;
             var torso = Shape(m_UpperBody, "Shirt", shirt, new(.136f, .881f, .092f, maxW: 0.164f, maxD: 0.111f),
                 new(.134f, .91f, .092f, maxW: 0.158f, maxD: 0.11f),
                 new(.129f, .929f, .088f, .003f, maxW: 0.156f, maxD: 0.107f),
@@ -390,8 +409,11 @@ namespace ProteinUnderground.Player
             for (var i = 0; i < 2; i++)
             {
                 var side = i * 2 - 1;
+                m_ConstructingBody = false;
                 BuildArm(i, side, outfit, shirt);
+                m_ConstructingBody = true;
                 BuildLeg(i, side, pants);
+                m_ConstructingBody = false;
             }
         }
 
@@ -404,7 +426,7 @@ namespace ProteinUnderground.Player
             var elbow = m_Elbows[index] = Pivot(arm, "Elbow", new(0, -.279f, -.027f));
             var contour = new Ring[]
             {
-                new(.024f, -.537f, .023f, .023f * side, .022f, maxW: 0.027f, maxD: 0.026f),
+                new(.024f, m_ViewOnly ? -.518f : -.537f, .023f, .023f * side, .022f, maxW: 0.027f, maxD: 0.026f),
                 new(.021f, -.505f, .022f, .02f * side, .018f, maxW: 0.029f, maxD: 0.029f),
                 new(.031f, -.39f, .033f, .012f * side, .002f, maxW: 0.051f, maxD: 0.054f),
                 new(.035f, -.342f, .035f, .007f * side, -.014f, maxW: 0.059f, maxD: 0.063f),
@@ -444,7 +466,7 @@ namespace ProteinUnderground.Player
                 Shape(arm, "Sleeve hem", shirt * .87f, new(.056f, -.14f, .061f, maxW: 0.084f, maxD: 0.096f),
                 new(.056f, -.121f, .061f, maxW: 0.084f, maxD: 0.096f));
             }
-            if (longSleeve)
+            if (longSleeve && !m_ViewOnly)
                 Fit(Oval(m_UpperBody, "Drawstring", Cream, new(side * .03f, 1.271f, .086f), new(.008f, .134f, .01f), side * 6),
                     new(side * .014f, .013f, .064f));
 
@@ -453,11 +475,22 @@ namespace ProteinUnderground.Player
             hand.localRotation = Quaternion.AngleAxis(-side * 9, Vector3.forward)
                 * Quaternion.Euler(-7, -side * 76, 0);
             m_Hands[index] = hand;
+            if (m_ViewOnly && !longSleeve)
+                Fit(Oval(hand, "Wrist", m_Skin, Vector3.zero, Vector3.one*.046f), Vector3.zero, 1.1f, 1.1f);
             m_RestHands[index] = hand.localRotation;
             Shape(hand, "Palm", m_Skin, new(.03f, -.076f, .014f, 0, .004f),
                 new(.036f, -.062f, .019f), new(.033f, -.036f, .021f),
-                new(.024f, -.012f, .021f), new(.021f, .01f, .021f));
-            Shape(hand, "Thumb", m_Skin, new(.004f, -.095f, .005f, side * .038f, .036f),
+                new(.024f, -.012f, .021f), new(m_ViewOnly ? .016f : .021f, .01f, m_ViewOnly ? .016f : .021f));
+            bool closeUp = m_ViewOnly && index == 1;
+            m_Thumbs[index] = closeUp ? Shape(hand, "Thumb", m_Skin,
+                new(.004f, -.095f, .005f, .038f, .036f),
+                new(.011f, -.089f, .011f, .039f, .034f),
+                new(.012f, -.074f, .012f, .039f, .029f),
+                new(.013f, -.064f, .014f, .037f, .025f),
+                new(.015f, -.054f, .015f, .031f, .019f),
+                new(.017f, -.045f, .016f, .025f, .014f),
+                new(.011f, -.022f, .01f, .014f, .007f))
+                : Shape(hand, "Thumb", m_Skin, new(.004f, -.095f, .005f, side * .038f, .036f),
                 new(.011f, -.089f, .011f, side * .039f, .034f),
                 new(.012f, -.067f, .013f, side * .039f, .026f),
                 new(.017f, -.045f, .016f, side * .025f, .014f),
@@ -466,7 +499,16 @@ namespace ProteinUnderground.Player
             {
                 var length = finger switch { 0 => .068f, 1 => .075f, 2 => .066f, _ => .051f };
                 var curl = .022f + finger * .003f;
-                var digit = Shape(hand, "Finger", m_Skin,
+                var digit = closeUp && finger != 1 ? Shape(hand, "Finger", m_Skin,
+                    new(.004f, -length, .004f, 0, curl),
+                    new(.0078f, -length+.005f, .008f, 0, curl-.004f),
+                    new(.008f, -length*.8f, .0085f, 0, curl*.6f),
+                    new(.0083f, -length*.64f, .009f, 0, .009f),
+                    new(.0085f, -length*.53f, .0095f, 0, .007f),
+                    new(.0086f, -length*.41f, .01f, 0, .004f),
+                    new(.0087f, -length*.22f, .01f, 0, .002f),
+                    new(.009f, 0, .012f))
+                    : Shape(hand, "Finger", m_Skin,
                     new(.004f, -length, .004f, 0, curl),
                     new(.008f, -length + .005f, .009f, 0, curl - .004f),
                     new(.009f, -length * .55f, .01f, 0, .007f),
@@ -794,7 +836,13 @@ namespace ProteinUnderground.Player
             if (m_Seated) SeatPose();
             GestureArm(1);
             ApplyPatrolPose();
+            if (m_TacklePhase != Law.TacklePhase.None) ApplyTackle();
             if (m_OfficerDown) PoseDownedOfficer();
+            if (m_ViewHands)
+            {
+                PositionLocalBody(false);
+                m_ViewHands.DrawHands(this);
+            }
         }
     }
 }

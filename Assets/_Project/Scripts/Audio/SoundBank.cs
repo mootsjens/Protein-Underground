@@ -27,7 +27,8 @@ namespace ProteinUnderground.Audio
         TvJingle,
         Glug,
         BlenderLoop,
-        Knock,
+        Knock, // 21: SoundBank.asset points this at Knock.wav
+        Doorbell, // no bank entry: GameAudio synthesises the chime
     }
 
     /// <summary>The mixer group (and volume slider) a sound belongs to. Master is above all four.</summary>
@@ -38,6 +39,7 @@ namespace ProteinUnderground.Audio
         Sfx,
         Ui,
         Voice,
+        Ambience,
     }
 
     /// <summary>The clip, loudness and bus of every sound. Tuning lives here, not in code.</summary>

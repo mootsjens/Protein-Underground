@@ -9,7 +9,6 @@ namespace ProteinUnderground.Sales
     /// <summary>
     /// A passer-by (0.1.6). The host walks it between random points in town; everyone follows the synced transform.
     /// Players can walk up and offer it goods (the host decides the answer). The name tag only shows up close.
-    /// Each citizen also lives behind a front door in town (CitizenNpc.Home.cs).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public partial class CitizenNpc : NetworkBehaviour, IInteractable, IOfferTarget
@@ -64,7 +63,6 @@ namespace ProteinUnderground.Sales
 
         public override void OnNetworkSpawn()
         {
-            SpawnHome();
             m_Agent.enabled = IsServer;
             if (IsServer)
             {
@@ -72,15 +70,20 @@ namespace ProteinUnderground.Sales
                 if (NavMesh.SamplePosition(transform.position, out var hit, 4f, NavMesh.AllAreas))
                     m_Agent.Warp(hit.position);
             }
+            SpawnHomes();
         }
 
         void Update()
         {
             ShowTagWhenClose();
-            if (!IsServer || !IsSpawned || ServerUpdateHome() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
+            if (!IsServer || !IsSpawned || ServerDoorTick() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
+            if (ServerCurfewWalkHome())
+                return;
             if (m_Agent.pathPending || m_Agent.remainingDistance > 0.4f)
+                return;
+            if (ServerReachedDoor())
                 return;
             if (m_WaitUntil == 0f)
             {
@@ -90,7 +93,7 @@ namespace ProteinUnderground.Sales
             if (Time.time < m_WaitUntil)
                 return;
             m_WaitUntil = 0f;
-            if (ServerTimeToGoHome())
+            if (ServerStartDoorTrip())
                 return;
             for (var tries = 0; tries < 5; tries++)
             {
@@ -105,10 +108,10 @@ namespace ProteinUnderground.Sales
 
         void ShowTagWhenClose()
         {
-            if (m_NameTag == null || IsInside)
+            if (m_NameTag == null)
                 return;
             var camera = Camera.main;
-            var show = camera != null && (camera.transform.position - transform.position).sqrMagnitude < k_TagDistance * k_TagDistance;
+            var show = !Indoors && camera != null && (camera.transform.position - transform.position).sqrMagnitude < k_TagDistance * k_TagDistance;
             if (show != m_TagShown)
             {
                 m_TagShown = show;
@@ -119,8 +122,9 @@ namespace ProteinUnderground.Sales
         /// <summary>Host: stand still and face the player while they are offering.</summary>
         public void ServerPause(Vector3 lookAt, float seconds)
         {
-            if (!IsServer || !m_Agent.isOnNavMesh)
+            if (!IsServer || Indoors || !m_Agent.isOnNavMesh)
                 return;
+            CancelDoorTrip();
             m_Agent.ResetPath();
             m_WaitUntil = Time.time + seconds;
             var to = lookAt - transform.position;
@@ -139,13 +143,16 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- interaction (local)
 
-        public bool CanInteract => IsSpawned && (IsInside || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+        // Indoors the only thing to do is knock on the door they went through.
+        public bool CanInteract => IsSpawned && (Indoors || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
-        public string InteractionText => IsInside ? KnockText : $"Offer {OfferName} something";
+        public string InteractionText => Indoors
+            ? KnockText
+            : $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
 
         public void Interact()
         {
-            if (IsInside)
+            if (Indoors)
                 Knock();
             else
                 StreetOffer.Open(this);

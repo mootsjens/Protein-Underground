@@ -1,4 +1,5 @@
 using ProteinUnderground.World;
+using ProteinUnderground.Sales;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -55,6 +56,9 @@ namespace ProteinUnderground.Player
             if (!IsSpawned || Pose != pose) yield break;
             var listener = ModularNpc.Listener(transform);
             if (!listener) yield break;
+            if (SalesDirector.Instance && listener.TryGetComponent<IOfferTarget>(out var target)
+                && SalesDirector.BuyerKey(target) is int buyer)
+                SalesDirector.Instance.ServerRemember(buyer, pose == FlexPose.Wave ? Encounter.Wave : Encounter.Insult);
             // Moving civilians have network identities. Stationary townsfolk like Fern are local scene props.
             if (listener.TryGetComponent<NetworkObject>(out var obj) && obj.IsSpawned)
                 ReplyRpc(obj.NetworkObjectId, default, pose);
@@ -62,15 +66,21 @@ namespace ProteinUnderground.Player
                 ReplyRpc(0, new FixedString64Bytes(listener.name), pose);
         }
 
+        internal void ServerRecognizedBy(NetworkObject npc, bool friendly)
+        {
+            if (IsServer && IsSpawned)
+                ReplyRpc(npc.NetworkObjectId, default, friendly ? FlexPose.Wave : FlexPose.Relaxed, true);
+        }
+
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
-        void ReplyRpc(ulong objectId, FixedString64Bytes sceneName, FlexPose pose)
+        void ReplyRpc(ulong objectId, FixedString64Bytes sceneName, FlexPose pose, bool unsolicited = false)
         {
             GameObject target;
             if (sceneName.Length > 0) target = GameObject.Find(sceneName.ToString());
             else if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(objectId, out var obj)) target = obj.gameObject;
             else return;
             if (!target || !target.TryGetComponent<ModularNpc>(out var npc)) return;
-            npc.Respond(transform, pose, IsServer);
+            npc.Respond(transform, pose, IsServer, unsolicited);
         }
         public ushort Look => m_Look.Value;
         CharacterModel m_Model;
@@ -153,6 +163,7 @@ namespace ProteinUnderground.Player
             }
             m_Model = CharacterModel.Create(body, capsule.sharedMaterial, new CharacterLook(current), IsOwner);
             m_Model.Pose = Pose;
+            if (IsOwner) m_Model.AttachHands(GetComponentInChildren<Camera>(true), new CharacterLook(current));
             // Feet at the capsule base. Keep crouch and training pose on the parent.
             m_Model.transform.localPosition = Vector3.down;
             m_Model.transform.localScale = new Vector3(1f / .7f, 1f / .9f, 1f / .7f);

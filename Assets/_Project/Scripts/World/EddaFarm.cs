@@ -60,6 +60,7 @@ namespace ProteinUnderground.World
             art.transform.SetParent(transform, false);
             random = new System.Random(713);
             m = new FarmMesh(art.transform, owned);
+            m.WindowGlass(Glass, 0x78ABBA);
             Cottage();
             Kitchen();
             Barn();
@@ -463,7 +464,7 @@ namespace ProteinUnderground.World
                 m.Oval(new(.082f * s, .65f, .36f), Vector3.one * .04f, Gold);
             }
             m.Box(new(0, .91f, 0), new(.97f, .16f, .65f), Ivory, .06f);
-            m.Box(new(0, .99f, .053f), new(.74f, .026f, .39f), Glass);
+            m.Box(new(0, .99f, .053f), new(.74f, .026f, .39f), 0x467488);
             m.Box(new(0, 1.22f, -.085f), new(.06f, .06f, .29f), Iron);
             m.Box(new(0, 1.19f, .04f), new(.062f, .105f, .062f), Iron);
             m.Batch("Kitchen · enamel stove, pantry and preserves");

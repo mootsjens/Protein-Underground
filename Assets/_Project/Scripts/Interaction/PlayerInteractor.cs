@@ -114,7 +114,10 @@ namespace ProteinUnderground.Interaction
             {
                 m_Pressing = null;
                 if (m_Target != null && m_InteractAction.WasPressedThisFrame())
+                {
+                    rider?.ReachOut();
                     m_Target.Interact();
+                }
                 return;
             }
             // On furniture a tap uses it (on release) and a hold lifts it to move.
@@ -136,6 +139,7 @@ namespace ProteinUnderground.Interaction
             else if (m_InteractAction.WasReleasedThisFrame())
             {
                 m_Pressing = null;
+                if (m_Target != null) rider?.ReachOut();
                 m_Target?.Interact();
             }
         }

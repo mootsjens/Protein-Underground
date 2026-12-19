@@ -16,6 +16,11 @@ namespace ProteinUnderground.UI
     [RequireComponent(typeof(UIDocument))]
     public class LawHudController : MonoBehaviour
     {
+        VisualElement m_Pursuit, m_EscapeTrack, m_EscapeFill;
+        Label m_PursuitTitle, m_PursuitCount, m_PursuitHint;
+        int m_LastCount, m_LastMetres;
+        bool m_Lost, m_TackleWarning;
+
         const string k_Hidden = "hidden";
         const float k_NoticeSeconds = 4.5f;
         const float k_ResultSeconds = 3.5f;
@@ -38,6 +43,13 @@ namespace ProteinUnderground.UI
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_Hud = root.Q("lawHud");
+            m_Pursuit = root.Q("pursuit");
+            m_EscapeTrack = root.Q("escapeTrack");
+            m_EscapeFill = root.Q("escapeFill");
+            m_PursuitTitle = root.Q<Label>("pursuitTitle");
+            m_PursuitCount = root.Q<Label>("pursuitCount");
+            m_PursuitHint = root.Q<Label>("pursuitHint");
+            m_LastCount = 0;
             m_HeatFill = root.Q("heatFill");
             m_DistrictFill = root.Q("districtFill");
             m_CrewList = root.Q("crewList");
@@ -95,6 +107,52 @@ namespace ProteinUnderground.UI
             box.EnableInClassList("heat-box--pulse", Time.time < m_PulseUntil);
         }
 
+        void UpdatePursuit(PlayerHeat local)
+        {
+            if (m_Pursuit == null) return;
+            int count = 0, progress = 100;
+            bool tackle = false;
+            float nearest = float.MaxValue;
+            if (!local.IsBusy)
+            {
+                var officers = OfficerNpc.All;
+                for (int i = 0; i < officers.Count; i++)
+                {
+                    var officer = officers[i];
+                    if (!officer || !officer.Pursuing(local.OwnerClientId)) continue;
+                    count++;
+                    tackle |= officer.Tackling;
+                    progress = Mathf.Min(progress, officer.EscapePercent);
+                    if (!officer.LookingForPlayer)
+                        nearest = Mathf.Min(nearest, Vector3.Distance(local.transform.position, officer.transform.position));
+                }
+            }
+            SetVisible(m_Pursuit, count > 0);
+            if (count == 0)
+            {
+                m_LastCount = 0;
+                return;
+            }
+
+            bool lost = progress > 0;
+            int metres = lost ? 0 : Mathf.CeilToInt(nearest);
+            if (m_LastCount != count || lost != m_Lost || metres != m_LastMetres || tackle != m_TackleWarning)
+            {
+                if (m_LastCount == 0 || (m_Lost && !lost)) GameAudio.PlayLocal(SoundId.OfficerHalt);
+                m_Pursuit.EnableInClassList("pursuit--lost", lost);
+                if (tackle && (!m_TackleWarning || m_LastCount == 0)) GameAudio.PlayLocal(SoundId.Whistle);
+                m_TackleWarning = tackle;
+                m_PursuitTitle.text = tackle ? "DODGE!" : lost ? "OUT OF SIGHT" : "POLICE CHASE";
+                m_PursuitCount.text = count == 1 ? "1 officer" : $"{count} officers";
+                m_PursuitHint.text = tackle ? "Sidestep the tackle!" : lost ? "Stay hidden until the bar fills." : $"{metres} m away · Break line of sight!";
+                SetVisible(m_EscapeTrack, lost);
+                m_LastCount = count;
+                m_LastMetres = metres;
+                m_Lost = lost;
+            }
+            m_EscapeFill.style.width = Length.Percent(progress);
+        }
+
         static bool IsLocal(ulong clientId) => PlayerHeat.Local != null && PlayerHeat.Local.OwnerClientId == clientId;
 
         void Update()
@@ -111,6 +169,7 @@ namespace ProteinUnderground.UI
             var settings = director.Settings;
             SetMeter(m_HeatFill, m_HeatValue, local.Heat);
             PulseOnHeatRise(local.Heat);
+            UpdatePursuit(local);
             SetMeter(m_DistrictFill, m_DistrictValue, director.DistrictHeat);
             m_Covers.text = CoversText();
             RefreshCrew(local, state);

@@ -44,6 +44,12 @@ MonoBehaviour:
   ChaseSpeed: 4.2
   ChaseGiveUpSeconds: 25
   SearchDistance: 2.6
+  PursuitSpeed: 6.25
+  HotPursuitSpeed: 7.1
+  ReactionSeconds: 1.25
+  CatchDistance: 1.65
+  LoseSightSeconds: 7
+  ExtraSearchSeconds: 5
   SearchSeconds: 3.5
   SearchLines:
   - Arms up, citizen. Is that a bicep? Those are restricted.

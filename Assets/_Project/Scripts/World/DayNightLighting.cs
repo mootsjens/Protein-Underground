@@ -50,53 +50,97 @@ namespace ProteinUnderground.World
         [SerializeField] Material m_BulbOn;
         [SerializeField] Material m_BulbOff;
 
+        [Header("Local lighting preview (Play Mode only)")]
+        [SerializeField] bool m_Preview;
+        [SerializeField, Range(0, 24)] float m_PreviewHour = 19.5f;
+
+        [SerializeField] WeatherKind m_PreviewWeather;
+        public Weather Conditions { get; private set; }
+        public float Thunder { get; private set; }
+        float m_Flash;
+        RainField m_Field;
         Material m_Sky, m_OriginalSky;
-        Color m_OriginalSkyTint;
-        bool m_HasSkyTint, m_HasExposure;
+        bool m_WasFoggy;
+        FogMode m_FogMode;
+        float m_FogDensity;
+        Color m_FogColor, m_SkyColor, m_Equator, m_Ground;
+        UnityEngine.Rendering.AmbientMode m_AmbientMode;
         int m_LampState = -1;
 
         public float Hour { get; private set; }
+        public float DaylightLevel { get; private set; }
         public bool LampsOn => m_LampState == 1;
 
         void OnEnable()
         {
-            if (m_Sun == null)
-                m_Sun = RenderSettings.sun;
+            if (!m_Sun) m_Sun = RenderSettings.sun;
+            m_AmbientMode = RenderSettings.ambientMode;
+            m_SkyColor = RenderSettings.ambientSkyColor;
+            m_Equator = RenderSettings.ambientEquatorColor;
+            m_Ground = RenderSettings.ambientGroundColor;
+            m_WasFoggy = RenderSettings.fog;
+            m_FogMode = RenderSettings.fogMode;
+            m_FogDensity = RenderSettings.fogDensity;
+            m_FogColor = RenderSettings.fogColor;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fog = true;
             m_OriginalSky = RenderSettings.skybox;
-            if (m_OriginalSky != null)
+            var shader = Resources.Load<Shader>("BurrowsSky");
+            if (shader && shader.isSupported)
             {
-                // Our own copy, so the clock never edits the skybox asset.
-                m_Sky = new Material(m_OriginalSky) { name = m_OriginalSky.name + " (day-night)" };
-                m_HasExposure = m_Sky.HasProperty("_Exposure");
-                m_HasSkyTint = m_Sky.HasProperty("_SkyTint");
-                if (m_HasSkyTint)
-                    m_OriginalSkyTint = m_Sky.GetColor("_SkyTint");
+                m_Sky = new Material(shader) { hideFlags = HideFlags.DontSave };
                 RenderSettings.skybox = m_Sky;
             }
-            if (m_Sun != null)
-                RenderSettings.sun = m_Sun;
+            if (m_Sun) RenderSettings.sun = m_Sun;
             m_LampState = -1;
-            Apply(CurrentHour());
+            Update();
         }
 
         void OnDisable()
         {
-            if (m_Sky != null)
+            m_Field?.Dispose();
+            m_Field = null;
+            RenderSettings.ambientMode = m_AmbientMode;
+            RenderSettings.ambientSkyColor = m_SkyColor;
+            RenderSettings.ambientEquatorColor = m_Equator;
+            RenderSettings.ambientGroundColor = m_Ground;
+            RenderSettings.fog = m_WasFoggy;
+            RenderSettings.fogMode = m_FogMode;
+            RenderSettings.fogDensity = m_FogDensity;
+            RenderSettings.fogColor = m_FogColor;
+            if (m_Sky)
             {
                 RenderSettings.skybox = m_OriginalSky;
                 Destroy(m_Sky);
-                m_Sky = null;
             }
         }
 
-        void Update() => Apply(CurrentHour());
-
-        static float CurrentHour()
+        void Update()
         {
             var state = Economy.GameState.Instance;
-            // In the menu, before a game: a bright late morning.
-            return state != null && state.IsSpawned ? (float)DayRules.HourOfDay(state.Now) : 10.5f;
+            bool playing = state && state.IsSpawned;
+            double days = playing ? state.Now : 0;
+            Conditions = m_Preview ? Weather.For(m_PreviewWeather) :
+                playing ? Weather.At(days) : Weather.For(WeatherKind.Clear);
+            double seconds = m_Preview ? Time.timeAsDouble :
+                playing && state.Settings ? days*state.Settings.RealSecondsPerGameDay : 0;
+            m_Flash = Weather.Lightning(seconds,out float rumble)*Conditions.Storm;
+            Thunder = rumble*Conditions.Storm;
+            Apply(m_Preview ? Mathf.Repeat(m_PreviewHour,24) :
+                playing ? (float)DayRules.HourOfDay(days) : 10.5f);
+        }
+
+        void LateUpdate()
+        {
+            var player = Player.FirstPersonController.Local;
+            if (!player || (Conditions.Rain <= 0 && Conditions.Wet <= 0))
+            {
+                m_Field?.Hide();
+                return;
+            }
+            m_Field ??= new RainField(transform,m_Lamps);
+            m_Field.Draw(player.transform.position, Conditions, DaylightLevel, m_Flash, LampsOn);
         }
 
         /// <summary>0 at night, 1 in full day, easing over an hour around sunrise and sunset.</summary>
@@ -114,40 +158,83 @@ namespace ProteinUnderground.World
 
         public static bool LampsLit(float hour, float on, float off) => on > off ? hour >= on || hour < off : hour >= on && hour < off;
 
+        public static float WindowLevel(float hour, float seed)
+        {
+            float time = Mathf.Repeat(hour - 12, 24) + 12;
+            float Fade(float start) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(start, start + .16f, time));
+            float evening = Fade(18.3f + seed * 1.8f);
+            float bedtime = seed < .23f ? 0 : Fade(22.4f + seed * 3.1f);
+            float morning = Fade(29.25f + seed * 1.35f);
+            return evening * (1 - bedtime * (1 - morning)) * (1 - Fade(31.1f + seed));
+        }
+
+        // Each orbit completes its invisible half below the horizon. Both wrap continuously at midnight.
+        public static Quaternion Orbit(float hour, float rise, float set, float elevation, float yaw)
+        {
+            var length = Mathf.Repeat(set - rise, 24f);
+            var elapsed = Mathf.Repeat(hour - rise, 24f);
+            var phase = elapsed < length ? elapsed / length : 1f + (elapsed - length) / (24f - length);
+            return Quaternion.Euler(elevation * Mathf.Sin(phase * Mathf.PI), yaw + (phase - .5f) * 180f, 0);
+        }
+
         void Apply(float hour)
         {
             Hour = hour;
             var day = Daylight(hour, m_SunriseHour, m_SunsetHour);
+            DaylightLevel = day;
             var evening = Evening(hour, m_SunriseHour, m_SunsetHour);
+            var weather = Conditions;
+            var cover = weather.Cloud;
+            var sun = Orbit(hour, m_SunriseHour, m_SunsetHour, m_MaxSunElevation, m_SunYaw);
+            var moon = Orbit(hour, m_SunsetHour, m_SunriseHour, m_MoonElevation, m_MoonYaw);
 
-            if (m_Sun != null)
+            if (m_Sun)
             {
-                var t = Mathf.InverseLerp(m_SunriseHour, m_SunsetHour, hour);
-                var sunElevation = Mathf.Lerp(-6f, m_MaxSunElevation, Mathf.Sin(t * Mathf.PI));
-                var sunYaw = m_SunYaw + Mathf.Lerp(-80f, 80f, t);
-                var sun = Quaternion.Euler(Mathf.Max(sunElevation, 4f), sunYaw, 0f);
-                var moon = Quaternion.Euler(m_MoonElevation, m_MoonYaw, 0f);
-                m_Sun.transform.rotation = Quaternion.Slerp(moon, sun, day);
-
-                var dayColor = Color.Lerp(m_DayColor, m_EveningColor, evening);
-                var dayIntensity = Mathf.Lerp(m_DayIntensity, m_EveningIntensity, evening);
-                m_Sun.color = Color.Lerp(m_NightColor, dayColor, day);
-                m_Sun.intensity = Mathf.Lerp(m_NightIntensity, dayIntensity, day);
+                // Fade the shadow caster out before switching sides, so shadows never sweep across town.
+                var solar = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.5f, 1f, day));
+                var lunar = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.5f, 0, day));
+                var orbit = day > .5f ? sun : moon;
+                m_Sun.transform.rotation = Quaternion.Euler(Mathf.Max(5, Mathf.DeltaAngle(0, orbit.eulerAngles.x)), orbit.eulerAngles.y, 0);
+                m_Sun.color = day > .5f ? Color.Lerp(m_DayColor, m_EveningColor, evening) : m_NightColor;
+                m_Sun.intensity = lunar * m_NightIntensity * 1.65f + solar * Mathf.Lerp(m_DayIntensity, m_EveningIntensity, evening);
             }
 
-            RenderSettings.ambientSkyColor = Color.Lerp(m_NightSky, Color.Lerp(m_DaySky, m_EveningSky, evening), day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(m_NightEquator, Color.Lerp(m_DayEquator, m_EveningEquator, evening), day);
-            RenderSettings.ambientGroundColor = Color.Lerp(m_NightGround, Color.Lerp(m_DayGround, m_EveningGround, evening), day);
-
-            if (m_Sky != null)
+            if (m_Sun)
             {
-                if (m_HasExposure)
-                    m_Sky.SetFloat("_Exposure", Mathf.Lerp(m_NightExposure, m_DayExposure, day));
-                if (m_HasSkyTint)
-                    m_Sky.SetColor("_SkyTint", Color.Lerp(m_OriginalSkyTint, m_EveningSkyTint, evening * day));
+                m_Sun.intensity *= 1 - cover*.74f;
+                m_Sun.color = Color.Lerp(m_Sun.color,new Color(.68f,.77f,.92f),cover*.65f);
+            }
+            RenderSettings.ambientSkyColor = Color.Lerp(m_NightSky * 2.05f, Color.Lerp(m_DaySky, m_EveningSky, evening), day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(m_NightEquator * 2.7f, Color.Lerp(m_DayEquator, m_EveningEquator, evening), day);
+            RenderSettings.ambientGroundColor = Color.Lerp(m_NightGround * 3.4f, Color.Lerp(m_DayGround, m_EveningGround, evening), day);
+
+            var light = new Color(.86f,.92f,1)*(.28f*m_Flash);
+            RenderSettings.ambientSkyColor = RenderSettings.ambientSkyColor*(1-.24f*cover) + light;
+            RenderSettings.ambientEquatorColor = RenderSettings.ambientEquatorColor*(1-.18f*cover) + light*.76f;
+            var twilight = (1-cover)*evening * Mathf.SmoothStep(0, 1, day * 2.2f);
+            var zenith = Color.Lerp(new Color(.043f,.061f,.17f), new Color(.17f,.55f,.88f), day);
+            var horizon = Color.Lerp(new Color(.225f,.295f,.49f), new Color(.94f,.94f,.88f), day);
+            zenith = Color.Lerp(zenith, new Color(.265f,.204f,.47f), twilight);
+            horizon = Color.Lerp(horizon, m_EveningSkyTint + new Color(.11f,.19f,.13f), twilight);
+            zenith = Color.Lerp(zenith,Color.Lerp(new Color(.052f,.073f,.14f),new Color(.32f,.41f,.53f),day),cover) + light;
+            horizon = Color.Lerp(horizon,Color.Lerp(new Color(.19f,.24f,.36f),new Color(.72f,.78f,.83f),day),cover) + light;
+            RenderSettings.fogColor = Color.Lerp(horizon, zenith, .23f);
+            RenderSettings.fogDensity = Mathf.Lerp(.007f, .0038f, day) + twilight * .001f + weather.Mist*.032f;
+            if (m_Sky)
+            {
+                m_Sky.SetVector("_Zenith", zenith);
+                m_Sky.SetVector("_Horizon", horizon);
+                m_Sky.SetVector("_SunDir", sun * Vector3.back);
+                m_Sky.SetVector("_MoonDir", moon * Vector3.back);
+                m_Sky.SetFloat("_Day", day);
+                m_Sky.SetFloat("_Cover",cover);
+                m_Sky.SetFloat("_Flash",m_Flash);
+                m_Sky.SetFloat("_Twilight", twilight);
+                m_Sky.SetFloat("_Brightness", Mathf.Lerp(.78f + m_NightExposure, m_DayExposure, day));
+                m_Sky.SetFloat("_Phase", hour * (Mathf.PI / 12f));
             }
 
-            var lit = LampsLit(hour, m_LampsOnHour, m_LampsOffHour) ? 1 : 0;
+            var lit = LampsLit(hour, m_LampsOnHour, m_LampsOffHour) || weather.Storm > .55f || weather.Mist > .72f ? 1 : 0;
             if (lit == m_LampState)
                 return;
             m_LampState = lit;

@@ -150,6 +150,7 @@ namespace ProteinUnderground.UI
             for (var i = 0; i < m_MiniSlots.Count; i++)
             {
                 var slot = m_MiniSlots[i];
+                slot.EnableInClassList("mini-slot--held", FirstPersonController.Local && FirstPersonController.Local.HeldSlot == i);
                 var stack = i < capacity ? backpack.Get(i) : ItemStack.Empty;
                 // Locked slots (the extra ones a Toned player gets) only show while something is still in them.
                 var locked = i >= usable;

@@ -17,16 +17,13 @@ namespace ProteinUnderground.World
         BoxCollider barrier;
         NavMeshObstacle obstacle;
         TextMesh status;
-        DayNightLighting clock;
-        readonly System.Collections.Generic.List<Light> lamps = new();
         float raise;
         bool wasOpen;
         public void Rebuild() => RebuildModel();
 
         protected override void Sculpt()
         {
-            clock = FindAnyObjectByType<DayNightLighting>();
-            lamps.Clear();
+            m.WindowGlass(0xFFDC85, 0);
             Street();
             Plaza();
             m.Batch("Main Street and Maple Square");
@@ -43,8 +40,6 @@ namespace ProteinUnderground.World
         void Update()
         {
             if (!Application.isPlaying || !gate) return;
-            if (clock && lamps.Count > 0 && lamps[0].enabled != clock.LampsOn)
-                foreach (var lamp in lamps) lamp.enabled = clock.LampsOn;
             bool open = ProgressDirector.MapleHeightsOpen;
             if (open != wasOpen) SetOpen(open);
             if (raise == (open ? 1 : 0)) return;
@@ -122,7 +117,7 @@ namespace ProteinUnderground.World
             Sign("MAPLE  HEIGHTS",new(0,5.53f,-.46f),.173f);
             status = Sign("",new(0,4.69f,-.46f),.061f);
             Sign("THE  BURROWS",new(0,5.23f,.46f),.165f,180);
-            StreetLight(new(0,5,-2.4f));
+            m.StreetLight(new(0,5,-2.4f));
         }
 
         TextMesh Sign(string message, Vector3 position, float size, float yaw=0)
@@ -247,22 +242,8 @@ namespace ProteinUnderground.World
             m.Box(p+Vector3.up*3.55f,new(.41f,.6f,.41f),0xFFDC85,.09f);
             foreach(float y in new[]{3.21f,3.88f}) m.Box(p+Vector3.up*y,new(.57f,.12f,.57f),Iron);
             Block(p+Vector3.up*1.65f,new(.2f,3.3f,.2f));
-            StreetLight(p+Vector3.up*3.17f);
+            m.StreetLight(p+Vector3.up*3.17f);
         }
 
-        void StreetLight(Vector3 p)
-        {
-            if (!Application.isPlaying) return;
-            var go = new GameObject("Maple streetlight") { hideFlags = HideFlags.DontSave };
-            go.transform.SetParent(model,false);
-            go.transform.localPosition = p;
-            var lamp = go.AddComponent<Light>();
-            lamp.type = LightType.Point;
-            lamp.range = 9;
-            lamp.color = new Color(1,.79f,.48f);
-            lamp.intensity = 4;
-            lamp.enabled = clock && clock.LampsOn;
-            lamps.Add(lamp);
-        }
     }
 }

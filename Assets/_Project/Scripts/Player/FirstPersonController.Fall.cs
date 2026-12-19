@@ -6,6 +6,7 @@ namespace ProteinUnderground.Player
     {
         const float SlideTime = .42f;
         internal const float FallDuration = 1.85f;
+        bool m_Tackled;
         float m_FallEnd, m_SlideFraction;
         Vector3 m_Shove;
 
@@ -34,8 +35,9 @@ namespace ProteinUnderground.Player
             return preferred * (near >= far ? near : -far);
         }
 
-        internal void FallSideways(Vector3 motion)
+        internal void FallSideways(Vector3 motion, bool tackled = false)
         {
+            m_Tackled = tackled;
             m_Shove = motion;
             m_SlideFraction = 0;
             m_FallEnd = Time.time + FallDuration;

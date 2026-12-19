@@ -31,10 +31,10 @@ namespace ProteinUnderground.UI
         InputAction m_PauseAction;
         bool m_Paused;
 
-        static readonly AudioBus[] k_VolumeBuses = { AudioBus.Master, AudioBus.Music, AudioBus.Sfx, AudioBus.Ui, AudioBus.Voice };
-        static readonly string[] k_VolumeNames = { "volumeMaster", "volumeMusic", "volumeSfx", "volumeUi", "volumeVoice" };
-        readonly Slider[] m_VolumeSliders = new Slider[5];
-        readonly Label[] m_VolumeValues = new Label[5];
+        static readonly AudioBus[] k_VolumeBuses = { AudioBus.Master, AudioBus.Music, AudioBus.Sfx, AudioBus.Ui, AudioBus.Voice, AudioBus.Ambience };
+        static readonly string[] k_VolumeNames = { "volumeMaster", "volumeMusic", "volumeSfx", "volumeUi", "volumeVoice", "volumeAmbience" };
+        readonly Slider[] m_VolumeSliders = new Slider[k_VolumeBuses.Length];
+        readonly Label[] m_VolumeValues = new Label[k_VolumeBuses.Length];
         VisualElement m_FocusedPanel;
 
         void OnEnable()

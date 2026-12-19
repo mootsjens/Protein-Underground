@@ -69,7 +69,6 @@ namespace ProteinUnderground.World
                 m.Box(new(x+s*.28f,.64f,.235f),new(.47f,.88f,.055f),Shade(accent,22),.023f);
             m.Oval(new(x+.51f,1.15f,.32f),Vector3.one*.091f,Gold);
             m.Box(new(x,.06f,.17f),new(1.8f,.12f,.43f),Stone);
-            AddDoorway(new(x,0,.75f));
         }
 
         void Lobby(float w,int accent,bool canopy)
