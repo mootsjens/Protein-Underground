@@ -19,6 +19,9 @@ namespace ProteinUnderground.Economy
 
         InventoryContainer Container => m_Container != null ? m_Container : m_Container = GetComponent<InventoryContainer>();
 
+        /// <summary>Opens a container that isn't a thing in the room: a dealer's bag.</summary>
+        public static void Open(InventoryContainer container) => OpenRequested?.Invoke(container);
+
         public void Interact() => OpenRequested?.Invoke(Container);
     }
 }

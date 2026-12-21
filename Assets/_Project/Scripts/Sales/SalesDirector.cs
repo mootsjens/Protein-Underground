@@ -533,7 +533,7 @@ namespace ProteinUnderground.Sales
             var open = 0;
             for (var i = 0; i < m_Orders.Count; i++)
             {
-                if (m_Orders[i].IsOpen && !m_Orders[i].IsSpecial)
+                if (m_Orders[i].IsOpen && !m_Orders[i].IsSpecial && !Runners.RunnerDirector.IsDealerOrder(m_Orders[i].Id))
                     open++;
             }
 
@@ -551,7 +551,8 @@ namespace ProteinUnderground.Sales
                 var story = c == storyCustomer;
                 if (storyCustomer >= 0 && !story)
                     continue;
-                if (!GetCustomerState(c).Known || (!story && now < m_NextOrderAt[c]) || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c))
+                if (!GetCustomerState(c).Known || (!story && now < m_NextOrderAt[c]) || HasOpenOrder(c, now) || Runners.RunnerDirector.IsEmployed(c)
+                    || Runners.RunnerDirector.BuysFromDealer(c))
                     continue;
                 var spot = ChooseMeetingSpot(story ? -1 : c);
                 var id = m_LastOrderId.Value + 1;
@@ -600,7 +601,7 @@ namespace ProteinUnderground.Sales
                     m_StoryOrderSent = true; // already texted (a loaded game): the others can go ahead
                     return -1;
                 }
-                return GetCustomerState(c).Known && !Runners.RunnerDirector.IsEmployed(c) ? c : -1;
+                return GetCustomerState(c).Known && !Runners.RunnerDirector.IsEmployed(c) && !Runners.RunnerDirector.BuysFromDealer(c) ? c : -1;
             }
             return -1;
         }
@@ -965,9 +966,10 @@ namespace ProteinUnderground.Sales
 
         /// <summary>
         /// Host: a runner hands over an order at the meeting spot from what they carry. On Ok the carried stock is taken,
-        /// the order is done and <paramref name="payment"/> is the cash the runner now carries back.
+        /// the order is done and <paramref name="payment"/> is the cash they now carry. <paramref name="quiet"/>: no text to the crew.
         /// </summary>
-        public DealResult ServerRunnerDeal(int orderId, ItemStack[] carried, Vector3 runnerPosition, ulong suspicionKey, out int payment)
+        public DealResult ServerRunnerDeal(int orderId, ItemStack[] carried, Vector3 runnerPosition, ulong suspicionKey, out int payment,
+            bool quiet = false)
         {
             payment = 0;
             var state = GameState.Instance;
@@ -1006,7 +1008,8 @@ namespace ProteinUnderground.Sales
             var customerState = m_CustomerStates[order.CustomerIndex];
             customerState.Deals++;
             m_CustomerStates[order.CustomerIndex] = customerState;
-            ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
+            if (!quiet) // a dealer's customers thank the dealer
+                ServerAddMessage(order.CustomerIndex, outcome.Late ? MessageKind.DealLate : MessageKind.DealDone, order.Id, outcome.Tip);
             ServerRemember(order.CustomerIndex, outcome.Late ? Encounter.Late : order.IsDelivery ? Encounter.Delivery : Encounter.OnTime, order.ProductIndex);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);

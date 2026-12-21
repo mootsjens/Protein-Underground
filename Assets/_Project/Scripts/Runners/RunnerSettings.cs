@@ -63,6 +63,58 @@ namespace ProteinUnderground.Runners
         [Tooltip("The most of a delivery's cash a runner skims.")]
         [Range(0f, 1f)] public float SkimMaxShare = 0.25f;
 
+        [Header("Dealers")]
+        [Tooltip("How many dealers the crew can have. Each needs a bag in the scene (RunnerDirector).")]
+        [Min(0)] public int MaxDealers = 1;
+        [Tooltip("The most customers one dealer looks after.")]
+        [Range(1, 48)] public int MaxClients = 8;
+        [Tooltip("A customer (or runner) offers to deal once their loyalty reaches this.")]
+        [Range(0, 100)] public int DealerLoyalty = 80;
+        [Tooltip("The crew's street rank before anyone offers to deal (2 = Supplier).")]
+        [Min(0)] public int DealerRank = 2;
+        [Tooltip("The share of every sale the dealer keeps. They get no wage.")]
+        [Range(0f, 1f)] public float DealerCut = 0.2f;
+        [Tooltip("Loyalty a runner gains with every delivery, so a runner can earn enough trust to deal.")]
+        [Min(0)] public int TrustPerDelivery = 1;
+        [Tooltip("They text when this many units or fewer are left.")]
+        [Min(0)] public int DealerLowStock = 3;
+        [Tooltip("They text once they hold this much of the crew's cash.")]
+        [Min(1)] public int DealerCashReminder = 300;
+        [Tooltip("Game hours between texts about goods they don't have.")]
+        [Min(0f)] public float DealerTextHours = 5f;
+        [Tooltip("Real seconds a dealer stands still after you open their bag or move something in it.")]
+        [Min(0f)] public float DealerWaitSeconds = 12f;
+
+        [Header("Dealer texts (placeholders: {customer} {amount} {cash})")]
+        [TextArea] public string[] DealerOfferLines =
+        {
+            "I've been thinking. People ask me where I get it. What if the answer was \"me\"? Fill my bag, tell me who to look after, and I'll sell for you.",
+            "You're too famous to stand in alleys. I'm not. Give me a bag and a list of names. I'll do the alleys.",
+            "I trust you. You trust me. Let's ruin that with business. I'll sell to your customers, you fill the bag.",
+        };
+        [TextArea] public string[] DealerHiredLines =
+        {
+            "I'm in. Come and fill my bag, then pick who I look after in your CREW tab. I bought a long coat.",
+        };
+        [TextArea] public string[] DealerLowLines =
+        {
+            "Bag's nearly empty, boss. I'm selling air soon, and air is still legal.",
+            "Running low. Bring me something. Anything. Not lentils.",
+        };
+        [TextArea] public string[] DealerMissingLines =
+        {
+            "{customer} wants {amount}. I've got none of it. I offered a firm handshake. They declined.",
+            "{customer} asked for {amount}. I opened the bag, we both looked in, it got awkward.",
+        };
+        [TextArea] public string[] DealerCashLines =
+        {
+            "I'm carrying ${cash} of yours. I crackle when I walk. Come and get it.",
+        };
+        [TextArea] public string[] DealerSkimLines =
+        {
+            "If it looks a bit short, that's... coat expenses.",
+        };
+
         [Header("Texts (placeholders: {amount} {customer} {spot} {cash} {wage} {name} {officer})")]
         [TextArea] public string[] HiredLines =
         {

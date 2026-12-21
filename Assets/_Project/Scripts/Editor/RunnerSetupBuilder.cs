@@ -107,6 +107,7 @@ namespace ProteinUnderground.Editor
             so.FindProperty("m_JailCell").objectReferenceValue = heatSo?.FindProperty("m_JailCell").objectReferenceValue;
             so.FindProperty("m_JailDesk").objectReferenceValue = desk != null ? desk.transform : null;
             so.ApplyModifiedPropertiesWithoutUndo();
+            DealerSetupBuilder.AddBags(director);
 
             AddTip();
 

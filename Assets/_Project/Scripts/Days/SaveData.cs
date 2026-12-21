@@ -41,7 +41,8 @@ namespace ProteinUnderground.Days
         /// </summary>
         // Version 27 makes starter equipment optional flat-pack purchases.
         // Version 28: gym members train once a day, and the next wellness inspection.
-        public const int CurrentVersion = 28;
+        // Version 29: dealers, with their customers, bag and cash. Older saves have none.
+        public const int CurrentVersion = 29;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -106,6 +107,8 @@ namespace ProteinUnderground.Days
         public int WageTin;
         public bool RunnersPackedOnly = true;
         public long RunnerOffers;
+        /// <summary>Version 29: who has offered to deal, a bit per customer.</summary>
+        public long DealerOffers;
 
         // Bench shelf (0.1.10, version 5): the empty packaging stored under the garage workbench. Older saves have none,
         // so it starts empty.
@@ -217,6 +220,11 @@ namespace ProteinUnderground.Days
         public bool Auto = true;
         public double JailedUntil;
         public bool OffDuty;
+        // Version 29: a dealer, the customers on their list (a bit each), the crew's cash they hold and what is in their bag.
+        public bool Dealer;
+        public long Clients;
+        public int Cash;
+        public List<StackSave> Stock = new List<StackSave>();
     }
 
     [Serializable]

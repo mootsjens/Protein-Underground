@@ -363,6 +363,8 @@ namespace ProteinUnderground.Sales
         {
             get
             {
+                if (Runners.RunnerDirector.IsDealer(m_CustomerIndex))
+                    return Runners.RunnerDirector.Instance.MeetText(m_CustomerIndex);
                 if (Runners.RunnerDirector.IsEmployed(m_CustomerIndex))
                     return $"{OfferName} (your runner): {Runners.RunnerText.Status(m_CustomerIndex)}";
                 if (Snitching)
@@ -378,6 +380,11 @@ namespace ProteinUnderground.Sales
 
         public void Interact()
         {
+            if (Runners.RunnerDirector.IsDealer(m_CustomerIndex))
+            {
+                Runners.RunnerDirector.Instance.MeetDealer(m_CustomerIndex);
+                return;
+            }
             if (Runners.RunnerDirector.IsEmployed(m_CustomerIndex))
                 return;
             if (Snitching)

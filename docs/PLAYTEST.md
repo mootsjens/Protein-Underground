@@ -621,6 +621,20 @@ Carrying empty packaging fools nobody: an officer takes any protein that isn't p
 - After 10 units of one kind you've had practice, and it gets a little more forgiving.
 - Your backpack shows a packed stack as its cover with the real goods in small print, for example **Tofu (eggs)**. Unpacked goods have a red border and say **RISKY**. Officers don't take empty wrappers, but if you carry 8 or more, they make a remark and your heat goes up a little. Officers who see you packing get suspicious fast, so keep the garage door in mind.
 
+## New: a dealer who sells for you
+
+- **Trust:** at loyalty 80, once you're a Supplier, a customer texts that they want to sell for you. Accept from the text or in the phone's **CREW** app. You can have one dealer. Runners gain 1 loyalty per delivery, so a runner can work their way up.
+- **Who they sell to:** in CREW, tap names to put up to 8 customers on the dealer's list, and tap again to take one back. People on the list stop texting you. An order you had already agreed on stays yours.
+- **Goods:** walk up to the dealer (they wait at your place) and press **E** to open their bag. It has 8 slots, goods spoil in it as in your backpack, and packed goods are safer.
+- **Money:** they keep 20% of every sale, no wage, and hold the rest until you press **E** on them. A dishonest dealer may hold a little less than you'd expect.
+- **Risk:** they walk to every customer with the whole bag and your cash. If officers catch them, all of it is gone and they go to jail (bail as for runners). Meanwhile their customers text you again.
+- They text when the bag is nearly empty, when somebody wants something they don't have, and when they hold a lot of cash.
+- **To try it quickly (development builds, host):** F9, **A customer offers now**, then **Their customers buy now**.
+
+Is the dealer worth 20%? Is it fun to keep the bag full, or a chore?
+
+![The dealer on the phone](images/dealer-phone.png)
+
 ## New: eight more customers
 
 There are 16 customers now. You still start with Kevin, Brock and Mildred; the new ones are introduced by people you already sell to, once those like you enough:

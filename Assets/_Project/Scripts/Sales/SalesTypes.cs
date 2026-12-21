@@ -69,6 +69,8 @@ namespace ProteinUnderground.Sales
         SizeBeat,
         /// <summary>Steroids: they kicked off in the street. Value: what they went for (<see cref="RageTarget"/>).</summary>
         Rage,
+        /// <summary>A customer who trusts you completely offers to sell for the crew.</summary>
+        DealerOffer,
     }
 
     /// <summary>A customer order. Synced in a NetworkList; the host is the only writer.</summary>

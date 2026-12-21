@@ -12,6 +12,8 @@ namespace ProteinUnderground.Economy
         Shelf,
         /// <summary>The loose floorboard at home (0.1.30): normal spoiling, and raids overlook it at first.</summary>
         Stash,
+        /// <summary>The bag a dealer carries: normal spoiling, goods only, and it goes where they go.</summary>
+        Dealer,
     }
 
     /// <summary>
@@ -39,6 +41,8 @@ namespace ProteinUnderground.Economy
         /// <summary>Whether this stack may go in (the bench shelf takes empty packaging only, no goods).</summary>
         public bool Accepts(ItemStack stack)
         {
+            if (m_Kind == ContainerKind.Dealer)
+                return GameState.Instance != null && GameState.Instance.Catalog.Get(stack.ProductIndex) is { BaseSellPrice: > 0 };
             if (!m_PackagingOnly)
                 return true;
             var director = Law.DisguiseDirector.Instance;
@@ -184,6 +188,8 @@ namespace ProteinUnderground.Economy
                 return;
             ServerApply(from);
             target.ServerApply(to);
+            Runners.RunnerDirector.ServerBagTouched(this);
+            Runners.RunnerDirector.ServerBagTouched(target);
         }
 
         [Rpc(SendTo.Server)]
@@ -202,6 +208,8 @@ namespace ProteinUnderground.Economy
         {
             get
             {
+                if (m_Kind == ContainerKind.Dealer)
+                    return false; // not part of any room: raids and inspections search the dealer, not the furniture
                 var piece = GetComponentInParent<Base.Furniture>(true);
                 return !piece || piece.Available;
             }
@@ -212,7 +220,9 @@ namespace ProteinUnderground.Economy
         {
             if (m_Kind == ContainerKind.Backpack)
                 return OwnerClientId == clientId;
-            return Installed && InteractionRules.IsClientInRange(NetworkManager, clientId, transform.position);
+            if (m_Kind == ContainerKind.Dealer && !Runners.RunnerDirector.BagOpen(this))
+                return false;
+            return (Installed || m_Kind == ContainerKind.Dealer) && InteractionRules.IsClientInRange(NetworkManager, clientId, transform.position);
         }
     }
 
