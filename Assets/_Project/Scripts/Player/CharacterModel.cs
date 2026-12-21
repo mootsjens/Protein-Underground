@@ -48,18 +48,19 @@ namespace ProteinUnderground.Player
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         readonly List<Mesh> m_Meshes = new List<Mesh>();
-        readonly List<Renderer> m_FirstPersonParts = new List<Renderer>();
+        readonly List<(Renderer part, int arm)> m_FirstPersonParts = new();
 
         internal void ShowInMirror(bool visible)
         {
             visible |= m_Lifting || Bicycle;
             if (m_ViewHands)
             {
-                m_ViewHands.gameObject.SetActive(!visible && !m_ViewHands.m_Wearer.KnockedDown);
+                m_ViewHands.gameObject.SetActive(!visible && m_RaisedArms != 0 && !Wearer.KnockedDown);
+                if (m_Prop) m_Prop.gameObject.SetActive(visible && !Bicycle && !m_Lifting);
                 if (!m_Lifting && !Bicycle) PositionLocalBody(visible);
             }
-            foreach (var part in m_FirstPersonParts)
-                part.shadowCastingMode = visible
+            foreach (var (part, arm) in m_FirstPersonParts)
+                part.shadowCastingMode = visible || (arm != 0 && (arm & m_RaisedArms) == 0)
                     ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
         }
         readonly List<System.Action<float>> m_Growth = new List<System.Action<float>>();
@@ -168,6 +169,7 @@ namespace ProteinUnderground.Player
         void OnDestroy()
         {
             if (m_ViewHands) Destroy(m_ViewHands.gameObject);
+            if (lifeAssets != null) foreach (var asset in lifeAssets) Destroy(asset);
             ReleaseMeshes();
         }
 
@@ -195,8 +197,10 @@ namespace ProteinUnderground.Player
             if (m_ViewOnly) renderer.shadowCastingMode = ShadowCastingMode.Off;
             if (m_ShadowOnly && !m_ConstructingBody)
             {
-                m_FirstPersonParts.Add(renderer);
-                renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                int arm = m_Arms[0] && renderer.transform.IsChildOf(m_Arms[0]) ? 1 :
+                    m_Arms[1] && renderer.transform.IsChildOf(m_Arms[1]) ? 2 : 0;
+                m_FirstPersonParts.Add((renderer,arm));
+                renderer.shadowCastingMode = arm == 0 ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
             }
         }
 
@@ -769,7 +773,14 @@ namespace ProteinUnderground.Player
             delta.y = 0;
             var distance = delta.magnitude;
             m_LastPosition = position;
-            if (CyclePose() || AnimateWorkout()) return;
+            if (CyclePose() || AnimateWorkout())
+            {
+                if (Wearer) Wearer.ResetMotion();
+                if (m_Prop) m_Prop.Display(null);
+                m_Carry = m_ArmLift = 0;
+                m_RaisedArms = 0;
+                return;
+            }
             var dt = Time.deltaTime;
             if (dt > 0)
             {
@@ -785,6 +796,8 @@ namespace ProteinUnderground.Player
                 }
             }
             var run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4.5f, 7.5f, m_Speed));
+            float landing = Wearer ? Wearer.FollowStride(m_Stride,m_Swing,m_Speed,distance,m_Physique) : 0;
+            float airborne = Wearer ? Wearer.AirPose : 0;
             var swing = m_Npc ? m_Step.Swing : Mathf.Sin(m_Stride);
             var reach = Mathf.Lerp(.255f, .365f, run) * m_Swing;
             // Lower the hips at the ends of each step to keep the supporting foot on the ground.
@@ -792,12 +805,13 @@ namespace ProteinUnderground.Player
                 : m_Swing * Mathf.Lerp(.012f, .035f, run) + reach * reach * swing * swing / (4 * Segment);
             // Brief flight as the legs pass full extension at running speed.
             var flight = run * m_Swing * .044f * Mathf.Pow(swing * swing, 3);
+            drop += .115f*landing;
             m_Rig.localPosition = Vector3.down * (drop - flight);
             // Keep the feet planted and let the chest lead the idle motion.
             var time = Time.unscaledTime + m_IdleOffset;
             var breath = Mathf.Sin(time * 1.55f) * (1 - m_Swing);
             var waist = Vector3.up * .89f;
-            var lean = Mathf.Lerp(2, 10, run) * m_Swing;
+            var lean = Mathf.Lerp(2, 10, run) * m_Swing + 9*landing + 4*airborne;
             var flex = UpdateFlex();
             UpdateGesture();
             var turn = 17 * m_PoseWeights.z;
@@ -820,7 +834,8 @@ namespace ProteinUnderground.Player
                 var recovery = Mathf.Max(0, -side * Mathf.Cos(m_Stride));
                 var lift = (m_Npc ? m_Step.Lift(side) : recovery * recovery) * Mathf.Lerp(.085f, .235f, run) * m_Swing;
                 var down = 2 * Segment - drop - lift;
-                var back = m_Npc ? m_Step.Back(side) * m_Swing : phase * reach;
+                down -= airborne*(.095f+.032f*side);
+                var back = m_Npc ? m_Step.Back(side) * m_Swing : Mathf.Lerp(phase*reach,side*.105f,airborne);
                 var length = Mathf.Sqrt(down * down + back * back);
                 var halfBend = Mathf.Acos(Mathf.Clamp01(length / (2 * Segment))) * Mathf.Rad2Deg;
                 var thigh = Mathf.Atan2(back, down) * Mathf.Rad2Deg - halfBend;
@@ -834,15 +849,12 @@ namespace ProteinUnderground.Player
             m_Head.localRotation = Quaternion.Euler(-.55f * breath - lean * .75f,
                 Mathf.Sin(time * .72f) * 1.2f + swing * m_Swing * 4 - turn * .6f, -.5f - 4 * m_PoseWeights.z);
             if (m_Seated) SeatPose();
+            if (m_Npc) AnimateLife(dt);
             GestureArm(1);
             ApplyPatrolPose();
             if (m_TacklePhase != Law.TacklePhase.None) ApplyTackle();
             if (m_OfficerDown) PoseDownedOfficer();
-            if (m_ViewHands)
-            {
-                PositionLocalBody(false);
-                m_ViewHands.DrawHands(this);
-            }
+            if (Wearer) DrawPlayerHands();
         }
     }
 }

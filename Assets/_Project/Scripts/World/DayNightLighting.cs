@@ -56,6 +56,7 @@ namespace ProteinUnderground.World
 
         [SerializeField] WeatherKind m_PreviewWeather;
         public Weather Conditions { get; private set; }
+        internal void Splash(Vector3 point,float strength) => m_Field?.Splash(point,strength);
         public float Thunder { get; private set; }
         float m_Flash;
         RainField m_Field;

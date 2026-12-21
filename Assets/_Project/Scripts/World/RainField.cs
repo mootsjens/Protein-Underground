@@ -15,6 +15,8 @@ namespace ProteinUnderground.World
         // for the broken vertical reflections on the road.
         readonly Vector4[] reflections = new Vector4[6];
         readonly Light[] lights;
+        readonly Vector4[] impacts = new Vector4[4];
+        int nextImpact;
         readonly Mesh mesh;
         readonly Material material;
         readonly MeshRenderer renderer;
@@ -54,6 +56,14 @@ namespace ProteinUnderground.World
             mesh.SetUVs(0,uv);
             mesh.triangles = triangles;
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
+        }
+
+        public void Splash(Vector3 p, float strength)
+        {
+            if (!material) return;
+            impacts[nextImpact] = new Vector4(p.x,p.z,Time.time,strength);
+            nextImpact = (nextImpact+1)%impacts.Length;
+            material.SetVectorArray("_Impacts",impacts);
         }
 
         public void Hide()

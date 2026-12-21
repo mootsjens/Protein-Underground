@@ -197,12 +197,22 @@ namespace ProteinUnderground.Economy
                 ServerApply(slots);
         }
 
+        // Keep network storage spawned for save/load, but inaccessible until its furniture is installed.
+        public bool Installed
+        {
+            get
+            {
+                var piece = GetComponentInParent<Base.Furniture>(true);
+                return !piece || piece.Available;
+            }
+        }
+
         /// <summary>Server side: a backpack only by its owner, a shared container only from close by.</summary>
         public bool CanBeUsedBy(ulong clientId)
         {
             if (m_Kind == ContainerKind.Backpack)
                 return OwnerClientId == clientId;
-            return InteractionRules.IsClientInRange(NetworkManager, clientId, transform.position);
+            return Installed && InteractionRules.IsClientInRange(NetworkManager, clientId, transform.position);
         }
     }
 

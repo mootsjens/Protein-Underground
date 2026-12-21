@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace ProteinUnderground.Player
 {
-    // Local visual only. Neither equipping a slot nor displaying a sale changes inventory.
+    // Presentation only. Neither equipping a slot nor displaying a sale changes inventory.
     internal sealed class HandProp : MonoBehaviour
     {
         readonly List<Object> owned = new();

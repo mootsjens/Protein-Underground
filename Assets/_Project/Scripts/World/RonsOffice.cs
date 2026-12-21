@@ -25,7 +25,7 @@ namespace ProteinUnderground.World
             Marquee();
             Desk();
             Landmarks();
-            Gym();
+            BuildGym(model, m);
             Yard();
             Lamp("Counter light",new(0,2.36f,1.42f),4.8f,2.8f);
             yardLights[0] = Lamp("Marquee light",new(0,4.55f,3.4f),6.4f,9);
@@ -60,7 +60,9 @@ namespace ProteinUnderground.World
         }
 
         // The original bin, chair, cooler and Ron keep their existing gameplay colliders.
-        GameObject Solid(string label, Vector3 center, Vector3 size)
+        GameObject Solid(string label, Vector3 center, Vector3 size) => Solid(model, label, center, size);
+
+        static GameObject Solid(Transform model, string label, Vector3 center, Vector3 size)
         {
             var go = new GameObject(label) { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(model,false);
@@ -294,8 +296,10 @@ namespace ProteinUnderground.World
             m.Batch("Ron’s chair, dumpster and cooler");
         }
 
-        void Gym()
+        internal static void BuildGym(Transform model, FarmMesh m)
         {
+            GameObject Solid(string label, Vector3 center, Vector3 size) => RonsOffice.Solid(model, label, center, size);
+
             m.Space(new(5.67f,0,-.6f));
             m.Box(new(0,.042f,0),new(3.5f,.039f,4.44f),Rubber,.017f);
             var bench = Solid("Bench press",new(5.67f,.25f,-.6f),new(.59f,.5f,2.06f));
@@ -343,70 +347,70 @@ namespace ProteinUnderground.World
                 bells[i].localPosition = new(-6.31f+(i*2-1)*.86f,1.092f,-1.09f);
             }
             rack.AddComponent<YardGym>().Install(Exercise.DumbbellCurl,bells);
-        }
 
-        // Keep one grip pivot for the hand rig. Each child is one complete load, in picker order.
-        Transform TrainingWeight(bool barbell)
-        {
-            var pivot = new GameObject(barbell ? "Olympic bar" : "Dumbbell") { hideFlags = HideFlags.DontSave }.transform;
-            pivot.SetParent(model, false);
-            for (int load = 0; load < YardGym.LoadCount; load++)
+            // Keep one grip pivot for the hand rig. Each child is one complete load, in picker order.
+            Transform TrainingWeight(bool barbell)
             {
-                int colour = load switch { 0 => Teal, 1 => Violet, 2 => Gold, _ => Red };
-                int count = barbell ? load : load + 1;
-                float radius = barbell ? .248f : .079f + .016f * load;
-                float width = barbell ? .092f : .036f;
-                float start = barbell ? .992f : .091f;
-                float end = start + width * count;
-                Disc(0, start * 2, barbell ? .022f : .019f, Silver);
-                foreach (int side in new[] { -1, 1 })
+                var pivot = new GameObject(barbell ? "Olympic bar" : "Dumbbell") { hideFlags = HideFlags.DontSave }.transform;
+                pivot.SetParent(model, false);
+                for (int load = 0; load < YardGym.LoadCount; load++)
                 {
-                    if (barbell)
+                    int colour = load switch { 0 => Teal, 1 => Violet, 2 => Gold, _ => Red };
+                    int count = barbell ? load : load + 1;
+                    float radius = barbell ? .248f : .079f + .016f * load;
+                    float width = barbell ? .092f : .036f;
+                    float start = barbell ? .992f : .091f;
+                    float end = start + width * count;
+                    Disc(0, start * 2, barbell ? .022f : .019f, Silver);
+                    foreach (int side in new[] { -1, 1 })
                     {
-                        Disc(side * 1.17f, .42f, .038f, Silver);
-                        Disc(side * .965f, .05f, .065f, Iron);
-                        Disc(side * .39f, .18f, .023f, Iron);
+                        if (barbell)
+                        {
+                            Disc(side * 1.17f, .42f, .038f, Silver);
+                            Disc(side * .965f, .05f, .065f, Iron);
+                            Disc(side * .39f, .18f, .023f, Iron);
+                        }
+                        for (int plate = 0; plate < count; plate++)
+                        {
+                            float x = side * (start + (plate + .5f) * width);
+                            Disc(x, width * .98f, radius, Rubber);
+                            Disc(x, width * .62f, radius * 1.012f, colour);
+                        }
+                        if (count > 0)
+                        {
+                            Disc(side * end, .008f, radius * .82f, colour);
+                            Disc(side * (end + .005f), .009f, radius * .62f, Iron);
+                        }
+                        Disc(side * (end + .018f), .028f, barbell ? .055f : .032f, count == 0 ? Teal : Silver);
                     }
-                    for (int plate = 0; plate < count; plate++)
-                    {
-                        float x = side * (start + (plate + .5f) * width);
-                        Disc(x, width * .98f, radius, Rubber);
-                        Disc(x, width * .62f, radius * 1.012f, colour);
-                    }
-                    if (count > 0)
-                    {
-                        Disc(side * end, .008f, radius * .82f, colour);
-                        Disc(side * (end + .005f), .009f, radius * .62f, Iron);
-                    }
-                    Disc(side * (end + .018f), .028f, barbell ? .055f : .032f, count == 0 ? Teal : Silver);
+                    var kind = barbell ? Exercise.BenchPress : Exercise.DumbbellCurl;
+                    var variant = m.Batch(YardGym.Weight(kind, load));
+                    variant.SetParent(pivot, false);
+                    variant.gameObject.SetActive(load == YardGym.Standard);
                 }
-                var kind = barbell ? Exercise.BenchPress : Exercise.DumbbellCurl;
-                var variant = m.Batch(YardGym.Weight(kind, load));
-                variant.SetParent(pivot, false);
-                variant.gameObject.SetActive(load == YardGym.Standard);
+                return pivot;
             }
-            return pivot;
-        }
 
-        // Revolve a bevelled plate around the grip's X axis.
-        void Disc(float x, float width, float radius, int colour)
-        {
-            float a = x - width / 2, b = x + width / 2;
-            float edge = Mathf.Min(width * .23f, radius * .12f);
-            float rim = radius - edge;
-            m.Profile(colour, 180, p => new Vector3(p.y, -p.x, p.z),
-                (a,0,0,0), (a,rim,rim,0), (a+edge,radius,radius,0),
-                (b-edge,radius,radius,0), (b,rim,rim,0), (b,0,0,0));
-        }
-
-        void Bar(float x,float y,float z,float w,float r)
-        {
-            m.Box(new(x,y,z),new(2*w,.043f,.043f),Silver,.021f);
-            foreach(int s in new[]{-1,1})
-            for(int j=0;j<3;j++)
+            // Revolve a bevelled plate around the grip's X axis.
+            void Disc(float x, float width, float radius, int colour)
             {
-                float d = r*(1-.1f*j);
-                m.Oval(new(x+s*(w-r*(.99f-.33f*j)),y,z),new(.26f*r,d,d),j==1?Grape:Rubber,24);
+                float a = x - width / 2, b = x + width / 2;
+                float edge = Mathf.Min(width * .23f, radius * .12f);
+                float rim = radius - edge;
+                m.Profile(colour, 180, p => new Vector3(p.y, -p.x, p.z),
+                    (a,0,0,0), (a,rim,rim,0), (a+edge,radius,radius,0),
+                    (b-edge,radius,radius,0), (b,rim,rim,0), (b,0,0,0));
+            }
+
+            void Bar(float x,float y,float z,float w,float r)
+            {
+                m.Box(new(x,y,z),new(2*w,.043f,.043f),Silver,.021f);
+                foreach(int s in new[]{-1,1})
+                for(int j=0;j<3;j++)
+                {
+                    float d = r*(1-.1f*j);
+                    m.Oval(new(x+s*(w-r*(.99f-.33f*j)),y,z),new(.26f*r,d,d),j==1?Grape:Rubber,24);
+                }
             }
         }
 

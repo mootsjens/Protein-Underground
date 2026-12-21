@@ -10,7 +10,10 @@ namespace ProteinUnderground.Player
         bool m_ViewOnly, m_ConstructingBody;
         Color m_ShirtColor;
         readonly Transform[] m_Thumbs = new Transform[2];
-        FirstPersonController m_Wearer;
+        internal FirstPersonController Wearer;
+        const int RightArm = 2, BothArms = 3;
+        int m_RaisedArms;
+        float m_ArmLift;
         HandProp m_Prop;
         readonly Vector3[] m_WristGoal = new Vector3[2];
         readonly Quaternion[] m_Palm = { Quaternion.identity, Quaternion.identity };
@@ -26,7 +29,7 @@ namespace ProteinUnderground.Player
             var view = m_ViewHands = root.gameObject.AddComponent<CharacterModel>();
             view.enabled = false;
             view.m_ViewOnly = true;
-            view.m_Wearer = GetComponentInParent<FirstPersonController>();
+            view.Wearer = Wearer;
             view.m_Tint = new MaterialPropertyBlock();
             view.m_Material = m_Material;
             view.m_Skin = m_Skin;
@@ -34,6 +37,7 @@ namespace ProteinUnderground.Player
             for (int i = 0; i < 2; i++) view.BuildArm(i, 2*i-1, look[Feature.Clothes], m_ShirtColor);
             view.PrepareFist();
             view.m_Prop = Pivot(root, "Held product", Vector3.zero).gameObject.AddComponent<HandProp>();
+            view.gameObject.SetActive(false);
             ShowInMirror(false);
         }
 
@@ -108,48 +112,95 @@ namespace ProteinUnderground.Player
             };
         }
 
-        void DrawHands(CharacterModel source)
+        // Use the world arms for all locomotion. The camera only replaces arms that
+        // are actually busy, leaving the free arm swinging naturally at the side.
+        int RaisedArms(string item)
         {
-            if (!m_Wearer) return;
-            bool visible = !m_Wearer.KnockedDown;
-            if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
-            if (!visible) { m_HandsReady = false; return; }
+            if (Pose is FlexPose.DoubleBiceps or FlexPose.LatSpread or FlexPose.Archer) return BothArms;
+            return item != null || Pose is FlexPose.Wave or FlexPose.FlipOff ? RightArm : 0;
+        }
+
+        void DrawPlayerHands()
+        {
+            string item = Pose == FlexPose.Relaxed ? Wearer.HeldItem() : null;
+            if (item != null || m_Carry > 0) CarryInWorld(item);
+            if (!m_ViewHands) return;
+            PositionLocalBody(false);
+            int raised = Wearer.KnockedDown ? 0 : RaisedArms(item);
+            // Slide the last pose below the frame before handing back to the world arms.
+            m_ArmLift = Wearer.KnockedDown ? 0 :
+                Mathf.MoveTowards(m_ArmLift,raised == 0 ? 0 : 1,Time.deltaTime*6);
+            m_ViewHands.transform.localPosition = Vector3.down * Mathf.SmoothStep(.25f,0,m_ArmLift);
+            int visibleArms = raised == 0 && m_ArmLift > 0 ? m_RaisedArms : raised;
+            if (visibleArms != m_RaisedArms)
+            {
+                m_RaisedArms = visibleArms;
+                ShowInMirror(false);
+            }
+            if (raised != 0) m_ViewHands.DrawHands(this,item);
+            else
+            {
+                m_ViewHands.m_Prop.Display(null);
+                m_ViewHands.m_HandsReady = false;
+            }
+        }
+
+        void CarryInWorld(string item)
+        {
+            if (!m_Prop)
+            {
+                m_Prop = Pivot(m_Hands[1],"Carried product",Vector3.zero).gameObject.AddComponent<HandProp>();
+                m_Prop.gameObject.SetActive(!m_ShadowOnly);
+            }
+            m_Prop.Display(item);
+            m_Carry = Mathf.MoveTowards(m_Carry,item != null ? 1 : 0,Time.deltaTime*7);
+            if (Pose != FlexPose.Relaxed || m_Carry == 0) return;
+            var arm = m_Arms[1];
+            var elbow = m_Elbows[1];
+            var hand = m_Hands[1];
+            var upper = arm.localRotation;
+            var lower = elbow.localRotation;
+            // Elbow stays next to the ribs, with the palm up in front of the waist.
+            var goal = m_UpperBody.TransformPoint(new Vector3(.19f+.06f*m_Physique,
+                1.094f+.012f*Mathf.Sin(m_Stride)*m_Swing,.34f));
+            Reach(arm,elbow,hand,goal,m_UpperBody.rotation*new Vector3(.46f,-1,-.4f));
+            arm.localRotation = Quaternion.Slerp(upper,arm.localRotation,m_Carry);
+            elbow.localRotation = Quaternion.Slerp(lower,elbow.localRotation,m_Carry);
+            var palm = transform.rotation*Quaternion.LookRotation(Vector3.up,new Vector3(.45f,0,-1));
+            hand.rotation = Quaternion.Slerp(hand.rotation,palm,m_Carry);
+            for (int j=0;j<4;j++) m_Fingers[1,j].localRotation = Quaternion.Euler(-20*m_Carry,0,0);
+            m_Prop.transform.SetPositionAndRotation(hand.TransformPoint(new Vector3(0,-.075f,.027f)),
+                transform.rotation*Quaternion.Euler(0,18,0));
+            m_Prop.transform.localScale = Vector3.one*m_Carry;
+        }
+
+        void DrawHands(CharacterModel source,string item)
+        {
             SetPhysique(source.m_Physique);
             SetOvergrowth(source.m_Overgrowth);
-            float move = source.m_Swing;
-            float run = Mathf.InverseLerp(4.4f, 7.4f, source.m_Speed);
             float breath = Mathf.Sin(Time.time * 1.7f) * .004f;
-            float swing = Mathf.Sin(source.m_Stride) * move;
+            float swing = Mathf.Sin(source.m_Stride) * source.m_Swing;
             var pose = source.Pose;
-            bool search = FirstPersonController.SearchLocked;
-            bool relaxed = pose == FlexPose.Relaxed && !search;
-            float reach = Mathf.Sin(Mathf.PI * Mathf.Clamp01((m_Wearer.ReachUntil - Time.time) / .46f));
-            var item = relaxed ? m_Wearer.HeldItem() : null;
             bool cash = item == "cash";
-            float sip = !cash && Time.time >= m_Wearer.HandOverUntil && m_Wearer.EatUntil > Time.time
-                ? Mathf.Sin(Mathf.PI * (m_Wearer.EatUntil-Time.time)/.85f) : 0;
-            float give = Mathf.Clamp01((m_Wearer.HandOverUntil - Time.time) / .63f);
-            m_Carry = Mathf.MoveTowards(m_Carry, item != null ? 1 : 0, Time.deltaTime * 6);
+            float sip = !cash && Time.time >= Wearer.HandOverUntil && Wearer.EatUntil > Time.time
+                ? Mathf.Sin(Mathf.PI * (Wearer.EatUntil-Time.time)/.85f) : 0;
+            float give = Mathf.Clamp01((Wearer.HandOverUntil - Time.time) / .63f);
             m_Prop.Display(item);
             for (int i=0; i<2; i++)
             {
                 int side = i*2-1;
                 bool right = i==1;
-                var wrist = new Vector3(side * (.29f + .023f * m_Physique),
-                    -.296f + breath + side*swing*(.027f + run*.054f) + run*.093f,
-                    .406f + side*swing*.042f);
-                var palm = Quaternion.LookRotation(new Vector3(-side,.18f,-.1f), new Vector3(0,-.24f,-1));
-                float curl = .25f + run*.57f;
+                var limb = m_Arms[i].gameObject;
+                bool active = (source.m_RaisedArms & (1 << i)) != 0;
+                if (limb.activeSelf != active) limb.SetActive(active);
+                if (!active) continue;
+                Vector3 wrist;
+                Quaternion palm;
+                float curl;
                 bool wave = right && pose == FlexPose.Wave;
                 bool rude = right && pose == FlexPose.FlipOff;
                 bool holding = right && item != null;
-                if (search)
-                {
-                    wrist = new Vector3(side*.26f, -.023f+breath,.362f);
-                    palm = Quaternion.Euler(-8,0,180-side*14);
-                    curl = 0;
-                }
-                else if (wave || rude)
+                if (wave || rude)
                 {
                     float sway = Mathf.Sin(source.gestureTime*12);
                     wrist = wave ? new Vector3(.207f+sway*.044f,-.031f,.386f) : new Vector3(.132f,-.068f,.315f);
@@ -158,27 +209,21 @@ namespace ProteinUnderground.Player
                 }
                 else if (pose is FlexPose.DoubleBiceps or FlexPose.LatSpread or FlexPose.Archer)
                 {
-                    bool pointing = pose == FlexPose.Archer && !right;
+                    bool pointing = pose == FlexPose.Archer && right;
                     wrist = pose == FlexPose.LatSpread ? new Vector3(side*.24f,-.175f,.335f)
-                        : pointing ? new Vector3(-.157f,.017f,.457f) : new Vector3(side*.239f,.036f,.326f);
+                        : pointing ? new Vector3(.157f,.017f,.457f) : new Vector3(side*.239f,.036f,.326f);
                     palm = Quaternion.LookRotation(new Vector3(-side,0,-.6f), pointing ? Vector3.back : Vector3.down);
                     curl = pointing ? .06f : 1;
                 }
-                else if (holding)
+                else
                 {
                     float push = Mathf.Sin(give*Mathf.PI);
-                    float take = cash ? Mathf.Clamp01((m_Wearer.CashUntil-Time.time)/.94f) : 0;
+                    float take = cash ? Mathf.Clamp01((Wearer.CashUntil-Time.time)/.94f) : 0;
                     wrist = new Vector3(.216f-.11f*push-.075f*take, -.19f+breath+push*.087f+take*.045f+swing*.014f,
                         .358f+.105f*push+.068f*take);
                     palm = Quaternion.LookRotation(Vector3.up, new Vector3(.45f,0,-1));
                     wrist = Vector3.Lerp(wrist, new Vector3(.094f,-.19f,.235f),sip*sip);
                     curl = .24f;
-                }
-                else if (relaxed && reach > 0 && (right == (item == null)))
-                {
-                    wrist = Vector3.Lerp(wrist, new Vector3(side*.085f,-.09f,.435f),reach);
-                    palm = Quaternion.Slerp(palm, Quaternion.LookRotation(Vector3.down,Vector3.back),reach);
-                    curl = .05f;
                 }
                 float smooth = m_HandsReady ? 1-Mathf.Exp(-Time.deltaTime*22) : 1;
                 m_WristGoal[i] = Vector3.Lerp(m_WristGoal[i],wrist,smooth);
@@ -195,14 +240,14 @@ namespace ProteinUnderground.Player
                 var thumb = m_Thumbs[i];
                 if (right)
                 {
-                    float next = Mathf.MoveTowards(m_Fist, rude && !search ? 1 : 0, Time.deltaTime*7);
+                    float next = Mathf.MoveTowards(m_Fist, rude ? 1 : 0, m_HandsReady ? Time.deltaTime*7 : 1);
                     if (next != m_Fist)
                     {
                         m_Fist = next;
                         m_FoldDigits(next);
                     }
                 }
-                var fold = holding || wave || search ? 0 : curl;
+                var fold = holding || wave ? 0 : curl;
                 thumb.localRotation = Quaternion.Slerp(thumb.localRotation, Quaternion.Euler(-16*fold,0,-side*38*fold),smooth);
                 var baseJoint = new Vector3(side*.014f,-.022f,.007f);
                 thumb.localPosition = baseJoint - thumb.localRotation*baseJoint;
@@ -211,7 +256,7 @@ namespace ProteinUnderground.Player
                     var finger = m_Fingers[i,j];
                     float bend = rude && j == 1 ? 16 : -84*curl;
                     finger.localRotation = Quaternion.Slerp(finger.localRotation,
-                        Quaternion.Euler(bend,0,wave || search ? (1.5f-j)*side*12 : 0), smooth);
+                        Quaternion.Euler(bend,0,wave ? (1.5f-j)*side*12 : 0), smooth);
                     float length = rude ? 1 : 1 - .36f*curl;
                     finger.localScale = Vector3.Lerp(finger.localScale,new Vector3(1,length,1),smooth);
                 }
@@ -219,7 +264,7 @@ namespace ProteinUnderground.Player
                 {
                     var cradle = hand.TransformPoint(new Vector3(0,-.075f,.027f));
                     m_Prop.transform.SetPositionAndRotation(cradle,transform.rotation * Quaternion.Euler(-28*sip*sip,18,0));
-                    m_Prop.transform.localScale = Vector3.one * m_Carry;
+                    m_Prop.transform.localScale = Vector3.one * source.m_Carry;
                 }
             }
             m_HandsReady = true;

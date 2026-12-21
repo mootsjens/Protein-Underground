@@ -147,6 +147,14 @@ In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (
 - **The hotter you are, the further officers notice you.** At 0 heat they spot you at 14 m, as before. At 50 heat it's 21 m, and at 100 heat it's 28 m. They still need a clear line of sight, so buildings and walls block them as before.
 - **The bigger you are, the sooner they come for you.** Suspicion builds faster the more muscle you have: 1.75× at half muscle and 2.5× at full. (Toned players keep at least the old 1.35×.)
 
+## Movement and footsteps
+
+- Walk from Main Street to the pavement, across Willow Green, through the rail yard and into Edda's kitchen. Listen for asphalt, concrete, grass, gravel and wood. Try crouching, sprinting, walking into a wall, and standing still.
+- Sprint through puddles during or after rain. Look down for expanding ripples. The sound should change on wet patches and stay dry indoors.
+- Jump while running. Check that steps pause in the air and the knees bend on landing. Keep sprinting to hear breathing build, then let it recover. Compare the weight of a starter character's footsteps with a strong character's.
+- In the pause menu, move Camera bob from 45% to zero. Check that bob and landing dip stop, including after relaunching. Effects controls movement sounds. Check the camera during emotes, workouts and bike rides.
+- In co-op, listen for the direction of the other player's steps as they pass you.
+
 ## Weather
 
 - Check the phone home screen for the current conditions and the next change. On day one, expect a clear morning, cloud building from noon and a shower from 16:00. Weather changes gradually over about half a game hour. The streets take longer to dry.
@@ -166,7 +174,9 @@ In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (
 - Use the wheel to cycle occupied backpack slots and empty hands. Keys 1–9 toggle slots and 0 clears the selection. The highlight controls the held visual only. F still uses the game's automatic food selection.
 - Hold C and release over a wave, middle finger or flex. The item should disappear, the gesture should play in first person and the item should return without moving the camera.
 - Complete a handover. Check that the product goes out before cash comes back. A rejected sale should never show payment.
-- Check raised hands during a standing search, then try the garage mirror, a bench set and cycling. Look for duplicate arms or a missing head in the full-body views.
+- Look down with empty hands and compare the relaxed arms with the garage mirror. Looking forward should leave the view clear, including during a standing search or ordinary interaction.
+- Select an item in front of the mirror. Only the carrying arm should rise. Check that another player sees the same item, including the outer packaging of disguised items. Press 0 and check that both hands return to the sides.
+- Try a bench set and cycling. Look for duplicate arms or a missing head in the full-body views.
 
 ## Police chases
 

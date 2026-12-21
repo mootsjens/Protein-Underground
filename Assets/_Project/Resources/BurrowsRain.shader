@@ -14,7 +14,7 @@ Shader "Protein Underground/Burrows Rain"
 
             float4 _Weather; // precipitation, surface water, wind, daylight
             float _Flash, _Lit;
-            float4 _Lamps[6];
+            float4 _Lamps[6], _Impacts[4];
             int _LampCount;
             struct Varyings
             {
@@ -115,6 +115,16 @@ Shader "Protein Underground/Burrows Rain"
                 float r = length(frac(cell)-centre);
                 float ring = 1-smoothstep(.012,.05,abs(r-.29*phase));
                 water += silver*ring*(1-phase)*_Weather.x*.47;
+                for (int stepIndex=0; stepIndex<4; stepIndex++)
+                {
+                    float4 hit = _Impacts[stepIndex];
+                    float age = saturate((_Time.y-hit.z)*1.65);
+                    float radius = length(p-hit.xy);
+                    float spread = sqrt(age)*(.32+.28*hit.w);
+                    float ripple = 1-smoothstep(.01,.045,abs(radius-spread));
+                    float foam = (1-smoothstep(.02,.21,radius))*(1-smoothstep(.03,.32,age));
+                    water += silver*(ripple+foam)*(1-age)*hit.w;
+                }
                 float3 sheen = lerp(float3(.008,.018,.027),water,wet);
                 sheen += float3(1,.54,.19)*glow;
                 return half4(sheen,i.alpha*(.21+.48*wet));

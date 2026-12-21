@@ -45,6 +45,8 @@ namespace ProteinUnderground.Player
         {
             if (m_Model != null)
                 m_Model.Pose = current;
+            if (IsServer && Raids.RaidDirector.IsSearching)
+                Raids.RaidDirector.Instance.ServerPose(OwnerClientId, current);
             if (IsServer && current is FlexPose.Wave or FlexPose.FlipOff)
                 StartCoroutine(WaitForReply(current));
         }
@@ -163,6 +165,7 @@ namespace ProteinUnderground.Player
             }
             m_Model = CharacterModel.Create(body, capsule.sharedMaterial, new CharacterLook(current), IsOwner);
             m_Model.Pose = Pose;
+            m_Model.Wearer = GetComponent<FirstPersonController>();
             if (IsOwner) m_Model.AttachHands(GetComponentInChildren<Camera>(true), new CharacterLook(current));
             // Feet at the capsule base. Keep crouch and training pose on the parent.
             m_Model.transform.localPosition = Vector3.down;

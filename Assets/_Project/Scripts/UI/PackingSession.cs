@@ -12,7 +12,7 @@ namespace ProteinUnderground.UI
 {
     /// <summary>
     /// The packing view at the garage workbench, local to the packing player. The camera looks down at the
-    /// bench, greybox props appear on it, and the player packs one unit at a time with the mouse or a gamepad
+    /// bench, packing props appear on it, and the player packs one unit at a time with the mouse or a gamepad
     /// (left stick moves a hand, A grabs, the right trigger tilts the bottle):
     /// milk is poured into an oat-milk carton, the flaps folded, the top sealed and stamped; eggs are nested in
     /// the foam tray of a tofu box, covered with silken tofu, cling-filmed and labelled. Each finished unit gets a
@@ -72,6 +72,24 @@ namespace ProteinUnderground.UI
         CoverDefinition m_Cover;
         PackingSettings m_Settings;
         float m_Practice = 1f;
+        PackingRules.Surface m_Surface;
+        float m_BenchStart, m_Pressure;
+        float Precision => PackingRules.Precision(m_Surface, m_Practice);
+
+        float AlignmentAngle(PackingSettings settings) =>
+            PackingRules.WobbleAngle(PackingRules.AlignmentTime(m_Surface, Time.time - m_StepStart), settings) / Precision;
+
+        void RockBench(bool held, bool pressed)
+        {
+            if (m_Surface != PackingRules.Surface.Rickety) return;
+            m_Pressure = Mathf.MoveTowards(m_Pressure, held ? 1f : 0f, Time.deltaTime * 3f);
+            var drift = PackingRules.BenchDrift(m_Surface, Time.time - m_BenchStart, m_Pressure);
+            // Only the local work area moves. Keep the camera, world shelf and other player's spot still.
+            m_Root.SetLocalPositionAndRotation(new Vector3(-drift.x, 0f, -drift.y),
+                Quaternion.Euler(0f, 180f + drift.x * 100f, 0f));
+            if (pressed || (held && (m_Step == Step.Seal || m_Step == Step.HeatSeal)))
+                Physics.SyncTransforms();
+        }
         float m_PhaseUntil;
         float m_StepStart;
         int m_UnitsDone;
@@ -100,7 +118,7 @@ namespace ProteinUnderground.UI
         Label m_Title, m_Instruction, m_Status, m_Footer, m_ResultGrade, m_ResultLine;
 
         // milk
-        Transform m_Bottle, m_CartonBody, m_FillBar, m_Stream, m_Puddle, m_LeftFlap, m_RightFlap, m_Gable, m_SealStrip, m_StampTool, m_StampMark;
+        Transform m_Bottle, m_CartonBody, m_FillBar, m_Stream, m_Puddle, m_LeftFlap, m_RightFlap, m_Gable, m_SealStrip, m_StampTool;
         readonly List<Transform> m_SealDots = new List<Transform>();
         bool m_HoldingBottle;
         float m_GrabY;
@@ -122,7 +140,7 @@ namespace ProteinUnderground.UI
         // store-bought silken tofu (0.1.11): the cups are scooped out of a real block first
         float[] m_TofuScoop = new float[12];
         bool[] m_Torn = new bool[12];
-        readonly List<Transform> m_Hollows = new List<Transform>();
+        readonly List<(Transform surface, GameObject tear, GameObject guide)> m_Hollows = new();
         Transform m_Spoon;
         float m_NextScoopTick;
         bool m_Circling;
@@ -317,9 +335,24 @@ namespace ProteinUnderground.UI
             m_ResultBox.style.display = DisplayStyle.None;
             // Eggs are packed from straight above; a carton is watched from the front, to see the fill line.
             var spot = m_Root.parent;
+            // Lock the difficulty for this item even if a crewmate buys the upgrade mid-pack.
+            var piece = spot.GetComponentInParent<Base.Furniture>();
+            m_Surface = PackingRules.SurfaceFor(piece ? piece.Id : -1, piece && piece.Reinforced);
+            m_BenchStart = Time.time;
+            m_Pressure = 0f;
+            m_Root.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
             var carton = m_Cover.Style != PackStyle.Box; // powder is weighed from the front too, to read the scale
             m_Camera.transform.position = spot.TransformPoint(carton ? new Vector3(0f, 0.36f, 0.44f) : new Vector3(0f, 0.6f, 0.36f));
-            m_Camera.transform.LookAt(spot.TransformPoint(carton ? new Vector3(0f, 0.09f, -0.05f) : new Vector3(0f, 0f, -0.02f)));
+            var focus = m_Cover.Style switch
+            {
+                PackStyle.Carton => new Vector3(0,.151f,0),
+                PackStyle.Box => new Vector3(0,0,-.02f),
+                _ => new Vector3(0,.09f,-.05f)
+            };
+            m_Camera.transform.LookAt(spot.TransformPoint(focus));
+            m_Footer.style.bottom = m_Cover.Style == PackStyle.Powder ? 118 : 12;
+            m_Camera.fieldOfView = m_Cover.Style == PackStyle.Powder ? 50f :
+                Mathf.Max(m_Cover.Style == PackStyle.Box ? 37f : 46f, 2*Mathf.Rad2Deg*Mathf.Atan(.56f/m_Camera.aspect));
             if (m_Cover.Style == PackStyle.Carton)
                 BuildMilk();
             else if (m_Cover.Style == PackStyle.Powder)
@@ -331,6 +364,9 @@ namespace ProteinUnderground.UI
 
         void ClearProps()
         {
+            foreach (var asset in m_PackAssets) Destroy(asset);
+            m_PackAssets.Clear();
+            art = null;
             m_Pickable.Clear();
             m_Eggs.Clear();
             m_EggHome.Clear();
@@ -413,31 +449,15 @@ namespace ProteinUnderground.UI
             m_SealSegments = new bool[6];
 
             var carton = Pivot("Carton", null, k_CartonPos);
-            m_CartonBody = Prop(PrimitiveType.Cube, "Body", carton, new Vector3(0f, k_CartonH * 0.5f, 0f), new Vector3(k_CartonW, k_CartonH, k_CartonW), m_Carton, true);
-            // Fill gauge on the front: a milk bar and the red fill line.
-            m_FillBar = Prop(PrimitiveType.Cube, "Fill", carton, new Vector3(0f, 0f, -k_CartonW * 0.5f - 0.002f), new Vector3(0.03f, 0.001f, 0.002f), m_MilkMat, false);
-            Prop(PrimitiveType.Cube, "FillLine", carton, new Vector3(0f, k_CartonH * m_Settings.TargetFill, -k_CartonW * 0.5f - 0.003f),
-                new Vector3(0.05f, 0.004f, 0.002f), m_Ink, false);
-
-            var top = k_CartonH;
-            m_LeftFlap = Pivot("LeftFlapHinge", carton, new Vector3(-k_CartonW * 0.5f, top, 0f));
-            Prop(PrimitiveType.Cube, "LeftFlap", m_LeftFlap, new Vector3(0f, 0.022f, 0f), new Vector3(0.004f, 0.044f, k_CartonW * 0.95f), m_Carton, true);
-            m_LeftFlap.localRotation = Quaternion.Euler(0f, 0f, 20f);
-            m_RightFlap = Pivot("RightFlapHinge", carton, new Vector3(k_CartonW * 0.5f, top, 0f));
-            Prop(PrimitiveType.Cube, "RightFlap", m_RightFlap, new Vector3(0f, 0.022f, 0f), new Vector3(0.004f, 0.044f, k_CartonW * 0.95f), m_Carton, true);
-            m_RightFlap.localRotation = Quaternion.Euler(0f, 0f, -20f);
-            m_Gable = Pivot("GableHinge", carton, new Vector3(0f, top, k_CartonW * 0.5f));
-            Prop(PrimitiveType.Cube, "Gable", m_Gable, new Vector3(0f, 0.03f, 0f), new Vector3(k_CartonW, 0.06f, 0.004f), m_Carton, true);
-
-            m_Bottle = Prop(PrimitiveType.Cylinder, "MilkBottle", null, k_BottleHome, new Vector3(0.055f, 0.11f, 0.055f), m_BottleMat, true);
-            Prop(PrimitiveType.Cylinder, "Cap", m_Bottle, new Vector3(0f, 1.05f, 0f), new Vector3(0.5f, 0.08f, 0.5f), m_Ink, false);
+            DrawCarton(carton);
+            DrawBottle();
+            art.Finish();
             m_Stream = Prop(PrimitiveType.Cylinder, "Stream", null, Vector3.zero, new Vector3(0.008f, 0.05f, 0.008f), m_MilkMat, false);
             m_Stream.gameObject.SetActive(false);
             m_Puddle = Prop(PrimitiveType.Cylinder, "Puddle", null, new Vector3(0.0f, 0.001f, -0.07f), new Vector3(0.001f, 0.001f, 0.001f), m_MilkMat, false);
             m_Puddle.gameObject.SetActive(false);
 
-            m_StampTool = Prop(PrimitiveType.Cube, "Stamp", null, new Vector3(0.21f, 0.03f, -0.04f), new Vector3(0.06f, 0.06f, 0.035f), m_Ink, false);
-            m_StampTool.gameObject.SetActive(false);
+
 
             SetStep(Step.Pour, "POUR: grab the bottle, tilt it, fill to the line.");
         }
@@ -460,13 +480,17 @@ namespace ProteinUnderground.UI
                         var tilt = Mathf.Clamp01((m_Cursor.y - m_GrabY) / (Screen.height * 0.3f));
                         if (Gamepad.current != null)
                             tilt = Mathf.Max(tilt, Gamepad.current.rightTrigger.ReadValue());
-                        m_Bottle.localPosition = Vector3.Lerp(m_Bottle.localPosition, new Vector3(-0.025f, 0.25f, k_CartonPos.z), Time.deltaTime * 12f);
-                        m_Bottle.localRotation = Quaternion.Euler(0f, 0f, -20f - tilt * 100f);
+                        // Pivot about the open lip so even a steep pour clears the flaps.
+                        var tiltAngle = Mathf.Lerp(57,101,tilt);
+                        m_Bottle.localRotation = Quaternion.Euler(0,0,-tiltAngle);
+                        var lip = new Vector3(.062f,.243f,k_CartonPos.z);
+                        var target = lip - m_Bottle.localRotation * Vector3.up * .110f;
+                        m_Bottle.localPosition = Vector3.Lerp(m_Bottle.localPosition,target,1-Mathf.Exp(-18*Time.deltaTime));
                         var flow = s.PourRate * Mathf.Clamp01((tilt - 0.15f) / 0.85f) * Time.deltaTime;
                         if (flow > 0f)
                         {
                             flowing = true;
-                            var spillTilt = Mathf.Min(1f, s.SpillTilt * m_Practice);
+                            var spillTilt = Mathf.Min(1f, s.SpillTilt * Precision);
                             var spill = tilt > spillTilt ? flow * 0.6f : 0f;
                             m_Milk.Fill += flow - spill;
                             m_Milk.Spilled += spill;
@@ -483,6 +507,7 @@ namespace ProteinUnderground.UI
                         if (m_Milk.Fill >= 0.35f)
                         {
                             m_Bottle.gameObject.SetActive(false);
+                            gauge.gameObject.SetActive(false);
                             SetStep(Step.Fold, "FOLD: side flaps, then the top.");
                         }
                         else
@@ -497,11 +522,12 @@ namespace ProteinUnderground.UI
                     m_Stream.gameObject.SetActive(flowing);
                     if (flowing)
                     {
-                        var mouth = m_Bottle.TransformPoint(new Vector3(0f, 1f, 0f));
-                        var into = m_Root.TransformPoint(k_CartonPos + new Vector3(0f, k_CartonH, 0f));
+                        var mouth = m_Bottle.TransformPoint(new Vector3(0f,.11f,0f));
+                        var into = m_Root.TransformPoint(k_CartonPos + Vector3.up * Mathf.Max(.005f,k_CartonH*m_Milk.Fill));
                         m_Stream.position = (mouth + into) * 0.5f;
                         m_Stream.up = (mouth - into).normalized;
                         var scale = m_Stream.localScale;
+                        scale.x = scale.z = .005f + .008f * Mathf.InverseLerp(57,101,Quaternion.Angle(Quaternion.identity,m_Bottle.localRotation));
                         scale.y = Vector3.Distance(mouth, into) * 0.5f / m_Root.lossyScale.y;
                         m_Stream.localScale = scale;
                     }
@@ -561,22 +587,26 @@ namespace ProteinUnderground.UI
                     break;
                 case Step.Stamp:
                 {
-                    var angle = PackingRules.WobbleAngle(Time.time - m_StepStart, s) / m_Practice;
-                    m_StampTool.localPosition = k_CartonPos + new Vector3(0f, k_CartonH * 0.45f, -k_CartonW * 0.5f - 0.05f);
+                    var angle = AlignmentAngle(s);
+                    m_StampTool.localPosition = k_CartonPos + new Vector3(0f, k_CartonH * 0.71f, -k_CartonW * 0.5f - 0.05f);
                     m_StampTool.localRotation = Quaternion.Euler(0f, 0f, angle);
                     if (pressed)
                     {
                         m_Milk.StampError = PackingRules.WobbleError(angle, s);
-                        var mark = Pivot("StampMark", null, k_CartonPos + new Vector3(0f, k_CartonH * 0.45f, -k_CartonW * 0.5f - 0.003f));
+                        var mark = Pivot("StampMark", null, k_CartonPos + new Vector3(0f, k_CartonH * 0.71f, -.051f));
                         mark.localRotation = Quaternion.Euler(0f, 0f, angle);
                         Prop(PrimitiveType.Cube, "Ink", mark, Vector3.zero, new Vector3(0.06f, 0.024f, 0.002f), m_Ink, false);
-                        Text(mark, "BEST BEFORE\nNEVER", new Vector3(0f, 0f, -0.0015f), 0.0016f, Color.white, false);
+                        Print(mark,"BEST BEFORE",new(0,5,-1.5f),50,Color.white);
+                        Print(mark,"NEVER",new(0,-5,-1.5f),31,Color.white);
                         m_StampTool.gameObject.SetActive(false);
                         GameAudio.PlayLocal(SoundId.UiClick);
                         FinishMilk();
                     }
                     else if (SkipPressed())
+                    {
+                        m_StampTool.gameObject.SetActive(false);
                         FinishMilk();
+                    }
                     break;
                 }
             }
@@ -586,8 +616,10 @@ namespace ProteinUnderground.UI
         void SetFill(float fill)
         {
             var h = Mathf.Max(0.001f, k_CartonH * Mathf.Clamp01(fill));
-            m_FillBar.localScale = new Vector3(0.03f, h, 0.002f);
-            m_FillBar.localPosition = new Vector3(0f, h * 0.5f, -k_CartonW * 0.5f - 0.002f);
+            m_FillBar.localScale = new Vector3(.011f,h,.001f);
+            m_FillBar.localPosition = new Vector3(.030f,h*.5f,-.049f);
+            liquid.localScale = new Vector3(.083f,h,.083f);
+            liquid.localPosition = Vector3.up*(h*.5f);
         }
 
         void AnimateFlaps()
@@ -595,7 +627,7 @@ namespace ProteinUnderground.UI
             var crooked = m_Milk.Crooked ? 14f : 0f;
             Turn(m_LeftFlap, m_LeftDone ? Quaternion.Euler(0f, 0f, -88f) : Quaternion.Euler(0f, 0f, 20f));
             Turn(m_RightFlap, m_RightDone ? Quaternion.Euler(0f, 0f, 88f) : Quaternion.Euler(0f, 0f, -20f));
-            Turn(m_Gable, m_GableDone ? Quaternion.Euler(-92f, crooked, crooked) : Quaternion.Euler(12f, 0f, 0f));
+            Turn(m_Gable, m_GableDone ? Quaternion.Euler(-86f, crooked, crooked) : Quaternion.Euler(12f, 0f, 0f));
         }
 
         static void Turn(Transform t, Quaternion target)
@@ -607,11 +639,14 @@ namespace ProteinUnderground.UI
         void BuildSealStrip()
         {
             var carton = m_CartonBody.parent;
+            // Keep the unit-width hit target for the six pressure zones.
             m_SealStrip = Prop(PrimitiveType.Cube, "Seal", carton, new Vector3(0f, k_CartonH + 0.008f, -0.005f), new Vector3(k_CartonW * 1.05f, 0.012f, 0.03f), m_Carton, true);
+            m_SealStrip.GetComponent<Renderer>().enabled = false;
+            band.gameObject.SetActive(true);
             for (var i = 0; i < m_SealSegments.Length; i++)
             {
                 var x = (i + 0.5f) / m_SealSegments.Length - 0.5f;
-                var dot = Prop(PrimitiveType.Cube, "Pressed", carton, new Vector3(x * k_CartonW, k_CartonH + 0.0145f, -0.005f),
+                var dot = Prop(PrimitiveType.Cube, "Pressed", carton, new Vector3(x * k_CartonW, k_CartonH + 0.016f, -0.005f),
                     new Vector3(k_CartonW / m_SealSegments.Length * 0.85f, 0.002f, 0.028f), m_Ink, false);
                 dot.gameObject.SetActive(false);
                 m_SealDots.Add(dot);
@@ -620,12 +655,9 @@ namespace ProteinUnderground.UI
 
         void FinishMilk()
         {
-            if (m_Milk.Fill < m_Settings.TargetFill - m_Settings.FillTolerance * m_Practice)
-                m_CartonBody.localScale = new Vector3(k_CartonW * 0.93f, k_CartonH * 0.97f, k_CartonW * 1.02f); // crumpled: not full
-            var tolerance = m_Settings.FillTolerance;
-            m_Settings.FillTolerance = tolerance * m_Practice;
-            var score = PackingRules.MilkScore(m_Milk, m_Settings);
-            m_Settings.FillTolerance = tolerance;
+            if (m_Milk.Fill < m_Settings.TargetFill - m_Settings.FillTolerance * Precision)
+                m_CartonBody.parent.localScale = new Vector3(.93f,.97f,1.02f); // crumpled: not full
+            var score = PackingRules.MilkScore(m_Milk, m_Settings, Precision);
             Send(score, false);
         }
 
@@ -633,7 +665,7 @@ namespace ProteinUnderground.UI
 
         static readonly Vector3 k_EggCartonPos = new Vector3(-0.17f, 0f, 0.0f);
         static readonly Vector3 k_TofuBoxPos = new Vector3(0.1f, 0f, 0.0f);
-        const float k_Hover = 0.07f;
+        const float k_Hover = 0.09f;
 
         void BuildEggs()
         {
@@ -642,67 +674,24 @@ namespace ProteinUnderground.UI
             m_CupFull = new bool[12];
 
             // The egg carton (left) with two rows of six.
-            Prop(PrimitiveType.Cube, "EggCarton", null, k_EggCartonPos + new Vector3(0f, 0.012f, 0f), new Vector3(0.1f, 0.024f, 0.26f), m_EggCarton, false);
-            for (var row = 0; row < 6; row++)
-            {
-                for (var col = 0; col < 2; col++)
-                {
-                    var home = k_EggCartonPos + new Vector3((col - 0.5f) * 0.045f, 0.042f, (row - 2.5f) * 0.042f);
-                    var egg = Prop(PrimitiveType.Sphere, "Egg", null, home, new Vector3(0.032f, 0.04f, 0.032f), m_Egg, true);
-                    m_Eggs.Add(egg);
-                    m_EggHome.Add(home);
-                }
-            }
+            DrawEggCarton();
             m_EggsLeft = 12;
 
             // The open tofu box (right) with a foam tray of 3 x 4 cups.
             m_TofuBoxRoot = Pivot("TofuBox", null, k_TofuBoxPos);
-            Prop(PrimitiveType.Cube, "Base", m_TofuBoxRoot, new Vector3(0f, 0.003f, 0f), new Vector3(0.16f, 0.006f, 0.21f), m_TofuBox, false);
-            Prop(PrimitiveType.Cube, "WallL", m_TofuBoxRoot, new Vector3(-0.08f, 0.025f, 0f), new Vector3(0.004f, 0.05f, 0.21f), m_TofuBox, false);
-            Prop(PrimitiveType.Cube, "WallR", m_TofuBoxRoot, new Vector3(0.08f, 0.025f, 0f), new Vector3(0.004f, 0.05f, 0.21f), m_TofuBox, false);
-            Prop(PrimitiveType.Cube, "WallF", m_TofuBoxRoot, new Vector3(0f, 0.025f, -0.105f), new Vector3(0.16f, 0.05f, 0.004f), m_TofuBox, false);
-            Prop(PrimitiveType.Cube, "WallB", m_TofuBoxRoot, new Vector3(0f, 0.025f, 0.105f), new Vector3(0.16f, 0.05f, 0.004f), m_TofuBox, false);
+
             m_TofuScoop = new float[12];
             m_Torn = new bool[12];
-            if (m_StorePackaging)
-                Prop(PrimitiveType.Cube, "TofuBlock", m_TofuBoxRoot, new Vector3(0f, 0.021f, 0f), new Vector3(0.15f, 0.03f, 0.2f), m_Tofu, false);
-            else
-                Prop(PrimitiveType.Cube, "Foam", m_TofuBoxRoot, new Vector3(0f, 0.009f, 0f), new Vector3(0.15f, 0.006f, 0.2f), m_Foam, false);
-            for (var row = 0; row < 4; row++)
-            {
-                for (var col = 0; col < 3; col++)
-                {
-                    if (m_StorePackaging)
-                    {
-                        // A hollow in the top of the tofu, growing as it is scooped out.
-                        var hollow = new Vector3((col - 1f) * 0.045f, k_TofuTop + 0.0005f, (row - 1.5f) * 0.045f);
-                        var h = Prop(PrimitiveType.Cylinder, "Hollow", m_TofuBoxRoot, hollow, new Vector3(0.001f, 0.001f, 0.001f), m_Foam, false);
-                        m_Hollows.Add(h);
-                        m_Cups.Add(k_TofuBoxPos + new Vector3(hollow.x, k_TofuTop - 0.006f, hollow.z));
-                        continue;
-                    }
-                    var cup = new Vector3((col - 1f) * 0.045f, 0.012f, (row - 1.5f) * 0.045f);
-                    Prop(PrimitiveType.Cylinder, "Cup", m_TofuBoxRoot, cup, new Vector3(0.034f, 0.001f, 0.034f), m_Yolk, false)
-                        .GetComponent<Renderer>().sharedMaterial = m_EggCarton;
-                    m_Cups.Add(k_TofuBoxPos + cup);
-                }
-            }
+            DrawTub();
 
-            m_ClothHome = new Vector3(-0.03f, 0.004f, -0.17f);
-            m_Cloth = Prop(PrimitiveType.Cube, "Cloth", null, m_ClothHome, new Vector3(0.07f, 0.008f, 0.05f), m_ClothMat, true);
+            m_ClothHome = new Vector3(-0.027f, 0.006f, -0.105f);
             m_SlabHome = k_EggCartonPos + new Vector3(0f, 0.04f, 0f); // appears on the empty egg carton once the eggs are nested
-            m_TofuSlab = Prop(PrimitiveType.Cube, "SilkenTofu", null, m_SlabHome, new Vector3(0.14f, 0.03f, 0.19f), m_Tofu, true);
-            m_TofuSlab.gameObject.SetActive(false);
+            DrawTools();
             m_FilmWrap = Prop(PrimitiveType.Cube, "ClingFilm", m_TofuBoxRoot, new Vector3(0f, 0f, 0f), new Vector3(0.17f, 0.001f, 0.22f), m_Film, false);
             m_FilmWrap.gameObject.SetActive(false);
-            m_LabelTool = Pivot("Label", null, k_TofuBoxPos + new Vector3(0f, 0.12f, 0f));
-            Prop(PrimitiveType.Cube, "Card", m_LabelTool, Vector3.zero, new Vector3(0.12f, 0.003f, 0.05f), m_Label, false);
-            Text(m_LabelTool, "SILKEN TOFU", new Vector3(0f, 0.002f, 0f), 0.0042f, new Color(0.15f, 0.42f, 0.15f));
-            m_LabelTool.gameObject.SetActive(false);
 
             if (m_StorePackaging)
             {
-                m_Spoon = Prop(PrimitiveType.Cube, "Spoon", null, k_TofuBoxPos + new Vector3(0f, 0.08f, -0.15f), new Vector3(0.022f, 0.006f, 0.07f), m_BottleMat, false);
                 SetStep(Step.Scrape, "SCOOP: sweep the spoon over the 12 egg spots. Not too deep!");
                 return;
             }
@@ -720,7 +709,7 @@ namespace ProteinUnderground.UI
             if (held)
             {
                 var cup = -1;
-                var best = 0.026f;
+                var best = m_Surface == PackingRules.Surface.Rickety ? .020f : .026f;
                 for (var i = 0; i < m_Cups.Count; i++)
                 {
                     var d = new Vector2(m_Cups[i].x - point.x, m_Cups[i].z - point.z).magnitude;
@@ -738,7 +727,7 @@ namespace ProteinUnderground.UI
                         m_NextScoopTick = Time.time + 0.22f;
                         GameAudio.PlayLocal(SoundId.UiClick);
                     }
-                    if (!m_Torn[cup] && m_TofuScoop[cup] >= s.ScrapeTearAt * m_Practice)
+                    if (!m_Torn[cup] && m_TofuScoop[cup] >= PackingRules.TearLimit(s.ScrapeTearAt, Precision))
                     {
                         m_Torn[cup] = true;
                         m_EggResult.TornCups++;
@@ -753,12 +742,10 @@ namespace ProteinUnderground.UI
                 var depth = Mathf.Clamp01(m_TofuScoop[i]);
                 if (depth >= 1f)
                     done++;
-                // The hollow widens as it is scooped; done ones go darker, torn ones show the box through the tofu.
-                m_Hollows[i].localScale = new Vector3(0.036f * Mathf.Sqrt(depth), 0.001f, 0.036f * Mathf.Sqrt(depth));
-                var mat = m_Torn[i] ? m_TofuBox : depth >= 1f ? m_EggCarton : m_Foam;
-                var r = m_Hollows[i].GetComponent<Renderer>();
-                if (r.sharedMaterial != mat)
-                    r.sharedMaterial = mat;
+                var (surface,tear,guide) = m_Hollows[i];
+                surface.localScale = new Vector3(1,Mathf.Max(.001f,depth),1);
+                tear.SetActive(m_Torn[i]);
+                guide.SetActive(depth < 1);
             }
             m_Instruction.text = $"SCOOP: {done}/12" +
                                  (m_EggResult.TornCups > 0 ? $" · {m_EggResult.TornCups} through the bottom" : string.Empty);
@@ -789,7 +776,7 @@ namespace ProteinUnderground.UI
                         break;
                     var point = BenchPoint(k_Hover);
                     m_Carried.localPosition = Vector3.Lerp(m_Carried.localPosition, point, Time.deltaTime * 25f);
-                    if (held && m_Speed > s.CarryBreakSpeed * m_Practice)
+                    if (held && m_Speed > s.CarryBreakSpeed * Precision)
                     {
                         CrackEgg(m_Carried, new Vector3(point.x, 0.006f, point.z), "Too fast! It broke in your hand.");
                         break;
@@ -799,19 +786,19 @@ namespace ProteinUnderground.UI
                     var egg = m_Carried;
                     m_Carried = null;
                     // Where the hand points on the tray itself (not at carrying height, which is off by the parallax).
-                    var cup = NearestFreeCup(BenchPoint(m_StorePackaging ? k_TofuTop : 0.012f), 0.035f);
+                    var cup = NearestFreeCup(BenchPoint(m_StorePackaging ? k_TofuTop : 0.012f), m_Surface == PackingRules.Surface.Rickety ? .023f : .035f);
                     if (cup < 0)
                     {
                         egg.localPosition = m_EggHome[m_Eggs.IndexOf(egg)]; // put back in the carton
                         break;
                     }
-                    if (m_Speed > s.CrackSpeed * m_Practice)
+                    if (m_Speed > s.CrackSpeed * Precision)
                     {
                         CrackEgg(egg, m_Cups[cup] + new Vector3(0f, 0.014f, 0f), "Crack! Gently does it.");
                         break;
                     }
                     m_CupFull[cup] = true;
-                    egg.localPosition = m_Cups[cup] + new Vector3(0f, 0.024f, 0f);
+                    egg.localPosition = m_Cups[cup] + new Vector3(0f, 0.020f, 0f);
                     egg.name = "PlacedEgg";
                     m_EggsLeft--;
                     if (m_EggsLeft <= 0)
@@ -823,7 +810,7 @@ namespace ProteinUnderground.UI
                         Grab(m_TofuSlab);
                     if (m_Carried != m_TofuSlab)
                         break;
-                    m_TofuSlab.localPosition = Vector3.Lerp(m_TofuSlab.localPosition, BenchPoint(0.06f), Time.deltaTime * 20f);
+                    m_TofuSlab.localPosition = Vector3.Lerp(m_TofuSlab.localPosition, BenchPoint(0.086f), Time.deltaTime * 20f);
                     if (!released)
                         break;
                     m_Carried = null;
@@ -831,7 +818,7 @@ namespace ProteinUnderground.UI
                     flat.y = 0f;
                     if (flat.magnitude < 0.06f)
                     {
-                        m_TofuSlab.localPosition = k_TofuBoxPos + new Vector3(0f, m_StorePackaging ? 0.07f : 0.042f, 0f);
+                        m_TofuSlab.localPosition = k_TofuBoxPos + new Vector3(0f, 0.058f, 0f);
                         m_Pickable.Remove(m_TofuSlab.GetComponent<Collider>());
                         GameAudio.PlayLocal(SoundId.UiClick);
                         m_EggResult.UnwipedDrips = m_Drips.Count;
@@ -839,7 +826,7 @@ namespace ProteinUnderground.UI
                             if (d.drip != null)
                                 d.drip.gameObject.SetActive(false); // under the film now, sticky forever
                         m_Cloth.gameObject.SetActive(false);
-                        m_FilmWrap.gameObject.SetActive(true);
+                        WrapFilm(0);
                         SetStep(Step.Film, "CLING FILM: circle the box.");
                     }
                     else
@@ -852,7 +839,7 @@ namespace ProteinUnderground.UI
                     if (held && offset.magnitude > Screen.height * 0.04f)
                     {
                         var angle = Mathf.Atan2(offset.y, offset.x) * Mathf.Rad2Deg;
-                        if (m_Circling)
+                        if (m_Circling && m_Speed > 0f)
                             m_FilmTurns += Mathf.Abs(Mathf.DeltaAngle(m_LastAngle, angle)) / 360f;
                         m_LastAngle = angle;
                         m_Circling = true;
@@ -865,9 +852,7 @@ namespace ProteinUnderground.UI
                     else
                         m_Circling = false;
                     var progress = Mathf.Clamp01(m_FilmTurns / m_Settings.FilmTurns);
-                    var h = Mathf.Max(0.001f, 0.062f * progress);
-                    m_FilmWrap.localScale = new Vector3(0.17f, h, 0.22f);
-                    m_FilmWrap.localPosition = new Vector3(0f, h * 0.5f, 0f);
+                    WrapFilm(progress);
                     m_Instruction.text = $"CLING FILM: {Mathf.RoundToInt(progress * 100f)}%";
                     if (progress >= 1f)
                     {
@@ -879,19 +864,31 @@ namespace ProteinUnderground.UI
                 }
                 case Step.Label:
                 {
-                    var angle = PackingRules.WobbleAngle(Time.time - m_StepStart, s) / m_Practice;
+                    var angle = AlignmentAngle(s);
                     m_LabelTool.localPosition = k_TofuBoxPos + new Vector3(0f, 0.1f, 0f);
                     m_LabelTool.localRotation = Quaternion.Euler(0f, angle, 0f);
                     if (pressed)
                     {
                         m_EggResult.LabelError = PackingRules.WobbleError(angle, s);
-                        m_LabelTool.localPosition = k_TofuBoxPos + new Vector3(0f, 0.064f, 0f);
+                        m_LabelTool.localPosition = k_TofuBoxPos + new Vector3(0f, 0.066f, 0f);
                         GameAudio.PlayLocal(SoundId.UiClick);
                         Send(PackingRules.EggScore(m_EggResult, s), false);
                     }
                     break;
                 }
             }
+        }
+
+        void WrapFilm(float progress)
+        {
+            float width = .174f * progress;
+            m_FilmWrap.gameObject.SetActive(progress > 0);
+            m_FilmWrap.localScale = new(width,.0006f,.224f);
+            m_FilmWrap.localPosition = new(-.087f + width*.5f,.0645f,0);
+            filmRoll.gameObject.SetActive(progress < 1);
+            filmRoll.localPosition = new(-.087f + width,.079f,0);
+            filmRoll.localRotation = Quaternion.Euler(0,0,-width/.014f*Mathf.Rad2Deg);
+            filmSides.gameObject.SetActive(progress >= 1);
         }
 
         void UpdateCloth(bool pressed, bool held, bool released, Transform hit)
@@ -928,12 +925,16 @@ namespace ProteinUnderground.UI
         void CrackEgg(Transform egg, Vector3 at, string message)
         {
             m_Carried = null;
+            m_EggHome.RemoveAt(m_Eggs.IndexOf(egg));
             m_Eggs.Remove(egg);
             m_Pickable.Remove(egg.GetComponent<Collider>());
             Destroy(egg.gameObject);
             m_EggsLeft--;
             m_EggResult.Cracked++;
-            var drip = Prop(PrimitiveType.Cylinder, "Yolk", null, at, new Vector3(0.035f, 0.001f, 0.03f), m_Yolk, false);
+            var drip = Pivot("Broken egg",null,at);
+            Prop(PrimitiveType.Sphere,"White",drip,Vector3.zero,new(.042f,.003f,.037f),m_MilkMat,false);
+            Prop(PrimitiveType.Sphere,"Yolk",drip,new(.003f,.002f,0),new(.023f,.014f,.023f),m_Yolk,false);
+            Prop(PrimitiveType.Sphere,"Glint",drip,new(0,.008f,-.004f),new(.006f,.002f,.004f),m_MilkMat,false);
             m_Drips.Add((drip, 0f));
             GameAudio.PlayLocal(SoundId.DealFailed);
             Flash(message);
@@ -949,8 +950,7 @@ namespace ProteinUnderground.UI
         void AfterNest()
         {
             m_TofuSlab.gameObject.SetActive(true);
-            if (m_StorePackaging)
-                m_TofuSlab.localScale = new Vector3(0.14f, 0.012f, 0.19f); // the scooped-out tofu, pressed flat
+
             var what = m_StorePackaging ? "the scooped-out tofu" : "the silken tofu";
             SetStep(Step.Tofu, m_Drips.Count > 0
                 ? $"TOFU: wipe the yolk, then press {what} back on."
@@ -1047,7 +1047,8 @@ namespace ProteinUnderground.UI
             var pressed = PrimaryPressed();
             var held = PrimaryHeld();
             var released = PrimaryReleased();
-            var hit = pressed || held ? PickUnderCursor() : null;
+            RockBench(held, pressed);
+            var hit = pressed || (held && (m_Step == Step.Seal || m_Step == Step.HeatSeal)) ? PickUnderCursor() : null;
             if (m_Cover.Style == PackStyle.Carton)
                 UpdateMilk(pressed, held, released, hit);
             else if (m_Cover.Style == PackStyle.Powder)
@@ -1193,7 +1194,6 @@ namespace ProteinUnderground.UI
             m_Footer.style.position = Position.Absolute;
             m_Footer.style.left = 0;
             m_Footer.style.right = 0;
-            m_Footer.style.bottom = 118;
             m_Footer.style.unityTextAlign = TextAnchor.MiddleCenter;
             m_Footer.text = "Mouse or left stick: hand   ·   click / A: grab   ·   RT: tilt   ·   Esc / B: stop packing";
 
@@ -1263,7 +1263,13 @@ namespace ProteinUnderground.UI
                 ? $"on the scale {Mathf.RoundToInt(m_ScaleGrams)} g{(m_PowderPack.Spilled > 0.5f ? $" · spilled {Mathf.RoundToInt(m_PowderPack.Spilled)} g" : string.Empty)}"
                 : $"eggs left {m_EggsLeft} · cracked {m_EggResult.Cracked}{(m_Drips.Count > 0 ? $" · yolk drips {m_Drips.Count}" : string.Empty)}";
             var flash = Time.unscaledTime < m_FlashUntil ? $"   ·   {m_FlashText}" : string.Empty;
-            m_Status.text = $"{extra}{flash}";
+            var bench = m_Surface switch
+            {
+                PackingRules.Surface.Rickety => "Wobbly bench · ",
+                PackingRules.Surface.Reinforced => "Reinforced · ",
+                _ => string.Empty
+            };
+            m_Status.text = $"{bench}{extra}{flash}";
         }
 
         static void Toast(string text)

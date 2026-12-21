@@ -168,6 +168,8 @@ namespace ProteinUnderground.Player
             var blocked = InputBlocked || SearchLocked || KnockedDown;
             UpdateEmote(blocked);
             UpdateHeldSlot(blocked || Riding || TrainingLocked);
+            int visual = CurrentVisual();
+            if (m_HandVisual.Value != visual) m_HandVisual.Value = visual;
             UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked;
             BikeInput(rooted || Emoting);
@@ -182,6 +184,7 @@ namespace ProteinUnderground.Player
         public void TeleportTo(Vector3 position, float yaw)
         {
             EndEmote();
+            ResetMotion();
             if (Riding && IsOwner) DismountRpc();
             EndFall();
             var rotation = Quaternion.Euler(0f, yaw, 0f);

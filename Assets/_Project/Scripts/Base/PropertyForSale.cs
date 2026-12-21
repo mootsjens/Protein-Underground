@@ -15,6 +15,12 @@ namespace ProteinUnderground.Base
         [SerializeField] int m_Upgrade = -1;
         [SerializeField] string m_PlaceName = "the garage";
 
+        internal void Configure(int upgrade, string placeName)
+        {
+            m_Upgrade = upgrade;
+            m_PlaceName = placeName;
+        }
+
         public bool CanInteract => ProgressDirector.Instance != null && ProgressDirector.Instance.IsSpawned && m_Upgrade >= 0;
 
         public string InteractionText
@@ -34,6 +40,8 @@ namespace ProteinUnderground.Base
                         return $"FOR SALE: {m_PlaceName}, ${entry.Cost}. Pay off Big Ron first";
                     case UpgradeResult.RankTooLow:
                         return $"FOR SALE: {m_PlaceName}, ${entry.Cost}. Needs rank {ProgressRules.RankName(entry.RequiredRank, director.Settings.Ranks)}";
+                    case UpgradeResult.NeedsOther:
+                        return $"Buy {entry.Requires.DisplayName} first";
                     case UpgradeResult.NotEnoughMoney:
                         return $"FOR SALE: {m_PlaceName}, ${entry.Cost}";
                     default:

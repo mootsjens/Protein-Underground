@@ -88,6 +88,8 @@ namespace ProteinUnderground.Audio
 
         void OnDestroy()
         {
+            ReleaseMotion();
+            ReleaseDoorSounds();
             if (m_Chime) Destroy(m_Chime);
             if (m_AmbientClip) Destroy(m_AmbientClip);
             if (Instance == this)

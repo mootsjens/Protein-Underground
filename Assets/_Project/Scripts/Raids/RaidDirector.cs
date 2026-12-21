@@ -6,6 +6,7 @@ using ProteinUnderground.Days;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.Powder;
+using ProteinUnderground.Player;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -33,6 +34,8 @@ namespace ProteinUnderground.Raids
         public bool Stash;
         public ulong Arrested;
         public int Line;
+        public int Answers;
+        public int Saved;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -44,13 +47,15 @@ namespace ProteinUnderground.Raids
             serializer.SerializeValue(ref Stash);
             serializer.SerializeValue(ref Arrested);
             serializer.SerializeValue(ref Line);
+            serializer.SerializeValue(ref Answers);
+            serializer.SerializeValue(ref Saved);
         }
     }
 
     /// <summary>
     /// Raids on the crew's home (0.1.30), owned by the host. Heat that stays high (and Nosy Nigel's notebook) builds a case; when it's
     /// full a tip comes in, and a minute later Minister Basil Thyme's squad searches one of the crew's places: storage, the blender,
-    /// and everyone who was home. Clients only show it (<see cref="RaidSquad"/>, <see cref="UI.RaidHud"/>) and ask to pay Nigel.
+    /// and everyone who was home. The host checks the crew’s poses as each part of the search unfolds.
     /// </summary>
     public class RaidDirector : NetworkBehaviour
     {
@@ -65,6 +70,27 @@ namespace ProteinUnderground.Raids
         /// <summary>The case in hours, rounded, for Nigel's notebook.</summary>
         readonly NetworkVariable<float> m_ShownCase = new NetworkVariable<float>();
         readonly NetworkVariable<int> m_HushPaid = new NetworkVariable<int>();
+
+        readonly NetworkVariable<int> m_Pattern = new NetworkVariable<int>();
+        readonly NetworkVariable<int> m_Answers = new NetworkVariable<int>();
+        readonly NetworkVariable<int> m_Seized = new NetworkVariable<int>();
+        readonly NetworkVariable<bool> m_BoardFound = new NetworkVariable<bool>();
+        readonly NetworkVariable<ulong> m_Responder = new NetworkVariable<ulong>(RaidReport.Nobody);
+        int m_Checked;
+
+        internal PlayerHeat Responder => m_Responder.Value == RaidReport.Nobody ? null : HeatDirector.FindPlayer(m_Responder.Value);
+
+        public int Answers => m_Answers.Value;
+        public int Seized => m_Seized.Value;
+        public bool BoardFound => m_BoardFound.Value;
+        public int Stage => InspectionRules.Stage(SecondsLeft, Settings.SearchSeconds);
+        internal FlexPose RequestedPose(int stage) => InspectionRules.Cue(m_Pattern.Value, stage) switch
+        {
+            0 => FlexPose.DoubleBiceps,
+            1 => FlexPose.Archer,
+            2 => FlexPose.LatSpread,
+            _ => FlexPose.Wave
+        };
 
         // Host only.
         float m_Case;
@@ -222,7 +248,7 @@ namespace ProteinUnderground.Raids
             var contraband = HeatDirector.ContrabandMask();
             foreach (var container in FindObjectsByType<InventoryContainer>())
             {
-                if (!container.IsSpawned || container.Kind == ContainerKind.Backpack || container.Kind == ContainerKind.Stash)
+                if (!container.IsSpawned || !container.Installed || container.Kind == ContainerKind.Backpack || container.Kind == ContainerKind.Stash)
                     continue;
                 var area = FurnitureDirector.Instance.AreaAt(container.transform.position);
                 if (area >= 0)
@@ -245,6 +271,12 @@ namespace ProteinUnderground.Raids
             m_Place.Value = ServerPlace();
             m_Inside.Clear();
             m_BlenderEvidence = false;
+            m_Checked = 0;
+            m_Responder.Value = RaidReport.Nobody;
+            m_Answers.Value = 0;
+            m_Seized.Value = 0;
+            m_BoardFound.Value = false;
+            m_Pattern.Value = UnityEngine.Random.Range(0,24);
             SetPhase(RaidPhase.Warning, Settings.WarningSeconds);
             TextRpc(true, UnityEngine.Random.Range(0, 1000), m_Place.Value);
         }
@@ -258,7 +290,10 @@ namespace ProteinUnderground.Raids
         void ServerRunRaid()
         {
             if (m_Phase.Value == RaidPhase.Search)
+            {
                 ServerNoteWhoIsHome();
+                ResolveThrough(Stage);
+            }
             if (NetworkManager.ServerTime.Time < m_PhaseEndsAt.Value)
                 return;
             switch (m_Phase.Value)
@@ -300,35 +335,67 @@ namespace ProteinUnderground.Raids
             }
         }
 
+        internal void ServerPose(ulong clientId, FlexPose pose)
+        {
+            if (!IsServer || Phase != RaidPhase.Search || pose == FlexPose.Relaxed) return;
+            var stage = Stage;
+            if (stage >= InspectionRules.Count || InspectionRules.Result(Answers, stage) != InspectionRules.Pending) return;
+            var player = HeatDirector.FindPlayer(clientId);
+            if (!player || player.IsBusy || !InPlace(player.transform.position, Place)) return;
+            m_Inside.Add(clientId);
+            ResolveThrough(stage);
+            m_Responder.Value = clientId;
+            m_Answers.Value = InspectionRules.Answer(Answers, stage, pose == RequestedPose(stage));
+        }
+
+        // The clock can jump over more than one check on a slow frame or at bedtime.
+        void ResolveThrough(int completed)
+        {
+            while (InspectionRules.TryComplete(ref m_Checked, completed, out var check))
+            {
+                m_Answers.Value = InspectionRules.Answer(Answers, check, false);
+                if (check != InspectionRules.Bags) SearchRoom(check == InspectionRules.Floorboards);
+            }
+        }
+
+        void SearchRoom(bool boards)
+        {
+            var contraband = HeatDirector.ContrabandMask();
+            var protections = HeatDirector.ProtectionsNow();
+            foreach (var container in FindObjectsByType<InventoryContainer>())
+            {
+                if (!container.IsSpawned || !container.Installed || container.Kind == ContainerKind.Backpack ||
+                    !InPlace(container.transform.position, Place)) continue;
+                var stash = container.GetComponent<HideoutStash>();
+                if ((stash != null) != boards) continue;
+                var slots = container.Snapshot();
+                if (stash != null)
+                {
+                    if (RaidRules.ContrabandUnits(slots, contraband) == 0) continue;
+                    var risk = InspectionRules.BoardRisk(RaidRules.StashChance(stash.Survived, Settings), Answers);
+                    if (UnityEngine.Random.value >= risk)
+                    {
+                        stash.ServerSetSurvived(stash.Survived + 1);
+                        continue;
+                    }
+                    stash.ServerSetSurvived(0);
+                    m_BoardFound.Value = true;
+                }
+                m_Seized.Value += Search(container, slots, protections, contraband, HeatDirector.Instance.Settings, boards ? 0 : Answers);
+            }
+        }
+
         void ServerFinish()
         {
+            ServerNoteWhoIsHome();
+            ResolveThrough(InspectionRules.Count);
             var s = Settings;
             var heat = HeatDirector.Instance;
             var state = GameState.Instance;
             var contraband = HeatDirector.ContrabandMask();
             var protections = HeatDirector.ProtectionsNow();
-            var report = new RaidReport { Place = m_Place.Value, Blender = m_BlenderEvidence, Arrested = RaidReport.Nobody, Line = UnityEngine.Random.Range(0, 1000) };
-
-            foreach (var container in FindObjectsByType<InventoryContainer>())
-            {
-                if (!container.IsSpawned || container.Kind == ContainerKind.Backpack || !InPlace(container.transform.position, report.Place))
-                    continue;
-                var slots = container.Snapshot();
-                var stash = container.GetComponent<HideoutStash>();
-                if (stash != null)
-                {
-                    if (RaidRules.ContrabandUnits(slots, contraband) == 0)
-                        continue;
-                    if (UnityEngine.Random.value >= RaidRules.StashChance(stash.Survived, s))
-                    {
-                        stash.ServerSetSurvived(stash.Survived + 1);
-                        continue;
-                    }
-                    stash.ServerSetSurvived(0); // found: nailed down again, good as new
-                    report.Stash = true;
-                }
-                report.Units += Search(container, slots, protections, contraband, heat.Settings);
-            }
+            var report = new RaidReport { Place = Place, Blender = m_BlenderEvidence, Stash = BoardFound, Units = Seized,
+                Answers = Answers, Arrested = RaidReport.Nobody, Line = UnityEngine.Random.Range(0, 1000) };
 
             // Everyone who was home: searched if they stayed, reported if they ran.
             var home = new List<PlayerHeat>();
@@ -351,13 +418,15 @@ namespace ProteinUnderground.Raids
             }
 
             report.Verdict = RaidRules.Judge(report.Units, report.Blender, s);
-            report.Fine = RaidRules.Fine(report.Verdict, state.Cash, heat.Settings, Regime.RegimeDirector.Modifiers.FineMultiplier, s);
+            int normal = RaidRules.Fine(report.Verdict, state.Cash, heat.Settings, Regime.RegimeDirector.Modifiers.FineMultiplier, s);
+            report.Fine = InspectionRules.Fine(normal, Answers);
+            report.Saved = normal - report.Fine;
             if (report.Fine > 0)
                 state.TrySpend(report.Fine);
 
             if (report.Verdict == RaidVerdict.Clean)
             {
-                heat.ServerCoolDistrict(s.CleanDistrictRelief);
+                heat.ServerCoolDistrict(s.CleanDistrictRelief + (InspectionRules.Result(Answers, InspectionRules.Bags) == InspectionRules.Passed ? 5f : 0f));
                 foreach (var player in home)
                     player.ServerSetHeat(HeatRules.Add(player.Heat, -s.CleanPlayerRelief));
             }
@@ -382,9 +451,9 @@ namespace ProteinUnderground.Raids
             ReportRpc(report);
         }
 
-        static int Search(InventoryContainer container, ItemStack[] slots, float[] protections, bool[] contraband, HeatSettings settings)
+        static int Search(InventoryContainer container, ItemStack[] slots, float[] protections, bool[] contraband, HeatSettings settings, int answers = 0)
         {
-            var outcome = SearchRules.Search(slots, protections, () => UnityEngine.Random.value, contraband, settings, BlendDirector.SearchFactors);
+            var outcome = SearchRules.Search(slots, protections, () => InspectionRules.CoverRoll(UnityEngine.Random.value, answers), contraband, settings, BlendDirector.SearchFactors);
             if (outcome.Caught)
                 container.ServerApply(slots);
             return outcome.UnitsFound;

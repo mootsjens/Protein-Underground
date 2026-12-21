@@ -193,6 +193,11 @@ namespace ProteinUnderground.Sales
                 m_MeetingOrderId.Value = 0;
         }
 
+        readonly NetworkVariable<double> m_StretchUntil = new();
+        float m_NextStretch;
+        internal bool Stretching => IsSpawned && NetworkManager.ServerTime.Time < m_StretchUntil.Value
+            && MeetingOrderId == 0 && !Snitching && !IsRaging && !InsideHome && !Answering;
+
         void Idle(Vector3 home)
         {
             m_Agent.speed = k_IdleSpeed;
@@ -203,6 +208,17 @@ namespace ProteinUnderground.Sales
             }
             if (m_Agent.pathPending || m_Agent.remainingDistance > 0.3f || Time.time < m_NextIdleMove)
                 return;
+            if (Time.time >= m_NextStretch && !m_Agent.isStopped && !World.ModularNpc.Raining
+                && !Physics.Raycast(transform.position + Vector3.up*1.9f,Vector3.up,8,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            {
+                m_NextStretch = Time.time + Random.Range(28f,55f);
+                if (Random.value < .55f)
+                {
+                    m_StretchUntil.Value = NetworkManager.ServerTime.Time + 6;
+                    m_NextIdleMove = Time.time + 6;
+                    return;
+                }
+            }
             m_NextIdleMove = Time.time + Random.Range(3f, 8f);
             var target = home + new Vector3(Random.Range(-k_IdleRadius, k_IdleRadius), 0f, Random.Range(-k_IdleRadius, k_IdleRadius));
             SetDestination(target);

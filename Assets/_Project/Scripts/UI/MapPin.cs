@@ -19,6 +19,12 @@ namespace ProteinUnderground.UI
             ? m_Label + " (Supplier)" : m_Label;
         public Color Color => m_Color;
 
+        internal void SetLabel(string label, Color color)
+        {
+            m_Label = label;
+            m_Color = color;
+        }
+
         void OnEnable() => s_All.Add(this);
         void OnDisable() => s_All.Remove(this);
     }

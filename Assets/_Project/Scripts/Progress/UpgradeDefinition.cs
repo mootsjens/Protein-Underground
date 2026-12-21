@@ -20,6 +20,18 @@ namespace ProteinUnderground.Progress
         Blender,
         /// <summary>The chemist's lab table: cook steroids in your hideout.</summary>
         Lab,
+        StarterBench,
+        HomeFridge,
+        CrateGym,
+        FloorStash,
+        ReinforcedBench,
+        SouthWorkshop,
+        WestHall,
+        WestGym,
+        EastDepot,
+        EastGym,
+        WallDecor,
+        FloorDecor,
     }
 
     /// <summary>What a catalogue entry is (0.1.17): gear works at once, furniture comes as a flat-pack box, a property opens up.</summary>

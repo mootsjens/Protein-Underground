@@ -26333,6 +26333,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 1
   width: 23.5
   depth: 27
   height: 14
@@ -28693,6 +28694,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 2
   width: 23.5
   depth: 38
   height: 11
@@ -47565,6 +47567,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 3
   width: 23.5
   depth: 38
   height: 16

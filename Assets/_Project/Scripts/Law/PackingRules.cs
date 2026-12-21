@@ -71,10 +71,39 @@ namespace ProteinUnderground.Law
     /// <summary>Scores, grades, practice and the host's checks for packing at the workbench (pure).</summary>
     public static class PackingRules
     {
-        public static int MilkScore(in MilkPack p, PackingSettings s)
+        public enum Surface { Standard, Rickety, Reinforced }
+
+        // The two spots on Ron's bench share the upgrade. Barn and folding tables retain their own tuning.
+        public static Surface SurfaceFor(int furnitureId, bool upgraded) =>
+            furnitureId != 1 ? Surface.Standard : upgraded ? Surface.Reinforced : Surface.Rickety;
+
+        public static float Precision(Surface surface, float practice) => practice * (surface switch
+        {
+            Surface.Rickety => .74f,
+            Surface.Reinforced => 1.25f,
+            _ => 1f
+        });
+
+        // Smooth, repeatable movement in metres. Applying pressure excites the loose frame.
+        public static Vector2 BenchDrift(Surface surface, float seconds, float pressure)
+        {
+            if (surface != Surface.Rickety) return Vector2.zero;
+            float gain = .45f + .55f * Mathf.Clamp01(pressure);
+            return new Vector2(.012f * Mathf.Sin(5.4f*seconds) + .004f * Mathf.Sin(11.1f*seconds),
+                .006f * Mathf.Sin(7.3f*seconds)) * gain;
+        }
+
+        public static float AlignmentTime(Surface surface, float elapsed) =>
+            elapsed * (surface == Surface.Rickety ? 1.28f : surface == Surface.Reinforced ? .72f : 1f);
+
+        // Scale the margin above a complete scoop, never the completion point itself.
+        public static float TearLimit(float threshold, float precision) =>
+            precision < 1f ? 1f + (threshold - 1f) * precision : threshold * precision;
+
+        public static int MilkScore(in MilkPack p, PackingSettings s, float precision = 1f)
         {
             var score = (float)s.MilkBaseScore;
-            var fillError = Mathf.Max(0f, Mathf.Abs(p.Fill - s.TargetFill) - s.FillTolerance);
+            var fillError = Mathf.Max(0f, Mathf.Abs(p.Fill - s.TargetFill) - s.FillTolerance * precision);
             score -= fillError * 100f * s.FillPenaltyPerPercent;
             score -= Mathf.Max(0f, p.Spilled) * 100f * s.SpillPenaltyPerPercent;
             if (p.Crooked)
@@ -95,10 +124,10 @@ namespace ProteinUnderground.Law
             return Clamp(score);
         }
 
-        public static int PowderScore(in PowderPack p, PackingSettings s)
+        public static int PowderScore(in PowderPack p, PackingSettings s, float precision = 1f)
         {
             var score = (float)s.PowderBaseScore;
-            var off = Mathf.Max(0f, Mathf.Abs(p.Grams - s.TargetGrams) - s.GramsTolerance);
+            var off = Mathf.Max(0f, Mathf.Abs(p.Grams - s.TargetGrams) - s.GramsTolerance * precision);
             score -= off * s.PenaltyPerGramOff;
             score -= Mathf.Max(0f, p.Spilled) * s.PenaltyPerGramSpilled;
             score -= (1f - Mathf.Clamp01(p.SealCoverage)) * s.PowderSealPenalty;

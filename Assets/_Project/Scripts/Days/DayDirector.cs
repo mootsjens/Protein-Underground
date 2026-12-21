@@ -344,7 +344,10 @@ namespace ProteinUnderground.Days
             foreach (var container in AllContainers())
                 spoiled += DayRules.CountSpoiledBetween(container.Snapshot(), m_Ledger.StartedAt, now);
             CustomerTotals(out var loyalty, out var known);
+            var dues = SalesDirector.Instance != null ? SalesDirector.Instance.ServerCollectDues() : 0;
+            state.AddCash(dues);
             var summary = m_Ledger.Close(bySleep, state.Cash, HeatDirector.Instance.DistrictHeat, loyalty, known, spoiled);
+            summary.GymDues = dues;
             // Big Ron's deadline is checked as the day closes, so the summary shows what is owed now.
             if (Progress.ProgressDirector.Instance != null)
                 Progress.ProgressDirector.Instance.ServerOnDayEnded(summary.Day, ref summary);
@@ -654,6 +657,9 @@ namespace ProteinUnderground.Days
                 if (Base.FurnitureDirector.Instance != null
                     && Base.HideoutRules.Migrate(data, Base.FurnitureDirector.Instance.GarageUpgrade, Base.FurnitureDirector.Instance.LegacyPieces()))
                     Debug.Log("Older save: the crew keeps the garage, with everything where it stood.");
+                // Resolve pre-lock-up garage poses first. Grant the former defaults before loading the upgrade mask.
+                foreach (var piece in Base.Furniture.All)
+                    if (piece) Base.HideoutRules.KeepStarterFurniture(data,piece.Id,piece.DefaultPosition,piece.DefaultYaw);
                 GameState.Instance.ServerLoad(data.Time, data.Cash);
                 HeatDirector.Instance.ServerResetDecay(); // the clock just jumped to the saved time; that is not time passing
                 foreach (var muscle in Gains.PlayerMuscle.All)

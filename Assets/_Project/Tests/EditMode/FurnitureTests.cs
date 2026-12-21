@@ -65,13 +65,47 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void FootprintsCanTouchButCannotShareFloorSpace()
+        {
+            var table = new Footprint(Vector2.zero, new Vector2(2,1));
+            Assert.False(FurnitureRules.Intersects(table,Vector2.zero,0,table,new Vector2(2,0),0,0));
+            Assert.False(FurnitureRules.Intersects(table,Vector2.zero,0,table,new Vector2(1.98f,0),0,.04f));
+            Assert.True(FurnitureRules.Intersects(table,Vector2.zero,0,table,new Vector2(1.9f,0),0,.04f));
+            Assert.True(FurnitureRules.Intersects(table,Vector2.zero,0,table,new Vector2(0,1.4f),90,.04f));
+        }
+
+        [Test]
+        public void RotatedFootprintUsesBothAxesAndLocalCentre()
+        {
+            var square = new Footprint(Vector2.zero,Vector2.one);
+            var shelf = new Footprint(Vector2.up,Vector2.one);
+            Assert.True(FurnitureRules.Intersects(square,Vector2.zero,0,shelf,Vector2.left,90,0));
+            var corner = new Vector2(1,1);
+            Assert.False(FurnitureRules.Intersects(square,Vector2.zero,0,square,corner,45,0));
+            Assert.False(FurnitureRules.Intersects(square,corner,45,square,Vector2.zero,0,0));
+            Assert.True(FurnitureRules.Intersects(square,Vector2.zero,0,square,corner*.8f,45,0));
+        }
+
+        [Test]
+        public void InvalidPosesAreRejectedBeforeSnapping()
+        {
+            Assert.False(FurnitureRules.ValidPose(Vector2.zero,float.PositiveInfinity));
+            Assert.False(FurnitureRules.ValidPose(new Vector2(float.NaN,0),45));
+            Assert.False(FurnitureRules.ValidPose(new Vector2(0,float.NegativeInfinity),0));
+            Assert.True(FurnitureRules.ValidPose(Vector2.zero,-90));
+        }
+
+        [Test]
         public void Saves_KeepTheFurniture_AndOlderSavesHaveNone()
         {
             var data = new SaveData();
             data.Furniture.Add(new FurnitureSave { Id = 1, X = 15.25f, Z = -2f, Yaw = 90f });
+            data.Furniture.Add(new FurnitureSave { Id = 118, X = 14f, Z = 6.594f, Yaw = 180, MountY = 2.1f });
             var loaded = SaveRules.FromJson(SaveRules.ToJson(data));
             Assert.That(loaded.Version, Is.EqualTo(SaveData.CurrentVersion));
-            Assert.That(loaded.Furniture.Count, Is.EqualTo(1));
+            Assert.That(loaded.Furniture.Count, Is.EqualTo(2));
+            Assert.That(loaded.Furniture[1].MountY, Is.EqualTo(2.1f));
+            Assert.That(loaded.Furniture[0].MountY, Is.Zero);
             Assert.That(loaded.Furniture[0].X, Is.EqualTo(15.25f));
             Assert.That(loaded.Furniture[0].Yaw, Is.EqualTo(90f));
 

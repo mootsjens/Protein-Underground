@@ -12,7 +12,7 @@ namespace ProteinUnderground.Player
 
         bool AnimateWorkout()
         {
-            var gym = Workout && Workout.IsSpawned ? YardGym.Find(Workout.CurrentExercise) : null;
+            var gym = Workout && Workout.IsSpawned ? YardGym.Find(Workout.CurrentExercise, Workout.transform.position) : null;
             if (!gym)
             {
                 if (m_Lifting)

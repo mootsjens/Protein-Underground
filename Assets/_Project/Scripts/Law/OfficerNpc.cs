@@ -482,13 +482,30 @@ namespace ProteinUnderground.Law
             m_Mode.Value = OfficerMode.Patrol;
         }
 
+        readonly NetworkVariable<double> m_CoffeeUntil = new();
+        float m_NextCoffee;
+        internal bool CoffeeBreak => IsSpawned && Mode == OfficerMode.Patrol && Alert <= 0
+            && NetworkManager.ServerTime.Time < m_CoffeeUntil.Value;
+
         void Patrol()
         {
             if (m_Route.Length == 0)
                 return;
+            if (Alert > 0 || m_HoldingPatrol || m_FollowUp) m_CoffeeUntil.Value = 0;
+            if (CoffeeBreak) return;
             m_Waypoint %= m_Route.Length;
             if (FlatDistance(transform.position, m_Route[m_Waypoint]) <= k_WaypointReach)
+            {
                 m_Waypoint = (m_Waypoint + 1) % m_Route.Length;
+                if (m_NextCoffee == 0) m_NextCoffee = Time.time + Random.Range(15f,35f);
+                else if (Time.time >= m_NextCoffee && Alert <= 0 && !m_HoldingPatrol && !m_FollowUp)
+                {
+                    m_NextCoffee = Time.time + Random.Range(45f,85f);
+                    m_Agent.ResetPath();
+                    m_CoffeeUntil.Value = NetworkManager.ServerTime.Time + 5;
+                    return;
+                }
+            }
             GoTo(m_Route[m_Waypoint]);
         }
 

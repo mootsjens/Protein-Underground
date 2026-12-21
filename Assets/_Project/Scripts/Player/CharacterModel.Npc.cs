@@ -16,9 +16,9 @@ namespace ProteinUnderground.Player
 
         void AdvanceNpc(Vector3 delta, float distance, float dt)
         {
-            if (ReplyTo)
+            if (Bench || Chat || ReplyTo)
             {
-                var look = Vector3.ProjectOnPlane(ReplyTo.position-transform.position,Vector3.up);
+                var look = Bench ? -Bench.right : Vector3.ProjectOnPlane((ReplyTo ? ReplyTo : Chat).position-transform.position,Vector3.up);
                 if (look.sqrMagnitude > .001f)
                     m_Rig.rotation = Quaternion.RotateTowards(m_Rig.rotation,Quaternion.LookRotation(look),dt*360);
                 m_Step = default;

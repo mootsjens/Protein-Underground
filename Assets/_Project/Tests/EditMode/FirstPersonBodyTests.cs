@@ -11,7 +11,7 @@ namespace ProteinUnderground.Tests
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
-        public void OwnerSeesClothesAndLegsWithoutDuplicateArmsOrFace(int clothes)
+        public void OwnerSeesBothRestingArmsAndClothesButNotFace(int clothes)
         {
             var root = new GameObject("First person test");
             try
@@ -25,8 +25,15 @@ namespace ProteinUnderground.Tests
                 Assert.AreEqual(ShadowCastingMode.ShadowsOnly, upper.Find("Head/Face").GetComponent<Renderer>().shadowCastingMode);
                 foreach (var part in rig.Find("Leg").GetComponentsInChildren<Renderer>())
                     Assert.AreEqual(ShadowCastingMode.On, part.shadowCastingMode, part.name);
-                foreach (var part in upper.Find("Arm").GetComponentsInChildren<Renderer>())
-                    Assert.AreEqual(ShadowCastingMode.ShadowsOnly, part.shadowCastingMode, part.name);
+                int arms = 0;
+                foreach (Transform limb in upper)
+                {
+                    if (limb.name != "Arm") continue;
+                    arms++;
+                    foreach (var part in limb.GetComponentsInChildren<Renderer>())
+                        Assert.AreEqual(ShadowCastingMode.On, part.shadowCastingMode, part.name);
+                }
+                Assert.AreEqual(2, arms);
             }
             finally { Object.DestroyImmediate(root); }
         }

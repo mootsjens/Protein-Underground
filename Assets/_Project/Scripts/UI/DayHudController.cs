@@ -159,7 +159,7 @@ namespace ProteinUnderground.UI
                 ? "Everyone hit the sack. The Ministry's night shift found the streets empty and suspiciously quiet."
                 : "02:00. You blacked out mid-thought and woke up in the lock-up, smelling faintly of protein.";
             m_SummaryRows.Clear();
-            AddRow("Money earned", $"${summary.Earned}", summary.Earned > 0 ? 1 : 0);
+            AddRow(summary.GymDues > 0 ? $"Earned (incl. ${summary.GymDues} gym dues)" : "Money earned", $"${summary.Earned}", summary.Earned > 0 ? 1 : 0);
             AddRow("Money spent", $"${summary.Spent}", summary.Spent > 0 ? -1 : 0);
             AddRow("Profit", $"{(summary.Profit >= 0 ? "+" : "-")}${Mathf.Abs(summary.Profit)}", System.Math.Sign(summary.Profit));
             AddRow("Team cash", $"${summary.CashAtEnd}", 0);

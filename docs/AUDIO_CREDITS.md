@@ -45,6 +45,10 @@ Unity has no supported scripting API for creating a mixer or its groups, so this
 
 Then run the Milestone 9 setup again, and it routes every sound into the right group. Until the mixer exists, the game applies the same slider volumes directly to its audio sources, so it plays and the sliders work either way.
 
+## Movement
+
+`Audio/MotionSynth.cs` generates original 24 kHz mono samples for five footstep surfaces, clothing, breathing, water and landings. GameAudio caches three variations per sound as needed. They play through Effects, with positional playback for nearby co-op players.
+
 ## Neighbourhood ambience
 
 `AmbientSynth.cs` generates an original stereo stream at 24 kHz. Wind, rain, roof taps, thunder, rustling leaves, birds, insects, traffic, machinery and fountain water use filtered noise and oscillators. The 30-second Unity stream keeps its synthesis state across buffer boundaries and wraps. No sound files or setup step are required.

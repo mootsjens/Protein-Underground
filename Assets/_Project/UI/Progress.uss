@@ -118,6 +118,18 @@
     margin: 8px 0 8px 0;
 }
 
+.progress-decor-heading {
+    flex-shrink: 0;
+    margin: 12px 0 8px 0;
+    padding: 8px 10px;
+    background-color: rgba(240, 168, 66, 0.12);
+    border-left-width: 3px;
+    border-left-color: rgb(255, 187, 78);
+    color: rgb(255, 210, 131);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
 .progress-row {
     flex-direction: row;
     align-items: center;

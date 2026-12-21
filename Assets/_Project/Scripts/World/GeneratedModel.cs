@@ -11,6 +11,7 @@ namespace ProteinUnderground.World
         readonly List<Renderer> placeholders = new();
         protected Transform model;
         private protected FarmMesh m;
+        private protected FarmMesh MeshAt(Transform parent) => new FarmMesh(parent, assets);
         protected abstract string[] PlaceholderNames { get; }
         protected virtual float ModelScale => 1;
         protected abstract void Sculpt();

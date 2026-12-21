@@ -24,7 +24,7 @@ namespace ProteinUnderground.Raids
         RaidPhase m_Seen = RaidPhase.None;
         readonly List<Vector3> m_Approach = new List<Vector3>();
         readonly List<Vector3>[] m_Rounds = { new List<Vector3>(), new List<Vector3>(), new List<Vector3>() };
-        float[] m_LastX;
+        readonly float[,] m_Stops = new float[3, InspectionRules.Count];
 
         void Start()
         {
@@ -46,10 +46,10 @@ namespace ProteinUnderground.Raids
         {
             var director = RaidDirector.Instance;
             var phase = director != null ? director.Phase : RaidPhase.None;
-            if (phase != m_Seen)
+            if (phase != m_Seen || (phase != RaidPhase.None && m_Approach.Count < 2))
             {
                 m_Seen = phase;
-                if (phase != RaidPhase.None)
+                if (phase != RaidPhase.None && FurnitureDirector.Instance != null)
                     Plan(director.Place);
             }
             if (phase == RaidPhase.None || m_Approach.Count < 2)
@@ -77,7 +77,7 @@ namespace ProteinUnderground.Raids
                         break;
                     case RaidPhase.Search:
                         var round = m_Rounds[Mathf.Min(i, m_Rounds.Length - 1)];
-                        Inspect(m_Members[i], round, Mathf.Clamp01(1f - left / s.SearchSeconds), i);
+                        Inspect(m_Members[i], round, Mathf.Clamp01(1f - left / s.SearchSeconds), Mathf.Min(i,m_Rounds.Length-1));
                         break;
                     default:
                         Walk(m_Members[i], m_Approach, left / s.LeaveSeconds * (length + k_Gap * m_Members.Length) - k_Gap * i, true);
@@ -93,38 +93,72 @@ namespace ProteinUnderground.Raids
             foreach (var round in m_Rounds)
                 round.Clear();
             var area = FurnitureDirector.Instance != null ? FurnitureDirector.Instance.GetArea(place) : null;
-            if (area == null || place >= m_Starts.Length || place >= m_Doors.Length)
-                return;
-            Route(m_Starts[place], m_Doors[place], m_Approach);
+            if (area == null) return;
+            Vector3 door, start;
+            if (place < m_Starts.Length && place < m_Doors.Length)
+            {
+                door = m_Doors[place];
+                start = m_Starts[place];
+            }
+            else
+            {
+                // The commercial blocks have north-facing entrances onto a cross street.
+                if (area.Doors.Length == 0) return;
+                var entry = area.Doors[0];
+                door = new Vector3(entry.center.x,.06f,entry.yMax+.18f);
+                start = door + Vector3.forward*5f - Vector3.right*Mathf.Sign(door.x)*18f;
+            }
+            Route(start, door, m_Approach);
 
-            var middle = new Vector3(area.Room.center.x, m_Doors[place].y, area.Room.center.y);
+            var middle = new Vector3(area.Room.center.x, door.y, area.Room.center.y);
+            // The new storefronts have no baked interior mesh. Keep the approach on the
+            // street, then enter along the clear central aisle through the actual doorway.
+            if (m_Approach.Count > 0 && Vector3.Distance(m_Approach[^1], door) > .02f)
+                m_Approach.Add(door);
             var spots = new List<Vector3>();
+            var boards = new List<Vector3>();
             foreach (var container in FindObjectsByType<InventoryContainer>())
             {
-                if (container.Kind != ContainerKind.Backpack && container.GetComponent<HideoutStash>() == null
-                    && RaidDirector.InPlace(container.transform.position, place))
-                    spots.Add(InFrontOf(container.transform.position, middle));
+                if (!container.Installed || container.Kind == ContainerKind.Backpack ||
+                    !RaidDirector.InPlace(container.transform.position, place)) continue;
+                var targets = container.GetComponent<HideoutStash>() ? boards : spots;
+                targets.Add(InFrontOf(container.transform.position, middle));
             }
             if (BlendDirector.Instance != null && BlendDirector.Instance.IsIn(place))
                 spots.Add(InFrontOf(BlendDirector.Instance.StationPosition, middle));
-            spots.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.z.CompareTo(b.z));
-            if (spots.Count == 0)
-                spots.Add(middle);
-
-            // Thyme stops just inside (on the loose floorboard, more often than he'd like to know).
-            Route(m_Doors[place], Vector3.MoveTowards(m_Doors[place], middle, 1.3f), m_Rounds[0]);
-            for (var officer = 1; officer < m_Rounds.Length; officer++)
+            static int Order(Vector3 a, Vector3 b) => a.x != b.x ? a.x.CompareTo(b.x) : a.z.CompareTo(b.z);
+            spots.Sort(Order);
+            boards.Sort(Order);
+            Vector3 inward = (middle-door).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up,inward);
+            for (int i=0; i<m_Rounds.Length; i++)
             {
-                var from = m_Doors[place];
-                for (var i = 0; i < spots.Count; i++)
+                var path = m_Rounds[i];
+                var from = door;
+                void Visit(Vector3 target)
                 {
-                    if (i % (m_Rounds.Length - 1) != officer - 1 && spots.Count > 1)
-                        continue;
-                    Route(from, spots[i], m_Rounds[officer]);
-                    from = spots[i];
+                    if (place >= m_Doors.Length)
+                    {
+                        // Approach a side bay from the aisle, rather than crossing the storefront wall.
+                        var lane = door + inward * Vector3.Dot(target-door,inward);
+                        path.Add(from);
+                        path.Add(door + inward * Vector3.Dot(from-door,inward));
+                        path.Add(lane);
+                        path.Add(target);
+                    }
+                    else Route(from,target,path);
+                    from = target;
                 }
-                var corner = middle + new Vector3(officer == 1 ? -0.9f : 0.9f, 0f, officer == 1 ? 0.8f : -0.8f);
-                Route(from, corner, m_Rounds[officer]);
+                // Thyme watches the crew from the doorway. The officers split the room.
+                var laneOffset = i == 1 ? -side : side;
+                if (i == 0) Visit(door + inward*1.5f + side*.68f);
+                else if (spots.Count < i) Visit(Vector3.MoveTowards(door,middle,4f) + laneOffset);
+                else for (int j=i-1; j<spots.Count; j+=2) Visit(spots[j]);
+                m_Stops[i,0] = Length(path);
+                if (i > 0) Visit(boards.Count >= i ? boards[i-1] : middle + laneOffset);
+                m_Stops[i,1] = Length(path);
+                Visit(door);
+                m_Stops[i,2] = Length(path);
             }
         }
 
@@ -180,21 +214,41 @@ namespace ProteinUnderground.Raids
             Place(member, position, back ? -direction : direction, walking);
         }
 
-        /// <summary>Walks the round in the first three quarters of the search, stopping to poke at things, then stands about.</summary>
-        static void Inspect(Transform member, List<Vector3> round, float share, int index)
+        void Inspect(Transform member, List<Vector3> round, float share, int index)
         {
-            if (round.Count < 2)
-                return;
-            var length = Length(round);
-            // Stop and go: half of every step is spent looking.
-            const int stops = 4;
-            var t = Mathf.Clamp01(share / 0.8f) * stops;
-            var step = Mathf.Min(stops, Mathf.Floor(t) + Mathf.SmoothStep(0f, 1f, (t - Mathf.Floor(t)) * 2f));
-            var distance = step / stops * length;
-            var walking = t < stops && t - Mathf.Floor(t) < 0.5f && length > 0.2f;
-            var position = Along(round, Mathf.Min(distance, length), out var direction);
+            if (round.Count < 2) return;
+            float clock = share * InspectionRules.Count;
+            int stage = Mathf.Min((int)clock, InspectionRules.Bags);
+            float begin = stage == 0 ? 0 : m_Stops[index,stage-1];
+            float end = m_Stops[index,stage];
+            float t = clock - stage;
+            // Pause over storage and floorboards, then return to the entrance for the bag check.
+            float travel = stage == InspectionRules.Bags ? Mathf.InverseLerp(.44f,1f,t) : Mathf.Clamp01(t/.72f);
+            bool walking = travel > 0 && travel < 1 && end-begin > .1f;
+            var position = Along(round, Mathf.Lerp(begin,end,travel), out var direction);
             if (!walking)
+            {
                 direction = Quaternion.Euler(0f, Mathf.Sin(Time.time * 1.7f + index * 2f) * 55f, 0f) * direction;
+                var raid = RaidDirector.Instance;
+                var responder = raid.Responder;
+                if (responder && InspectionRules.Result(raid.Answers,stage) == InspectionRules.Passed
+                    && RaidDirector.InPlace(responder.transform.position,raid.Place))
+                {
+                    direction = responder.transform.position-position;
+                }
+                else if (index == 0)
+                {
+                    float nearest = float.PositiveInfinity;
+                    foreach (var player in Law.PlayerHeat.All)
+                    {
+                        if (!player || !RaidDirector.InPlace(player.transform.position, RaidDirector.Instance.Place)) continue;
+                        var offset = player.transform.position-position;
+                        if (offset.sqrMagnitude >= nearest) continue;
+                        nearest = offset.sqrMagnitude;
+                        direction = offset;
+                    }
+                }
+            }
             Place(member, position, direction, walking);
         }
 

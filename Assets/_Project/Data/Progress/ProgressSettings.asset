@@ -36,7 +36,7 @@ MonoBehaviour:
       (You have had several.)'
     Unlocks: 'A forged checkpoint permit in the catalogue
 
-      Maple Heights and fountain deliveries via the north gate
+      Maple Heights, Westside Hall and your first commercial gym
 
       Peptides from Dmitri''s cold box, sold on top of protein'
   - Name: Distributor
@@ -44,7 +44,7 @@ MonoBehaviour:
     Slogan: 'PROTEIN IS A GATEWAY NUTRIENT!
 
       (The gateway is now wide open.)'
-    Unlocks: 'A third runner'
+    Unlocks: 'A third runner and Eastside Depot'
   - Name: Kingpin
     Threshold: 1000
     Slogan: 'A STRONG CITIZEN IS A SUSPICIOUS CITIZEN!
@@ -90,6 +90,24 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 783a5047180a9c342a8cf00b02b354b4, type: 2}
   - {fileID: 11400000, guid: 614ea3d41f8cdeb429bd11b886c54ab8, type: 2}
   - {fileID: 11400000, guid: f517e98865f147cea54b22a6479d8a53, type: 2}
+  - {fileID: 11400000, guid: 2faaf99de53145ba9cf0b389bbd90781, type: 2}
+  - {fileID: 11400000, guid: 7992c672e985424788053362aeaa3422, type: 2}
+  - {fileID: 11400000, guid: e293cf20a1e14a5baf1a2cc4cc62b9e6, type: 2}
+  - {fileID: 11400000, guid: 75b9730aa18f46c88e247e10e7e6cc92, type: 2}
+  - {fileID: 11400000, guid: 58cbe59be586492abb083960b27ec97c, type: 2}
+  - {fileID: 11400000, guid: 4273624b141a1081c8069928c2ba8ea6, type: 2}
+  - {fileID: 11400000, guid: 5916cbbaf8be32af18c1b199aae08011, type: 2}
+  - {fileID: 11400000, guid: 66cbddfae4242dc2e8f2f33d2d0a9a95, type: 2}
+  - {fileID: 11400000, guid: d34f55dd8ef84f86ec387e03313071de, type: 2}
+  - {fileID: 11400000, guid: 75d29b98f5143ca0f957a11e5b8d7eaa, type: 2}
+  - {fileID: 11400000, guid: c16e097c7bc716e29e40232ebb4466e3, type: 2}
+  - {fileID: 11400000, guid: e2dd6a8ada4cbb18745534678d479ff8, type: 2}
+  - {fileID: 11400000, guid: 49617fc6e471e6a3a2c06ff2c9df8ac7, type: 2}
+  - {fileID: 11400000, guid: 6834a038db1232156e95ba7d2a214218, type: 2}
+  - {fileID: 11400000, guid: a5f8f784828d0dbf203f0827ec6e3d3a, type: 2}
+  - {fileID: 11400000, guid: 76eaf2b1f9685578fe033b83abf19886, type: 2}
+  - {fileID: 11400000, guid: 3b5e8429646dbe04d6e47f5084d0d52d, type: 2}
+  - {fileID: 11400000, guid: 72f8e891e0b0e7ba6ebb306c5407e11b, type: 2}
   Homemade: {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
   MadeAtBlender:
   - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}

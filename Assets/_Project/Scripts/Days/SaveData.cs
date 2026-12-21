@@ -39,7 +39,8 @@ namespace ProteinUnderground.Days
         /// 26: fighting back: how far the crew got with forcing out each active decree, and the town's resistance.
         /// Older saves still load: missing values start fresh, and a version 2 save gets the loan with a few days to pay.
         /// </summary>
-        public const int CurrentVersion = 26;
+        // Version 27 makes starter equipment optional flat-pack purchases.
+        public const int CurrentVersion = 27;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -93,6 +94,7 @@ namespace ProteinUnderground.Days
         public int ListedProducts;
         public int LoanMissed;
         public int Upgrades;
+        public int OpenDoors;
         public int PermitUsedDay;
         public bool DmitriTexted;
         /// <summary>Version 20: <see cref="Progress.SteroidStep"/> as a number.</summary>
@@ -197,6 +199,7 @@ namespace ProteinUnderground.Days
     public class FurnitureSave
     {
         public int Id;
+        public float MountY;
         public float X;
         public float Z;
         public float Yaw;
@@ -256,6 +259,7 @@ namespace ProteinUnderground.Days
         public int Loyalty;
         public int Deals;
         public int ReferralsGiven;
+        public int GymMembership;
         public int Hook;
         public double CraveAt;
         public bool Craving;
@@ -270,13 +274,13 @@ namespace ProteinUnderground.Days
     {
         public static CustomerSave FromCustomer(Sales.CustomerState c) => new CustomerSave
         {
-            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
+            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven, GymMembership = c.GymMembership,
             Hook = c.Hook, CraveAt = c.CraveAt, Craving = c.Craving, Arc = c.Arc, Size = c.Size,
         };
 
         public static Sales.CustomerState ToCustomer(CustomerSave c) => new Sales.CustomerState
         {
-            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven,
+            Known = c.Known, Loyalty = c.Loyalty, Deals = c.Deals, ReferralsGiven = c.ReferralsGiven, GymMembership = c.GymMembership,
             Hook = Mathf.Clamp(c.Hook, 0, Sales.DustRules.MaxHook), CraveAt = c.CraveAt, Craving = c.Craving,
             Arc = Mathf.Max(0, c.Arc), Size = Mathf.Max(0, c.Size),
         };

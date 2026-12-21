@@ -25,6 +25,10 @@ namespace ProteinUnderground.Raids
 
         void Awake()
         {
+            // Keep the original network container and save order. The garage's board stays with that property.
+            if (name == "Floorboard_A_LockUp" && !TryGetComponent<Base.Furniture>(out _))
+                gameObject.AddComponent<Base.Furniture>().Configure(Base.HideoutRules.StashId,"Loose floorboard",
+                    new Base.Footprint(Vector2.zero,new Vector2(1.05f,.75f)),.16f,-1);
             s_All.RemoveAll(s => s == null);
             s_All.Add(this);
             s_All.Sort((a, b) => string.CompareOrdinal(a.name, b.name));

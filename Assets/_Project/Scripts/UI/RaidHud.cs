@@ -71,20 +71,68 @@ namespace ProteinUnderground.UI
             var left = (float)director.SecondsLeft;
             m_Banner.EnableInClassList("raid-banner--search", searching);
             m_Banner.EnableInClassList("raid-banner--hurry", !searching && left <= 10f && Mathf.Repeat(Time.unscaledTime, 0.5f) < 0.25f);
-            m_Title.text = searching ? "THE MINISTRY IS SEARCHING" : $"INSPECTION IN {RaidRules.Countdown(left)}";
             SetVisible(m_Bar, searching);
-            m_Fill.style.width = Length.Percent(Mathf.Clamp01(1f - left / director.Settings.SearchSeconds) * 100f);
-            SetVisible(m_Chips, !searching);
-            if (Time.unscaledTime < m_NextRefresh)
+            SetVisible(m_Chips, true);
+            if (searching)
+            {
+                ShowCheck(director,left);
                 return;
+            }
+            m_LastStage = m_LastResult = -1;
+            m_Title.text = $"INSPECTION IN {RaidRules.Countdown(left)}";
+            if (Time.unscaledTime < m_NextRefresh) return;
             m_NextRefresh = Time.unscaledTime + k_RefreshSeconds;
+            bool home = RaidDirector.InPlace(FirstPersonController.Local.transform.position, director.Place);
+            m_Sub.text = $"Thyme is coming to {director.PlaceName}. " + (home
+                ? "Leave now or stay for the pose test (hold C)."
+                : "Hide your stock before the squad arrives.");
+            RefreshChips(director, state, home);
+        }
 
-            var home = RaidDirector.InPlace(FirstPersonController.Local.transform.position, director.Place);
-            m_Sub.text = searching
-                ? home ? "Look innocent. Think about lentils." : $"They're in {director.PlaceName}."
-                : $"Minister Thyme is coming to {director.PlaceName}.";
-            if (!searching)
-                RefreshChips(director, state, home);
+        int m_LastStage = -1, m_LastResult = -1;
+        static readonly string[] Checks = { "Storage", "Floorboards", "Backpacks" };
+        static readonly string[] Rewards = { "Better cover for packed stock", "Keep the floorboards hidden", "Half the fine or extra heat relief" };
+
+        void ShowCheck(RaidDirector raid, float left)
+        {
+            int stage = raid.Stage;
+            if (stage == InspectionRules.Count)
+            {
+                m_Title.text = "THYME IS WRITING HIS REPORT";
+                m_Sub.text = string.Empty;
+                return;
+            }
+            int result = InspectionRules.Result(raid.Answers, stage);
+            bool home = RaidDirector.InPlace(FirstPersonController.Local.transform.position, raid.Place);
+            double window = InspectionRules.WindowLeft(stage, left, raid.Settings.SearchSeconds);
+            m_Fill.style.width = Length.Percent(Mathf.Clamp01((float)(window * 3 / raid.Settings.SearchSeconds)) * 100);
+            m_Title.text = $"{stage+1}/3  ·  {Checks[stage].ToUpperInvariant()}  ·  {RaidRules.Countdown(window)}";
+            string cue = EmoteWheel.PoseName(raid.RequestedPose(stage));
+            var actor = raid.Responder;
+            string who = !actor ? "Crew" : actor == PlayerHeat.Local ? "You" : actor.DisplayName;
+            m_Sub.text = result == InspectionRules.Passed ? $"{who} distracted Thyme!  ·  {Rewards[stage]}"
+                : result == InspectionRules.Missed ? "Wrong pose! Thyme orders a full check."
+                : !home ? $"Searching {raid.PlaceName}. Anyone inside can distract Thyme."
+                : $"Hold C and release on {cue.ToUpperInvariant()}  ·  One crew attempt  ·  {Rewards[stage]}";
+            if (m_LastStage == stage && m_LastResult == result && Time.unscaledTime < m_NextRefresh) return;
+            if (home && (stage != m_LastStage || result != m_LastResult))
+            {
+                if (result == InspectionRules.Passed) Audio.GameAudio.PlayLocal(Audio.SoundId.UiClick);
+                else if (result == InspectionRules.Missed) Audio.GameAudio.PlayLocal(Audio.SoundId.DealFailed);
+                else if (stage > 0) Audio.GameAudio.PlayLocal(Audio.SoundId.Whistle);
+            }
+            m_LastStage = stage;
+            m_LastResult = result;
+            m_NextRefresh = Time.unscaledTime + k_RefreshSeconds;
+            m_ChipCount = 0;
+            for (int i=0; i<Checks.Length; i++)
+            {
+                int r = InspectionRules.Result(raid.Answers,i);
+                string label = r == InspectionRules.Passed ? "distracted" : r == InspectionRules.Missed ? "full check" : i == stage ? "now" : "next";
+                Chip($"{Checks[i]} · {label}", r == InspectionRules.Passed ? "raid-chip--good" : r == InspectionRules.Missed ? "raid-chip--bad" : "raid-chip--info");
+            }
+            Chip($"{raid.Seized} seized" + (raid.BoardFound ? " · board found" : ""), raid.Seized > 0 ? "raid-chip--bad" : "raid-chip--info");
+            for (int i=m_ChipCount; i<m_ChipPool.Count; i++) SetVisible(m_ChipPool[i], false);
         }
 
         void RefreshChips(RaidDirector director, GameState state, bool home)
@@ -96,7 +144,7 @@ namespace ProteinUnderground.UI
             m_Containers.Sort((a, b) => a.Kind != b.Kind ? a.Kind.CompareTo(b.Kind) : string.CompareOrdinal(a.name, b.name));
             foreach (var container in m_Containers)
             {
-                if (!container.IsSpawned || container.Kind == ContainerKind.Backpack || container.Kind == ContainerKind.Shelf
+                if (!container.IsSpawned || !container.Installed || container.Kind == ContainerKind.Backpack || container.Kind == ContainerKind.Shelf
                     || !RaidDirector.InPlace(container.transform.position, director.Place))
                     continue;
                 var slots = container.Snapshot();
@@ -105,7 +153,9 @@ namespace ProteinUnderground.UI
                     var used = 0;
                     foreach (var stack in slots)
                         used += stack.IsEmpty ? 0 : 1;
-                    Chip($"Floorboard: {used} of {slots.Length} full", "raid-chip--info");
+                    var stash = container.GetComponent<HideoutStash>();
+                    float risk = stash ? RaidRules.StashChance(stash.Survived, director.Settings) : 0;
+                    Chip($"Floorboard: {used}/{slots.Length} full · {risk:P0} risk", risk > 0 && used > 0 ? "raid-chip--bad" : "raid-chip--info");
                     continue;
                 }
                 ChipFor(container.DisplayName, slots, contraband);
@@ -167,7 +217,8 @@ namespace ProteinUnderground.UI
         public static string Describe(RaidReport report)
         {
             if (report.Verdict == RaidVerdict.Clean)
-                return "They leave empty-handed.";
+                return InspectionRules.Result(report.Answers, InspectionRules.Bags) == InspectionRules.Passed
+                    ? "They leave empty-handed. Your pose cleared 5 extra district heat." : "They leave empty-handed.";
             var parts = new List<string>();
             if (report.Units > 0)
                 parts.Add($"{report.Units} confiscated");
@@ -177,6 +228,7 @@ namespace ProteinUnderground.UI
                 parts.Add("they found the floorboard");
             if (report.Fine > 0)
                 parts.Add($"${report.Fine} fine");
+            if (report.Saved > 0) parts.Add($"pose saved ${report.Saved}");
             var text = string.Join("  ·  ", parts);
             if (report.Arrested != RaidReport.Nobody)
             {

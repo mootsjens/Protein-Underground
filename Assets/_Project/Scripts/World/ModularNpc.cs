@@ -98,6 +98,7 @@ namespace ProteinUnderground.World
         {
             if (dirty) Refresh();
             UpdateReply();
+            if (Application.isPlaying && rig) UpdateLife();
             if (!Application.isPlaying || !buyer.HasValue || Time.unscaledTime < nextGrowthCheck) return;
             nextGrowthCheck = Time.unscaledTime + .5f;
             var sales = SalesDirector.Instance;
@@ -144,6 +145,7 @@ namespace ProteinUnderground.World
         void OnDisable()
         {
             FinishReply();
+            if (walker) walker.AlignSeat(false,default);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.delayCall -= Refresh;
 #endif

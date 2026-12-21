@@ -84,7 +84,7 @@ namespace ProteinUnderground.Gains
         internal const float RackFraction = .02f;
         internal static float RepTime(Exercise exercise, float progress) => Reps *
             (exercise == Exercise.BenchPress ? Mathf.InverseLerp(RackFraction,1-RackFraction,progress) : progress);
-        static YardGym bench, rack;
+        static readonly System.Collections.Generic.List<YardGym> Stations = new();
         readonly Vector3[] rests = new Vector3[2];
         Transform[] weights;
         Exercise exercise;
@@ -101,22 +101,26 @@ namespace ProteinUnderground.Gains
             exercise = kind;
             weights = equipment;
             for (int i = 0; i < weights.Length; i++) rests[i] = weights[i].localPosition;
-            if (kind == Exercise.BenchPress) bench = this;
-            else rack = this;
+            Stations.Add(this);
         }
 
-        void OnDestroy()
-        {
-            if (bench == this) bench = null;
-            if (rack == this) rack = null;
-        }
+        void OnDestroy() => Stations.Remove(this);
 
-        internal static YardGym Find(Exercise kind) => kind switch
+        internal static YardGym Find(Exercise kind, Vector3 position)
         {
-            Exercise.BenchPress => bench,
-            Exercise.DumbbellCurl => rack,
-            _ => null
-        };
+            if (kind != Exercise.BenchPress && kind != Exercise.DumbbellCurl) return null;
+            float best = float.PositiveInfinity;
+            YardGym closest = null;
+            foreach (var station in Stations)
+            {
+                if (!station || station.exercise != kind || !station.isActiveAndEnabled) continue;
+                float distance = (position - station.transform.position).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                closest = station;
+            }
+            return closest;
+        }
 
         internal bool Occupied
         {
@@ -124,7 +128,8 @@ namespace ProteinUnderground.Gains
             {
                 var players = PlayerMuscle.All;
                 for (int i = 0; i < players.Count; i++)
-                    if (players[i] && players[i].CurrentExercise == exercise) return true;
+                    if (players[i] && players[i].CurrentExercise == exercise &&
+                        Find(exercise, players[i].transform.position) == this) return true;
                 return false;
             }
         }

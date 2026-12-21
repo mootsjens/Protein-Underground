@@ -1,4 +1,5 @@
 using System.Text;
+using System.Linq;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Player;
 using ProteinUnderground.Progress;
@@ -33,6 +34,7 @@ namespace ProteinUnderground.UI
         bool m_Dirty;
         // The crew cash the open panel was built with: when it changes the PAY and BUY buttons need rebuilding.
         int m_PanelCash = int.MinValue;
+        bool m_AwaitingBench;
 
         public static void OpenLoan() => s_Instance?.Open(Mode.Loan);
 
@@ -103,6 +105,7 @@ namespace ProteinUnderground.UI
             {
                 if (m_Mode != Mode.None)
                     Close();
+                m_AwaitingBench = false;
                 SetVisible(m_Hud, false);
                 SetVisible(m_Banner, false);
                 return;
@@ -126,6 +129,13 @@ namespace ProteinUnderground.UI
                 }
             }
 
+            // The purchase RPC can reach another player before their synced upgrade mask.
+            if (m_AwaitingBench && director.Owns(Base.HideoutRules.BenchUpgrade))
+            {
+                m_AwaitingBench = false;
+                if (GuideRules.Current(director.Plan) == PlanStep.Pack)
+                    PhoneController.GuideTo(PlanStep.Pack);
+            }
             if (Time.unscaledTime < m_NextRefresh && !m_Dirty)
                 return;
             m_NextRefresh = Time.unscaledTime + 0.25f;
@@ -232,6 +242,7 @@ namespace ProteinUnderground.UI
             var director = ProgressDirector.Instance;
             if (director == null || director.Settings == null || index < 0 || index >= director.Settings.Upgrades.Count)
                 return;
+            if (index == Base.HideoutRules.BenchUpgrade) m_AwaitingBench = true;
             // The buyer gets their own answer (OnAnswered); everyone else hears it here.
             var local = Unity.Netcode.NetworkManager.Singleton;
             if (local != null && local.LocalClient?.PlayerObject != null
@@ -343,26 +354,62 @@ namespace ProteinUnderground.UI
         void BuildBoard(ProgressDirector director, GameState state)
         {
             var s = director.Settings;
-            m_PanelTitle.text = "BOLT & BRICK HARDWARE";
+            m_PanelTitle.text = "BOLT & BRICK  ·  SUPPLIES & PROPERTY";
             m_PanelSubtitle.text = $"\"No questions. Some answers.\"  ·  crew cash: ${state.Cash}";
-            for (var i = 0; i < s.Upgrades.Count; i++)
+            // Group the deeds and their conversions by rank without moving persisted upgrade bits.
+            int Section(int i)
+            {
+                var item = s.Upgrades[i];
+                if (!item) return 4;
+                if (item.Effect is UpgradeEffect.WallDecor or UpgradeEffect.FloorDecor) return 3;
+                if (item.Kind == CatalogueKind.Property || item.Effect == UpgradeEffect.WestGym || item.Effect == UpgradeEffect.EastGym)
+                    return 1;
+                return i >= Base.HideoutRules.BenchUpgrade ? 0 : 2;
+            }
+            bool decorHeading = false;
+            foreach (int i in Enumerable.Range(0, s.Upgrades.Count).OrderBy(Section)
+                .ThenBy(i => Section(i) == 1 ? s.Upgrades[i].RequiredRank : 0))
             {
                 var upgrade = s.Upgrades[i];
                 if (upgrade == null || upgrade.SoldElsewhere)
                     continue;
                 var index = i;
+                if (!decorHeading && Section(i) == 3)
+                {
+                    var heading = new Label("GARAGE DECOR   /   WALL & FLOOR");
+                    heading.AddToClassList("progress-decor-heading");
+                    m_Rows.Add(heading);
+                    decorHeading = true;
+                }
                 var result = ProgressRules.CanBuy(s.Upgrades, i, director.UpgradeMask, director.Rank, director.LoanPaidOff, state.Cash);
                 var kind = upgrade.Kind switch
                 {
+                    CatalogueKind.Furniture when upgrade.Effect == UpgradeEffect.WallDecor => "wall decor",
+                    CatalogueKind.Furniture when upgrade.Effect == UpgradeEffect.FloorDecor => "floor decor",
                     CatalogueKind.Furniture => "flat-pack",
                     CatalogueKind.Property => "property",
                     _ => null,
                 };
-                var detail = kind != null ? $"${upgrade.Cost}  ·  {kind}  ·  {upgrade.Description}" : $"${upgrade.Cost}  ·  {upgrade.Description}";
+                var detail = upgrade.Cost == 0 ? $"FREE  ·  {upgrade.Description}" : kind != null ? $"${upgrade.Cost}  ·  {kind}  ·  {upgrade.Description}" : $"${upgrade.Cost}  ·  {upgrade.Description}";
                 switch (result)
                 {
                     case UpgradeResult.AlreadyOwned:
-                        AddRow(upgrade.DisplayName, detail, "OWNED", false, null, owned: true);
+                        if ((upgrade.Effect == UpgradeEffect.WestGym || upgrade.Effect == UpgradeEffect.EastGym)
+                            && Sales.SalesDirector.Instance && Sales.SalesDirector.Instance.IsSpawned)
+                        {
+                            int club = upgrade.Effect == UpgradeEffect.WestGym ? Sales.MembershipRules.West : Sales.MembershipRules.East;
+                            Sales.SalesDirector.Instance.NextApplicant(club, out int members);
+                            detail = $"{members}/{Sales.MembershipRules.Capacity(club)} members · ${members * Sales.MembershipRules.Rate(club)}/day. Sign up buyers at reception. Members leave at zero loyalty.";
+                        }
+                        bool boxed = false;
+                        var home = Base.FurnitureDirector.Instance;
+                        if (home && upgrade.Kind == CatalogueKind.Furniture)
+                            foreach (var piece in Base.Furniture.All)
+                                if (piece && piece.RequiresUpgrade == index && home.IsBoxed(piece)) boxed = true;
+                        AddRow(upgrade.DisplayName, boxed ? (upgrade.Effect == UpgradeEffect.WallDecor
+                            ? "Collect outside your lock-up. Aim at a wall inside to hang it."
+                            : "Collect outside your lock-up. Carry inside, rotate and place.") : detail,
+                            boxed ? "DELIVERED" : "OWNED", false, null, owned: true);
                         break;
                     case UpgradeResult.LoanNotPaid:
                         AddRow(upgrade.DisplayName, detail, "Pay off Big Ron first", false, null);
@@ -374,7 +421,7 @@ namespace ProteinUnderground.UI
                         AddRow(upgrade.DisplayName, detail, $"Needs rank {ProgressRules.RankName(upgrade.RequiredRank, s.Ranks)}", false, null);
                         break;
                     default:
-                        AddRow(upgrade.DisplayName, detail, $"BUY ${upgrade.Cost}", result == UpgradeResult.Ok, () => director.RequestBuyUpgrade(index));
+                        AddRow(upgrade.DisplayName, detail, upgrade.Cost == 0 ? "CLAIM FREE" : $"BUY ${upgrade.Cost}", result == UpgradeResult.Ok, () => director.RequestBuyUpgrade(index));
                         break;
                 }
             }

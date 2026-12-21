@@ -119,7 +119,7 @@ namespace ProteinUnderground.UI
                             m_ScaleGrams += flow;
                             pouring = true;
                         }
-                        else if (m_ScoopGrams > 0f && m_PourSpeed > s.PowderSpillSpeed * m_Practice)
+                        else if (m_ScoopGrams > 0f && m_PourSpeed > s.PowderSpillSpeed * Precision)
                         {
                             var spill = Mathf.Min(m_ScoopGrams, 260f * Time.deltaTime);
                             m_ScoopGrams -= spill;
@@ -206,17 +206,14 @@ namespace ProteinUnderground.UI
                 }
                 case Step.BagLabel:
                 {
-                    var angle = PackingRules.WobbleAngle(Time.time - m_StepStart, s) / m_Practice;
+                    var angle = AlignmentAngle(s);
                     m_LabelTool.localRotation = Quaternion.Euler(0f, 0f, angle);
                     if (pressed)
                     {
                         m_PowderPack.LabelError = PackingRules.WobbleError(angle, s);
                         m_LabelTool.localPosition = k_BagPos + new Vector3(0f, k_BagH * 0.45f, -k_BagD * 0.5f - 0.002f);
                         GameAudio.PlayLocal(SoundId.UiClick);
-                        var tolerance = s.GramsTolerance;
-                        s.GramsTolerance = tolerance * m_Practice;
-                        var score = PackingRules.PowderScore(m_PowderPack, s);
-                        s.GramsTolerance = tolerance;
+                        var score = PackingRules.PowderScore(m_PowderPack, s, Precision);
                         Send(score, false, m_PowderPack.Spilled);
                     }
                     break;
@@ -233,7 +230,7 @@ namespace ProteinUnderground.UI
             if (m_ScaleReadout == null)
                 return;
             var grams = Mathf.RoundToInt(m_ScaleGrams);
-            var near = Mathf.Abs(m_ScaleGrams - m_Settings.TargetGrams) <= m_Settings.GramsTolerance * m_Practice;
+            var near = Mathf.Abs(m_ScaleGrams - m_Settings.TargetGrams) <= m_Settings.GramsTolerance * Precision;
             m_ScaleReadout.text = $"{grams} g";
             m_ScaleReadout.color = near ? new Color(0.4f, 1f, 0.4f) : m_ScaleGrams > m_Settings.TargetGrams ? new Color(1f, 0.45f, 0.35f) : Color.white;
             var size = Mathf.Clamp01(m_ScaleGrams / Mathf.Max(1f, m_Settings.TargetGrams * 1.3f));

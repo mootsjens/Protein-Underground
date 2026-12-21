@@ -31,12 +31,18 @@ namespace ProteinUnderground.Base
         [SerializeField] string m_OnlyIn = string.Empty;
 
         public int Id => m_Id;
+        public bool WallMounted { get; internal set; }
         public string OnlyIn => m_OnlyIn;
-        public string DisplayName => m_DisplayName;
+        public bool Reinforced => m_Id == 1 && Progress.ProgressDirector.Has(Progress.UpgradeEffect.ReinforcedBench);
+        public string DisplayName => Reinforced ? "Reinforced workbench" : m_DisplayName;
         public bool Movable => m_Movable;
         public Footprint Footprint => m_Footprint;
         public float Height => m_Height;
-        public int RequiresUpgrade => m_RequiresUpgrade;
+        public int RequiresUpgrade => m_RequiresUpgrade >= 0 ? m_RequiresUpgrade : HideoutRules.StarterUpgrade(m_Id);
+        public bool Available => RequiresUpgrade < 0 || (FurnitureDirector.Instance != null
+            && FurnitureDirector.Owned(RequiresUpgrade) && FurnitureDirector.Instance.IsPlaced(Id));
+        internal Vector2 DefaultPosition => m_HasMoved ? new Vector2(m_DefaultPosition.x,m_DefaultPosition.z) : GroundPosition;
+        internal float DefaultYaw => m_HasMoved ? m_DefaultRotation.eulerAngles.y : Yaw;
         public bool HasLegacyPose => m_HasLegacyPose;
         /// <summary>x, z and yaw in the garage before 0.1.17.</summary>
         public Vector3 LegacyPose => m_LegacyPose;
@@ -53,13 +59,62 @@ namespace ProteinUnderground.Base
             return null;
         }
 
+        Vector3 m_DefaultPosition;
+        Quaternion m_DefaultRotation;
+        bool m_HasMoved;
+
         void Awake()
         {
             if (!s_All.Contains(this))
                 s_All.Add(this);
         }
 
-        void OnDestroy() => s_All.Remove(this);
+        Transform m_Frame;
+        List<Object> m_FrameAssets;
+
+        void OnDestroy()
+        {
+            s_All.Remove(this);
+            ReleaseFrame();
+        }
+
+        void ReleaseFrame()
+        {
+            if (m_Frame) Destroy(m_Frame.gameObject);
+            if (m_FrameAssets == null) return;
+            foreach (var asset in m_FrameAssets) Destroy(asset);
+            m_FrameAssets = null;
+            m_Frame = null;
+        }
+
+        void FitFrame()
+        {
+            if (!Reinforced)
+            {
+                if (m_Frame) ReleaseFrame();
+                return;
+            }
+            if (m_Frame) return;
+            m_FrameAssets = new List<Object>();
+            var art = new World.FarmMesh(transform, m_FrameAssets);
+            const int steel = 0x294654, trim = 0xe6ad48;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                art.Box(new(side*.438f,.95f,0),new(.032f,.084f,1.79f),steel,.006f);
+                art.Box(new(side*.452f,.966f,0),new(.009f,.012f,1.74f),trim,.002f);
+                art.Box(new(0,.95f,side*.88f),new(.9f,.084f,.032f),steel,.006f);
+                for (int end = -1; end <= 1; end += 2)
+                {
+                    float x = side*.413f, z = end*.85f;
+                    art.Box(new(x,.47f,z),new(.08f,.92f,.09f),steel,.008f);
+                    art.Box(new(x,.032f,z),new(.082f,.064f,.092f),0x182933,.006f);
+                    art.Box(new(x,.080f,z),new(.082f,.018f,.092f),trim,.003f);
+                    art.Box(new(side*.453f,.936f,z),new(.012f,.024f,.024f),0xbacdd2,.004f);
+                }
+            }
+            m_Frame = art.Batch("Reinforced steel frame");
+            art.Finish();
+        }
 
         /// <summary>For a piece built at runtime (the chemist's lab table): what the setup would have filled in.</summary>
         public void Configure(int id, string displayName, Footprint footprint, float height, int requiresUpgrade, string onlyIn = "")
@@ -76,8 +131,17 @@ namespace ProteinUnderground.Base
         /// <summary>Shows or hides the piece (its children), for furniture that's not bought or still in its box.</summary>
         public void SetShown(bool shown)
         {
+            if (m_Id == 1) FitFrame();
+            // The fridge and loose board have their interaction colliders on the network root.
+            foreach (var hit in GetComponents<Collider>()) hit.enabled = shown;
             foreach (Transform child in transform)
             {
+                // The workbench shelf must stay spawned so its inventory can be saved and synced.
+                if (child.TryGetComponent<Bench.BenchShelf>(out _))
+                {
+                    foreach (var hit in child.GetComponents<Collider>()) hit.enabled = shown;
+                    continue;
+                }
                 if (child.gameObject.activeSelf != shown)
                     child.gameObject.SetActive(shown);
             }
@@ -86,10 +150,24 @@ namespace ProteinUnderground.Base
                 obstacle.enabled = shown;
         }
 
-        /// <summary>Puts it at this ground position and yaw (its height stays).</summary>
-        public void SetPose(float x, float z, float yaw)
+        /// <summary>Only mounted decorations move vertically.</summary>
+        public void SetPose(float x, float z, float yaw, float mountY = 0f)
         {
-            transform.SetPositionAndRotation(new Vector3(x, transform.position.y, z), Quaternion.Euler(0f, yaw, 0f));
+            // Runtime-built pieces may still be positioned after Awake.
+            if (!m_HasMoved)
+            {
+                m_DefaultPosition = transform.position;
+                m_DefaultRotation = transform.rotation;
+                m_HasMoved = true;
+            }
+            transform.SetPositionAndRotation(new Vector3(x, WallMounted ? mountY : transform.position.y, z), Quaternion.Euler(0f, yaw, 0f));
+        }
+
+        internal void RestoreDefault()
+        {
+            if (!m_HasMoved) return;
+            transform.SetPositionAndRotation(m_DefaultPosition, m_DefaultRotation);
+            m_HasMoved = false;
         }
 
         /// <summary>Whether someone is using it right now (packing at one of its spots, or blending).</summary>
@@ -97,6 +175,9 @@ namespace ProteinUnderground.Base
         {
             get
             {
+                if (Raids.RaidDirector.IsSearching && Available)
+                    foreach (var storage in GetComponentsInChildren<Economy.InventoryContainer>(true))
+                        if (Raids.RaidDirector.Blocks(storage)) return true;
                 if (Powder.BlendDirector.Instance != null && Powder.BlendDirector.Instance.User.HasValue
                     && GetComponentInChildren<Powder.BlenderStation>(true) != null)
                     return true;

@@ -237,10 +237,14 @@ namespace ProteinUnderground.World
             m.Box(new(2.5f, 3.1f, 1), new(4.25f, .19f, 2.28f), Pine, .055f, new(12, 0, 0));
             for (int i = 0; i < 10; i++)
                 m.Box(new(.55f + i * .43f, 3.2f, 1), new(.06f, .055f, 2.26f), Sage, .02f, new(12, 0, 0));
-            m.Box(new(1.75f, 1.27f, -1), new(.085f, 2.33f, 1.6f), Pine);
-            foreach (float y in new[] { .72f, 1.8f })
-                m.Box(new(1.75f, y, -1), new(.13f, .9f, 1.29f), Sage);
-            m.Oval(new(1.86f, 1.23f, -1.62f), Vector3.one * .079f, Gold);
+            // The working leaf replaces this open-door placeholder in the playable town.
+            if (!Application.isPlaying || !FindAnyObjectByType<Base.FurnitureDirector>())
+            {
+                m.Box(new(1.75f, 1.27f, -1), new(.085f, 2.33f, 1.6f), Pine);
+                foreach (float y in new[] { .72f, 1.8f })
+                    m.Box(new(1.75f, y, -1), new(.13f, .9f, 1.29f), Sage);
+                m.Oval(new(1.86f, 1.23f, -1.62f), Vector3.one * .079f, Gold);
+            }
             Lantern(new(3.86f, 1.94f, .3f));
         }
 

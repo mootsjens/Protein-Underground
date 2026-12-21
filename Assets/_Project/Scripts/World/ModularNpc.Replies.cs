@@ -19,7 +19,7 @@ namespace ProteinUnderground.World
         // Called on the host at the existing half-second buyer update. One greeting per encounter.
         void CheckRecognition(SalesDirector sales, int key, double now)
         {
-            if (!rig || replying || Indoors || BusyCustomer
+            if (!rig || replying || UnavailableCitizen || BusyCustomer
                 || !TryGetComponent<NetworkObject>(out var body) || !body.IsSpawned) return;
             var memory = sales.MemoryOf(key);
             bool friendly = memory.Friendly(now);
@@ -43,7 +43,7 @@ namespace ProteinUnderground.World
             if (!nearby) greetedNearby = false;
         }
 
-        bool Indoors => TryGetComponent<CitizenNpc>(out var citizen) && citizen.AtDoor;
+        bool UnavailableCitizen => TryGetComponent<CitizenNpc>(out var citizen) && (citizen.AtDoor || citizen.Fleeing);
 
         bool BusyCustomer => TryGetComponent<CustomerNpc>(out var customer)
             && (customer.InsideHome || customer.Answering || customer.IsRaging || Runners.RunnerDirector.IsEmployed(customer.CustomerIndex));
@@ -58,13 +58,14 @@ namespace ProteinUnderground.World
             {
                 if (!npc.isActiveAndEnabled || !npc.rig || (npc.replying && !npc.greeting) ||
                     npc.appearance.hat == NpcAppearance.Hat.Officer || npc.TryGetComponent<Law.OfficerNpc>(out _)) continue;
-                var point = npc.transform.position + Vector3.up*(1.44f*npc.height - (npc.seated ? .31f : 0));
+                var point = (npc.rig.Bench ? npc.rig.SeatPoint : npc.transform.position)
+                    + Vector3.up*(1.44f*npc.height - (npc.seated || npc.rig.Bench ? .31f : 0));
                 var delta = point-eye;
                 var direction = Vector3.ProjectOnPlane(delta,Vector3.up).normalized;
                 float alignment = Vector3.Dot(source.forward,direction);
                 if (delta.sqrMagnitude > 49 || alignment < .88f || Vector3.Dot(npc.rig.NpcFacing,-direction) < .1f) continue;
                 float score = delta.magnitude + 30*(1-alignment);
-                if (score >= bestScore || npc.BusyCustomer || npc.Indoors) continue;
+                if (score >= bestScore || npc.BusyCustomer || npc.UnavailableCitizen) continue;
                 if (Physics.Linecast(eye,point,out var hit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                     && !hit.transform.IsChildOf(npc.transform)) continue;
                 bestScore = score;

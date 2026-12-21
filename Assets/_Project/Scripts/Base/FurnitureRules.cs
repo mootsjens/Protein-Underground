@@ -16,6 +16,8 @@ namespace ProteinUnderground.Base
         Invalid,
         /// <summary>It only goes in another of the crew's places (the blender in the garage, 0.1.23).</summary>
         WrongPlace,
+        NeedsWall,
+        WallHeight,
     }
 
     /// <summary>The floor area a piece of furniture covers, in its own space on the ground plane (x right, y forward).</summary>
@@ -59,6 +61,28 @@ namespace ProteinUnderground.Base
             var c = Mathf.Cos(r);
             var s = Mathf.Sin(r);
             return new Vector2(position.x + local.x * c + local.y * s, position.y - local.x * s + local.y * c);
+        }
+
+        public static bool ValidPose(Vector2 position, float yaw) =>
+            float.IsFinite(position.x) && float.IsFinite(position.y) && float.IsFinite(yaw);
+
+        // Check both pairs of local axes. Leg gaps and open shelves still occupy floor space.
+        public static bool Intersects(Footprint a, Vector2 at, float yaw, Footprint b, Vector2 other, float otherYaw, float slack)
+        {
+            var delta = ToWorld(b.Center, other, otherYaw) - ToWorld(a.Center, at, yaw);
+            var ax = ToWorld(Vector2.right, Vector2.zero, yaw);
+            var az = new Vector2(-ax.y, ax.x);
+            var bx = ToWorld(Vector2.right, Vector2.zero, otherYaw);
+            var bz = new Vector2(-bx.y, bx.x);
+            var c = Mathf.Abs(Vector2.Dot(ax,bx));
+            var s = Mathf.Abs(Vector2.Dot(ax,bz));
+            var ha = a.Size * .5f;
+            var hb = b.Size * .5f;
+            float margin = Mathf.Max(0,slack) + 1e-4f;
+            return Mathf.Abs(Vector2.Dot(delta,ax)) + margin < ha.x + c*hb.x + s*hb.y
+                && Mathf.Abs(Vector2.Dot(delta,az)) + margin < ha.y + s*hb.x + c*hb.y
+                && Mathf.Abs(Vector2.Dot(delta,bx)) + margin < hb.x + c*ha.x + s*ha.y
+                && Mathf.Abs(Vector2.Dot(delta,bz)) + margin < hb.y + s*ha.x + c*ha.y;
         }
 
         /// <summary>The four ground corners of the footprint at this pose.</summary>
@@ -150,6 +174,8 @@ namespace ProteinUnderground.Base
             PlaceCheck.Blocked => "Something's in the way.",
             PlaceCheck.InUse => "Someone's using it.",
             PlaceCheck.TooFar => "Too far away.",
+            PlaceCheck.NeedsWall => "Aim at a nearby inside wall.",
+            PlaceCheck.WallHeight => "Keep the whole piece between the floor and ceiling.",
             PlaceCheck.WrongPlace => "It goes in the garage.",
             PlaceCheck.NotMovable => "That stays where it is.",
             _ => "Can't put it there.",

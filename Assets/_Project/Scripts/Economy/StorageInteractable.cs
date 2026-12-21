@@ -15,7 +15,7 @@ namespace ProteinUnderground.Economy
         public static event Action<InventoryContainer> OpenRequested;
 
         public string InteractionText => $"{m_Verb} {Container.DisplayName}";
-        public bool CanInteract => Container.IsSpawned && InventoryContainer.LocalBackpack != null;
+        public bool CanInteract => Container.IsSpawned && Container.Installed && InventoryContainer.LocalBackpack != null;
 
         InventoryContainer Container => m_Container != null ? m_Container : m_Container = GetComponent<InventoryContainer>();
 

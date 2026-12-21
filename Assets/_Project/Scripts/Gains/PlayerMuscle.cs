@@ -309,9 +309,10 @@ namespace ProteinUnderground.Gains
             var heat = GetComponent<PlayerHeat>();
             if (heat != null && heat.IsBusy)
                 return MuscleAnswer.Busy;
-            var station = YardGym.Find(exercise);
+            var station = YardGym.Find(exercise, transform.position);
             Component target = exercise == Exercise.Garage ? GymBench.Instance : station;
             if (!target || !target.gameObject.activeInHierarchy ||
+                (target.TryGetComponent<Base.Furniture>(out var piece) && !piece.Available) ||
                 !InteractionRules.IsClientInRange(NetworkManager, OwnerClientId, target.transform.position))
                 return MuscleAnswer.TooFar;
             if (station && station.Occupied)
@@ -389,7 +390,7 @@ namespace ProteinUnderground.Gains
                 EndTraining(now); // an officer interrupted the set
             if (InYardSet)
             {
-                var gym = YardGym.Find(CurrentExercise);
+                var gym = YardGym.Find(CurrentExercise, transform.position);
                 if (!gym || !gym.isActiveAndEnabled ||
                     !InteractionRules.IsClientInRange(NetworkManager, OwnerClientId, gym.transform.position))
                     EndTraining(now);

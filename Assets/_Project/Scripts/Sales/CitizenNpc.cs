@@ -80,22 +80,27 @@ namespace ProteinUnderground.Sales
             if (!IsServer || !IsSpawned || ServerDoorTick() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
+            if (Snitching || Curfew) EndBreak();
             if (ServerSnitchTick())
                 return;
             if (ServerCurfewWalkHome())
                 return;
+            if (!Curfew && ServerStreetLife()) return;
             if (m_Agent.pathPending || m_Agent.remainingDistance > 0.4f)
                 return;
             if (ServerReachedDoor())
                 return;
             if (m_WaitUntil == 0f)
             {
-                m_WaitUntil = Time.time + Random.Range(2f, 7f); // stop and look at a poster for a bit
+                if (!Curfew && TryVisitPark()) return;
+                m_WaitUntil = Time.time + Random.Range(2f, 7f);
+                if (!Curfew && Random.value < .4f) m_Break.Value = Coffee;
                 return;
             }
             if (Time.time < m_WaitUntil)
                 return;
-            m_WaitUntil = 0f;
+            EndBreak();
+            m_WaitUntil = 0;
             if (ServerStartDoorTrip())
                 return;
             for (var tries = 0; tries < 5; tries++)
@@ -127,6 +132,8 @@ namespace ProteinUnderground.Sales
         {
             if (!IsServer || Indoors || !m_Agent.isOnNavMesh)
                 return;
+            EndBreak();
+            m_NextChat = Time.time + seconds + 3;
             CancelDoorTrip();
             m_Agent.ResetPath();
             m_WaitUntil = Time.time + seconds;

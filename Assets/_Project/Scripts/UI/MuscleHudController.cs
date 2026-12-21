@@ -239,7 +239,7 @@ namespace ProteinUnderground.UI
             int rep = Mathf.Min(YardGym.Reps - 1, Mathf.FloorToInt(clock));
             float target = muscle.TargetFor(rep);
             float phase = clock - rep;
-            var gym = YardGym.Find(exercise);
+            var gym = YardGym.Find(exercise, muscle.transform.position);
             int load = muscle.LoadIndex;
             m_Score.text = $"{(gym ? gym.Title : "Workout")} · {YardGym.Weight(exercise, load)} · Rep {rep + 1}/{YardGym.Reps} · {muscle.Hits} clean";
             float half = muscle.WindowFor(rep);

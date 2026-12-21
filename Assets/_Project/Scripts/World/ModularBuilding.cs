@@ -77,10 +77,13 @@ namespace ProteinUnderground.World
             width = Mathf.Clamp(width,7,48);
             depth = Mathf.Clamp(depth,7,48);
             height = Mathf.Clamp(height,6,24);
-            // Preserve both original collision volumes and the existing baked street layout.
-            var body = model.gameObject.AddComponent<BoxCollider>();
-            body.center = Vector3.up * (height/2);
-            body.size = new(width,height,depth);
+            if (premises == Site.None)
+            {
+                var body = model.gameObject.AddComponent<BoxCollider>();
+                body.center = Vector3.up * (height/2);
+                body.size = new(width,height,depth);
+            }
+            else BuildPremises();
             var cap = model.gameObject.AddComponent<BoxCollider>();
             cap.center = Vector3.up * (height+.15f);
             cap.size = new(width*1.02f,.3f,depth*1.02f);
@@ -99,7 +102,7 @@ namespace ProteinUnderground.World
                     m.Space(turn * new Vector3(x,0,radius),i*90);
                     bool sign = (billboardSide & face)!=0 && Mathf.Abs(x-billboardOffset)<bay/2+3.2f;
                     bool shop = coop && face==Street.Left && j==0;
-                    Elevation(bay,variation+i*7+j,(streets & face)!=0,sign,shop);
+                    Elevation(bay,variation+i*7+j,(streets & face)!=0,sign,shop, IsEntrance(i,j,bays));
                 }
                 m.Batch(face + " elevation");
             }
@@ -129,6 +132,7 @@ namespace ProteinUnderground.World
                 float bay = span/bays;
                 for (int j=0;j<bays;j++)
                 {
+                    if (IsEntrance(i,j,bays)) continue;
                     if (coop && face==Street.Left && j==0) continue; // Fern's counter, not a door
                     int id = variation+i*7+j;
                     var kind = Front(id,(streets & face)!=0);
@@ -141,14 +145,20 @@ namespace ProteinUnderground.World
             }
         }
 
-        void Elevation(float w, int id, bool street, bool sign, bool shop)
+        void Elevation(float w, int id, bool street, bool sign, bool shop, bool entrance)
         {
             int wall = Paint(id%2==0 ? paint : secondary);
             int accent = Inks[((int)trim + id%3)%Inks.Length];
             float baseY = shop ? 4.04f : 3.56f;
             int floors = Mathf.Max(1,Mathf.RoundToInt((height-baseY)/2.95f));
             float rise = (height-baseY)/floors;
-            m.Box(new(0,height/2,-.13f),new(w,height,.26f),wall,0);
+            if (entrance)
+            {
+                m.Box(new(0,(height+2.65f)/2,-.13f),new(w,height-2.65f,.26f),wall,0);
+                for (int side=-1; side<=1; side+=2)
+                    m.Box(new(side*(w+2.8f)/4,1.325f,-.13f),new((w-2.8f)/2,2.65f,.26f),wall,0);
+            }
+            else m.Box(new(0,height/2,-.13f),new(w,height,.26f),wall,0);
             if (finish==Finish.PaintedBoards)
             {
                 for(float y=baseY+.2f;y<height;y+=.36f)
@@ -163,7 +173,7 @@ namespace ProteinUnderground.World
                 }
             }
             if (shop) CoopTrim();
-            else
+            else if (!entrance)
             {
                 m.Box(new(0,.23f,.035f),new(w,.46f,.14f),Stone);
                 var kind = Front(id,street);

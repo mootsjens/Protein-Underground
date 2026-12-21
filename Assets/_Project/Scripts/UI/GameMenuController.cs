@@ -79,6 +79,18 @@ namespace ProteinUnderground.UI
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
 
             BindVolumeSliders(root);
+            var bob = root.Q<Slider>("cameraBob");
+            if (bob != null)
+            {
+                var value = root.Q<Label>("cameraBobValue");
+                bob.SetValueWithoutNotify(FirstPersonController.CameraBob);
+                ShowVolume(value,bob.value);
+                bob.RegisterValueChangedCallback(e =>
+                {
+                    FirstPersonController.CameraBob = e.newValue;
+                    ShowVolume(value,e.newValue);
+                });
+            }
             root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
 
             m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");

@@ -141,6 +141,7 @@ namespace ProteinUnderground.Sales
         public int Deals;
         /// <summary>Bit i set = referral i of this customer has been given.</summary>
         public int ReferralsGiven;
+        public int GymMembership;
         /// <summary>How hooked on Pump Dust they are (0.1.27, 0-100).</summary>
         public int Hook;
         /// <summary>Game time when the next craving starts, or the hook fades a step further.</summary>
@@ -157,6 +158,7 @@ namespace ProteinUnderground.Sales
             serializer.SerializeValue(ref Loyalty);
             serializer.SerializeValue(ref Deals);
             serializer.SerializeValue(ref ReferralsGiven);
+            serializer.SerializeValue(ref GymMembership);
             serializer.SerializeValue(ref Hook);
             serializer.SerializeValue(ref CraveAt);
             serializer.SerializeValue(ref Craving);
@@ -165,7 +167,7 @@ namespace ProteinUnderground.Sales
         }
 
         public bool Equals(CustomerState o) => Known == o.Known && Loyalty == o.Loyalty && Deals == o.Deals && ReferralsGiven == o.ReferralsGiven
-            && Hook == o.Hook && CraveAt.Equals(o.CraveAt) && Craving == o.Craving && Arc == o.Arc && Size == o.Size;
+            && Hook == o.Hook && CraveAt.Equals(o.CraveAt) && Craving == o.Craving && Arc == o.Arc && Size == o.Size && GymMembership == o.GymMembership;
         public override bool Equals(object obj) => obj is CustomerState o && Equals(o);
         public override int GetHashCode() => HashCode.Combine(Known, Loyalty, Deals, ReferralsGiven, Hook, CraveAt, Craving);
     }

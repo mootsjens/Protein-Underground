@@ -24,6 +24,13 @@ namespace ProteinUnderground.UI
         int selected = -1;
         FirstPersonController player;
 
+        internal static string PoseName(FlexPose pose)
+        {
+            foreach (var choice in Choices)
+                if (choice.pose == pose) return choice.title;
+            return "Emotes";
+        }
+
         public EmoteWheel()
         {
             name = "emoteWheel";
@@ -115,6 +122,11 @@ namespace ProteinUnderground.UI
                 Close();
                 return;
             }
+            var raid = Raids.RaidDirector.Instance;
+            int stage = Raids.RaidDirector.IsSearching ? raid.Stage : Raids.InspectionRules.Count;
+            title.text = stage < Raids.InspectionRules.Count && Raids.RaidDirector.InPlace(local.transform.position, raid.Place)
+                && Raids.InspectionRules.Result(raid.Answers,stage) == Raids.InspectionRules.Pending
+                ? PoseName(raid.RequestedPose(stage)) : "EMOTES";
             Vector2 mouse = Mouse.current.position.ReadValue();
             mouse.y = Screen.height-mouse.y;
             var point = this.WorldToLocal(RuntimePanelUtils.ScreenToPanel(panel,mouse));

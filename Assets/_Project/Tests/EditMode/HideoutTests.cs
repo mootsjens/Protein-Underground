@@ -8,6 +8,40 @@ namespace ProteinUnderground.Tests
     /// <summary>0.1.17: the starter lock-up, and older saves keeping the garage.</summary>
     public class HideoutTests
     {
+        [Test]
+        public void NewCrewGetsNoInstalledEquipmentOrFreeStorage()
+        {
+            var data = new SaveData();
+            foreach (int id in new[] { 1, 2, 3, 4, 5, 6, 7, 20 })
+                HideoutRules.KeepStarterFurniture(data,id,default,0);
+            Assert.That(data.Upgrades,Is.Zero);
+            Assert.That(data.Furniture,Is.Empty);
+            Assert.That(HideoutRules.StarterUpgrade(3),Is.EqualTo(-1), "bed remains available");
+        }
+
+        [Test]
+        public void ExistingCrewKeepsEquipmentAndCustomPositionsExactlyOnce()
+        {
+            var data = new SaveData { Version = 26, Upgrades = 1 << 3 };
+            data.Furniture.Add(new FurnitureSave { Id = 2, X = 13, Z = -16, Yaw = 45 });
+            for (int pass=0;pass<2;pass++)
+                foreach (int id in new[] { 1, 2, 3, 4, 5, 6, 7, 20 })
+                    HideoutRules.KeepStarterFurniture(data,id,new UnityEngine.Vector2(10,-12),90);
+            Assert.That(data.Upgrades,Is.EqualTo((15 << 8) | (1 << 3)));
+            Assert.That(data.Furniture.Count,Is.EqualTo(4));
+            Assert.That(data.Furniture.Find(f => f.Id == 2).Yaw,Is.EqualTo(45));
+            Assert.That(data.Furniture.Find(f => f.Id == 7).X,Is.EqualTo(10));
+        }
+
+        [Test]
+        public void CurrentSaveKeepsBoxedBenchUnplaced()
+        {
+            var data = new SaveData { Upgrades = 1 << HideoutRules.BenchUpgrade };
+            HideoutRules.KeepStarterFurniture(data,1,default,0);
+            Assert.That(data.Furniture,Is.Empty);
+            Assert.That(data.Upgrades,Is.EqualTo(1 << HideoutRules.BenchUpgrade));
+        }
+
         const int k_Garage = 5;
         const int k_Table = 3;
 

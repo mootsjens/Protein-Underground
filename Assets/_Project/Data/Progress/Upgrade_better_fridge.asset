@@ -19,6 +19,7 @@ MonoBehaviour:
   Tier: 1
   RequiredRank: 0
   RequiresLoanPaid: 1
+  Requires: {fileID: 11400000, guid: 7992c672e985424788053362aeaa3422, type: 2}
   Effect: 0
   Kind: 0
   Value: 0.5

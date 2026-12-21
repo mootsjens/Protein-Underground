@@ -562,6 +562,18 @@ namespace ProteinUnderground.UI
                 m_Dirty = true;
             }
 
+            if (m_PlanWaypointStep == PlanStep.Pack && Waypoint.Active && Waypoint.OrderId == 0 &&
+                (Waypoint.Label == "BENCH DELIVERY" || Waypoint.Label == "WORKBENCH"))
+            {
+                var packLabel = PlanPlace(PlanStep.Pack);
+                if (packLabel != null && TryFindPlanPlace(packLabel,out var destination) &&
+                    (Waypoint.Label != packLabel || (Waypoint.Position-destination).sqrMagnitude > .01f))
+                {
+                    Waypoint.Set(destination,packLabel,0);
+                    m_Dirty = true;
+                }
+            }
+
             // The waypoint goes away with its order.
             if (Waypoint.Active && Waypoint.OrderId > 0
                 && (!director.TryGetOrder(Waypoint.OrderId, out var order) || order.State != OrderState.Accepted))
@@ -890,6 +902,11 @@ namespace ProteinUnderground.UI
         {
             var (label, open) = step switch
             {
+                PlanStep.Pack when NeedsBench => ("Claim Ron's free workbench", (System.Action)(() =>
+                {
+                    Close();
+                    ProgressUIController.OpenBoard();
+                })),
                 PlanStep.ListGoods => ("Open Flexlist", (System.Action)ShowWeb),
                 PlanStep.Sell => FirstSaleAction(director, state),
                 _ when PlanPlace(step) != null => PlanMapAction(step, PlanPlace(step)),
@@ -916,6 +933,11 @@ namespace ProteinUnderground.UI
         static bool TryFindPlanPlace(string label, out Vector3 position)
         {
             var shelf = Bench.BenchShelf.Instance;
+            if (label == "BENCH DELIVERY" && Base.FurnitureDirector.Instance)
+            {
+                position = Base.FurnitureDirector.Instance.DeliveryPosition(1);
+                return true;
+            }
             if (label == "WORKBENCH" && shelf != null)
             {
                 position = shelf.transform.position;
@@ -934,11 +956,15 @@ namespace ProteinUnderground.UI
         }
 
         /// <summary>The place of a step of Ron's Plan that happens somewhere on the map; null for the phone's own steps.</summary>
+        static bool NeedsBench => !Base.FurnitureDirector.Owned(Base.HideoutRules.BenchUpgrade);
+
         static string PlanPlace(PlanStep step) => step switch
         {
             PlanStep.MeetRon => "BIG RON",
             PlanStep.BuyGoods => "EDDA'S FARM",
             PlanStep.GetPackaging => "CO-OP",
+            PlanStep.Pack when NeedsBench => null,
+            PlanStep.Pack when Base.FurnitureDirector.Instance && !Base.FurnitureDirector.Instance.IsPlaced(1) => "BENCH DELIVERY",
             PlanStep.Pack => Bench.BenchShelf.Instance != null ? "WORKBENCH" : "LOCK-UP",
             PlanStep.PayRon => "LOCK-UP",
             _ => null,

@@ -71,6 +71,7 @@ namespace ProteinUnderground.Days
         public int Earned;
         public int Spent;
         public int CashAtEnd;
+        public int GymDues;
         public int Deals;
         public int Missed;
         public int Spoiled;
@@ -95,6 +96,7 @@ namespace ProteinUnderground.Days
             serializer.SerializeValue(ref Earned);
             serializer.SerializeValue(ref Spent);
             serializer.SerializeValue(ref CashAtEnd);
+            serializer.SerializeValue(ref GymDues);
             serializer.SerializeValue(ref Deals);
             serializer.SerializeValue(ref Missed);
             serializer.SerializeValue(ref Spoiled);
@@ -111,7 +113,7 @@ namespace ProteinUnderground.Days
         }
 
         public bool Equals(DaySummary o) =>
-            Day == o.Day && EndedBySleep == o.EndedBySleep && Earned == o.Earned && Spent == o.Spent && CashAtEnd == o.CashAtEnd
+            Day == o.Day && EndedBySleep == o.EndedBySleep && Earned == o.Earned && Spent == o.Spent && CashAtEnd == o.CashAtEnd && GymDues == o.GymDues
             && Deals == o.Deals && Missed == o.Missed && Spoiled == o.Spoiled && DistrictHeatStart.Equals(o.DistrictHeatStart)
             && DistrictHeatEnd.Equals(o.DistrictHeatEnd) && LoyaltyChange == o.LoyaltyChange && NewCustomers == o.NewCustomers
             && Arrests == o.Arrests && ReputationStart == o.ReputationStart && ReputationEnd == o.ReputationEnd && LoanOwed == o.LoanOwed

@@ -1,5 +1,6 @@
 using ProteinUnderground.Economy;
 using ProteinUnderground.Sales;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,16 +9,20 @@ namespace ProteinUnderground.Player
     public partial class FirstPersonController
     {
         internal int HeldSlot { get; private set; } = -1;
-        internal float ReachUntil { get; private set; }
+        // Visual only. Positive values identify products, negative values identify
+        // the visible disguise. Never send the contents of a covered package here.
+        const int Cash = int.MinValue;
+        readonly NetworkVariable<int> m_HandVisual = new(0, NetworkVariableReadPermission.Everyone,
+            NetworkVariableWritePermission.Owner);
         internal float HandOverUntil { get; private set; }
         internal float CashUntil { get; private set; }
-        string m_OfferedItem, m_ConsumedItem;
+        int m_OfferedItem, m_ConsumedItem;
         internal float EatUntil { get; private set; }
 
         void OnConsume(Gains.MuscleAnswer answer, int product, float gain)
         {
             if (answer is not (Gains.MuscleAnswer.Ate or Gains.MuscleAnswer.BecameJuiced) || !GameState.Instance) return;
-            m_ConsumedItem = GameState.Instance.Catalog.Get(product)?.Id;
+            m_ConsumedItem = product + 1;
             EatUntil = Time.time + .85f;
         }
 
@@ -36,11 +41,9 @@ namespace ProteinUnderground.Player
             SalesDirector.OfferResolved -= OnHandOffer;
         }
 
-        internal void ReachOut() => ReachUntil = Time.time + .46f;
-
         internal void HandOver(ItemStack stack)
         {
-            m_OfferedItem = ItemId(stack);
+            m_OfferedItem = Visual(stack);
             HandOverUntil = Time.time + .63f;
             CashUntil = 0;
         }
@@ -54,21 +57,26 @@ namespace ProteinUnderground.Player
             else HandOverUntil = CashUntil = 0;
         }
 
-        static string ItemId(ItemStack stack)
+        static int Visual(ItemStack stack) => stack.IsEmpty ? 0 :
+            stack.IsDisguised ? -stack.Cover : stack.ProductIndex + 1;
+
+        int CurrentVisual()
         {
-            if (stack.IsEmpty || !GameState.Instance) return null;
-            if (stack.IsDisguised && Law.DisguiseDirector.Instance)
-                return Law.DisguiseDirector.Instance.GetCover(stack.CoverIndex)?.Id ?? "box";
-            return GameState.Instance.Catalog.Get(stack.ProductIndex)?.Id;
+            if (Riding || TrainingLocked || SearchLocked || KnockedDown) return 0;
+            if (Time.time < HandOverUntil) return m_OfferedItem;
+            if (Time.time < CashUntil) return Cash;
+            if (Time.time < EatUntil) return m_ConsumedItem;
+            var bag = InventoryContainer.LocalBackpack;
+            return HeldSlot >= 0 && bag ? Visual(bag.Get(HeldSlot)) : 0;
         }
 
         internal string HeldItem()
         {
-            if (Time.time < HandOverUntil) return m_OfferedItem;
-            if (Time.time < CashUntil) return "cash";
-            if (Time.time < EatUntil) return m_ConsumedItem;
-            var bag = InventoryContainer.LocalBackpack;
-            return HeldSlot >= 0 && bag ? ItemId(bag.Get(HeldSlot)) : null;
+            int visual = m_HandVisual.Value;
+            if (visual == 0) return null;
+            if (visual == Cash) return "cash";
+            if (visual < 0) return Law.DisguiseDirector.Instance?.GetCover(-visual-1)?.Id ?? "box";
+            return GameState.Instance?.Catalog.Get(visual-1)?.Id;
         }
 
         void UpdateHeldSlot(bool blocked)
