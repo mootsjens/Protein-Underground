@@ -155,7 +155,7 @@ namespace ProteinUnderground.Player
             model.m_UpperBody = Pivot(model.m_Rig, "Upper body", Vector3.zero);
             if (npc.HasValue) model.Hair = npc.Value.hairColour;
             model.BuildBody(look[Feature.Clothes], npc);
-            model.BuildHead(look, npc.HasValue && npc.Value.hat != NpcAppearance.Hat.None);
+            model.BuildHead(look, npc.HasValue && npc.Value.CoversHair);
             if (npc.HasValue) model.DressNpc(npc.Value);
             model.m_LastPosition = parent.position;
             return model;

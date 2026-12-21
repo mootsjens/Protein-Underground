@@ -104,7 +104,27 @@ namespace ProteinUnderground.Player
             // Stagger breathing and blinking across a group without touching gameplay RNG.
             m_IdleOffset = Mathf.Repeat(transform.parent.GetSiblingIndex()*1.37f + style.Look.Code*.13f, 13);
             var gold = new Color(1,.72f,.19f);
-            if (style.hat != Style.Hat.None)
+            if (style.hat == Style.Hat.Headband)
+                Shape(m_Head,"Headband",style.shirt,
+                    new(.128f,.07f,.127f),new(.136f,.074f,.136f),new(.135f,.1f,.135f),new(.126f,.105f,.126f));
+            else if (style.hat == Style.Hat.Bucket)
+            {
+                var canvas = style.shirt * .78f;
+                Shape(m_Head,"Crown",canvas,new(.136f,.075f,.139f),new(.137f,.12f,.14f),new(.122f,.197f,.124f),new(.02f,.204f,.02f));
+                Shape(m_Head,"Brim",canvas,new(.197f,.048f,.2f),new(.2f,.053f,.203f),new(.138f,.096f,.141f),new(.13f,.098f,.133f));
+                Shape(m_Head,"Hat band",Ink,new(.139f,.096f,.142f),new(.14f,.104f,.143f),new(.138f,.118f,.141f));
+            }
+            else if (style.hat == Style.Hat.Chef)
+            {
+                Shape(m_Head,"Hat band",Cream,new(.134f,.077f,.137f),new(.138f,.09f,.141f),new(.136f,.19f,.139f),new(.12f,.194f,.123f));
+                Oval(m_Head,"Crown",Cream,new(0,.232f,0),new(.32f,.14f,.32f));
+                for (int j=0;j<7;j++)
+                {
+                    float turn = j*2*Mathf.PI/7;
+                    Oval(m_Head,"Pleat",Cream*(j%2==0?1:.94f),new(Mathf.Cos(turn)*.1f,.25f,Mathf.Sin(turn)*.1f),new(.145f,.13f,.145f));
+                }
+            }
+            else if (style.hat != Style.Hat.None)
             {
                 bool minister = style.hat == Style.Hat.Minister;
                 bool officer = style.hat == Style.Hat.Officer;

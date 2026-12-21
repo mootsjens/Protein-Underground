@@ -621,6 +621,25 @@ Carrying empty packaging fools nobody: an officer takes any protein that isn't p
 - After 10 units of one kind you've had practice, and it gets a little more forgiving.
 - Your backpack shows a packed stack as its cover with the real goods in small print, for example **Tofu (eggs)**. Unpacked goods have a red border and say **RISKY**. Officers don't take empty wrappers, but if you carry 8 or more, they make a remark and your heat goes up a little. Officers who see you packing get suspicious fast, so keep the garage door in mind.
 
+## New: eight more customers
+
+There are 16 customers now. You still start with Kevin, Brock and Mildred; the new ones are introduced by people you already sell to, once those like you enough:
+
+| New customer | Introduced by | Loyalty | Lives at |
+| --- | --- | --- | --- |
+| Chef Bernard | Dolores | 40 | 1 Maple Avenue |
+| Iron Ingrid | Priya | 35 | 3 Maple Avenue |
+| Otis | Terry | 35 | 8 Maple Square |
+| Bibi | Serenity | 35 | 4 Maple Avenue |
+| Viktor | Officer Gary | 40 | 3 Crown Avenue |
+| Little Mo | Kevin | 60 | 5 Maple Avenue |
+| Lady Beatrix | Bibi | 40 | 2 Crown Avenue |
+| Norman from Audit | Chef Bernard | 45 | 6 Maple Avenue |
+
+- An older save works: the new people start as strangers. If somebody is already loyal enough, the introduction comes with your next deal with them.
+- With more than eight customers known, one more order can be open for every four extra (4 at first, 6 with all 16). Whoever has waited longest texts first. Is the phone too busy, or still too quiet?
+- Can you tell everybody apart from across the street, without the name tags?
+
 ## Questions for playtesters
 
 Answer as many as you like. Short answers are fine.

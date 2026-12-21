@@ -29,7 +29,19 @@ MonoBehaviour:
   HomePosition: {x: -20, y: 0, z: -30}
   HomeAddress: 3 Willow Lane
   KnownAtStart: 0
-  Referrals: []
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 953ae60a3cb0bdb4fbf8f907ce5cef1a, type: 2}
+    LoyaltyThreshold: 40
+  ArcLines:
+  - Night shift at the kale plant. Someone put a hard-boiled egg in the shredder. Wasn't me. Was me.
+  - They've put cameras up at the plant. They all point at the kale. Nobody watches the staff room.
+  - I've been quietly selling the plant's spare smoothie bags. Ministry property. Here's your share. Don't ask.
+  ArcGift: 1
+  ArcGiftAmount: 60
+  SizeLines:
+  - Lifted a full kale pallet by hand at the plant. The forklift driver hasn't spoken to me since.
+  - 'Ministry put a poster in the break room: ''BIG ARMS? REPORT IT.'' Someone put my photo next to it. It was me.'
+  - Supervisor tried to write me up for 'excessive productivity'. I tore the form in half. And the clipboard. And his chair, a bit.
   OrderLines:
   - Shift starts soon. {amount}, ${price}. {spot}, {time}. Quietly.
   - Just woke up. It's dark somewhere. {amount}, ${price}. {spot}, {time}.
@@ -51,13 +63,3 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: I've walked past the Ministry every night for eleven years and nobody has looked at me once. I could carry things for you.
   RunnerQuirk: Night-shift ninja. Knows every back door of the Ministry.
-  ArcLines:
-  - 'Night shift at the kale plant. Someone put a hard-boiled egg in the shredder. Wasn''t me. Was me.'
-  - 'They''ve put cameras up at the plant. They all point at the kale. Nobody watches the staff room.'
-  - 'I''ve been quietly selling the plant''s spare smoothie bags. Ministry property. Here''s your share. Don''t ask.'
-  ArcGift: 1
-  ArcGiftAmount: 60
-  SizeLines:
-  - 'Lifted a full kale pallet by hand at the plant. The forklift driver hasn''t spoken to me since.'
-  - 'Ministry put a poster in the break room: ''BIG ARMS? REPORT IT.'' Someone put my photo next to it. It was me.'
-  - 'Supervisor tried to write me up for ''excessive productivity''. I tore the form in half. And the clipboard. And his chair, a bit.'

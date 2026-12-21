@@ -16,7 +16,7 @@ namespace ProteinUnderground.World
         public enum Eyes { Bright, Suspicious, WideBlue, RaisedBrow }
         public enum Skin { Peach, Tan, Chestnut, Espresso }
         public enum Outfit { Tee, Tank, Hoodie, Stripes }
-        public enum Hat { None, Cap, Beanie, Officer, Minister }
+        public enum Hat { None, Cap, Beanie, Officer, Minister, Headband, Bucket, Chef }
         public enum Eyewear { None, RoundGlasses, Shades }
         public enum Badge { None, Star, NameTag }
 
@@ -31,6 +31,12 @@ namespace ProteinUnderground.World
         public Hat hat;
         public Eyewear glasses;
         public Badge badge;
+
+        /// <summary>A headband leaves the hair free.</summary>
+        internal bool CoversHair => hat != Hat.None && hat != Hat.Headband;
+
+        /// <summary>The parts without their colours. Two people with the same shape are near-twins, whatever they wear.</summary>
+        public int Shape => (int)skin | (int)hair << 2 | (int)facialHair << 4 | (int)clothes << 6 | (int)glasses << 8 | (int)hat << 10;
 
         public CharacterLook Look => new CharacterLook(0)
             .Cycle(Feature.Hair,(int)hair).Cycle(Feature.FacialHair,(int)facialHair)

@@ -44,6 +44,19 @@ namespace ProteinUnderground.Progress
 
         // ------------------------------------------------------------------ the Professor
 
+        public static World.NpcAppearance ProfessorLook => new World.NpcAppearance
+        {
+            skin = World.NpcAppearance.Skin.Peach,
+            eyes = World.NpcAppearance.Eyes.WideBlue,
+            hair = World.NpcAppearance.Hair.Curls,
+            facialHair = World.NpcAppearance.Beard.Moustache,
+            hairColour = new Color(0.92f, 0.92f, 0.9f),
+            clothes = World.NpcAppearance.Outfit.Tee,
+            shirt = new Color(0.95f, 0.95f, 0.93f),
+            trousers = new Color(0.25f, 0.26f, 0.3f),
+            glasses = World.NpcAppearance.Eyewear.RoundGlasses,
+        };
+
         static void BuildChemist(Transform parent, ProgressSettings s)
         {
             var go = new GameObject("Chemist_TheProfessor");
@@ -55,18 +68,7 @@ namespace ProteinUnderground.Progress
             capsule.height = 1.8f;
             capsule.radius = 0.35f;
             var npc = go.AddComponent<World.ModularNpc>();
-            npc.appearance = new World.NpcAppearance
-            {
-                skin = World.NpcAppearance.Skin.Peach,
-                eyes = World.NpcAppearance.Eyes.WideBlue,
-                hair = World.NpcAppearance.Hair.Curls,
-                facialHair = World.NpcAppearance.Beard.Moustache,
-                hairColour = new Color(0.92f, 0.92f, 0.9f),
-                clothes = World.NpcAppearance.Outfit.Tee,
-                shirt = new Color(0.95f, 0.95f, 0.93f),
-                trousers = new Color(0.25f, 0.26f, 0.3f),
-                glasses = World.NpcAppearance.Eyewear.RoundGlasses,
-            };
+            npc.appearance = ProfessorLook;
             npc.muscle = 10f;
             npc.height = 0.92f;
             go.AddComponent<ChemistNpc>().Settings = s;

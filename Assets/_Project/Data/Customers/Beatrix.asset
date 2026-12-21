@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Beatrix
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: beatrix
+  DisplayName: Lady Beatrix
+  Bio: Old money. Older house. Keeps a hen in the east pantry and introduces it to visitors as her cousin.
+  Color: {r: 0.6392157, g: 0.13333334, b: 0.30980393, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  MinQuantity: 3
+  MaxQuantity: 5
+  BudgetPerOrder: 140
+  Paranoia: 0.5
+  HaggleTolerance: 0.1
+  RegimeLoyalty: 0.35
+  HomePosition: {x: 30, y: 0, z: 20}
+  HomeAddress: 2 Crown Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - The Ministry came to inspect the pantry. One's cousin laid an egg during the tour. One said it was a stress ball.
+  - The bridge set have noticed one's forearms. One has blamed the croquet.
+  - One has opened a small charitable fund for underfed gentlefolk. You are its only supplier. The first cheque is enclosed. Do not thank one.
+  ArcGift: 1
+  ArcGiftAmount: 120
+  SizeLines:
+  - One curtsied and a seam gave way. It sounded like a flag.
+  - One moved the grand piano to find an earring. The movers have asked for one's number.
+  - One's portrait no longer resembles one. The painter has asked for a wider canvas and a lie down.
+  OrderLines:
+  - Lady Beatrix requires {amount}. She offers ${price}. {spot}, {time}. Do wipe your feet.
+  - One is peckish. {amount}, ${price}. {spot}, {time}. One was never here.
+  SpecialLines:
+  - One is hosting the Wellness Gala. The food will be dreadful, so one must eat beforehand. {amount}, ${price}. {spot}, {time}. ${bonus} for punctuality. Do not wave.
+  - The croquet final is upon us and one has been drawn against a vegan. {amount}. ${price}, and ${bonus} if one is not kept waiting. {spot}, {time}.
+  IntroLine: One's hairdresser, {referrer}, tells one you are 'the plug'. One assumes that is good.
+  ThanksLine: Splendid. One's cousin sends her regards. Cluck.
+  AnnoyedLine: One was left standing. In an alley. Like a bin.
+  LateLine: In one's grandfather's day you'd have been set upon by swans.
+  SpookedLine: There is a person looking at one. How vulgar. Good day.
+  CanRun: 1
+  RunnerSpeed: 0.2
+  RunnerStealth: 0.85
+  RunnerHonesty: 0.95
+  RunnerWage: 60
+  RunnerSigningFee: 40
+  RunnerNoticeMultiplier: 0.3
+  RunnerCaughtHeatMultiplier: 2
+  RunnerPitch: One is frightfully bored. One has a large handbag and has never been searched in one's life. Do the sums.
+  RunnerQuirk: Officers bow, then hold the door. If she's ever caught, it's in every paper.

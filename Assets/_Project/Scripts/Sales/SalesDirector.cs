@@ -154,11 +154,13 @@ namespace ProteinUnderground.Sales
             m_Messages.Clear();
             var now = GameState.Instance != null ? GameState.Instance.Now : 0;
             var known = 0;
-            for (var i = 0; i < m_CustomerStates.Count && i < states.Count; i++)
+            // A save can be older than some of the customers: those start as strangers.
+            var loaded = SalesRules.LoadedStates(states, m_CustomerStates.Count, i => m_Roster.Get(i)?.KnownAtStart == true);
+            for (var i = 0; i < loaded.Length; i++)
             {
-                m_CustomerStates[i] = states[i];
-                m_NextOrderAt[i] = states[i].Known
-                    ? now + SalesRules.Hours(m_Settings.FirstOrderDelayHours) + known++ * SalesRules.Hours(m_Settings.BaseHoursBetweenOrders * 0.35f)
+                m_CustomerStates[i] = loaded[i];
+                m_NextOrderAt[i] = loaded[i].Known
+                    ? now + SalesRules.Hours(m_Settings.FirstOrderDelayHours) + known++ % SalesRules.FirstWave * SalesRules.Hours(m_Settings.BaseHoursBetweenOrders * 0.35f)
                     : double.MaxValue;
             }
         }
@@ -537,8 +539,15 @@ namespace ProteinUnderground.Sales
 
             // The Kevin Job: while day one's story runs, Kevin is the first to text, as soon as something he wants is listed.
             var storyCustomer = !m_StoryOrderSent && Progress.StoryMission.Active ? StoryCustomerIndex() : -1;
-            for (var c = 0; c < m_Roster.Count && open < m_Settings.MaxOpenOrders; c++)
+            var knownCustomers = 0;
+            foreach (var state in m_CustomerStates)
+                if (state.Known) knownCustomers++;
+            var maxOpen = SalesRules.MaxOpenOrders(m_Settings, knownCustomers);
+            // Whoever has waited longest texts first, so a full order book never shuts out the end of the roster.
+            foreach (var c in SalesRules.LongestWaitingFirst(m_NextOrderAt))
             {
+                if (open >= maxOpen)
+                    break;
                 var story = c == storyCustomer;
                 if (storyCustomer >= 0 && !story)
                     continue;
