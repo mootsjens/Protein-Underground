@@ -696,7 +696,7 @@ namespace ProteinUnderground.Days
                 SalesDirector.Instance.ServerLoadCustomers(data.Customers
                     .Select(SaveRules.ToCustomer)
                     .ToList());
-                SalesDirector.Instance.ServerLoadGrowth(data.BuyerGrowth);
+                SalesDirector.Instance.ServerLoadGrowth(data.BuyerGrowth, data.NextGymInspection);
                 SalesDirector.Instance.ServerLoadMemories(data.Memories);
                 SalesDirector.Instance.ServerLoadSnitch(data);
                 SalesDirector.Instance.ServerLoadSpecial(data);

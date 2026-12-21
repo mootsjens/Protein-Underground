@@ -9,7 +9,7 @@ namespace ProteinUnderground.Sales
         // Zero is also the value read from a pre-gym save.
         public const int West = 1, East = 2;
         public static int Capacity(int club) => club == West ? 3 : club == East ? 5 : 0;
-        public static int Rate(int club) => club == West ? 35 : club == East ? 65 : 0;
+        public static int Rate(int club) => club == West ? 105 : club == East ? 135 : 0;
         public static int Loyalty(int club) => club == East ? 30 : 10;
 
         public static bool CanJoin(CustomerState customer, int club, int count) =>
@@ -73,6 +73,7 @@ namespace ProteinUnderground.Sales
         internal int ServerCollectDues()
         {
             if (!IsServer) return 0;
+            ServerCancelInspection();
             int dues = 0;
             for (int i = 0; i < CustomerCount; i++)
             {

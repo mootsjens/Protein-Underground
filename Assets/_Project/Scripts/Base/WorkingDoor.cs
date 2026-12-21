@@ -58,6 +58,11 @@ namespace ProteinUnderground.Base
                 var agent = Nearby[i].GetComponentInParent<NavMeshAgent>();
                 if (agent && agent.isActiveAndEnabled) { trigger = true; break; }
             }
+            // Gym members and the inspector walk in without a NavMesh agent.
+            foreach (var member in Sales.CustomerNpc.All)
+                if (member && member.GymClub != 0 && Near(member.transform.position,1.9f)) trigger = true;
+            var inspector = WellnessInspector.Current;
+            if (inspector && inspector.OnRound && Near(inspector.Position,1.9f)) trigger = true;
             if (trigger) holdUntil = Time.unscaledTime + 1.15f;
             return Time.unscaledTime < holdUntil;
         }

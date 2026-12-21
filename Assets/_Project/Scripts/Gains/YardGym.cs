@@ -130,6 +130,8 @@ namespace ProteinUnderground.Gains
                 for (int i = 0; i < players.Count; i++)
                     if (players[i] && players[i].CurrentExercise == exercise &&
                         Find(exercise, players[i].transform.position) == this) return true;
+                foreach (var member in Sales.CustomerNpc.All)
+                    if (member && member.LiftStation == this) return true;
                 return false;
             }
         }

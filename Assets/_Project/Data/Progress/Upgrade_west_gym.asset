@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
   Id: west_gym
   DisplayName: Westside Gym conversion
-  Description: Sign up 3 buyers with 10+ loyalty at reception for $35 each per day. Includes training equipment.
+  Description: Sign up 3 buyers with 10+ loyalty at reception for $105 each per day. They train here every day. Includes training equipment.
   Cost: 650
   Tier: 1
   RequiredRank: 2

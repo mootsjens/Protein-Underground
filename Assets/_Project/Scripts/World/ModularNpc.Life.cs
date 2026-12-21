@@ -58,7 +58,15 @@ namespace ProteinUnderground.World
             rig.Chat = partner ? partner.transform : null;
             rig.SecondSpeaker = partner && partner.CitizenIndex < walker.CitizenIndex;
             rig.Coffee = free && ((walker && walker.HasCup) || (officer && officer.CoffeeBreak));
-            rig.Stretching = free && shopper && shopper.Stretching && !Raining;
+            bool member = shopper && shopper.GymClub != 0;
+            rig.Stretching = free && shopper && shopper.Stretching && (member || !Raining);
+            // Members lift with the player's animations, on the same equipment.
+            rig.GymStation = member ? shopper.LiftStation : null;
+            if (rig.GymStation)
+            {
+                rig.GymProgress = shopper.SetProgress;
+                rig.GymLoad = GymRules.LoadFor((muscle + bonus) / 100f);
+            }
             if (Time.time >= nextLook)
             {
                 nextLook = Time.time + .24f;
@@ -88,7 +96,7 @@ namespace ProteinUnderground.World
                 }
             }
             if (!free || partner || Time.time >= lookUntil) rig.Glance = null;
-            rig.Umbrella = free && !officer && !bench && !sheltered && Raining;
+            rig.Umbrella = free && !officer && !bench && !sheltered && !member && Raining;
         }
     }
 }
