@@ -640,6 +640,8 @@ There are 16 customers now. You still start with Kevin, Brock and Mildred; the n
 - With more than eight customers known, one more order can be open for every four extra (4 at first, 6 with all 16). Whoever has waited longest texts first. Is the phone too busy, or still too quiet?
 - Can you tell everybody apart from across the street, without the name tags?
 
+![All 16 customers: the original eight on top, the new ones below](images/customers-lineup.png)
+
 ## Questions for playtesters
 
 Answer as many as you like. Short answers are fine.
