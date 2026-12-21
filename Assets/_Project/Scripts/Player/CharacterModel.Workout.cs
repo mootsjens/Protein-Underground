@@ -9,10 +9,14 @@ namespace ProteinUnderground.Player
         readonly Transform[] m_Hands = new Transform[2];
         readonly Quaternion[] m_RestHands = new Quaternion[2];
         bool m_Lifting;
+        // NPCs train without a PlayerMuscle: a clean set at a steady pace.
+        internal YardGym GymStation;
+        internal float GymProgress;
+        internal int GymLoad;
 
         bool AnimateWorkout()
         {
-            var gym = Workout && Workout.IsSpawned ? YardGym.Find(Workout.CurrentExercise, Workout.transform.position) : null;
+            var gym = Workout && Workout.IsSpawned ? YardGym.Find(Workout.CurrentExercise, Workout.transform.position) : GymStation;
             if (!gym)
             {
                 if (m_Lifting)
@@ -30,6 +34,14 @@ namespace ProteinUnderground.Player
                 ShowInMirror(true);
                 m_PoseWeights = Vector3.zero;
                 m_Swing = m_Speed = 0;
+                if (cup) cup.gameObject.SetActive(false);
+                if (canopy) canopy.gameObject.SetActive(false);
+            }
+            if (!Workout)
+            {
+                gym.BeginLift(GymLoad);
+                Lift(gym, gym.Kind, GymProgress, null);
+                return true;
             }
             gym.BeginLift(Workout.LoadIndex);
             Lift(gym, Workout.CurrentExercise, Workout.SetProgress, Workout.IsOwner ? FirstPersonController.Local : null);
@@ -58,7 +70,7 @@ namespace ProteinUnderground.Player
             int rep = Mathf.Min(YardGym.Reps - 1, Mathf.FloorToInt(clock));
             float phase = clock - rep;
             float target = Workout ? Workout.TargetFor(rep) : YardGym.Target(exercise);
-            float fatigue = Workout ? Workout.Fatigue : 0;
+            float fatigue = Workout ? Workout.Fatigue : .5f * progress;
             float peak = target - .02f;
             float approach = phase / peak;
             float release = (phase - peak - .04f) / (.96f - peak);
@@ -103,7 +115,9 @@ namespace ProteinUnderground.Player
             {
                 var hip = new Vector3(0,.578f+.039f*m_Physique,.15f);
                 var flat = Quaternion.Euler(-90,0,0);
-                m_Rig.SetPositionAndRotation(origin+rotation*(hip-flat*Vector3.up*.847f),rotation*flat);
+                // Some NPCs are taller or shorter than the player. The equipment isn't.
+                float scale = Mathf.Max(.01f, transform.lossyScale.y);
+                m_Rig.SetPositionAndRotation(origin+rotation*(hip-flat*Vector3.up*(.847f*scale)),rotation*flat);
                 float rack = Mathf.SmoothStep(1,0,Mathf.Min(progress,1-progress)/YardGym.RackFraction);
                 float low = .753f+.091f*m_Physique;
                 var bar = new Vector3(0,Mathf.Lerp(1.116f+.036f*m_Physique,low,effort),
@@ -120,7 +134,7 @@ namespace ProteinUnderground.Player
                     var wrist = weight.position+barRotation*new Vector3(s*grip,-.063f,-.024f);
                     PressArm(i,s,wrist,barRotation,effort, tremor + s * imbalance);
                     // Plant both soles outside the pad. Bend the knee to meet the mat.
-                    float thigh = Mathf.Asin((hip.y-.062f-.087f-Segment)/(Segment*.8f))*Mathf.Rad2Deg;
+                    float thigh = Mathf.Asin(Mathf.Clamp((hip.y-.062f-(.087f+Segment)*scale)/(Segment*.8f*scale),-1,1))*Mathf.Rad2Deg;
                     var upper = Quaternion.Euler(thigh,0,0)*Quaternion.AngleAxis(s*36,Vector3.forward);
                     m_Legs[i].localRotation = upper;
                     m_Knees[i].localRotation = Quaternion.Euler(90-thigh,0,0);
@@ -161,7 +175,7 @@ namespace ProteinUnderground.Player
             var elbow = m_Elbows[i];
             var hand = m_Hands[i];
             float a = elbow.localPosition.magnitude, b = hand.localPosition.magnitude;
-            var offset = wrist-shoulder.position;
+            var offset = (wrist-shoulder.position)/Mathf.Max(.01f,transform.lossyScale.y);
             float length = Mathf.Min(offset.magnitude,a+b-.001f);
             var direction = offset.normalized;
             float along = (a*a-b*b+length*length)/(2*length);

@@ -1,12 +1,13 @@
 using ProteinUnderground.Gains;
+using ProteinUnderground.Sales;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace ProteinUnderground.UI
 {
     /// <summary>
-    /// The development menu: F9 opens it, in the editor and development builds only. For now it only tests anger: add some, calm
-    /// down, or jump straight to losing control. Changes go through the host like everything else.
+    /// The development menu: F9 opens it, in the editor and development builds only. It tests anger (add some, calm
+    /// down, or jump straight to losing control) and, for the host, gym workouts and inspections. Changes go through the host like everything else.
     /// </summary>
     public class DevMenu : MonoBehaviour
     {
@@ -54,7 +55,7 @@ namespace ProteinUnderground.UI
             if (!m_Open)
                 return;
             m_Title ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 15 };
-            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 330f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 410f), GUI.skin.box);
             GUILayout.Label("DEVELOPMENT MENU  (F9 to close)", m_Title);
 
             var muscle = PlayerMuscle.Local;
@@ -95,6 +96,19 @@ namespace ProteinUnderground.UI
             if (GUILayout.Button("Lose control (100)"))
                 muscle.RequestDevAnger(100f, true);
             GUILayout.EndHorizontal();
+
+            var sales = SalesDirector.Instance;
+            if (sales != null && sales.IsServer)
+            {
+                GUILayout.Space(6f);
+                GUILayout.Label("GYMS (host)", m_Title);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Members train now"))
+                    sales.ServerTestWorkouts();
+                if (GUILayout.Button("Inspect gym now"))
+                    sales.ServerTestInspection();
+                GUILayout.EndHorizontal();
+            }
 
             GUILayout.EndArea();
         }

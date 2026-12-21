@@ -44,6 +44,7 @@ namespace ProteinUnderground.Sales
             if (!IsServer || !IsSpawned || Answering || IsAtMeetingFor(order.Id) || IsRaging
                 || now < order.WindowStart || !SalesRules.CustomerShouldBeAtMeeting(order, now, director.Settings)
                 || Runners.RunnerDirector.IsEmployed(CustomerIndex) || !director.DeliveryHome(order, out var home)) return;
+            if (GymClub != 0) ServerSnapOutOfGym(); // nobody sees them leave: the player is at their front door
             VisitHome(order, home, now);
             m_Answering.Value = true;
             m_OpenAt = Time.time + 1.4f;

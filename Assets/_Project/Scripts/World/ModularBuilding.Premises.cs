@@ -121,7 +121,9 @@ namespace ProteinUnderground.World
                 var desk = Child("Memberships",new(0,.7f,-MainDepth-3.95f));
                 desk.SetParent(wing.transform,true);
                 desk.gameObject.AddComponent<BoxCollider>().size = new(3,1.4f,1);
-                desk.gameObject.AddComponent<MembershipDesk>().Club = premises == Site.Hall ? MembershipRules.West : MembershipRules.East;
+                var reception = desk.gameObject.AddComponent<MembershipDesk>();
+                reception.Club = premises == Site.Hall ? MembershipRules.West : MembershipRules.East;
+                reception.MainDepth = MainDepth;
                 Lettering(wing.transform,"MEMBERSHIPS",new(0,.52f,.005f),.043f);
                 Lettering(wing.transform,clubName.ToUpperInvariant(),new(0,2.42f,-3.38f),.088f);
             }

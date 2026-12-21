@@ -54,9 +54,9 @@ namespace ProteinUnderground.Tests
         {
             var c = Buyer(1);
             c.GymMembership = West;
-            Assert.AreEqual(35, MembershipRules.Renewal(c, true));
+            Assert.AreEqual(105, MembershipRules.Renewal(c, true));
             c.GymMembership = East;
-            Assert.AreEqual(65, MembershipRules.Renewal(c, true));
+            Assert.AreEqual(135, MembershipRules.Renewal(c, true));
             Assert.AreEqual(0, MembershipRules.Renewal(c, false));
             c.Loyalty = 0;
             Assert.AreEqual(0, MembershipRules.Renewal(c, true));

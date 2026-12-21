@@ -180,6 +180,7 @@ namespace ProteinUnderground.Sales
             Instance = this;
             FindHomes();
             SpawnSnitchFixtures();
+            World.WellnessInspector.Install(transform);
             m_Orders.OnListChanged += OnOrdersChanged;
             m_Messages.OnListChanged += OnMessagesChanged;
             m_CustomerStates.OnListChanged += OnCustomersChanged;
@@ -457,6 +458,8 @@ namespace ProteinUnderground.Sales
             m_Messages.Clear();
             m_CustomerStates.Clear();
             m_Growth.Clear();
+            m_InspectedClub.Value = 0;
+            m_NextInspectionDay = 0;
             m_Memories.Clear();
             m_LastGrowthTick = double.NaN;
             m_NextSpecialAt = now;
@@ -487,6 +490,7 @@ namespace ProteinUnderground.Sales
             m_NextTick = Time.unscaledTime + k_TickSeconds;
             ServerTick(GameState.Instance.Now);
             ServerSnitchTick(GameState.Instance.Now);
+            ServerInspectionTick(GameState.Instance.Now);
         }
 
         void ServerTick(double now)
@@ -733,7 +737,7 @@ namespace ProteinUnderground.Sales
             if (state == null || s == null || !targetRef.TryGet(out var targetObject))
                 return OfferOutcome.Invalid;
             var target = targetObject.GetComponent<IOfferTarget>();
-            if (target is CustomerNpc customerNpc && (customerNpc.InsideHome || customerNpc.Answering))
+            if (target is CustomerNpc customerNpc && (customerNpc.InsideHome || customerNpc.Answering || customerNpc.Lifting))
                 return OfferOutcome.Invalid;
             var product = state.Catalog.Get(productIndex);
             if (target == null || product == null || product.BaseSellPrice <= 0 || quantity < 1 || quantity > s.MaxQuantity)

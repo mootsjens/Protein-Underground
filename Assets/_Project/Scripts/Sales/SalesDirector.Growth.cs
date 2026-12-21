@@ -147,6 +147,22 @@ namespace ProteinUnderground.Sales
             Target = Mathf.Max(Mathf.Min(dose.BreaksCap ? Limit : Max, total), Mathf.Min(Limit, held));
         }
 
+        /// <summary>A finished set brings growth that's already on its way forward by <paramref name="hours"/>. It never adds muscle
+        /// they haven't bought, and what they have lasts as long as it would have. False when there's nothing to work with.</summary>
+        public bool Train(double now, float hours, in BuyerGrowthRates r)
+        {
+            float current = At(now, r), pending = Pending(now, r);
+            float gain = Mathf.Min(pending, Mathf.Max(0, hours) * r.PerHour);
+            if (gain <= 0) return false;
+            Retention = RetentionHours(r) + gain / r.PerHour;
+            Fade = FadePerHour(r);
+            HasRetention = true;
+            Earned = current + gain;
+            Target = current + pending;
+            Since = now;
+            return true;
+        }
+
         /// <summary>Officers took their supply and put them on a celery plan: lose a share and start fading at once.</summary>
         public void Questioned(double now, float shareLost, in BuyerGrowthRates r)
         {
@@ -345,10 +361,13 @@ namespace ProteinUnderground.Sales
         public void ServerCaptureGrowth(Days.SaveData data)
         {
             foreach (var growth in m_Growth) data.BuyerGrowth.Add(growth);
+            data.NextGymInspection = m_NextInspectionDay;
         }
 
-        public void ServerLoadGrowth(List<BuyerGrowth> records)
+        public void ServerLoadGrowth(List<BuyerGrowth> records, int nextInspection = 0)
         {
+            m_InspectedClub.Value = 0;
+            m_NextInspectionDay = nextInspection;
             m_Growth.Clear();
             m_LastGrowthTick = double.NaN;
             if (records == null) return;

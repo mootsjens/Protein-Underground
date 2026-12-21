@@ -94,6 +94,7 @@ namespace ProteinUnderground.Sales
             m_Agent.enabled = IsServer;
             if (IsServer)
             {
+                ResetGym();
                 m_Agent.speed = k_IdleSpeed;
                 var home = Definition != null ? Definition.HomePosition : transform.position;
                 if (NavMesh.SamplePosition(home, out var hit, 4f, NavMesh.AllAreas))
@@ -114,6 +115,11 @@ namespace ProteinUnderground.Sales
         void Update()
         {
             ShowRage();
+            if (IsServer && GymClub != 0)
+            {
+                ServerGymFrame();
+                return;
+            }
             if (!IsServer || !IsSpawned || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
@@ -179,7 +185,7 @@ namespace ProteinUnderground.Sales
             }
 
             LeaveMeeting();
-            if (ServerSnitchTick())
+            if (ServerSnitchTick() || ServerGymTrip(director, now))
                 return;
             Idle(definition.HomePosition);
         }
@@ -331,7 +337,7 @@ namespace ProteinUnderground.Sales
         bool HasDealHere => m_AtMeeting.Value && m_MeetingOrderId.Value > 0 && CurrentOrder(out _);
 
         // Since 0.1.6 you can offer a customer something any time; at a meeting the button hands over the order instead.
-        public bool CanInteract => IsSpawned && !InsideHome && !Answering && !m_Raging.Value && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+        public bool CanInteract => IsSpawned && !InsideHome && !Answering && !Lifting && !m_Raging.Value && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
         public string OfferName => Definition?.DisplayName ?? "Customer";
         int IOfferTarget.CustomerIndex => m_CustomerIndex;

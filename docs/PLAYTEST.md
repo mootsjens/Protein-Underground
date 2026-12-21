@@ -128,6 +128,21 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: your gyms come to life
+
+Members of the Westside Gym and the Eastside Club now actually go there.
+
+- **Workouts:** each member walks to their gym once a day, some time between 9:00 and 19:00, and does one set on the bench and one with the dumbbells, with the same animations as yours. Stronger members lift more weight. If both stations are taken they warm up and wait for about a minute, then go home and try again later. Members don't set off when they have an order with you coming up, and they leave for one.
+- **Your turn:** you can take any station nobody is lifting on, even if a member is walking towards it. A member in the middle of a set finishes it first.
+- **Growth:** each finished set brings 3 hours of growth from protein they already bought forward. It doesn't add extra muscle, so members still need you to sell to them.
+- **Membership fees:** Westside is now **$105** a day per member and Eastside **$135**. A full gym pays for itself in about 8 to 10 days.
+- **Wellness inspections:** every few days Big Ron warns you that an inspector will reach one of your gyms in one minute. Every noticeably big member inside costs a $60 fine and heat. Protein in plain sight, on you or in open storage, costs $100 and more heat. A clean gym lowers your heat. Press **E** at reception to send everyone home before the inspector looks around.
+- **Testing:** the host can press **F9** (editor and development builds only) for **Members train now** and **Inspect gym now**. You need an open gym with at least one member.
+
+Please check: do members get through the front door, do their hands stay on the bar and dumbbells for tall and short members, and does it look the same for a friend who joined? Is one minute enough warning?
+
+Saves are version 28. Older saves still load.
+
 ## New: steroids, an old book and the Professor
 
 - **Finish THE LOCK-UP and THE GARAGE first.** Once Ron's loan is paid, the garage, blender and brand are yours, and you're a Supplier (which opens Maple Heights), an **old book** turns up in the little free library by the Maple Heights fountain. Press E to read it. It's about strongmen from the days before the Wellness Acts, and something called "the juice". The text stays on your phone.
