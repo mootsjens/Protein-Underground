@@ -102,7 +102,7 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
-        public void TheGamesData_HasSteroidsSyringesAndTheLabAtTheEnd()
+        public void TheGamesData_HasSteroidsSyringesAndTheLabInPlace()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ProductCatalog>("Assets/_Project/Data/ProductCatalog.asset");
             var progress = AssetDatabase.LoadAssetAtPath<ProgressSettings>("Assets/_Project/Data/Progress/ProgressSettings.asset");
@@ -111,7 +111,7 @@ namespace ProteinUnderground.Tests
             Assert.That(catalog.Get(23), Is.EqualTo(progress.Syringes));
             Assert.That(progress.Steroids.IsContraband, Is.True);
             Assert.That(progress.Syringes.IsContraband, Is.False);
-            Assert.That(progress.Upgrades[progress.Upgrades.Count - 1], Is.EqualTo(progress.Lab));
+            Assert.That(progress.Upgrades[7], Is.EqualTo(progress.Lab), "saves store positions: newer upgrades go after the lab");
             Assert.That(progress.Lab.Effect, Is.EqualTo(UpgradeEffect.Lab));
             Assert.That(progress.Lab.Kind, Is.EqualTo(CatalogueKind.Furniture));
             Assert.That(progress.Lab.SoldElsewhere, Is.True);
