@@ -27,11 +27,13 @@ namespace ProteinUnderground.Sales
                 estate.AddDoorways(list);
                 if (list.Count > 0) doors[estate.name] = (list[0], .48f);
             }
+            var first = new Dictionary<string, HomeBell>();
             for (int i = 0; i < m_Roster.Count; i++)
             {
                 var address = m_Roster.Get(i)?.HomeAddress;
                 if (string.IsNullOrEmpty(address) || !doors.TryGetValue(address, out var place)) continue;
-                var bell = HomeBell.Install(i, address, place.door, place.height);
+                var bell = HomeBell.Install(i, address, place.door, place.height, first.GetValueOrDefault(address));
+                first[address] = bell;
                 m_Homes.Add(i, bell);
                 bell.Refresh(this);
             }

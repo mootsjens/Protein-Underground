@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
   Id: otis
   DisplayName: Otis
-  Bio: Has fished at the duck pond for thirty years. Fishing was banned in the second year of the regime. He now calls it 'holding a stick near water'.
+  Bio: Fished at the duck pond for thirty years, until fishing was banned. Now he sits by the Maple Square fountain and calls it 'holding a stick near water'.
   Color: {r: 0.9490196, g: 0.7137255, b: 0.19607843, a: 1}
   WantedProducts:
   - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
@@ -27,6 +27,8 @@ MonoBehaviour:
   HaggleTolerance: 0.65
   RegimeLoyalty: 0.1
   HomePosition: {x: -45, y: 0, z: -20}
+  Area: 1
+  AreaHangout: {x: 5.6, y: 0, z: 122}
   HomeAddress: 8 Maple Square
   KnownAtStart: 0
   Referrals: []

@@ -47,6 +47,12 @@ namespace ProteinUnderground.Sales
         [Min(0f)] public float LateGraceHours = 1f;
         [Tooltip("Hours before the window when the customer sets off to the meeting spot.")]
         [Min(0f)] public float TravelLeadHours = 0.4f;
+        [Tooltip("How far they plan to walk in an hour, corners included. Sets off a long walk earlier than the time above.")]
+        [Min(1f)] public float WalkMetresPerHour = 100f;
+        [Tooltip("Chance that a customer from Maple Heights or Crown Park wants to meet in their own area.")]
+        [Range(0f, 1f)] public float OwnAreaChance = 0.7f;
+        [Tooltip("Hours between introductions that waited for an area to open.")]
+        [Min(0f)] public float WaitingIntroductionHours = 1f;
 
         [Header("Prices")]
         [Tooltip("Offered price per unit is the product's base sell price times a random factor in this range.")]

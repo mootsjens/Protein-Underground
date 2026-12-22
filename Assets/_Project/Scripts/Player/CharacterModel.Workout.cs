@@ -36,6 +36,7 @@ namespace ProteinUnderground.Player
                 m_Swing = m_Speed = 0;
                 if (cup) cup.gameObject.SetActive(false);
                 if (canopy) canopy.gameObject.SetActive(false);
+                if (m_Cane) m_Cane.gameObject.SetActive(false);
             }
             if (!Workout)
             {

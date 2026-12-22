@@ -30,11 +30,15 @@ MonoBehaviour:
   HaggleTolerance: 0.6
   RegimeLoyalty: 0.1
   HomePosition: {x: 20, y: 0, z: 30}
+  Area: 0
+  AreaHangout: {x: 0, y: 0, z: 0}
   HomeAddress: 4 Crown Avenue
   KnownAtStart: 0
   Referrals:
   - Customer: {fileID: 11400000, guid: 38f136d1d8620e540b3bb7b2fb986655, type: 2}
     LoyaltyThreshold: 35
+  - Customer: {fileID: 11400000, guid: d0ffe1156a2343a4eb135abd6ba1f948, type: 2}
+    LoyaltyThreshold: 60
   ArcLines:
   - Ran past the Ministry fitness test by accident. They timed me. I had to pretend to fall over.
   - Someone left 'Born to Run' on my desk at the library. Nobody reads that. Am I being watched?

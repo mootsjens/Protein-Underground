@@ -409,11 +409,11 @@ namespace ProteinUnderground.Editor
 
         // ------------------------------------------------------------------ helpers
 
-        static ProductDefinition Product(string file) => AssetDatabase.LoadAssetAtPath<ProductDefinition>($"{k_Data}/{file}.asset");
+        internal static ProductDefinition Product(string file) => AssetDatabase.LoadAssetAtPath<ProductDefinition>($"{k_Data}/{file}.asset");
 
-        static CustomerDefinition Customer(string file) => AssetDatabase.LoadAssetAtPath<CustomerDefinition>($"{k_Data}/Customers/{file}.asset");
+        internal static CustomerDefinition Customer(string file) => AssetDatabase.LoadAssetAtPath<CustomerDefinition>($"{k_Data}/Customers/{file}.asset");
 
-        static CustomerDefinition Make(string file, string displayName, int colour, System.Action<CustomerDefinition> init)
+        internal static CustomerDefinition Make(string file, string displayName, int colour, System.Action<CustomerDefinition> init)
         {
             var customer = Customer(file);
             if (customer != null)
@@ -428,13 +428,13 @@ namespace ProteinUnderground.Editor
         }
 
         // A product listed twice is wanted twice as often. Skips what a half-built project doesn't have yet.
-        static void Wants(CustomerDefinition c, params ProductDefinition[] products)
+        internal static void Wants(CustomerDefinition c, params ProductDefinition[] products)
         {
             foreach (var product in products)
                 if (product != null) c.WantedProducts.Add(product);
         }
 
-        static void Orders(CustomerDefinition c, int min, int max, int budget, float paranoia, float haggle, float regimeLoyalty)
+        internal static void Orders(CustomerDefinition c, int min, int max, int budget, float paranoia, float haggle, float regimeLoyalty)
         {
             c.MinQuantity = min;
             c.MaxQuantity = max;
@@ -444,19 +444,19 @@ namespace ProteinUnderground.Editor
             c.RegimeLoyalty = regimeLoyalty;
         }
 
-        static void Home(CustomerDefinition c, string address, float x, float z)
+        internal static void Home(CustomerDefinition c, string address, float x, float z)
         {
             c.HomeAddress = address;
             c.HomePosition = new Vector3(x, 0f, z);
         }
 
-        static void Gift(CustomerDefinition c, ArcGift gift, int amount)
+        internal static void Gift(CustomerDefinition c, ArcGift gift, int amount)
         {
             c.ArcGift = gift;
             c.ArcGiftAmount = amount;
         }
 
-        static void Runner(CustomerDefinition c, float speed, float stealth, float honesty, int wage, int fee, float notice, float caughtHeat,
+        internal static void Runner(CustomerDefinition c, float speed, float stealth, float honesty, int wage, int fee, float notice, float caughtHeat,
             string quirk, string pitch)
         {
             c.RunnerSpeed = speed;

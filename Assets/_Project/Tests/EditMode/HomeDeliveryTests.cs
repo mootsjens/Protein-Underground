@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using ProteinUnderground.Sales;
 using UnityEditor;
@@ -50,14 +51,15 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
-        public void CustomersHaveDistinctResidentialAddresses()
+        public void CustomersHaveAHomeAndShareItWithAtMostOne()
         {
-            var seen = new System.Collections.Generic.HashSet<string>();
+            var seen = new Dictionary<string, int>();
             foreach (var guid in AssetDatabase.FindAssets("t:CustomerDefinition", new[] { "Assets/_Project/Data/Customers" }))
             {
                 var customer = AssetDatabase.LoadAssetAtPath<CustomerDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 Assert.IsTrue(SalesRules.DeliveryAvailable(customer.HomeAddress, true, true), customer.name);
-                Assert.IsTrue(seen.Add(customer.HomeAddress), customer.HomeAddress);
+                seen[customer.HomeAddress] = seen.GetValueOrDefault(customer.HomeAddress) + 1;
+                Assert.LessOrEqual(seen[customer.HomeAddress], 2, customer.HomeAddress); // the step and the door frame have room for two
             }
             Assert.IsNotEmpty(seen);
         }

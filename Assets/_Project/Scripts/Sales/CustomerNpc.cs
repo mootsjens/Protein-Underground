@@ -21,6 +21,7 @@ namespace ProteinUnderground.Sales
         const float k_WalkSpeed = 2.8f;
         const float k_IdleSpeed = 1.1f;
         const float k_IdleRadius = 3f;
+        const float k_FarFromHome = 40f;
 
         static readonly Dictionary<int, CustomerNpc> s_ByCustomer = new Dictionary<int, CustomerNpc>();
 
@@ -64,6 +65,29 @@ namespace ProteinUnderground.Sales
             }
         }
 
+        /// <summary>Host: where they spend their free time right now.</summary>
+        internal Vector3 Hangout
+        {
+            get
+            {
+                var director = SalesDirector.Instance;
+                return director != null && Definition != null ? director.HangoutOf(m_CustomerIndex) : transform.position;
+            }
+        }
+
+        /// <summary>Host: while the gate to their area is closed, nobody may stand on the wrong side of it (a new game, or an older save).</summary>
+        void ServerKeepToSide(CustomerDefinition definition)
+        {
+            if (World.TownAreas.IsOpen(definition.Area) || !SalesDirector.Instance)
+                return;
+            var known = SalesDirector.Instance.GetCustomerState(m_CustomerIndex).Known;
+            var inside = World.TownAreas.At(transform.position) == definition.Area;
+            if (inside != known) // strangers inside, friends outside
+                return;
+            if (NavMesh.SamplePosition(Hangout, out var hit, 4f, NavMesh.AllAreas))
+                m_Agent.Warp(hit.position);
+        }
+
         void Awake() => m_Agent = GetComponent<NavMeshAgent>();
 
         void Start()
@@ -96,7 +120,7 @@ namespace ProteinUnderground.Sales
             {
                 ResetGym();
                 m_Agent.speed = k_IdleSpeed;
-                var home = Definition != null ? Definition.HomePosition : transform.position;
+                var home = Hangout;
                 if (NavMesh.SamplePosition(home, out var hit, 4f, NavMesh.AllAreas))
                     m_Agent.Warp(hit.position);
             }
@@ -129,6 +153,8 @@ namespace ProteinUnderground.Sales
             var definition = Definition;
             if (director == null || state == null || !state.IsSpawned || definition == null || !m_Agent.isOnNavMesh)
                 return;
+
+            ServerKeepToSide(definition);
 
             // 0.1.9: a customer who works for the crew is walked by the runner director instead.
             if (Runners.RunnerDirector.ServerDrive(this, m_Agent))
@@ -179,7 +205,7 @@ namespace ProteinUnderground.Sales
                         director.ServerReportSpooked(m_CustomerIndex, order.Id, m_SpookedUntil);
                     }
                     LeaveMeeting();
-                    SetDestination(definition.HomePosition);
+                    SetDestination(Hangout);
                 }
                 return;
             }
@@ -187,7 +213,7 @@ namespace ProteinUnderground.Sales
             LeaveMeeting();
             if (ServerSnitchTick() || ServerGymTrip(director, now))
                 return;
-            Idle(definition.HomePosition);
+            Idle(Hangout);
         }
 
         void LeaveMeeting()
@@ -207,8 +233,11 @@ namespace ProteinUnderground.Sales
         void Idle(Vector3 home)
         {
             m_Agent.speed = k_IdleSpeed;
-            if (FlatDistance(transform.position, home) > k_IdleRadius * 2f)
+            var away = FlatDistance(transform.position, home);
+            if (away > k_IdleRadius * 2f)
             {
+                if (away > k_FarFromHome)
+                    m_Agent.speed = k_WalkSpeed; // a long way back: no strolling
                 SetDestination(home);
                 return;
             }

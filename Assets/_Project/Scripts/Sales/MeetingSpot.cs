@@ -11,6 +11,9 @@ namespace ProteinUnderground.Sales
         public bool Available => (!requiresMapleHeights || Progress.ProgressDirector.MapleHeightsOpen)
             && (!requiresCrownPark || Progress.ProgressDirector.CrownParkOpen);
 
+        public World.TownArea Area => requiresCrownPark ? World.TownArea.CrownPark
+            : requiresMapleHeights ? World.TownArea.MapleHeights : World.TownArea.Burrows;
+
         public string DisplayName => m_DisplayName;
 
         void OnDrawGizmos()

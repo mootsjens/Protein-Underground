@@ -30,11 +30,15 @@ MonoBehaviour:
   HaggleTolerance: 0.2
   RegimeLoyalty: 0.7
   HomePosition: {x: -45, y: 0, z: 20}
+  Area: 0
+  AreaHangout: {x: 0, y: 0, z: 0}
   HomeAddress: 1 Crown Avenue
   KnownAtStart: 0
   Referrals:
   - Customer: {fileID: 11400000, guid: c97170142ba5d66489415d73709888a7, type: 2}
     LoyaltyThreshold: 40
+  - Customer: {fileID: 11400000, guid: 67a5897501c90e344a8e0c83a2e5c172, type: 2}
+    LoyaltyThreshold: 60
   ArcLines:
   - 'Between us: the Ministry counts every egg in the evidence room. I count them too. Lovingly.'
   - 'I''ve entered the secret bodybuilding show at the old ice rink. Category: Tired Public Servant. I need to bulk.'

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Barnaby
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: barnaby
+  DisplayName: Barnaby Goldsworth III
+  Bio: Heir to the Goldsworth tofu fortune. Hates tofu. Came to Viktor's for a weekend, four years ago. Has never carried anything himself and is keen to start.
+  Color: {r: 0.47843137, g: 0.30980393, b: 0.7529412, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+  - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+  MinQuantity: 3
+  MaxQuantity: 5
+  BudgetPerOrder: 150
+  Paranoia: 0.2
+  HaggleTolerance: 0.85
+  RegimeLoyalty: 0.2
+  HomePosition: {x: -6, y: 0, z: -25}
+  Area: 2
+  AreaHangout: {x: 33.5, y: 0, z: 120.3}
+  HomeAddress: 3 Crown Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - went to see the tofu factory i own. nobody there has eaten lunch in a year. i asked what they'd like. they looked at the door first.
+  - started a canteen at the factory. i made the eggs myself. it took nine tries. somebody shook my hand. nobody's ever done that without wanting the coat.
+  - Father cut me off. sold the third-best coat. the canteen stays open and you're the supplier. here's the first payment. earned it. weird feeling. good weird.
+  ArcGift: 1
+  ArcGiftAmount: 180
+  SizeLines:
+  - carried my own suitcase today. it was empty but STILL.
+  - the coat doesn't close anymore. the coat was the whole point of me. i think i'm fine??
+  - Viktor asked ME to spot HIM. i had to go and sit in the garden for a bit.
+  OrderLines:
+  - yo it's the Third. {amount}. ${price}, money's no object, it's Father's. {spot}, {time}
+  - need {amount} for the look. ${price}. {spot}, {time}. i'll be the coat
+  SpecialLines:
+  - Father's visiting. he must NOT see arms like these on a tofu man. unless they're HUGE. {amount}, ${price}. {spot}, {time}. ${bonus} if you're quick
+  - yacht party. no sea, no yacht, still going. {amount}. ${price} plus ${bonus} if it's there before the ice melts. {spot}, {time}
+  IntroLine: '{referrer} says I''m to stop drinking his shakes and get my own dealer. so. hi. do you take cufflinks'
+  ThanksLine: legend. putting you in the will. it's a small will. it's mostly coats.
+  AnnoyedLine: i waited OUTSIDE. where the weather is.
+  LateLine: late, but like, fashionably? no. just late.
+  SpookedLine: someone's looking and it's not at the coat. i'm out.
+  CanRun: 1
+  RunnerSpeed: 0.6
+  RunnerStealth: 0.15
+  RunnerHonesty: 0.35
+  RunnerWage: 40
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1.3
+  RunnerCaughtHeatMultiplier: 1.8
+  RunnerPitch: so what if i, like, WORKED. is that a thing people do. i'd be so good. i've got pockets.
+  RunnerQuirk: Very quick, very purple. Has never understood that money belongs to people.

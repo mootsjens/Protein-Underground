@@ -222,10 +222,13 @@ namespace ProteinUnderground.Sales
             return false;
         }
 
-        /// <summary>Head home on acceptance to allow for the walk across town. Street meetings keep their shorter lead time.</summary>
-        public static bool CustomerShouldBeAtMeeting(in Order order, double now, SalesSettings s) =>
+        /// <summary>How long before a street meeting they set off, in hours: long enough for the walk.</summary>
+        public static float TravelLead(float metres, SalesSettings s) => Math.Max(s.TravelLeadHours, metres / Math.Max(1f, s.WalkMetresPerHour));
+
+        /// <summary>Head home on acceptance to allow for the walk across town. Street meetings start later, by the distance.</summary>
+        public static bool CustomerShouldBeAtMeeting(in Order order, double now, SalesSettings s, float metres = 0f) =>
             order.State == OrderState.Accepted
-            && (order.IsDelivery || now >= order.WindowStart - Hours(s.TravelLeadHours))
+            && (order.IsDelivery || now >= order.WindowStart - Hours(TravelLead(metres, s)))
             && now <= order.WindowEnd + Hours(s.LateGraceHours);
 
         // ---------------------------------------------------------------- deals
@@ -378,8 +381,9 @@ namespace ProteinUnderground.Sales
 
         // ---------------------------------------------------------------- referrals
 
-        /// <summary>Indices of this customer's referrals that the loyalty now unlocks and that were not given yet.</summary>
-        public static List<int> NewReferrals(CustomerDefinition customer, int loyalty, int givenMask)
+        /// <summary>Indices of this customer's referrals that the loyalty now unlocks and that were not given yet. One to somebody
+        /// <paramref name="reachable"/> rules out stays open for later.</summary>
+        public static List<int> NewReferrals(CustomerDefinition customer, int loyalty, int givenMask, Func<CustomerDefinition, bool> reachable = null)
         {
             var result = new List<int>();
             if (customer == null)
@@ -387,7 +391,8 @@ namespace ProteinUnderground.Sales
             for (var i = 0; i < customer.Referrals.Count && i < 31; i++)
             {
                 var referral = customer.Referrals[i];
-                if (referral.Customer != null && (givenMask & (1 << i)) == 0 && loyalty >= referral.LoyaltyThreshold)
+                if (referral.Customer != null && (givenMask & (1 << i)) == 0 && loyalty >= referral.LoyaltyThreshold
+                    && (reachable == null || reachable(referral.Customer)))
                     result.Add(i);
             }
             return result;

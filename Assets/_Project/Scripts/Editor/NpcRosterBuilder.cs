@@ -10,6 +10,8 @@ using Eyes = ProteinUnderground.World.NpcAppearance.Eyes;
 using Outfit = ProteinUnderground.World.NpcAppearance.Outfit;
 using Hat = ProteinUnderground.World.NpcAppearance.Hat;
 using Glasses = ProteinUnderground.World.NpcAppearance.Eyewear;
+using Neck = ProteinUnderground.World.NpcAppearance.Neckwear;
+using Shoes = ProteinUnderground.World.NpcAppearance.Shoes;
 
 namespace ProteinUnderground.Editor
 {
@@ -61,6 +63,15 @@ namespace ProteinUnderground.Editor
                 npc.seated = false;
             }
             void Trousers(int colour) => npc.appearance.trousers = Colour(colour);
+            void Finery(int trousers, int accent, Neck neck, Shoes shoes, bool gloves=false, bool cane=false)
+            {
+                Trousers(trousers);
+                npc.appearance.accent = Colour(accent);
+                npc.appearance.neck = neck;
+                npc.appearance.shoes = shoes;
+                npc.appearance.gloves = gloves;
+                npc.appearance.cane = cane;
+            }
             switch (npc.name)
             {
                 case "Customer_brock": Style(92,Skin.Tan,Hair.SideSweep,Blond,Eyes.RaisedBrow,Outfit.Tank,0xF58C26,Beard.Goatee,height:1.05f); break;
@@ -71,15 +82,20 @@ namespace ProteinUnderground.Editor
                 case "Customer_gary": Style(58,Skin.Peach,Hair.Bald,Brown,Eyes.Suspicious,Outfit.Tee,0x33408C,Beard.Moustache,glasses:Glasses.Shades); break;
                 case "Customer_kevin": Style(12,Skin.Tan,Hair.SideSweep,Black,Eyes.RaisedBrow,Outfit.Hoodie,0x33BFB3,Beard.Goatee); break;
                 case "Customer_mildred": Style(18,Skin.Peach,Hair.TopKnot,Silver,Eyes.Bright,Outfit.Stripes,0xAB77D6,glasses:Glasses.RoundGlasses,height:.91f); break;
-                // The second wave. Trousers vary too: the shape test only looks at the parts, but the eye doesn't.
-                case "Customer_bernard": Style(48,Skin.Chestnut,Hair.Bald,Black,Eyes.RaisedBrow,Outfit.Tee,0xF7F3E8,Beard.Moustache,Hat.Chef); Trousers(0x2B2B33); break;
-                case "Customer_ingrid": Style(74,Skin.Peach,Hair.Curls,Silver,Eyes.Suspicious,Outfit.Tank,0xC93A2B,hat:Hat.Headband,height:1.08f); Trousers(0x1F2A5A); break;
-                case "Customer_otis": Style(40,Skin.Espresso,Hair.SideSweep,Silver,Eyes.WideBlue,Outfit.Hoodie,0xF2B632,Beard.FullBeard,Hat.Bucket); Trousers(0x5B6B3A); break;
-                case "Customer_bibi": Style(20,Skin.Espresso,Hair.TopKnot,0xFF4F9E,Eyes.Bright,Outfit.Stripes,0x33C1D6,hat:Hat.Headband,height:.98f); Trousers(0xF2EDE0); break;
-                case "Customer_viktor": Style(84,Skin.Tan,Hair.Bald,Black,Eyes.Suspicious,Outfit.Hoodie,0x2A2536,Beard.Goatee,glasses:Glasses.RoundGlasses,height:1.15f); Trousers(0x17171D); break;
-                case "Customer_mo": Style(16,Skin.Chestnut,Hair.Curls,Brown,Eyes.WideBlue,Outfit.Stripes,0xE23B3B,Beard.Goatee,Hat.Cap,height:.86f); Trousers(0xF4F0E6); break;
-                case "Customer_beatrix": Style(26,Skin.Peach,Hair.SideSweep,0xF1E3B4,Eyes.RaisedBrow,Outfit.Tank,0x7A1F45,glasses:Glasses.Shades,height:1.1f); Trousers(0x4A1730); break;
-                case "Customer_norman": Style(4,Skin.Tan,Hair.SideSweep,0x8F897E,Eyes.WideBlue,Outfit.Tee,0xB9C6D2,Beard.Moustache,glasses:Glasses.RoundGlasses,height:.95f); Trousers(0x6B6357); break;
+                // Maple Heights: the good clothes.
+                case "Customer_bernard": Style(48,Skin.Chestnut,Hair.Bald,Black,Eyes.RaisedBrow,Outfit.Blazer,0xF7F3E8,Beard.Handlebar,Hat.Chef); Finery(0x2B2B33,0xC23B32,Neck.Cravat,Shoes.Polished); break;
+                case "Customer_ingrid": Style(74,Skin.Peach,Hair.Curls,Silver,Eyes.Suspicious,Outfit.Polo,0xF2EDE0,hat:Hat.Headband,height:1.08f); Finery(0x1F2A5A,0xC93A2B,Neck.None,Shoes.Trainers); npc.appearance.shirt=Colour(0xE4574A); npc.appearance.accent=Colour(0xF2EDE0); break;
+                case "Customer_otis": Style(40,Skin.Espresso,Hair.SideSweep,Silver,Eyes.WideBlue,Outfit.Cardigan,0xF2B632,Beard.FullBeard,Hat.Bucket); Finery(0x5B6B3A,0x3E6B63,Neck.Tie,Shoes.Loafers); break;
+                case "Customer_bibi": Style(20,Skin.Espresso,Hair.Bob,0xFF4F9E,Eyes.Bright,Outfit.SunDress,0x33C1D6,glasses:Glasses.CatEye,height:.98f); Finery(0x5A3226,0xFFD23F,Neck.Pearls,Shoes.Pumps); break;
+                case "Customer_mo": Style(16,Skin.Chestnut,Hair.Curls,Brown,Eyes.WideBlue,Outfit.Waistcoat,0xE23B3B,Beard.Goatee,Hat.Cap,height:.86f); Finery(0xF4F0E6,0x2F6FD0,Neck.BowTie,Shoes.Polished); break;
+                case "Customer_norman": Style(4,Skin.Tan,Hair.SideSweep,0x8F897E,Eyes.WideBlue,Outfit.Blazer,0x6F8FAE,Beard.Moustache,glasses:Glasses.RoundGlasses,height:.95f); Finery(0x6B6357,0x7E3B4E,Neck.Tie,Shoes.Loafers); break;
+                // Crown Park: everything in the wardrobe at once.
+                case "Customer_viktor": Style(84,Skin.Tan,Hair.Bald,Black,Eyes.Suspicious,Outfit.DinnerJacket,0x2A2536,Beard.Goatee,glasses:Glasses.RoundGlasses,height:1.15f); Finery(0x17171D,0x8E1F3C,Neck.BowTie,Shoes.Polished,gloves:true); break;
+                case "Customer_beatrix": Style(26,Skin.Peach,Hair.Updo,0xF1E3B4,Eyes.RaisedBrow,Outfit.BallGown,0x8E2350,hat:Hat.Tiara,height:1.1f); Finery(0xE9C6B5,0xF0B93A,Neck.Pearls,Shoes.Pumps,gloves:true); break;
+                case "Customer_reginald": Style(34,Skin.Peach,Hair.SideSweep,0xE9E2D3,Eyes.RaisedBrow,Outfit.DinnerJacket,0x27463F,Beard.Handlebar,Hat.TopHat,Glasses.Monocle); Finery(0x3B3A44,0xE0A42E,Neck.Cravat,Shoes.Polished,gloves:true,cane:true); break;
+                case "Customer_odette": Style(44,Skin.Espresso,Hair.Waves,0x3A1420,Eyes.Bright,Outfit.BallGown,0x1F8A6B,height:1.04f); Finery(0x5A3226,0xF4C542,Neck.GoldChain,Shoes.Pumps); break;
+                case "Customer_barnaby": Style(8,Skin.Tan,Hair.SlickBack,Blond,Eyes.Suspicious,Outfit.FurCoat,0x7A4FC0,glasses:Glasses.Shades,height:1.06f); Finery(0xF2EDE0,0x231F2B,Neck.GoldChain,Shoes.Loafers); break;
+                case "Customer_contessa": Style(14,Skin.Chestnut,Hair.Updo,Silver,Eyes.Suspicious,Outfit.FurCoat,0xB23A3A,glasses:Glasses.CatEye,height:.92f); Finery(0x2B2B33,0xF2C14E,Neck.Pearls,Shoes.Pumps,cane:true); break;
                 case "Citizen_0": Style(22,Skin.Peach,Hair.Bald,Silver,Eyes.Suspicious,Outfit.Stripes,0x8CBF73,Beard.Moustache,glasses:Glasses.RoundGlasses); break;
                 case "Citizen_1": Style(82,Skin.Espresso,Hair.Curls,Black,Eyes.Bright,Outfit.Tank,0xEF714D,Beard.FullBeard); break;
                 case "Citizen_2": Style(17,Skin.Tan,Hair.Curls,Silver,Eyes.RaisedBrow,Outfit.Tee,0xCC99D9,glasses:Glasses.RoundGlasses,height:.94f); break;
@@ -90,6 +106,11 @@ namespace ProteinUnderground.Editor
                 case "Citizen_7": Style(36,Skin.Espresso,Hair.Bald,Silver,Eyes.Bright,Outfit.Tee,0x4D4D59,Beard.FullBeard); break;
                 case "Citizen_8": Style(8,Skin.Peach,Hair.Curls,Auburn,Eyes.WideBlue,Outfit.Tee,0xD95980,height:1.11f); break;
                 case "Citizen_9": Style(41,Skin.Tan,Hair.TopKnot,Blond,Eyes.RaisedBrow,Outfit.Tank,0xF2B333,glasses:Glasses.Shades); break;
+                // Strollers: two in Maple Heights, two in Crown Park.
+                case "Citizen_10": Style(19,Skin.Peach,Hair.SideSweep,Auburn,Eyes.RaisedBrow,Outfit.Cardigan,0x4F7F5E,Beard.Handlebar,Hat.FlatCap); Finery(0x8A6B4B,0xE8C07A,Neck.BowTie,Shoes.Loafers); break;
+                case "Citizen_11": Style(15,Skin.Chestnut,Hair.Waves,Black,Eyes.WideBlue,Outfit.SunDress,0xF6C9D8,hat:Hat.SunHat,height:1.02f); Finery(0xC98A6B,0x5C9E62,Neck.None,Shoes.Pumps); break;
+                case "Citizen_12": Style(22,Skin.Espresso,Hair.Curls,Silver,Eyes.Suspicious,Outfit.DinnerJacket,0x7C2430,Beard.Imperial,Hat.TopHat); Finery(0x26222C,0x2B2B33,Neck.BowTie,Shoes.Polished,cane:true); break;
+                case "Citizen_13": Style(12,Skin.Tan,Hair.Bob,0x2C2230,Eyes.Bright,Outfit.BallGown,0x3F6FD8,hat:Hat.Tiara,height:.97f); Finery(0xC98A6B,0xF4EFE4,Neck.Pearls,Shoes.Pumps,gloves:true); break;
                 case "CashierFern":
                     Style(24,Skin.Tan,Hair.Curls,Auburn,Eyes.Bright,Outfit.Tee,0x34725B);
                     npc.appearance.badge=A.Badge.NameTag;

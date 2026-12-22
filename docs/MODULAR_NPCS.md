@@ -7,9 +7,30 @@ Use **Protein Underground → Characters → Add Modular NPC** or select an exis
 * Adjust **Muscle** from 0 to 100. The presets use 0, 45 and 100. Height is independent.
 * **Shuffle face and clothes** keeps the build, hair colour, headwear, glasses and badge. Multi-select NPCs to generate different looks together.
 * **Hat** has a headband, a bucket hat and a chef's hat besides the cap and beanie. A headband leaves the hair showing.
+* **Finery** has bow ties, ties, cravats, pearls, gold chains, loafers, polished shoes, pumps, white gloves (evening gloves with bare arms) and a cane. **Accent** colours ties, hat bands, belts, sashes, the jumper over the shoulders, evening waistcoats, pumps and coloured glasses.
 * No two people in town may share the same parts (skin, hair, beard, clothes, hat and glasses), whatever their colours. `CastTests` checks the whole scene.
 * **Seated** fits the pose used by Nosy Nigel. Supply the chair separately.
 * New models are visual only. Add behaviour, navigation, interaction and networking to the root as needed. Existing Burrows NPCs keep those components.
+
+## The good wardrobe
+
+![The twelve people of Maple Heights and Crown Park](images/residents-lineup.png)
+
+| | Maple Heights | Crown Park |
+| --- | --- | --- |
+| **Clothes** | Blazer, Polo (jumper over the shoulders), Cardigan, Sun Dress, Waistcoat | Dinner Jacket (with tails), Ball Gown, Fur Coat |
+| **Hat** | Sun Hat, Flat Cap | Top Hat, Tiara |
+| **Hair** | Slick Back, Bob, Waves | Updo |
+| **Facial hair** | Handlebar | Imperial |
+| **Glasses** | Cat Eye | Monocle |
+
+Mix them as you like: every part works with every other, at any muscle and height. A tiara leaves the hair showing. Under a dress, **Trousers** is the colour of the legs.
+
+Jackets and jewellery are laid over the same rings as the shirt, so they grow with it. Skirts and coat tails follow both legs when somebody walks, sits or lies on the bench. The code is in `CharacterModel.Fancy.cs`. Scenes store the option numbers, so add new options at the end of their list. Players can't wear these yet: their save only has room for four of each part.
+
+## People of the later areas
+
+Set **Area** and **Area Hangout** on a customer to let them live in Maple Heights or Crown Park. Until the gate opens nobody introduces them, and the introduction arrives once it does. A customer the crew already knows from an older save waits at **Home Position** in the Burrows until then. **Protein Underground → Characters → Add Residents of the Later Areas** builds the people, strollers and meeting spots of both areas again after a scene rebuild.
 
 ![Brock at muscle levels 0, 25, 50, 75 and 100](images/npc-muscle.png)
 

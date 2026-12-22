@@ -154,8 +154,9 @@ namespace ProteinUnderground.Player
             model.m_Rig = Pivot(root.transform, "Rig", Vector3.zero);
             model.m_UpperBody = Pivot(model.m_Rig, "Upper body", Vector3.zero);
             if (npc.HasValue) model.Hair = npc.Value.hairColour;
-            model.BuildBody(look[Feature.Clothes], npc);
-            model.BuildHead(look, npc.HasValue && npc.Value.CoversHair);
+            model.m_HandColour = npc.HasValue && npc.Value.gloves ? Cream : model.m_Skin;
+            model.BuildBody(npc.HasValue ? (int)npc.Value.clothes : look[Feature.Clothes], npc);
+            model.BuildHead(look, npc);
             if (npc.HasValue) model.DressNpc(npc.Value);
             model.m_LastPosition = parent.position;
             return model;
@@ -358,33 +359,27 @@ namespace ProteinUnderground.Player
                 shirt = npc.Value.shirt;
                 pants = npc.Value.trousers;
             }
+            var sleeve = shirt;
+            var skirted = npc.HasValue && Bare(npc.Value.clothes);
+            if (npc.HasValue)
+            {
+                if (npc.Value.clothes == NpcAppearance.Outfit.Waistcoat) sleeve = Cream;
+                shirt = Undershirt(npc.Value);
+            }
             Shape(m_UpperBody, "Neck", m_Skin, new(.075f, 1.292f, .065f, maxW: 0.102f, maxD: 0.087f),
                 new(.049f, 1.343f, .046f, maxW: 0.083f, maxD: 0.076f),
                 new(.04f, 1.394f, .041f, maxW: 0.062f, maxD: 0.06f), new(.047f, 1.492f, .048f, maxW: 0.047f, maxD: 0.048f));
             m_ConstructingBody = true;
             m_ShirtColor = shirt;
-            var torso = Shape(m_UpperBody, "Shirt", shirt, new(.136f, .881f, .092f, maxW: 0.164f, maxD: 0.111f),
-                new(.134f, .91f, .092f, maxW: 0.158f, maxD: 0.11f),
-                new(.129f, .929f, .088f, .003f, maxW: 0.156f, maxD: 0.107f),
-                new(.133f, .942f, .093f, -.002f, maxW: 0.155f, maxD: 0.11f),
-                new(.12f, .968f, .082f, maxW: 0.146f, maxD: 0.102f),
-                new(.123f, .99f, .087f, .004f, maxW: 0.145f, maxD: 0.103f),
-                new(.113f, 1.047f, .078f, maxW: 0.144f, maxD: 0.103f),
-                new(.12f, 1.14f, .083f, maxW: 0.179f, maxD: 0.119f),
-                new(.128f, 1.18f, .088f, maxW: 0.204f, maxD: 0.122f),
-                new(.132f, 1.196f, .09f, maxW: 0.216f, maxD: 0.133f, chest: 0.019f),
-                new(.14f, 1.235f, .095f, maxW: 0.235f, maxD: 0.143f, chest: 0.031f),
-                new(.157f, 1.285f, .082f, maxW: 0.241f, maxD: 0.133f, rise: 0.008f, chest: 0.017f),
-                new(.145f, 1.321f, .069f, maxW: 0.21f, maxD: 0.109f, rise: 0.017f, chest: 0.005f),
-                new(.077f, 1.349f, .058f, maxW: 0.113f, maxD: 0.085f, rise: 0.025f),
-                new(.053f, 1.356f, .052f, maxW: 0.076f, maxD: 0.073f, rise: 0.025f));
+            var torso = Shape(m_UpperBody, "Shirt", shirt, Torso);
             var ribbing = outfit == 3 ? Denim : shirt * .84f;
+            if (npc.HasValue && npc.Value.clothes > NpcAppearance.Outfit.Stripes) ribbing = shirt * .96f;
             Shape(m_UpperBody, "Crew neck", ribbing, new(.078f, 1.343f, .062f, maxW: 0.112f, maxD: 0.091f, rise: 0.026f),
                 new(.076f, 1.35f, .061f, maxW: 0.103f, maxD: 0.087f, rise: 0.026f),
                 new(.055f, 1.36f, .053f, maxW: 0.078f, maxD: 0.075f, rise: 0.024f));
             Shape(m_UpperBody, "Shirt hem", ribbing, new(.137f, .876f, .094f, maxW: 0.166f, maxD: 0.113f),
                 new(.136f, .897f, .094f, maxW: 0.162f, maxD: 0.113f));
-            Shape(m_Rig, "Hips", pants, new(.018f, .774f, .012f, maxW: 0.019f, maxD: 0.017f),
+            Shape(m_Rig, "Hips", skirted ? sleeve : pants, new(.018f, .774f, .012f, maxW: 0.019f, maxD: 0.017f),
                 new(.088f, .798f, .036f, maxW: 0.109f, maxD: 0.055f),
                 new(.118f, .83f, .068f, maxW: 0.151f, maxD: 0.092f),
                 new(.14f, .865f, .085f, maxW: 0.174f, maxD: 0.108f),
@@ -414,14 +409,15 @@ namespace ProteinUnderground.Player
             {
                 var side = i * 2 - 1;
                 m_ConstructingBody = false;
-                BuildArm(i, side, outfit, shirt);
+                BuildArm(i, side, npc.HasValue ? Sleeves(npc.Value.clothes) : outfit, sleeve, outfit == 2,
+                npc.HasValue && npc.Value.clothes > NpcAppearance.Outfit.Stripes && Sleeves(npc.Value.clothes) == 2);
                 m_ConstructingBody = true;
-                BuildLeg(i, side, pants);
+                BuildLeg(i, side, pants, npc);
                 m_ConstructingBody = false;
             }
         }
 
-        void BuildArm(int index, int side, int outfit, Color shirt)
+        void BuildArm(int index, int side, int outfit, Color shirt, bool hood = false, bool tailored = false)
         {
             var arm = m_Arms[index] = Pivot(m_UpperBody, "Arm", new(side * .136f, 1.274f, 0));
             Fit(arm, new(side * .101f, .015f, 0));
@@ -467,10 +463,10 @@ namespace ProteinUnderground.Player
                 new(.046f, .032f, .057f, maxW: 0.081f, maxD: 0.089f, rise: 0.013f),
                     new(.028f, .048f, .036f, maxW: 0.052f, maxD: 0.064f, rise: 0.02f),
                 new(.004f, .055f, .008f, maxW: 0.008f, maxD: 0.018f, rise: 0.027f));
-                Shape(arm, "Sleeve hem", shirt * .87f, new(.056f, -.14f, .061f, maxW: 0.084f, maxD: 0.096f),
+                if (!tailored) Shape(arm, "Sleeve hem", shirt * .87f, new(.056f, -.14f, .061f, maxW: 0.084f, maxD: 0.096f),
                 new(.056f, -.121f, .061f, maxW: 0.084f, maxD: 0.096f));
             }
-            if (longSleeve && !m_ViewOnly)
+            if (hood && !m_ViewOnly)
                 Fit(Oval(m_UpperBody, "Drawstring", Cream, new(side * .03f, 1.271f, .086f), new(.008f, .134f, .01f), side * 6),
                     new(side * .014f, .013f, .064f));
 
@@ -482,11 +478,11 @@ namespace ProteinUnderground.Player
             if (m_ViewOnly && !longSleeve)
                 Fit(Oval(hand, "Wrist", m_Skin, Vector3.zero, Vector3.one*.046f), Vector3.zero, 1.1f, 1.1f);
             m_RestHands[index] = hand.localRotation;
-            Shape(hand, "Palm", m_Skin, new(.03f, -.076f, .014f, 0, .004f),
+            Shape(hand, "Palm", m_HandColour, new(.03f, -.076f, .014f, 0, .004f),
                 new(.036f, -.062f, .019f), new(.033f, -.036f, .021f),
                 new(.024f, -.012f, .021f), new(m_ViewOnly ? .016f : .021f, .01f, m_ViewOnly ? .016f : .021f));
             bool closeUp = m_ViewOnly && index == 1;
-            m_Thumbs[index] = closeUp ? Shape(hand, "Thumb", m_Skin,
+            m_Thumbs[index] = closeUp ? Shape(hand, "Thumb", m_HandColour,
                 new(.004f, -.095f, .005f, .038f, .036f),
                 new(.011f, -.089f, .011f, .039f, .034f),
                 new(.012f, -.074f, .012f, .039f, .029f),
@@ -494,7 +490,7 @@ namespace ProteinUnderground.Player
                 new(.015f, -.054f, .015f, .031f, .019f),
                 new(.017f, -.045f, .016f, .025f, .014f),
                 new(.011f, -.022f, .01f, .014f, .007f))
-                : Shape(hand, "Thumb", m_Skin, new(.004f, -.095f, .005f, side * .038f, .036f),
+                : Shape(hand, "Thumb", m_HandColour, new(.004f, -.095f, .005f, side * .038f, .036f),
                 new(.011f, -.089f, .011f, side * .039f, .034f),
                 new(.012f, -.067f, .013f, side * .039f, .026f),
                 new(.017f, -.045f, .016f, side * .025f, .014f),
@@ -503,7 +499,7 @@ namespace ProteinUnderground.Player
             {
                 var length = finger switch { 0 => .068f, 1 => .075f, 2 => .066f, _ => .051f };
                 var curl = .022f + finger * .003f;
-                var digit = closeUp && finger != 1 ? Shape(hand, "Finger", m_Skin,
+                var digit = closeUp && finger != 1 ? Shape(hand, "Finger", m_HandColour,
                     new(.004f, -length, .004f, 0, curl),
                     new(.0078f, -length+.005f, .008f, 0, curl-.004f),
                     new(.008f, -length*.8f, .0085f, 0, curl*.6f),
@@ -512,7 +508,7 @@ namespace ProteinUnderground.Player
                     new(.0086f, -length*.41f, .01f, 0, .004f),
                     new(.0087f, -length*.22f, .01f, 0, .002f),
                     new(.009f, 0, .012f))
-                    : Shape(hand, "Finger", m_Skin,
+                    : Shape(hand, "Finger", m_HandColour,
                     new(.004f, -length, .004f, 0, curl),
                     new(.008f, -length + .005f, .009f, 0, curl - .004f),
                     new(.009f, -length * .55f, .01f, 0, .007f),
@@ -522,12 +518,14 @@ namespace ProteinUnderground.Player
             }
         }
 
-        void BuildLeg(int index, int side, Color pants)
+        void BuildLeg(int index, int side, Color pants, NpcAppearance? npc)
         {
+            var dressed = npc.HasValue && npc.Value.clothes > NpcAppearance.Outfit.Stripes;
             var leg = m_Legs[index] = Pivot(m_Rig, "Leg", new(.064f * side, .847f, 0));
             Fit(leg, new(side * .024f, 0, 0));
             var knee = m_Knees[index] = Pivot(leg, "Knee", Vector3.down * Segment);
-            Shape(leg, knee, "Cargo trousers", pants,
+            if (dressed) DressLeg(leg, knee, Bare(npc.Value.clothes), pants);
+            else Shape(leg, knee, "Cargo trousers", pants,
                 new(.045f, -.715f, .047f, maxW: 0.046f, maxD: 0.048f),
                 new(.046f, -.684f, .047f, maxW: 0.048f, maxD: 0.05f),
                 new(.059f, -.676f, .06f, side * .003f, maxW: 0.061f, maxD: 0.062f),
@@ -544,17 +542,25 @@ namespace ProteinUnderground.Player
                 new(.073f, -.095f, .082f, maxW: 0.103f, maxD: 0.116f),
                 new(.073f, -.008f, .081f, maxW: 0.094f, maxD: 0.106f),
                 new(.059f, .049f, .068f, maxW: 0.078f, maxD: 0.086f));
-            Shape(knee, "Ankle cuff", pants * .84f, new(.046f, Segment - .725f, .048f), new(.048f, Segment - .69f, .049f));
-            var pocket = Pivot(leg, "Cargo pocket", new(side * .053f, -.218f, .044f));
-            Fit(pocket, new(side * .023f, 0, .026f));
-            pocket.localRotation = Quaternion.Euler(0, side * 43, -side * 4);
-            Shape(pocket, "Bellows", pants * .91f, new(.031f, -.094f, .013f), new(.046f, -.082f, .024f),
-                new(.048f, .06f, .026f), new(.043f, .077f, .021f));
-            Shape(pocket, "Flap", pants * 1.07f, new(.042f, .033f, .027f), new(.051f, .041f, .032f),
-                new(.052f, .078f, .028f), new(.047f, .084f, .021f));
+            if (!dressed)
+            {
+                Shape(knee, "Ankle cuff", pants * .84f, new(.046f, Segment - .725f, .048f), new(.048f, Segment - .69f, .049f));
+                var pocket = Pivot(leg, "Cargo pocket", new(side * .053f, -.218f, .044f));
+                Fit(pocket, new(side * .023f, 0, .026f));
+                pocket.localRotation = Quaternion.Euler(0, side * 43, -side * 4);
+                Shape(pocket, "Bellows", pants * .91f, new(.031f, -.094f, .013f), new(.046f, -.082f, .024f),
+                    new(.048f, .06f, .026f), new(.043f, .077f, .021f));
+                Shape(pocket, "Flap", pants * 1.07f, new(.042f, .033f, .027f), new(.051f, .041f, .032f),
+                    new(.052f, .078f, .028f), new(.047f, .084f, .021f));
+            }
             var ankle = m_Ankles[index] = Pivot(knee, "Ankle", Vector3.down * Segment);
             var foot = Pivot(ankle, "Trainer", new(0, 2 * Segment - .847f, .027f));
             foot.localRotation = Quaternion.Euler(0, side * 7, 0);
+            if (npc.HasValue && npc.Value.shoes != NpcAppearance.Shoes.Trainers)
+            {
+                BuildShoe(foot, npc.Value.shoes, npc.Value.accent);
+                return;
+            }
             var white = new Color(.94f, .925f, .89f);
             Shape(foot, "Rubber sole", white * .86f, new(.058f, 0, .116f), new(.064f, .009f, .123f),
                 new(.064f, .033f, .123f), new(.062f, .04f, .12f));
@@ -565,8 +571,9 @@ namespace ProteinUnderground.Player
                 Oval(foot, "Lace", Color.white, new(0, .088f + lace * .014f, .077f - lace * .015f), new(.077f, .01f, .012f));
         }
 
-        void BuildHead(CharacterLook look, bool covered)
+        void BuildHead(CharacterLook look, NpcAppearance? npc)
         {
+            var covered = npc.HasValue && npc.Value.CoversHair;
             m_Head = Pivot(m_UpperBody, "Head", new(0, 1.579f, 0));
             var eyes = look[Feature.Eyes];
             var cheek = eyes == 0 ? .113f : .102f;
@@ -577,7 +584,14 @@ namespace ProteinUnderground.Player
                 new(.114f, .092f, .112f), new(.101f, .126f, .097f),
                 new(.073f, .148f, .072f), new(.028f, .162f, .029f) };
             Shape(m_Head, "Face", m_Skin, face);
-            var beard = look[Feature.FacialHair];
+            var beard = npc.HasValue ? (int)npc.Value.facialHair : look[Feature.FacialHair];
+            if (beard > 3)
+            {
+                BuildFacialHair(face, 1);
+                if (beard == (int)NpcAppearance.Beard.Imperial) BuildFacialHair(face, 2);
+                FancyBeard((NpcAppearance.Beard)beard);
+                beard = 0;
+            }
             if (beard == 1 || beard == 3)
                 BuildFacialHair(face, 1);
             if (beard >= 2)
@@ -624,7 +638,7 @@ namespace ProteinUnderground.Player
             Shape(mouth, "Lip line", new Color(.19f,.095f,.065f), new(.001f, -.048f, .002f, -smile, -.008f),
                 new(.002f, -.029f, .003f, -.002f, .002f), new(.002f, 0, .003f, 0, .006f),
                 new(.002f, .029f, .003f, -.003f, .002f), new(.001f, .048f, .002f, -smile - .003f, -.008f));
-            BuildHair(look[Feature.Hair], covered);
+            BuildHair(npc.HasValue ? (int)npc.Value.hair : look[Feature.Hair], covered);
         }
 
         void BuildHair(int style, bool covered)
@@ -636,6 +650,7 @@ namespace ProteinUnderground.Player
                 for (var side = -1; side <= 1; side += 2)
                     Oval(m_Head, "Temple", Hair, new(.106f * side, .05f, .008f), new(.034f, .137f, .106f), side * -7);
             }
+            if (style > 3) FancyHair((NpcAppearance.Hair)style, covered);
             if (covered) return;
             if (style == 0)
             {

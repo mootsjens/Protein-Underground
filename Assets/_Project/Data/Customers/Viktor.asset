@@ -28,9 +28,13 @@ MonoBehaviour:
   HaggleTolerance: 0.15
   RegimeLoyalty: 0.15
   HomePosition: {x: -30, y: 0, z: 30}
+  Area: 2
+  AreaHangout: {x: 50, y: 0, z: 120.3}
   HomeAddress: 3 Crown Avenue
   KnownAtStart: 0
-  Referrals: []
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 27f962af19946d641b210368a2582ad3, type: 2}
+    LoyaltyThreshold: 45
   ArcLines:
   - Finished a scarf. It's for the juicer. It looked cold.
   - Turned away an inspector last night. Told him he wasn't on the list. He apologised.

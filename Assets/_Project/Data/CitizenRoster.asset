@@ -15,6 +15,7 @@ MonoBehaviour:
   Citizens:
   - DisplayName: Herbert Lentilson
     Color: {r: 0.55, g: 0.75, b: 0.45, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
     - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
@@ -22,6 +23,7 @@ MonoBehaviour:
     RegimeLoyalty: 0.85
   - DisplayName: Gym-Bro Kyle
     Color: {r: 0.95, g: 0.45, b: 0.3, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
@@ -33,6 +35,7 @@ MonoBehaviour:
     RegimeLoyalty: 0.05
   - DisplayName: Mrs Pumpernickel
     Color: {r: 0.8, g: 0.6, b: 0.85, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
     - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
@@ -40,6 +43,7 @@ MonoBehaviour:
     RegimeLoyalty: 0.35
   - DisplayName: Barista Juniper
     Color: {r: 0.6, g: 0.45, b: 0.3, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
     - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
@@ -47,11 +51,13 @@ MonoBehaviour:
     RegimeLoyalty: 0.2
   - DisplayName: Comrade Chad
     Color: {r: 0.4, g: 0.8, b: 0.6, a: 1}
+    Area: 0
     Likes: []
     Budget: 15
     RegimeLoyalty: 0.95
   - DisplayName: Doris from Accounts
     Color: {r: 0.9, g: 0.85, b: 0.5, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
     - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
@@ -59,6 +65,7 @@ MonoBehaviour:
     RegimeLoyalty: 0.4
   - DisplayName: Skater Dev
     Color: {r: 0.35, g: 0.55, b: 0.95, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
@@ -70,6 +77,7 @@ MonoBehaviour:
     RegimeLoyalty: 0.1
   - DisplayName: Pastor Quinn
     Color: {r: 0.3, g: 0.3, b: 0.35, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
     - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
@@ -77,6 +85,7 @@ MonoBehaviour:
     RegimeLoyalty: 0.55
   - DisplayName: Tiny Tim (6'5")
     Color: {r: 0.85, g: 0.35, b: 0.5, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
@@ -88,8 +97,41 @@ MonoBehaviour:
     RegimeLoyalty: 0.15
   - DisplayName: Influencer Saffron
     Color: {r: 0.95, g: 0.7, b: 0.2, a: 1}
+    Area: 0
     Likes:
     - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
     - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
     Budget: 40
     RegimeLoyalty: 0.6
+  - DisplayName: Percival Sprout
+    Color: {r: 0.30980393, g: 0.49803922, b: 0.36862746, a: 1}
+    Area: 1
+    Likes:
+    - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+    - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+    Budget: 45
+    RegimeLoyalty: 0.45
+  - DisplayName: Dahlia Greenwich
+    Color: {r: 0.9647059, g: 0.7882353, b: 0.84705883, a: 1}
+    Area: 1
+    Likes:
+    - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    Budget: 50
+    RegimeLoyalty: 0.3
+  - DisplayName: Lord Fennel
+    Color: {r: 0.4862745, g: 0.14117648, b: 0.1882353, a: 1}
+    Area: 2
+    Likes:
+    - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+    - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+    Budget: 80
+    RegimeLoyalty: 0.48
+  - DisplayName: Debutante Daisy
+    Color: {r: 0.24705882, g: 0.43529412, b: 0.84705883, a: 1}
+    Area: 2
+    Likes:
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+    Budget: 70
+    RegimeLoyalty: 0.2

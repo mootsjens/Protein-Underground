@@ -27,9 +27,13 @@ MonoBehaviour:
   HaggleTolerance: 0.1
   RegimeLoyalty: 0.35
   HomePosition: {x: 30, y: 0, z: 20}
+  Area: 2
+  AreaHangout: {x: 55, y: 0, z: 129.7}
   HomeAddress: 2 Crown Avenue
   KnownAtStart: 0
-  Referrals: []
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 4a42d28cd041d87438d32cd05f3c6c35, type: 2}
+    LoyaltyThreshold: 45
   ArcLines:
   - The Ministry came to inspect the pantry. One's cousin laid an egg during the tour. One said it was a stress ball.
   - The bridge set have noticed one's forearms. One has blamed the croquet.

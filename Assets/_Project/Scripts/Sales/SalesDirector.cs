@@ -36,6 +36,7 @@ namespace ProteinUnderground.Sales
         // Flexlist (0.1.19): the products the crew has put up for sale; customers only text about these.
         readonly NetworkVariable<int> m_Listed = new NetworkVariable<int>();
 
+        double m_NextIntroductionAt;
         double[] m_NextOrderAt = new double[0];
         float m_NextTick;
         bool m_StoryOrderSent; // Kevin has texted in this game (not saved: after a load he texts first again)
@@ -251,7 +252,8 @@ namespace ProteinUnderground.Sales
             for (var i = 0; i < m_Orders.Count; i++)
             {
                 var o = m_Orders[i];
-                if (o.CustomerIndex == customerIndex && SalesRules.CustomerShouldBeAtMeeting(o, now, m_Settings))
+                if (o.CustomerIndex == customerIndex && SalesRules.CustomerShouldBeAtMeeting(o, now, m_Settings,
+                        Vector3.Distance(HangoutOf(customerIndex), SpotPosition(o))))
                 {
                     order = o;
                     return true;
@@ -269,14 +271,34 @@ namespace ProteinUnderground.Sales
                 if (customer < 0) return -1;
                 if (m_Homes.TryGetValue(customer, out var home) && home.Available) return Order.DeliverySpot;
             }
+            var area = m_Roster.Get(customer)?.Area ?? World.TownArea.Burrows;
+            if (area != World.TownArea.Burrows && UnityEngine.Random.value < m_Settings.OwnAreaChance)
+            {
+                int nearby = RandomSpot(area);
+                if (nearby >= 0) return nearby;
+            }
+            return RandomSpot(null);
+        }
+
+        /// <summary>A meeting spot that can be reached now, in one area or anywhere. -1 if there is none.</summary>
+        int RandomSpot(World.TownArea? area)
+        {
+            bool Fits(MeetingSpot spot) => spot && spot.Available && (area == null || spot.Area == area);
             int count = 0;
             foreach (var spot in m_Spots)
-                if (spot && spot.Available) count++;
+                if (Fits(spot)) count++;
             if (count == 0) return -1;
             int choice = UnityEngine.Random.Range(0, count);
             for (int i = 0; i < m_Spots.Length; i++)
-                if (m_Spots[i] && m_Spots[i].Available && choice-- == 0) return i;
+                if (Fits(m_Spots[i]) && choice-- == 0) return i;
             return -1;
+        }
+
+        /// <summary>Where a customer spends their free time right now.</summary>
+        internal Vector3 HangoutOf(int customer)
+        {
+            var definition = m_Roster.Get(customer);
+            return definition == null ? Vector3.zero : definition.Hangout(GetCustomerState(customer).Known, World.TownAreas.IsOpen(definition.Area));
         }
 
         public Vector3 SpotPosition(in Order order)
@@ -285,7 +307,7 @@ namespace ProteinUnderground.Sales
             if (order.SpotIndex >= 0 && order.SpotIndex < m_Spots.Length && m_Spots[order.SpotIndex] != null)
                 return m_Spots[order.SpotIndex].transform.position;
             var customer = m_Roster.Get(order.CustomerIndex);
-            return customer != null ? customer.HomePosition : Vector3.zero;
+            return customer != null ? HangoutOf(order.CustomerIndex) : Vector3.zero;
         }
 
         public string SpotName(in Order order)
@@ -465,6 +487,7 @@ namespace ProteinUnderground.Sales
             m_Memories.Clear();
             m_LastGrowthTick = double.NaN;
             m_NextSpecialAt = now;
+            m_NextIntroductionAt = 0;
             m_ListPrices.Clear();
             m_Listed.Value = 0; // a new crew has nothing up for sale yet
             m_StoryOrderSent = false;
@@ -527,6 +550,7 @@ namespace ProteinUnderground.Sales
             if (!SalesRules.IsOrderingHour(now, m_Settings))
                 return;
 
+            ServerWaitingIntroductions(now);
             ServerTickDust(now);
             ServerTickSpecial(now);
 
@@ -626,9 +650,39 @@ namespace ProteinUnderground.Sales
             state.Loyalty = SalesRules.ApplyLoyalty(state.Loyalty, DustRules.Loyalty(delta, state.Hook, m_Settings));
 
             // Happy customers pass your number on.
-            var customer = m_Roster.Get(customerIndex);
-            foreach (var referralIndex in SalesRules.NewReferrals(customer, state.Loyalty, state.ReferralsGiven))
+            ServerGiveReferrals(customerIndex, ref state);
+            ServerCheckStory(customerIndex, ref state);
+            m_CustomerStates[customerIndex] = state;
+        }
+
+        /// <summary>Nobody sends you to somebody behind a closed gate: that introduction waits.</summary>
+        static bool CanIntroduce(CustomerDefinition customer) => World.TownAreas.IsOpen(customer.Area);
+
+        /// <summary>Host: a gate has opened (or an older save is loaded), so introductions that waited come in, one at a time.</summary>
+        void ServerWaitingIntroductions(double now)
+        {
+            if (now < m_NextIntroductionAt)
+                return;
+            for (var i = 0; i < m_CustomerStates.Count; i++)
             {
+                var state = m_CustomerStates[i];
+                if (!state.Known || !ServerGiveReferrals(i, ref state, true))
+                    continue;
+                m_CustomerStates[i] = state;
+                m_NextIntroductionAt = now + SalesRules.Hours(m_Settings.WaitingIntroductionHours);
+                return;
+            }
+        }
+
+        /// <summary>Host: everybody this customer now introduces, or just the first who lives in a later area. True if anybody was new.</summary>
+        bool ServerGiveReferrals(int customerIndex, ref CustomerState state, bool waiting = false)
+        {
+            var customer = m_Roster.Get(customerIndex);
+            var introduced = false;
+            foreach (var referralIndex in SalesRules.NewReferrals(customer, state.Loyalty, state.ReferralsGiven, CanIntroduce))
+            {
+                if (waiting && customer.Referrals[referralIndex].Customer.Area == World.TownArea.Burrows)
+                    continue;
                 state.ReferralsGiven |= 1 << referralIndex;
                 var newIndex = m_Roster.IndexOf(customer.Referrals[referralIndex].Customer);
                 if (newIndex < 0 || m_CustomerStates[newIndex].Known)
@@ -639,10 +693,11 @@ namespace ProteinUnderground.Sales
                 var now = GameState.Instance != null ? GameState.Instance.Now : 0;
                 m_NextOrderAt[newIndex] = now + SalesRules.Hours(m_Settings.ReferralFirstOrderHours);
                 ServerAddMessage(newIndex, MessageKind.Referral, 0, customerIndex);
+                introduced = true;
+                if (waiting)
+                    break;
             }
-
-            ServerCheckStory(customerIndex, ref state);
-            m_CustomerStates[customerIndex] = state;
+            return introduced;
         }
 
         /// <summary>Host: their story moves on when they trust you enough and have grown enough on your product (0.1.34), and
@@ -886,7 +941,7 @@ namespace ProteinUnderground.Sales
             var unknown = new List<int>();
             for (var i = 0; i < m_CustomerStates.Count; i++)
             {
-                if (!m_CustomerStates[i].Known)
+                if (!m_CustomerStates[i].Known && CanIntroduce(m_Roster.Get(i)))
                     unknown.Add(i);
             }
             if (unknown.Count > 0)

@@ -75,6 +75,7 @@ namespace ProteinUnderground.Player
                 if (!canopy) canopy = BuildProp(true);
                 Grip(0,new(-.27f,1.17f,.18f),canopy,0);
             }
+            CarryCane();
             if (drinking)
             {
                 if (!cup) cup = BuildProp(false);
