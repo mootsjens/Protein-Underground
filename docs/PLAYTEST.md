@@ -42,6 +42,7 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 | Emote | Hold C, hover a pose and release C. Release in the centre or press Esc to cancel. | — |
 | Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash, wage tin | E | X / Square |
 | Eat or drink one of your own goods | F | D-pad up |
+| Throw the banned food in your hand | G | RB / R1 |
 | Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
 | Burner phone (texts, map, contacts, decrees, rank, crew) | Tab | View / Select |
 | Phone straight to the map | M | - |
