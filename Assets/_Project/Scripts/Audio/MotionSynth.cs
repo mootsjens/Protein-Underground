@@ -2,7 +2,7 @@ using System;
 
 namespace ProteinUnderground.Audio
 {
-    public enum MotionSound { Asphalt, Grass, Gravel, Wood, Concrete, Splash, Cloth, Breath, Landing }
+    public enum MotionSound { Asphalt, Grass, Gravel, Wood, Concrete, Splash, Cloth, Breath, Landing, Quack, Cluck, Crow }
 
     // Short original mono samples. Bake once per variation, never synthesize on the mixer thread.
     public static class MotionSynth
@@ -14,7 +14,8 @@ namespace ProteinUnderground.Audio
         {
             var random = new Random(701 + (int)sound*37 + variant);
             float Rand() => (float)random.NextDouble();
-            float length = sound == MotionSound.Breath ? 1.18f : sound == MotionSound.Landing ? .46f : .34f;
+            float length = sound == MotionSound.Breath ? 1.18f : sound == MotionSound.Landing ? .46f :
+                sound == MotionSound.Crow ? 1.75f : sound == MotionSound.Quack ? .5f : .34f;
             var samples = new float[(int)(Rate*length)];
             float body = 0, mid = 0, air = 0, slow = 0;
             float tune = .93f+.14f*Rand(), delay = .068f+.04f*Rand();
@@ -70,6 +71,11 @@ namespace ProteinUnderground.Audio
                         v = sole*.67f + (stones ? high*.31f+.30f*mid : mid*.24f+.08f*high)*(.12f+grit)
                             *MathF.Exp(-7*t)*(.46f+toe);
                         break;
+                    case MotionSound.Quack:
+                    case MotionSound.Cluck:
+                    case MotionSound.Crow:
+                        v = Bird(sound,t,variant,tune,ref phase)*(1+.35f*mid);
+                        break;
                     case MotionSound.Landing:
                         v = (slow*1.1f+low*.31f+.073f*MathF.Sin(Tau*t*tune*(91-74*t)))*MathF.Exp(-14*t);
                         break;
@@ -83,6 +89,52 @@ namespace ProteinUnderground.Audio
                 samples[i] = v*MathF.Min(1,t*165)*MathF.Min(1,(samples.Length-i-1)/220f);
             }
             return samples;
+        }
+
+        // Every syllable is a buzzy tone sliding in pitch, coloured by a fixed "beak" resonance.
+        static float Bird(MotionSound sound, float t, int variant, float tune, ref float phase)
+        {
+            float note = 0, loud = 0, beak = 1250;
+            void Say(float start, float length, float from, float to, float level)
+            {
+                float x = (t-start)/length;
+                if (x < 0 || x >= 1) return;
+                note = from+(to-from)*x;
+                loud = level*MathF.Min(1,x*7)*MathF.Min(1,(1-x)*3.2f);
+            }
+            if (sound == MotionSound.Quack)
+            {
+                Say(0,.2f,330,225,1);
+                if (variant > 0) Say(.24f,.17f,300,205,.75f);
+            }
+            else if (sound == MotionSound.Cluck)
+            {
+                beak = 950;
+                Say(0,.07f,390,290,.8f);
+                Say(.12f,variant == 2 ? .17f : .08f,variant == 2 ? 430 : 400,variant == 2 ? 610 : 300,1);
+                if (variant == 1) Say(.24f,.08f,380,280,.7f);
+            }
+            else
+            {
+                beak = 1900;
+                Say(0,.17f,520,690,.8f);
+                Say(.2f,.13f,700,640,.75f);
+                Say(.36f,.24f,700,900,.95f);
+                Say(.63f,.42f,940,900,1);
+                Say(1.05f,.6f,900,430,.85f);
+            }
+            if (loud <= 0) return 0;
+            note *= tune;
+            phase += Tau*note/Rate;
+            float v = 0, total = 0;
+            for (int k=1; k<=9 && k*note < Rate*.45f; k++)
+            {
+                float near = (k*note-beak)/(beak*.42f);
+                float weight = .16f/k+MathF.Exp(-near*near);
+                v += weight*MathF.Sin(k*phase);
+                total += weight;
+            }
+            return .62f*loud*v/total;
         }
     }
 }

@@ -97,6 +97,14 @@ namespace ProteinUnderground.Player
             if (!Physics.Raycast(foot+Vector3.up*.3f,Vector3.down,out var hit,.65f,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) return;
             var point = hit.point;
+            float depth = WillowPond.Depth(point);
+            if (depth > .03f)
+            {
+                float splash = (.45f+.3f*pace+.12f*Mathf.Clamp01(physique)+.4f*landing)*(m_Crouching.Value ? .5f : 1);
+                WillowPond.Ripple(point,.7f+.6f*landing);
+                GameAudio.Instance?.Motion(MotionSound.Splash,splash,1.08f-.2f*depth/WillowPond.Level,IsOwner ? (Vector3?)null : point);
+                return;
+            }
             var renderer = hit.collider.GetComponent<Renderer>();
             var material = renderer ? renderer.sharedMaterial : null;
             var surface = Footing.Surface(point,hit.collider.name,material ? material.name : string.Empty);

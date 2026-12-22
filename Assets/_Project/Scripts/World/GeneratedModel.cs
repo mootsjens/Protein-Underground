@@ -12,6 +12,8 @@ namespace ProteinUnderground.World
         protected Transform model;
         private protected FarmMesh m;
         private protected FarmMesh MeshAt(Transform parent) => new FarmMesh(parent, assets);
+        /// <summary>Released together with the model.</summary>
+        protected T Keep<T>(T asset) where T : Object { assets.Add(asset); return asset; }
         protected abstract string[] PlaceholderNames { get; }
         protected virtual float ModelScale => 1;
         protected abstract void Sculpt();

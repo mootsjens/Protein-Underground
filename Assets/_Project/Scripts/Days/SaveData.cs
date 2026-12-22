@@ -49,7 +49,8 @@ namespace ProteinUnderground.Days
         // (all its cash is dirty) and empty laundrette machines; both load as zero, so nothing needs converting.
         // Version 33: snitching needs a photo. Tips say what their photo shows and hold the picture, and each player keeps the
         // photos on their phone. Tips in older saves have no picture and still count.
-        public const int CurrentVersion = 33;
+        // Version 34: eggs in the henhouse and the ducks' nest: the first day each has eggs again. In older saves both are full.
+        public const int CurrentVersion = 34;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -61,6 +62,8 @@ namespace ProteinUnderground.Days
         public List<Economy.LaundryLoad> LaundryLoads = new List<Economy.LaundryLoad>();
         public int LaundryDay;
         public int LaundryWashedToday;
+        /// <summary>Version 34: the first day each nest has eggs again (<see cref="Economy.NestRules"/>).</summary>
+        public List<int> NestReady = new List<int>();
         public float DistrictHeat;
         public List<PlayerSave> Players = new List<PlayerSave>();
         public List<StackSave> Fridge = new List<StackSave>();

@@ -511,6 +511,8 @@ namespace ProteinUnderground.Days
                 Raids.RaidDirector.Instance.ServerCapture(data);
             if (LaundryDirector.Instance != null)
                 LaundryDirector.Instance.ServerCapture(data);
+            if (NestDirector.Instance != null)
+                NestDirector.Instance.ServerCapture(data);
             data.DemandSeed = m_DemandSeed;
 
             var disguises = DisguiseDirector.Instance;
@@ -696,6 +698,8 @@ namespace ProteinUnderground.Days
                     Raids.RaidDirector.Instance.ServerLoad(data);
                 if (LaundryDirector.Instance != null)
                     LaundryDirector.Instance.ServerLoad(data);
+                if (NestDirector.Instance != null)
+                    NestDirector.Instance.ServerLoad(data);
                 m_DemandSeed = data.DemandSeed; // 0 in older saves: a new one is drawn
                 m_TrendDay = 0;
 

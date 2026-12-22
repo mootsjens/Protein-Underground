@@ -149,6 +149,23 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: a real duck pond, and hens that lay
+
+**The pond in Willow Green** has real water now. You can't walk on it any more: climb over the bank and you're in up to your knees. You wade at half speed, you can't sprint, a bicycle nearly stops, and every step splashes and leaves rings. Officers who chase you in are slowed down too. Everyone else walks around it. There's a jetty on the south side if you want to stay dry.
+
+**The birds** are alive. Ducks swim, dive for food and lead their ducklings around. Edda's hens scratch and peck in front of the henhouse, and her rooster crows until 11:00. Run at them and they scatter. The hens go into the henhouse at dusk and the ducks sleep on the water.
+
+**Free eggs**, shared by the whole crew:
+
+| Where | How much | How often | The catch |
+|---|---|---|---|
+| The nest boxes on the side of Edda's henhouse | 1 dozen | every day | none, apart from the walk home |
+| The ducks' nest on the islet in the pond | 1 dozen | every second day | you have to wade in, the ducks raise the alarm, and it counts as illegal: anyone who would report you can take your photo |
+
+They are ordinary eggs. They need packing and go off like Edda's, and they don't count towards what she sells you in a day.
+
+**Please test:** does the water feel like water? Is wading too slow? Walk around the bank, jump in from the jetty and ride the bicycle through. Lead an officer into the pond. Is a dozen free eggs worth getting wet for, and did anyone photograph you? Are the birds funny or annoying, especially the rooster?
+
 ## New: dirty cash, clean NutriPay money and the laundrette
 
 The Ministry has banned paper cash as "unhygienic" (the **Cashless Wellness Act**). Legal shops now want NutriPay, the state card. Your HUD shows two balances: **dirty cash** in green and **clean NutriPay** in blue.
