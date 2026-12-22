@@ -11,7 +11,7 @@ namespace ProteinUnderground.Base
     public enum DoorStyle { Shutter, Sliding, Automatic, Hinged }
 
     // Built on each peer. The host supplies the target state, including occupancy and raid overrides.
-    public sealed class WorkingDoor : MonoBehaviour, IInteractable
+    public sealed class WorkingDoor : MonoBehaviour, IUsableWithFullHands
     {
         const int Ink = 0x243846, Cream = 0xFFF0C9, Brass = 0xF3AE40;
         static readonly Collider[] Nearby = new Collider[48];

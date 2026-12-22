@@ -65,6 +65,8 @@ namespace ProteinUnderground.Sales
                 return mark.Act;
             if (IsHandingOver(id))
                 return IllegalAct.Selling;
+            if (Heist.HeistDirector.Carrying(player))
+                return IllegalAct.StolenEvidence;
             if (DisguiseDirector.Instance != null && DisguiseDirector.Instance.IsWrapping(id))
                 return IllegalAct.Packing;
             if (Powder.BlendDirector.IsBlending(id))

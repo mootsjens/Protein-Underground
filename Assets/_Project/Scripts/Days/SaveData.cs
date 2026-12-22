@@ -50,7 +50,9 @@ namespace ProteinUnderground.Days
         // Version 33: snitching needs a photo. Tips say what their photo shows and hold the picture, and each player keeps the
         // photos on their phone. Tips in older saves have no picture and still count.
         // Version 34: eggs in the henhouse and the ducks' nest: the first day each has eggs again. In older saves both are full.
-        public const int CurrentVersion = 34;
+        // Version 35: the Evidence Room: whether the job is on, what's on its shelves, crates at home, and what the law has taken from
+        // the crew. Older saves have none of it, so Ron's first text about it is still to come.
+        public const int CurrentVersion = 35;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -64,6 +66,8 @@ namespace ProteinUnderground.Days
         public int LaundryWashedToday;
         /// <summary>Version 34: the first day each nest has eggs again (<see cref="Economy.NestRules"/>).</summary>
         public List<int> NestReady = new List<int>();
+        /// <summary>Version 35: the Evidence Room job (<see cref="Heist.HeistDirector"/>).</summary>
+        public Heist.HeistSave EvidenceRoom = new Heist.HeistSave();
         public float DistrictHeat;
         public List<PlayerSave> Players = new List<PlayerSave>();
         public List<StackSave> Fridge = new List<StackSave>();

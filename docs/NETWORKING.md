@@ -641,3 +641,19 @@ the view waits for the change before showing the next carton.
 - Birds, ripples and splashes are local. Every PC moves its own birds, so no rule may depend on where one is.
 - Wading speed is part of owner-authoritative movement (`WillowPond.Pace`). Officers use the same rule on the host.
 - `NestDirector` is a new NetworkBehaviour in the scene, so everyone needs the same build.
+
+## The Evidence Room (save version 35)
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Whether the job is on, open doors and empty crates left (`HeistDirector`) | Host | `DoorRpc`, `VentRpc`, `EmptyCrateRpc` |
+| The shelves (`m_Lots`) | Host | `GrabRpc(spot)`: the host decides how much goes in the crate |
+| The crates (`m_Crates`): who holds each, or where it stands, its weight and units | Host | `PickUpRpc`, `PutDownRpc`, `UnpackRpc` |
+
+- Only the host knows what's in a crate. A refused request is answered to the sender only.
+- Crates aren't network objects. Every PC draws them from the list, in the holder's arms or on the ground.
+- Walking speed with a crate is part of owner-authoritative movement (`HeistDirector.PaceOf`), like wading. How much fits is decided by the host (`HeistRules`).
+- The room, its colliders and its doors are generated on every PC (`EvidenceRoom`). A closed door carves the navmesh, so officers can only follow you in once it's open.
+- `DayDirector.IsSafe` doesn't protect anyone in the Detention Wing after curfew while the job is on.
+- Officer Radish, the night guard, is only on duty then. `OfficerNpc.ServerInvestigate` sends patrolling officers to a noise.
+- `HeistDirector` and Officer Radish are new in the scene, so everyone needs the same build.

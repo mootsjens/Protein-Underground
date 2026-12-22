@@ -106,6 +106,11 @@ namespace ProteinUnderground.Interaction
                     muscle.TryRep();
                 return;
             }
+            if (rider && rider.HandsFull)
+            {
+                WithCrate(blocked);
+                return;
+            }
             m_Target = blocked ? null : FindTarget();
             m_Furniture = blocked || m_Hit == null ? null : m_Hit.GetComponentInParent<Base.Furniture>();
             if (m_Furniture != null && !m_Furniture.Movable)
@@ -155,6 +160,27 @@ namespace ProteinUnderground.Interaction
                 m_Pressing = null;
                 m_Target?.Interact();
             }
+        }
+
+        /// <summary>With a Ministry crate in both arms: doors, shelves and other crates still work, and Q puts the top crate down.</summary>
+        void WithCrate(bool blocked)
+        {
+            m_Furniture = null;
+            m_Pressing = null;
+            m_Target = blocked ? null : FindTarget() as IUsableWithFullHands;
+            if (blocked)
+            {
+                CurrentPrompt = string.Empty;
+                return;
+            }
+            var prompt = $"{Heist.HeistDirector.CarryStatus()}\n[{(UsingGamepad() ? "Y" : "Q")}] Put down the crate";
+            CurrentPrompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}\n{prompt}" : prompt;
+            if (UI.PanelState.IsOpen || m_InteractAction == null)
+                return;
+            if (m_SecondAction.WasPressedThisFrame())
+                Heist.HeistDirector.Instance.RequestPutDown();
+            else if (m_Target != null && m_InteractAction.WasPressedThisFrame())
+                m_Target.Interact();
         }
 
         IInteractable FindTarget()

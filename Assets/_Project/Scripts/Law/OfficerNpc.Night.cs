@@ -1,0 +1,72 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ProteinUnderground.Law
+{
+    /// <summary>The Evidence Room job: a night guard who is only on duty while the job is on, and officers who go and look at a noise.</summary>
+    public partial class OfficerNpc
+    {
+        const float k_LookSeconds = 7f, k_NoiseForgottenAfter = 40f;
+
+        [Tooltip("Guards the Detention Wing after curfew while there's an Evidence Room job.")]
+        [SerializeField] bool m_NightGuard;
+
+        Vector3 m_Noise;
+        float m_NoiseUntil, m_LookUntil, m_LookYaw;
+
+        /// <summary>Not on the street by default: waits at the station until called on duty.</summary>
+        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard;
+
+        /// <summary>Host: they heard something. A patrolling officer runs over, looks around and goes back to the round.</summary>
+        public void ServerInvestigate(Vector3 noise)
+        {
+            if (!IsServer || Mode != OfficerMode.Patrol)
+                return;
+            ReleasePatrol();
+            m_CoffeeUntil.Value = 0;
+            m_Noise = noise;
+            m_NoiseUntil = Time.time + k_NoiseForgottenAfter;
+            m_LookUntil = 0f;
+        }
+
+        /// <summary>Host: on the way to a noise, or looking around there.</summary>
+        bool Investigate()
+        {
+            if (Time.time >= m_NoiseUntil)
+                return false;
+            if (m_LookUntil <= 0f)
+            {
+                if (FlatDistance(transform.position, m_Noise) > 2.5f)
+                {
+                    if (Settings != null)
+                        m_Agent.speed = Settings.ChaseSpeed;
+                    GoTo(m_Noise);
+                    return true;
+                }
+                m_LookUntil = Time.time + k_LookSeconds;
+                m_LookYaw = transform.eulerAngles.y;
+                m_Agent.ResetPath();
+            }
+            if (Time.time >= m_LookUntil)
+            {
+                m_NoiseUntil = 0f;
+                return false;
+            }
+            var yaw = m_LookYaw + Mathf.Sin((m_LookUntil - Time.time) * 1.6f) * 110f;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), 37f);
+            return true;
+        }
+
+        /// <summary>Host: the doors are about to be locked around them.</summary>
+        public void ServerReturnToStation()
+        {
+            if (!IsServer || !m_Agent.enabled)
+                return;
+            if (Mode == OfficerMode.Chase)
+                StopChase();
+            m_NoiseUntil = 0f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(m_Station, out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas))
+                m_Agent.Warp(hit.position);
+        }
+    }
+}

@@ -108,6 +108,7 @@ namespace ProteinUnderground.Player
             {
                 hintUntil=0;
                 if (!HasBike) Hint($"Edda's bicycle • Buy from Edda and complete {Mathf.Min(Deliveries(),OrdersNeeded)}/{OrdersNeeded} orders");
+                else if (HandsFull) Hint("Not with a crate in your arms");
                 else if (Riding || AtRack || Nearby)
                 {
                     if(!Riding && (m_Crouching.Value || !m_Controller.isGrounded)) Hint("Stand on solid ground to ride");
@@ -130,7 +131,7 @@ namespace ProteinUnderground.Player
         {
             if(rpc.Receive.SenderClientId!=OwnerClientId || !HasBike) return;
             if(Riding) { Park(); return; }
-            if((riderHeat && riderHeat.IsBusy) || (riderMuscle && riderMuscle.IsTraining) || m_Crouching.Value) return;
+            if((riderHeat && riderHeat.IsBusy) || (riderMuscle && riderMuscle.IsTraining) || m_Crouching.Value || HandsFull) return;
             if(!Nearby) { if(AtRack) RackBike(); return; }
             m_Riding.Value=true;
             riderMuscle?.ServerApplyBackpackSlots();

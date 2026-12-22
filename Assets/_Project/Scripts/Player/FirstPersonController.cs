@@ -64,6 +64,9 @@ namespace ProteinUnderground.Player
         /// <summary>Sprinting, or cycling faster than walking pace, right now, on every peer.</summary>
         public bool IsHurrying => m_Hurrying.Value;
 
+        /// <summary>Ministry crates in both arms, on every peer: no sprinting, jumping, cycling, emotes or holding anything else.</summary>
+        internal bool HandsFull => Heist.HeistDirector.Carrying(this);
+
         CharacterController m_Controller;
         NetworkTransform m_NetworkTransform;
         PlayerIdentity m_Identity;
@@ -167,7 +170,7 @@ namespace ProteinUnderground.Player
             if (KnockedDown && SearchLocked && !m_Tackled) EndFall();
             var blocked = InputBlocked || SearchLocked || KnockedDown;
             UpdateEmote(blocked);
-            UpdateHeldSlot(blocked || Riding || TrainingLocked);
+            UpdateHeldSlot(blocked || Riding || TrainingLocked || HandsFull);
             int visual = CurrentVisual();
             if (m_HandVisual.Value != visual) m_HandVisual.Value = visual;
             UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
@@ -278,14 +281,16 @@ namespace ProteinUnderground.Player
             var crouched = m_Crouching.Value;
             // Nobody sprints up to their knees in a duck pond.
             var wading = World.WillowPond.Depth(transform.position);
-            var sprinting = wading < .1f && !blocked && !crouched && input.y > 0.1f && m_Sprint.IsPressed();
+            var sprinting = wading < .1f && !blocked && !crouched && !HandsFull && input.y > 0.1f && m_Sprint.IsPressed();
             var speed = crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed * SprintMultiplier : m_WalkSpeed;
             speed *= World.WillowPond.PaceFor(wading);
+            if (HandsFull)
+                speed *= Heist.HeistDirector.PaceOf(OwnerClientId);
             var hurrying = sprinting && grounded;
             if (m_Hurrying.Value != hurrying)
                 m_Hurrying.Value = hurrying;
 
-            if (!blocked && grounded && !crouched && m_Jump.WasPressedThisFrame())
+            if (!blocked && grounded && !crouched && !HandsFull && m_Jump.WasPressedThisFrame())
                 m_VerticalVelocity = Mathf.Sqrt(m_JumpHeight * -2f * m_Gravity);
             m_VerticalVelocity += m_Gravity * Time.deltaTime;
 
