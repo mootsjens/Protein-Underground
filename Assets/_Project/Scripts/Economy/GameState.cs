@@ -122,20 +122,31 @@ namespace ProteinUnderground.Economy
             return true;
         }
 
-        /// <summary>Server only. A legal price paid for by one player: as <see cref="TrySpendLegal(int, out LegalPayment)"/>, and any
-        /// cash used adds a little heat to that player (the shop has to report cash).</summary>
-        public bool TrySpendLegal(int amount, ulong payer)
+        public float CashRefusedHeat => m_Settings != null ? m_Settings.CashRefusedHeat : 50f;
+
+        /// <summary>Whether a legal shopkeeper will take cash from this player at all (not with the cops on their back).</summary>
+        public bool TakesCashFrom(Law.PlayerHeat player) => player == null || MoneyRules.TakesCash(player.Heat, CashRefusedHeat);
+
+        /// <summary>What this player can spend at a legal shop: all of it, or only the NutriPay money when the shopkeeper won't take their cash.</summary>
+        public int LegalPowerFor(Law.PlayerHeat player) => MoneyRules.LegalPower(Clean, Cash, CashSurcharge, TakesCashFrom(player));
+
+        /// <summary>Server only. A legal price paid for by one player: as <see cref="TrySpendLegal(int, out LegalPayment)"/>, but the
+        /// shopkeeper refuses cash from a player with too much heat, and any cash taken adds a little heat (the shop has to report it).</summary>
+        public LegalPayResult TrySpendLegal(int amount, ulong payer)
         {
-            if (!TrySpendLegal(amount, out var payment))
-                return false;
+            if (!IsServer || !MoneyRules.TryLegal(amount, m_Clean.Value, m_Cash.Value, CashSurcharge, out var payment))
+                return LegalPayResult.NotEnough;
+            var player = Law.HeatDirector.FindPlayer(payer);
+            if (payment.UsedCash && !TakesCashFrom(player))
+                return LegalPayResult.CashRefused;
+            TrySpendLegal(amount, out payment);
             if (payment.UsedCash)
             {
                 var heat = Law.HeatDirector.Instance;
-                var player = Law.HeatDirector.FindPlayer(payer);
                 if (heat != null && player != null)
                     heat.ServerAddHeat(player, MoneyRules.CashHeat(payment.Dirty, m_Settings != null ? m_Settings.CashPaymentHeat : 3f));
             }
-            return true;
+            return LegalPayResult.Ok;
         }
 
         /// <summary>Server only. A fine: the Ministry takes clean money first, then cash, never more than there is. Returns what it took.</summary>

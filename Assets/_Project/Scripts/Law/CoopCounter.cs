@@ -57,6 +57,7 @@ namespace ProteinUnderground.Law
                 PurchaseResult.NotEnoughMoney => s.NoCashLine,
                 PurchaseResult.BackpackFull => s.NoRoomLine,
                 PurchaseResult.TooFarAway => s.TooFarLine,
+                PurchaseResult.CashRefused => "Fern glances at the door. " + MoneyRules.CashRefusedLine,
                 _ => "Our system is down. It's a notebook. It fell on the floor.",
             });
         }

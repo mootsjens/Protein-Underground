@@ -134,7 +134,8 @@ The Ministry has banned paper cash as "unhygienic" (the **Cashless Wellness Act*
 
 - **Dirty cash** is what deals, dealers, runners and story gifts pay. Granny Edda, Dmitri, the Professor, Big Ron, bribes, posters, envelopes, the forged permit and Lookout Lenny still take it.
 - **Clean NutriPay** pays for the Green Leaf Co-op, everything at Bolt & Brick (furniture, decor, properties and gym conversions) and the Ministry: fines, bail and licence fees. Fines and bail take NutriPay first and then cash. Your gyms' membership dues come in clean.
-- **You can still pay a legal shop in cash.** It costs **50% more** and adds some heat to whoever pays (3, plus 1 for every $50 of cash). The co-op receipt tells you when that will happen. Bolt & Brick marks the black-market items "cash only".
+- **You can still pay a legal shop in cash, if they'll take it.** Cash costs **double** and adds some heat to whoever pays (3, plus 1 for every $50 of cash). The co-op receipt tells you when that will happen. Bolt & Brick marks the black-market items "cash only".
+- **Shopkeepers won't take cash from you at 50 heat or more:** "I can't take the chance. You've got the cops on your back." Your NutriPay card still works. This goes by the heat of the player who pays, so a cooler friend can pay instead.
 - **Suds & Duds**, on the corner of Main Street and South Street (it's on the map), is Wanda's laundrette. Press E on one of the 4 washing machines to put in up to $250 of dirty cash. Two game hours later, press E again to take it out as clean NutriPay money, less Wanda's 15%. The drum spins while it washes. Anyone in the crew can collect.
 - **The laundrette can only take so much.** After $600 in one day, every extra $20 washed adds a point of district heat. The prompt warns you first.
 - **Raids bag dirty cash.** A raid that finds some goods takes 15% of the crew's dirty cash, and one that finds a lot takes 30%. NutriPay money is on the record, so it's safe.

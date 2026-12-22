@@ -17,8 +17,16 @@ namespace ProteinUnderground.Economy
     /// and clean NutriPay money, which legal shops, property, licences and the Ministry take. Legal shops still take cash, at a
     /// surcharge and with a little heat, so a crew without clean money is never stuck.
     /// </summary>
+    public enum LegalPayResult { Ok, NotEnough, CashRefused }
+
     public static class MoneyRules
     {
+        /// <summary>A legal shopkeeper takes cash only from someone without the cops on their back.</summary>
+        public static bool TakesCash(float payerHeat, float refusedHeat) => payerHeat < refusedHeat;
+
+        /// <summary>What the shopkeeper says when they won't take the cash.</summary>
+        public const string CashRefusedLine = "\"I can't take the chance. You've got the cops on your back.\"";
+
         /// <summary>What it takes in dirty cash to cover this much of a legal price.</summary>
         public static int CashFor(int price, float surcharge) =>
             price <= 0 ? 0 : (int)Math.Ceiling(price * (1.0 + Math.Max(0f, surcharge)) - 1e-6);
@@ -26,6 +34,10 @@ namespace ProteinUnderground.Economy
         /// <summary>The most a crew can pay at a legal shop: all its clean money and its cash after the surcharge.</summary>
         public static int LegalPower(int clean, int dirty, float surcharge) =>
             Math.Max(0, clean) + (int)Math.Floor(Math.Max(0, dirty) / (1.0 + Math.Max(0f, surcharge)) + 1e-6);
+
+        /// <summary>As <see cref="LegalPower(int, int, float)"/>, for a payer the shopkeeper may refuse cash from.</summary>
+        public static int LegalPower(int clean, int dirty, float surcharge, bool takesCash) =>
+            takesCash ? LegalPower(clean, dirty, surcharge) : Math.Max(0, clean);
 
         /// <summary>Clean money first, the rest in cash at the surcharge. False when even that isn't enough.</summary>
         public static bool TryLegal(int price, int clean, int dirty, float surcharge, out LegalPayment payment)

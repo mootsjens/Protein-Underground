@@ -220,6 +220,7 @@ namespace ProteinUnderground.UI
                 case ProgressAnswer.UpgradeLoanNotPaid: text = "Pay off Big Ron's loan first."; bad = true; break;
                 case ProgressAnswer.UpgradeNeedsOther: text = $"That needs {upgrade?.Requires?.DisplayName.ToLowerInvariant() ?? "something else"} first."; bad = true; break;
                 case ProgressAnswer.UpgradeNoCash: text = "Not enough cash for that."; bad = true; break;
+                case ProgressAnswer.UpgradeCashRefused: text = "Bolt & Brick won't take your cash: " + MoneyRules.CashRefusedLine + " Pay with NutriPay, or cool off first."; bad = true; break;
                 case ProgressAnswer.Washed: text = "You scrub the whey off. Clean as a kale leaf."; break;
                 case ProgressAnswer.NotDusty: text = "You wash your hands. Very hygienic. Very suspicious."; break;
                 case ProgressAnswer.LoanTaken: text = $"Big Ron peels off ${value} from a roll the size of a grapefruit. \"Don't spend it on vegetables.\""; break;

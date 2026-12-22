@@ -13,6 +13,8 @@ namespace ProteinUnderground.Economy
         TooFarAway,
         /// <summary>The vendor does not deal with the crew yet (their rank is too low).</summary>
         Locked,
+        /// <summary>A legal shopkeeper won't take this player's cash: their heat is too high (the Cashless Wellness Act).</summary>
+        CashRefused,
     }
 
     /// <summary>Everything the host needs to decide a purchase, gathered in one place.</summary>

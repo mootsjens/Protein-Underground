@@ -183,7 +183,8 @@ namespace ProteinUnderground.Progress
         /// this upgrade: its dirty cash for a black-market one, its legal spending power for the rest.</summary>
         public static UpgradeResult CanBuy(IReadOnlyList<UpgradeDefinition> upgrades, int index, int ownedMask, int rank,
             bool loanPaid, Economy.GameState state) =>
-            CanBuy(upgrades, index, ownedMask, rank, loanPaid, state == null ? 0 : state.PowerFor(!IsBlackMarket(upgrades, index)));
+            CanBuy(upgrades, index, ownedMask, rank, loanPaid, state == null ? 0
+                : IsBlackMarket(upgrades, index) ? state.Cash : state.LegalPower);
 
         public static bool IsBlackMarket(IReadOnlyList<UpgradeDefinition> upgrades, int index) =>
             upgrades != null && index >= 0 && index < upgrades.Count && upgrades[index] != null && upgrades[index].BlackMarket;

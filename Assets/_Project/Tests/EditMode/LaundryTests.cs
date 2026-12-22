@@ -43,11 +43,23 @@ namespace ProteinUnderground.Tests
         [Test]
         public void LaunderingBeatsPayingCash()
         {
-            // $100 of clean money costs $118 of dirty cash through the machines, and $150 at the till.
-            const float cut = 0.15f, surcharge = 0.5f;
+            // $100 of clean money costs $118 of dirty cash through the machines, and $200 at the till.
+            const float cut = 0.15f;
             var washed = 118;
             Assert.That(LaundryRules.CleanFrom(washed, cut), Is.GreaterThanOrEqualTo(100));
-            Assert.That(MoneyRules.CashFor(100, surcharge), Is.EqualTo(150));
+            var settings = ScriptableObject.CreateInstance<GameSettings>();
+            Assert.That(MoneyRules.CashFor(100, settings.CashSurcharge), Is.EqualTo(200));
+        }
+
+        [Test]
+        public void ShopkeepersRefuseCashFromPlayersWithTheCopsOnThem()
+        {
+            var settings = ScriptableObject.CreateInstance<GameSettings>();
+            Assert.IsTrue(MoneyRules.TakesCash(49f, settings.CashRefusedHeat));
+            Assert.IsFalse(MoneyRules.TakesCash(50f, settings.CashRefusedHeat));
+            // Refused cash leaves only the NutriPay money to spend.
+            Assert.AreEqual(40, MoneyRules.LegalPower(40, 300, 1f, false));
+            Assert.AreEqual(190, MoneyRules.LegalPower(40, 300, 1f, true));
         }
 
         [Test]

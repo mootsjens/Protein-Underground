@@ -16,8 +16,10 @@ namespace ProteinUnderground.Economy
         [Min(0)] public int StartingCash = 100;
         [Tooltip("Clean NutriPay money a new game starts with.")]
         [Min(0)] public int StartingClean = 0;
-        [Tooltip("Cashless Wellness Act: paying a legal shop in dirty cash costs this much more (0.5 = 50% extra).")]
-        [Range(0f, 3f)] public float CashSurcharge = 0.5f;
+        [Tooltip("Cashless Wellness Act: paying a legal shop in dirty cash costs this much more (1 = double).")]
+        [Range(0f, 3f)] public float CashSurcharge = 1f;
+        [Tooltip("A legal shopkeeper won't take cash from a player with at least this much heat: too risky with the cops on them.")]
+        [Range(0f, 100f)] public float CashRefusedHeat = 50f;
         [Tooltip("Personal heat for paying a legal shop in dirty cash at all, plus one point per $50 of cash.")]
         [Min(0f)] public float CashPaymentHeat = 3f;
         [Tooltip("The share of Big Ron's loan that comes as clean NutriPay money (\"he knows a guy\").")]

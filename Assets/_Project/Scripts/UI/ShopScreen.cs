@@ -111,12 +111,13 @@ namespace ProteinUnderground.UI
                 Clean = state.Clean,
                 Dirty = state.Cash,
                 Surcharge = state.CashSurcharge,
+                CashRefused = !state.TakesCashFrom(Law.PlayerHeat.Local),
                 Catalog = state.Catalog,
                 Now = state.Now,
                 SpoilRate = backpack.SpoilRate,
                 Usable = backpack.UsableSlots,
             };
-            purse.Cash = purse.Legal ? state.LegalPower : state.Cash;
+            purse.Cash = purse.Legal ? state.LegalPowerFor(Law.PlayerHeat.Local) : state.Cash;
             return true;
         }
 

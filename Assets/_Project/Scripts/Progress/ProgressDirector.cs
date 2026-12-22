@@ -29,6 +29,8 @@ namespace ProteinUnderground.Progress
         LoanTaken,
         LoanAlreadyTaken,
         UpgradeNeedsOther,
+        /// <summary>Bolt &amp; Brick won't take the cash: the buyer's heat is too high.</summary>
+        UpgradeCashRefused,
     }
 
     /// <summary>A dusty player and when the dust wears off (game time).</summary>
@@ -402,8 +404,19 @@ namespace ProteinUnderground.Progress
                 default: return ProgressAnswer.Invalid;
             }
             var upgrade = m_Settings.Upgrades[index];
-            if (upgrade.BlackMarket ? !state.TrySpend(upgrade.Cost) : !state.TrySpendLegal(upgrade.Cost, sender))
-                return ProgressAnswer.UpgradeNoCash;
+            if (upgrade.BlackMarket)
+            {
+                if (!state.TrySpend(upgrade.Cost))
+                    return ProgressAnswer.UpgradeNoCash;
+            }
+            else
+            {
+                switch (state.TrySpendLegal(upgrade.Cost, sender))
+                {
+                    case LegalPayResult.CashRefused: return ProgressAnswer.UpgradeCashRefused;
+                    case LegalPayResult.NotEnough: return ProgressAnswer.UpgradeNoCash;
+                }
+            }
             ServerSetUpgrades(ProgressRules.WithUpgrade(m_Upgrades.Value, index));
             var buyer = HeatDirector.FindPlayer(sender);
             UpgradeBoughtRpc(index, buyer != null ? buyer.DisplayName : "Someone");

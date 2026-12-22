@@ -17,6 +17,8 @@ namespace ProteinUnderground.UI
         public int Clean;
         public int Dirty;
         public float Surcharge;
+        /// <summary>The shopkeeper won't take this player's cash (too much heat): only NutriPay works.</summary>
+        public bool CashRefused;
         public ProductCatalog Catalog;
         public double Now;
         public float SpoilRate;
@@ -273,10 +275,13 @@ namespace ProteinUnderground.UI
                 : ShopRules.TryCheckout(m_Items, m_Basket, slots, m_Purse.Cash, m_Purse.Catalog, m_Purse.Now, m_Purse.SpoilRate, m_Purse.Usable, out _);
             m_Total.text = $"${total}";
             var cashNote = (string)null;
+            var refused = (string)null;
             if (m_Purse.Legal)
             {
                 // NutriPay first; the rest in cash at the surcharge.
                 MoneyRules.TryLegal(empty ? 0 : total, m_Purse.Clean, m_Purse.Dirty, m_Purse.Surcharge, out var pay);
+                if (pay.UsedCash && m_Purse.CashRefused)
+                    refused = $"Only ${m_Purse.Clean} on NutriPay, and no cash from you today: " + MoneyRules.CashRefusedLine;
                 if (m_CashCaption != null) m_CashCaption.text = "NutriPay · cash";
                 m_Cash.text = empty ? $"${m_Purse.Clean} · ${m_Purse.Dirty}"
                     : $"${m_Purse.Clean - pay.Clean} · ${Mathf.Max(0, m_Purse.Dirty - pay.Dirty)} after";
@@ -297,7 +302,7 @@ namespace ProteinUnderground.UI
             m_Room.EnableInClassList("receipt-bad", result == PurchaseResult.BackpackFull);
 
             var warning = empty ? null : m_Shop.Warning(m_Items, m_Basket);
-            var problem = locked != null ? "Needs more street rep." : result == PurchaseResult.NotEnoughMoney ? $"You're ${total - m_Purse.Cash} short."
+            var problem = locked != null ? "Needs more street rep." : refused != null ? refused : result == PurchaseResult.NotEnoughMoney ? $"You're ${total - m_Purse.Cash} short."
                 : result == PurchaseResult.BackpackFull ? "That won't fit in your backpack." : null;
             m_Note.text = problem ?? cashNote ?? warning ?? string.Empty;
             m_Note.EnableInClassList(k_Hidden, m_Note.text.Length == 0);
