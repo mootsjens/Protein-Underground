@@ -39,7 +39,7 @@ namespace ProteinUnderground.Law
 
         // ---------------------------------------------------------------- the yoga class
 
-        public const float PoseSeconds = 7f, PoseWindow = 2f, PoseGrace = 0.5f;
+        public const float PoseSeconds = 7f, PoseWindow = 2f, PoseGrace = 0.5f, SettleIn = 2f;
         public const float ClassFrom = 8f, ClassUntil = 19f, WobbleSeenRange = 14f;
 
         static readonly string[] s_Poses = { "Obedient Beanstalk", "Compliant Tree", "Patrolling Officer", "Wilting Lettuce" };
@@ -52,6 +52,8 @@ namespace ProteinUnderground.Law
         /// <summary>Seconds since the class changed pose.</summary>
         public static float SincePose(double serverTime) => (float)(serverTime - Beat(serverTime) * (double)PoseSeconds);
         public static bool InTime(float sincePose) => sincePose <= PoseWindow + PoseGrace;
+        /// <summary>The last pose you don't have to do yourself when you join: the one going on, or the next if it is about to start.</summary>
+        public static long BeatOnJoining(double serverTime) => Beat(serverTime + SettleIn);
 
         // ---------------------------------------------------------------- food as a distraction
 

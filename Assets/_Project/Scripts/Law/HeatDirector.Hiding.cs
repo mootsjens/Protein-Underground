@@ -14,6 +14,7 @@ namespace ProteinUnderground.Law
     public partial class HeatDirector
     {
         readonly Dictionary<ulong, float> m_NextBackup = new();
+        float m_BreathTicked;
 
         static double ServerNow => NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening
             ? NetworkManager.Singleton.ServerTime.Time : Time.timeAsDouble;
@@ -106,6 +107,9 @@ namespace ProteinUnderground.Law
 
         void ServerTickHideouts()
         {
+            // The real time since the last tick: a tick is always a frame late, and the seconds of air on screen must be right.
+            var seconds = Mathf.Min(1f, Time.time - m_BreathTicked);
+            m_BreathTicked = Time.time;
             foreach (var player in PlayerHeat.All)
             {
                 if (player == null || !player.IsSpawned)
@@ -115,7 +119,7 @@ namespace ProteinUnderground.Law
                     player.ServerHide(HideRules.Nowhere);
                     continue;
                 }
-                ServerTickPond(player);
+                ServerTickPond(player, seconds);
                 if (!player.IsTuckedAway)
                     continue;
                 // Moved by something else (the day ended, a teleport), or the class packed up.
@@ -135,10 +139,10 @@ namespace ProteinUnderground.Law
             }
         }
 
-        void ServerTickPond(PlayerHeat player)
+        void ServerTickPond(PlayerHeat player, float seconds)
         {
             var under = player.Hiding == HideKind.Pond;
-            player.ServerBreath = HideRules.StepBreath(player.ServerBreath, under, k_TickSeconds);
+            player.ServerBreath = HideRules.StepBreath(player.ServerBreath, under, seconds);
             if (player.IsTuckedAway)
                 return;
             var body = player.GetComponent<FirstPersonController>();

@@ -57,6 +57,15 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void JoiningJustBeforeAPoseChangeIsForgiven()
+        {
+            var change = HideRules.PoseSeconds * 10.0;
+            Assert.AreEqual(10, HideRules.BeatOnJoining(change + 0.1), "the pose going on");
+            Assert.AreEqual(10, HideRules.BeatOnJoining(change - 0.2), "about to change: not yet");
+            Assert.AreEqual(9, HideRules.BeatOnJoining(change - HideRules.SettleIn - 0.5), "time enough to join in");
+        }
+
+        [Test]
         public void TheClassOnlyRunsInTheDaytime()
         {
             Assert.IsFalse(HideRules.ClassOn(6));

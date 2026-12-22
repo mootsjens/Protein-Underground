@@ -115,6 +115,12 @@ namespace ProteinUnderground.Law
                 }
                 m_Escape.Value = (byte)Mathf.Clamp(Mathf.RoundToInt(progress * 100), 1, 99);
                 m_SeenFor = 0f;
+                // A colleague still sees them: follow instead of standing here. His own patience keeps running out.
+                if (m_CheckBin == HideRules.Nowhere && ColleagueSees(out var seen))
+                {
+                    goal = m_LastSeen = seen;
+                    m_Sweeping = false;
+                }
                 if (m_Sweeping && CheckBins(director)) return;
                 // Sweep the last visible corner, never the hidden player's current location.
                 if (m_Sweeping || FlatDistance(transform.position, m_LastSeen) < 1.1f ||

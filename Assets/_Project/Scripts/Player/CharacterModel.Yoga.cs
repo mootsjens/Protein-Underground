@@ -58,7 +58,7 @@ namespace ProteinUnderground.Player
                 }
                 else if (pose == 2)
                 {
-                    leg = Quaternion.AngleAxis(side * 28f, Vector3.forward);
+                    leg = Quaternion.AngleAxis(side * 20f, Vector3.forward);
                     ankle = Quaternion.Inverse(leg);
                 }
                 Aim(6 + i, leg);
@@ -66,7 +66,7 @@ namespace ProteinUnderground.Player
                 Aim(10 + i, ankle);
             }
             if (active)
-                m_YogaDrop = Mathf.Lerp(m_YogaDrop, pose == 2 ? 2f * Segment * (1f - Mathf.Cos(28f * Mathf.Deg2Rad)) : 0f, ease);
+                m_YogaDrop = Mathf.Lerp(m_YogaDrop, pose == 2 ? 2f * Segment * (1f - Mathf.Cos(20f * Mathf.Deg2Rad)) : 0f, ease);
 
             var weight = Mathf.SmoothStep(0f, 1f, m_YogaWeight);
             void Set(Transform joint, int index) => joint.localRotation = Quaternion.Slerp(joint.localRotation, m_YogaJoints[index], weight);

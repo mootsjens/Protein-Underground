@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ProteinUnderground.Law;
 using ProteinUnderground.World;
 using Unity.AI.Navigation;
@@ -90,8 +91,13 @@ namespace ProteinUnderground.Editor
             AssetDatabase.CreateAsset(surface.navMeshData, k_NavMeshPath);
             EditorUtility.SetDirty(surface);
 
+            // HidingSpot.All only fills up in play mode, and scene searches skip generated objects.
+            var spots = new List<HidingSpot>(bins.GetComponentsInChildren<HidingSpot>());
+            spots.AddRange(yoga.GetComponentsInChildren<HidingSpot>());
+            if (spots.Count <= bins.bins.Length)
+                return $"Chases failed: only {spots.Count} hiding places were built.";
             var street = new Vector3(0f, 0f, 25f);
-            foreach (var spot in HidingSpot.All)
+            foreach (var spot in spots)
             {
                 var path = new NavMeshPath();
                 if (!NavMesh.SamplePosition(street, out var a, 2f, NavMesh.AllAreas) || !NavMesh.SamplePosition(spot.Exit, out var b, 1f, NavMesh.AllAreas)
@@ -102,7 +108,7 @@ namespace ProteinUnderground.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            return $"Chases: {HidingSpot.All.Count} hiding places ready, navmesh rebaked.";
+            return $"Chases: {spots.Count} hiding places ready, navmesh rebaked.";
         }
     }
 }

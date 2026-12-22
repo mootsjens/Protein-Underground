@@ -159,7 +159,13 @@ Running in a straight line isn't your only plan anymore. When an officer is afte
 - **Mandatory Mindfulness**, the yoga class on Willow Green (8:00 to 19:00): press **E** on a free mat. The class changes pose every seven seconds. Press **Space** when it does. If you're late you wobble, and an officer who sees it comes for you.
 - **Throw your food**: hold banned food that isn't disguised and press **G**. Officers who see it land have to stop and write it up. You lose what you throw, and the same officer won't fall for it again for a while.
 
-**Officers learned something too.** A second officer runs ahead to cut you off. After ten seconds of running in plain sight, a hot player gets another officer sent after them. If they give up while you're hidden, you only get half the usual heat for running.
+![An officer looking around next to a compost bin](images/chase-bin.png)
+![The view from inside the bin](images/chase-bin-inside.png)
+![One of these ducks is a player](images/chase-pond.png)
+![Mandatory Mindfulness, with a player in black on a mat](images/chase-yoga.png)
+![An officer writing up thrown food](images/chase-lure.png)
+
+**Officers learned something too.** A second officer runs ahead to cut you off. An officer who loses you follows a colleague who can still see you. After ten seconds of running in plain sight, a hot player gets another officer sent after them. If they give up while you're hidden, you only get half the usual heat for running.
 
 To try it straight away in the editor or a development build: **F9**, then **Heat 60** and **Chase me now**.
 

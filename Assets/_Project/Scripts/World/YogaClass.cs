@@ -21,8 +21,8 @@ namespace ProteinUnderground.World
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
         public void Rebuild() => RebuildModel();
 
-        /// <summary>Two columns and four rows, with the park path free in the middle. Everybody faces the instructor in the west.</summary>
-        public static Vector3 MatAt(int index) => new(index % 2 == 0 ? -1.7f : 1.2f, 0f, new[] { -3.5f, -1.85f, 1.85f, 3.5f }[index / 2]);
+        /// <summary>Two columns and four rows on the grass, with both park paths free between them. Everybody faces the instructor in the west.</summary>
+        public static Vector3 MatAt(int index) => new(index % 2 == 0 ? -2.55f : 2.5f, 0f, new[] { -3.17f, -1.65f, 1.65f, 3.17f }[index / 2]);
         static bool IsFree(int index) => index is 1 or 4 or 7;
 
         protected override void Sculpt()
@@ -40,16 +40,16 @@ namespace ProteinUnderground.World
                 else
                     Person($"Mindful citizen {i + 1}", at, 270f, i);
             }
-            Mat(new(-4.1f, 0f, 1.1f), 0xC0573B);
-            Person("Instructor Serenity", new(-4.1f, 0f, 1.1f), 90f, 8);
+            Mat(new(-4.45f, 0f, 2.35f), 0xC0573B);
+            Person("Instructor Serenity", new(-4.45f, 0f, 2.35f), 90f, 8);
             Sign();
             m.Batch("Yoga mats");
         }
 
         void Mat(Vector3 at, int colour)
         {
-            m.Box(at + Vector3.up * 0.07f, new(1.8f, 0.025f, 0.72f), colour, 0.01f);
-            m.Tube(colour, 0.045f, at + new Vector3(0.9f, 0.1f, -0.36f), at + new Vector3(0.9f, 0.1f, 0.36f));
+            m.Box(at + Vector3.up * 0.035f, new(1.8f, 0.025f, 0.72f), colour, 0.01f);
+            m.Tube(colour, 0.045f, at + new Vector3(0.9f, 0.065f, -0.36f), at + new Vector3(0.9f, 0.065f, 0.36f));
         }
 
         void Person(string label, Vector3 at, float yaw, int index)
@@ -57,7 +57,7 @@ namespace ProteinUnderground.World
             var go = new GameObject(label) { hideFlags = HideFlags.DontSave };
             go.SetActive(false);
             go.transform.SetParent(group.transform, false);
-            go.transform.localPosition = at + Vector3.up * 0.08f;
+            go.transform.localPosition = at + Vector3.up * 0.05f;
             go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             var body = go.AddComponent<CapsuleCollider>();
             body.center = Vector3.up * 0.9f;
@@ -103,7 +103,7 @@ namespace ProteinUnderground.World
             label.anchor = TextAnchor.MiddleCenter;
             label.alignment = TextAlignment.Center;
             label.color = new Color(.015f, .07f, .065f);
-            label.text = "MANDATORY\nMINDFULNESS\nRELAX. THAT'S AN ORDER.";
+            label.text = "MANDATORY\nMINDFULNESS\nRELAX.\nTHAT'S AN ORDER.";
             go.GetComponent<MeshRenderer>().sharedMaterial = lettering ? lettering : label.font.material;
         }
 

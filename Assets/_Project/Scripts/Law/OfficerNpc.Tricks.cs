@@ -284,6 +284,19 @@ namespace ProteinUnderground.Law
             return NavMesh.SamplePosition(ahead, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : position;
         }
 
+        /// <summary>Host: where another officer after the same player sees them now.</summary>
+        bool ColleagueSees(out Vector3 where)
+        {
+            foreach (var officer in s_All)
+                if (officer && officer != this && officer.Mode == OfficerMode.Chase && officer.m_Target == m_Target && !officer.LookingForPlayer)
+                {
+                    where = officer.m_LastSeen;
+                    return true;
+                }
+            where = default;
+            return false;
+        }
+
         /// <summary>Host, development menu.</summary>
         internal void ServerDebugChase(PlayerHeat player)
         {

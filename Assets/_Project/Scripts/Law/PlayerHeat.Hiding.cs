@@ -28,7 +28,7 @@ namespace ProteinUnderground.Law
             if (!IsServer || m_Hideout.Value == place)
                 return;
             ServerHidAt = NetworkManager.ServerTime.Time;
-            ServerPosedBeat = HideRules.Beat(ServerHidAt); // the pose they walked in on doesn't count
+            ServerPosedBeat = HideRules.BeatOnJoining(ServerHidAt); // the pose they walk in on doesn't count
             if (place == HideRules.Pond)
                 m_BreathEnds.Value = ServerHidAt + ServerBreath;
             m_Hideout.Value = place;
