@@ -38,11 +38,24 @@ namespace ProteinUnderground.Editor
                 EditorApplication.Exit(1);
         }
 
+        /// <summary>Builds the scene's generated models now, so their colliders are in the navmesh.</summary>
+        static void BuildPendingModels()
+        {
+            var pending = EditorApplication.delayCall;
+            if (pending == null)
+                return;
+            foreach (var call in pending.GetInvocationList())
+                if (call.Target is MonoBehaviour behaviour && behaviour != null)
+                    ((EditorApplication.CallbackFunction)call)();
+        }
+
         public static string Setup()
         {
             var scene = EditorSceneManager.GetActiveScene();
             if (scene.path != GreyboxBuilder.ScenePath)
                 scene = EditorSceneManager.OpenScene(GreyboxBuilder.ScenePath, OpenSceneMode.Single);
+            // The generated houses and blocks wait for the editor's next tick, which batch mode never reaches before the bake.
+            BuildPendingModels();
 
             ModularBuilding block = null;
             foreach (var b in Object.FindObjectsByType<ModularBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None))

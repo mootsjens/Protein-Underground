@@ -38,9 +38,9 @@ namespace ProteinUnderground.Economy
         /// <summary>How much of the crew's cash fits in one wash.</summary>
         public static int LoadSize(int dirty, int maxLoad) => Math.Max(0, Math.Min(dirty, maxLoad));
 
-        /// <summary>What comes out clean once Wanda has taken her cut.</summary>
+        /// <summary>What comes out clean once Wanda has taken her cut. Decimal, so a 15% cut of $200 is exactly $30.</summary>
         public static int CleanFrom(int dirty, float cut) =>
-            dirty <= 0 ? 0 : (int)Math.Floor(dirty * (1.0 - Math.Clamp(cut, 0f, 1f)) + 1e-6);
+            dirty <= 0 ? 0 : (int)Math.Floor(dirty * (1m - (decimal)Math.Clamp(cut, 0f, 1f)));
 
         /// <summary>Wanda's cut of a wash, in dollars.</summary>
         public static int Cut(int dirty, float cut) => Math.Max(0, dirty - CleanFrom(dirty, cut));
