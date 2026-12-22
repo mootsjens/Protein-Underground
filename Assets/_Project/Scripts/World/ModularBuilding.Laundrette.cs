@@ -16,6 +16,17 @@ namespace ProteinUnderground.World
         /// <summary>Where Wanda stands behind her counter, in the building's local space (facing +Z, the street).</summary>
         public Vector3 LaundretteCounter => new(0, 0, depth/2 - LaundretteDepth + .75f);
 
+        static Material solidText;
+        /// <summary>The font's own material draws through walls; this one, as on the town's other signs, doesn't.</summary>
+        static Material SolidText(Font font)
+        {
+            if (solidText) return solidText;
+            var shader = Shader.Find("ProteinUnderground/WorldText");
+            if (!shader) return font.material;
+            return solidText = new Material(shader)
+                { name = "Laundrette lettering", mainTexture = font.material.mainTexture, hideFlags = HideFlags.HideAndDontSave };
+        }
+
         void BuildLaundrette()
         {
             float front = depth/2, h = LaundretteHalf, d = LaundretteDepth;
@@ -102,7 +113,7 @@ namespace ProteinUnderground.World
                 drums[i].localPosition = new(0,.02f,.43f);
                 drums[i].localRotation = Quaternion.identity;
                 washer.gameObject.AddComponent<WashingMachine>().Configure(i,drums[i]);
-                Lettering(washer,$"{i+1}",new(0,.43f,.42f),.03f).color = new Color(.18f,.3f,.4f);
+                Lettering(washer,$"{i+1}",new(0,.43f,.42f),.03f).color = new Color(.18f,.3f,.4f).linear;
             }
 
             // Stacked dryers and a row of plastic chairs on the west wall, a folding table down the middle.
@@ -140,16 +151,23 @@ namespace ProteinUnderground.World
             m.Box(new(.9f,1.27f,-d+1.52f),new(.22f,.1f,.02f),Sky,0);
             m.Box(new(-1,1.17f,-d+1.6f),new(.6f,.12f,.5f),0xD07BAE);
             Block(new(0,.55f,-d+1.6f),new(3.5f,1.1f,.8f));
+            // Cream boards for the signs on the back wall.
+            m.Box(new(-2.9f,2.5f,-d+.115f),new(2.95f,.56f,.05f),Cream,.01f);
+            m.Box(new(2.9f,2.5f,-d+.115f),new(2.2f,.56f,.05f),Cream,.01f);
+            m.Box(new(0,2.05f,-d+.115f),new(1.9f,.5f,.05f),Cream,.01f);
             // The fascia over the door.
             m.Box(new(0,3.04f,.18f),new(7.12f,.76f,.39f),Tile,.07f);
             m.Box(new(0,2.69f,.36f),new(7.24f,.076f,.55f),Enamel);
             m.Batch("Laundrette");
 
             Lettering(model,"SUDS & DUDS LAUNDRETTE",origin+new Vector3(0,3.05f,.39f),.06f);
-            var ink = new Color(.12f,.32f,.34f);
-            Lettering(model,"NO CASH. CASH IS UNHYGIENIC.\nby order of the Cashless Wellness Act",origin+new Vector3(-2.9f,2.5f,-d+.1f),.02f).color = ink;
-            Lettering(model,"CLEAN CLOTHES.\nCLEAN CONSCIENCE.",origin+new Vector3(2.9f,2.5f,-d+.1f),.026f).color = ink;
-            Lettering(model,"WASH $4  ·  DRY $2\nNO QUESTIONS: FREE",origin+new Vector3(0,2.05f,-d+.1f),.022f).color = new Color(.62f,.2f,.42f);
+            // The text shader takes linear colours; without the conversion dark ink comes out pale.
+            var ink = new Color(.12f,.32f,.34f).linear;
+            Lettering(model,"NO CASH. CASH IS UNHYGIENIC.\nby order of the Cashless Wellness Act",origin+new Vector3(-2.9f,2.5f,-d+.15f),.022f).color = ink;
+            Lettering(model,"CLEAN CLOTHES.\nCLEAN CONSCIENCE.",origin+new Vector3(2.9f,2.5f,-d+.15f),.026f).color = ink;
+            Lettering(model,"WASH $4  ·  DRY $2\nNO QUESTIONS: FREE",origin+new Vector3(0,2.05f,-d+.15f),.022f).color = new Color(.62f,.2f,.42f).linear;
+            foreach (var label in model.GetComponentsInChildren<TextMesh>(true))
+                label.GetComponent<MeshRenderer>().sharedMaterial = SolidText(label.font);
             var pin = Child("Street entrance",new(0,0,.7f)).gameObject.AddComponent<UI.MapPin>();
             pin.SetLabel("SUDS & DUDS LAUNDRETTE", new Color(.55f,.93f,.98f));
         }
