@@ -6,6 +6,8 @@ Use **Protein Underground → Characters → Add Modular NPC** or select an exis
 
 * Adjust **Muscle** from 0 to 100. The presets use 0, 45 and 100. Height is independent.
 * **Shuffle face and clothes** keeps the build, hair colour, headwear, glasses and badge. Multi-select NPCs to generate different looks together.
+* **Hat** has a headband, a bucket hat and a chef's hat besides the cap and beanie. A headband leaves the hair showing.
+* No two people in town may share the same parts (skin, hair, beard, clothes, hat and glasses), whatever their colours. `CastTests` checks the whole scene.
 * **Seated** fits the pose used by Nosy Nigel. Supply the chair separately.
 * New models are visual only. Add behaviour, navigation, interaction and networking to the root as needed. Existing Burrows NPCs keep those components.
 

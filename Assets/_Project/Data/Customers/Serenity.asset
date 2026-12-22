@@ -30,7 +30,19 @@ MonoBehaviour:
   HomePosition: {x: -6, y: 0, z: 0}
   HomeAddress: 7 Maple Square
   KnownAtStart: 0
-  Referrals: []
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 7aebc71f1274c09439e52fce8c880405, type: 2}
+    LoyaltyThreshold: 35
+  ArcLines:
+  - My lentil class asked why I glow. I said inner peace. It's whey.
+  - A student caught me with the shaker. I told her it was a sound bath. Now she wants one.
+  - Half my class is on your stuff now. We renamed it Mindful Gains Flow. Namaste. Here's the class fund.
+  ArcGift: 1
+  ArcGiftAmount: 90
+  SizeLines:
+  - A student said my downward dog looked 'quite intimidating'. I said thank you. That was the wrong answer.
+  - I can't do lotus position any more. My thighs won't fold. I teach Standing Mindfulness now. It's very powerful.
+  - The Ministry Wellness Board came to my class. I lifted the whole bench they were sitting on during the breathing bit. By accident.
   OrderLines:
   - Namaste. The universe asks for {amount}. It offers ${price}. {spot}, {time}.
   - Breathe in, {amount}. Breathe out, ${price}. {spot}, {time}.
@@ -52,13 +64,3 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: The universe told me to help you. Also my lentil classes don't pay. I'll deliver, mindfully.
   RunnerQuirk: Breathes calmly through any search. Namaste-ly stealthy.
-  ArcLines:
-  - 'My lentil class asked why I glow. I said inner peace. It''s whey.'
-  - 'A student caught me with the shaker. I told her it was a sound bath. Now she wants one.'
-  - 'Half my class is on your stuff now. We renamed it Mindful Gains Flow. Namaste. Here''s the class fund.'
-  ArcGift: 1
-  ArcGiftAmount: 90
-  SizeLines:
-  - 'A student said my downward dog looked ''quite intimidating''. I said thank you. That was the wrong answer.'
-  - 'I can''t do lotus position any more. My thighs won''t fold. I teach Standing Mindfulness now. It''s very powerful.'
-  - 'The Ministry Wellness Board came to my class. I lifted the whole bench they were sitting on during the breathing bit. By accident.'

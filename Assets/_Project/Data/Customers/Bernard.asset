@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Bernard
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: bernard
+  DisplayName: Chef Bernard
+  Bio: Head chef at the Ministry canteen. Forty ways to serve kale, none of them good. Hides a real omelette pan behind the lentils.
+  Color: {r: 0.9490196, g: 0.92941177, b: 0.8784314, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  MinQuantity: 2
+  MaxQuantity: 4
+  BudgetPerOrder: 75
+  Paranoia: 0.45
+  HaggleTolerance: 0.35
+  RegimeLoyalty: 0.4
+  HomePosition: {x: 20, y: 0, z: -20}
+  HomeAddress: 1 Maple Avenue
+  KnownAtStart: 0
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 744526a39de0e0b4089b5b4684595b8c, type: 2}
+    LoyaltyThreshold: 45
+  ArcLines:
+  - I put one egg in the canteen nut roast. One. Three clerks asked for the recipe. One cried.
+  - The nut roast has a waiting list now. The Ministry wants to give it a medal. It is forty per cent omelette.
+  - They gave me the Golden Ladle for services to kale. It came with a cheque. Half of it is yours. The hens may keep the ladle.
+  ArcGift: 1
+  ArcGiftAmount: 80
+  SizeLines:
+  - I whisked so hard this morning that the bowl left. We found it in the car park.
+  - The canteen tongs keep bending in my hands. I serve with a garden fork now. Nobody has dared to complain.
+  - Lifted the soup cauldron off the stove. The full one. The queue applauded. The soup is still bad.
+  OrderLines:
+  - Chef Bernard. Table for one. {amount}, ${price}. {spot}, {time}. No substitutions.
+  - The soup of the day is despair. I need {amount}. ${price}. {spot}, {time}.
+  SpecialLines:
+  - The Minister's birthday banquet. I shall make one real souffle and tell nobody. {amount}, ${price}. {spot}, {time}. ${bonus} if you're on time. Souffles don't wait.
+  - Secret tasting menu. Seven courses, all egg. {amount}. ${price}, plus a ${bonus} gratuity for punctuality. {spot}, {time}.
+  IntroLine: '{referrer} brings kale to my kitchen. You, I hear, bring ingredients.'
+  ThanksLine: Magnifique. I wept into the pan. It needed the salt.
+  AnnoyedLine: I preheated for you. PREHEATED.
+  LateLine: Late. In my kitchen you'd be peeling turnips.
+  SpookedLine: A food inspector. If anyone asks, I was admiring a drain.
+  CanRun: 1
+  RunnerSpeed: 0.3
+  RunnerStealth: 0.6
+  RunnerHonesty: 0.9
+  RunnerWage: 30
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 0.8
+  RunnerCaughtHeatMultiplier: 1.5
+  RunnerPitch: I push a trolley through the Ministry every day. There is room under the kale. There is always room under the kale.
+  RunnerQuirk: Delivers under a silver dish cover. Nobody questions the canteen trolley.

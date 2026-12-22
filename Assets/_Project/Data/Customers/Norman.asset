@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Norman
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: norman
+  DisplayName: Norman from Audit
+  Bio: Audits the Ministry's lentil budget. Found a mistake once. Was promoted to a smaller office. Files every purchase from you under 'stationery'.
+  Color: {r: 0.6627451, g: 0.7176471, b: 0.7764706, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+  - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+  MinQuantity: 1
+  MaxQuantity: 3
+  BudgetPerOrder: 55
+  Paranoia: 0.8
+  HaggleTolerance: 0.05
+  RegimeLoyalty: 0.55
+  HomePosition: {x: -12, y: 0, z: -20}
+  HomeAddress: 6 Maple Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - 'Re: arithmetic. The Ministry spends more on posters than on food. I checked it twice. I''ve started sleeping badly.'
+  - I raised the poster budget in a meeting. Nobody spoke. Then someone touched my arm and said 'firm'. Best meeting of my career.
+  - 'Re: patrol overtime. I''ve found an error. In your favour. Three officers no longer officially exist on Tuesdays. Kind regards.'
+  ArcGift: 3
+  ArcGiftAmount: 30
+  SizeLines:
+  - My calculator has broken. I pressed 'equals' too firmly.
+  - 'Re: filing cabinet. The drawer was locked. It is no longer locked. It is no longer a drawer.'
+  - I've been moved to a larger office. Not promoted. I just didn't fit in the other one.
+  OrderLines:
+  - 'Re: stationery. Quantity: {amount}. Budget: ${price}. Location: {spot}, {time}. Please confirm in writing. Then eat the writing.'
+  - Request 7-B. {amount}, ${price}. {spot}, {time}. Kind regards, Norman.
+  SpecialLines:
+  - 'Re: annual accounts. I must stay awake for three days. {amount}, ${price}. {spot}, {time}. A performance bonus of ${bonus} applies if you are on time.'
+  - The office arm-wrestling league is, regrettably, mandatory. {amount}. ${price}, plus ${bonus} subject to punctuality. {spot}, {time}. Kind regards.
+  IntroLine: 'Re: introduction. {referrer} serves my lunch. He slipped me a boiled egg and your number. I have questions. They are numbered.'
+  ThanksLine: Received in full. Filed. Shredded. Kind regards.
+  AnnoyedLine: 'Re: your absence. I waited 74 minutes. I have a chart.'
+  LateLine: Late by a non-trivial margin. Noted.
+  SpookedLine: A colleague. I'll say I'm counting the paving stones. I may actually count them.
+  CanRun: 1
+  RunnerSpeed: 0.35
+  RunnerStealth: 0.9
+  RunnerHonesty: 1
+  RunnerWage: 25
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 0.5
+  RunnerCaughtHeatMultiplier: 1.5
+  RunnerPitch: 'Re: vacancy. I have walked past the same guard for nineteen years. Yesterday he asked if I was new. I believe I''m qualified.'
+  RunnerQuirk: Forgettable to a professional standard. Gives you a receipt for everything.

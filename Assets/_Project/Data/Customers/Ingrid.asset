@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Ingrid
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: ingrid
+  DisplayName: Iron Ingrid
+  Bio: District weightlifting champion, 1988 to 2009. The Ministry melted her trophies into a statue of a carrot. She intends to lift the statue.
+  Color: {r: 0.84705883, g: 0.2627451, b: 0.18431373, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+  MinQuantity: 2
+  MaxQuantity: 4
+  BudgetPerOrder: 110
+  Paranoia: 0.1
+  HaggleTolerance: 0.25
+  RegimeLoyalty: 0.02
+  HomePosition: {x: 45, y: 0, z: 30}
+  HomeAddress: 3 Maple Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - Moved the carrot statue four centimetres. The Ministry blames an earthquake.
+  - I coach three women in my cellar now. We call it book club. The books weigh forty kilos.
+  - The carrot is on the roof of the Ministry. Nobody knows how. Everybody knows how. Book club tells everyone who feeds us.
+  ArcGift: 2
+  ArcGiftAmount: 45
+  SizeLines:
+  - My old competition belt fits again. On my arm.
+  - A bus stopped too close to my foot. I moved the bus.
+  - 'The Ministry sent a letter: my back is ''an unlicensed structure''. I have framed it.'
+  OrderLines:
+  - Ingrid. {amount}. ${price}. {spot}, {time}. I do not do small talk.
+  - Training. {amount}, ${price}. {spot}, {time}. Lift with your knees when you bring it.
+  SpecialLines:
+  - Today I try the carrot statue. I need {amount}. ${price}. {spot}, {time}. ${bonus} more if you are on time. The carrot is always on time.
+  - My old rival has come out of retirement. She is 71. I need {amount}. ${price} and ${bonus} for punctuality. {spot}, {time}.
+  IntroLine: '{referrer} runs past my window at dawn. Good form. She says you sell the real thing.'
+  ThanksLine: Good. Strong. You may go.
+  AnnoyedLine: I held a squat while I waited. An hour. For nothing.
+  LateLine: In 1988 they disqualified people for this.
+  SpookedLine: Someone watches. I could throw them, but there are rules.
+  CanRun: 1
+  RunnerSpeed: 0.35
+  RunnerStealth: 0.1
+  RunnerHonesty: 1
+  RunnerWage: 35
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1.4
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: You need things carried. I carry things. This is a short conversation.
+  RunnerQuirk: Carries a week's stock in one hand. Refuses to hide it.

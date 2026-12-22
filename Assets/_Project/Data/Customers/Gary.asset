@@ -32,7 +32,20 @@ MonoBehaviour:
   HomePosition: {x: -45, y: 0, z: 20}
   HomeAddress: 1 Crown Avenue
   KnownAtStart: 0
-  Referrals: []
+  Referrals:
+  - Customer: {fileID: 11400000, guid: c97170142ba5d66489415d73709888a7, type: 2}
+    LoyaltyThreshold: 40
+  ArcLines:
+  - 'Between us: the Ministry counts every egg in the evidence room. I count them too. Lovingly.'
+  - 'I''ve entered the secret bodybuilding show at the old ice rink. Category: Tired Public Servant. I need to bulk.'
+  - Third place! Two of the judges were my sergeant. As a thank-you, some reports about the Burrows got lost today. You didn't hear it from me.
+  ArcGift: 3
+  ArcGiftAmount: 25
+  SizeLines:
+  - My uniform's tight round the shoulders. Sergeant asked if I'd been eating. I said only regulations, sir.
+  - Had to arrest a man for an egg today. He looked at my arms and said 'really, mate?' I let him go.
+  - The Ministry sent me a new uniform in size HONESTLY. I am being watched. I am also huge. Mixed feelings.
+  - Off duty, but I pulled a patrol car out of a ditch by hand today. The Ministry gave me a medal and then a very long look.
   OrderLines:
   - This is a civilian request. {amount}. ${price}. {spot}, {time}. Delete this text.
   - Off duty. Hungry. {amount}, ${price}. {spot}, {time}. You didn't hear this from me.
@@ -54,14 +67,3 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 3
   RunnerPitch: Look. My colleagues never search a colleague. For a fair wage I could... deliver. Off duty. Obviously.
   RunnerQuirk: 'Officers wave him through. If he''s ever caught: front-page scandal, huge heat.'
-  ArcLines:
-  - 'Between us: the Ministry counts every egg in the evidence room. I count them too. Lovingly.'
-  - 'I''ve entered the secret bodybuilding show at the old ice rink. Category: Tired Public Servant. I need to bulk.'
-  - 'Third place! Two of the judges were my sergeant. As a thank-you, some reports about the Burrows got lost today. You didn''t hear it from me.'
-  ArcGift: 3
-  ArcGiftAmount: 25
-  SizeLines:
-  - 'My uniform''s tight round the shoulders. Sergeant asked if I''d been eating. I said only regulations, sir.'
-  - 'Had to arrest a man for an egg today. He looked at my arms and said ''really, mate?'' I let him go.'
-  - 'The Ministry sent me a new uniform in size HONESTLY. I am being watched. I am also huge. Mixed feelings.'
-  - 'Off duty, but I pulled a patrol car out of a ditch by hand today. The Ministry gave me a medal and then a very long look.'

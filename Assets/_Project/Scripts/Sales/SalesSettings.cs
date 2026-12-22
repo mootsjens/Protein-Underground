@@ -33,6 +33,8 @@ namespace ProteinUnderground.Sales
         [Range(0f, 24f)] public float OrdersUntilHour = 22f;
         [Tooltip("Most orders waiting for an answer or a meeting at once, team-wide.")]
         [Min(1)] public int MaxOpenOrders = 4;
+        [Tooltip("One more order can wait for every this many customers you know past the first eight.")]
+        [Min(1)] public int CustomersPerExtraOrder = 4;
 
         [Header("Order timing")]
         [Tooltip("Hours you have to answer an order before it lapses.")]

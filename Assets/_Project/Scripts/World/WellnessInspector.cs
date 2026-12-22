@@ -46,19 +46,27 @@ namespace ProteinUnderground.World
             if (entering) body.SetActive(true);
         }
 
+        public static NpcAppearance Look
+        {
+            get
+            {
+                var look = NpcAppearance.Default;
+                look.hat = NpcAppearance.Hat.Officer;
+                look.glasses = NpcAppearance.Eyewear.RoundGlasses;
+                look.facialHair = NpcAppearance.Beard.Moustache;
+                look.badge = NpcAppearance.Badge.NameTag;
+                look.shirt = new Color(.87f,.93f,.84f);
+                return look;
+            }
+        }
+
         GameObject Build()
         {
             var go = new GameObject("Wellness inspector");
             go.SetActive(false);
             go.transform.SetParent(transform, false);
             var npc = go.AddComponent<ModularNpc>();
-            var look = NpcAppearance.Default;
-            look.hat = NpcAppearance.Hat.Officer;
-            look.glasses = NpcAppearance.Eyewear.RoundGlasses;
-            look.facialHair = NpcAppearance.Beard.Moustache;
-            look.badge = NpcAppearance.Badge.NameTag;
-            look.shirt = new Color(.87f,.93f,.84f);
-            npc.appearance = look;
+            npc.appearance = Look;
             npc.muscle = 0;
             return go;
         }

@@ -33,6 +33,18 @@ MonoBehaviour:
   Referrals:
   - Customer: {fileID: 11400000, guid: 705aa2a9443075848b13acaf3593ff07, type: 2}
     LoyaltyThreshold: 30
+  - Customer: {fileID: 11400000, guid: 9cbe8c0375c77a941bb2354e4f6e1ce4, type: 2}
+    LoyaltyThreshold: 60
+  ArcLines:
+  - so i did the maths. six eggs a day and i'm beach ready by june. it's november. is that enough time. don't answer.
+  - 'update: a girl from my seminar said my arms look ''less theoretical''. i''m framing it.'
+  - philosophy society voted on whether gains are real. 7-2. the two were vegans. here's my student loan bonus, i owe u.
+  ArcGift: 1
+  ArcGiftAmount: 60
+  SizeLines:
+  - my flatmate asked if i'd 'been somewhere'. i said the library. he said 'which aisle'. i think he suspects
+  - had to buy a new hoodie. the shop only had 'Ministry Approved Slim Fit'. it is now a crop top
+  - a pigeon landed on my shoulder and just stayed. it said nothing. it didn't need to. we both knew
   OrderLines:
   - hey so um. {amount}? i have ${price}. {spot}, {time}?? thx
   - is {amount} for ${price} ok. student loan came in. {spot}, {time}
@@ -54,13 +66,3 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: What is ownership, really? Anyway, I'll run your stuff for fifteen a day. Cash. Mostly yours.
   RunnerQuirk: Cheap. Philosophically flexible about whose cash is whose.
-  ArcLines:
-  - 'so i did the maths. six eggs a day and i''m beach ready by june. it''s november. is that enough time. don''t answer.'
-  - 'update: a girl from my seminar said my arms look ''less theoretical''. i''m framing it.'
-  - 'philosophy society voted on whether gains are real. 7-2. the two were vegans. here''s my student loan bonus, i owe u.'
-  ArcGift: 1
-  ArcGiftAmount: 60
-  SizeLines:
-  - 'my flatmate asked if i''d ''been somewhere''. i said the library. he said ''which aisle''. i think he suspects'
-  - 'had to buy a new hoodie. the shop only had ''Ministry Approved Slim Fit''. it is now a crop top'
-  - 'a pigeon landed on my shoulder and just stayed. it said nothing. it didn''t need to. we both knew'

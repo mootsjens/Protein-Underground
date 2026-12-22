@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Otis
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: otis
+  DisplayName: Otis
+  Bio: Has fished at the duck pond for thirty years. Fishing was banned in the second year of the regime. He now calls it 'holding a stick near water'.
+  Color: {r: 0.9490196, g: 0.7137255, b: 0.19607843, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+  MinQuantity: 1
+  MaxQuantity: 3
+  BudgetPerOrder: 50
+  Paranoia: 0.25
+  HaggleTolerance: 0.65
+  RegimeLoyalty: 0.1
+  HomePosition: {x: -45, y: 0, z: -20}
+  HomeAddress: 8 Maple Square
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - Caught something today. It was an officer's hat. The officer was still nearly in it.
+  - One of the ducks follows me home now. It gets a bit of your egg. Don't tell the duck what it was.
+  - An officer sat down by me to report me. Ended up telling me about his dad. He's told the station the pond end is quiet. Very quiet.
+  ArcGift: 3
+  ArcGiftAmount: 25
+  SizeLines:
+  - Cast my line this morning. It landed in the next district.
+  - The jetty creaks when I sit down now. The ducks have stopped sitting next to me. Respect, I think.
+  - Pulled up the thing my hook's been stuck on since spring. It was a rowing boat. There was a man in it. Nice fellow.
+  OrderLines:
+  - Nothing's biting. Never is. {amount}, ${price}. {spot}, {time}. No rush. Well, some rush.
+  - Otis here, down by the pond. {amount} for ${price}? {spot}, {time}. The ducks say hello.
+  SpecialLines:
+  - The Stick Near Water Club has its yearly do. Twelve old men, no fish. {amount}, ${price}. {spot}, {time}. ${bonus} if you're prompt. We're not getting younger.
+  - Big one got away. I need cheering up. {amount}, ${price}. {spot}, {time}. I'll add ${bonus} if you don't keep me waiting. I've waited thirty years.
+  IntroLine: '{referrer} brings the little ones to feed my ducks. Says you''ve got something for the big ones. That''s me.'
+  ThanksLine: Best catch I've had in thirty years.
+  AnnoyedLine: I'm good at waiting. Even I went home.
+  LateLine: Late. I've known pike with better manners.
+  SpookedLine: Somebody's on the bank. Reeling in. Another day.
+  CanRun: 1
+  RunnerSpeed: 0.25
+  RunnerStealth: 0.7
+  RunnerHonesty: 0.95
+  RunnerWage: 20
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 0.6
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: I sit still for a living. I could sit still over there instead, with a tackle box. Full of tackle, that is.
+  RunnerQuirk: Keeps it all in the tackle box. Officers get bored before they reach the bottom.

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Mo
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: mo
+  DisplayName: Little Mo
+  Bio: The shortest jockey in the district. Horses are now 'citizens', so he races on a bicycle. The bicycle is also a citizen. It's complicated.
+  Color: {r: 0.8862745, g: 0.23137255, b: 0.23137255, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+  - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  MinQuantity: 1
+  MaxQuantity: 2
+  BudgetPerOrder: 45
+  Paranoia: 0.4
+  HaggleTolerance: 0.6
+  RegimeLoyalty: 0.05
+  HomePosition: {x: 30, y: 0, z: -30}
+  HomeAddress: 5 Maple Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - Beat the Ministry's cycling team to the lights. They've got helmets shaped like peas. I've got you.
+  - The horse came to watch me train. We both had a cry. He gets an oat bar. An actual oat bar, he's vegan.
+  - WON THE GREEN CUP. On eggs. The prize was a bag of soil and some cash. You have the cash. I've got plans for the soil.
+  ArcGift: 1
+  ArcGiftAmount: 65
+  SizeLines:
+  - The saddle's gone flat. Not the tyre. The SADDLE.
+  - I'm as wide as I am tall now. Corners are interesting.
+  - Pedalled so hard the chain gave up and went home. I carried the bike over the line. Still won.
+  OrderLines:
+  - Mo here quick one {amount} ${price} {spot} {time} gotta go
+  - On the bike can't talk {amount} for ${price} yeah? {spot} {time} mind the bell
+  SpecialLines:
+  - BIG race big race. Me against the milk float. The ex milk float. Need {amount} ${price} {spot} {time} and ${bonus} extra if you're as fast as me. you won't be
+  - Weigh-in tomorrow and I'm trying to go UP for once. {amount} ${price} {spot} {time}. ${bonus} on top if you're on time go go go
+  IntroLine: '{referrer} fell off his bike and I nearly rode over him. We''re mates now. He says you''re quick. How quick?'
+  ThanksLine: Ta. Photo finish. You won.
+  AnnoyedLine: Lapped the block nine times looking for you!!
+  LateLine: I've had races shorter than that wait.
+  SpookedLine: Copper at the corner. And I'm off. Literally.
+  CanRun: 1
+  RunnerSpeed: 0.95
+  RunnerStealth: 0.45
+  RunnerHonesty: 0.7
+  RunnerWage: 35
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: Give me the bag give me the address it's already there. That's the pitch. Bye.
+  RunnerQuirk: In and out before the bell stops ringing. Low enough to miss.

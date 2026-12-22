@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Viktor
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: viktor
+  DisplayName: Viktor
+  Bio: Doorman at Club Thunder, now the Ministry's Quiet Juice Lounge. Still checks the list. There is no list. Knits.
+  Color: {r: 0.22745098, g: 0.2, b: 0.3137255, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+  - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+  MinQuantity: 2
+  MaxQuantity: 4
+  BudgetPerOrder: 120
+  Paranoia: 0.35
+  HaggleTolerance: 0.15
+  RegimeLoyalty: 0.15
+  HomePosition: {x: -30, y: 0, z: 30}
+  HomeAddress: 3 Crown Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - Finished a scarf. It's for the juicer. It looked cold.
+  - Turned away an inspector last night. Told him he wasn't on the list. He apologised.
+  - Club Thunder opened again. In the cellar. One song, very quiet. Everyone asks who feeds the doorman. I told them. Only the ones on the list.
+  ArcGift: 2
+  ArcGiftAmount: 40
+  SizeLines:
+  - I used to stand next to the door. Now I'm the door.
+  - Knitting needles keep snapping. I've moved on to scaffolding poles. It's a chunkier knit.
+  - A man tried to walk past me. Took him four minutes. He thanked me for the shade.
+  OrderLines:
+  - Evening. {amount}. ${price}. {spot}, {time}. You're on the list.
+  - Quiet night at the juice. {amount}, ${price}. {spot}, {time}. No trainers.
+  SpecialLines:
+  - Doormen's reunion. Eleven large men, one small flat. {amount}, ${price}. {spot}, {time}. ${bonus} if you're on time. They get sad when they're hungry.
+  - Someone started a fight over celery. I need {amount} to stay calm. ${price}, and ${bonus} for being prompt. {spot}, {time}.
+  IntroLine: '{referrer} has never once arrested me. A good man. He says you''re with him. Come in.'
+  ThanksLine: Pleasure. Mind the step.
+  AnnoyedLine: I stood outside for nothing. That's usually paid work.
+  LateLine: Doors closed at ten past. I made an exception.
+  SpookedLine: Not tonight. Wrong crowd.
+  CanRun: 1
+  RunnerSpeed: 0.3
+  RunnerStealth: 0.35
+  RunnerHonesty: 0.9
+  RunnerWage: 45
+  RunnerSigningFee: 15
+  RunnerNoticeMultiplier: 0.7
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: I stand still and people don't bother me. I could also walk, and people wouldn't bother me. Think about it.
+  RunnerQuirk: Officers cross the street when they see him. So does everyone else.

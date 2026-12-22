@@ -28,7 +28,19 @@ MonoBehaviour:
   HomePosition: {x: 45, y: 0, z: -20}
   HomeAddress: 4 Willow Lane
   KnownAtStart: 0
-  Referrals: []
+  Referrals:
+  - Customer: {fileID: 11400000, guid: c331127c5a7d8f54f9c9bbb8f9dd4750, type: 2}
+    LoyaltyThreshold: 35
+  ArcLines:
+  - Under-9s lost 11-0 to the vegan academy. Their striker is called Quinoa.
+  - Started the lads on egg sandwiches at half time. Only lost 4-0. PROGRESS.
+  - WE WON. 2-1. Quinoa cried. I cried. The other parents keep asking what the lads are eating. I may have given them your number.
+  ArcGift: 2
+  ArcGiftAmount: 35
+  SizeLines:
+  - The other dads are asking why I'm holding the goalposts up by myself during the break. I said core strength.
+  - Carried the whole under-9s team to the car park after the match. All of them at once. The ref filmed it.
+  - The vegan academy's coach demanded a urine test. For ME. I'm the COACH. I've never been prouder.
   OrderLines:
   - Hi! It's Terry! Sorry! {amount}? ${price}? {spot}, {time}? Sorry!
   - Big match Saturday. {amount}, ${price}. {spot}, {time}. Is this illegal? Don't answer.
@@ -50,13 +62,3 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: I need extra money for the team's new kit. I'll do it. I'll be very calm. Very, very calm.
   RunnerQuirk: Honest to a fault. Sweats when an officer looks at him.
-  ArcLines:
-  - 'Under-9s lost 11-0 to the vegan academy. Their striker is called Quinoa.'
-  - 'Started the lads on egg sandwiches at half time. Only lost 4-0. PROGRESS.'
-  - 'WE WON. 2-1. Quinoa cried. I cried. The other parents keep asking what the lads are eating. I may have given them your number.'
-  ArcGift: 2
-  ArcGiftAmount: 35
-  SizeLines:
-  - 'The other dads are asking why I''m holding the goalposts up by myself during the break. I said core strength.'
-  - 'Carried the whole under-9s team to the car park after the match. All of them at once. The ref filmed it.'
-  - 'The vegan academy''s coach demanded a urine test. For ME. I''m the COACH. I''ve never been prouder.'

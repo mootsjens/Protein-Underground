@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Bibi
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: bibi
+  DisplayName: Bibi
+  Bio: Runs the last hair salon in town. Only three haircuts are legal. She gives you the fourth if you know the password. The password is 'volume'.
+  Color: {r: 1, g: 0.37254903, b: 0.65882355, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+  MinQuantity: 1
+  MaxQuantity: 3
+  BudgetPerOrder: 65
+  Paranoia: 0.3
+  HaggleTolerance: 0.75
+  RegimeLoyalty: 0.2
+  HomePosition: {x: -20, y: 0, z: 20}
+  HomeAddress: 4 Maple Avenue
+  KnownAtStart: 0
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 6bce64ced28b6b84c9e43df9aada57da, type: 2}
+    LoyaltyThreshold: 40
+  ArcLines:
+  - Put a drop of milk in the conditioner. Mrs Pumpernickel's hair stood up and saluted.
+  - The Ministry sent a man to measure fringes. I gave him highlights. He's a regular now.
+  - There's a list at the salon. Hair at the front, shakes at the back. You've paid for my new chairs, babe. Here's your cut. Get it? CUT.
+  ArcGift: 1
+  ArcGiftAmount: 70
+  SizeLines:
+  - Squeezed a shampoo bottle and it hit the ceiling. The CEILING, babe.
+  - I can hold a hairdryer in each hand for six hours now. I've started doing two heads at once.
+  - Tipped a client back to rinse and tipped the whole chair, the sink and a bit of the wall. She loved it.
+  OrderLines:
+  - Hiiii it's Bibi. {amount}, ${price}, {spot}, {time}. I have SO much to tell you.
+  - Babe. Split ends everywhere. {amount} for ${price}? {spot}, {time}. Hair is protein, look it up.
+  SpecialLines:
+  - BABE. Wedding party of nine and nobody has any volume. {amount}, ${price}. {spot}, {time}. ${bonus} on top if you're on time. Bring the good stuff.
+  - The Minister's niece wants a blow-dry. She TALKS. I need {amount} to get through it. ${price} plus ${bonus} if you're prompt. {spot}, {time}.
+  IntroLine: Hiiii. {referrer} sat in my chair for two hours and told me EVERYTHING. So. What have you got?
+  ThanksLine: You're a star. Also, who cuts your hair? We'll talk.
+  AnnoyedLine: I cancelled a perm for you. A PERM.
+  LateLine: Fashionably late is ten minutes, babe.
+  SpookedLine: Don't look now. Ugh, that haircut. That's an officer. Bye.
+  CanRun: 1
+  RunnerSpeed: 0.65
+  RunnerStealth: 0.45
+  RunnerHonesty: 0.6
+  RunnerWage: 25
+  RunnerSigningFee: 0
+  RunnerNoticeMultiplier: 1
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: Babe, everyone tells me everything. I'd be SO good at this. I can keep a secret. Ask anyone I've told.
+  RunnerQuirk: Knows everyone. Tells everyone. Somehow still arrives.

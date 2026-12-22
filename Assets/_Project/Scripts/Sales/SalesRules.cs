@@ -45,6 +45,36 @@ namespace ProteinUnderground.Sales
 
         public const int MaxLoyalty = 100;
 
+        /// <summary>The regulars the order settings were tuned for.</summary>
+        public const int FirstWave = 8;
+
+        /// <summary>Orders open at once: a bigger circle keeps the phone busier, but only a little.</summary>
+        public static int MaxOpenOrders(SalesSettings s, int knownCustomers) =>
+            s.MaxOpenOrders + Math.Max(0, knownCustomers - FirstWave) / Math.Max(1, s.CustomersPerExtraOrder);
+
+        /// <summary>Customer indices by when they next want to order, the most overdue first.</summary>
+        public static int[] LongestWaitingFirst(double[] nextOrderAt)
+        {
+            var order = new int[nextOrderAt.Length];
+            for (var i = 0; i < order.Length; i++)
+                order[i] = i;
+            Array.Sort(order, (a, b) =>
+            {
+                var byTime = nextOrderAt[a].CompareTo(nextOrderAt[b]);
+                return byTime != 0 ? byTime : a.CompareTo(b);
+            });
+            return order;
+        }
+
+        /// <summary>A saved list of customers, brought to today's roster: anyone the save has never heard of starts fresh.</summary>
+        public static CustomerState[] LoadedStates(IReadOnlyList<CustomerState> saved, int count, Func<int, bool> knownAtStart)
+        {
+            var states = new CustomerState[count];
+            for (var i = 0; i < count; i++)
+                states[i] = i < saved.Count ? saved[i] : new CustomerState { Known = knownAtStart(i) };
+            return states;
+        }
+
         public static double Hours(float hours) => hours / 24.0;
 
         public static double HourOfDay(double gameTime) => (gameTime - Math.Floor(gameTime)) * 24.0;

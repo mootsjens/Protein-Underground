@@ -60,6 +60,7 @@ namespace ProteinUnderground.Editor
                 npc.height = height;
                 npc.seated = false;
             }
+            void Trousers(int colour) => npc.appearance.trousers = Colour(colour);
             switch (npc.name)
             {
                 case "Customer_brock": Style(92,Skin.Tan,Hair.SideSweep,Blond,Eyes.RaisedBrow,Outfit.Tank,0xF58C26,Beard.Goatee,height:1.05f); break;
@@ -70,9 +71,18 @@ namespace ProteinUnderground.Editor
                 case "Customer_gary": Style(58,Skin.Peach,Hair.Bald,Brown,Eyes.Suspicious,Outfit.Tee,0x33408C,Beard.Moustache,glasses:Glasses.Shades); break;
                 case "Customer_kevin": Style(12,Skin.Tan,Hair.SideSweep,Black,Eyes.RaisedBrow,Outfit.Hoodie,0x33BFB3,Beard.Goatee); break;
                 case "Customer_mildred": Style(18,Skin.Peach,Hair.TopKnot,Silver,Eyes.Bright,Outfit.Stripes,0xAB77D6,glasses:Glasses.RoundGlasses,height:.91f); break;
+                // The second wave. Trousers vary too: the shape test only looks at the parts, but the eye doesn't.
+                case "Customer_bernard": Style(48,Skin.Chestnut,Hair.Bald,Black,Eyes.RaisedBrow,Outfit.Tee,0xF7F3E8,Beard.Moustache,Hat.Chef); Trousers(0x2B2B33); break;
+                case "Customer_ingrid": Style(74,Skin.Peach,Hair.Curls,Silver,Eyes.Suspicious,Outfit.Tank,0xC93A2B,hat:Hat.Headband,height:1.08f); Trousers(0x1F2A5A); break;
+                case "Customer_otis": Style(40,Skin.Espresso,Hair.SideSweep,Silver,Eyes.WideBlue,Outfit.Hoodie,0xF2B632,Beard.FullBeard,Hat.Bucket); Trousers(0x5B6B3A); break;
+                case "Customer_bibi": Style(20,Skin.Espresso,Hair.TopKnot,0xFF4F9E,Eyes.Bright,Outfit.Stripes,0x33C1D6,hat:Hat.Headband,height:.98f); Trousers(0xF2EDE0); break;
+                case "Customer_viktor": Style(84,Skin.Tan,Hair.Bald,Black,Eyes.Suspicious,Outfit.Hoodie,0x2A2536,Beard.Goatee,glasses:Glasses.RoundGlasses,height:1.15f); Trousers(0x17171D); break;
+                case "Customer_mo": Style(16,Skin.Chestnut,Hair.Curls,Brown,Eyes.WideBlue,Outfit.Stripes,0xE23B3B,Beard.Goatee,Hat.Cap,height:.86f); Trousers(0xF4F0E6); break;
+                case "Customer_beatrix": Style(26,Skin.Peach,Hair.SideSweep,0xF1E3B4,Eyes.RaisedBrow,Outfit.Tank,0x7A1F45,glasses:Glasses.Shades,height:1.1f); Trousers(0x4A1730); break;
+                case "Customer_norman": Style(4,Skin.Tan,Hair.SideSweep,0x8F897E,Eyes.WideBlue,Outfit.Tee,0xB9C6D2,Beard.Moustache,glasses:Glasses.RoundGlasses,height:.95f); Trousers(0x6B6357); break;
                 case "Citizen_0": Style(22,Skin.Peach,Hair.Bald,Silver,Eyes.Suspicious,Outfit.Stripes,0x8CBF73,Beard.Moustache,glasses:Glasses.RoundGlasses); break;
                 case "Citizen_1": Style(82,Skin.Espresso,Hair.Curls,Black,Eyes.Bright,Outfit.Tank,0xEF714D,Beard.FullBeard); break;
-                case "Citizen_2": Style(17,Skin.Tan,Hair.Curls,Silver,Eyes.RaisedBrow,Outfit.Tee,0xCC99D9,height:.94f); break;
+                case "Citizen_2": Style(17,Skin.Tan,Hair.Curls,Silver,Eyes.RaisedBrow,Outfit.Tee,0xCC99D9,glasses:Glasses.RoundGlasses,height:.94f); break;
                 case "Citizen_3": Style(32,Skin.Espresso,Hair.TopKnot,Black,Eyes.WideBlue,Outfit.Hoodie,0x99734C); break;
                 case "Citizen_4": Style(55,Skin.Tan,Hair.SideSweep,Brown,Eyes.Suspicious,Outfit.Tee,0x66CC99,Beard.Goatee,Hat.Cap); break;
                 case "Citizen_5": Style(13,Skin.Peach,Hair.SideSweep,Auburn,Eyes.WideBlue,Outfit.Stripes,0xE6D980,glasses:Glasses.RoundGlasses); break;

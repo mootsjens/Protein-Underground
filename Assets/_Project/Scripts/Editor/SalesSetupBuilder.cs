@@ -14,7 +14,7 @@ using UnityEngine.UIElements;
 namespace ProteinUnderground.Editor
 {
     /// <summary>
-    /// Milestone 4 setup: sales settings and the eight customers (created once, then left to the
+    /// Milestone 4 setup: sales settings and the customers (created once, then left to the
     /// designer), the "Watcher" tag, the SalesDirector, meeting spots, customer NPCs and the phone UI.
     /// Runs the milestone 3 setup first. Safe to run again. (The officers of milestone 5 are the watchers.)
     /// </summary>
@@ -238,10 +238,12 @@ namespace ProteinUnderground.Editor
             AddReferral(mildred, terry, 30);
             AddReferral(mildred, serenity, 60);
             AddReferral(kevin, dolores, 30);
-            return new List<CustomerDefinition> { brock, kevin, mildred, dolores, priya, gary, terry, serenity };
+            var customers = new List<CustomerDefinition> { brock, kevin, mildred, dolores, priya, gary, terry, serenity };
+            customers.AddRange(MoreCustomersBuilder.Create());
+            return customers;
         }
 
-        static void AddReferral(CustomerDefinition from, CustomerDefinition to, int threshold)
+        internal static void AddReferral(CustomerDefinition from, CustomerDefinition to, int threshold)
         {
             if (from.Referrals.Exists(r => r.Customer == to))
                 return;
@@ -324,7 +326,7 @@ namespace ProteinUnderground.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void BuildCustomerNpc(Transform root, CustomerDefinition customer, int index)
+        internal static void BuildCustomerNpc(Transform root, CustomerDefinition customer, int index)
         {
             var bodyMaterial = LoadOrCreateMaterial("GB_Customer", Color.white);
             var hatMaterial = LoadOrCreateMaterial("GB_CustomerHat", new Color(0.15f, 0.15f, 0.17f));

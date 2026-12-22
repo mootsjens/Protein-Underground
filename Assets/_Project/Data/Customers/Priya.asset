@@ -32,7 +32,20 @@ MonoBehaviour:
   HomePosition: {x: 20, y: 0, z: 30}
   HomeAddress: 4 Crown Avenue
   KnownAtStart: 0
-  Referrals: []
+  Referrals:
+  - Customer: {fileID: 11400000, guid: 38f136d1d8620e540b3bb7b2fb986655, type: 2}
+    LoyaltyThreshold: 35
+  ArcLines:
+  - Ran past the Ministry fitness test by accident. They timed me. I had to pretend to fall over.
+  - Someone left 'Born to Run' on my desk at the library. Nobody reads that. Am I being watched?
+  - 'False alarm: it was the head librarian. She runs too. The overdue fines have been very good this month. Your cut.'
+  ArcGift: 1
+  ArcGiftAmount: 70
+  SizeLines:
+  - My library cardigan doesn't button any more. I'm calling it a 'relaxed fit'. Nobody believes me.
+  - Re-shelved the whole history section in eleven minutes. Carried it. All of it. The head librarian is suspicious.
+  - A Ministry fitness inspector clocked me running for the bus. He ran after me. He did not catch the bus OR me.
+  - Snapped the returns trolley in half. By accident. Then the photocopier. Then, slightly on purpose, the Wellness Acts display.
   OrderLines:
   - Training at dawn. {amount}, ${price}. {spot}, {time}. Shh.
   - 'Overdue: {amount}. Fine: ${price}. Return to {spot}, {time}.'
@@ -54,14 +67,3 @@ MonoBehaviour:
   RunnerCaughtHeatMultiplier: 1
   RunnerPitch: Nobody needs to know I can do the hundred in eleven seconds. But your customers could get their orders in eleven seconds.
   RunnerQuirk: The fastest legs in the district. Nobody must know.
-  ArcLines:
-  - 'Ran past the Ministry fitness test by accident. They timed me. I had to pretend to fall over.'
-  - 'Someone left ''Born to Run'' on my desk at the library. Nobody reads that. Am I being watched?'
-  - 'False alarm: it was the head librarian. She runs too. The overdue fines have been very good this month. Your cut.'
-  ArcGift: 1
-  ArcGiftAmount: 70
-  SizeLines:
-  - 'My library cardigan doesn''t button any more. I''m calling it a ''relaxed fit''. Nobody believes me.'
-  - 'Re-shelved the whole history section in eleven minutes. Carried it. All of it. The head librarian is suspicious.'
-  - 'A Ministry fitness inspector clocked me running for the bus. He ran after me. He did not catch the bus OR me.'
-  - 'Snapped the returns trolley in half. By accident. Then the photocopier. Then, slightly on purpose, the Wellness Acts display.'
