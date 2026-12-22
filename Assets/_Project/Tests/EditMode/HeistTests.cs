@@ -73,6 +73,17 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void OnlySomeoneNearTheirLimitIsHeard()
+        {
+            float Range(float kg, float muscle) => HeistRules.GroanRange(HeistRules.Pace(kg, HeistRules.CarryLimit(muscle)));
+            Assert.Zero(Range(20, 100), "half a crate");
+            Assert.Zero(Range(40, 100), "a full one, if you're strong");
+            Assert.Greater(Range(78, 100), 35, "two full crates at the normal maximum");
+            Assert.Greater(Range(24, 0), 40, "a weak player overdoing it");
+            Assert.Zero(Range(80, 150), "steroids make it quiet too");
+        }
+
+        [Test]
         public void CaughtWithACrateYouLoseItEvenIfYouJustPutItDown()
         {
             const ulong me = 1, friend = 2;

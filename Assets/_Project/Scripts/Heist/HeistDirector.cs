@@ -22,7 +22,7 @@ namespace ProteinUnderground.Heist
     /// </summary>
     public partial class HeistDirector : NetworkBehaviour
     {
-        const float k_TickSeconds = 0.2f, k_NoiseRange = 60f;
+        const float k_TickSeconds = 0.2f, k_NoiseRange = 60f, k_GroanSeconds = 4f;
         const float k_BackDoorHeat = 8f, k_BreakOutHeat = 15f, k_CrateHomeHeat = 8f, k_CrateHomeCase = 0.12f;
 
         readonly NetworkVariable<bool> m_Open = new();
@@ -41,7 +41,8 @@ namespace ProteinUnderground.Heist
         readonly Dictionary<int, (ulong who, float at)> m_PutDown = new();
         bool m_Started;
         int m_NextDay, m_LastCrate, m_GotHome;
-        float m_NextTick;
+        float m_NextTick, m_NextGroan;
+        readonly Dictionary<ulong, Vector3> m_HeardAt = new();
 
         readonly Dictionary<int, HeistCrate> m_Views = new();
         readonly List<int> m_Gone = new();
@@ -258,6 +259,7 @@ namespace ProteinUnderground.Heist
                 return;
             m_NextTick = Time.time + k_TickSeconds;
             ServerFollowHolders();
+            ServerListen();
             if (m_Open.Value || !ProgressDirector.HasRank(2) || Today <= 0)
                 return;
             if (m_NextDay <= 0)
@@ -379,6 +381,35 @@ namespace ProteinUnderground.Heist
                 m_Crates[i] = crate;
             }
         }
+
+        /// <summary>Someone near their limit can't carry quietly: every few steps they groan, and officers come and look.</summary>
+        void ServerListen()
+        {
+            if (m_Crates.Count == 0 || Time.time < m_NextGroan)
+                return;
+            m_NextGroan = Time.time + k_GroanSeconds;
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null || !player.IsSpawned)
+                    continue;
+                var id = player.OwnerClientId;
+                var at = player.transform.position;
+                var walked = m_HeardAt.TryGetValue(id, out var before) && Vector3.Distance(before, at) > 0.5f;
+                m_HeardAt[id] = at;
+                if (!walked || player.IsBusy || CratesHeldBy(id) == 0 || IsAtHome(at))
+                    continue;
+                var range = HeistRules.GroanRange(PaceOf(id));
+                if (range <= 0f)
+                    continue;
+                GroanRpc(at + Vector3.up * 1.5f);
+                foreach (var officer in OfficerNpc.All)
+                    if (officer != null && Vector3.Distance(officer.transform.position, at) < range)
+                        officer.ServerInvestigate(at);
+            }
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void GroanRpc(Vector3 at) => GameAudio.Instance?.PlayAt(SoundId.GymGrunt, at);
 
         void ServerRemove(int index)
         {

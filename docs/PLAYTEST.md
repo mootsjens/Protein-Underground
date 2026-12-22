@@ -172,7 +172,7 @@ From the inside both doors just open, so one person can let the others in. A fri
 | 100 | 80 kg | two full crates, at a crawl |
 | 150 (steroids) | 108 kg | two full crates at about half speed |
 
-You need 50 muscle to hold two crates at all. The closer you are to your limit, the slower you walk. With a crate in your arms you can't sprint, jump, cycle or hold anything else, and anyone who sees you knows where it came from. If an officer catches you with a crate, you lose the crate and everything in it, everything in your backpack and part of the crew's cash as a fine, and you go to the cell. A crate you put down in the last ten seconds still counts, unless a friend picked it up.
+You need 50 muscle to hold two crates at all. The closer you are to your limit, the slower you walk. Close to it you also groan every few steps, and officers nearby come and look. Stand still to be quiet. With a crate in your arms you can't sprint, jump, cycle or hold anything else, and anyone who sees you knows where it came from. If an officer catches you with a crate, you lose the crate and everything in it, everything in your backpack and part of the crew's cash as a fine, and you go to the cell. A crate you put down in the last ten seconds still counts, unless a friend picked it up.
 
 **What's on the shelves:** things the law really took from your crew, things from townspeople, and always a rack of Big Ron's. Read the labels.
 

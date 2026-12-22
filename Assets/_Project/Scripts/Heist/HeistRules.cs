@@ -37,6 +37,12 @@ namespace ProteinUnderground.Heist
             return Mathf.Lerp(0.95f, SlowestPace, Mathf.Pow(strain, 1.3f));
         }
 
+        /// <summary>
+        /// How far away officers hear someone groaning under their crates while they walk: not at all with a load they can manage,
+        /// across a couple of streets at their limit. Standing still is silent.
+        /// </summary>
+        public static float GroanRange(float pace) => 45f * Mathf.InverseLerp(0.45f, SlowestPace, pace);
+
         /// <summary>Real seconds during which a crate you put down still counts as yours: dropping it in front of an officer doesn't help.</summary>
         public const float StillYoursSeconds = 10f;
 
