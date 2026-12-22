@@ -89,6 +89,21 @@ While any decree is in force, yellow Ministry snitch boxes stand beside shop doo
 
 **Please test:** annoy a citizen, then watch whether they go to a box. Can you catch them in time? Did a block warden ever catch you? Did you work out why? Is the bribe worth it?
 
+## Snitching on your friends (co-op)
+
+At any snitch box you can report a crew member. Press **Q** (or **Y / Triangle**) at the box and pick a name on Ministry Form 7B. **E** still smashes the box.
+
+- **What it does:** once the Ministry reads the tip, your heat drops by 20 and your friend's goes up by 35. Officers then get suspicious of them faster and stop them more often at the checkpoint, for one day.
+- **The warning:** your friend gets a text, "Someone has been talking about you…", and a marker on the box. It doesn't say who did it. They have about a minute to smash the box.
+- **In time:** the tip is lost, you gain nothing, and they find the note and recognise your handwriting. If someone else smashes the box, the tip is lost too, but nobody reads the note.
+- **Too late:** nobody is told who it was. The end-of-day summary only says "1 crew member was a model citizen today".
+- **Limits:** one tip a day each, used up even if the tip is lost. You can't report someone in a cell. If your friend leaves or is jailed before the time is up, the tip waits and they get a new warning later. Going to bed doesn't stop a tip.
+- **Turning it off:** the host has a **Friends can snitch** button in the pause menu. Everyone sees how it's set, it's kept in the save, and your next new game starts with your last choice.
+
+To try the race alone in a development build, press F9 while a decree is in force and choose **Someone reports me now**.
+
+**Please test:** in co-op with a decree in force, report each other. Is a minute enough to reach the box from the other side of town? Is −20 tempting enough, and does +35 feel mean in a funny way? With only two players it's obvious who did it. Is it still fun?
+
 ## Fight back
 
 Every decree can now be forced out early. In the phone's Decrees app, each decree has a gold "Fight back" line that says what to do and how far you've got:

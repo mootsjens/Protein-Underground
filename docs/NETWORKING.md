@@ -602,3 +602,16 @@ the view waits for the change before showing the next carton.
 - Sales are ordinary orders, created already accepted by `SalesDirector.ServerDealerOrder` and claimed by the dealer at once. `RunnerDirector.IsDealerOrder` keeps them out of the phone's lists, the crew's order limit and the saved orders.
 - `MaxDealers` can go up: run **Protein Underground > Set Up Dealers** again to add a bag for each.
 - Saves: `RunnerSave` gains `Dealer`, `Clients`, `Cash` and `Stock`, and `SaveData` gains `DealerOffers`. Older saves have none. `RunnerState` sends more fields, so everyone needs the same build.
+
+## Snitching on friends (save version 31)
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Whether it's allowed (`SalesDirector.m_FriendsCanSnitch`) | Host, from the pause menu | Never |
+| Tips about crew members (`SnitchTip.Author`, host list; clients only see the number of tips in a box) | Host | `ReportFriendRpc(box, target)`, answered to the sender only |
+| Each player's last tip and until when they're watched (`CrewSnitchRecord`, by name) | Host only | Never |
+
+- The warning (`FriendTipWarningRpc`) and the ending (`AboutYouEndedRpc`) never carry the author. The author's name leaves the host only in `FoundNoteRpc`, sent to the named player when they smash the box themselves.
+- The time runs from the warning. While the named player is away or jailed the tip waits (`FriendTipStep.Hold`), and they are warned again. `Warned` isn't saved, so a load warns again too.
+- Heat changes for both only when the tip is collected. `ServerSettleFriendTips` collects open ones as the day ends.
+- `DaySummary` has a new field (`ModelCitizens`) and `SalesDirector` a new synced value, so everyone needs the same build.

@@ -516,6 +516,10 @@ namespace ProteinUnderground.Law
                 var chance = SearchRules.CheckpointChance(player.Heat, slots, CurrentProtections(), m_Settings, multipliers, ContrabandMask());
                 // The forged permit (an upgrade): once a day, the first check where it helps treats the player as low heat.
                 var lowHeatChance = SearchRules.CheckpointChance(0f, slots, CurrentProtections(), m_Settings, multipliers, ContrabandMask());
+                // Somebody told on them: they're picked out more often, permit or not.
+                var watched = Sales.SalesDirector.ServerWatchMultiplier(player);
+                chance = Mathf.Min(m_Settings.CheckpointMaxChance, chance * watched);
+                lowHeatChance = Mathf.Min(m_Settings.CheckpointMaxChance, lowHeatChance * watched);
                 var permit = lowHeatChance < chance && Progress.ProgressDirector.Instance != null && Progress.ProgressDirector.Instance.ServerTryUsePermit();
                 if (permit)
                 {

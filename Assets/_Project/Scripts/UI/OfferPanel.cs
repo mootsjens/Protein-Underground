@@ -33,6 +33,8 @@ namespace ProteinUnderground.UI
         int m_PeptidesHave;
         // Every sale ends with dragging the goods into the buyer's bag.
         HandoverView m_Handover;
+        // Reporting a crew member at a snitch box shares this document and its look.
+        SnitchReportView m_Report;
 
         void OnEnable()
         {
@@ -58,6 +60,8 @@ namespace ProteinUnderground.UI
             StreetOffer.HandoverRequested += OpenHandover;
             SalesDirector.OfferResolved += OnOfferResolved;
             m_Handover ??= new HandoverView(root, this);
+            m_Report ??= new SnitchReportView(root);
+            SnitchBox.ReportRequested += m_Report.Open;
             m_CloseAction = new InputAction("CloseOffer", InputActionType.Button, "<Keyboard>/escape");
             m_CloseAction.AddBinding("<Gamepad>/buttonEast");
             m_CloseAction.performed += OnClosePerformed;
@@ -77,6 +81,11 @@ namespace ProteinUnderground.UI
             StreetOffer.HandoverRequested -= OpenHandover;
             SalesDirector.OfferResolved -= OnOfferResolved;
             m_Handover?.Cancel();
+            if (m_Report != null)
+            {
+                SnitchBox.ReportRequested -= m_Report.Open;
+                m_Report.Close();
+            }
             if (m_CloseAction != null)
             {
                 m_CloseAction.performed -= OnClosePerformed;
@@ -90,6 +99,8 @@ namespace ProteinUnderground.UI
         {
             if (m_Handover != null && m_Handover.IsOpen)
                 m_Handover.Cancel();
+            else if (m_Report != null && m_Report.IsOpen)
+                m_Report.Close();
             else if (PanelState.IsOpenBy(this))
                 Close();
         }
@@ -98,6 +109,7 @@ namespace ProteinUnderground.UI
 
         void Update()
         {
+            m_Report?.Update();
             if (m_Handover != null && m_Handover.IsOpen)
             {
                 m_Handover.Update();

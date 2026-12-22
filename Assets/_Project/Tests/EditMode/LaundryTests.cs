@@ -147,6 +147,18 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void ASaveFromBeforeTheLaundretteReachedMainLoadsWithNoCleanMoney()
+        {
+            // Version 31 saves (snitching, on main before the laundrette) have no clean-money fields.
+            var loaded = SaveRules.FromJson("{\"Version\":31,\"Cash\":420}");
+            Assert.IsNotNull(loaded);
+            Assert.AreEqual(420, loaded.Cash);
+            Assert.AreEqual(0, loaded.CleanCash);
+            Assert.AreEqual(0, loaded.LaundryLoads.Count);
+            Assert.That(SaveData.CurrentVersion, Is.GreaterThanOrEqualTo(32));
+        }
+
+        [Test]
         public void BlackMarketUpgradesTakeCashAndTheRestNutriPay()
         {
             UpgradeDefinition Load(string id) => AssetDatabase.LoadAssetAtPath<UpgradeDefinition>($"Assets/_Project/Data/Progress/Upgrade_{id}.asset");

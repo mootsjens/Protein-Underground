@@ -44,6 +44,7 @@
                 <ui:Label text="PAUSED" class="menu-title" />
                 <ui:Label name="pauseCodeLabel" text="Join code: ------" class="pause-code" />
                 <ui:Button name="resumeButton" text="RESUME" class="game-button pause-button" />
+                <ui:Button name="friendSnitchButton" text="FRIENDS CAN SNITCH: ON" class="game-button game-button--secondary pause-button" />
                 <ui:Button name="pauseControlsButton" text="CONTROLS" class="game-button game-button--secondary pause-button" />
                 <ui:Button name="leaveButton" text="LEAVE GAME" class="game-button game-button--danger pause-button" />
                 <ui:VisualElement name="volumeBox" class="volume-box">
@@ -69,6 +70,7 @@
                     <ui:VisualElement class="controls-row"><ui:Label text="Crouch" class="controls-action" /><ui:Label text="Left Ctrl" class="controls-key" /><ui:Label text="B / Circle" class="controls-key" /></ui:VisualElement>
                     <ui:VisualElement class="controls-row"><ui:Label text="Emotes" class="controls-action" /><ui:Label text="Hold C, hover, release" class="controls-key" /><ui:Label text="" class="controls-key" /></ui:VisualElement>
                     <ui:VisualElement class="controls-row"><ui:Label text="Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash, wage tin" class="controls-action" /><ui:Label text="E" class="controls-key" /><ui:Label text="X / Square" class="controls-key" /></ui:VisualElement>
+                    <ui:VisualElement class="controls-row"><ui:Label text="Report a friend (at a snitch box)" class="controls-action" /><ui:Label text="Q" class="controls-key" /><ui:Label text="Y / Triangle" class="controls-key" /></ui:VisualElement>
                     <ui:VisualElement class="controls-row"><ui:Label text="Eat or drink 1 of your own stock" class="controls-action" /><ui:Label text="F" class="controls-key" /><ui:Label text="D-pad up" class="controls-key" /></ui:VisualElement>
                     <ui:VisualElement class="controls-row"><ui:Label text="Packing at the bench: move the hand, grab" class="controls-action" /><ui:Label text="Mouse, left click" class="controls-key" /><ui:Label text="Left stick, A" class="controls-key" /></ui:VisualElement>
                     <ui:VisualElement class="controls-row"><ui:Label text="Packing: tilt the milk bottle / skip the stamp" class="controls-action" /><ui:Label text="Drag up / Space" class="controls-key" /><ui:Label text="RT / Y" class="controls-key" /></ui:VisualElement>
