@@ -39,7 +39,7 @@ namespace ProteinUnderground.Editor
         }
 
         /// <summary>Builds the scene's generated models now, so their colliders are in the navmesh.</summary>
-        static void BuildPendingModels()
+        internal static void BuildPendingModels()
         {
             var pending = EditorApplication.delayCall;
             if (pending == null)

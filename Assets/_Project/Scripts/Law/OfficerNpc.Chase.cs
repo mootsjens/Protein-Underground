@@ -123,7 +123,7 @@ namespace ProteinUnderground.Law
                     return;
                 }
             }
-            m_Agent.speed = PursuitRules.Speed(m_Target.Heat, settings);
+            m_Agent.speed = PursuitRules.Speed(m_Target.Heat, settings) * World.WillowPond.Pace(transform.position);
             GoTo(m_LastSeen, .3f);
         }
     }

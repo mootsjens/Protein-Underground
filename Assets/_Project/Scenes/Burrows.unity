@@ -33985,6 +33985,7 @@ GameObject:
   - component: {fileID: 648153174}
   - component: {fileID: 648153176}
   - component: {fileID: 648153177}
+  - component: {fileID: 648153178}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -34068,6 +34069,19 @@ MonoBehaviour:
   m_WashHours: 2
   m_DailyLimit: 600
   m_DollarsPerHeat: 20
+--- !u!114 &648153178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648153173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c583f35a7496c84ba85cfa39221a0a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Economy.NestDirector
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &648540780
 GameObject:
   m_ObjectHideFlags: 0
@@ -50881,6 +50895,7 @@ Transform:
   - {fileID: 1733297172}
   - {fileID: 874214042}
   - {fileID: 1075231813}
+  - {fileID: 1441187270}
   m_Father: {fileID: 1414008840}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &929690813
@@ -77920,6 +77935,55 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1440540587}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1441187269
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1441187270}
+  - component: {fileID: 1441187271}
+  m_Layer: 0
+  m_Name: Pond water (navigation)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1441187270
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1441187269}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -11.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 929690812}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1441187271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1441187269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifierVolume
+  m_SerializedVersion: 0
+  m_Size: {x: 8.6, y: 1.4, z: 8.6}
+  m_Center: {x: 0, y: 0.3, z: 0}
+  m_Area: 3
+  m_AffectedAgents: ffffffffi
 --- !u!1 &1442604406
 GameObject:
   m_ObjectHideFlags: 0

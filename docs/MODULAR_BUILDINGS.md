@@ -8,7 +8,7 @@ Use **Protein Underground → Houses → Add Modular Building** in Unity. Place 
 
 ## Willow Green
 
-Follow either cross street west to Willow Lane. The park between the two junctions has a phone map pin, a duck pond and a walkable bandstand. The four homes flanking it use the regular Modular House component. They are closed exterior sets.
+Follow either cross street west to Willow Lane. The park between the two junctions has a phone map pin, a duck pond you can wade into and a walkable bandstand. The four homes flanking it use the regular Modular House component. They are closed exterior sets.
 
 ![Willow Green](images/willow-overview.png)
 ![Willow Lane](images/willow-lane.png)

@@ -196,6 +196,8 @@ namespace ProteinUnderground.Player
             float power=riderMuscle ? Mathf.Clamp01(riderMuscle.Muscle/100) : 0;
             float tired=riderMuscle ? riderMuscle.Fatigue : 0;
             float top=(10+3*power)*(1-.27f*tired);
+            float pace=World.WillowPond.Pace(transform.position);
+            if(pace<1) { top*=pace*.5f; bikeSpeed=Mathf.Min(bikeSpeed,Mathf.MoveTowards(bikeSpeed,top,dt*22)); }
             float target=brake ? 0 : Mathf.Max(0,input.y)*top;
             bikeSpeed=blocked ? 0 : Mathf.MoveTowards(bikeSpeed,target,dt*(brake ? 16 : target>bikeSpeed ? 5+power*2 : 2.5f));
             steer=Mathf.MoveTowards(steer,input.x,dt*4);

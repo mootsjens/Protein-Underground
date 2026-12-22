@@ -5,7 +5,7 @@ namespace ProteinUnderground.World
 {
     // Retain the original physics, navigation, vendor and packing spots. Only the artwork is replaced.
     [ExecuteAlways, DisallowMultipleComponent]
-    public sealed class EddaFarm : MonoBehaviour
+    public sealed partial class EddaFarm : MonoBehaviour
     {
         const int Ivory = 0xFFF1C7, Cream = 0xEBD4A0, Butter = 0xE9B865, Honey = 0xD59646;
         const int Pine = 0x235050, Sage = 0x509282, Mint = 0x86B6A0, Glass = 0x467489;
@@ -499,27 +499,14 @@ namespace ProteinUnderground.World
                 for (int i = 0; i < 12; i++)
                     m.Box(new(Range(-.6f,.6f),Range(-.43f,.43f),.612f), new(.24f,.035f,.02f), Gold, 0, new(0,0,Range(-9,9)));
             }
-            Hen(new(38.96f,.02f,-157.97f), -35);
-            Hen(new(37.21f,.02f,-157.33f), 54);
-            Hen(new(38.53f,.02f,-156.62f), 155);
-            m.Batch("Henhouse · hens and bound straw");
-        }
-
-        void Hen(Vector3 p, float yaw)
-        {
-            m.Space(p, yaw);
-            m.Oval(new(0,.36f,0), new(.235f,.26f,.34f), Ivory, 14);
-            m.Oval(new(0,.59f,.19f), new(.155f,.21f,.17f), Ivory, 12);
-            m.Oval(new(0,.57f,.36f), new(.075f,.05f,.103f), Gold);
-            m.Oval(new(0,.8f,.17f), new(.054f,.083f,.11f), Red);
-            foreach (int s in new[] { -1, 1 })
-            {
-                m.Oval(new(.11f*s,.629f,.3f), Vector3.one * .026f, Iron);
-                m.Oval(new(.196f*s,.39f,-.035f), new(.085f,.16f,.22f), Cream);
-                m.Box(new(.092f*s,.12f,0), new(.042f,.23f,.039f), Honey);
-                m.Box(new(.092f*s,.043f,.042f), new(.08f,.036f,.163f), Gold);
-                m.Oval(new(.072f*s,.51f,-.27f), new(.069f,.19f,.079f), Pine, 10, new(-38,0,0));
-            }
+            // Their own dice, so the orchard and meadow stay as they were.
+            var dice = random;
+            random = new System.Random(41);
+            NestBoxes();
+            HenYard();
+            random = dice;
+            m.Batch("Henhouse · nest boxes and bound straw");
+            Hens();
         }
 
         void Yard()

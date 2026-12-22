@@ -629,3 +629,15 @@ the view waits for the change before showing the next carton.
 - The host renders NPCs' pictures itself (`PhotoCamera`). A player's own machine renders theirs and sends the JPEG (256 x 192, usually under 15 KB, 48 KB at most). The host never trusts the picture: it checks range, direction, line of sight and the act before it keeps one.
 - Pictures aren't synced. They go to one player at a time: their own photos when they open Form 7B, what falls out of a box they smash, and the photo of them that the Ministry acted on.
 - `WardenState` and the NPCs have new synced fields, so everyone needs the same build.
+
+## Nests (save version 34)
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| The first day each nest has eggs again (`NestDirector.m_ReadyDay`) | Host | `TakeRpc(nest)`, answered to the sender only |
+
+- The eggs go straight into the sender's backpack, all or nothing. Taking the ducks' eggs also calls `ServerMarkAct`, so it can be photographed like a sale.
+- `TakenRpc` goes to everyone and only makes the birds panic.
+- Birds, ripples and splashes are local. Every PC moves its own birds, so no rule may depend on where one is.
+- Wading speed is part of owner-authoritative movement (`WillowPond.Pace`). Officers use the same rule on the host.
+- `NestDirector` is a new NetworkBehaviour in the scene, so everyone needs the same build.

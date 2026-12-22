@@ -276,8 +276,11 @@ namespace ProteinUnderground.Player
                 m_VerticalVelocity = -2f;
 
             var crouched = m_Crouching.Value;
-            var sprinting = !blocked && !crouched && input.y > 0.1f && m_Sprint.IsPressed();
+            // Nobody sprints up to their knees in a duck pond.
+            var wading = World.WillowPond.Depth(transform.position);
+            var sprinting = wading < .1f && !blocked && !crouched && input.y > 0.1f && m_Sprint.IsPressed();
             var speed = crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed * SprintMultiplier : m_WalkSpeed;
+            speed *= World.WillowPond.PaceFor(wading);
             var hurrying = sprinting && grounded;
             if (m_Hurrying.Value != hurrying)
                 m_Hurrying.Value = hurrying;

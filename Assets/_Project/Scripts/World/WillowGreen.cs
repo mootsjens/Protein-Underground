@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ProteinUnderground.World
 {
     // The local origin is the centre of the green. East is towards Main Street.
-    public sealed class WillowGreen : GeneratedModel
+    public sealed partial class WillowGreen : GeneratedModel
     {
         const int Grass=0x86AC58, Pine=0x275451, Mint=0x4E957F, Honey=0xEDA739,
             Oak=0xAF6D3C, Bark=0x78452F, Cream=0xFFF0CA, Brick=0xC0573B, Iron=0x354350,
@@ -27,8 +27,8 @@ namespace ProteinUnderground.World
             Welcome();
             m.Batch("West street and garden paths");
             Pavilion();
+            m.Batch("Bandstand");
             Pond();
-            m.Batch("Bandstand and duck pond");
             foreach(int s in Sides)
             {
                 for(int i=0;i<6;i++) Tree(-9,(-55+i*8)*s,i);
@@ -70,7 +70,7 @@ namespace ProteinUnderground.World
             }
             m.Box(new(-.8f,.012f,0),new(18.6f,.024f,40),Grass,0);
             m.Box(new(0,.024f,6.85f),new(3,.048f,26.3f),Gravel,0);
-            m.Box(new(0,.024f,-16.85f),new(3,.048f,6.3f),Gravel,0);
+            m.Box(new(0,.024f,-18.6f),new(3,.048f,2.8f),Gravel,0);
             m.Box(new(-11,1.25f,0),new(1.24f,2.5f,127),Moss,.19f);
             Block(new(-11,1.25f,0),new(1.24f,2.5f,127));
             for(int i=-21;i<=21;i++)
@@ -104,37 +104,6 @@ namespace ProteinUnderground.World
             m.Profile(Cream,180,(3.31f,3.9f,3.9f,0),(3.46f,3.9f,3.9f,0));
             m.Oval(Vector3.up*5.46f,Vector3.one*.24f,Honey,16);
             m.Oval(Vector3.up*2.97f,Vector3.one*.34f,0xFFD97B,16);
-            m.Space(Vector3.zero);
-        }
-
-        void Pond()
-        {
-            m.Space(new(0,0,-10));
-            m.Oval(new(0,.03f,0),new(4.34f,.1f,3.52f),Lake,40);
-            for(int i=0;i<30;i++)
-            {
-                float a=i*12*Mathf.Deg2Rad;
-                m.Oval(new(4.25f*Mathf.Sin(a),.16f,3.48f*Mathf.Cos(a)),new(.57f,.3f,.46f),
-                    i%3==0?0xB9AE98:0x9D9991,12,new(0,i*12,0));
-            }
-            // Follow the curved banks with short strips so the corners of the path stay clear.
-            for(int i=-3;i<=3;i++)
-                Block(new(0,.24f,-10+i),new(9*Mathf.Sqrt(1-i*i/14f),.48f,1.05f));
-            for(int i=0;i<3;i++)
-            {
-                var p=new Vector3(-1.5f+i*1.32f,.18f,.55f-i*.52f);
-                m.Oval(p,new(.49f,.27f,.31f),Cream,16);
-                m.Oval(p+new Vector3(.27f,.33f,0),Vector3.one*.24f,i==2?Pine:Honey,16);
-                m.Oval(p+new Vector3(.51f,.29f,0),new(.16f,.06f,.12f),0xFF9134);
-                foreach(int s in Sides) m.Oval(p+new Vector3(.37f,.38f,.19f*s),Vector3.one*.036f,Iron);
-                m.Oval(p+new Vector3(-.85f,-.065f,0),new(.45f,.013f,.06f),0x9CD9CE);
-            }
-            for(int i=0;i<7;i++)
-            {
-                var p=new Vector3(Mathf.Sin(i*1.7f)*2.9f,.14f,Mathf.Cos(i*1.7f)*2.35f);
-                m.Oval(p,new(.39f,.03f,.31f),Moss);
-                if(i%2==0) m.Oval(p+Vector3.up*.11f,new(.17f,.11f,.17f),0xFFA0A1);
-            }
             m.Space(Vector3.zero);
         }
 
