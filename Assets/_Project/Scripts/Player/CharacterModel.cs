@@ -870,6 +870,7 @@ namespace ProteinUnderground.Player
             if (m_TacklePhase != Law.TacklePhase.None) ApplyTackle();
             if (m_OfficerDown) PoseDownedOfficer();
             if (Wearer) DrawPlayerHands();
+            else if (m_Npc && (NpcItem != null || m_Carry > 0)) CarryInWorld(NpcItem);
         }
     }
 }

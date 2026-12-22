@@ -288,6 +288,7 @@ namespace ProteinUnderground.Progress
                 return CookResult.BagFull;
             backpack.ServerApply(slots);
             doses = s.DosesPerBatch;
+            Sales.SalesDirector.ServerMarkAct(sender, Sales.IllegalAct.Cooking);
             var player = HeatDirector.FindPlayer(sender);
             if (player != null && HeatDirector.Instance != null && s.CookHeat > 0f)
                 HeatDirector.Instance.ServerAddHeat(player, s.CookHeat);

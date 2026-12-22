@@ -13,12 +13,12 @@ namespace ProteinUnderground.Sales
         [Min(0)] public int Boxes = 6;
         [Tooltip("Boxes are at least this far apart (metres).")]
         [Min(0f)] public float BoxSpacing = 22f;
-        [Tooltip("Real seconds between checks for citizens who want to post a tip.")]
+        [Tooltip("Real seconds before the same person has another think about reporting what they see.")]
         [Min(1f)] public float CheckSeconds = 6f;
-        [Tooltip("A citizen who dislikes the crew notices a player this close (metres).")]
+        [Tooltip("A citizen who dislikes the crew notices a player doing something illegal this close (metres).")]
         [Min(1f)] public float NoticeRange = 14f;
-        [Tooltip("Chance per check that a citizen who dislikes the crew (and saw a player) heads for a box, times their regime loyalty (doubled when upset).")]
-        [Range(0f, 1f)] public float TipChance = 0.25f;
+        [Tooltip("Chance per check that a citizen who dislikes the crew, and sees a player doing something illegal, takes out their phone, times their regime loyalty (doubled when upset; halved when the player only holds protein).")]
+        [Range(0f, 1f)] public float TipChance = 0.5f;
         [Tooltip("Game days a citizen waits before posting another tip.")]
         [Min(0f)] public float TipCooldownDays = 1f;
         [Tooltip("Game hours after a tip is posted before the Ministry empties the box and acts on it. Smash the box first and the tip is lost.")]
@@ -32,10 +32,26 @@ namespace ProteinUnderground.Sales
         [Tooltip("Reach for smashing a box or stopping a citizen (metres).")]
         [Min(1f)] public float Reach = 3.5f;
 
-        [Header("Customers who see a deal")]
-        [Tooltip("A customer who is wary of or upset with the crew and sees a deal this close (metres) may post a tip.")]
+        [Header("Photos: no picture, no tip")]
+        [Tooltip("Real seconds an NPC holds their phone up before the picture is taken. The player's time to get out of sight or put the goods away.")]
+        [Min(0.5f)] public float PhotoSeconds = 2.6f;
+        [Tooltip("Real seconds the player can be out of view before the NPC gives up on the picture.")]
+        [Min(0f)] public float PhotoGraceSeconds = 0.7f;
+        [Tooltip("The farthest a phone can make out what somebody is doing (metres).")]
+        [Min(1f)] public float PhotoRange = 24f;
+        [Tooltip("Game hours before somebody whose picture failed tries again.")]
+        [Min(0f)] public float MissedPhotoHours = 0.5f;
+        [Tooltip("Game hours before a block warden takes another picture.")]
+        [Min(0f)] public float WardenPhotoHours = 2f;
+        [Tooltip("Real seconds after a sale, a smashed box or a poster during which a photo still catches the player at it. Keep it above the photo time.")]
+        [Min(0f)] public float RedHandedSeconds = 4.5f;
+        [Tooltip("Game days a player's photo of a crew member is good for.")]
+        [Min(0f)] public float PhotoDays = 1f;
+
+        [Header("Customers who see something")]
+        [Tooltip("A customer who is wary of or upset with the crew and sees a player do something illegal this close (metres) may photograph it.")]
         [Min(1f)] public float WitnessRange = 16f;
-        [Tooltip("Chance they do, per deal they see.")]
+        [Tooltip("Chance they do, per check (halved when the player only holds protein).")]
         [Range(0f, 1f)] public float WitnessTipChance = 0.8f;
 
         [Header("Block wardens")]
@@ -45,7 +61,7 @@ namespace ProteinUnderground.Sales
         [Range(0f, 1f)] public float WardenMinLoyalty = 0.5f;
         [Tooltip("Wardens live at least this far apart (metres).")]
         [Min(0f)] public float WardenSpacing = 30f;
-        [Tooltip("While at home with the light on, a warden sees deals this close to their door (metres) that they have a clear view of.")]
+        [Tooltip("While at home with the light on, a warden sees anything illegal this close to their door (metres) that they have a clear view of.")]
         [Min(1f)] public float WardenRange = 22f;
         [Tooltip("The warden's light is on from this hour...")]
         [Range(0f, 24f)] public float LightOnHour = 6f;
@@ -84,6 +100,12 @@ namespace ProteinUnderground.Sales
         public bool Customer;
         /// <summary>The crew member who posted it (display name); empty for a tip from the townspeople.</summary>
         public string Author;
+        /// <summary>What the photo in it shows. None for a tip from before there were photos.</summary>
+        public IllegalAct Act;
+        /// <summary>The townsperson who took it (display name).</summary>
+        public string By;
+        /// <summary>The photo itself (<see cref="SnitchPhoto.Picture"/>).</summary>
+        public string Picture;
         /// <summary>A crew member's tip: the named player has had their warning. Not saved, so they get a fresh one after a load.</summary>
         [NonSerialized] public bool Warned;
 

@@ -22,6 +22,7 @@ namespace ProteinUnderground.Audio
             {
                 SoundId.PhoneBuzz => PhoneBuzz(),
                 SoundId.Doorbell => Doorbell(),
+                SoundId.Shutter => Shutter(),
                 SoundId.TextPing => TextPing(),
                 SoundId.CashIn => CashIn(),
                 SoundId.CashOut => CashOut(),
@@ -272,6 +273,26 @@ namespace ProteinUnderground.Audio
                 s[i] = Noise(rng) * grain * Env(t, 0.55f, 0.02f, 0.12f);
             }
             return BandPass(s, 3200f, 1.4f);
+        }
+
+        static float[] Shutter()
+        {
+            // The fake "ka-chick" of a phone camera: two crisp clicks of noise, the second a little lower.
+            var s = Buffer(0.22f);
+            var random = new Random(41);
+            float[] at = { 0.005f, 0.085f };
+            for (var k = 0; k < at.Length; k++)
+            {
+                var first = Index(at[k]);
+                for (var i = first; i < s.Length; i++)
+                {
+                    var t = (i - first) / (float)SampleRate;
+                    var noise = (float)(random.NextDouble() * 2.0 - 1.0) * (float)Math.Exp(-t * (k == 0 ? 160f : 95f));
+                    var body = Sine((k == 0 ? 2100f : 1350f) * t) * (float)Math.Exp(-t * 130f);
+                    s[i] += 0.7f * noise + 0.5f * body;
+                }
+            }
+            return s;
         }
 
         static float[] Knock()

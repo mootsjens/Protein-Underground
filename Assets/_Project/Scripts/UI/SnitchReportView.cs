@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ProteinUnderground.Law;
 using ProteinUnderground.Player;
 using ProteinUnderground.Sales;
@@ -7,7 +8,7 @@ using UnityEngine.UIElements;
 namespace ProteinUnderground.UI
 {
     /// <summary>
-    /// Ministry Form 7B: pick which crew member to report at a snitch box. Built in code inside the offer panel's document.
+    /// Ministry Form 7B: pick which photo of a crew member to post in a snitch box. Built in code inside the offer panel's document.
     /// The host decides whether the tip counts.
     /// </summary>
     public sealed class SnitchReportView
@@ -17,6 +18,7 @@ namespace ProteinUnderground.UI
 
         readonly VisualElement m_Panel, m_Names;
         readonly Label m_Info;
+        readonly List<Texture2D> m_Textures = new();
         int m_Box = -1;
 
         public bool IsOpen => PanelState.IsOpenBy(this);
@@ -31,9 +33,9 @@ namespace ProteinUnderground.UI
             box.AddToClassList("offer");
             m_Panel.Add(box);
             box.Add(Text("MINISTRY FORM 7B", "offer-title"));
-            box.Add(Text("WHICH OF YOUR FRIENDS HAS BEEN NEAR AN EGG?", "offer-heading"));
+            box.Add(Text("ATTACH ONE (1) PHOTOGRAPH OF A FRIEND NEAR AN EGG", "offer-heading"));
             m_Names = new VisualElement();
-            m_Names.AddToClassList("offer-row");
+            m_Names.AddToClassList("report-photos");
             box.Add(m_Names);
             m_Info = Text(string.Empty, "offer-info");
             box.Add(m_Info);
@@ -61,24 +63,59 @@ namespace ProteinUnderground.UI
             if (sales == null || !sales.CanReportFriendAt(box) || PanelState.IsOpen || !PanelState.TryOpen(this))
                 return;
             m_Box = box;
+            ClearPhotos();
+            m_Names.Add(Text("Looking through your photos…", "offer-info"));
+            var s = sales.Snitch;
+            m_Info.text = $"Your heat -{s.FriendRelief:0}, theirs +{s.FriendHeat:0}, once the Ministry has read it. One friend a day.\n"
+                + "They get a warning, without your name. If they smash the box in time, the photo is lost and they'll recognise your handwriting on the back.";
+            m_Panel.RemoveFromClassList(k_Hidden);
+            SalesDirector.MyPhotosArrived += ShowPhotos;
+            sales.RequestMyPhotos();
+        }
+
+        void ClearPhotos()
+        {
             m_Names.Clear();
+            foreach (var texture in m_Textures)
+                if (texture) Object.Destroy(texture);
+            m_Textures.Clear();
+        }
+
+        void ShowPhotos(IReadOnlyList<MyPhoto> photos)
+        {
+            SalesDirector.MyPhotosArrived -= ShowPhotos;
+            if (!IsOpen)
+                return;
+            ClearPhotos();
             Button first = null;
-            foreach (var player in PlayerHeat.All)
+            foreach (var photo in photos)
             {
-                if (player == null || player == PlayerHeat.Local)
+                var player = HeatDirector.FindPlayer(photo.Subject);
+                if (player == null)
                     continue;
-                var id = player.OwnerClientId;
-                var button = new Button(() => Report(id)) { text = player.IsJailed ? $"{player.DisplayName} (in a cell)" : player.DisplayName };
-                button.AddToClassList("offer-choice");
+                var id = photo.Subject;
+                var button = new Button(() => Report(id));
+                button.AddToClassList("report-photo");
+                var picture = new Image { pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.ScaleAndCrop };
+                picture.AddToClassList("report-photo-image");
+                var texture = PhoneController.LoadPicture(photo.Picture);
+                if (texture != null)
+                {
+                    m_Textures.Add(texture);
+                    picture.image = texture;
+                }
+                button.Add(picture);
+                var name = Text(player.IsJailed ? $"{player.DisplayName} (in a cell)"
+                    : $"{player.DisplayName}, {PhotoRules.Describe(photo.Act)}\n{SalesText.Clock(photo.TakenAt)}", "report-photo-name");
+                name.pickingMode = PickingMode.Ignore;
+                button.Add(name);
                 button.SetEnabled(!player.IsJailed);
                 m_Names.Add(button);
                 if (first == null && !player.IsJailed)
                     first = button;
             }
-            var s = sales.Snitch;
-            m_Info.text = $"Your heat -{s.FriendRelief:0}, theirs +{s.FriendHeat:0}, once the Ministry has read it. One friend a day.\n"
-                + "They get a warning, without your name. If they smash the box in time, the tip is lost and they'll recognise your handwriting.";
-            m_Panel.RemoveFromClassList(k_Hidden);
+            if (m_Names.childCount == 0)
+                m_Names.Add(Text("You have no photos the Ministry would want. Catch a friend holding, making or selling protein with your phone's camera (V), then come back.", "offer-info"));
             first?.schedule.Execute(() => first.Focus()).StartingIn(20);
         }
 
@@ -91,6 +128,8 @@ namespace ProteinUnderground.UI
 
         public void Close()
         {
+            SalesDirector.MyPhotosArrived -= ShowPhotos;
+            ClearPhotos();
             m_Panel.AddToClassList(k_Hidden);
             PanelState.Close(this);
         }

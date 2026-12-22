@@ -80,7 +80,7 @@ namespace ProteinUnderground.Sales
             if (!law || !player || !m_Citizens) return;
             foreach (var citizen in FindObjectsByType<CitizenNpc>())
             {
-                if (citizen.AtDoor || !citizen.IsSpawned) continue;
+                if (!citizen.ServerFreeToFilm) continue;
                 var profile = m_Citizens.Get(citizen.CitizenIndex);
                 if (profile == null || profile.RegimeLoyalty < .5f) continue;
                 var eye = citizen.transform.position + Vector3.up * 1.55f;
@@ -92,15 +92,8 @@ namespace ProteinUnderground.Sales
                 var key = BuyerGrowth.CitizenKey(citizen.CitizenIndex);
                 float trust = MemoryOf(key).TradeModifier(Economy.GameState.Instance.Now);
                 if (Random.value > profile.RegimeLoyalty * (1 - 2 * trust)) continue;
-                ServerRemember(key, Encounter.Reported);
-                law.ServerAddHeat(player, law.Settings.DealSeenHeat);
-                ReportedRpc(RpcTarget.Single(sender, RpcTargetUse.Temp));
-                return;
+                if (citizen.ServerStartPhoto(player, PhotoUse.BoxOrSend, law.Settings.DealSeenHeat)) return;
             }
         }
-
-        [Rpc(SendTo.SpecifiedInParams)]
-        void ReportedRpc(RpcParams rpcParams) =>
-            UI.PhoneController.Toast("Neighbour watch", "Someone saw the handover and reported you. Heat increased.", true);
     }
 }

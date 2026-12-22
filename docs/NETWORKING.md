@@ -608,10 +608,24 @@ the view waits for the change before showing the next carton.
 | What | Who writes it | Client requests |
 | --- | --- | --- |
 | Whether it's allowed (`SalesDirector.m_FriendsCanSnitch`) | Host, from the pause menu | Never |
-| Tips about crew members (`SnitchTip.Author`, host list; clients only see the number of tips in a box) | Host | `ReportFriendRpc(box, target)`, answered to the sender only |
+| Tips about crew members (`SnitchTip.Author`, host list; clients only see the number of tips in a box) | Host | `ReportFriendRpc(box, target)`, answered to the sender only; needs a fresh photo |
 | Each player's last tip and until when they're watched (`CrewSnitchRecord`, by name) | Host only | Never |
 
 - The warning (`FriendTipWarningRpc`) and the ending (`AboutYouEndedRpc`) never carry the author. The author's name leaves the host only in `FoundNoteRpc`, sent to the named player when they smash the box themselves.
 - The time runs from the warning. While the named player is away or jailed the tip waits (`FriendTipStep.Hold`), and they are warned again. `Warned` isn't saved, so a load warns again too.
 - Heat changes for both only when the tip is collected. `ServerSettleFriendTips` collects open ones as the day ends.
 - `DaySummary` has a new field (`ModelCitizens`) and `SalesDirector` a new synced value, so everyone needs the same build.
+
+## Photos as evidence (save version 33)
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Who an NPC's phone points at (`m_FilmTarget` on citizens and customers, `WardenState.Filming`; network object id + 1, 0 for nobody) | Host | Never |
+| What the photo in a tip shows and the picture (`SnitchTip.Act`, `By`, `Picture`) | Host only | Never |
+| Photos on players' phones (`CrewPhoto`, by name) | Host only | `PhotoRpc(subject, jpeg)`, `MyPhotosRpc()`, both answered to the sender only |
+
+- `SalesDirector.ServerActOf` is the one rule for what counts as illegal. NPCs, wardens and players all go through it. A sale, a smashed box, a poster and a cooked batch are over at once, so `ServerMarkAct` keeps them photographable for `RedHandedSeconds`.
+- `SnitchShot` holds the aiming for every NPC. The act and the line of sight have to last until the picture is taken.
+- The host renders NPCs' pictures itself (`PhotoCamera`). A player's own machine renders theirs and sends the JPEG (256 x 192, usually under 15 KB, 48 KB at most). The host never trusts the picture: it checks range, direction, line of sight and the act before it keeps one.
+- Pictures aren't synced. They go to one player at a time: their own photos when they open Form 7B, what falls out of a box they smash, and the photo of them that the Ministry acted on.
+- `WardenState` and the NPCs have new synced fields, so everyone needs the same build.

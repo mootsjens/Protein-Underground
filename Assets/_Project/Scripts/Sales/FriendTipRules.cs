@@ -16,6 +16,8 @@ namespace ProteinUnderground.Sales
         /// <summary>Two players share a name. Tips are kept by name, so the Ministry can't tell who is meant.</summary>
         SameName,
         NotFound,
+        /// <summary>No photo of them doing something illegal, or it's too old.</summary>
+        NoPhoto,
     }
 
     /// <summary>What happens to a waiting tip about a crew member on this tick.</summary>
@@ -53,7 +55,8 @@ namespace ProteinUnderground.Sales
     /// <summary>Pure rules for reporting a crew member at a snitch box.</summary>
     public static class FriendTipRules
     {
-        public static FriendTipResult Check(bool allowed, bool atBox, bool busy, bool usedToday, bool targetFound, bool targetJailed, bool sameName)
+        public static FriendTipResult Check(bool allowed, bool atBox, bool busy, bool usedToday, bool targetFound, bool targetJailed, bool sameName,
+            bool hasPhoto)
         {
             if (!allowed) return FriendTipResult.SwitchedOff;
             if (busy) return FriendTipResult.Busy;
@@ -61,7 +64,8 @@ namespace ProteinUnderground.Sales
             if (!targetFound) return FriendTipResult.NotFound;
             if (usedToday) return FriendTipResult.UsedToday;
             if (targetJailed) return FriendTipResult.InJail;
-            return sameName ? FriendTipResult.SameName : FriendTipResult.Posted;
+            if (sameName) return FriendTipResult.SameName;
+            return hasPhoto ? FriendTipResult.Posted : FriendTipResult.NoPhoto;
         }
 
         /// <summary>One tip per player per game day.</summary>

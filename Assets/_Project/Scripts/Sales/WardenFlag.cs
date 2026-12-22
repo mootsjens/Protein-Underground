@@ -8,14 +8,15 @@ namespace ProteinUnderground.Sales
 {
     /// <summary>
     /// Local fixture: a Ministry flag over a block warden's door, and a lamp in the window above it that glows while they
-    /// are home and watching. Use it to slip an envelope under the door.
+    /// are home and watching. When they spot something, a phone comes out of the window, pointed at whoever did it.
+    /// Use the flag to slip an envelope under the door.
     /// </summary>
     public sealed class WardenFlag : MonoBehaviour, IInteractable
     {
         readonly List<Object> m_Owned = new();
         SalesDirector m_Sales;
         int m_Index;
-        Transform m_Lamp;
+        Transform m_Lamp, m_Phone;
 
         internal static WardenFlag Install(SalesDirector sales, int index, WardenState warden)
         {
@@ -37,6 +38,22 @@ namespace ProteinUnderground.Sales
             mesh.Box(new Vector3(0f, 2.7f, 0.12f), new Vector3(0.5f, 0.4f, 0.03f), 0xFFE08A, 0.01f);
             flag.m_Lamp = mesh.Batch("Warden window lamp", true);
             mesh.Finish();
+
+            // Two sleeves and a phone, leaning out of the window. Turned towards the subject while filming.
+            flag.m_Phone = new GameObject("Warden phone").transform;
+            flag.m_Phone.SetParent(flag.transform, false);
+            flag.m_Phone.localPosition = new Vector3(0f, 2.6f, 0.4f);
+            var phone = new FarmMesh(flag.m_Phone, flag.m_Owned);
+            phone.Box(new Vector3(0f, 0f, 0.12f), new Vector3(0.2f, 0.105f, 0.014f), 0x203441, 0.006f);
+            phone.Box(new Vector3(-0.065f, 0.02f, 0.13f), new Vector3(0.04f, 0.04f, 0.006f), 0x46586A, 0.003f);
+            phone.Oval(new Vector3(-0.065f, 0.02f, 0.135f), new Vector3(0.012f, 0.012f, 0.004f), 0x0B1016);
+            for (var side = -1; side <= 1; side += 2)
+            {
+                phone.Oval(new Vector3(side * 0.105f, -0.015f, 0.11f), new Vector3(0.03f, 0.042f, 0.032f), 0xE8B78E);
+                phone.Tube(0x568D47, 0.042f, new Vector3(side * 0.115f, -0.04f, 0.09f), new Vector3(side * 0.2f, -0.16f, -0.3f));
+            }
+            phone.Batch("Raised phone");
+            phone.Finish();
 
             var trigger = flag.gameObject.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
@@ -66,6 +83,13 @@ namespace ProteinUnderground.Sales
             var lit = TryWarden(out var w) && w.LightOn;
             if (m_Lamp && m_Lamp.gameObject.activeSelf != lit)
                 m_Lamp.gameObject.SetActive(lit);
+            var subject = m_Sales != null ? SnitchShot.Subject(m_Sales, w.Filming) : null;
+            if (!m_Phone)
+                return;
+            if (m_Phone.gameObject.activeSelf != (subject != null))
+                m_Phone.gameObject.SetActive(subject != null);
+            if (subject != null)
+                m_Phone.LookAt(subject.position + Vector3.up * 1.2f);
         }
 
         public bool CanInteract => TryWarden(out _);
@@ -80,7 +104,7 @@ namespace ProteinUnderground.Sales
                 var state = GameState.Instance;
                 if (state != null && state.Now < w.BribedUntil)
                     return $"{name}, block warden · Paid off until {SalesText.Clock(w.BribedUntil)}";
-                var watching = w.LightOn ? "light on, watching" : "light off";
+                var watching = w.Filming != 0 ? "filming someone!" : w.LightOn ? "light on, watching" : "light off";
                 return $"Slip ${m_Sales.Snitch.BribeCost} under {name}'s door · Block warden, {watching}";
             }
         }

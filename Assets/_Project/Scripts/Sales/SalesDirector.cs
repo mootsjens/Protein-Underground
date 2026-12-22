@@ -442,9 +442,9 @@ namespace ProteinUnderground.Sales
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
             Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
 
+            // Anyone who sees it now has a few seconds to get it on camera.
+            ServerMarkSale(sender, order.CustomerIndex);
             if (order.IsDelivery) CheckNeighbours(sender, playerPosition);
-            CheckWardens(sender, playerPosition);
-            CheckWitnesses(sender, playerPosition, order.CustomerIndex);
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
             if (Law.HeatDirector.Instance != null)
@@ -804,6 +804,8 @@ namespace ProteinUnderground.Sales
             var target = targetObject.GetComponent<IOfferTarget>();
             if (target is CustomerNpc customerNpc && (customerNpc.InsideHome || customerNpc.Answering || customerNpc.Lifting))
                 return OfferOutcome.Invalid;
+            if (target is ISnitch { Filming: true })
+                return OfferOutcome.NotNow; // busy with their phone
             var product = state.Catalog.Get(productIndex);
             if (target == null || product == null || product.BaseSellPrice <= 0 || quantity < 1 || quantity > s.MaxQuantity)
                 return OfferOutcome.Invalid;
@@ -880,8 +882,7 @@ namespace ProteinUnderground.Sales
                     if (lawDirector != null)
                         lawDirector.ServerReportDeal(sender, playerPosition, WithPeptideHeat(Powder.BlendDirector.HeatWeight(product) * extra.Heat, peptides));
                     ServerAfterStreetSale(customerIndex, citizen);
-                    CheckWardens(sender, playerPosition);
-                    CheckWitnesses(sender, playerPosition, customerIndex);
+                    ServerMarkSale(sender, buyerKey);
                     if (GetCustomerState(customerIndex).Known)
                         ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
                     ServerDeliverDust(customerIndex, dose, 0);
@@ -894,11 +895,12 @@ namespace ProteinUnderground.Sales
                         ServerChangeLoyalty(customerIndex, s.LoyaltyOnAnnoyed);
                     break;
                 case OfferOutcome.Reported:
-                    if (lawDirector != null && heat != null)
-                        lawDirector.ServerAddHeat(heat, s.ReportHeat);
-                    var nearest = NearestOfficer(playerPosition, s.ReportAlertRadius);
-                    if (nearest != null)
-                        nearest.ServerAddSuspicion(sender, 1f); // a full bar: they come straight over
+                    // They need a picture first. With one, they show it to the nearest officer (ServerPhotoDone).
+                    ServerMarkAct(sender, IllegalAct.Selling);
+                    if (citizen != null)
+                        citizen.ServerStartPhoto(heat, PhotoUse.Officer, s.ReportHeat);
+                    else if (target is CustomerNpc witness)
+                        witness.ServerStartPhoto(heat, PhotoUse.Officer, s.ReportHeat);
                     break;
                 case OfferOutcome.OfficerSearch:
                     var officerNpc = targetObject.GetComponent<Law.OfficerNpc>();
@@ -911,7 +913,6 @@ namespace ProteinUnderground.Sales
                 {
                     OfferOutcome.Bought => tier == PriceTier.Greedy ? Encounter.GreedySale : Encounter.StreetSale,
                     OfferOutcome.DeclinedAnnoyed => Encounter.Annoyed,
-                    OfferOutcome.Reported => Encounter.Reported,
                     _ => Encounter.None
                 }, productIndex);
             return outcome;

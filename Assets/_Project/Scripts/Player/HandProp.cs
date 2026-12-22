@@ -13,6 +13,8 @@ namespace ProteinUnderground.Player
         Transform current;
         string showing;
 
+        internal const string Phone = "phone", Photo = "photo";
+
         internal void Display(string id)
         {
             if (showing == id) return;
@@ -39,6 +41,27 @@ namespace ProteinUnderground.Player
         const int Cream = 0xFFF0C7, Ink = 0x203441, Gold = 0xFFBA32, Pine = 0x24654D;
         static void Build(FarmMesh m, string id)
         {
+            if (id == Phone)
+            {
+                // Held upright: the screen faces its owner, the lens everybody else.
+                m.Box(new(0,.075f,0),new(.078f,.152f,.011f),Ink,.005f);
+                m.Box(new(0,.075f,-.006f),new(.068f,.136f,.002f),0x9FE3F2,.001f);
+                m.Box(new(-.02f,.128f,.007f),new(.026f,.032f,.005f),0x46586A,.003f);
+                m.Oval(new(-.02f,.134f,.011f),new(.008f,.008f,.003f),0x0B1016,12);
+                m.Oval(new(-.02f,.12f,.011f),new(.004f,.004f,.003f),Cream,10);
+                return;
+            }
+            if (id == Photo)
+            {
+                m.Box(new(0,.062f,0),new(.1f,.122f,.003f),0xFFFFFF,.001f);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    m.Box(new(0,.071f,side*.0022f),new(.084f,.084f,.001f),0x6F8FA0,.0005f);
+                    m.Oval(new(0,.088f,side*.0028f),new(.012f,.014f,.001f),0xE8B78E,12);
+                    m.Oval(new(0,.055f,side*.0028f),new(.022f,.024f,.001f),0xC7523B,12);
+                }
+                return;
+            }
             if (id == "eggs")
             {
                 m.Box(new(0,.014f,0),new(.213f,.035f,.124f),0x81ADA4,.014f);

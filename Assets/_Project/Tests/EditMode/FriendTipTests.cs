@@ -20,14 +20,15 @@ namespace ProteinUnderground.Tests
         [Test]
         public void Check_SaysWhyNot()
         {
-            Assert.AreEqual(FriendTipResult.Posted, FriendTipRules.Check(true, true, false, false, true, false, false));
-            Assert.AreEqual(FriendTipResult.SwitchedOff, FriendTipRules.Check(false, true, false, false, true, false, false));
-            Assert.AreEqual(FriendTipResult.TooFar, FriendTipRules.Check(true, false, false, false, true, false, false));
-            Assert.AreEqual(FriendTipResult.Busy, FriendTipRules.Check(true, true, true, false, true, false, false));
-            Assert.AreEqual(FriendTipResult.UsedToday, FriendTipRules.Check(true, true, false, true, true, false, false));
-            Assert.AreEqual(FriendTipResult.NotFound, FriendTipRules.Check(true, true, false, false, false, false, false));
-            Assert.AreEqual(FriendTipResult.InJail, FriendTipRules.Check(true, true, false, false, true, true, false));
-            Assert.AreEqual(FriendTipResult.SameName, FriendTipRules.Check(true, true, false, false, true, false, true));
+            Assert.AreEqual(FriendTipResult.Posted, FriendTipRules.Check(true, true, false, false, true, false, false, true));
+            Assert.AreEqual(FriendTipResult.SwitchedOff, FriendTipRules.Check(false, true, false, false, true, false, false, true));
+            Assert.AreEqual(FriendTipResult.TooFar, FriendTipRules.Check(true, false, false, false, true, false, false, true));
+            Assert.AreEqual(FriendTipResult.Busy, FriendTipRules.Check(true, true, true, false, true, false, false, true));
+            Assert.AreEqual(FriendTipResult.UsedToday, FriendTipRules.Check(true, true, false, true, true, false, false, true));
+            Assert.AreEqual(FriendTipResult.NotFound, FriendTipRules.Check(true, true, false, false, false, false, false, true));
+            Assert.AreEqual(FriendTipResult.InJail, FriendTipRules.Check(true, true, false, false, true, true, false, true));
+            Assert.AreEqual(FriendTipResult.SameName, FriendTipRules.Check(true, true, false, false, true, false, true, true));
+            Assert.AreEqual(FriendTipResult.NoPhoto, FriendTipRules.Check(true, true, false, false, true, false, false, false));
         }
 
         [Test]

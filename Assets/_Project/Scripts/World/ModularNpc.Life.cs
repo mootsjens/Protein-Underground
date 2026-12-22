@@ -41,7 +41,12 @@ namespace ProteinUnderground.World
                 rolesCached = true;
             }
             if (!walker && !shopper && !officer) return;
-            bool free = !replying && !(walker && (walker.AtDoor || walker.Snitching || walker.Fleeing))
+            var subject = walker ? walker.FilmSubject : shopper ? shopper.FilmSubject : null;
+            bool filming = walker && walker.Filming || shopper && shopper.Filming;
+            bool delivering = walker && walker.Snitching || shopper && shopper.Snitching;
+            rig.NpcItem = filming ? HandProp.Phone : delivering ? HandProp.Photo : null;
+            if (!replying) rig.ReplyTo = filming ? subject : null;
+            bool free = !replying && !filming && !(walker && (walker.AtDoor || walker.Snitching || walker.Fleeing))
                 && !(shopper && (BusyCustomer || shopper.Snitching || shopper.MeetingOrderId != 0))
                 && !(officer && (officer.Alert > 0 || officer.Mode is not (OfficerMode.Patrol or OfficerMode.Post)));
             bool bench = walker && walker.OnBench;

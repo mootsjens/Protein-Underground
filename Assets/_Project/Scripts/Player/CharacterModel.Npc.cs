@@ -12,6 +12,8 @@ namespace ProteinUnderground.Player
         NpcStride m_Step;
 
         internal Transform ReplyTo { get; set; }
+        /// <summary>What an NPC holds in their right hand (<see cref="HandProp"/>), or null.</summary>
+        internal string NpcItem { get; set; }
         internal Vector3 NpcFacing => m_Rig.forward;
 
         void AdvanceNpc(Vector3 delta, float distance, float dt)
