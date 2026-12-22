@@ -103,8 +103,12 @@ namespace ProteinUnderground.World
             foreach(int s in Sides)
             {
                 m.Box(new(s*.52f,Deck-.16f,(JettyStart+JettyEnd)/2),new(.13f,.14f,3),Bark);
-                foreach(float z in new[]{JettyEnd+.12f,-3.3f,JettyStart+.14f})
-                    m.Tube(Bark,.075f,new Vector3(s*.7f,0,z),new Vector3(s*.7f,Deck+(z>-2?.42f:.1f),z));
+                foreach(float z in new[]{JettyEnd-.12f,-3.3f,JettyStart+.14f})
+                {
+                    float top=Deck+(z>-2?.42f:.1f);
+                    m.Tube(Bark,.075f,new Vector3(s*.7f,0,z),new Vector3(s*.7f,top,z));
+                    m.Oval(new(s*.7f,top,z),new(.075f,.025f,.075f),Bark,10); // tubes are open at the ends
+                }
             }
             m.Box(new(0,.17f,JettyStart-.22f),new(1.3f,.34f,.42f),Bark,.04f);
             PondBlock("Jetty Planks",new(0,Deck-.07f,(JettyStart+JettyEnd)/2),new(JettyHalf*2,.14f,JettyEnd-JettyStart));
@@ -125,10 +129,10 @@ namespace ProteinUnderground.World
             label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             label.fontSize=64;
             label.fontStyle=FontStyle.Bold;
-            label.characterSize=.0165f;
+            label.characterSize=.0142f;
             label.anchor=TextAnchor.MiddleCenter;
             label.alignment=TextAlignment.Center;
-            label.color=new Color(.13f,.3f,.29f);
+            label.color=new Color(.015f,.07f,.065f);
             label.text="NO FISHING. NO BATHING.\nNO ENJOYING THE VIEW.\nDUCKS ARE STATE EMPLOYEES.\nTHEIR EGGS ARE EVIDENCE.";
             go.GetComponent<MeshRenderer>().sharedMaterial=lettering?lettering:label.font.material;
         }
@@ -207,10 +211,10 @@ namespace ProteinUnderground.World
             var ducks=root.gameObject.AddComponent<Flock>();
             var mother=Bird.Duck(paint,root,false);
             ducks.Add(mother,new(1.3f,0,.7f),70);
-            ducks.Add(Bird.Duck(paint,root,true),new(-1.1f,0,-1.1f),200);
-            ducks.Add(Bird.Duck(paint,root,true),new(1.7f,0,-.9f),310);
+            ducks.Add(Bird.Duck(paint,root,true),new(-1.7f,0,-.65f),200);
+            ducks.Add(Bird.Duck(paint,root,true),new(.7f,0,-.5f),310);
             for(int i=0;i<4;i++)
-                ducks.Add(Bird.Duckling(paint,root),new(1.3f-.42f*(i+1),0,.7f-.15f*(i+1)),70,i==0?mother:null);
+                ducks.Add(Bird.Duckling(paint,root),new(1.02f-.32f*(i+1),0,.6f-.12f*(i+1)),70,i==0?mother:null);
             paint.Finish();
             ducks.Settle(FlockKind.Ducks);
         }
