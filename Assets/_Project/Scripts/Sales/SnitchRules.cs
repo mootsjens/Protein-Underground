@@ -54,6 +54,18 @@ namespace ProteinUnderground.Sales
         [Tooltip("Envelope under the warden's door: they look away for a while.")]
         [Min(0)] public int BribeCost = 150;
         [Min(0f)] public float BribeDays = 2f;
+
+        [Header("Reporting a crew member (co-op)")]
+        [Tooltip("Heat the named player gets when the Ministry reads the tip. Keep it above the relief, so snitching never lowers the crew's total heat.")]
+        [Min(0f)] public float FriendHeat = 35f;
+        [Tooltip("Heat the snitch loses when the Ministry reads the tip.")]
+        [Min(0f)] public float FriendRelief = 20f;
+        [Tooltip("Game hours the named player has to smash the box after their warning (1.2 is about a real minute).")]
+        [Min(0f)] public float FriendCollectHours = 1.2f;
+        [Tooltip("Game days officers watch the named player more closely.")]
+        [Min(0f)] public float WatchedDays = 1f;
+        [Tooltip("While watched: how much faster officers get suspicious, and how much likelier a checkpoint search is.")]
+        [Min(1f)] public float WatchedMultiplier = 1.5f;
     }
 
     /// <summary>A tip waiting in a snitch box (or phoned in by a warden when no box is up) for the Ministry to collect.</summary>
@@ -70,6 +82,12 @@ namespace ProteinUnderground.Sales
         public bool Warden;
         /// <summary>Whether one of the crew's own customers posted it (for the message).</summary>
         public bool Customer;
+        /// <summary>The crew member who posted it (display name); empty for a tip from the townspeople.</summary>
+        public string Author;
+        /// <summary>A crew member's tip: the named player has had their warning. Not saved, so they get a fresh one after a load.</summary>
+        [NonSerialized] public bool Warned;
+
+        public bool IsFriendTip => !string.IsNullOrEmpty(Author);
     }
 
     public readonly struct BoxSite

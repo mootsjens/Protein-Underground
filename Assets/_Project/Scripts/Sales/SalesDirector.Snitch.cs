@@ -197,6 +197,11 @@ namespace ProteinUnderground.Sales
             for (var i = m_Tips.Count - 1; i >= 0; i--)
             {
                 var tip = m_Tips[i];
+                if (tip.IsFriendTip)
+                {
+                    ServerFriendTipTick(i, now);
+                    continue;
+                }
                 if (now < tip.CollectAt)
                     continue;
                 var player = PlayerNamed(tip.Player);
@@ -395,6 +400,7 @@ namespace ProteinUnderground.Sales
             if (player == null || player.IsBusy || state == null || !BoxUp(box)
                 || (player.transform.position - m_BoxSites[box].Position).sqrMagnitude > Snitch.Reach * Snitch.Reach * 4f)
                 return;
+            ServerReadFriendTips(box, player);
             var lost = SnitchRules.DropTipsIn(m_Tips, box);
             var b = m_Boxes[box];
             b.DownUntil = state.Now + Snitch.SmashedDays;
@@ -493,6 +499,7 @@ namespace ProteinUnderground.Sales
         internal void ServerCaptureSnitch(Days.SaveData data)
         {
             data.SnitchTips = new List<SnitchTip>(m_Tips);
+            ServerCaptureFriendTips(data);
             data.SnitchBoxesDownUntil = new List<double>();
             foreach (var b in m_Boxes)
                 data.SnitchBoxesDownUntil.Add(b.DownUntil);
@@ -510,6 +517,7 @@ namespace ProteinUnderground.Sales
             m_NextTipAt.Clear();
             if (data.SnitchTips != null)
                 m_Tips.AddRange(data.SnitchTips);
+            ServerLoadFriendTips(data);
             for (var i = 0; i < m_Boxes.Count; i++)
             {
                 var b = m_Boxes[i];
@@ -538,6 +546,7 @@ namespace ProteinUnderground.Sales
             m_Tips.Clear();
             m_NextTipAt.Clear();
             m_LoadedBribes = null;
+            ServerResetFriendTips();
             if (m_Boxes == null)
                 return;
             for (var i = 0; i < m_Boxes.Count; i++)

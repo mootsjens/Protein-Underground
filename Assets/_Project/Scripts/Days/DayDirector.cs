@@ -126,6 +126,7 @@ namespace ProteinUnderground.Days
                 SalesDirector.ServerDealDone += OnServerDeal;
                 SalesDirector.ServerOrderMissed += OnServerMissed;
                 HeatDirector.ServerArrested += OnServerArrested;
+                SalesDirector.ServerModelCitizen += OnServerModelCitizen;
                 PlayerHeat.ServerDespawning += OnServerPlayerLeaving;
                 Application.wantsToQuit += OnWantsToQuit;
 #if UNITY_EDITOR
@@ -144,6 +145,7 @@ namespace ProteinUnderground.Days
                 SalesDirector.ServerDealDone -= OnServerDeal;
                 SalesDirector.ServerOrderMissed -= OnServerMissed;
                 HeatDirector.ServerArrested -= OnServerArrested;
+                SalesDirector.ServerModelCitizen -= OnServerModelCitizen;
                 PlayerHeat.ServerDespawning -= OnServerPlayerLeaving;
                 Application.wantsToQuit -= OnWantsToQuit;
 #if UNITY_EDITOR
@@ -168,6 +170,7 @@ namespace ProteinUnderground.Days
         void OnServerDeal() => m_Ledger.RecordDeal();
         void OnServerMissed() => m_Ledger.RecordMissed();
         void OnServerArrested(ulong clientId) => m_Ledger.RecordArrest();
+        void OnServerModelCitizen(string player) => m_Ledger.RecordModelCitizen(player);
 
         // ================================================================ reading (all peers)
 
@@ -339,6 +342,9 @@ namespace ProteinUnderground.Days
             // Going to bed doesn't stop a raid: they search now, so it counts for today (0.1.30).
             if (Raids.RaidDirector.Instance != null)
                 Raids.RaidDirector.Instance.ServerOnDayEnding();
+
+            // Nor does it stop a tip about a crew member.
+            SalesDirector.Instance.ServerSettleFriendTips();
 
             var spoiled = 0;
             foreach (var container in AllContainers())

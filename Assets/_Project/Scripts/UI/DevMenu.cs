@@ -55,7 +55,7 @@ namespace ProteinUnderground.UI
             if (!m_Open)
                 return;
             m_Title ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 15 };
-            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 480f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 540f), GUI.skin.box);
             GUILayout.Label("DEVELOPMENT MENU  (F9 to close)", m_Title);
 
             var muscle = PlayerMuscle.Local;
@@ -108,6 +108,13 @@ namespace ProteinUnderground.UI
                 if (GUILayout.Button("Inspect gym now"))
                     sales.ServerTestInspection();
                 GUILayout.EndHorizontal();
+            }
+            if (sales != null && sales.IsServer)
+            {
+                GUILayout.Space(6f);
+                GUILayout.Label("SNITCHING (host)", m_Title);
+                if (GUILayout.Button("Someone reports me now"))
+                    sales.ServerTestFriendTip();
             }
             var crew = Runners.RunnerDirector.Instance;
             if (crew != null && crew.IsServer)

@@ -19,6 +19,7 @@ namespace ProteinUnderground.UI
         VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair, m_ControlsPanel;
         TextField m_NameField, m_JoinCodeField;
         Button m_HostButton, m_ContinueButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
+        Button m_SnitchButton;
         Button m_ControlsButton, m_PauseControlsButton, m_ControlsBackButton;
         bool m_ShowingControls;
         VisualElement m_CreatorPanel;
@@ -61,6 +62,7 @@ namespace ProteinUnderground.UI
             m_ControlsButton = root.Q<Button>("controlsButton");
             m_PauseControlsButton = root.Q<Button>("pauseControlsButton");
             m_ControlsBackButton = root.Q<Button>("controlsBackButton");
+            m_SnitchButton = root.Q<Button>("friendSnitchButton");
             var version = root.Q<Label>("versionLabel");
             if (version != null)
                 version.text = BuildInfo.Label;
@@ -74,6 +76,7 @@ namespace ProteinUnderground.UI
             m_JoinButton.clicked += OnJoinClicked;
             m_ResumeButton.clicked += Resume;
             m_LeaveButton.clicked += OnLeaveClicked;
+            if (m_SnitchButton != null) m_SnitchButton.clicked += ToggleSnitching;
             if (m_ControlsButton != null) m_ControlsButton.clicked += ShowControls;
             if (m_PauseControlsButton != null) m_PauseControlsButton.clicked += ShowControls;
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
@@ -131,6 +134,7 @@ namespace ProteinUnderground.UI
             m_JoinButton.clicked -= OnJoinClicked;
             m_ResumeButton.clicked -= Resume;
             m_LeaveButton.clicked -= OnLeaveClicked;
+            if (m_SnitchButton != null) m_SnitchButton.clicked -= ToggleSnitching;
             if (m_ControlsButton != null) m_ControlsButton.clicked -= ShowControls;
             if (m_PauseControlsButton != null) m_PauseControlsButton.clicked -= ShowControls;
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked -= HideControls;
@@ -177,6 +181,7 @@ namespace ProteinUnderground.UI
             SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen &&
                 !(Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
+            RefreshSnitching(inSession && m_Paused);
             RefreshContinue(idle && !inSession);
             FocusForGamepad(m_Creator != null ? m_CreatorPanel
                 : m_ShowingControls ? m_ControlsPanel
@@ -203,6 +208,27 @@ namespace ProteinUnderground.UI
                 m_HudPlayersLabel.text = $"Players: {service.PlayerCount}/{SessionService.MaxPlayers}";
                 m_PauseCodeLabel.text = service.IsHost ? $"Your join code: {code}" : $"Join code: {code}";
             }
+        }
+
+        /// <summary>"Friends can snitch": the host's switch. Everyone else sees how it's set.</summary>
+        void RefreshSnitching(bool paused)
+        {
+            if (m_SnitchButton == null || !paused)
+                return;
+            var sales = Sales.SalesDirector.Instance;
+            var ready = sales != null && sales.IsSpawned;
+            SetVisible(m_SnitchButton, ready);
+            if (!ready)
+                return;
+            m_SnitchButton.SetEnabled(sales.IsServer);
+            m_SnitchButton.text = $"FRIENDS CAN SNITCH: {(sales.FriendsCanSnitch ? "ON" : "OFF")}{(sales.IsServer ? string.Empty : " (HOST)")}";
+        }
+
+        void ToggleSnitching()
+        {
+            var sales = Sales.SalesDirector.Instance;
+            if (sales != null && sales.IsSpawned)
+                sales.ServerSetFriendsCanSnitch(!sales.FriendsCanSnitch);
         }
 
         /// <summary>"Continue" shows when there is a save; the file is read again each time the menu comes back.</summary>

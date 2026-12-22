@@ -18,7 +18,7 @@ namespace ProteinUnderground.Interaction
 
         static readonly RaycastHit[] s_Hits = new RaycastHit[16];
 
-        InputAction m_InteractAction;
+        InputAction m_InteractAction, m_SecondAction;
         IInteractable m_Target;
         internal bool IsTarget(IInteractable target) => isActiveAndEnabled && IsSpawned && m_Target == target;
         Base.Furniture m_Furniture;      // movable furniture under the crosshair (0.1.16): hold E to move it
@@ -46,6 +46,9 @@ namespace ProteinUnderground.Interaction
             m_InteractAction = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             m_InteractAction.AddBinding("<Gamepad>/buttonWest");
             m_InteractAction.Enable();
+            m_SecondAction = new InputAction("InteractSecond", InputActionType.Button, "<Keyboard>/q");
+            m_SecondAction.AddBinding("<Gamepad>/buttonNorth");
+            m_SecondAction.Enable();
         }
 
         public override void OnNetworkDespawn()
@@ -55,6 +58,12 @@ namespace ProteinUnderground.Interaction
                 m_InteractAction.Disable();
                 m_InteractAction.Dispose();
                 m_InteractAction = null;
+            }
+            if (m_SecondAction != null)
+            {
+                m_SecondAction.Disable();
+                m_SecondAction.Dispose();
+                m_SecondAction = null;
             }
             if (IsOwner)
                 CurrentPrompt = string.Empty;
@@ -102,6 +111,9 @@ namespace ProteinUnderground.Interaction
             if (m_Furniture != null && !m_Furniture.Movable)
                 m_Furniture = null;
             var prompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}" : string.Empty;
+            var second = m_Target is ISecondInteractable choice && choice.CanInteractSecond ? choice : null;
+            if (second != null)
+                prompt += $"\n[{(UsingGamepad() ? "Y" : "Q")}] {second.SecondInteractionText}";
             if (m_Furniture != null)
                 prompt = Combine(prompt, $"[hold {KeyLabel()}] Move the {m_Furniture.DisplayName.ToLowerInvariant()}");
             var title = blocked || m_Hit == null ? string.Empty : LabelFor(m_Hit, m_HitPoint);
@@ -110,6 +122,11 @@ namespace ProteinUnderground.Interaction
 
             if (m_InteractAction == null)
                 return;
+            if (second != null && m_SecondAction.WasPressedThisFrame())
+            {
+                second.InteractSecond();
+                return;
+            }
             if (m_Furniture == null)
             {
                 m_Pressing = null;
@@ -194,13 +211,13 @@ namespace ProteinUnderground.Interaction
             return prompt.IndexOf(first, System.StringComparison.OrdinalIgnoreCase) >= 0 ? prompt : $"{title}\n{prompt}";
         }
 
-        static string KeyLabel()
+        static string KeyLabel() => UsingGamepad() ? "X" : "E";
+
+        static bool UsingGamepad()
         {
             var gamepad = Gamepad.current;
             var keyboard = Keyboard.current;
-            if (gamepad != null && (keyboard == null || gamepad.lastUpdateTime > keyboard.lastUpdateTime))
-                return "X";
-            return "E";
+            return gamepad != null && (keyboard == null || gamepad.lastUpdateTime > keyboard.lastUpdateTime);
         }
     }
 }
