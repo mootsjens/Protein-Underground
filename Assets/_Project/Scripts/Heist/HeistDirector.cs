@@ -34,7 +34,11 @@ namespace ProteinUnderground.Heist
         // Host only.
         readonly Dictionary<int, List<ItemStack>> m_Contents = new();
         readonly List<SeizedGoods> m_Seized = new();
-        readonly HashSet<ulong> m_VentUsed = new(), m_CaughtCarrying = new();
+        readonly HashSet<ulong> m_VentUsed = new();
+        // Who was stopped with crates, and how many units were in them (until their search is settled).
+        readonly Dictionary<ulong, int> m_CaughtCarrying = new();
+        // Per crate: who put it down last, and when (real time).
+        readonly Dictionary<int, (ulong who, float at)> m_PutDown = new();
         bool m_Started;
         int m_NextDay, m_LastCrate, m_GotHome;
         float m_NextTick;
@@ -367,6 +371,7 @@ namespace ProteinUnderground.Heist
         {
             var gone = m_Crates[index];
             m_Contents.Remove(gone.Id);
+            m_PutDown.Remove(gone.Id);
             m_Crates.RemoveAt(index);
             if (!gone.IsHeld)
                 ServerSettle(gone.Position);
@@ -421,6 +426,7 @@ namespace ProteinUnderground.Heist
             var first = !crate.Delivered && crate.Units > 0 && IsAtHome(crate.Position);
             crate.Delivered |= first;
             m_Crates[index] = crate;
+            m_PutDown[crate.Id] = (player.OwnerClientId, Time.time);
             if (!first)
                 return;
             m_GotHome++;
@@ -458,15 +464,41 @@ namespace ProteinUnderground.Heist
             return dropped;
         }
 
-        /// <summary>Host: an officer got hold of them. The crates fall where they stand, and a friend can still pick them up.</summary>
+        /// <summary>Host: an officer got hold of them. Their crates and everything in them go straight back to the Ministry.</summary>
         public static void ServerStopped(PlayerHeat player)
         {
-            if (Ready && Instance.IsServer && player != null && Instance.ServerDropAll(player.OwnerClientId) > 0)
-                Instance.m_CaughtCarrying.Add(player.OwnerClientId);
+            if (Ready && Instance.IsServer && player != null)
+                Instance.ServerSeizeFrom(player.OwnerClientId);
         }
 
-        /// <summary>Host: whether they had a Ministry crate in their arms when they were stopped (asked once per search).</summary>
-        public static bool ServerWasCaughtCarrying(ulong clientId) => Ready && Instance.m_CaughtCarrying.Remove(clientId);
+        void ServerSeizeFrom(ulong clientId)
+        {
+            var crates = 0;
+            var units = 0;
+            for (var i = m_Crates.Count - 1; i >= 0; i--)
+            {
+                var crate = m_Crates[i];
+                var (who, at) = m_PutDown.TryGetValue(crate.Id, out var last) ? last : (CrateState.Nobody, 0f);
+                if (!HeistRules.CaughtWith(crate, clientId, who, Time.time - at, IsAtHome(crate.Position)))
+                    continue;
+                crates++;
+                units += crate.Units;
+                if (m_Contents.TryGetValue(crate.Id, out var contents))
+                    ServerRecordSeized(contents.ToArray(), null);
+                ServerRemove(i);
+            }
+            if (crates == 0)
+                return;
+            m_CaughtCarrying.TryGetValue(clientId, out var before);
+            m_CaughtCarrying[clientId] = before + units;
+        }
+
+        /// <summary>Host: whether they had Ministry crates when they were stopped, and the units in them (asked once per search).</summary>
+        public static bool ServerWasCaughtCarrying(ulong clientId, out int units)
+        {
+            units = 0;
+            return Ready && Instance.m_CaughtCarrying.Remove(clientId, out units);
+        }
 
         /// <summary>Host: the law took goods from the crew. They'll be on a shelf next time.</summary>
         public static void ServerRecordSeized(ItemStack[] before, ItemStack[] after)

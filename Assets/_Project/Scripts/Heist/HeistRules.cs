@@ -37,6 +37,13 @@ namespace ProteinUnderground.Heist
             return Mathf.Lerp(0.95f, SlowestPace, Mathf.Pow(strain, 1.3f));
         }
 
+        /// <summary>Real seconds during which a crate you put down still counts as yours: dropping it in front of an officer doesn't help.</summary>
+        public const float StillYoursSeconds = 10f;
+
+        /// <summary>Whether an officer who stops <paramref name="player"/> takes this crate: it's in their arms, or it was a moment ago.</summary>
+        public static bool CaughtWith(CrateState crate, ulong player, ulong lastHolder, float secondsSincePutDown, bool atHome) =>
+            crate.Holder == player || (!crate.IsHeld && !atHome && lastHolder == player && secondsSincePutDown < StillYoursSeconds);
+
         public static string PaceWord(float pace) =>
             pace > 0.8f ? "light" : pace > 0.55f ? "heavy" : pace > 0.3f ? "very heavy" : "you can barely move";
 
