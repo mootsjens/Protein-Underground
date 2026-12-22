@@ -17,6 +17,8 @@ namespace ProteinUnderground.World
         {
             if (kind == FlockKind.Hens)
                 return new(Mathf.Clamp(p.x, Yard.xMin, Yard.xMax), p.y, Mathf.Clamp(p.z, Yard.yMin, Yard.yMax));
+            var flat = Vector2.ClampMagnitude(new Vector2(p.x, p.z), SwimOut);
+            p = new(flat.x, p.y, flat.y);
             // Around the jetty: out through whichever side is nearer.
             if (Mathf.Abs(p.x) < JettyReach && p.z < JettyTip)
             {
@@ -31,8 +33,7 @@ namespace ProteinUnderground.World
                 p.x = WillowGreen.Islet.x + islet.x;
                 p.z = WillowGreen.Islet.z + islet.y;
             }
-            var flat = Vector2.ClampMagnitude(new Vector2(p.x, p.z), SwimOut);
-            return new(flat.x, p.y, flat.y);
+            return p;
         }
 
         /// <summary>Somewhere a few steps away from whoever is coming. In a corner the bird slips past sideways.</summary>
