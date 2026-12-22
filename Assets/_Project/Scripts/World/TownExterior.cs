@@ -40,9 +40,16 @@ namespace ProteinUnderground.World
                 for(int s=-1;s<=1;s+=2)
                 {
                     float middle=s*(span+opening)/4, panel=(span-opening)/2;
-                    m.Box(new(middle,height/2,.016f),new(panel,height,.08f),wall,0);
-                    m.Box(new(middle,.36f,.065f),new(panel,.72f,.095f),accent);
-                    m.Box(new(middle,.77f,.119f),new(panel,.1f,.082f),Cream);
+                    // The Detention Wing has a back door in its west wall, between two windows.
+                    if(jail && i==1 && s==-1)
+                    {
+                        float at=Heist.EvidenceRoom.BackDoorZ-centre.z, half=Heist.EvidenceRoom.BackDoorWidth/2+.05f;
+                        float top=Heist.EvidenceRoom.BackDoorHeight+.05f;
+                        Skin(middle-panel/2,at-half);
+                        Skin(at+half,middle+panel/2);
+                        m.Box(new(at,(top+height)/2,.016f),new(half*2,height-top,.08f),wall,0);
+                    }
+                    else Skin(middle-panel/2,middle+panel/2);
                     m.Box(new(s*(span/2-.145f),height/2,.07f),new(.29f,height,.23f),Cream);
                     int count=Mathf.Max(1,Mathf.RoundToInt(panel/3.4f));
                     for(int j=0;j<count;j++)
@@ -79,6 +86,14 @@ namespace ProteinUnderground.World
                 m.Box(new(s*width*.24f,1.08f,-depth*.15f),new(1.54f,.16f,1.43f),accent);
             }
             m.Batch("Street trim");
+
+            void Skin(float from,float to)
+            {
+                float x=(from+to)/2, size=to-from;
+                m.Box(new(x,height/2,.016f),new(size,height,.08f),wall,0);
+                m.Box(new(x,.36f,.065f),new(size,.72f,.095f),accent);
+                m.Box(new(x,.77f,.119f),new(size,.1f,.082f),Cream);
+            }
         }
     }
 }

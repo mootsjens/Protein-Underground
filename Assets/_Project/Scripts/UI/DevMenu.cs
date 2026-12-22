@@ -55,7 +55,7 @@ namespace ProteinUnderground.UI
             if (!m_Open)
                 return;
             m_Title ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 15 };
-            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 540f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 640f), GUI.skin.box);
             GUILayout.Label("DEVELOPMENT MENU  (F9 to close)", m_Title);
 
             var muscle = PlayerMuscle.Local;
@@ -128,6 +128,27 @@ namespace ProteinUnderground.UI
                     crew.ServerDebugDealerOffer();
                 if (GUILayout.Button("Their customers buy now"))
                     crew.ServerDebugClientsDue();
+                GUILayout.EndHorizontal();
+            }
+
+            var heist = Heist.HeistDirector.Instance;
+            var state = Economy.GameState.Instance;
+            var days = Days.DayDirector.Instance;
+            if (heist != null && heist.IsSpawned && heist.IsServer && state != null && days != null)
+            {
+                GUILayout.Space(6f);
+                GUILayout.Label("EVIDENCE ROOM (host)", m_Title);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Full shelves now"))
+                    heist.ServerDebugOpen();
+                if (GUILayout.Button("Skip to curfew") && !days.IsCurfewNow)
+                    state.AdvanceTime((days.CurfewHour - Days.DayRules.HourOfDay(state.Now)) / 24.0);
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("My muscle:");
+                foreach (var size in new[] { 0f, 50f, 100f, 150f })
+                    if (GUILayout.Button($"{size:0}"))
+                        muscle.ServerLoad(size, size >= 50f);
                 GUILayout.EndHorizontal();
             }
 

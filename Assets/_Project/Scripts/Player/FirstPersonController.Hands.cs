@@ -62,7 +62,7 @@ namespace ProteinUnderground.Player
 
         int CurrentVisual()
         {
-            if (Riding || TrainingLocked || SearchLocked || KnockedDown) return 0;
+            if (Riding || TrainingLocked || SearchLocked || KnockedDown || HandsFull) return 0;
             if (UI.PhoneController.CameraUp) return Phone;
             if (Time.time < HandOverUntil) return m_OfferedItem;
             if (Time.time < CashUntil) return Cash;

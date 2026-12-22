@@ -25,6 +25,8 @@ namespace ProteinUnderground.Sales
         Curfew,
         /// <summary>Taking eggs from the ducks in the park, who work for the Ministry.</summary>
         RobbingNest,
+        /// <summary>Carrying a crate out of the Ministry's Evidence Room.</summary>
+        StolenEvidence,
     }
 
     /// <summary>What an NPC does with the photo once it's taken.</summary>
@@ -154,6 +156,7 @@ namespace ProteinUnderground.Sales
             IllegalAct.Pasting => "pasting up posters",
             IllegalAct.Curfew => "out after curfew",
             IllegalAct.RobbingNest => "stealing eggs from a state duck",
+            IllegalAct.StolenEvidence => "walking off with the Ministry's evidence",
             _ => "up to something", // a tip from before there were photos
         };
 

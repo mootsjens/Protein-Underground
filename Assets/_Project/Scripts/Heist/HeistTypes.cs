@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using ProteinUnderground.Days;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ProteinUnderground.Heist
+{
+    /// <summary>One shelf spot in the Evidence Room. The number in the list is the spot.</summary>
+    [Serializable]
+    public struct EvidenceLot : INetworkSerializable, IEquatable<EvidenceLot>
+    {
+        /// <summary>Whose goods it was: a customer (their index), or one of these.</summary>
+        public const int Crew = -1, BigRon = -2;
+
+        public int Product;
+        public int Left;
+        /// <summary>The number on the label ("Exhibit 14").</summary>
+        public int Exhibit;
+        public int Line;
+        public int Owner;
+
+        public bool IsEmpty => Left <= 0;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Product);
+            serializer.SerializeValue(ref Left);
+            serializer.SerializeValue(ref Exhibit);
+            serializer.SerializeValue(ref Line);
+            serializer.SerializeValue(ref Owner);
+        }
+
+        public bool Equals(EvidenceLot other) => Product == other.Product && Left == other.Left && Exhibit == other.Exhibit
+                                                 && Line == other.Line && Owner == other.Owner;
+    }
+
+    /// <summary>A Ministry crate as every PC sees it. Only the host knows exactly what is in it.</summary>
+    public struct CrateState : INetworkSerializable, IEquatable<CrateState>
+    {
+        public const ulong Nobody = ulong.MaxValue;
+
+        public int Id;
+        public ulong Holder;
+        /// <summary>In someone's arms: 0 is the bottom crate, 1 the one on top.</summary>
+        public int Stacked;
+        public Vector3 Position;
+        public float Yaw;
+        public float Kg;
+        public int Units;
+        /// <summary>It got home once, so it has been counted.</summary>
+        public bool Delivered;
+
+        public bool IsHeld => Holder != Nobody;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Id);
+            serializer.SerializeValue(ref Holder);
+            serializer.SerializeValue(ref Stacked);
+            serializer.SerializeValue(ref Position);
+            serializer.SerializeValue(ref Yaw);
+            serializer.SerializeValue(ref Kg);
+            serializer.SerializeValue(ref Units);
+            serializer.SerializeValue(ref Delivered);
+        }
+
+        public bool Equals(CrateState other) => Id == other.Id && Holder == other.Holder && Stacked == other.Stacked
+            && Position == other.Position && Yaw.Equals(other.Yaw) && Kg.Equals(other.Kg) && Units == other.Units && Delivered == other.Delivered;
+    }
+
+    public enum HeistDoorKind
+    {
+        /// <summary>From the lobby, with Officer Gary's key.</summary>
+        Quiet,
+        /// <summary>In the back wall, with a shoulder.</summary>
+        Back,
+    }
+
+    /// <summary>Goods the law took from the crew, waiting for a shelf.</summary>
+    [Serializable]
+    public class SeizedGoods
+    {
+        public int Product;
+        public int Units;
+    }
+
+    [Serializable]
+    public class CrateSave
+    {
+        public Vector3 Position;
+        public float Yaw;
+        public bool Delivered;
+        public List<StackSave> Contents = new List<StackSave>();
+    }
+
+    [Serializable]
+    public class HeistSave
+    {
+        public bool Open;
+        public bool Started;
+        /// <summary>The first day Ron can text about it again (0: not planned yet).</summary>
+        public int NextDay;
+        /// <summary>A bit per <see cref="HeistDoorKind"/> that stands open.</summary>
+        public int Doors;
+        public int EmptyCrates;
+        /// <summary>Full crates that reached home in this job.</summary>
+        public int GotHome;
+        public List<EvidenceLot> Lots = new List<EvidenceLot>();
+        public List<CrateSave> Crates = new List<CrateSave>();
+        public List<SeizedGoods> Seized = new List<SeizedGoods>();
+    }
+
+    public enum HeistAnswer : byte
+    {
+        Ok,
+        TooFar,
+        Closed,
+        TooHeavy,
+        ArmsFull,
+        TooWeakForTwo,
+        CrateFull,
+        NeedCrate,
+        NoCrates,
+        BackpackFull,
+        NoKey,
+        DoorHolds,
+        VentUsed,
+        NobodyInside,
+        NotAtHome,
+        Invalid,
+    }
+}

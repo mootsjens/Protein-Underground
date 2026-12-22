@@ -147,10 +147,10 @@ namespace ProteinUnderground.Law
             m_Agent.enabled = IsServer;
             if (IsServer)
             {
-                var start = m_Reserve || m_DecreeSlot > 0 ? m_Station : m_Post || m_Route.Length == 0 ? transform.position : m_Route[0];
+                var start = PartTime ? m_Station : m_Post || m_Route.Length == 0 ? transform.position : m_Route[0];
                 if (NavMesh.SamplePosition(start, out var hit, 4f, NavMesh.AllAreas))
                     m_Agent.Warp(hit.position);
-                m_Mode.Value = m_Reserve || m_DecreeSlot > 0 ? OfficerMode.OffDuty : m_Post ? OfficerMode.Post : OfficerMode.Patrol;
+                m_Mode.Value = PartTime ? OfficerMode.OffDuty : m_Post ? OfficerMode.Post : OfficerMode.Patrol;
             }
             ApplyTag();
         }
@@ -351,10 +351,11 @@ namespace ProteinUnderground.Law
             if (director == null || settings == null || !m_Agent.isOnNavMesh)
                 return;
 
-            if (m_Reserve || m_DecreeSlot > 0)
+            if (PartTime)
             {
                 var onDuty = (m_Reserve && HeatRules.ReserveOfficerOnDuty(director.DistrictHeat, settings))
-                             || (m_DecreeSlot > 0 && Regime.RegimeDirector.Modifiers.ExtraOfficers >= m_DecreeSlot);
+                             || (m_DecreeSlot > 0 && Regime.RegimeDirector.Modifiers.ExtraOfficers >= m_DecreeSlot)
+                             || (m_NightGuard && Heist.HeistDirector.GuardOnDuty);
                 if (!onDuty && m_Mode.Value == OfficerMode.Patrol)
                     m_Mode.Value = OfficerMode.OffDuty;
                 else if (onDuty && m_Mode.Value == OfficerMode.OffDuty)
@@ -489,6 +490,8 @@ namespace ProteinUnderground.Law
 
         void Patrol()
         {
+            if (Investigate())
+                return;
             if (m_Route.Length == 0)
                 return;
             if (Alert > 0 || m_HoldingPatrol || m_FollowUp) m_CoffeeUntil.Value = 0;

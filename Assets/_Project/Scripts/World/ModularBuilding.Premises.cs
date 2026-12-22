@@ -168,7 +168,7 @@ namespace ProteinUnderground.World
             label.fontStyle = FontStyle.Bold;
             label.text = text;
             label.color = new Color(1,.96f,.78f);
-            go.GetComponent<MeshRenderer>().sharedMaterial = label.font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = SolidText(label.font);
             return label;
         }
     }

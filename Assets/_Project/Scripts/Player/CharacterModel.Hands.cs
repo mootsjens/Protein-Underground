@@ -126,6 +126,7 @@ namespace ProteinUnderground.Player
         {
             string item = Pose == FlexPose.Relaxed ? Wearer.HeldItem() : null;
             if (item != null || m_Carry > 0) CarryInWorld(item);
+            if (Wearer.HandsFull && !Wearer.KnockedDown) HoldCrate();
             if (!m_ViewHands) return;
             PositionLocalBody(false);
             int raised = Wearer.KnockedDown ? 0 : RaisedArms(item);
@@ -144,6 +145,21 @@ namespace ProteinUnderground.Player
             {
                 m_ViewHands.m_Prop.Display(null);
                 m_ViewHands.m_HandsReady = false;
+            }
+        }
+
+        // Both palms flat against the ends of the bottom crate, thumbs up, close to the belly.
+        void HoldCrate()
+        {
+            var frame = transform.rotation;
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i*2-1;
+                var goal = transform.position + frame*new Vector3(side*(Heist.HeistCrate.Width*.5f+.034f),
+                    Heist.HeistCrate.ArmsHeight+.07f, Heist.HeistCrate.ArmsReach-.04f);
+                Reach(m_Arms[i],m_Elbows[i],m_Hands[i],goal,frame*new Vector3(side*.7f,-1,-.5f));
+                m_Hands[i].rotation = frame*Quaternion.LookRotation(new Vector3(-side,0,0),new Vector3(0,.25f,-1));
+                for (int j = 0; j < 4; j++) m_Fingers[i,j].localRotation = Quaternion.Euler(-6,0,0);
             }
         }
 

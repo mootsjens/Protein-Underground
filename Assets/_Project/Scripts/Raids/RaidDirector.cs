@@ -263,6 +263,8 @@ namespace ProteinUnderground.Raids
                 if (blender.IsIn(i))
                     weights[i] += blender.IsEvidence ? Settings.BlenderEvidenceUnits : 1;
             }
+            for (var i = 0; i < weights.Length; i++)
+                weights[i] += Heist.HeistDirector.UnitsIn(i);
             return Mathf.Max(0, RaidRules.PickPlace(weights, UnityEngine.Random.value));
         }
 
@@ -361,8 +363,20 @@ namespace ProteinUnderground.Raids
             }
         }
 
+        /// <summary>Host: something big went missing from the Ministry, and Nigel's notebook gets a lot thicker.</summary>
+        public void ServerAddToCase(float share)
+        {
+            if (!IsServer || m_Phase.Value != RaidPhase.None)
+                return;
+            m_Case = Mathf.Min(Settings.HoursToRaid, m_Case + Mathf.Max(0f, share) * Settings.HoursToRaid);
+            ShowCase();
+        }
+
         void SearchRoom(bool boards)
         {
+            // Crates with the Ministry's own stamp on them: they don't need to search for those.
+            if (!boards)
+                m_Seized.Value += Heist.HeistDirector.ServerRaid(Place);
             var contraband = HeatDirector.ContrabandMask();
             var protections = HeatDirector.ProtectionsNow();
             foreach (var container in FindObjectsByType<InventoryContainer>())
@@ -461,7 +475,10 @@ namespace ProteinUnderground.Raids
         {
             var outcome = SearchRules.Search(slots, protections, () => InspectionRules.CoverRoll(UnityEngine.Random.value, answers), contraband, settings, BlendDirector.SearchFactors);
             if (outcome.Caught)
+            {
+                Heist.HeistDirector.ServerRecordSeized(container.Snapshot(), slots);
                 container.ServerApply(slots);
+            }
             return outcome.UnitsFound;
         }
 

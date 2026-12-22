@@ -149,6 +149,39 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: the Evidence Room, your first heist
+
+From the Supplier rank on, Big Ron texts every six to nine days that the Ministry's **Evidence Room** is full. It's the back room of the Detention Wing on the west side of town. The job stays open until you use it. You can only go in **after curfew**, and the job ends with the day you broke in.
+
+**Three ways in**
+
+| Way | What it takes | The catch |
+|---|---|---|
+| The quiet door, from the lobby | Officer Gary's key: he has to know you and like you (loyalty 25) | the night guard walks through that lobby |
+| The back door, in the west wall | 40 muscle | every officer nearby comes to look at the noise |
+| The vent in the cell | get arrested on purpose, then press **E** at the grate | you lose what's in your backpack, you get hotter, and it works once a night |
+
+From the inside both doors just open, so one person can let the others in. A friend in the room can also pull you out of the cell through the vent.
+
+**Crates.** Take an empty crate, press **E** at a shelf to put goods in it, and **Q** to put the crate down. There are two crates for every player. What you can carry depends on your muscle:
+
+| Muscle | Most you can carry | That means |
+|---|---|---|
+| 0 | 24 kg | one crate, a bit over half full |
+| 50 | 52 kg | one full crate and some in a second |
+| 100 | 80 kg | two full crates, at a crawl |
+| 150 (steroids) | 108 kg | two full crates at about half speed |
+
+You need 50 muscle to hold two crates at all. The closer you are to your limit, the slower you walk. Close to it you also groan every few steps, and officers nearby come and look. Stand still to be quiet. With a crate in your arms you can't sprint, jump, cycle or hold anything else, and anyone who sees you knows where it came from. If an officer catches you with a crate, you lose the crate and everything in it, everything in your backpack and part of the crew's cash as a fine, and you go to the cell. A crate you put down in the last ten seconds still counts, unless a friend picked it up.
+
+**What's on the shelves:** things the law really took from your crew, things from townspeople, and always a rack of Big Ron's. Read the labels.
+
+**At home**, put the crate down and press **Q** to unpack it into your backpack. It keeps what doesn't fit. Every crate that gets home heats up the district and speeds up the next raid, and a raid takes any crate it finds.
+
+To try it straight away in the editor or a development build: **F9**, then **Full shelves now** and **Skip to curfew**. The same menu sets your muscle.
+
+**Please test:** is it obvious what to do from Ron's text? Is each way in worth using? Fill up to your limit once and try to get home. Is it tense or just slow? Can you do it alone? Which labels are funny?
+
 ## New: a real duck pond, and hens that lay
 
 **The pond in Willow Green** has real water now. You can't walk on it any more: climb over the bank and you're in up to your knees. You wade at half speed, you can't sprint, a bicycle nearly stops, and every step splashes and leaves rings. Officers who chase you in are slowed down too. Everyone else walks around it. There's a jetty on the south side if you want to stay dry.

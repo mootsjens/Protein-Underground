@@ -984,6 +984,7 @@ namespace ProteinUnderground.Runners
                     SetState(i, s => { s.Status = brain.ResumeStatus; return s; });
                     break;
                 case RunnerSearchResult.Caught:
+                    Heist.HeistDirector.ServerRecordSeized(Held(r, brain), carried);
                     ServerClearHeld(r, brain);
                     if (r.IsDealer)
                         SalesDirector.Instance?.ServerCancelOrder(r.OrderId);

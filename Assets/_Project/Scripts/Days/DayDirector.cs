@@ -187,7 +187,8 @@ namespace ProteinUnderground.Days
         public bool IsSafe(Vector3 position) => m_Settings != null
             && (Base.FurnitureDirector.Instance != null
                 ? Base.FurnitureDirector.Instance.IsAtHome(position) || m_Settings.Jail.Contains(position + Vector3.up * 0.5f)
-                : DayRules.IsSafe(position, m_Settings));
+                : DayRules.IsSafe(position, m_Settings))
+            && !(Heist.HeistDirector.NoSafetyInJail && m_Settings.Jail.Contains(position + Vector3.up * 0.5f));
         /// <summary>At home: the lock-up, or the garage once the crew owns it (0.1.17).</summary>
         public bool IsInGarage(Vector3 position) => Base.FurnitureDirector.Instance != null
             ? Base.FurnitureDirector.Instance.IsAtHome(position)
@@ -346,6 +347,10 @@ namespace ProteinUnderground.Days
             // Going to bed doesn't stop a raid: they search now, so it counts for today (0.1.30).
             if (Raids.RaidDirector.Instance != null)
                 Raids.RaidDirector.Instance.ServerOnDayEnding();
+
+            // Crates from the Evidence Room are home by now, or they're gone.
+            if (Heist.HeistDirector.Instance != null)
+                Heist.HeistDirector.Instance.ServerOnDayEnding();
 
             // Nor does it stop a tip about a crew member.
             SalesDirector.Instance.ServerSettleFriendTips();
@@ -513,6 +518,8 @@ namespace ProteinUnderground.Days
                 LaundryDirector.Instance.ServerCapture(data);
             if (NestDirector.Instance != null)
                 NestDirector.Instance.ServerCapture(data);
+            if (Heist.HeistDirector.Instance != null)
+                Heist.HeistDirector.Instance.ServerCapture(data);
             data.DemandSeed = m_DemandSeed;
 
             var disguises = DisguiseDirector.Instance;
@@ -700,6 +707,8 @@ namespace ProteinUnderground.Days
                     LaundryDirector.Instance.ServerLoad(data);
                 if (NestDirector.Instance != null)
                     NestDirector.Instance.ServerLoad(data);
+                if (Heist.HeistDirector.Instance != null)
+                    Heist.HeistDirector.Instance.ServerLoad(data);
                 m_DemandSeed = data.DemandSeed; // 0 in older saves: a new one is drawn
                 m_TrendDay = 0;
 

@@ -126,6 +126,8 @@ namespace ProteinUnderground.Law
 
         public static bool CarriesUndisguised(PlayerHeat player)
         {
+            if (Heist.HeistDirector.Carrying(player))
+                return true; // a crate that says MINISTRY on it
             var backpack = player != null ? FindBackpack(player.NetworkObject) : null;
             return backpack != null && SearchRules.CarriesUndisguised(backpack.Snapshot(), ContrabandMask());
         }
@@ -295,6 +297,7 @@ namespace ProteinUnderground.Law
             }
             var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.SearchLines.Length));
             target.ServerStartSearch(officer.transform.position, kind, line);
+            Heist.HeistDirector.ServerStopped(target);
             officer.ServerBeginSearch(target);
             m_Searches.Add(new Search { Target = target, Officer = officer, Kind = kind, EndsAt = Time.time + m_Settings.SearchSeconds, Permit = permit });
             return true;
@@ -326,11 +329,13 @@ namespace ProteinUnderground.Law
             var units = outcome.UnitsFound;
             // Seen handing goods over: no cover story works. Anything illegal on you, and you go to jail. (Not on day one's story,
             // which keeps its gentle rules.) The normal search above worked on a copy, so this looks at the whole bag again.
-            if (search.Kind == SearchKind.Witnessed && !story && SearchRules.ContrabandUnits(backpack.Snapshot(), contraband) > 0)
+            // The same goes for a crate from the Ministry's own Evidence Room: crate, backpack, fine and a cell.
+            var withCrate = Heist.HeistDirector.ServerWasCaughtCarrying(target.OwnerClientId, out var crateUnits);
+            if (withCrate || (search.Kind == SearchKind.Witnessed && !story && SearchRules.ContrabandUnits(backpack.Snapshot(), contraband) > 0))
             {
                 fine = state.PayOfficial(SearchRules.Fine(state.Total, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier));
                 ServerAddHeat(target, m_Settings.FailedSearchHeat);
-                units = ServerArrest(target, backpack);
+                units = ServerArrest(target, backpack) + crateUnits;
                 target.ServerEndSearch();
                 if (search.Officer != null)
                     search.Officer.ServerEndSearch(true);
@@ -340,6 +345,7 @@ namespace ProteinUnderground.Law
             }
             if (outcome.Caught)
             {
+                Heist.HeistDirector.ServerRecordSeized(backpack.Snapshot(), slots);
                 backpack.ServerApply(slots);
                 verdict = SearchVerdict.Caught;
             }
@@ -383,6 +389,9 @@ namespace ProteinUnderground.Law
         {
             var slots = backpack.Snapshot();
             var units = SearchRules.ConfiscateAll(slots, ContrabandMask());
+            Heist.HeistDirector.ServerStopped(target);
+            Heist.HeistDirector.ServerWasCaughtCarrying(target.OwnerClientId, out _); // settled: they're in the cell
+            Heist.HeistDirector.ServerRecordSeized(backpack.Snapshot(), slots);
             backpack.ServerApply(slots);
             var now = GameState.Instance != null ? GameState.Instance.Now : 0;
             var line = UnityEngine.Random.Range(0, Mathf.Max(1, m_Settings.JailLines.Length));
@@ -400,6 +409,16 @@ namespace ProteinUnderground.Law
             if (m_JailDoor != null)
                 target.TeleportRpc(m_JailDoor.position, m_JailDoor.eulerAngles.y);
             NoticeRpc(target.OwnerClientId, bailed ? LawNotice.Bailed : LawNotice.Released, payer);
+        }
+
+        /// <summary>Host (the Evidence Room job): out of the cell through the vent, and hotter for it.</summary>
+        public void ServerBreakOut(PlayerHeat prisoner, Vector3 position, float yaw, float heat)
+        {
+            if (!IsServer || prisoner == null || !prisoner.IsJailed)
+                return;
+            prisoner.ServerRelease();
+            ServerAddHeat(prisoner, heat);
+            prisoner.TeleportRpc(position, yaw);
         }
 
         public void RequestBail(ulong prisonerClientId) => BailRpc(prisonerClientId);
