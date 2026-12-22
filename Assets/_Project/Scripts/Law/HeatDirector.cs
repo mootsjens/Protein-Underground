@@ -329,13 +329,13 @@ namespace ProteinUnderground.Law
             var units = outcome.UnitsFound;
             // Seen handing goods over: no cover story works. Anything illegal on you, and you go to jail. (Not on day one's story,
             // which keeps its gentle rules.) The normal search above worked on a copy, so this looks at the whole bag again.
-            // The same goes for a crate from the Ministry's own Evidence Room: it's on the ground beside them, and it's a cell for them.
-            var withCrate = Heist.HeistDirector.ServerWasCaughtCarrying(target.OwnerClientId);
+            // The same goes for a crate from the Ministry's own Evidence Room: crate, backpack, fine and a cell.
+            var withCrate = Heist.HeistDirector.ServerWasCaughtCarrying(target.OwnerClientId, out var crateUnits);
             if (withCrate || (search.Kind == SearchKind.Witnessed && !story && SearchRules.ContrabandUnits(backpack.Snapshot(), contraband) > 0))
             {
                 fine = state.PayOfficial(SearchRules.Fine(state.Total, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier));
                 ServerAddHeat(target, m_Settings.FailedSearchHeat);
-                units = ServerArrest(target, backpack);
+                units = ServerArrest(target, backpack) + crateUnits;
                 target.ServerEndSearch();
                 if (search.Officer != null)
                     search.Officer.ServerEndSearch(true);
@@ -390,7 +390,7 @@ namespace ProteinUnderground.Law
             var slots = backpack.Snapshot();
             var units = SearchRules.ConfiscateAll(slots, ContrabandMask());
             Heist.HeistDirector.ServerStopped(target);
-            Heist.HeistDirector.ServerWasCaughtCarrying(target.OwnerClientId); // settled: they're in the cell
+            Heist.HeistDirector.ServerWasCaughtCarrying(target.OwnerClientId, out _); // settled: they're in the cell
             Heist.HeistDirector.ServerRecordSeized(backpack.Snapshot(), slots);
             backpack.ServerApply(slots);
             var now = GameState.Instance != null ? GameState.Instance.Now : 0;

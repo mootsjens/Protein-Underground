@@ -73,6 +73,19 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void CaughtWithACrateYouLoseItEvenIfYouJustPutItDown()
+        {
+            const ulong me = 1, friend = 2;
+            var held = new CrateState { Holder = me };
+            var ground = new CrateState { Holder = CrateState.Nobody };
+            Assert.IsTrue(HeistRules.CaughtWith(held, me, friend, 99, false));
+            Assert.IsTrue(HeistRules.CaughtWith(ground, me, me, 2, false), "dropping it in front of the officer doesn't help");
+            Assert.IsFalse(HeistRules.CaughtWith(ground, me, me, HeistRules.StillYoursSeconds + 1, false), "but hiding it in time does");
+            Assert.IsFalse(HeistRules.CaughtWith(ground, me, me, 2, true), "and home is home");
+            Assert.IsFalse(HeistRules.CaughtWith(new CrateState { Holder = friend }, me, me, 2, false), "a friend got away with it");
+        }
+
+        [Test]
         public void ItComesBackButNotOften()
         {
             Assert.AreEqual(8, HeistRules.FirstDay(7));
