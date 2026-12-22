@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Odette
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: odette
+  DisplayName: Madame Odette
+  Bio: The town's last opera singer. The Ministry only permits songs about vegetables. Rehearses above Priya's flat, at length. Can crack a jar of protein with a high C.
+  Color: {r: 0.12156863, g: 0.5411765, b: 0.41960785, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  MinQuantity: 2
+  MaxQuantity: 4
+  BudgetPerOrder: 110
+  Paranoia: 0.25
+  HaggleTolerance: 0.5
+  RegimeLoyalty: 0.1
+  HomePosition: {x: 6, y: 0, z: -35}
+  Area: 2
+  AreaHangout: {x: 72, y: 0, z: 120.6}
+  HomeAddress: 4 Crown Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - I held a note at rehearsal and the portrait of the Minister fell down. They hung it back up. I have found the note again.
+  - People stand under my window at night now. They don't clap. They flex along. It is the most beautiful thing I have ever seen.
+  - Full house last night. I sang the forbidden aria, 'O Omelette'. Nobody reported it. Forty people paid double. Your share, darling.
+  ArcGift: 1
+  ArcGiftAmount: 150
+  SizeLines:
+  - I took a deep breath and three buttons left the theatre.
+  - The tenor is supposed to carry me off in act two. We have swapped.
+  - They've moved the orchestra back two rows. When I bow there is a draught.
+  OrderLines:
+  - Darling! The voice is a muscle and mine is STARVING. {amount}, ${price}. {spot}, {time}. Applaud when you see me.
+  - 'Act one: I am hungry. Act two: {amount}, ${price}. Act three: {spot}, {time}. Do not miss act three.'
+  SpecialLines:
+  - Opening night of 'The Marrow of Seville'. Four hours. I play the marrow. {amount}, ${price}. {spot}, {time}. ${bonus} if you make your entrance on time.
+  - The understudy has been seen chewing. I must be magnificent. {amount}. ${price}, and ${bonus} for perfect timing. {spot}, {time}.
+  IntroLine: '{referrer} banged on my ceiling, darling. I thought it was applause. It was your number, on a note. Bravo.'
+  ThanksLine: Bravissimo! I shall hold the next note until Thursday.
+  AnnoyedLine: You left me on an empty stage, darling. I sang anyway. The bins were moved.
+  LateLine: Late! Even the overture had finished. The overture is me, humming.
+  SpookedLine: A critic! In uniform! Exit, stage left.
+  CanRun: 1
+  RunnerSpeed: 0.4
+  RunnerStealth: 0.1
+  RunnerHonesty: 0.8
+  RunnerWage: 50
+  RunnerSigningFee: 20
+  RunnerNoticeMultiplier: 1.5
+  RunnerCaughtHeatMultiplier: 1
+  RunnerPitch: I know every stage door in this town, darling, and every stage door has an alley. Let me tour for you.
+  RunnerQuirk: You can hear her coming from two streets away. So can everybody else.

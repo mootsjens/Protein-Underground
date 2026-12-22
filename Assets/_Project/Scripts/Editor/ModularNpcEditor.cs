@@ -47,6 +47,7 @@ namespace ProteinUnderground.Editor
             }
             Group("Head","skin","eyes","hair","facialHair","hairColour");
             Group("Wardrobe","clothes","shirt","trousers","hat","glasses","badge");
+            Group("Finery","neck","shoes","gloves","cane","accent");
             serializedObject.ApplyModifiedProperties();
             if (!GUILayout.Button("Shuffle face and clothes")) return;
             Undo.RecordObjects(targets,"Shuffle NPC appearance");

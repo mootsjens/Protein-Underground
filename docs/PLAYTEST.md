@@ -637,7 +637,7 @@ Is the dealer worth 20%? Is it fun to keep the bag full, or a chore?
 
 ## New: eight more customers
 
-There are 16 customers now. You still start with Kevin, Brock and Mildred; the new ones are introduced by people you already sell to, once those like you enough:
+There were 16 customers after this update. You still start with Kevin, Brock and Mildred; the new ones are introduced by people you already sell to, once those like you enough:
 
 | New customer | Introduced by | Loyalty | Lives at |
 | --- | --- | --- | --- |
@@ -651,10 +651,31 @@ There are 16 customers now. You still start with Kevin, Brock and Mildred; the n
 | Norman from Audit | Chef Bernard | 45 | 6 Maple Avenue |
 
 - An older save works: the new people start as strangers. If somebody is already loyal enough, the introduction comes with your next deal with them.
-- With more than eight customers known, one more order can be open for every four extra (4 at first, 6 with all 16). Whoever has waited longest texts first. Is the phone too busy, or still too quiet?
+- With more than eight customers known, one more order can be open for every four extra (4 at first, 7 with all 20). Whoever has waited longest texts first. Is the phone too busy, or still too quiet?
 - Can you tell everybody apart from across the street, without the name tags?
 
-![All 16 customers: the original eight on top, the new ones below](images/customers-lineup.png)
+![The first 16 customers: the original eight on top, the second wave below](images/customers-lineup.png)
+
+## New: fancy people in the later areas
+
+Six customers now live and hang out in Maple Heights (Bernard, Ingrid, Otis, Bibi, Mo and Norman) and six in Crown Park. Viktor and Beatrix moved there, and four are new:
+
+| New customer | Introduced by | Loyalty | Lives at |
+| --- | --- | --- | --- |
+| Sir Reginald | Officer Gary | 60 | 1 Crown Avenue |
+| Madame Odette | Priya | 60 | 4 Crown Avenue |
+| Barnaby Goldsworth III | Viktor | 45 | 3 Crown Avenue |
+| The Contessa | Lady Beatrix | 45 | 2 Crown Avenue |
+
+- Nobody from a closed area is introduced. Open Maple Heights (Supplier) and Crown Park (Kingpin): introductions that were waiting arrive one at a time, about an hour apart.
+- In an older save you may already know some of them. They wait in the Burrows and walk home when their gate opens.
+- They mostly want to meet in their own area, or at home. There are two new meeting spots in each. Is the walk up there worth the money?
+- The four new ones share a house with somebody. Take two orders to one address: two bells, two people at the door.
+- Two strollers in each area buy on the street, with deeper pockets than people in the Burrows.
+- Look for clothes that clip: skirts and long coats when walking, sitting and on the bench press, and jackets on very big people.
+
+![Maple Heights](images/residents-maple-heights.png)
+![Crown Park](images/residents-crown-park.png)
 
 ## Questions for playtesters
 

@@ -68,9 +68,11 @@ namespace ProteinUnderground.Sales
                 return;
             var entrances = Entrances();
             var homes = new List<int>();
+            var area = Profile?.Area ?? TownArea.Burrows;
             for (var i = 0; i < entrances.Count; i++)
             {
-                if (entrances[i].Home)
+                // People in the later areas live there. The others can have a house anywhere.
+                if (entrances[i].Home && (area == TownArea.Burrows || TownAreas.At(entrances[i].Street) == area))
                     homes.Add(i);
             }
             m_Home = homes.Count == 0 ? -1 : homes[(m_CitizenIndex * 37 + 11) % homes.Count];

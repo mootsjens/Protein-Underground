@@ -14,7 +14,8 @@ namespace ProteinUnderground.Sales
     public partial class CustomerNpc
     {
         const float k_GymSpeed = 1.7f;
-        const float k_GymTripSeconds = 120f;
+        const float k_GymTripSeconds = 240f; // from the far end of Crown Park
+        const float k_GymRetrySeconds = 120f;
 
         readonly NetworkVariable<int> m_GymClub = new();
         readonly NetworkVariable<Exercise> m_Lift = new();
@@ -57,7 +58,7 @@ namespace ProteinUnderground.Sales
             {
                 // Something is in the way. Go home and try again later.
                 m_GymTripStarted = -1;
-                m_GymRetryAt = Time.time + k_GymTripSeconds;
+                m_GymRetryAt = Time.time + k_GymRetrySeconds;
                 return false;
             }
             var door = desk.World(GymRules.Street(desk.MainDepth));
@@ -211,7 +212,7 @@ namespace ProteinUnderground.Sales
         {
             var desk = MembershipDesk.Find(m_GymClub.Value);
             var target = desk ? desk.World(GymRules.Street(desk.MainDepth))
-                : Definition != null ? Definition.HomePosition : transform.position;
+                : Hangout;
             ResetGym();
             if (NavMesh.SamplePosition(target, out var hit, 4f, NavMesh.AllAreas)) transform.position = target = hit.position;
             m_Agent.enabled = true;

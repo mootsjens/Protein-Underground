@@ -27,6 +27,8 @@ MonoBehaviour:
   HaggleTolerance: 0.05
   RegimeLoyalty: 0.55
   HomePosition: {x: -12, y: 0, z: -20}
+  Area: 1
+  AreaHangout: {x: -5.6, y: 0, z: 122}
   HomeAddress: 6 Maple Avenue
   KnownAtStart: 0
   Referrals: []

@@ -629,7 +629,7 @@ namespace ProteinUnderground.Runners
                     return;
 
                 case RunnerStatus.OffDuty:
-                    GoTo(agent, customer != null ? customer.HomePosition : position);
+                    GoTo(agent, customer != null ? sales.HangoutOf(r.CustomerIndex) : position);
                     return;
 
                 case RunnerStatus.Idle:
@@ -1063,7 +1063,7 @@ namespace ProteinUnderground.Runners
                 });
                 // They start the day at the garage (or at home when not working).
                 var npc = CustomerNpc.Find(r.CustomerIndex);
-                var start = outcome.Paid && m_CrewCorner != null ? m_CrewCorner.position + CornerOffset(i) : Customer(r.CustomerIndex)?.HomePosition;
+                var start = outcome.Paid && m_CrewCorner != null ? m_CrewCorner.position + CornerOffset(i) : npc != null ? npc.Hangout : (Vector3?)null;
                 if (npc != null && start.HasValue && npc.TryGetComponent<NavMeshAgent>(out var agent) && agent.isOnNavMesh
                     && NavMesh.SamplePosition(start.Value, out var hit, 3f, NavMesh.AllAreas))
                     agent.Warp(hit.position);

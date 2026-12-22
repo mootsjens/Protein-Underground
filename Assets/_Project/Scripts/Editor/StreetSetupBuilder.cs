@@ -169,60 +169,64 @@ namespace ProteinUnderground.Editor
                 Object.DestroyImmediate(old.gameObject);
             var root = new GameObject(k_CitizenRoot).transform;
             root.SetParent(salesRoot, false);
-            var body = HeatSetupBuilder.LoadOrCreateMaterial("GB_Citizen", Color.white);
-            var dark = HeatSetupBuilder.LoadOrCreateMaterial("GB_CitizenScarf", new Color(0.2f, 0.22f, 0.2f));
             for (var i = 0; i < roster.Count; i++)
             {
-                var profile = roster.Get(i);
-                var position = k_Citizens[i].position;
-                if (NavMesh.SamplePosition(position, out var hit, 6f, NavMesh.AllAreas))
-                    position = hit.position;
-
-                var go = new GameObject($"Citizen_{i}");
-                go.transform.SetParent(root, false);
-                go.transform.position = position;
-                go.AddComponent<NetworkObject>();
-                var networkTransform = go.AddComponent<NetworkTransform>();
-                networkTransform.SyncRotAngleX = false;
-                networkTransform.SyncRotAngleZ = false;
-                networkTransform.SyncScaleX = false;
-                networkTransform.SyncScaleY = false;
-                networkTransform.SyncScaleZ = false;
-                networkTransform.Interpolate = true;
-
-                var agent = go.AddComponent<NavMeshAgent>();
-                agent.radius = 0.35f;
-                agent.height = 1.8f;
-                agent.speed = 1.3f;
-                agent.angularSpeed = 300f;
-                agent.acceleration = 6f;
-                agent.stoppingDistance = 0.3f;
-                agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
-                agent.enabled = false; // the host turns it on when it spawns
-
-                var collider = go.AddComponent<CapsuleCollider>();
-                collider.center = new Vector3(0f, 0.9f, 0f);
-                collider.height = 1.8f;
-                collider.radius = 0.4f;
-
-                var bodyPart = HeatSetupBuilder.Part(go.transform, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.85f, 0f), new Vector3(0.65f, 0.85f, 0.65f), body);
-                HeatSetupBuilder.Part(go.transform, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.72f, 0f), new Vector3(0.42f, 0.42f, 0.42f), body);
-                HeatSetupBuilder.Part(go.transform, PrimitiveType.Cylinder, "Scarf", new Vector3(0f, 1.45f, 0f), new Vector3(0.5f, 0.05f, 0.5f), dark);
-                var tag = HeatSetupBuilder.Label(go.transform, profile.DisplayName, new Vector3(0f, 2.2f, 0f), 0.025f, new Color(0.85f, 0.9f, 0.85f));
-                tag.gameObject.AddComponent<Player.NameTag>();
-
-                var npc = go.AddComponent<CitizenNpc>();
-                var so = new SerializedObject(npc);
-                so.FindProperty("m_CitizenIndex").intValue = i;
-                so.FindProperty("m_NameTag").objectReferenceValue = tag;
-                var tinted = so.FindProperty("m_TintedRenderers");
-                tinted.arraySize = 2;
-                tinted.GetArrayElementAtIndex(0).objectReferenceValue = bodyPart.GetComponent<MeshRenderer>();
-                NpcRosterBuilder.Attach(go);
-                tinted.GetArrayElementAtIndex(1).objectReferenceValue = go.transform.Find("Head").GetComponent<MeshRenderer>();
-                so.ApplyModifiedPropertiesWithoutUndo();
+                BuildCitizen(root, roster.Get(i), i, k_Citizens[i].position);
             }
             return roster.Count;
+        }
+
+        internal static CitizenNpc BuildCitizen(Transform root, CitizenProfile profile, int i, Vector3 position)
+        {
+            var body = HeatSetupBuilder.LoadOrCreateMaterial("GB_Citizen", Color.white);
+            var dark = HeatSetupBuilder.LoadOrCreateMaterial("GB_CitizenScarf", new Color(0.2f, 0.22f, 0.2f));
+            if (NavMesh.SamplePosition(position, out var hit, 6f, NavMesh.AllAreas))
+                position = hit.position;
+
+            var go = new GameObject($"Citizen_{i}");
+            go.transform.SetParent(root, false);
+            go.transform.position = position;
+            go.AddComponent<NetworkObject>();
+            var networkTransform = go.AddComponent<NetworkTransform>();
+            networkTransform.SyncRotAngleX = false;
+            networkTransform.SyncRotAngleZ = false;
+            networkTransform.SyncScaleX = false;
+            networkTransform.SyncScaleY = false;
+            networkTransform.SyncScaleZ = false;
+            networkTransform.Interpolate = true;
+
+            var agent = go.AddComponent<NavMeshAgent>();
+            agent.radius = 0.35f;
+            agent.height = 1.8f;
+            agent.speed = 1.3f;
+            agent.angularSpeed = 300f;
+            agent.acceleration = 6f;
+            agent.stoppingDistance = 0.3f;
+            agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            agent.enabled = false; // the host turns it on when it spawns
+
+            var collider = go.AddComponent<CapsuleCollider>();
+            collider.center = new Vector3(0f, 0.9f, 0f);
+            collider.height = 1.8f;
+            collider.radius = 0.4f;
+
+            var bodyPart = HeatSetupBuilder.Part(go.transform, PrimitiveType.Capsule, "Body", new Vector3(0f, 0.85f, 0f), new Vector3(0.65f, 0.85f, 0.65f), body);
+            HeatSetupBuilder.Part(go.transform, PrimitiveType.Sphere, "Head", new Vector3(0f, 1.72f, 0f), new Vector3(0.42f, 0.42f, 0.42f), body);
+            HeatSetupBuilder.Part(go.transform, PrimitiveType.Cylinder, "Scarf", new Vector3(0f, 1.45f, 0f), new Vector3(0.5f, 0.05f, 0.5f), dark);
+            var tag = HeatSetupBuilder.Label(go.transform, profile.DisplayName, new Vector3(0f, 2.2f, 0f), 0.025f, new Color(0.85f, 0.9f, 0.85f));
+            tag.gameObject.AddComponent<Player.NameTag>();
+
+            var npc = go.AddComponent<CitizenNpc>();
+            var so = new SerializedObject(npc);
+            so.FindProperty("m_CitizenIndex").intValue = i;
+            so.FindProperty("m_NameTag").objectReferenceValue = tag;
+            var tinted = so.FindProperty("m_TintedRenderers");
+            tinted.arraySize = 2;
+            tinted.GetArrayElementAtIndex(0).objectReferenceValue = bodyPart.GetComponent<MeshRenderer>();
+            NpcRosterBuilder.Attach(go);
+            tinted.GetArrayElementAtIndex(1).objectReferenceValue = go.transform.Find("Head").GetComponent<MeshRenderer>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return npc;
         }
 
         static GameObject BuildMap()

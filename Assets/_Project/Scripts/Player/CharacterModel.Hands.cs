@@ -33,6 +33,7 @@ namespace ProteinUnderground.Player
             view.m_Tint = new MaterialPropertyBlock();
             view.m_Material = m_Material;
             view.m_Skin = m_Skin;
+            view.m_HandColour = m_HandColour;
             view.m_Rig = view.m_UpperBody = root;
             for (int i = 0; i < 2; i++) view.BuildArm(i, 2*i-1, look[Feature.Clothes], m_ShirtColor);
             view.PrepareFist();

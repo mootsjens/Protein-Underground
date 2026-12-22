@@ -14,7 +14,7 @@ namespace ProteinUnderground.Tests
         public void MembersTrainOnceADayWithinOpeningHours()
         {
             for (int day = 1; day < 30; day++)
-            for (int customer = 0; customer < 16; customer++)
+            for (int customer = 0; customer < 20; customer++)
             {
                 float hour = GymRules.VisitHour(customer, day);
                 Assert.That(hour, Is.InRange(GymRules.FirstHour, GymRules.LastHour - 1.5f));

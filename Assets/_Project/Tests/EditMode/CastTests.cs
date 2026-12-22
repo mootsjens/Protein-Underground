@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace ProteinUnderground.Tests
 {
-    /// <summary>Everybody in town: the sixteen customers, and that no two people look alike.</summary>
+    /// <summary>Everybody in town: the twenty customers, and that no two people look alike.</summary>
     public class CastTests
     {
         static CustomerRoster Roster => AssetDatabase.LoadAssetAtPath<CustomerRoster>("Assets/_Project/Data/CustomerRoster.asset");
@@ -43,9 +43,23 @@ namespace ProteinUnderground.Tests
             + (a.clothes != b.clothes ? 1 : 0) + (a.hat != b.hat ? 1 : 0) + (a.glasses != b.glasses ? 1 : 0);
 
         [Test]
+        public void EveryPartHasItsOwnPlaceInTheShape()
+        {
+            var shapes = new HashSet<int>();
+            void Add(NpcAppearance look) => Assert.IsTrue(shapes.Add(look.Shape));
+            Add(new NpcAppearance());
+            foreach (NpcAppearance.Skin v in System.Enum.GetValues(typeof(NpcAppearance.Skin))) if (v != 0) Add(new NpcAppearance { skin = v });
+            foreach (NpcAppearance.Hair v in System.Enum.GetValues(typeof(NpcAppearance.Hair))) if (v != 0) Add(new NpcAppearance { hair = v });
+            foreach (NpcAppearance.Beard v in System.Enum.GetValues(typeof(NpcAppearance.Beard))) if (v != 0) Add(new NpcAppearance { facialHair = v });
+            foreach (NpcAppearance.Outfit v in System.Enum.GetValues(typeof(NpcAppearance.Outfit))) if (v != 0) Add(new NpcAppearance { clothes = v });
+            foreach (NpcAppearance.Hat v in System.Enum.GetValues(typeof(NpcAppearance.Hat))) if (v != 0) Add(new NpcAppearance { hat = v });
+            foreach (NpcAppearance.Eyewear v in System.Enum.GetValues(typeof(NpcAppearance.Eyewear))) if (v != 0) Add(new NpcAppearance { glasses = v });
+        }
+
+        [Test]
         public void NobodyInTownLooksExactlyAlike() => WithCast((cast, _) =>
         {
-            Assert.That(cast.Count, Is.GreaterThanOrEqualTo(38));
+            Assert.That(cast.Count, Is.GreaterThanOrEqualTo(46));
             foreach (var twins in cast.GroupBy(p => p.Value.Shape).Where(g => g.Count() > 1))
                 Assert.Fail("Same parts: " + string.Join(", ", twins.Select(p => p.Key)));
         });
@@ -54,7 +68,8 @@ namespace ProteinUnderground.Tests
         public void TheNewCustomersDifferFromEverybodyInAtLeastTwoParts() => WithCast((cast, _) =>
         {
             var added = Roster.Customers.Skip(8).Select(c => "Customer_" + c.Id).ToHashSet();
-            Assert.AreEqual(8, added.Count(cast.ContainsKey));
+            added.UnionWith(Enumerable.Range(10, 4).Select(i => "Citizen_" + i));
+            Assert.AreEqual(16, added.Count(cast.ContainsKey));
             var close = new List<string>();
             foreach (var customer in cast.Where(p => added.Contains(p.Key)))
             foreach (var other in cast)
@@ -67,7 +82,7 @@ namespace ProteinUnderground.Tests
         public void EveryCustomerStandsInTheSceneOnce() => WithCast((_, customers) =>
         {
             var roster = Roster;
-            Assert.AreEqual(16, roster.Count);
+            Assert.AreEqual(20, roster.Count);
             Assert.AreEqual(roster.Count, customers.Count);
             foreach (var npc in customers)
                 Assert.AreEqual("Customer_" + roster.Get(npc.CustomerIndex).Id, npc.name);
@@ -75,9 +90,10 @@ namespace ProteinUnderground.Tests
         });
 
         [Test]
-        public void TheFirstEightKeepTheirPlacesInTheRoster() => CollectionAssert.AreEqual(
-            new[] { "brock", "kevin", "mildred", "dolores", "priya", "gary", "terry", "serenity" },
-            Roster.Customers.Take(8).Select(c => c.Id));
+        public void EverybodyKeepsTheirPlaceInTheRoster() => CollectionAssert.AreEqual(
+            new[] { "brock", "kevin", "mildred", "dolores", "priya", "gary", "terry", "serenity", "bernard", "ingrid", "otis", "bibi",
+                "viktor", "mo", "beatrix", "norman", "reginald", "odette", "barnaby", "contessa" },
+            Roster.Customers.Select(c => c.Id));
 
         [Test]
         public void EveryCustomerIsCompleteAndCanBeMet()
@@ -146,6 +162,7 @@ namespace ProteinUnderground.Tests
                 Assert.AreEqual(4, SalesRules.MaxOpenOrders(s, 8));
                 Assert.AreEqual(5, SalesRules.MaxOpenOrders(s, 12));
                 Assert.AreEqual(6, SalesRules.MaxOpenOrders(s, 16));
+                Assert.AreEqual(7, SalesRules.MaxOpenOrders(s, 20));
             }
             finally { Object.DestroyImmediate(s); }
         }

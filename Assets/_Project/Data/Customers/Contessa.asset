@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Contessa
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: contessa
+  DisplayName: The Contessa
+  Bio: Lady Beatrix's great-aunt. Eighty-one. Nobody knows what she is Contessa of. Runs a card game in the east wing where the smallest chip is an egg.
+  Color: {r: 0.69803923, g: 0.22745098, b: 0.22745098, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
+  - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+  MinQuantity: 3
+  MaxQuantity: 5
+  BudgetPerOrder: 140
+  Paranoia: 0.15
+  HaggleTolerance: 0.05
+  RegimeLoyalty: 0.05
+  HomePosition: {x: 6, y: 0, z: 20}
+  Area: 2
+  AreaHangout: {x: 71.5, y: 0, z: 129.6}
+  HomeAddress: 2 Crown Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - Won an officer's whistle at cards. Then his hat. Then his Thursdays. He's mine on Thursdays now.
+  - Half the police station owes me eggs. They come and apologise in order of rank. I haven't had this much fun since the war, and I won't say which.
+  - I've called in the debts. For a while they'll look at their shoes when your people walk by. That one's on the house. The next one isn't.
+  ArcGift: 3
+  ArcGiftAmount: 40
+  SizeLines:
+  - I slammed down four aces and the table went through the floor. They counted.
+  - The cane is for show now. So was the limp. Tell nobody about the limp.
+  - Beat the Minister's dentist at arm-wrestling as well. He was using both arms. And his assistant.
+  OrderLines:
+  - Sit. No, stand. {amount}. ${price}. {spot}, {time}. I don't haggle. I outlive people.
+  - The Contessa calls. {amount}, ${price}. {spot}, {time}. Come alone or come funny.
+  SpecialLines:
+  - Big game tomorrow. The Minister's dentist is in, and he bluffs like a child. {amount}, ${price}. {spot}, {time}. ${bonus} if the chips are there on time.
+  - My fourth husband's funeral is tomorrow. He's fine, he just likes a party. {amount}. ${price}, plus ${bonus} if you're prompt. {spot}, {time}.
+  IntroLine: My niece {referrer} has shoulders all of a sudden. She talked in under a minute. So. You're the one. You look cheap. I like it.
+  ThanksLine: Good. If you ever need somebody ruined, ask me over tea.
+  AnnoyedLine: I'm eighty-one. You don't get to waste my afternoon. I might need it.
+  LateLine: Late. My second husband was late once.
+  SpookedLine: Uniform, by the hedge. I'll go and faint on him. You run along.
+  CanRun: 1
+  RunnerSpeed: 0.1
+  RunnerStealth: 0.95
+  RunnerHonesty: 0.6
+  RunnerWage: 55
+  RunnerSigningFee: 50
+  RunnerNoticeMultiplier: 0.2
+  RunnerCaughtHeatMultiplier: 2
+  RunnerPitch: I'm bored, I'm eighty-one and this coat has eleven pockets. Pay me and don't ask what's in the other ten.
+  RunnerQuirk: Nobody has ever searched her. Nobody has ever dared to ask. She counts very fast.

@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175402afff4f4384489c35ff4d6fee41, type: 3}
+  m_Name: Reginald
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Sales.CustomerDefinition
+  Id: reginald
+  DisplayName: Sir Reginald
+  Bio: Owned nine butcher's shops and one monocle. The regime took the shops. Rents Officer Gary's spare room and introduces him to visitors as 'my man'.
+  Color: {r: 0.15294118, g: 0.27450982, b: 0.24705882, a: 1}
+  WantedProducts:
+  - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+  - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+  - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+  MinQuantity: 2
+  MaxQuantity: 4
+  BudgetPerOrder: 130
+  Paranoia: 0.3
+  HaggleTolerance: 0.2
+  RegimeLoyalty: 0.15
+  HomePosition: {x: -6, y: 0, z: 20}
+  Area: 2
+  AreaHangout: {x: 33.5, y: 0, z: 129.7}
+  HomeAddress: 1 Crown Avenue
+  KnownAtStart: 0
+  Referrals: []
+  ArcLines:
+  - Walked past my first shop today. They sell cushions now. I bought one. It is shaped like a ham. I believe somebody in there remembers.
+  - 'The cushion people have a back room. In it: my old counter, my old scales, my old apprentice. He is sixty. He cried on a cushion.'
+  - Thistlewick and Company is open again, two nights a week, behind the cushions. Everyone there says your name very quietly. It sounds rather grand.
+  ArcGift: 2
+  ArcGiftAmount: 60
+  SizeLines:
+  - Raised my hat to a lady and tore the brim clean off. She was very decent about it.
+  - My monocle no longer falls out. My cheek simply holds it. I have tried shouting.
+  - The tailor measured my neck and sat down. He says I am now 'mostly collar'.
+  OrderLines:
+  - Thistlewick here. {amount}, if you please. ${price}. {spot}, {time}. I shall be the one in the hat.
+  - Dear boy, or madam, or both. {amount}. ${price}. {spot}, {time}. Bring it in something that isn't a bucket.
+  SpecialLines:
+  - The Old Butchers' Dinner is tomorrow. We toast absent sausages. {amount}, ${price}. {spot}, {time}. ${bonus} if you're punctual. The sausages never were.
+  - I have challenged a man to a duel. Arm-wrestling, at dawn. {amount}. ${price}, and ${bonus} for promptness. {spot}, {time}.
+  IntroLine: '{referrer}, who is technically my landlord, tells me you supply the old goods. I wept into my monocle. It holds quite a lot.'
+  ThanksLine: Capital. I haven't felt this alive since the great gammon sale.
+  AnnoyedLine: I stood there like a lamp post. A dog agreed.
+  LateLine: Late, sir. In my shops we hung things for less.
+  SpookedLine: A constable. I shall pretend to be a statue. I have the hat for it.
+  CanRun: 1
+  RunnerSpeed: 0.2
+  RunnerStealth: 0.5
+  RunnerHonesty: 0.95
+  RunnerWage: 45
+  RunnerSigningFee: 30
+  RunnerNoticeMultiplier: 0.5
+  RunnerCaughtHeatMultiplier: 1.5
+  RunnerPitch: I find myself between fortunes. I own a cane, a tall hat and a great deal of nerve. Two of those have a false bottom.
+  RunnerQuirk: Carries it all under the top hat. Officers salute first and think later.

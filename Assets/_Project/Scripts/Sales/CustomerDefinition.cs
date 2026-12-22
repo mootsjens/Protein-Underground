@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ProteinUnderground.Economy;
+using ProteinUnderground.World;
 using UnityEngine;
 
 namespace ProteinUnderground.Sales
@@ -42,11 +43,19 @@ namespace ProteinUnderground.Sales
         [Header("Home")]
         [Tooltip("Their usual street hangout and fallback meeting point.")]
         public Vector3 HomePosition;
+        [Tooltip("Where they live and spend their free time. Nobody introduces them before it opens.")]
+        public TownArea Area;
+        [Tooltip("Their hangout in that area. Until it opens, customers you already know stay at the hangout above.")]
+        public Vector3 AreaHangout;
         [Tooltip("Scene name of their modular house or estate. Leave blank for street meetings only.")]
         public string HomeAddress;
         [Tooltip("Knows you from the start of a new game.")]
         public bool KnownAtStart;
         public List<CustomerReferral> Referrals = new List<CustomerReferral>();
+
+        /// <summary>Where they spend their free time. Behind a closed gate only strangers do: the crew couldn't reach the others.</summary>
+        public Vector3 Hangout(bool known, bool areaOpen) =>
+            Area != TownArea.Burrows && (areaOpen || !known) ? AreaHangout : HomePosition;
 
         [Header("Story arc (0.1.34)")]
         [Tooltip("Three texts, sent as loyalty passes the sales settings' arc thresholds. The last comes with the gift below.")]

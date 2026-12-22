@@ -5,12 +5,14 @@ using UnityEngine;
 
 namespace ProteinUnderground.Sales
 {
-    /// <summary>A passer-by in the Burrows. What they like, their budget and their loyalty to the regime stay hidden.</summary>
+    /// <summary>A passer-by. What they like, their budget and their loyalty to the regime stay hidden.</summary>
     [Serializable]
     public class CitizenProfile
     {
         public string DisplayName = "Citizen";
         public Color Color = Color.gray;
+        [Tooltip("The part of town they live in and stroll through.")]
+        public World.TownArea Area;
         public List<ProductDefinition> Likes = new List<ProductDefinition>();
         [Tooltip("The most they will pay for one offer.")]
         [Min(1)] public int Budget = 30;

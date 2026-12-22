@@ -103,7 +103,8 @@ namespace ProteinUnderground.Player
         {
             // Stagger breathing and blinking across a group without touching gameplay RNG.
             m_IdleOffset = Mathf.Repeat(transform.parent.GetSiblingIndex()*1.37f + style.Look.Code*.13f, 13);
-            var gold = new Color(1,.72f,.19f);
+            var gold = Gold;
+            DressUp(style);
             if (style.hat == Style.Hat.Headband)
                 Shape(m_Head,"Headband",style.shirt,
                     new(.128f,.07f,.127f),new(.136f,.074f,.136f),new(.135f,.1f,.135f),new(.126f,.105f,.126f));
@@ -124,6 +125,7 @@ namespace ProteinUnderground.Player
                     Oval(m_Head,"Pleat",Cream*(j%2==0?1:.94f),new(Mathf.Cos(turn)*.1f,.25f,Mathf.Sin(turn)*.1f),new(.145f,.13f,.145f));
                 }
             }
+            else if (style.hat > Style.Hat.Chef) FancyHat(style);
             else if (style.hat != Style.Hat.None)
             {
                 bool minister = style.hat == Style.Hat.Minister;
@@ -150,7 +152,8 @@ namespace ProteinUnderground.Player
                     Oval(m_Head,"Crest",gold,new(0,.125f,.139f),new(.047f,.058f,.014f));
             }
 
-            if (style.glasses != Style.Eyewear.None)
+            if (style.glasses > Style.Eyewear.Shades) FancyEyewear(style);
+            else if (style.glasses != Style.Eyewear.None)
             {
                 Oval(m_Head,"Bridge",Ink,new(0,.013f,.137f),new(.034f,.008f,.008f));
                 for (int i=0;i<2;i++)
