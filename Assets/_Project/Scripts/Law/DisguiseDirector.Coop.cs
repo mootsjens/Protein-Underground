@@ -84,11 +84,15 @@ namespace ProteinUnderground.Law
                 return PurchaseResult.TooFarAway;
             var items = CoopItems();
             var slots = backpack.Snapshot();
-            var result = ShopRules.TryCheckout(items, basket, slots, state.Cash, state.Catalog, state.Now, backpack.SpoilRate, backpack.UsableSlots, out var cost);
+            // A legal shop (the Cashless Wellness Act): NutriPay first, cash at the surcharge, and Fern reports cash.
+            var result = ShopRules.TryCheckout(items, basket, slots, state.LegalPower, state.Catalog, state.Now, backpack.SpoilRate, backpack.UsableSlots, out var cost);
             if (result != PurchaseResult.Ok)
                 return result;
-            if (!state.TrySpend(cost))
-                return PurchaseResult.NotEnoughMoney;
+            switch (state.TrySpendLegal(cost, sender))
+            {
+                case LegalPayResult.CashRefused: return PurchaseResult.CashRefused;
+                case LegalPayResult.NotEnough: return PurchaseResult.NotEnoughMoney;
+            }
             backpack.ServerApply(slots);
 
             for (var i = 0; i < items.Count; i++)

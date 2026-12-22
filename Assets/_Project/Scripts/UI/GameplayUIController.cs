@@ -28,7 +28,7 @@ namespace ProteinUnderground.UI
 
         EmoteWheel m_Emotes;
         VisualElement m_Hud, m_BackpackBar, m_StoragePanel, m_StorageLeft, m_StorageRight;
-        Label m_Clock, m_Cash, m_Prompt, m_Toast, m_StorageMessage, m_StorageRightTitle;
+        Label m_Clock, m_Cash, m_Clean, m_Prompt, m_Toast, m_StorageMessage, m_StorageRightTitle;
         Button m_StorageClose;
 
         readonly List<VisualElement> m_MiniSlots = new List<VisualElement>();
@@ -49,6 +49,7 @@ namespace ProteinUnderground.UI
             m_BackpackBar = root.Q("backpackBar");
             m_Clock = root.Q<Label>("clockLabel");
             m_Cash = root.Q<Label>("cashLabel");
+            m_Clean = root.Q<Label>("cleanLabel");
             m_Prompt = root.Q<Label>("promptLabel");
             m_Toast = root.Q<Label>("toastLabel");
 
@@ -105,6 +106,8 @@ namespace ProteinUnderground.UI
             var now = state.Now;
             m_Clock.text = GameClock.Format(now);
             m_Cash.text = $"${state.Cash}";
+            if (m_Clean != null)
+                m_Clean.text = $"${state.Clean}";
 
             var day = state.Day;
             if (m_LastDay > 0 && day != m_LastDay)

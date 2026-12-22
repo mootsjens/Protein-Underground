@@ -123,6 +123,7 @@ namespace ProteinUnderground.Days
                 m_Loaded = SaveFile.PendingLoad;
                 SaveFile.PendingLoad = null;
                 GameState.Instance.CashChanged += OnServerCashChanged;
+                GameState.Instance.CleanChanged += OnServerCashChanged; // the day's money counts both balances
                 SalesDirector.ServerDealDone += OnServerDeal;
                 SalesDirector.ServerOrderMissed += OnServerMissed;
                 HeatDirector.ServerArrested += OnServerArrested;
@@ -141,7 +142,10 @@ namespace ProteinUnderground.Days
             if (IsServer)
             {
                 if (GameState.Instance != null)
+                {
                     GameState.Instance.CashChanged -= OnServerCashChanged;
+                    GameState.Instance.CleanChanged -= OnServerCashChanged;
+                }
                 SalesDirector.ServerDealDone -= OnServerDeal;
                 SalesDirector.ServerOrderMissed -= OnServerMissed;
                 HeatDirector.ServerArrested -= OnServerArrested;
@@ -351,8 +355,8 @@ namespace ProteinUnderground.Days
                 spoiled += DayRules.CountSpoiledBetween(container.Snapshot(), m_Ledger.StartedAt, now);
             CustomerTotals(out var loyalty, out var known);
             var dues = SalesDirector.Instance != null ? SalesDirector.Instance.ServerCollectDues() : 0;
-            state.AddCash(dues);
-            var summary = m_Ledger.Close(bySleep, state.Cash, HeatDirector.Instance.DistrictHeat, loyalty, known, spoiled);
+            state.AddClean(dues); // a gym's membership dues are on the books: clean money
+            var summary = m_Ledger.Close(bySleep, state.Total, HeatDirector.Instance.DistrictHeat, loyalty, known, spoiled);
             summary.GymDues = dues;
             // Big Ron's deadline is checked as the day closes, so the summary shows what is owed now.
             if (Progress.ProgressDirector.Instance != null)
@@ -443,6 +447,7 @@ namespace ProteinUnderground.Days
             {
                 Time = state.Now,
                 Cash = state.Cash,
+                CleanCash = state.Clean,
                 DistrictHeat = HeatDirector.Instance.DistrictHeat,
             };
 
@@ -504,6 +509,8 @@ namespace ProteinUnderground.Days
                 Powder.BlendDirector.Instance.ServerCapture(data);
             if (Raids.RaidDirector.Instance != null)
                 Raids.RaidDirector.Instance.ServerCapture(data);
+            if (LaundryDirector.Instance != null)
+                LaundryDirector.Instance.ServerCapture(data);
             data.DemandSeed = m_DemandSeed;
 
             var disguises = DisguiseDirector.Instance;
@@ -666,7 +673,7 @@ namespace ProteinUnderground.Days
                 // Resolve pre-lock-up garage poses first. Grant the former defaults before loading the upgrade mask.
                 foreach (var piece in Base.Furniture.All)
                     if (piece) Base.HideoutRules.KeepStarterFurniture(data,piece.Id,piece.DefaultPosition,piece.DefaultYaw);
-                GameState.Instance.ServerLoad(data.Time, data.Cash);
+                GameState.Instance.ServerLoad(data.Time, data.Cash, data.CleanCash);
                 HeatDirector.Instance.ServerResetDecay(); // the clock just jumped to the saved time; that is not time passing
                 foreach (var muscle in Gains.PlayerMuscle.All)
                 {
@@ -687,6 +694,8 @@ namespace ProteinUnderground.Days
                     Powder.BlendDirector.Instance.ServerLoad(data);
                 if (Raids.RaidDirector.Instance != null)
                     Raids.RaidDirector.Instance.ServerLoad(data);
+                if (LaundryDirector.Instance != null)
+                    LaundryDirector.Instance.ServerLoad(data);
                 m_DemandSeed = data.DemandSeed; // 0 in older saves: a new one is drawn
                 m_TrendDay = 0;
 

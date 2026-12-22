@@ -246,7 +246,7 @@ namespace ProteinUnderground.UI
                 m_SaveChecked = true;
                 m_SavedGame = Days.SaveFile.Read();
                 m_ContinueInfo.text = m_SavedGame != null
-                    ? $"{Economy.GameClock.Format(m_SavedGame.Time)}  ·  ${m_SavedGame.Cash}"
+                    ? $"{Economy.GameClock.Format(m_SavedGame.Time)}  ·  ${m_SavedGame.Cash} cash, ${m_SavedGame.CleanCash} NutriPay"
                     : string.Empty;
             }
             var hasSave = m_SavedGame != null;

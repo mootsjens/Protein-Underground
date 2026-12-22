@@ -32,7 +32,7 @@ namespace ProteinUnderground.Base
                 if (director == null || state == null || director.Settings == null || m_Upgrade >= director.Settings.Upgrades.Count)
                     return string.Empty;
                 var entry = director.Settings.Upgrades[m_Upgrade];
-                switch (ProgressRules.CanBuy(director.Settings.Upgrades, m_Upgrade, director.UpgradeMask, director.Rank, director.LoanPaidOff, state.Cash))
+                switch (ProgressRules.CanBuy(director.Settings.Upgrades, m_Upgrade, director.UpgradeMask, director.Rank, director.LoanPaidOff, state))
                 {
                     case UpgradeResult.AlreadyOwned:
                         return $"{m_PlaceName} is yours";

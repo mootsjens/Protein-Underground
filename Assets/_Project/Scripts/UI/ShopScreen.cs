@@ -60,7 +60,7 @@ namespace ProteinUnderground.UI
 
         void Open(IShop shop)
         {
-            if (shop == null || !shop.IsOpen || !TryPurse(out var purse) || PanelState.IsOpen || !PanelState.TryOpen(this))
+            if (shop == null || !shop.IsOpen || !TryPurse(shop, out var purse) || PanelState.IsOpen || !PanelState.TryOpen(this))
                 return;
             m_Shop = shop;
             m_Shop.Answered += OnAnswered;
@@ -85,7 +85,7 @@ namespace ProteinUnderground.UI
                 return;
             // Dragged off, out of the game, or the shop is gone: put it away.
             var me = FirstPersonController.Local;
-            if ((m_Shop is Object gone && gone == null) || !m_Shop.IsOpen || me == null || !TryPurse(out var purse)
+            if ((m_Shop is Object gone && gone == null) || !m_Shop.IsOpen || me == null || !TryPurse(m_Shop, out var purse)
                 || Vector3.Distance(me.transform.position, m_Shop.Position) > k_LeaveDistance)
             {
                 Close();
@@ -97,7 +97,7 @@ namespace ProteinUnderground.UI
             m_View.Refresh(purse);
         }
 
-        static bool TryPurse(out ShopPurse purse)
+        static bool TryPurse(IShop shop, out ShopPurse purse)
         {
             purse = default;
             var state = GameState.Instance;
@@ -107,12 +107,17 @@ namespace ProteinUnderground.UI
             purse = new ShopPurse
             {
                 Slots = backpack.Snapshot(),
-                Cash = state.Cash,
+                Legal = shop != null && shop.Theme == "coop", // the co-op is the one legal shop: NutriPay, or cash at the surcharge
+                Clean = state.Clean,
+                Dirty = state.Cash,
+                Surcharge = state.CashSurcharge,
+                CashRefused = !state.TakesCashFrom(Law.PlayerHeat.Local),
                 Catalog = state.Catalog,
                 Now = state.Now,
                 SpoilRate = backpack.SpoilRate,
                 Usable = backpack.UsableSlots,
             };
+            purse.Cash = purse.Legal ? state.LegalPowerFor(Law.PlayerHeat.Local) : state.Cash;
             return true;
         }
 

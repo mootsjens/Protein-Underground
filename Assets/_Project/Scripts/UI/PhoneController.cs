@@ -1586,7 +1586,7 @@ namespace ProteinUnderground.UI
             var box = new VisualElement();
             box.AddToClassList("contact");
             box.style.borderLeftColor = new Color(0.95f, 0.6f, 0.25f);
-            var text = new Label($"<b>BOLT & BRICK HARDWARE</b>\nNo questions. Some answers.\n\nCrew cash: ${state.Cash}");
+            var text = new Label($"<b>BOLT & BRICK HARDWARE</b>\nNo questions. Some answers.\n\nNutriPay: ${state.Clean}  ·  cash: ${state.Cash} (cash costs {state.CashSurcharge * 100f:0}% more)");
             text.AddToClassList("contact-bio");
             text.enableRichText = true;
             box.Add(text);
@@ -1626,7 +1626,7 @@ namespace ProteinUnderground.UI
             var clock = new Label(SalesText.Clock(state.Now)) { name = "homeClock" };
             clock.AddToClassList("home-clock");
             m_Scroll.Add(clock);
-            var day = new Label($"Day {state.Day}  ·  ${state.Cash} in the crew pot");
+            var day = new Label($"Day {state.Day}  ·  ${state.Cash} cash, ${state.Clean} NutriPay");
             day.AddToClassList("home-date");
             m_Scroll.Add(day);
             day.style.marginBottom = 3;

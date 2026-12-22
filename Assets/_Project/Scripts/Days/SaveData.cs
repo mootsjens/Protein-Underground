@@ -42,15 +42,23 @@ namespace ProteinUnderground.Days
         // Version 27 makes starter equipment optional flat-pack purchases.
         // Version 28: gym members train once a day, and the next wellness inspection.
         // Version 29: dealers, with their customers, bag and cash. Older saves have none.
-        // Version 30 is taken by the laundrette (NutriPay) branch.
+        // Version 30: the Cashless Wellness Act. Clean NutriPay money beside the dirty cash, and the laundrette's machines.
         // Version 31: reporting a crew member: the host's switch, each player's last tip and until when they're watched, and who
         // wrote a waiting tip. In older saves it's switched on and nobody has snitched.
-        public const int CurrentVersion = 31;
+        // Version 32: the Cashless Wellness Act reached main after version 31. Any save older than 32 may have no clean money
+        // (all its cash is dirty) and empty laundrette machines; both load as zero, so nothing needs converting.
+        public const int CurrentVersion = 32;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
         public double Time;
         public int Cash;
+        /// <summary>Version 30: clean NutriPay money. Older saves have none.</summary>
+        public int CleanCash;
+        /// <summary>Version 30: the laundrette's machines, and how much went through them today.</summary>
+        public List<Economy.LaundryLoad> LaundryLoads = new List<Economy.LaundryLoad>();
+        public int LaundryDay;
+        public int LaundryWashedToday;
         public float DistrictHeat;
         public List<PlayerSave> Players = new List<PlayerSave>();
         public List<StackSave> Fridge = new List<StackSave>();

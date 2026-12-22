@@ -2943,6 +2943,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 0
   width: 23.5
   depth: 15
   height: 12
@@ -30667,6 +30668,9 @@ MonoBehaviour:
   - {fileID: 373930401}
   m_BulbOn: {fileID: 2100000, guid: 08476258f26e24d4ba871624f778130f, type: 2}
   m_BulbOff: {fileID: 2100000, guid: 59cdd8198a0c07845b913226059fdb8c, type: 2}
+  m_Preview: 0
+  m_PreviewHour: 19.5
+  m_PreviewWeather: 0
 --- !u!1 &603835888
 GameObject:
   m_ObjectHideFlags: 0
@@ -32496,6 +32500,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 0
   width: 23.5
   depth: 27
   height: 18
@@ -33979,6 +33984,7 @@ GameObject:
   - component: {fileID: 648153175}
   - component: {fileID: 648153174}
   - component: {fileID: 648153176}
+  - component: {fileID: 648153177}
   m_Layer: 0
   m_Name: GameState
   m_TagString: Untagged
@@ -34043,6 +34049,25 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   m_Settings: {fileID: 11400000, guid: 5e17c60c7a43a3346996e2b20fca36d0, type: 2}
   m_Catalog: {fileID: 11400000, guid: 2c1d98299ed1ee84184d3e70768d1cf3, type: 2}
+--- !u!114 &648153177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648153173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b6a23d0ed574d7793cb155867f52e19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Economy.LaundryDirector
+  ShowTopMostFoldoutHeaderGroup: 1
+  m_Machines: 4
+  m_MaxLoad: 250
+  m_Cut: 0.15
+  m_WashHours: 2
+  m_DailyLimit: 600
+  m_DollarsPerHeat: 20
 --- !u!1 &648540780
 GameObject:
   m_ObjectHideFlags: 0
@@ -34069,7 +34094,7 @@ Transform:
   m_GameObject: {fileID: 648540780}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 32.5, y: 0, z: 45}
+  m_LocalPosition: {x: 32.5, y: 0, z: -45}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -36939,6 +36964,123 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 689859546}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &691824552
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 691824553}
+  - component: {fileID: 691824556}
+  - component: {fileID: 691824555}
+  - component: {fileID: 691824554}
+  m_Layer: 0
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &691824553
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691824552}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1278449760}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &691824554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691824552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 143ecce0fbd66fa40916baffa83ca52b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Player.NameTag
+--- !u!102 &691824555
+TextMesh:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691824552}
+  m_Text: WANDA
+  m_OffsetZ: 0
+  m_CharacterSize: 0.014
+  m_LineSpacing: 1
+  m_Anchor: 4
+  m_Alignment: 1
+  m_TabSize: 4
+  m_FontSize: 48
+  m_FontStyle: 1
+  m_RichText: 1
+  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Color:
+    serializedVersion: 2
+    rgba: 4294963865
+--- !u!23 &691824556
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691824552}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: b0571e086b5b26741b63aa218e9ce804, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &694351365
 GameObject:
   m_ObjectHideFlags: 0
@@ -37394,6 +37536,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 0
   width: 23.5
   depth: 38
   height: 8
@@ -42989,6 +43132,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 0
   width: 23.5
   depth: 27
   height: 6
@@ -56763,6 +56907,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 0
   width: 23.5
   depth: 27
   height: 10
@@ -68075,6 +68220,73 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1277045336}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1278449759
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1278449760}
+  - component: {fileID: 1278449761}
+  m_Layer: 0
+  m_Name: LaundretteWanda
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1278449760
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278449759}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 2.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 691824553}
+  m_Father: {fileID: 2004558535}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1278449761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1278449759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adce8fb1be40473e97ea6fd61741eb75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularNpc
+  appearance:
+    skin: 0
+    eyes: 1
+    hair: 5
+    facialHair: 0
+    hairColour: {r: 0.7529412, g: 0.27058825, b: 0.47843137, a: 1}
+    clothes: 6
+    shirt: {r: 0.49803922, g: 0.78431374, b: 0.7529412, a: 1}
+    trousers: {r: 0.2901961, g: 0.30980393, b: 0.41960785, a: 1}
+    hat: 0
+    glasses: 3
+    badge: 0
+    neck: 4
+    shoes: 1
+    gloves: 0
+    cane: 0
+    accent: {r: 0.9490196, g: 0.7137255, b: 0.19607843, a: 1}
+  muscle: 26
+  height: 0.95
+  seated: 0
+  characterMaterial: {fileID: 2100000, guid: 547791ec1e1498942ae0c1f5fffd6063, type: 2}
+  placeholders: []
 --- !u!1 &1280709579
 GameObject:
   m_ObjectHideFlags: 0
@@ -82493,6 +82705,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 0
   width: 23.5
   depth: 27
   height: 9
@@ -107554,7 +107767,8 @@ Transform:
   m_LocalPosition: {x: 18.75, y: 0, z: -44.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1278449760}
   m_Father: {fileID: 1648925267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2004558536
@@ -107569,6 +107783,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88ed45ec4099463fae7dee542d41aa85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.ModularBuilding
+  premises: 4
   width: 23.5
   depth: 27
   height: 7

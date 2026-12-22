@@ -59,6 +59,9 @@ namespace ProteinUnderground.Raids
         public float BigFineMultiplier = 1.75f;
         public float SomeHeat = 8f;
         public float BigHeat = 20f;
+        [Tooltip("Share of the crew's dirty cash a raid bags when it finds some goods, or a lot (clean NutriPay money is on the record and stays).")]
+        [Range(0f, 1f)] public float SomeCashSeized = 0.15f;
+        [Range(0f, 1f)] public float BigCashSeized = 0.3f;
         [Tooltip("A clean raid: the district loses this much heat...")]
         public float CleanDistrictRelief = 20f;
         [Tooltip("...and everyone who was home loses this much.")]

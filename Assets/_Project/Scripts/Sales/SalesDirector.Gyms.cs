@@ -144,8 +144,8 @@ namespace ProteinUnderground.Sales
             var state = GameState.Instance;
             var heat = HeatDirector.Instance;
             int members = m_SeenMembers.Count;
-            int fine = GymRules.Fine(members, m_SeenGoods, Regime.RegimeDirector.Modifiers.FineMultiplier, state.Cash);
-            if (fine > 0) state.TrySpend(fine);
+            int fine = GymRules.Fine(members, m_SeenGoods, Regime.RegimeDirector.Modifiers.FineMultiplier, state.Total);
+            if (fine > 0) state.PayOfficial(fine);
             if (heat)
             {
                 if (members == 0 && !m_SeenGoods) heat.ServerCoolDistrict(GymRules.CleanRelief);

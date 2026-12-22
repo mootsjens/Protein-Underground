@@ -91,7 +91,7 @@ namespace ProteinUnderground.Base
             var blocks = FindObjectsByType<World.ModularBuilding>();
             Array.Sort(blocks, (a,b) => a.premises.CompareTo(b.premises));
             foreach (var block in blocks)
-                if (block.premises != World.ModularBuilding.Site.None) areas.Add(block.PropertyArea());
+                if (block.IsProperty) areas.Add(block.PropertyArea());
             m_Areas = areas.ToArray();
             InstallDoors();
             if (m_Settings == null)

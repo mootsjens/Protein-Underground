@@ -83,6 +83,7 @@ namespace ProteinUnderground.World
                 body.center = Vector3.up * (height/2);
                 body.size = new(width,height,depth);
             }
+            else if (premises == Site.Laundrette) BuildLaundrette();
             else BuildPremises();
             var cap = model.gameObject.AddComponent<BoxCollider>();
             cap.center = Vector3.up * (height+.15f);

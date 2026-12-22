@@ -33,7 +33,7 @@ namespace ProteinUnderground.UI
         float m_NextRefresh;
         bool m_Dirty;
         // The crew cash the open panel was built with: when it changes the PAY and BUY buttons need rebuilding.
-        int m_PanelCash = int.MinValue;
+        int m_PanelCash = int.MinValue, m_PanelClean = int.MinValue;
         bool m_AwaitingBench;
 
         public static void OpenLoan() => s_Instance?.Open(Mode.Loan);
@@ -140,7 +140,7 @@ namespace ProteinUnderground.UI
                 return;
             m_NextRefresh = Time.unscaledTime + 0.25f;
             RefreshHud(director, state);
-            if (m_Mode != Mode.None && state.Cash != m_PanelCash)
+            if (m_Mode != Mode.None && (state.Cash != m_PanelCash || state.Clean != m_PanelClean))
                 m_Dirty = true;
             if (m_Dirty && m_Mode != Mode.None)
                 RebuildPanel();
@@ -220,6 +220,7 @@ namespace ProteinUnderground.UI
                 case ProgressAnswer.UpgradeLoanNotPaid: text = "Pay off Big Ron's loan first."; bad = true; break;
                 case ProgressAnswer.UpgradeNeedsOther: text = $"That needs {upgrade?.Requires?.DisplayName.ToLowerInvariant() ?? "something else"} first."; bad = true; break;
                 case ProgressAnswer.UpgradeNoCash: text = "Not enough cash for that."; bad = true; break;
+                case ProgressAnswer.UpgradeCashRefused: text = "Bolt & Brick won't take your cash: " + MoneyRules.CashRefusedLine + " Pay with NutriPay, or cool off first."; bad = true; break;
                 case ProgressAnswer.Washed: text = "You scrub the whey off. Clean as a kale leaf."; break;
                 case ProgressAnswer.NotDusty: text = "You wash your hands. Very hygienic. Very suspicious."; break;
                 case ProgressAnswer.LoanTaken: text = $"Big Ron peels off ${value} from a roll the size of a grapefruit. \"Don't spend it on vegetables.\""; break;
@@ -279,6 +280,7 @@ namespace ProteinUnderground.UI
             if (director == null || state == null)
                 return;
             m_PanelCash = state.Cash;
+            m_PanelClean = state.Clean;
             var focused = m_Rows.focusController?.focusedElement as Button;
             var focusedText = focused != null ? focused.text : null;
             m_Rows.Clear();
@@ -355,7 +357,7 @@ namespace ProteinUnderground.UI
         {
             var s = director.Settings;
             m_PanelTitle.text = "BOLT & BRICK  ·  SUPPLIES & PROPERTY";
-            m_PanelSubtitle.text = $"\"No questions. Some answers.\"  ·  crew cash: ${state.Cash}";
+            m_PanelSubtitle.text = $"\"No questions. Some answers.\"  ·  NutriPay: ${state.Clean}  ·  cash: ${state.Cash} (+{state.CashSurcharge * 100f:0}% at the till)";
             // Group the deeds and their conversions by rank without moving persisted upgrade bits.
             int Section(int i)
             {
@@ -381,7 +383,7 @@ namespace ProteinUnderground.UI
                     m_Rows.Add(heading);
                     decorHeading = true;
                 }
-                var result = ProgressRules.CanBuy(s.Upgrades, i, director.UpgradeMask, director.Rank, director.LoanPaidOff, state.Cash);
+                var result = ProgressRules.CanBuy(s.Upgrades, i, director.UpgradeMask, director.Rank, director.LoanPaidOff, state);
                 var kind = upgrade.Kind switch
                 {
                     CatalogueKind.Furniture when upgrade.Effect == UpgradeEffect.WallDecor => "wall decor",
@@ -390,6 +392,8 @@ namespace ProteinUnderground.UI
                     CatalogueKind.Property => "property",
                     _ => null,
                 };
+                if (upgrade.BlackMarket)
+                    kind = kind != null ? kind + ", cash only" : "cash only";
                 var detail = upgrade.Cost == 0 ? $"FREE  ·  {upgrade.Description}" : kind != null ? $"${upgrade.Cost}  ·  {kind}  ·  {upgrade.Description}" : $"${upgrade.Cost}  ·  {upgrade.Description}";
                 switch (result)
                 {

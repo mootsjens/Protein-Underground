@@ -29,6 +29,8 @@ namespace ProteinUnderground.Progress
         LoanTaken,
         LoanAlreadyTaken,
         UpgradeNeedsOther,
+        /// <summary>Bolt &amp; Brick won't take the cash: the buyer's heat is too high.</summary>
+        UpgradeCashRefused,
     }
 
     /// <summary>A dusty player and when the dust wears off (game time).</summary>
@@ -346,7 +348,10 @@ namespace ProteinUnderground.Progress
             m_LoanOwed.Value = terms.Owed;
             m_LoanDueDay.Value = terms.DueDay;
             m_LoanPaidOff.Value = terms.Owed <= 0;
-            state.AddCash(terms.Cash);
+            // Ron's guy puts part of it on the crew's NutriPay card, so the co-op is open to them on day one.
+            var (clean, dirty) = MoneyRules.SplitLoan(terms.Cash, state.Settings != null ? state.Settings.LoanCleanShare : 0.5f);
+            state.AddClean(clean);
+            state.AddCash(dirty);
             cash = terms.Cash;
             var player = HeatDirector.FindPlayer(sender);
             var name = player != null ? player.DisplayName : "Someone";
@@ -388,7 +393,7 @@ namespace ProteinUnderground.Progress
                 return ProgressAnswer.Invalid;
             if (m_Board != null && !InteractionRules.IsClientInRange(NetworkManager, sender, m_Board.position))
                 return ProgressAnswer.TooFar;
-            switch (ProgressRules.CanBuy(m_Settings.Upgrades, index, m_Upgrades.Value, Rank, m_LoanPaidOff.Value, state.Cash))
+            switch (ProgressRules.CanBuy(m_Settings.Upgrades, index, m_Upgrades.Value, Rank, m_LoanPaidOff.Value, state))
             {
                 case UpgradeResult.Ok: break;
                 case UpgradeResult.AlreadyOwned: return ProgressAnswer.UpgradeAlreadyOwned;
@@ -399,8 +404,19 @@ namespace ProteinUnderground.Progress
                 default: return ProgressAnswer.Invalid;
             }
             var upgrade = m_Settings.Upgrades[index];
-            if (!state.TrySpend(upgrade.Cost))
-                return ProgressAnswer.UpgradeNoCash;
+            if (upgrade.BlackMarket)
+            {
+                if (!state.TrySpend(upgrade.Cost))
+                    return ProgressAnswer.UpgradeNoCash;
+            }
+            else
+            {
+                switch (state.TrySpendLegal(upgrade.Cost, sender))
+                {
+                    case LegalPayResult.CashRefused: return ProgressAnswer.UpgradeCashRefused;
+                    case LegalPayResult.NotEnough: return ProgressAnswer.UpgradeNoCash;
+                }
+            }
             ServerSetUpgrades(ProgressRules.WithUpgrade(m_Upgrades.Value, index));
             var buyer = HeatDirector.FindPlayer(sender);
             UpgradeBoughtRpc(index, buyer != null ? buyer.DisplayName : "Someone");

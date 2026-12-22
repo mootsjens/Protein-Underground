@@ -7,6 +7,8 @@
                 <ui:Label name="clockLabel" text="Day 1  07:00" class="clock-label" picking-mode="Ignore" />
                 <ui:Label name="cashLabel" text="$100" class="cash-label" picking-mode="Ignore" />
                 <ui:Label text="dirty cash" class="cash-caption" picking-mode="Ignore" />
+                <ui:Label name="cleanLabel" text="$0" class="cash-label clean-label" picking-mode="Ignore" />
+                <ui:Label text="clean NutriPay" class="cash-caption" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="promptLabel" text="" class="prompt-label hidden" picking-mode="Ignore" />
             <ui:Label name="toastLabel" text="" class="toast-label hidden" picking-mode="Ignore" />

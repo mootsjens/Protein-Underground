@@ -179,6 +179,16 @@ namespace ProteinUnderground.Progress
 
         public static int WithUpgrade(int mask, int index) => index >= 0 && index < 31 ? mask | (1 << index) : mask;
 
+        /// <summary>As <see cref="CanBuy(IReadOnlyList{UpgradeDefinition}, int, int, int, bool, int)"/>, with what the crew can spend on
+        /// this upgrade: its dirty cash for a black-market one, its legal spending power for the rest.</summary>
+        public static UpgradeResult CanBuy(IReadOnlyList<UpgradeDefinition> upgrades, int index, int ownedMask, int rank,
+            bool loanPaid, Economy.GameState state) =>
+            CanBuy(upgrades, index, ownedMask, rank, loanPaid, state == null ? 0
+                : IsBlackMarket(upgrades, index) ? state.Cash : state.LegalPower);
+
+        public static bool IsBlackMarket(IReadOnlyList<UpgradeDefinition> upgrades, int index) =>
+            upgrades != null && index >= 0 && index < upgrades.Count && upgrades[index] != null && upgrades[index].BlackMarket;
+
         public static UpgradeResult CanBuy(IReadOnlyList<UpgradeDefinition> upgrades, int index, int ownedMask, int rank,
             bool loanPaid, int cash)
         {

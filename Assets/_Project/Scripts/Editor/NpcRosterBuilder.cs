@@ -96,6 +96,8 @@ namespace ProteinUnderground.Editor
                 case "Customer_odette": Style(44,Skin.Espresso,Hair.Waves,0x3A1420,Eyes.Bright,Outfit.BallGown,0x1F8A6B,height:1.04f); Finery(0x5A3226,0xF4C542,Neck.GoldChain,Shoes.Pumps); break;
                 case "Customer_barnaby": Style(8,Skin.Tan,Hair.SlickBack,Blond,Eyes.Suspicious,Outfit.FurCoat,0x7A4FC0,glasses:Glasses.Shades,height:1.06f); Finery(0xF2EDE0,0x231F2B,Neck.GoldChain,Shoes.Loafers); break;
                 case "Customer_contessa": Style(14,Skin.Chestnut,Hair.Updo,Silver,Eyes.Suspicious,Outfit.FurCoat,0xB23A3A,glasses:Glasses.CatEye,height:.92f); Finery(0x2B2B33,0xF2C14E,Neck.Pearls,Shoes.Pumps,cane:true); break;
+                // Wanda Washburn of Suds & Duds: rollers, cat-eye glasses and a cardigan that has seen things.
+                case "LaundretteWanda": Style(26,Skin.Peach,Hair.Bob,0xC0457A,Eyes.Suspicious,Outfit.Cardigan,0x7FC8C0,glasses:Glasses.CatEye,height:.95f); Finery(0x4A4F6B,0xF2B632,Neck.Pearls,Shoes.Loafers); break;
                 case "Citizen_0": Style(22,Skin.Peach,Hair.Bald,Silver,Eyes.Suspicious,Outfit.Stripes,0x8CBF73,Beard.Moustache,glasses:Glasses.RoundGlasses); break;
                 case "Citizen_1": Style(82,Skin.Espresso,Hair.Curls,Black,Eyes.Bright,Outfit.Tank,0xEF714D,Beard.FullBeard); break;
                 case "Citizen_2": Style(17,Skin.Tan,Hair.Curls,Silver,Eyes.RaisedBrow,Outfit.Tee,0xCC99D9,glasses:Glasses.RoundGlasses,height:.94f); break;
