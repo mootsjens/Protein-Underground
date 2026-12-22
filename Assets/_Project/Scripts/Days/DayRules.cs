@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ProteinUnderground.Economy;
 using Unity.Netcode;
 using UnityEngine;
@@ -86,6 +87,8 @@ namespace ProteinUnderground.Days
         public int LoanOwed;
         public int LoanDueDay;
         public int LoanInterest;
+        /// <summary>How many crew members had a tip about a friend read by the Ministry.</summary>
+        public int ModelCitizens;
 
         public int Profit => Earned - Spent;
 
@@ -110,6 +113,7 @@ namespace ProteinUnderground.Days
             serializer.SerializeValue(ref LoanOwed);
             serializer.SerializeValue(ref LoanDueDay);
             serializer.SerializeValue(ref LoanInterest);
+            serializer.SerializeValue(ref ModelCitizens);
         }
 
         public bool Equals(DaySummary o) =>
@@ -117,7 +121,7 @@ namespace ProteinUnderground.Days
             && Deals == o.Deals && Missed == o.Missed && Spoiled == o.Spoiled && DistrictHeatStart.Equals(o.DistrictHeatStart)
             && DistrictHeatEnd.Equals(o.DistrictHeatEnd) && LoyaltyChange == o.LoyaltyChange && NewCustomers == o.NewCustomers
             && Arrests == o.Arrests && ReputationStart == o.ReputationStart && ReputationEnd == o.ReputationEnd && LoanOwed == o.LoanOwed
-            && LoanDueDay == o.LoanDueDay && LoanInterest == o.LoanInterest;
+            && LoanDueDay == o.LoanDueDay && LoanInterest == o.LoanInterest && ModelCitizens == o.ModelCitizens;
 
         public override bool Equals(object obj) => obj is DaySummary o && Equals(o);
         public override int GetHashCode() => HashCode.Combine(Day, Earned, Spent, Deals, Missed, Spoiled, Arrests);
@@ -136,6 +140,7 @@ namespace ProteinUnderground.Days
         public int Deals { get; private set; }
         public int Missed { get; private set; }
         public int Arrests { get; private set; }
+        readonly HashSet<string> m_ModelCitizens = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         float m_DistrictHeatStart;
         int m_LoyaltyStart;
         int m_KnownStart;
@@ -148,6 +153,7 @@ namespace ProteinUnderground.Days
             m_LoyaltyStart = loyaltySum;
             m_KnownStart = knownCustomers;
             Earned = Spent = Deals = Missed = Arrests = 0;
+            m_ModelCitizens.Clear();
         }
 
         /// <summary>Any change in team cash: income is earned, anything taken (purchases, fines, bail) is spent.</summary>
@@ -162,6 +168,8 @@ namespace ProteinUnderground.Days
         public void RecordDeal() => Deals++;
         public void RecordMissed() => Missed++;
         public void RecordArrest() => Arrests++;
+        /// <summary>The Ministry read this player's tip about a friend. Only the number is ever shown.</summary>
+        public void RecordModelCitizen(string player) => m_ModelCitizens.Add(player);
 
         public DaySummary Close(bool endedBySleep, int cashAtEnd, float districtHeat, int loyaltySum, int knownCustomers, int spoiledUnits) =>
             new DaySummary
@@ -180,6 +188,7 @@ namespace ProteinUnderground.Days
                 LoyaltyChange = loyaltySum - m_LoyaltyStart,
                 NewCustomers = Math.Max(0, knownCustomers - m_KnownStart),
                 Arrests = Arrests,
+                ModelCitizens = m_ModelCitizens.Count,
             };
     }
 }

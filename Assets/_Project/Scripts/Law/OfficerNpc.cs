@@ -547,7 +547,7 @@ namespace ProteinUnderground.Law
                 var rageMuscle = player.GetComponent<Gains.PlayerMuscle>();
                 var shaking = rageMuscle != null && rageMuscle.IsShaking;
                 var sees = seesPlayer && (carrying || dust > 1f || shaking);
-                var multiplier = baseMultiplier * dust * (rageMuscle != null ? rageMuscle.AngerSuspicionMultiplier : 1f);
+                var multiplier = baseMultiplier * dust * Sales.SalesDirector.ServerWatchMultiplier(player) * (rageMuscle != null ? rageMuscle.AngerSuspicionMultiplier : 1f);
                 if (wrapping)
                     multiplier *= settings.WrapSeenSuspicionMultiplier;
                 if (handing)

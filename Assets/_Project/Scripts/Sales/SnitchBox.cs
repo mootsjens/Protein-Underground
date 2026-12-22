@@ -9,7 +9,7 @@ namespace ProteinUnderground.Sales
     /// Local fixture: a yellow Ministry snitch box on a post beside a shop door. Every peer builds the same boxes in the same
     /// places; whether one is up, smashed or full of tips comes from <see cref="SalesDirector"/>.
     /// </summary>
-    public sealed class SnitchBox : MonoBehaviour, IInteractable
+    public sealed class SnitchBox : MonoBehaviour, ISecondInteractable
     {
         readonly List<Object> m_Owned = new();
         SalesDirector m_Sales;
@@ -91,5 +91,16 @@ namespace ProteinUnderground.Sales
         }
 
         public void Interact() => m_Sales?.RequestSmash(m_Index);
+
+        // ---------------------------------------------------------------- reporting a crew member
+
+        /// <summary>The local player wants to report a crew member at this box: opens the form.</summary>
+        public static event System.Action<int> ReportRequested;
+
+        public bool CanInteractSecond => m_Sales != null && m_Sales.CanReportFriendAt(m_Index);
+
+        public string SecondInteractionText => "Report a friend";
+
+        public void InteractSecond() => ReportRequested?.Invoke(m_Index);
     }
 }

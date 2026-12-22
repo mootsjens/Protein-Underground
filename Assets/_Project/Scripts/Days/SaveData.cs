@@ -42,7 +42,10 @@ namespace ProteinUnderground.Days
         // Version 27 makes starter equipment optional flat-pack purchases.
         // Version 28: gym members train once a day, and the next wellness inspection.
         // Version 29: dealers, with their customers, bag and cash. Older saves have none.
-        public const int CurrentVersion = 29;
+        // Version 30 is taken by the laundrette (NutriPay) branch.
+        // Version 31: reporting a crew member: the host's switch, each player's last tip and until when they're watched, and who
+        // wrote a waiting tip. In older saves it's switched on and nobody has snitched.
+        public const int CurrentVersion = 31;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -67,6 +70,10 @@ namespace ProteinUnderground.Days
         public List<int> DecreeEndDays = new List<int>();
         /// <summary>Version 25: tips not yet collected by the Ministry.</summary>
         public List<Sales.SnitchTip> SnitchTips = new List<Sales.SnitchTip>();
+        /// <summary>Version 31: whether crew members can report each other (the host's switch).</summary>
+        public bool FriendsCanSnitch = true;
+        /// <summary>Version 31: each player's last tip about a friend, and until when officers watch them.</summary>
+        public List<Sales.CrewSnitchRecord> CrewSnitching = new List<Sales.CrewSnitchRecord>();
         /// <summary>Version 25: when each smashed snitch box comes back (game time; 0 = up).</summary>
         public List<double> SnitchBoxesDownUntil = new List<double>();
         /// <summary>Version 25: block wardens who have been paid to look away, and until when.</summary>

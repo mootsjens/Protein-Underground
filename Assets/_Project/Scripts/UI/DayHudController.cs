@@ -175,6 +175,10 @@ namespace ProteinUnderground.UI
             if (summary.NewCustomers > 0)
                 AddRow("New customers", summary.NewCustomers.ToString(), 1);
             AddRow("Arrests", summary.Arrests.ToString(), summary.Arrests > 0 ? -1 : 0);
+            if (summary.ModelCitizens > 0)
+                AddRow("The Ministry is pleased", summary.ModelCitizens == 1
+                    ? "1 crew member was a model citizen today"
+                    : $"{summary.ModelCitizens} crew members were model citizens today", -1);
             // 0.1.8: street rank and Big Ron's loan.
             var progress = Progress.ProgressDirector.Instance;
             if (progress != null && progress.Settings != null)

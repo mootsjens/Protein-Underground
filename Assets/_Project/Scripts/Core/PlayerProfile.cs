@@ -11,10 +11,17 @@ namespace ProteinUnderground
     {
         const string k_NameKey = "ProteinUnderground.PlayerName";
         const string k_LookKey = "ProteinUnderground.CharacterLook";
+        const string k_SnitchKey = "ProteinUnderground.FriendsCanSnitch";
         public static ushort Look
         {
             get => (ushort)PlayerPrefs.GetInt(k_LookKey, 0);
             set => PlayerPrefs.SetInt(k_LookKey, value);
+        }
+        /// <summary>What this player last chose as host for "Friends can snitch"; new games start with it.</summary>
+        public static bool FriendsCanSnitch
+        {
+            get => PlayerPrefs.GetInt(k_SnitchKey, 1) != 0;
+            set => PlayerPrefs.SetInt(k_SnitchKey, value ? 1 : 0);
         }
         public const int MaxNameLength = 16;
 
