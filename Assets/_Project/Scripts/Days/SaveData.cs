@@ -47,7 +47,9 @@ namespace ProteinUnderground.Days
         // wrote a waiting tip. In older saves it's switched on and nobody has snitched.
         // Version 32: the Cashless Wellness Act reached main after version 31. Any save older than 32 may have no clean money
         // (all its cash is dirty) and empty laundrette machines; both load as zero, so nothing needs converting.
-        public const int CurrentVersion = 32;
+        // Version 33: snitching needs a photo. Tips say what their photo shows and hold the picture, and each player keeps the
+        // photos on their phone. Tips in older saves have no picture and still count.
+        public const int CurrentVersion = 33;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -82,6 +84,8 @@ namespace ProteinUnderground.Days
         public bool FriendsCanSnitch = true;
         /// <summary>Version 31: each player's last tip about a friend, and until when officers watch them.</summary>
         public List<Sales.CrewSnitchRecord> CrewSnitching = new List<Sales.CrewSnitchRecord>();
+        /// <summary>Version 33: photos players took of each other and haven't posted yet.</summary>
+        public List<Sales.CrewPhoto> CrewPhotos = new List<Sales.CrewPhoto>();
         /// <summary>Version 25: when each smashed snitch box comes back (game time; 0 = up).</summary>
         public List<double> SnitchBoxesDownUntil = new List<double>();
         /// <summary>Version 25: block wardens who have been paid to look away, and until when.</summary>

@@ -309,7 +309,7 @@ namespace ProteinUnderground.UI
                     Audio.GameAudio.PlayLocal(Audio.SoundId.DealFailed);
                     break;
                 case OfferOutcome.Reported:
-                    PhoneController.Toast($"REPORTED · {m_TargetName}", said + " An officer is on the way!", true);
+                    PhoneController.Toast($"REPORTED · {m_TargetName}", said + " They're pulling out their phone. Get out of the picture!", true);
                     Audio.GameAudio.PlayLocal(Audio.SoundId.DealFailed);
                     break;
                 case OfferOutcome.OfficerSearch:

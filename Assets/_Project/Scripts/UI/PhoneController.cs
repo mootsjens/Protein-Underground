@@ -88,6 +88,7 @@ namespace ProteinUnderground.UI
             m_CloseButton = root.Q<Button>("phoneCloseButton");
             m_Scroll = root.Q<ScrollView>("phoneScroll");
 
+            BuildCamera(root);
             m_AppBack.clicked += GoBack;
             RegimeDirector.Changed += MarkDirty;
             RegimeDirector.RepealAnswered += OnRepealAnswered;
@@ -115,6 +116,7 @@ namespace ProteinUnderground.UI
         void OnDisable()
         {
             Close();
+            DisposeCamera();
             m_AppBack.clicked -= GoBack;
             RegimeDirector.Changed -= MarkDirty;
             RegimeDirector.RepealAnswered -= OnRepealAnswered;
@@ -223,6 +225,7 @@ namespace ProteinUnderground.UI
             {
                 if (PanelState.IsOpenBy(this))
                     Close();
+                ClearCamera();
                 s_LocalTexts.Clear();
                 s_PendingNotifications.Clear();
                 s_LastRead.Clear();
@@ -251,6 +254,7 @@ namespace ProteinUnderground.UI
                 RefreshHint(director, state);
             }
             UpdateWaypoint(director);
+            UpdateCamera(director);
             if (PanelState.IsOpenBy(this))
             {
                 m_PhoneClock.text = SalesText.Clock(state.Now);
@@ -309,6 +313,7 @@ namespace ProteinUnderground.UI
 
         void TryOpenOn(Tab tab)
         {
+            CloseCamera();
             if (m_Director == null || PanelState.IsOpen || !PanelState.TryOpen(this))
                 return;
             SetVisible(m_Panel, true);
@@ -1647,6 +1652,7 @@ namespace ProteinUnderground.UI
             var grid = new VisualElement();
             grid.AddToClassList("home-grid");
             AddApp(grid, "Texts", "TXT", new Color(0.35f, 0.75f, 0.3f), unread + pending, ShowMessages);
+            AddApp(grid, "Camera", "CAM", new Color(0.2f, 0.65f, 0.65f), 0, OpenCamera);
             AddApp(grid, "Map", "MAP", new Color(0.25f, 0.55f, 0.9f), 0, ShowMap);
             AddApp(grid, "Contacts", "PPL", new Color(0.95f, 0.6f, 0.2f), 0, ShowContacts);
             AddApp(grid, "Decrees", "LAW", new Color(0.85f, 0.25f, 0.25f), 0, ShowDecrees);

@@ -72,6 +72,7 @@ namespace ProteinUnderground.Regime
             m_PaintAt[billboard] = state.Now + PosterRules.PaintHours(UnityEngine.Random.value, district, m_Settings) / 24.0;
             Progress.ProgressDirector.Instance?.ServerAddReputation(m_Settings.PasteReputation);
             ServerResistanceAct(RepealTask.Posters);
+            Sales.SalesDirector.ServerMarkAct(sender, Sales.IllegalAct.Pasting);
             if (HeatDirector.Instance != null && heat != null)
                 HeatDirector.Instance.ServerAddHeat(heat, m_Settings.PasteHeat);
             // Pasting a poster in front of an officer is the fastest way to meet him.

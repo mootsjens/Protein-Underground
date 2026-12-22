@@ -1220,3 +1220,127 @@
     position: absolute;
     opacity: 0.85;
 }
+
+/* ---------- The camera, and photos that turn up ---------- */
+.viewfinder {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.viewfinder-frame {
+    width: 640px;
+    height: 480px;
+    border-width: 14px;
+    border-color: rgb(24, 28, 34);
+    border-radius: 26px;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.viewfinder-corner {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-color: rgba(255, 255, 255, 0.75);
+}
+
+.viewfinder-corner--tl { left: 16px; top: 16px; border-left-width: 3px; border-top-width: 3px; }
+.viewfinder-corner--tr { right: 16px; top: 16px; border-right-width: 3px; border-top-width: 3px; }
+.viewfinder-corner--bl { left: 16px; bottom: 16px; border-left-width: 3px; border-bottom-width: 3px; }
+.viewfinder-corner--br { right: 16px; bottom: 16px; border-right-width: 3px; border-bottom-width: 3px; }
+
+.viewfinder-frame--subject .viewfinder-corner {
+    border-color: rgb(250, 215, 70);
+}
+
+.viewfinder-flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(255, 255, 255);
+}
+
+.viewfinder-subject {
+    margin-bottom: 14px;
+    padding: 3px 12px;
+    font-size: 17px;
+    color: rgb(240, 240, 230);
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 8px;
+}
+
+.viewfinder-hint {
+    margin-top: 8px;
+    padding: 3px 12px;
+    font-size: 14px;
+    color: rgb(230, 235, 220);
+    background-color: rgba(20, 24, 18, 0.7);
+    border-radius: 8px;
+}
+
+.photo-print {
+    position: absolute;
+    right: 24px;
+    bottom: 90px;
+    width: 280px;
+    padding: 10px 10px 8px 10px;
+    background-color: rgb(250, 248, 238);
+    border-radius: 3px;
+    rotate: -3deg;
+}
+
+.photo-print-image {
+    height: 195px;
+    background-color: rgb(40, 44, 50);
+}
+
+.photo-print-caption {
+    margin-top: 6px;
+    font-size: 15px;
+    white-space: normal;
+    color: rgb(40, 44, 50);
+    -unity-text-align: middle-center;
+}
+
+.report-photos {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.report-photo {
+    width: 148px;
+    margin: 6px 8px 0 0;
+    padding: 6px;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgb(250, 248, 238);
+}
+
+.report-photo:hover, .report-photo:focus {
+    background-color: rgb(250, 215, 70);
+}
+
+.report-photo:disabled {
+    opacity: 0.45;
+}
+
+.report-photo-image {
+    width: 136px;
+    height: 102px;
+    background-color: rgb(40, 44, 50);
+}
+
+.report-photo-name {
+    margin-top: 4px;
+    font-size: 13px;
+    white-space: normal;
+    color: rgb(40, 44, 50);
+    -unity-text-align: middle-center;
+}

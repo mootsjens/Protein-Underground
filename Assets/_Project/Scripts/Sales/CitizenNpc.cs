@@ -81,6 +81,8 @@ namespace ProteinUnderground.Sales
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
             if (Snitching || Curfew) EndBreak();
+            if (ServerPhotoTick())
+                return;
             if (ServerSnitchTick())
                 return;
             if (ServerCurfewWalkHome())
@@ -154,12 +156,12 @@ namespace ProteinUnderground.Sales
         // ---------------------------------------------------------------- interaction (local)
 
         // Indoors the only thing to do is knock on the door they went through.
-        public bool CanInteract => IsSpawned && (Indoors || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+        public bool CanInteract => IsSpawned && !Filming && (Indoors || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
         public string InteractionText => Indoors
             ? KnockText
             : Snitching
-            ? $"Talk {OfferName} out of posting that tip"
+            ? $"Talk {OfferName} out of posting that photo"
             : $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
 
         public void Interact()

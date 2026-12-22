@@ -115,6 +115,8 @@ namespace ProteinUnderground.UI
                 GUILayout.Label("SNITCHING (host)", m_Title);
                 if (GUILayout.Button("Someone reports me now"))
                     sales.ServerTestFriendTip();
+                if (GUILayout.Button("A passer-by films me now"))
+                    sales.ServerTestPhoto();
             }
             var crew = Runners.RunnerDirector.Instance;
             if (crew != null && crew.IsServer)

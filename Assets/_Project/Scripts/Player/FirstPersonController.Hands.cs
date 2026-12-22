@@ -11,7 +11,7 @@ namespace ProteinUnderground.Player
         internal int HeldSlot { get; private set; } = -1;
         // Visual only. Positive values identify products, negative values identify
         // the visible disguise. Never send the contents of a covered package here.
-        const int Cash = int.MinValue;
+        const int Cash = int.MinValue, Phone = int.MinValue + 1;
         readonly NetworkVariable<int> m_HandVisual = new(0, NetworkVariableReadPermission.Everyone,
             NetworkVariableWritePermission.Owner);
         internal float HandOverUntil { get; private set; }
@@ -63,6 +63,7 @@ namespace ProteinUnderground.Player
         int CurrentVisual()
         {
             if (Riding || TrainingLocked || SearchLocked || KnockedDown) return 0;
+            if (UI.PhoneController.CameraUp) return Phone;
             if (Time.time < HandOverUntil) return m_OfferedItem;
             if (Time.time < CashUntil) return Cash;
             if (Time.time < EatUntil) return m_ConsumedItem;
@@ -70,11 +71,15 @@ namespace ProteinUnderground.Player
             return HeldSlot >= 0 && bag ? Visual(bag.Get(HeldSlot)) : 0;
         }
 
+        /// <summary>Every peer: the catalog index of undisguised goods in this player's hand, or -1.</summary>
+        internal int HeldProduct => m_HandVisual.Value > 0 ? m_HandVisual.Value - 1 : -1;
+
         internal string HeldItem()
         {
             int visual = m_HandVisual.Value;
             if (visual == 0) return null;
             if (visual == Cash) return "cash";
+            if (visual == Phone) return HandProp.Phone;
             if (visual < 0) return Law.DisguiseDirector.Instance?.GetCover(-visual-1)?.Id ?? "box";
             return GameState.Instance?.Catalog.Get(visual-1)?.Id;
         }
@@ -83,7 +88,7 @@ namespace ProteinUnderground.Player
         {
             var bag = InventoryContainer.LocalBackpack;
             if (!bag || (HeldSlot >= 0 && bag.Get(HeldSlot).IsEmpty)) HeldSlot = -1;
-            if (!bag || blocked || UI.PanelState.IsOpen || Base.FurnitureMover.Active || Emoting) return;
+            if (!bag || blocked || UI.PanelState.IsOpen || Base.FurnitureMover.Active || Emoting || UI.PhoneController.CameraUp) return;
             var keys = Keyboard.current;
             if (keys != null)
             {

@@ -84,13 +84,15 @@ namespace ProteinUnderground.Audio
             StopAmbience();
         }
 
-        AudioClip m_Chime;
+        // Sounds with no entry in the bank asset, made from code the first time they play.
+        readonly Dictionary<SoundId, AudioClip> m_Synthesised = new();
 
         void OnDestroy()
         {
             ReleaseMotion();
             ReleaseDoorSounds();
-            if (m_Chime) Destroy(m_Chime);
+            foreach (var clip in m_Synthesised.Values) if (clip) Destroy(clip);
+            m_Synthesised.Clear();
             if (m_AmbientClip) Destroy(m_AmbientClip);
             if (Instance == this)
                 Instance = null;
@@ -155,16 +157,16 @@ namespace ProteinUnderground.Audio
         void PlayInternal(SoundId id, Vector3? position)
         {
             var entry = m_Bank != null ? m_Bank.Find(id) : null;
-            if (id == SoundId.Doorbell && m_Bank && (entry == null || !entry.Clip))
+            if (id is SoundId.Doorbell or SoundId.Shutter && m_Bank && (entry == null || !entry.Clip))
             {
-                if (!m_Chime)
+                if (!m_Synthesised.TryGetValue(id, out var clip) || !clip)
                 {
                     var samples = SoundSynth.Generate(id);
-                    m_Chime = AudioClip.Create("Doorbell", samples.Length, 1, SoundSynth.SampleRate, false);
-                    m_Chime.SetData(samples, 0);
+                    m_Synthesised[id] = clip = AudioClip.Create(id.ToString(), samples.Length, 1, SoundSynth.SampleRate, false);
+                    clip.SetData(samples, 0);
                 }
                 entry = SoundBank.Default(id);
-                entry.Clip = m_Chime;
+                entry.Clip = clip;
             }
             if (entry == null || entry.Clip == null)
                 return;

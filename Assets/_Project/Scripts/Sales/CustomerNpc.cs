@@ -211,7 +211,7 @@ namespace ProteinUnderground.Sales
             }
 
             LeaveMeeting();
-            if (ServerSnitchTick() || ServerGymTrip(director, now))
+            if (ServerPhotoTick() || ServerSnitchTick() || ServerGymTrip(director, now))
                 return;
             Idle(Hangout);
         }
@@ -228,7 +228,7 @@ namespace ProteinUnderground.Sales
         readonly NetworkVariable<double> m_StretchUntil = new();
         float m_NextStretch;
         internal bool Stretching => IsSpawned && NetworkManager.ServerTime.Time < m_StretchUntil.Value
-            && MeetingOrderId == 0 && !Snitching && !IsRaging && !InsideHome && !Answering;
+            && MeetingOrderId == 0 && !Snitching && !Filming && !IsRaging && !InsideHome && !Answering;
 
         void Idle(Vector3 home)
         {
@@ -353,11 +353,12 @@ namespace ProteinUnderground.Sales
                 return;
             var raging = IsSpawned && m_Raging.Value;
             var snitching = IsSpawned && Snitching;
-            var text = raging ? $"{m_NameText.ToUpperInvariant()}\nRAAAGH!" : SnitchWalk.Tag(m_NameText, snitching);
+            var filming = IsSpawned && Filming;
+            var text = raging ? $"{m_NameText.ToUpperInvariant()}\nRAAAGH!" : SnitchWalk.Tag(m_NameText, filming, snitching);
             if (m_NameTag.text != text)
             {
                 m_NameTag.text = text;
-                m_NameTag.color = raging ? new Color(1f, 0.25f, 0.2f) : snitching ? SnitchWalk.TagColour : m_NameColor;
+                m_NameTag.color = raging ? new Color(1f, 0.25f, 0.2f) : snitching || filming ? SnitchWalk.TagColour : m_NameColor;
             }
         }
 
@@ -366,7 +367,7 @@ namespace ProteinUnderground.Sales
         bool HasDealHere => m_AtMeeting.Value && m_MeetingOrderId.Value > 0 && CurrentOrder(out _);
 
         // Since 0.1.6 you can offer a customer something any time; at a meeting the button hands over the order instead.
-        public bool CanInteract => IsSpawned && !InsideHome && !Answering && !Lifting && !m_Raging.Value && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+        public bool CanInteract => IsSpawned && !InsideHome && !Answering && !Lifting && !Filming && !m_Raging.Value && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
         public string OfferName => Definition?.DisplayName ?? "Customer";
         int IOfferTarget.CustomerIndex => m_CustomerIndex;
@@ -397,7 +398,7 @@ namespace ProteinUnderground.Sales
                 if (Runners.RunnerDirector.IsEmployed(m_CustomerIndex))
                     return $"{OfferName} (your runner): {Runners.RunnerText.Status(m_CustomerIndex)}";
                 if (Snitching)
-                    return $"Talk {OfferName} out of posting that tip";
+                    return $"Talk {OfferName} out of posting that photo";
                 if (!HasDealHere || !CurrentOrder(out var order))
                     return $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(CustomerIndex)}";
                 var state = GameState.Instance;

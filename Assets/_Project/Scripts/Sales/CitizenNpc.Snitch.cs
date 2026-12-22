@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using ProteinUnderground.Law;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace ProteinUnderground.Sales
 {
-    /// <summary>A citizen with a tip about the crew, on the way to a snitch box (see <see cref="SalesDirector"/>.Snitch).</summary>
+    /// <summary>A citizen who photographs the crew at something illegal and takes the picture to a snitch box (see <see cref="SalesDirector"/>.Snitch).</summary>
     public partial class CitizenNpc
     {
         static readonly List<CitizenNpc> s_All = new();
@@ -24,10 +25,16 @@ namespace ProteinUnderground.Sales
 
         readonly NetworkVariable<bool> m_Snitching = new();
         readonly SnitchWalk m_SnitchWalk = new();
-        bool m_TagSnitching;
+        readonly NetworkVariable<ulong> m_FilmTarget = new(); // see SnitchShot.Synced
+        readonly SnitchShot m_Shot = new();
+        string m_TagText;
         Color m_TagColour;
 
-        /// <summary>On the way to a snitch box with a tip. Synced, so players can see and stop them.</summary>
+        /// <summary>Holding a phone up at a player. Synced, so players can see it coming.</summary>
+        public bool Filming => m_FilmTarget.Value != 0;
+        internal Transform FilmSubject => SnitchShot.Subject(this, m_FilmTarget.Value);
+
+        /// <summary>On the way to a snitch box with a photo. Synced, so players can see and stop them.</summary>
         public bool Snitching => m_Snitching.Value;
         int ISnitch.SnitchBuyerKey => BuyerGrowth.CitizenKey(m_CitizenIndex);
 
@@ -51,13 +58,56 @@ namespace ProteinUnderground.Sales
         /// <summary>Host: inside their own home right now.</summary>
         internal bool ServerAtHome => IsServer && Indoors && m_Door == m_Home && m_Home >= 0;
 
-        /// <summary>Host: set off for a box with a tip about a player. False if they can't get there.</summary>
-        internal bool ServerStartSnitch(int box, Vector3 spot, string about)
+        /// <summary>Host: free to take a picture right now.</summary>
+        internal bool ServerFreeToFilm => IsServer && IsSpawned && !AtDoor && !Snitching && !Filming && !Fleeing && m_Agent.isOnNavMesh;
+
+        /// <summary>Host: stop and raise a phone at a player. False if they're not free to.</summary>
+        internal bool ServerStartPhoto(PlayerHeat target, PhotoUse use, float heat)
+        {
+            if (!ServerFreeToFilm || target == null)
+                return false;
+            CancelDoorTrip();
+            EndBreak();
+            m_Agent.ResetPath();
+            m_Shot.Start(target, use, heat);
+            m_FilmTarget.Value = SnitchShot.Synced(target);
+            SalesDirector.Instance?.ServerTellFilmed(target, OfferName);
+            return true;
+        }
+
+        /// <summary>Host: put the phone away without a picture.</summary>
+        internal void ServerEndPhoto()
+        {
+            m_Shot.End();
+            if (m_FilmTarget.Value != 0)
+                m_FilmTarget.Value = 0;
+        }
+
+        /// <summary>Host, each think: holding the phone up. True while that is going on.</summary>
+        bool ServerPhotoTick()
+        {
+            if (!m_Shot.Active)
+                return false;
+            var sales = SalesDirector.Instance;
+            var step = sales != null ? m_Shot.Tick(transform.position + Vector3.up * 1.5f, sales.Snitch) : AimStep.Missed;
+            if (step == AimStep.Aiming)
+            {
+                SnitchWalk.Face(transform, m_Shot.Target.transform.position);
+                return true;
+            }
+            ServerEndPhoto();
+            m_WaitUntil = Time.time + 1f;
+            sales?.ServerPhotoDone(this, m_Shot, step, false);
+            return true;
+        }
+
+        /// <summary>Host: set off for a box with a photo of a player. False if they can't get there.</summary>
+        public bool ServerStartSnitch(int box, Vector3 spot, SnitchPhoto photo)
         {
             if (!IsServer || AtDoor || Snitching || !m_Agent.isOnNavMesh)
                 return false;
             CancelDoorTrip();
-            if (!m_SnitchWalk.Start(m_Agent, box, spot, about))
+            if (!m_SnitchWalk.Start(m_Agent, box, spot, photo))
                 return false;
             m_WaitUntil = 0f;
             m_Agent.speed = m_WalkSpeed * SnitchWalk.SpeedUp;
@@ -80,7 +130,7 @@ namespace ProteinUnderground.Sales
                 m_Snitching.Value = false;
         }
 
-        /// <summary>Host, each think: walking to the box, and posting the tip there. True while that is going on.</summary>
+        /// <summary>Host, each think: walking to the box, and posting the photo there. True while that is going on.</summary>
         bool ServerSnitchTick()
         {
             if (!m_SnitchWalk.Active)
@@ -102,17 +152,22 @@ namespace ProteinUnderground.Sales
             return true;
         }
 
-        /// <summary>Local: the name tag says when they're carrying a tip.</summary>
+        /// <summary>Local: the name tag says when they're taking or carrying a photo.</summary>
         void ShowSnitchTag()
         {
-            if (m_NameTag == null || m_TagSnitching == Snitching)
+            var plain = m_TagText == null;
+            var alert = IsSpawned && (Filming || Snitching);
+            if (m_NameTag == null || plain && !alert)
                 return;
-            if (Snitching)
-                m_TagColour = m_NameTag.color;
-            m_TagSnitching = Snitching;
             var name = Profile?.DisplayName ?? "Citizen";
-            m_NameTag.text = SnitchWalk.Tag(name, Snitching);
-            m_NameTag.color = Snitching ? SnitchWalk.TagColour : m_TagColour;
+            var text = SnitchWalk.Tag(name, alert && Filming, alert && Snitching);
+            if (text == m_TagText)
+                return;
+            if (plain)
+                m_TagColour = m_NameTag.color;
+            m_NameTag.text = text;
+            m_NameTag.color = alert ? SnitchWalk.TagColour : m_TagColour;
+            m_TagText = alert ? text : null;
         }
     }
 }

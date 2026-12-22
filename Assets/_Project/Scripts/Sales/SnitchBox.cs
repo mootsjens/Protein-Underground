@@ -85,7 +85,7 @@ namespace ProteinUnderground.Sales
             {
                 var tips = m_Sales != null ? m_Sales.TipsIn(m_Index) : 0;
                 return tips > 0
-                    ? $"Smash the snitch box · {tips} tip{(tips > 1 ? "s" : "")} inside"
+                    ? $"Smash the snitch box · {tips} photo{(tips > 1 ? "s" : "")} inside"
                     : "Smash the snitch box · \"REPORT YOUR NEIGHBOURS. IT'S NEIGHBOURLY.\"";
             }
         }
@@ -99,7 +99,7 @@ namespace ProteinUnderground.Sales
 
         public bool CanInteractSecond => m_Sales != null && m_Sales.CanReportFriendAt(m_Index);
 
-        public string SecondInteractionText => "Report a friend";
+        public string SecondInteractionText => "Post a photo of a friend";
 
         public void InteractSecond() => ReportRequested?.Invoke(m_Index);
     }

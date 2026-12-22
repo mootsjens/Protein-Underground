@@ -82,21 +82,27 @@ Each player can be caught for this once every 20 seconds at most.
 
 While any decree is in force, yellow Ministry snitch boxes stand beside shop doors in town.
 
-- **Snitches:** citizens who dislike the crew (you insulted them, overcharged them, or annoyed them with offers) sometimes see you and head for the nearest box with a tip. Their name tag turns yellow and says "(tip in hand)". Walk up to them to talk them out of it. They won't like you more for it. If they get there, the Ministry empties the box about two game hours later and the tip adds heat to whoever it's about.
-- **Customers watch too:** if one of your customers is wary of or upset with you and sees you do a deal with someone else, they usually walk off to slip a note in the nearest box. Same yellow "(tip in hand)" tag, and you can talk them out of it. A customer with a meeting or delivery on, working as a runner, or raging won't go. If an order comes up on the way, they drop the tip and come to the deal.
-- **Smash a box:** use it to smash it. Every tip still inside is lost. If an officer sees you, your heat goes up. A new box goes up the next day.
-- **Block wardens:** the most loyal citizen on a few streets is a block warden. Their house has a green Ministry flag and a lamp in the window. While they're home and the lamp is lit, any deal they can see from the window gets reported to the nearest box. Ways around a warden: sell to them or wave until they're Friendly, slip $150 under their door (they look away for 2 days), or deal while the lamp is off.
+- **No photo, no tip:** nobody can snitch on you without a picture of you doing something illegal: holding protein that isn't disguised, selling, disguising goods, blending, cooking, smashing a box or pasting posters. What's in your bag doesn't count.
+- **Snitches:** citizens and customers who dislike the crew (you insulted them, overcharged them, annoyed them with offers or missed a meeting) and see you at it stop, raise their phone and point it at you. You get a message and about two and a half seconds. Get out of sight, or put the protein away, and there's no photo. After a sale only getting out of sight helps. With a photo, their name tag says "(photo in hand)" and they walk it to the nearest box. Talk them out of it on the way. If they get there, the Ministry empties the box about two game hours later, and the heat goes to whoever is in the picture.
+- **Who doesn't:** a customer with a meeting or delivery on, working as a runner, raging or at the gym. If an order comes up on the way, they drop the photo and come to the deal. Nobody photographs their own deal.
+- **Offers and doorstep deals:** someone who wants to report your offer has to photograph you before they can show an officer. A loyal neighbour who sees a home delivery takes a photo too, and sends it straight to the Ministry when no box is up.
+- **Smash a box:** use it to smash it. Every photo still inside is lost, and you see the pictures as they fall out. If an officer sees you, your heat goes up. A new box goes up the next day.
+- **Block wardens:** the most loyal citizen on a few streets is a block warden. Their house has a green Ministry flag and a lamp in the window. While they're home and the lamp is lit, anything illegal they can see gets a phone pointed at it from the window, and the photo lands in the nearest box. Ways around a warden: sell to them or wave until they're Friendly, slip $150 under their door (they look away for 2 days), or deal while the lamp is off.
 
-**Please test:** annoy a citizen, then watch whether they go to a box. Can you catch them in time? Did a block warden ever catch you? Did you work out why? Is the bribe worth it?
+In a development build, press F9 and choose **A passer-by films me now** to try it without annoying anyone.
+
+**Please test:** annoy a citizen, then hold protein where they can see you. Do you notice the phone in time? Is two and a half seconds fair? Can you tell who is in the pictures? Can you catch them in time? Did a block warden ever catch you? Did you work out why? Is the bribe worth it?
 
 ## Snitching on your friends (co-op)
 
-At any snitch box you can report a crew member. Press **Q** (or **Y / Triangle**) at the box and pick a name on Ministry Form 7B. **E** still smashes the box.
+First catch a crew member at something illegal: press **V** (or **D-pad down**, or the phone's Camera app), get them in the frame and **click** (or **RT**). Being out after curfew counts too. The photo stays on your phone for one day, the newest one of each friend. Everyone nearby sees the flash and hears the click.
 
-- **What it does:** once the Ministry reads the tip, your heat drops by 20 and your friend's goes up by 35. Officers then get suspicious of them faster and stop them more often at the checkpoint, for one day.
+Then press **Q** (or **Y / Triangle**) at any snitch box and pick the photo on Ministry Form 7B. The picture itself goes in the box. **E** still smashes the box.
+
+- **What it does:** once the Ministry sees the photo, your heat drops by 20 and your friend's goes up by 35. Officers then get suspicious of them faster and stop them more often at the checkpoint, for one day.
 - **The warning:** your friend gets a text, "Someone has been talking about you…", and a marker on the box. It doesn't say who did it. They have about a minute to smash the box.
-- **In time:** the tip is lost, you gain nothing, and they find the note and recognise your handwriting. If someone else smashes the box, the tip is lost too, but nobody reads the note.
-- **Too late:** nobody is told who it was. The end-of-day summary only says "1 crew member was a model citizen today".
+- **In time:** the tip is lost, you gain nothing, and they find the photo and recognise your handwriting on the back. If someone else smashes the box, the tip is lost too, but nobody reads the back.
+- **Too late:** they see the photo, but nobody is told who took it. The end-of-day summary only says "1 crew member was a model citizen today".
 - **Limits:** one tip a day each, used up even if the tip is lost. You can't report someone in a cell. If your friend leaves or is jailed before the time is up, the tip waits and they get a new warning later. Going to bed doesn't stop a tip.
 - **Turning it off:** the host has a **Friends can snitch** button in the pause menu. Everyone sees how it's set, it's kept in the save, and your next new game starts with your last choice.
 

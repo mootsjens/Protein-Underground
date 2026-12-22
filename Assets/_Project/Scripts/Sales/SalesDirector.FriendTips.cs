@@ -8,7 +8,8 @@ using UnityEngine;
 namespace ProteinUnderground.Sales
 {
     /// <summary>
-    /// Reporting a crew member. At a snitch box a player can name a friend, once a day. The friend's phone warns them, without
+    /// Reporting a crew member. At a snitch box a player can post a photo of a friend doing something illegal, once a day (they take
+    /// it with their own phone, see the Photos part). The friend's phone warns them, without
     /// saying who did it, and they have about a minute to smash the box. If they make it, the tip is gone and they read the
     /// note, handwriting and all. If not, the Ministry empties the box: the snitch's heat drops, the friend's rises by more, and
     /// officers watch the friend for a day. Only the end-of-day summary says that somebody did it. The host can turn it off.
@@ -104,6 +105,7 @@ namespace ProteinUnderground.Sales
             var author = PlayerNamed(tip.Author);
             if (author != null)
                 author.ServerSetHeat(author.Heat - Snitch.FriendRelief);
+            ServerShowPhoto(target, tip, $"Exhibit A: {PhotoRules.Describe(tip.Act)}\nUnsigned");
             ServerModelCitizen?.Invoke(tip.Author);
             ServerTellTipEnded(tip, FriendTipEnd.Collected, null);
         }
@@ -168,13 +170,21 @@ namespace ProteinUnderground.Sales
                 UI.PhoneController.Toast("Snitching", FriendsCanSnitch ? "No box is up. They need a decree in force." : "It's switched off in the pause menu.", true);
                 return;
             }
-            ServerPostFriendTip(box, me.DisplayName, "Test Friend");
+            var eye = me.transform.position + me.transform.forward * 4f + Vector3.up * 1.5f;
+            ServerPostFriendTip(box, "Test Friend", new CrewPhoto
+            {
+                Subject = me.DisplayName, Act = IllegalAct.Carrying,
+                Picture = PhotoRules.Pack(World.PhotoCamera.TakeOf(eye, me.transform.position + Vector3.up * 1.05f)),
+            });
         }
 
-        void ServerPostFriendTip(int box, string about, string author)
+        void ServerPostFriendTip(int box, string author, CrewPhoto photo)
         {
             // The clock starts with the warning, on the next tick.
-            m_Tips.Add(new SnitchTip { Box = box, Player = about, Author = author, Heat = Snitch.FriendHeat });
+            m_Tips.Add(new SnitchTip
+            {
+                Box = box, Player = photo.Subject, Author = author, Heat = Snitch.FriendHeat, Act = photo.Act, Picture = photo.Picture,
+            });
             ServerCountTips();
         }
 
@@ -193,12 +203,15 @@ namespace ProteinUnderground.Sales
             var target = targetId != sender ? HeatDirector.FindPlayer(targetId) : null;
             var atBox = BoxUp(box) && (player.transform.position - m_BoxSites[box].Position).sqrMagnitude <= Snitch.Reach * Snitch.Reach * 4f;
             var used = m_CrewRecords.TryGetValue(player.DisplayName, out var record) && FriendTipRules.UsedToday(record.LastTipDay, days.Day);
+            var photo = target != null
+                ? PhotoRules.Find(m_CrewPhotos, player.DisplayName, target.DisplayName, GameState.Instance.Now, Snitch) : null;
             var result = FriendTipRules.Check(FriendsCanSnitch, atBox, player.IsBusy, used, target != null, target != null && target.IsJailed,
-                target != null && NameIsShared(target, player));
+                target != null && NameIsShared(target, player), photo != null);
             if (result == FriendTipResult.Posted)
             {
                 CrewRecord(player.DisplayName).LastTipDay = days.Day;
-                ServerPostFriendTip(box, target.DisplayName, player.DisplayName);
+                m_CrewPhotos.Remove(photo); // the picture itself goes in the box
+                ServerPostFriendTip(box, player.DisplayName, photo);
             }
             ReportFriendAnswerRpc(result, RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
@@ -226,10 +239,13 @@ namespace ProteinUnderground.Sales
             switch (result)
             {
                 case FriendTipResult.Posted:
-                    UI.PhoneController.Toast(title, "Posted. Walk away. Whistle. They've just had a warning, so don't be here when they turn up.", false);
+                    UI.PhoneController.Toast(title, "The photo is in the box. Walk away. Whistle. They've just had a warning, so don't be here when they turn up.", false);
                     break;
                 case FriendTipResult.UsedToday:
                     UI.PhoneController.Toast(title, "One friend a day. Even the Ministry has standards.", true);
+                    break;
+                case FriendTipResult.NoPhoto:
+                    UI.PhoneController.Toast(title, "No picture, no crime. Catch them at something illegal with your phone's camera first.", true);
                     break;
                 case FriendTipResult.InJail:
                     UI.PhoneController.Toast(title, "They're already in a cell. The Ministry is flattered, but no.", true);
@@ -260,7 +276,7 @@ namespace ProteinUnderground.Sales
                 return;
             var seconds = FriendTipRules.SecondsToReach(Snitch, state.Settings != null ? state.Settings.RealSecondsPerGameDay : 1200f);
             UI.PhoneController.PushLocalText("Unknown number",
-                $"Someone has been talking about you… There's a note in a snitch box. Smash it within {seconds} seconds, before the Ministry empties it. I've marked it for you.",
+                $"Someone has been talking about you… There's a photo of you in a snitch box. Smash it within {seconds} seconds, before the Ministry empties it. I've marked it for you.",
                 state.Now);
             UI.Waypoint.Set(m_BoxSites[box].Position, "SNITCH BOX", k_TipWaypoint);
         }
@@ -277,7 +293,7 @@ namespace ProteinUnderground.Sales
             ClearTipWaypoint();
             if (GameState.Instance != null)
                 UI.PhoneController.PushLocalText("Note from the snitch box",
-                    $"\"Dear Ministry, a certain crew member smells of whey and owns no lentils. Yours, a model citizen.\" No name on it, but you'd know that handwriting anywhere: {authors}.",
+                    $"\"Dear Ministry, a certain crew member smells of whey and owns no lentils. Photograph enclosed. Yours, a model citizen.\" No name on it, but you'd know that handwriting anywhere: {authors}.",
                     GameState.Instance.Now);
         }
 
@@ -288,13 +304,13 @@ namespace ProteinUnderground.Sales
             switch (end)
             {
                 case FriendTipEnd.Collected:
-                    UI.PhoneController.Toast("Too late", $"The Ministry has read the note about you. Heat +{heat}, and officers will watch you closely for a day. It wasn't signed.", true);
+                    UI.PhoneController.Toast("Too late", $"The Ministry has seen the photo of you. Heat +{heat}, and officers will watch you closely for a day. It wasn't signed.", true);
                     break;
                 case FriendTipEnd.Smashed:
-                    UI.PhoneController.Toast("Snitch box smashed", "Somebody else got to the box first. The note about you is gone, and so is the handwriting.", false);
+                    UI.PhoneController.Toast("Snitch box smashed", "Somebody else got to the box first. The photo of you is gone, and so is the handwriting on the back.", false);
                     break;
                 default:
-                    UI.PhoneController.Toast("False alarm", "The note about you is gone. The Ministry never read it.", false);
+                    UI.PhoneController.Toast("False alarm", "The photo of you is gone. The Ministry never saw it.", false);
                     break;
             }
         }
@@ -307,13 +323,13 @@ namespace ProteinUnderground.Sales
             else
                 UI.PhoneController.Toast("Tip lost", end == FriendTipEnd.Smashed
                     ? "Somebody smashed the box before the Ministry emptied it. Let's hope they can't read."
-                    : "The Ministry never got your note. Your heat stays as it is.", true);
+                    : "The Ministry never got your photo. Your heat stays as it is.", true);
         }
 
         [Rpc(SendTo.Everyone)]
         void SnitchSwitchedRpc(bool on) =>
             UI.PhoneController.Toast("Snitching on friends", on
-                ? "The host switched it on. Use a snitch box to report a crew member. Trust nobody."
+                ? "The host switched it on. Photograph a crew member at something illegal, then post it in a snitch box. Trust nobody."
                 : "The host switched it off. You're all friends again.", false);
 
         // ---------------------------------------------------------------- save

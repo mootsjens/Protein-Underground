@@ -118,6 +118,7 @@ namespace ProteinUnderground.Player
         int RaisedArms(string item)
         {
             if (Pose is FlexPose.DoubleBiceps or FlexPose.LatSpread or FlexPose.Archer) return BothArms;
+            if (item == HandProp.Phone) return 0; // the viewfinder is on the screen instead
             return item != null || Pose is FlexPose.Wave or FlexPose.FlipOff ? RightArm : 0;
         }
 
@@ -156,6 +157,9 @@ namespace ProteinUnderground.Player
             m_Prop.Display(item);
             m_Carry = Mathf.MoveTowards(m_Carry,item != null ? 1 : 0,Time.deltaTime*7);
             if (Pose != FlexPose.Relaxed || m_Carry == 0) return;
+            // An NPC's rig turns on its own, away from the root.
+            var frame = m_Npc ? m_Rig.rotation : transform.rotation;
+            bool phone = item == HandProp.Phone;
             var arm = m_Arms[1];
             var elbow = m_Elbows[1];
             var hand = m_Hands[1];
@@ -164,14 +168,16 @@ namespace ProteinUnderground.Player
             // Elbow stays next to the ribs, with the palm up in front of the waist.
             var goal = m_UpperBody.TransformPoint(new Vector3(.19f+.06f*m_Physique,
                 1.094f+.012f*Mathf.Sin(m_Stride)*m_Swing,.34f));
+            // A phone goes up in front of the face, pointed at whoever they're looking at.
+            if (phone) goal = m_UpperBody.TransformPoint(new Vector3(.1f,1.36f,.35f));
             Reach(arm,elbow,hand,goal,m_UpperBody.rotation*new Vector3(.46f,-1,-.4f));
             arm.localRotation = Quaternion.Slerp(upper,arm.localRotation,m_Carry);
             elbow.localRotation = Quaternion.Slerp(lower,elbow.localRotation,m_Carry);
-            var palm = transform.rotation*Quaternion.LookRotation(Vector3.up,new Vector3(.45f,0,-1));
+            var palm = frame*Quaternion.LookRotation(Vector3.up,new Vector3(.45f,0,-1));
             hand.rotation = Quaternion.Slerp(hand.rotation,palm,m_Carry);
             for (int j=0;j<4;j++) m_Fingers[1,j].localRotation = Quaternion.Euler(-20*m_Carry,0,0);
             m_Prop.transform.SetPositionAndRotation(hand.TransformPoint(new Vector3(0,-.075f,.027f)),
-                transform.rotation*Quaternion.Euler(0,18,0));
+                frame*Quaternion.Euler(0,phone ? 0 : 18,0));
             m_Prop.transform.localScale = Vector3.one*m_Carry;
         }
 
