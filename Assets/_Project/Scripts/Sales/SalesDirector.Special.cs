@@ -16,7 +16,8 @@ namespace ProteinUnderground.Sales
             var candidates = new List<int>();
             for (var c = 0; c < m_Roster.Count && c < m_CustomerStates.Count; c++)
             {
-                if (SpecialOrderRules.CanAsk(m_CustomerStates[c], m_Settings) && !HasOpenOrder(c) && !Runners.RunnerDirector.IsEmployed(c))
+                if (SpecialOrderRules.CanAsk(m_CustomerStates[c], m_Settings) && !HasOpenOrder(c) && !Runners.RunnerDirector.IsEmployed(c)
+                    && !Runners.RunnerDirector.BuysFromDealer(c))
                     candidates.Add(c);
             }
             while (candidates.Count > 0)
@@ -74,7 +75,7 @@ namespace ProteinUnderground.Sales
             for (var i = 0; i < m_Orders.Count; i++)
             {
                 var o = m_Orders[i];
-                if (o.State == OrderState.Accepted && (o.IsSpecial || o.WindowEnd > GameState.Instance.Now))
+                if (o.State == OrderState.Accepted && !Runners.RunnerDirector.IsDealerOrder(o.Id) && (o.IsSpecial || o.WindowEnd > GameState.Instance.Now))
                     data.SpecialOrders.Add(Days.SpecialOrderSave.From(m_Orders[i]));
             }
         }

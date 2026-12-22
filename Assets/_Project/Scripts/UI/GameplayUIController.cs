@@ -120,7 +120,10 @@ namespace ProteinUnderground.UI
 
             if (m_Storage != null)
             {
-                if (!m_Storage.IsSpawned || InventoryContainer.LocalBackpack == null)
+                // A dealer can be stopped, or walk off, with the bag.
+                if (!m_Storage.IsSpawned || InventoryContainer.LocalBackpack == null || m_Storage.Kind == ContainerKind.Dealer
+                    && (!Runners.RunnerDirector.BagOpen(m_Storage)
+                        || Vector3.Distance(m_Storage.transform.position, InventoryContainer.LocalBackpack.transform.position) > 5f))
                     ClosePanels();
                 else
                     RefreshStorage(state, now);
@@ -202,6 +205,8 @@ namespace ProteinUnderground.UI
             m_StorageMessage.text = string.Empty;
             if (container.Kind == ContainerKind.Stash && container.TryGetComponent<Raids.HideoutStash>(out var stash))
                 m_StorageMessage.text = stash.Hint(Raids.RaidDirector.Instance != null ? Raids.RaidDirector.Instance.Settings : Raids.RaidSettings.Fallback);
+            if (container.Kind == ContainerKind.Dealer)
+                m_StorageMessage.text = "They sell whatever you put in here, packed or not. Packed is safer.";
             m_StorageLeft.Clear();
             m_StorageRight.Clear();
             m_LeftButtons.Clear();

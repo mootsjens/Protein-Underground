@@ -104,6 +104,9 @@ namespace ProteinUnderground.Sales
                 case MessageKind.Referral:
                     var referrer = roster.Get(message.Value);
                     return customer.IntroLine.Replace("{referrer}", referrer != null ? referrer.DisplayName : "A friend");
+                case MessageKind.DealerOffer:
+                    var dealing = Runners.RunnerDirector.Instance != null ? Runners.RunnerDirector.Instance.Settings : null;
+                    return dealing == null ? string.Empty : Runners.RunnerRules.Line(dealing.DealerOfferLines, message.CustomerIndex);
                 case MessageKind.RunnerOffer:
                     return customer.RunnerPitch + (message.Value > 0
                         ? $" (${message.Value} to sign, ${customer.RunnerWage} a day.)"

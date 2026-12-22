@@ -16,6 +16,8 @@ namespace ProteinUnderground.Runners
 
         public static string Status(in RunnerState r)
         {
+            if (r.IsDealer && r.Status == RunnerStatus.Idle)
+                return r.Auto ? "at home, waiting for somebody to get hungry" : "on a break at home";
             var sales = SalesDirector.Instance;
             var state = GameState.Instance;
             var order = default(Order);
@@ -28,7 +30,7 @@ namespace ProteinUnderground.Runners
             {
                 case RunnerStatus.Idle: return "waiting at home";
                 case RunnerStatus.ToFridge: return $"heading to the fridge at home for {to}'s order";
-                case RunnerStatus.ToCustomer: return carrying != null ? $"taking {carrying} to {to}" : $"on the way to {to}";
+                case RunnerStatus.ToCustomer: return carrying != null && !r.IsDealer ? $"taking {carrying} to {to}" : $"on the way to {to}";
                 case RunnerStatus.Waiting:
                     return hasOrder && state != null && state.Now < order.WindowStart
                         ? $"waiting for {to} until {SalesText.Clock(order.WindowStart)}"
@@ -75,6 +77,12 @@ namespace ProteinUnderground.Runners
                 case RunnerAnswer.Bailed: bad = false; return $"{value} is out.";
                 case RunnerAnswer.NotJailed: return "Nobody to bail out.";
                 case RunnerAnswer.CalledBack: bad = false; return $"{value} is coming back home.";
+                case RunnerAnswer.NowDealing: bad = false; return $"{value} deals for you now. Fill their bag and pick their customers.";
+                case RunnerAnswer.DealersFull: return "You already have a dealer.";
+                case RunnerAnswer.ListFull: return $"{value} customers is all one dealer can handle.";
+                case RunnerAnswer.CantAssign: return $"{value} can't go on that list.";
+                case RunnerAnswer.Collected: bad = false; return $"${value} collected.";
+                case RunnerAnswer.BagNotEmpty: return $"Empty {value}'s bag first.";
                 default: return "That didn't work.";
             }
         }

@@ -23,7 +23,16 @@ namespace ProteinUnderground.Runners
         public bool Auto;
         public int CarryProduct;
         public int CarryQty;
+        /// <summary>For a dealer: the crew's money they hold until somebody collects it.</summary>
         public int CarryCash;
+        /// <summary>Which bag a dealer carries (from 1); 0 for a runner.</summary>
+        public byte Bag;
+        /// <summary>The customers a dealer sells to, a bit per roster index.</summary>
+        public long Clients;
+
+        public bool IsDealer => Bag > 0;
+        /// <summary>Whether the crew can walk up to them: not while an officer has hold of them.</summary>
+        public bool CanBeMet => Status != RunnerStatus.Searched && Status != RunnerStatus.Jailed;
 
         public bool OnJob => OrderId > 0 || Status == RunnerStatus.ToFridge || Status == RunnerStatus.ToCustomer
                              || Status == RunnerStatus.Waiting || Status == RunnerStatus.Returning;
@@ -39,12 +48,14 @@ namespace ProteinUnderground.Runners
             serializer.SerializeValue(ref CarryProduct);
             serializer.SerializeValue(ref CarryQty);
             serializer.SerializeValue(ref CarryCash);
+            serializer.SerializeValue(ref Bag);
+            serializer.SerializeValue(ref Clients);
         }
 
         public bool Equals(RunnerState o) =>
             CustomerIndex == o.CustomerIndex && Status == o.Status && OrderId == o.OrderId && UnpaidDays == o.UnpaidDays
             && JailedUntil.Equals(o.JailedUntil) && Auto == o.Auto && CarryProduct == o.CarryProduct && CarryQty == o.CarryQty
-            && CarryCash == o.CarryCash;
+            && CarryCash == o.CarryCash && Bag == o.Bag && Clients == o.Clients;
 
         public override bool Equals(object obj) => obj is RunnerState o && Equals(o);
         public override int GetHashCode() => HashCode.Combine(CustomerIndex, Status, OrderId);
@@ -80,6 +91,12 @@ namespace ProteinUnderground.Runners
         Bailed,
         NotJailed,
         CalledBack,
+        NowDealing,
+        DealersFull,
+        ListFull,
+        CantAssign,
+        Collected,
+        BagNotEmpty,
     }
 
     /// <summary>
@@ -87,7 +104,7 @@ namespace ProteinUnderground.Runners
     /// the garage fridge to the meeting spot and back to the cash drop, pays their wages from the garage wage tin each
     /// morning, and lets officers notice, chase and search them. Clients only send requests.
     /// </summary>
-    public class RunnerDirector : NetworkBehaviour
+    public partial class RunnerDirector : NetworkBehaviour
     {
         const float k_ArriveDistance = 1.8f;
         const float k_TickSeconds = 1f;
@@ -121,6 +138,12 @@ namespace ProteinUnderground.Runners
             public float SearchEndsAt = -1f;
             public OfficerNpc SearchOfficer;
             public bool WarpedToCell;
+            // Dealers.
+            public float PauseUntil;
+            public float NextOrderTry;
+            public double NextStockText;
+            public bool LowTexted;
+            public bool CashTexted;
         }
 
         readonly Dictionary<int, Brain> m_Brains = new Dictionary<int, Brain>();
@@ -173,7 +196,7 @@ namespace ProteinUnderground.Runners
             for (var i = 0; i < Count; i++)
             {
                 var r = m_Runners[i];
-                if (r.Status == RunnerStatus.Idle && r.OrderId == 0)
+                if (r.Status == RunnerStatus.Idle && r.OrderId == 0 && !r.IsDealer)
                     return i;
             }
             return -1;
@@ -183,7 +206,7 @@ namespace ProteinUnderground.Runners
         {
             var total = 0;
             for (var i = 0; i < Count; i++)
-                total += Customer(m_Runners[i].CustomerIndex)?.RunnerWage ?? 0;
+                total += m_Runners[i].IsDealer ? 0 : Customer(m_Runners[i].CustomerIndex)?.RunnerWage ?? 0; // dealers live off their cut
             return total;
         }
 
@@ -214,6 +237,7 @@ namespace ProteinUnderground.Runners
             m_Runners.OnListChanged += OnRunnersChanged;
             m_Tin.OnValueChanged += OnIntChanged;
             m_PackedOnly.OnValueChanged += OnBoolChanged;
+            m_DealerOffered.OnValueChanged += OnLongChanged;
         }
 
         public override void OnNetworkDespawn()
@@ -221,6 +245,7 @@ namespace ProteinUnderground.Runners
             m_Runners.OnListChanged -= OnRunnersChanged;
             m_Tin.OnValueChanged -= OnIntChanged;
             m_PackedOnly.OnValueChanged -= OnBoolChanged;
+            m_DealerOffered.OnValueChanged -= OnLongChanged;
         }
 
         public override void OnDestroy()
@@ -232,6 +257,7 @@ namespace ProteinUnderground.Runners
 
         void OnRunnersChanged(NetworkListEvent<RunnerState> e) => Changed?.Invoke();
         void OnIntChanged(int a, int b) => Changed?.Invoke();
+        void OnLongChanged(long a, long b) => Changed?.Invoke();
         void OnBoolChanged(bool a, bool b) => Changed?.Invoke();
 
         // ================================================================ requests (clients)
@@ -264,7 +290,7 @@ namespace ProteinUnderground.Runners
                 return;
             }
             var rank = ProgressDirector.Instance != null ? ProgressDirector.Instance.Rank : 0;
-            var result = RunnerRules.CanHire(customer, HasOffered(customerIndex), IndexOf(customerIndex) >= 0, Count, rank, state.Cash, m_Settings);
+            var result = RunnerRules.CanHire(customer, HasOffered(customerIndex), IndexOf(customerIndex) >= 0, RunnerCount, rank, state.Cash, m_Settings);
             switch (result)
             {
                 case HireResult.Ok:
@@ -287,6 +313,7 @@ namespace ProteinUnderground.Runners
         {
             m_Runners.Add(new RunnerState { CustomerIndex = customerIndex, Status = RunnerStatus.Idle, Auto = true, CarryProduct = -1 });
             m_Brains[customerIndex] = new Brain();
+            ServerDropFromLists(customerIndex);
             SalesDirector.Instance?.ServerCancelOpenOrders(customerIndex);
             ServerText(customerIndex, RunnerRules.Line(m_Settings.HiredLines, m_LinePick++));
         }
@@ -297,6 +324,16 @@ namespace ProteinUnderground.Runners
             var i = IndexOf(customerIndex);
             if (i < 0)
                 return;
+            if (m_Runners[i].IsDealer)
+            {
+                // Their bag goes on to the next dealer, so it has to be emptied first. The cash comes back with them.
+                if (Held(m_Runners[i], BrainOf(customerIndex)).Length > 0)
+                {
+                    Answer(rpcParams.Receive.SenderClientId, RunnerAnswer.BagNotEmpty, Name(customerIndex));
+                    return;
+                }
+                GameState.Instance?.AddCash(m_Runners[i].CarryCash);
+            }
             ServerFinishJob(i, true);
             ServerText(customerIndex, RunnerRules.Line(m_Settings.FiredLines, m_LinePick++));
             ServerRemove(i, m_Settings.FireLoyaltyLoss);
@@ -316,6 +353,7 @@ namespace ProteinUnderground.Runners
             }
             // They can offer again once they like you enough.
             m_Offered.Value = RunnerRules.WithoutBit(m_Offered.Value, customerIndex);
+            m_DealerOffered.Value = RunnerRules.WithoutBit(m_DealerOffered.Value, customerIndex);
         }
 
         [Rpc(SendTo.Server)]
@@ -357,7 +395,7 @@ namespace ProteinUnderground.Runners
         void CallBackRpc(int customerIndex, RpcParams rpcParams = default)
         {
             var i = IndexOf(customerIndex);
-            if (i < 0 || !m_Runners[i].OnJob)
+            if (i < 0 || !m_Runners[i].OnJob || m_Runners[i].IsDealer)
                 return;
             var r = m_Runners[i];
             BrainOf(customerIndex).SkipOrderId = r.OrderId;
@@ -445,13 +483,13 @@ namespace ProteinUnderground.Runners
         // ================================================================ texts
 
         [Rpc(SendTo.Everyone)]
-        void TextRpc(int customerIndex, string text, double time) =>
-            UI.PhoneController.PushLocalText($"{Name(customerIndex)} (runner)", text, time);
+        void TextRpc(int customerIndex, string text, double time, bool dealer) =>
+            UI.PhoneController.PushLocalText($"{Name(customerIndex)} ({(dealer ? "dealer" : "runner")})", text, time);
 
         void ServerText(int customerIndex, string text)
         {
             if (!string.IsNullOrEmpty(text))
-                TextRpc(customerIndex, text, GameState.Instance != null ? GameState.Instance.Now : 0);
+                TextRpc(customerIndex, text, GameState.Instance != null ? GameState.Instance.Now : 0, IsDealer(customerIndex));
         }
 
         string Line(string[] lines, int customerIndex, in Order order = default, int cash = 0, string officer = "")
@@ -469,6 +507,8 @@ namespace ProteinUnderground.Runners
 
         void Update()
         {
+            if (IsSpawned)
+                FollowDealers();
             if (!IsServer || !IsSpawned || m_Settings == null || Time.time < m_NextTick)
                 return;
             m_NextTick = Time.time + k_TickSeconds;
@@ -482,6 +522,7 @@ namespace ProteinUnderground.Runners
             var progress = ProgressDirector.Instance;
             if (sales == null || progress == null || !progress.IsSpawned)
                 return;
+            ServerCheckDealerOffers(sales, progress.Rank);
             for (var c = 0; c < sales.CustomerCount; c++)
             {
                 var customer = sales.Roster.Get(c);
@@ -512,7 +553,7 @@ namespace ProteinUnderground.Runners
         {
             var product = -1;
             var qty = 0;
-            foreach (var stack in brain.Carried)
+            foreach (var stack in Held(m_Runners[i], brain))
             {
                 if (stack.IsEmpty)
                     continue;
@@ -561,6 +602,11 @@ namespace ProteinUnderground.Runners
             if (agent.isStopped && r.Status != RunnerStatus.Searched)
                 agent.isStopped = false;
 
+            if (r.IsDealer && r.Status is RunnerStatus.Idle or RunnerStatus.ToCustomer or RunnerStatus.Waiting)
+            {
+                ServerDealerThink(i, r, brain, customer, agent, position, now);
+                return;
+            }
             sales.TryGetOrder(r.OrderId, out var order);
             var orderOn = r.OrderId > 0 && order.State == OrderState.Accepted;
 
@@ -649,6 +695,7 @@ namespace ProteinUnderground.Runners
                     if (result == DealResult.Ok)
                     {
                         brain.Carried = Compact(brain.Carried);
+                        sales.ServerChangeLoyaltyBy(r.CustomerIndex, m_Settings.TrustPerDelivery); // working for you builds trust too
                         brain.Skim = RunnerRules.Skim(payment, customer != null ? customer.RunnerHonesty : 1f, UnityEngine.Random.value,
                             UnityEngine.Random.value, m_Settings);
                         SetCarry(i, brain, payment);
@@ -743,7 +790,10 @@ namespace ProteinUnderground.Runners
         void ServerFinishJob(int i, bool text)
         {
             var brain = BrainOf(m_Runners[i].CustomerIndex);
-            ServerDropOff(i, brain, text);
+            if (m_Runners[i].IsDealer) // keeps the bag and the cash
+                SalesDirector.Instance?.ServerCancelOrder(m_Runners[i].OrderId);
+            else
+                ServerDropOff(i, brain, text);
             SetState(i, s =>
             {
                 s.OrderId = 0;
@@ -838,7 +888,7 @@ namespace ProteinUnderground.Runners
                 if (npc == null || customer == null)
                     continue;
                 var brain = BrainOf(r.CustomerIndex);
-                var carry = RunnerRules.Carry(brain.Carried, r.CarryCash, contraband);
+                var carry = RunnerRules.Carry(Held(r, brain), r.CarryCash, contraband);
                 var position = npc.transform.position;
                 into.Add(new RunnerTarget
                 {
@@ -910,7 +960,7 @@ namespace ProteinUnderground.Runners
             var customer = Customer(r.CustomerIndex);
             var officer = brain.SearchOfficer;
             var officerName = officer != null ? officer.DisplayName : "An officer";
-            var carried = (ItemStack[])brain.Carried.Clone();
+            var carried = (ItemStack[])Held(r, brain).Clone();
             var result = RunnerRules.Search(carried, r.CarryCash, customer != null ? customer.RunnerStealth : 0f, HeatDirector.ProtectionsNow(),
                 () => UnityEngine.Random.value, HeatDirector.ContrabandMask(), heat.Settings, m_Settings, Powder.BlendDirector.SearchFactors);
             brain.SearchEndsAt = -1f;
@@ -934,7 +984,9 @@ namespace ProteinUnderground.Runners
                     SetState(i, s => { s.Status = brain.ResumeStatus; return s; });
                     break;
                 case RunnerSearchResult.Caught:
-                    brain.Carried = Array.Empty<ItemStack>();
+                    ServerClearHeld(r, brain);
+                    if (r.IsDealer)
+                        SalesDirector.Instance?.ServerCancelOrder(r.OrderId);
                     brain.Skim = 0;
                     SetCarry(i, brain, 0);
                     heat.ServerAddDistrictHeat(RunnerRules.CaughtHeat(customer != null ? customer.RunnerCaughtHeatMultiplier : 1f, m_Settings));
@@ -992,8 +1044,8 @@ namespace ProteinUnderground.Runners
                     else
                         continue; // no wage in a cell, no strike either
                 }
-                var wage = Customer(r.CustomerIndex)?.RunnerWage ?? 0;
-                var outcome = RunnerRules.PayWage(ref tin, wage, r.UnpaidDays, m_Settings);
+                var wage = r.IsDealer ? 0 : Customer(r.CustomerIndex)?.RunnerWage ?? 0;
+                var outcome = r.IsDealer ? new WageOutcome { Paid = true } : RunnerRules.PayWage(ref tin, wage, r.UnpaidDays, m_Settings);
                 if (outcome.Quits)
                 {
                     ServerText(r.CustomerIndex, RunnerRules.Line(m_Settings.QuitLines, m_LinePick++));
@@ -1026,6 +1078,7 @@ namespace ProteinUnderground.Runners
             data.WageTin = m_Tin.Value;
             data.RunnersPackedOnly = m_PackedOnly.Value;
             data.RunnerOffers = m_Offered.Value;
+            data.DealerOffers = m_DealerOffered.Value;
             data.Runners.Clear();
             for (var i = 0; i < Count; i++)
             {
@@ -1037,6 +1090,10 @@ namespace ProteinUnderground.Runners
                     Auto = r.Auto,
                     JailedUntil = r.Status == RunnerStatus.Jailed ? r.JailedUntil : 0,
                     OffDuty = r.Status == RunnerStatus.OffDuty,
+                    Dealer = r.IsDealer,
+                    Clients = r.Clients,
+                    Cash = r.IsDealer ? r.CarryCash : 0,
+                    Stock = BagOf(r) != null ? SaveRules.FromSlots(BagOf(r).Snapshot()) : new List<StackSave>(),
                 });
             }
         }
@@ -1054,8 +1111,8 @@ namespace ProteinUnderground.Runners
             for (var i = 0; i < Count; i++)
             {
                 var r = m_Runners[i];
-                if (!m_Brains.TryGetValue(r.CustomerIndex, out var brain) || brain == null)
-                    continue;
+                if (r.IsDealer || !m_Brains.TryGetValue(r.CustomerIndex, out var brain) || brain == null)
+                    continue; // a dealer's bag and cash are saved with the dealer
                 data.Cash += Mathf.Max(0, r.CarryCash - brain.Skim);
                 if (brain.Carried.Length == 0 || m_Fridge == null)
                     continue;
@@ -1078,13 +1135,14 @@ namespace ProteinUnderground.Runners
             m_Offered.Value = data.Version >= 4 ? data.RunnerOffers : 0;
             m_Runners.Clear();
             m_Brains.Clear();
+            ServerLoadDealers(data);
             if (data.Version < 4 || data.Runners == null)
                 return;
             foreach (var saved in data.Runners)
             {
                 if (Customer(saved.Customer) == null || IndexOf(saved.Customer) >= 0)
                     continue;
-                m_Runners.Add(new RunnerState
+                var loaded = new RunnerState
                 {
                     CustomerIndex = saved.Customer,
                     UnpaidDays = saved.UnpaidDays,
@@ -1092,8 +1150,11 @@ namespace ProteinUnderground.Runners
                     JailedUntil = saved.JailedUntil,
                     Status = saved.JailedUntil > 0 ? RunnerStatus.Jailed : saved.OffDuty ? RunnerStatus.OffDuty : RunnerStatus.Idle,
                     CarryProduct = -1,
-                });
+                };
+                ServerLoadDealer(ref loaded, saved);
+                m_Runners.Add(loaded);
             }
+            ServerCheckLists();
         }
 
         // ================================================================ debug (host)

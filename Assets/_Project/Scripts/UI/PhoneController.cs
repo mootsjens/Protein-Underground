@@ -19,7 +19,7 @@ namespace ProteinUnderground.UI
     /// the host as requests.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class PhoneController : MonoBehaviour
+    public partial class PhoneController : MonoBehaviour
     {
         const string k_Hidden = "hidden";
         const float k_NotificationSeconds = 5f;
@@ -505,7 +505,7 @@ namespace ProteinUnderground.UI
             for (var i = 0; i < director.OrderCount; i++)
             {
                 var order = director.GetOrderAt(i);
-                if (order.State != OrderState.Accepted)
+                if (order.State != OrderState.Accepted || Runners.RunnerDirector.IsDealerOrder(order.Id))
                     continue;
                 var customer = director.Roster.Get(order.CustomerIndex);
                 var row = new Label($"{customer?.DisplayName} · {SalesText.Amount(order, state.Catalog)} · {director.SpotName(order)} · {SalesText.Window(order)}")
@@ -886,6 +886,8 @@ namespace ProteinUnderground.UI
                         AddOrderCard(bubble, director, order);
                     else if (message.Kind == MessageKind.Spooked && director.TryGetOrder(message.OrderId, out var spooked) && spooked.State == OrderState.Accepted)
                         AddOrderCard(bubble, director, spooked);
+                    else if (message.Kind == MessageKind.DealerOffer)
+                        AddDealerOffer(bubble, message.CustomerIndex);
                     else if (message.Kind == MessageKind.RunnerOffer)
                         AddRunnerOfferCard(bubble, message.CustomerIndex);
                 }
@@ -1223,7 +1225,7 @@ namespace ProteinUnderground.UI
             for (var i = 0; i < director.OrderCount; i++)
             {
                 var order = director.GetOrderAt(i);
-                if (order.State != OrderState.Accepted)
+                if (order.State != OrderState.Accepted || Runners.RunnerDirector.IsDealerOrder(order.Id))
                     continue;
                 anyOrders = true;
                 var customer = director.Roster.Get(order.CustomerIndex);
@@ -1271,7 +1273,7 @@ namespace ProteinUnderground.UI
                 for (var i = 0; i < director.OrderCount; i++)
                 {
                     var order = director.GetOrderAt(i);
-                    if (order.State != OrderState.Accepted)
+                    if (order.State != OrderState.Accepted || Runners.RunnerDirector.IsDealerOrder(order.Id))
                         continue;
                     var customer = director.Roster.Get(order.CustomerIndex);
                     var active = Waypoint.Active && Waypoint.OrderId == order.Id;
@@ -1512,6 +1514,13 @@ namespace ProteinUnderground.UI
                 label.AddToClassList("loyalty-label");
                 row.Add(label);
                 box.Add(row);
+                var dealer = Runners.RunnerDirector.Instance != null ? Runners.RunnerDirector.Instance.DealerOf(i) : -1;
+                if (dealer >= 0)
+                {
+                    var buysFrom = new Label($"Buys from {Runners.RunnerDirector.Name(dealer)}, your dealer");
+                    buysFrom.AddToClassList("contact-bio");
+                    box.Add(buysFrom);
+                }
                 var memory = director.MemoryOf(i);
                 if (memory.Last != Encounter.None && GameState.Instance)
                 {
@@ -1846,7 +1855,7 @@ namespace ProteinUnderground.UI
 
         static string HireLabel(Runners.RunnerDirector runners, int fee)
         {
-            if (runners.Count >= runners.MaxRunners)
+            if (runners.RunnerCount >= runners.MaxRunners)
                 return runners.MaxRunners <= 0 ? "NEEDS A HIGHER RANK" : "CREW FULL";
             return fee > 0 ? $"HIRE (${fee})" : "HIRE";
         }
@@ -1874,12 +1883,12 @@ namespace ProteinUnderground.UI
             }
             else
             {
-                status.text = $"{Runners.RunnerText.Traits(customer)}\n{customer.RunnerQuirk}\nRunners: {runners.Count}/{runners.MaxRunners}";
+                status.text = $"{Runners.RunnerText.Traits(customer)}\n{customer.RunnerQuirk}\nRunners: {runners.RunnerCount}/{runners.MaxRunners}";
                 var row = new VisualElement();
                 row.AddToClassList("order-buttons");
                 var fee = customer.RunnerSigningFee;
                 row.Add(OrderButton(HireLabel(runners, fee), "order-button--accept", () => runners.RequestHire(customerIndex),
-                    runners.Count < runners.MaxRunners));
+                    runners.RunnerCount < runners.MaxRunners));
                 card.Add(row);
             }
             bubble.Add(card);
@@ -1907,9 +1916,10 @@ namespace ProteinUnderground.UI
                 AddEmpty("No crew yet. Just you and your conscience.");
                 return;
             }
-            var header = new Label($"Runners: {runners.Count}/{runners.MaxRunners}  ·  wage tin: ${runners.Tin}  ·  tomorrow's wages: ${runners.TomorrowsWages()}");
+            var header = new Label($"Runners: {runners.RunnerCount}/{runners.MaxRunners}  ·  wage tin: ${runners.Tin}  ·  tomorrow's wages: ${runners.TomorrowsWages()}");
             header.AddToClassList("message-time");
             m_Scroll.Add(header);
+            BuildDealers(runners, director, state);
             var packed = new Button(() => runners.RequestPackedOnly(!runners.PackedOnly))
             {
                 text = runners.PackedOnly ? "RUNNERS TAKE: PACKED GOODS ONLY" : "RUNNERS TAKE: ANYTHING (RISKY)",
@@ -1921,7 +1931,7 @@ namespace ProteinUnderground.UI
             {
                 var r = runners.Get(i);
                 var customer = Runners.RunnerDirector.Customer(r.CustomerIndex);
-                if (customer == null)
+                if (customer == null || r.IsDealer)
                     continue;
                 var c = r.CustomerIndex;
                 var box = new VisualElement();
@@ -1963,7 +1973,7 @@ namespace ProteinUnderground.UI
                 buttons.AddToClassList("crew-buttons");
                 var fee = customer.RunnerSigningFee;
                 buttons.Add(OrderButton(HireLabel(runners, fee), "order-button--accept", () => runners.RequestHire(index),
-                    runners.Count < runners.MaxRunners));
+                    runners.RunnerCount < runners.MaxRunners));
                 box.Add(buttons);
                 m_Scroll.Add(box);
             }
