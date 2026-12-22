@@ -31,7 +31,7 @@ namespace ProteinUnderground.Heist
             Sculpt(m);
             m.Batch("Crate");
             for (var i = 0; i < 6; i++)
-                m.Box(new((i % 3 - 1) * 0.16f, 0f, i / 3 * 0.17f - 0.085f), new(0.14f, 0.11f, 0.14f), i % 2 == 0 ? 0xF5EDD6 : i % 3 == 0 ? 0x4C93B8 : 0xD9A441, 0.02f, new(0f, i * 31 % 24 - 12, 0f));
+                m.Box(new((i % 3 - 1) * 0.16f, 0.055f, i / 3 * 0.17f - 0.085f), new(0.14f, 0.11f, 0.14f), i % 2 == 0 ? 0xF5EDD6 : i % 3 == 0 ? 0x4C93B8 : 0xD9A441, 0.02f, new(0f, i * 31 % 24 - 12, 0f));
             crate.m_Filling = m.Batch("Crate contents");
             m.Finish();
             crate.m_Reach = go.AddComponent<BoxCollider>();
@@ -68,7 +68,9 @@ namespace ProteinUnderground.Heist
             var fill = Mathf.Clamp01(state.Kg / HeistRules.FullCrateKg);
             if (m_Filling.gameObject.activeSelf != state.Units > 0)
                 m_Filling.gameObject.SetActive(state.Units > 0);
-            m_Filling.localPosition = Vector3.up * Mathf.Lerp(0.08f, 0.3f, fill);
+            // Always standing on the bottom: you can see in between the boards.
+            m_Filling.localPosition = Vector3.up * 0.04f;
+            m_Filling.localScale = new Vector3(1f, Mathf.Lerp(0.86f, 2.86f, fill), 1f);
             if (m_Reach.enabled == state.IsHeld)
                 m_Reach.enabled = !state.IsHeld;
             var holder = state.IsHeld ? HeatDirector.FindPlayer(state.Holder) : null;

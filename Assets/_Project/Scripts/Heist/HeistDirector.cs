@@ -365,20 +365,50 @@ namespace ProteinUnderground.Heist
 
         void ServerRemove(int index)
         {
-            m_Contents.Remove(m_Crates[index].Id);
+            var gone = m_Crates[index];
+            m_Contents.Remove(gone.Id);
             m_Crates.RemoveAt(index);
+            if (!gone.IsHeld)
+                ServerSettle(gone.Position);
         }
 
-        /// <summary>Where a crate lands in front of someone: on the ground, never behind a wall.</summary>
-        static Vector3 PutDownSpot(Transform player, float side)
+        /// <summary>
+        /// Where a crate lands in front of someone: on the ground, with all of it on their side of the wall, or on top of a crate that
+        /// is already there.
+        /// </summary>
+        Vector3 PutDownSpot(Transform player, float side)
         {
+            var half = new Vector3(HeistCrate.Width * 0.5f, 0.05f, HeistCrate.Deep * 0.5f);
             var from = player.position + Vector3.up * 0.9f;
-            var to = from + player.forward * 0.8f + player.right * side;
-            if (Physics.Linecast(from, to, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                || (IsAtHome(player.position) && !IsAtHome(to - Vector3.up * 0.9f)))
+            var way = player.forward * 0.8f + player.right * side;
+            var reach = way.magnitude;
+            // The whole crate goes that way, not only its middle. (A cast doesn't see what it starts in: the player.)
+            if (Physics.BoxCast(from, half, way / reach, out var wall, player.rotation, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                reach = Mathf.Max(0f, wall.distance - 0.02f);
+            var to = from + way.normalized * reach;
+            if (IsAtHome(player.position) && !IsAtHome(to - Vector3.up * 0.9f))
                 to = from;
-            return Physics.Raycast(to, Vector3.down, out var ground, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                ? ground.point : player.position;
+            var spot = Physics.BoxCast(to, half, Vector3.down, out var ground, player.rotation, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                ? new Vector3(to.x, to.y - half.y - ground.distance, to.z) : player.position;
+            foreach (var other in m_Crates)
+                if (!other.IsHeld && SameStack(other.Position, spot))
+                    spot.y = Mathf.Max(spot.y, other.Position.y + HeistCrate.Tall);
+            return spot;
+        }
+
+        static bool SameStack(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude < 0.5f && Mathf.Abs(a.y - b.y) < 2f;
+
+        /// <summary>A crate left the pile: the ones on top of it come down.</summary>
+        void ServerSettle(Vector3 gone)
+        {
+            for (var i = 0; i < m_Crates.Count; i++)
+            {
+                var crate = m_Crates[i];
+                if (crate.IsHeld || crate.Position.y < gone.y + HeistCrate.Tall * 0.5f || !SameStack(crate.Position, gone))
+                    continue;
+                crate.Position.y -= HeistCrate.Tall;
+                m_Crates[i] = crate;
+            }
         }
 
         void ServerPutDown(int index, PlayerHeat player, float side)
@@ -662,6 +692,7 @@ namespace ProteinUnderground.Heist
             crate.Holder = sender;
             crate.Stacked = held;
             m_Crates[index] = crate;
+            ServerSettle(crate.Position);
             return HeistAnswer.Ok;
         }
 
@@ -765,7 +796,8 @@ namespace ProteinUnderground.Heist
                 var holder = crate.IsHeld ? HeatDirector.FindPlayer(crate.Holder) : null;
                 save.Crates.Add(new CrateSave
                 {
-                    Position = holder != null ? holder.transform.position : crate.Position, Yaw = crate.Yaw, Delivered = crate.Delivered,
+                    Position = holder != null ? holder.transform.position + Vector3.up * (crate.Stacked * HeistCrate.Tall) : crate.Position,
+                    Yaw = crate.Yaw, Delivered = crate.Delivered,
                     Contents = SaveRules.FromSlots(m_Contents[crate.Id].ToArray()),
                 });
             }

@@ -148,17 +148,18 @@ namespace ProteinUnderground.Player
             }
         }
 
-        // Both hands under the ends of the bottom crate, close to the belly.
+        // Both palms flat against the ends of the bottom crate, thumbs up, close to the belly.
         void HoldCrate()
         {
             var frame = transform.rotation;
             for (int i = 0; i < 2; i++)
             {
                 float side = i*2-1;
-                var goal = transform.position + frame*new Vector3(side*(Heist.HeistCrate.Width*.5f+.015f),
+                var goal = transform.position + frame*new Vector3(side*(Heist.HeistCrate.Width*.5f+.034f),
                     Heist.HeistCrate.ArmsHeight+.07f, Heist.HeistCrate.ArmsReach-.04f);
                 Reach(m_Arms[i],m_Elbows[i],m_Hands[i],goal,frame*new Vector3(side*.7f,-1,-.5f));
-                for (int j = 0; j < 4; j++) m_Fingers[i,j].localRotation = Quaternion.Euler(-35,0,0);
+                m_Hands[i].rotation = frame*Quaternion.LookRotation(new Vector3(-side,0,0),new Vector3(0,.25f,-1));
+                for (int j = 0; j < 4; j++) m_Fingers[i,j].localRotation = Quaternion.Euler(-6,0,0);
             }
         }
 

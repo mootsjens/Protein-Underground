@@ -9,6 +9,8 @@ namespace ProteinUnderground.Heist
     public sealed class EvidenceShelf : MonoBehaviour, IUsableWithFullHands
     {
         const int k_Shown = 4;
+        /// <summary>How much bigger than in someone's hand, how far apart, and the top of the board below the spot.</summary>
+        const float k_Scale = 1.8f, k_Apart = 0.34f, k_Board = 0.003f;
         int m_Spot, m_Exhibit = -1;
         TextMesh m_Label;
         BoxCollider m_Reach;
@@ -34,7 +36,9 @@ namespace ProteinUnderground.Heist
             text.transform.localPosition = new Vector3(0f, -0.05f, 0.29f);
             text.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             shelf.m_Label = text.AddComponent<TextMesh>();
-            EvidenceRoom.SetUpText(shelf.m_Label, string.Empty, 0.012f, new Color(0.05f, 0.07f, 0.06f), lettering);
+            // Dark on Ron's yellow boards, cream on everybody else's steel.
+            EvidenceRoom.SetUpText(shelf.m_Label, string.Empty, 0.012f, spot is >= HeistRules.RonSpotFrom and < HeistRules.RonSpotFrom + HeistRules.RonSpots
+                ? EvidenceRoom.Ink : new Color(0.62f, 0.56f, 0.42f), lettering);
         }
 
         static HeistDirector Director => HeistDirector.Instance;
@@ -66,14 +70,31 @@ namespace ProteinUnderground.Heist
                 {
                     var go = new GameObject("Exhibit") { hideFlags = HideFlags.DontSave };
                     go.transform.SetParent(transform, false);
-                    go.transform.localPosition = new Vector3(-0.51f + i * 0.34f, 0.025f, i % 2 * 0.1f - 0.04f);
+                    go.transform.localPosition = new Vector3((i - 1.5f) * k_Apart, 0f, i % 2 * 0.1f - 0.04f);
                     go.transform.localRotation = Quaternion.Euler(0f, 170f + (i * 37 + m_Spot * 23) % 30, 0f);
-                    go.transform.localScale = Vector3.one * 1.8f;
+                    go.transform.localScale = Vector3.one * k_Scale;
                     m_Goods[i] = go.AddComponent<HandProp>();
                 }
             }
             for (var i = 0; i < k_Shown; i++)
                 m_Goods[i].Display(product != null && i < lot.Left ? product.Id : null);
+            for (var i = 0; i < k_Shown; i++)
+                Stand(m_Goods[i].transform);
+        }
+
+        /// <summary>On the board, not above it, and no wider than its share of it: every product has its own size.</summary>
+        void Stand(Transform goods)
+        {
+            goods.localScale = Vector3.one * k_Scale;
+            var shape = goods.GetComponentInChildren<MeshFilter>();
+            if (shape == null)
+                return;
+            var bounds = shape.sharedMesh.bounds;
+            var scale = Mathf.Min(k_Scale, k_Apart * 0.94f / Mathf.Max(0.01f, bounds.size.x));
+            goods.localScale = Vector3.one * scale;
+            var at = goods.localPosition;
+            at.y = k_Board - (shape.transform.localPosition.y + bounds.min.y) * scale;
+            goods.localPosition = at;
         }
     }
 }

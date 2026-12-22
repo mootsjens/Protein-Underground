@@ -22,6 +22,8 @@ namespace ProteinUnderground.Heist
         public static readonly Vector3 VentExit = new(VentX, 0.1f, 41.4f);
         public static readonly Vector3 CratesPoint = new(-50f, 0f, 35.4f);
 
+        /// <summary>Dark lettering. Vertex colours aren't converted, so anything lighter than this reads as grey.</summary>
+        internal static readonly Color Ink = new(0.008f, 0.012f, 0.01f);
         const int Wall = 0xB8DBB3, Trim = 0x3F6B4C, Steel = 0x5B6B74, Board = 0xC49A62, Dark = 0x26333A, Cream = 0xFFF1C7, Warning = 0xF2B632;
 
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
@@ -124,10 +126,10 @@ namespace ProteinUnderground.Heist
         void Dressing()
         {
             // The sign over Ron's rack, and the ones on the doors.
-            Letters("BIG RON", new Vector3(West + 0.06f, 2.98f, 40.25f), -90f, 0.055f, new Color(0.62f, 0.12f, 0.08f));
-            Letters("(SEE ALSO: BASEMENT, ATTIC, CAR PARK)", new Vector3(West + 0.06f, 2.74f, 40.25f), -90f, 0.017f, new Color(0.1f, 0.13f, 0.12f));
-            Letters("DO NOT EAT\nTHE EVIDENCE\n(THIS MEANS YOU, GARY)", new Vector3(-54.3f, 3.35f, North - 0.02f), 0f, 0.03f, new Color(0.1f, 0.16f, 0.12f));
-            Letters("EVIDENCE ROOM\nSTAFF ONLY. NO SNACKING.", new Vector3(East + Thick + 0.02f, 2.95f, QuietZ), -90f, 0.026f, new Color(0.1f, 0.16f, 0.12f));
+            Letters("BIG RON", new Vector3(West + 0.06f, 2.98f, 40.25f), -90f, 0.055f, new Color(0.4f, 0.03f, 0.02f));
+            Letters("(SEE ALSO: BASEMENT, ATTIC, CAR PARK)", new Vector3(West + 0.06f, 2.74f, 40.25f), -90f, 0.017f, Ink);
+            Letters("DO NOT EAT\nTHE EVIDENCE\n(THIS MEANS YOU, GARY)", new Vector3(-54.3f, 3.35f, North - 0.02f), 0f, 0.03f, Ink);
+            Letters("EVIDENCE ROOM\nSTAFF ONLY. NO SNACKING.", new Vector3(East + Thick + 0.02f, 2.95f, QuietZ), -90f, 0.026f, Ink);
             Letters("NOT A DOOR", new Vector3(-56.24f, 2.72f, BackZ), 90f, 0.03f, new Color(1f, 0.95f, 0.78f));
             m.Space(new Vector3(-52.6f, 0f, 37.6f), 12f);
             m.Box(new(0f, 0.008f, 0f), new(2.4f, 0.012f, 1.7f), 0x7E9A86, 0.004f);
@@ -171,7 +173,7 @@ namespace ProteinUnderground.Heist
         {
             var go = new GameObject("Evidence room lamp") { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(model, false);
-            go.transform.localPosition = new Vector3(-52.6f, 3.7f, 38f);
+            go.transform.localPosition = new Vector3(-52.6f, 3.45f, 38f); // under the glass, so that is lit too
             var lamp = go.AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.range = 8f;
