@@ -10,7 +10,13 @@ namespace ProteinUnderground.UI
     public struct ShopPurse
     {
         public ItemStack[] Slots;
+        /// <summary>What the crew can spend here: dirty cash at a black-market shop, its legal spending power at a legal one.</summary>
         public int Cash;
+        /// <summary>A legal shop (the Cashless Wellness Act): NutriPay first, the rest in cash at the surcharge.</summary>
+        public bool Legal;
+        public int Clean;
+        public int Dirty;
+        public float Surcharge;
         public ProductCatalog Catalog;
         public double Now;
         public float SpoilRate;
@@ -35,7 +41,7 @@ namespace ProteinUnderground.UI
         }
 
         readonly VisualElement m_Backdrop, m_Panel, m_Portrait, m_Shelves, m_Lines;
-        readonly Label m_Name, m_Motto, m_Keeper, m_Line, m_Badge, m_Total, m_Cash, m_Room, m_Note;
+        readonly Label m_Name, m_Motto, m_Keeper, m_Line, m_Badge, m_Total, m_Cash, m_CashCaption, m_Room, m_Note;
         readonly Button m_Pay, m_Leave;
         readonly List<Card> m_Cards = new List<Card>();
 
@@ -62,6 +68,7 @@ namespace ProteinUnderground.UI
             m_Badge = root.Q<Label>("shopBadge");
             m_Total = root.Q<Label>("receiptTotal");
             m_Cash = root.Q<Label>("receiptCash");
+            m_CashCaption = root.Q<Label>("receiptCashCaption");
             m_Room = root.Q<Label>("receiptRoom");
             m_Note = root.Q<Label>("receiptNote");
             m_Pay = root.Q<Button>("shopPay");
@@ -265,7 +272,22 @@ namespace ProteinUnderground.UI
             var result = empty ? PurchaseResult.InvalidQuantity
                 : ShopRules.TryCheckout(m_Items, m_Basket, slots, m_Purse.Cash, m_Purse.Catalog, m_Purse.Now, m_Purse.SpoilRate, m_Purse.Usable, out _);
             m_Total.text = $"${total}";
-            m_Cash.text = empty ? $"${m_Purse.Cash}" : $"${m_Purse.Cash}  →  ${m_Purse.Cash - total}";
+            var cashNote = (string)null;
+            if (m_Purse.Legal)
+            {
+                // NutriPay first; the rest in cash at the surcharge.
+                MoneyRules.TryLegal(empty ? 0 : total, m_Purse.Clean, m_Purse.Dirty, m_Purse.Surcharge, out var pay);
+                if (m_CashCaption != null) m_CashCaption.text = "NutriPay · cash";
+                m_Cash.text = empty ? $"${m_Purse.Clean} · ${m_Purse.Dirty}"
+                    : $"${m_Purse.Clean - pay.Clean} · ${Mathf.Max(0, m_Purse.Dirty - pay.Dirty)} after";
+                if (pay.UsedCash)
+                    cashNote = $"Only ${m_Purse.Clean} on NutriPay: the other ${pay.CashShare} costs ${pay.Dirty} in cash (+{m_Purse.Surcharge * 100f:0}%), and cash gets reported.";
+            }
+            else
+            {
+                if (m_CashCaption != null) m_CashCaption.text = "Crew cash";
+                m_Cash.text = empty ? $"${m_Purse.Cash}" : $"${m_Purse.Cash}  →  ${m_Purse.Cash - total}";
+            }
             m_Cash.EnableInClassList("receipt-bad", total > m_Purse.Cash);
             var usable = m_Purse.Usable >= 0 ? Mathf.Min(m_Purse.Usable, slots.Length) : slots.Length;
             var free = 0;
@@ -277,7 +299,7 @@ namespace ProteinUnderground.UI
             var warning = empty ? null : m_Shop.Warning(m_Items, m_Basket);
             var problem = locked != null ? "Needs more street rep." : result == PurchaseResult.NotEnoughMoney ? $"You're ${total - m_Purse.Cash} short."
                 : result == PurchaseResult.BackpackFull ? "That won't fit in your backpack." : null;
-            m_Note.text = problem ?? warning ?? string.Empty;
+            m_Note.text = problem ?? cashNote ?? warning ?? string.Empty;
             m_Note.EnableInClassList(k_Hidden, m_Note.text.Length == 0);
             m_Note.EnableInClassList("receipt-note--bad", problem != null);
 

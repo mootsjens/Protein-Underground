@@ -351,7 +351,7 @@ namespace ProteinUnderground.Powder
             if (!BlendRules.WillFit(slots, recipe, MadeCover(recipe), state.Now, state.Catalog, backpack.UsableSlots, m_Settings,
                     AdditiveRules.Get(extra, m_Settings)?.ExtraUnits ?? 0, dose, carried))
                 return BlendAnswer.NoRoom;
-            if (!state.TrySpend(Licence))
+            if (!state.TryPayOfficial(Licence)) // the Ministry's licence fee: NutriPay first, then cash
                 return BlendAnswer.NoCash;
             backpack.ServerApply(slots);
             m_Recipe = recipeIndex;

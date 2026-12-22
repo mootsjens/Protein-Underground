@@ -42,6 +42,9 @@ namespace ProteinUnderground
         public static string Cash(int previous, int current) =>
             $"Cash {Money(current - previous)} -> ${current}";
 
+        public static string Clean(int previous, int current) =>
+            $"NutriPay {Money(current - previous)} -> ${current}";
+
         static string Money(int amount) => amount < 0 ? $"-${-amount}" : $"+${amount}";
 
         /// <summary>One line per entry: no line breaks or separators from names and game text.</summary>

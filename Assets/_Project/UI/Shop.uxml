@@ -29,7 +29,7 @@
                             <ui:Label name="receiptTotal" text="$0" class="receipt-total" picking-mode="Ignore" />
                         </ui:VisualElement>
                         <ui:VisualElement class="receipt-row" picking-mode="Ignore">
-                            <ui:Label text="Crew cash" class="receipt-small" picking-mode="Ignore" />
+                            <ui:Label name="receiptCashCaption" text="Crew cash" class="receipt-small" picking-mode="Ignore" />
                             <ui:Label name="receiptCash" text="$0" class="receipt-small" picking-mode="Ignore" />
                         </ui:VisualElement>
                         <ui:VisualElement class="receipt-row" picking-mode="Ignore">

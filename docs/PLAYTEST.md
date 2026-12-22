@@ -128,6 +128,21 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: dirty cash, clean NutriPay money and the laundrette
+
+The Ministry has banned paper cash as "unhygienic" (the **Cashless Wellness Act**). Legal shops now want NutriPay, the state card. Your HUD shows two balances: **dirty cash** in green and **clean NutriPay** in blue.
+
+- **Dirty cash** is what deals, dealers, runners and story gifts pay. Granny Edda, Dmitri, the Professor, Big Ron, bribes, posters, envelopes, the forged permit and Lookout Lenny still take it.
+- **Clean NutriPay** pays for the Green Leaf Co-op, everything at Bolt & Brick (furniture, decor, properties and gym conversions) and the Ministry: fines, bail and licence fees. Fines and bail take NutriPay first and then cash. Your gyms' membership dues come in clean.
+- **You can still pay a legal shop in cash.** It costs **50% more** and adds some heat to whoever pays (3, plus 1 for every $50 of cash). The co-op receipt tells you when that will happen. Bolt & Brick marks the black-market items "cash only".
+- **Suds & Duds**, on the corner of Main Street and South Street (it's on the map), is Wanda's laundrette. Press E on one of the 4 washing machines to put in up to $250 of dirty cash. Two game hours later, press E again to take it out as clean NutriPay money, less Wanda's 15%. The drum spins while it washes. Anyone in the crew can collect.
+- **The laundrette can only take so much.** After $600 in one day, every extra $20 washed adds a point of district heat. The prompt warns you first.
+- **Raids bag dirty cash.** A raid that finds some goods takes 15% of the crew's dirty cash, and one that finds a lot takes 30%. NutriPay money is on the record, so it's safe.
+- **Big Ron's loan** now comes half in cash and half on NutriPay, so the co-op is open on day 1. In an older save, all your money is dirty cash and the machines are empty.
+- The "Behind the Laundrette" meeting spot has moved to the alley behind Suds & Duds.
+
+Tell us: did you bother laundering, or just pay the surcharge? Is $250 a load and $600 a day too tight or too loose? Did you ever get stuck without clean money?
+
 ## New: your gyms come to life
 
 Members of the Westside Gym and the Eastside Club now actually go there.

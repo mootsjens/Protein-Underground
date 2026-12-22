@@ -22,3 +22,5 @@ MonoBehaviour:
   Effect: 4
   Kind: 0
   Value: 1
+  SoldElsewhere: 0
+  BlackMarket: 1

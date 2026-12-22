@@ -328,8 +328,7 @@ namespace ProteinUnderground.Law
             // which keeps its gentle rules.) The normal search above worked on a copy, so this looks at the whole bag again.
             if (search.Kind == SearchKind.Witnessed && !story && SearchRules.ContrabandUnits(backpack.Snapshot(), contraband) > 0)
             {
-                fine = SearchRules.Fine(state.Cash, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier);
-                state.TrySpend(fine);
+                fine = state.PayOfficial(SearchRules.Fine(state.Total, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier));
                 ServerAddHeat(target, m_Settings.FailedSearchHeat);
                 units = ServerArrest(target, backpack);
                 target.ServerEndSearch();
@@ -346,8 +345,7 @@ namespace ProteinUnderground.Law
             }
             if (outcome.Caught && !story)
             {
-                fine = SearchRules.Fine(state.Cash, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier);
-                state.TrySpend(fine);
+                fine = state.PayOfficial(SearchRules.Fine(state.Total, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier));
                 ServerAddHeat(target, m_Settings.FailedSearchHeat);
                 if (SearchRules.ShouldArrest(heatBefore, m_Settings))
                 {
@@ -414,10 +412,10 @@ namespace ProteinUnderground.Law
             var state = GameState.Instance;
             var atDesk = InteractionRules.IsClientInRange(NetworkManager, sender, JailDeskPosition);
             var result = JailRules.CheckBail(sender, prisonerClientId, prisoner != null && prisoner.IsJailed, atDesk,
-                state != null ? state.Cash : 0, m_Settings);
+                state != null ? state.Total : 0, m_Settings);
             if (result == BailResult.Ok)
             {
-                if (state.TrySpend(m_Settings.Bail))
+                if (state.TryPayOfficial(m_Settings.Bail))
                     ServerRelease(prisoner, true, sender);
                 else
                     result = BailResult.NotEnoughCash;

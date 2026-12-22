@@ -14,6 +14,14 @@ namespace ProteinUnderground.Economy
 
         [Header("Money")]
         [Min(0)] public int StartingCash = 100;
+        [Tooltip("Clean NutriPay money a new game starts with.")]
+        [Min(0)] public int StartingClean = 0;
+        [Tooltip("Cashless Wellness Act: paying a legal shop in dirty cash costs this much more (0.5 = 50% extra).")]
+        [Range(0f, 3f)] public float CashSurcharge = 0.5f;
+        [Tooltip("Personal heat for paying a legal shop in dirty cash at all, plus one point per $50 of cash.")]
+        [Min(0f)] public float CashPaymentHeat = 3f;
+        [Tooltip("The share of Big Ron's loan that comes as clean NutriPay money (\"he knows a guy\").")]
+        [Range(0f, 1f)] public float LoanCleanShare = 0.5f;
 
         [Header("Storage")]
         [Min(1)] public int BackpackSlots = 6;

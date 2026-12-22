@@ -229,6 +229,7 @@ namespace ProteinUnderground.UI
             if (report.Fine > 0)
                 parts.Add($"${report.Fine} fine");
             if (report.Saved > 0) parts.Add($"pose saved ${report.Saved}");
+            if (report.CashSeized > 0) parts.Add($"${report.CashSeized} dirty cash bagged");
             var text = string.Join("  ·  ", parts);
             if (report.Arrested != RaidReport.Nobody)
             {

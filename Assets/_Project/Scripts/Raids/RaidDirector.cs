@@ -36,6 +36,8 @@ namespace ProteinUnderground.Raids
         public int Line;
         public int Answers;
         public int Saved;
+        /// <summary>Dirty cash the officers bagged (0.1.31).</summary>
+        public int CashSeized;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -48,6 +50,7 @@ namespace ProteinUnderground.Raids
             serializer.SerializeValue(ref Arrested);
             serializer.SerializeValue(ref Line);
             serializer.SerializeValue(ref Answers);
+            serializer.SerializeValue(ref CashSeized);
             serializer.SerializeValue(ref Saved);
         }
     }
@@ -418,11 +421,14 @@ namespace ProteinUnderground.Raids
             }
 
             report.Verdict = RaidRules.Judge(report.Units, report.Blender, s);
-            int normal = RaidRules.Fine(report.Verdict, state.Cash, heat.Settings, Regime.RegimeDirector.Modifiers.FineMultiplier, s);
+            int normal = RaidRules.Fine(report.Verdict, state.Total, heat.Settings, Regime.RegimeDirector.Modifiers.FineMultiplier, s);
             report.Fine = InspectionRules.Fine(normal, Answers);
             report.Saved = normal - report.Fine;
             if (report.Fine > 0)
-                state.TrySpend(report.Fine);
+                report.Fine = state.PayOfficial(report.Fine);
+            // Cash nobody can explain goes in an evidence bag too (the Cashless Wellness Act). Clean money is on the record and stays.
+            if (report.Verdict != RaidVerdict.Clean)
+                report.CashSeized = state.TakeCash(MoneyRules.Seized(state.Cash, report.Verdict == RaidVerdict.Big ? s.BigCashSeized : s.SomeCashSeized));
 
             if (report.Verdict == RaidVerdict.Clean)
             {

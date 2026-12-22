@@ -25,6 +25,12 @@
     color: rgb(140, 220, 90);
 }
 
+.clean-label {
+    font-size: 22px;
+    margin-top: 2px;
+    color: rgb(120, 205, 235);
+}
+
 .cash-caption {
     font-size: 12px;
     margin-top: -4px;

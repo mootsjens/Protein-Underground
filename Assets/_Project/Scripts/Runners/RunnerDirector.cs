@@ -467,7 +467,7 @@ namespace ProteinUnderground.Runners
                 Answer(sender, RunnerAnswer.TooFar);
                 return;
             }
-            if (!state.TrySpend(m_Settings.Bail))
+            if (!state.TryPayOfficial(m_Settings.Bail))
             {
                 Answer(sender, RunnerAnswer.NoCash);
                 return;

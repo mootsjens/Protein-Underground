@@ -32,7 +32,7 @@ namespace ProteinUnderground.Editor
         {
             ("Bin Alley", new Vector3(-32.5f, 0f, -45f), "bins"),
             ("The Broken Vending Machine", new Vector3(-32.5f, 0f, 0f), "vending"),
-            ("Behind the Laundrette", new Vector3(32.5f, 0f, 45f), "laundry"),
+            ("Behind the Laundrette", new Vector3(32.5f, 0f, -45f), "laundry"), // the alley behind Suds & Duds (0.1.31)
         };
 
         [MenuItem("Protein Underground/Set Up Sales (Milestone 4)", priority = 3)]

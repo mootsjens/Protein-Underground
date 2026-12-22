@@ -67,5 +67,8 @@ namespace ProteinUnderground.Progress
         public float Value = 1f;
         [Tooltip("Not in the Bolt & Brick catalogue: someone else sells it (the chemist's lab). Saved like any other upgrade.")]
         public bool SoldElsewhere;
+        [Tooltip("Paid in dirty cash, like anything from a black-market contact. Off: a legal purchase, paid in clean NutriPay money " +
+                 "(or in cash at the Cashless Wellness Act surcharge).")]
+        public bool BlackMarket;
     }
 }

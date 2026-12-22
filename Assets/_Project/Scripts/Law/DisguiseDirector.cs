@@ -467,14 +467,14 @@ namespace ProteinUnderground.Law
                 return ToAnswer(check);
 
             var fee = ruined ? 0 : PackFeePerStack;
-            if (fee > 0 && state.Cash < fee)
+            if (fee > 0 && state.Total < fee)
                 return CoverRequestResult.NotEnoughCash;
             var storeUsed = DisguiseRules.UsesStorePackaging(wrapperSlots ?? slots, coverIndex, storeWrappers);
             var applied = PackingRules.Apply(slots, slot, coverIndex, wrappers[coverIndex], quality, ruined, state.Now, state.Catalog, backpack.UsableSlots,
                 wrapperSlots, DisguiseRules.StoreWrapperOf(coverIndex, storeWrappers), StorePackBonus);
             if (applied != PackResult.Ok && applied != PackResult.Ruined)
                 return ToAnswer(applied);
-            if (fee > 0 && !state.TrySpend(fee))
+            if (fee > 0 && !state.TryPayOfficial(fee)) // the registry fee goes to the Ministry
                 return CoverRequestResult.NotEnoughCash;
             backpack.ServerApply(slots);
             if (wrapperSlots != null && applied == PackResult.Ok)

@@ -78,13 +78,20 @@ namespace ProteinUnderground
         void SetState(GameState state)
         {
             if (m_State != null)
+            {
                 m_State.CashChanged -= OnCashChanged;
+                m_State.CleanChanged -= OnCleanChanged;
+            }
             m_State = state;
             if (m_State != null)
+            {
                 m_State.CashChanged += OnCashChanged;
+                m_State.CleanChanged += OnCleanChanged;
+            }
         }
 
         void OnCashChanged(int previous, int current) => Write(PlaytestLog.Cash(previous, current));
+        void OnCleanChanged(int previous, int current) => Write(PlaytestLog.Clean(previous, current));
 
         void OnPhoneMessage(PhoneMessage message)
         {
