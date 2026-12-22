@@ -55,7 +55,7 @@ namespace ProteinUnderground.UI
             if (!m_Open)
                 return;
             m_Title ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 15 };
-            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 640f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 720f), GUI.skin.box);
             GUILayout.Label("DEVELOPMENT MENU  (F9 to close)", m_Title);
 
             var muscle = PlayerMuscle.Local;
@@ -117,6 +117,18 @@ namespace ProteinUnderground.UI
                     sales.ServerTestFriendTip();
                 if (GUILayout.Button("A passer-by films me now"))
                     sales.ServerTestPhoto();
+            }
+            var law = Law.HeatDirector.Instance;
+            if (law != null && law.IsSpawned && law.IsServer)
+            {
+                GUILayout.Space(6f);
+                GUILayout.Label("POLICE (host)", m_Title);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Chase me now"))
+                    law.ServerDebugChase(Law.PlayerHeat.Local);
+                if (GUILayout.Button("Heat 60"))
+                    law.ServerDebugSetHeat(Law.HeatDirector.Instance.NetworkManager.LocalClientId, 60f);
+                GUILayout.EndHorizontal();
             }
             var crew = Runners.RunnerDirector.Instance;
             if (crew != null && crew.IsServer)

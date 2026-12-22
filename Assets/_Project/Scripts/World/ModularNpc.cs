@@ -81,6 +81,9 @@ namespace ProteinUnderground.World
         int? buyer;
         float bonus, nextGrowthCheck;
 
+        /// <summary>The Mandatory Mindfulness pose, or -1 to stand normally.</summary>
+        internal int YogaPose { set { if (rig) rig.YogaPose = value; } }
+
         public void SetMuscle(float value)
         {
             muscle = Mathf.Clamp(value,0,100);

@@ -149,6 +149,21 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: police chases with places to hide
+
+Running in a straight line isn't your only plan anymore. When an officer is after you:
+
+- **Compost bins** stand in the alleys behind the houses. Press **E** to climb in and **E** to climb out. It only works if the officer after you didn't see you do it. If they did, they walk over and pull you out. Officers who lost you sometimes open the nearest bin, more often when you're hot.
+- **The duck pond** on Willow Green: crouch in the water and you hide under a duck. You have about nine seconds of air. Officers wade in and can bump into you, so swim away from where you went under.
+- **Mandatory Mindfulness**, the yoga class on Willow Green (8:00 to 19:00): press **E** on a free mat. The class changes pose every seven seconds. Press **Space** when it does. If you're late you wobble, and an officer who sees it comes for you.
+- **Throw your food**: hold banned food that isn't disguised and press **G**. Officers who see it land have to stop and write it up. You lose what you throw, and the same officer won't fall for it again for a while.
+
+**Officers learned something too.** A second officer runs ahead to cut you off. After ten seconds of running in plain sight, a hot player gets another officer sent after them. If they give up while you're hidden, you only get half the usual heat for running.
+
+To try it straight away in the editor or a development build: **F9**, then **Heat 60** and **Chase me now**.
+
+**Please test:** do you find the bins in time? Is nine seconds under water enough? Is the yoga class tense or just funny? Is throwing food worth what it costs? Try it with two players and two officers.
+
 ## New: the Evidence Room, your first heist
 
 From the Supplier rank on, Big Ron texts every six to nine days that the Ministry's **Evidence Room** is full. It's the back room of the Detention Wing on the west side of town. The job stays open until you use it. You can only go in **after curfew**, and the job ends with the day you broke in.

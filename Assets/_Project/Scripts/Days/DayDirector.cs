@@ -554,7 +554,8 @@ namespace ProteinUnderground.Days
             {
                 saved.FledArrest = player.IsSearched || IsChased(player.OwnerClientId);
                 saved.HasPosition = !saved.FledArrest;
-                saved.Position = player.transform.position;
+                var hideout = HidingSpot.Find(player.Hideout);
+                saved.Position = hideout ? hideout.Exit : player.transform.position; // not inside a bin
                 saved.Yaw = player.transform.eulerAngles.y;
             }
             return saved;

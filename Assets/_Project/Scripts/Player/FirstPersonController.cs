@@ -121,6 +121,7 @@ namespace ProteinUnderground.Player
             EndEmote();
             EndFall();
             ReleaseBike();
+            RemoveDecoy();
             m_Crouching.OnValueChanged -= OnCrouchingChanged;
             if (Local != this)
                 return;
@@ -145,6 +146,7 @@ namespace ProteinUnderground.Player
                 RestoreSceneCamera();
             }
             ReleaseBike();
+            RemoveDecoy();
             base.OnDestroy();
         }
 
@@ -152,6 +154,7 @@ namespace ProteinUnderground.Player
         {
             if (!IsSpawned) return;
             CheckBike();
+            ShowHiding();
             if (IsServer && Riding && ((riderHeat && riderHeat.IsBusy) || (riderMuscle && riderMuscle.IsTraining))) Park();
             if (!IsOwner) { DrawBike(); return; }
 
@@ -170,14 +173,16 @@ namespace ProteinUnderground.Player
             if (KnockedDown && SearchLocked && !m_Tackled) EndFall();
             var blocked = InputBlocked || SearchLocked || KnockedDown;
             UpdateEmote(blocked);
-            UpdateHeldSlot(blocked || Riding || TrainingLocked || HandsFull);
+            UpdateHeldSlot(blocked || Riding || TrainingLocked || HandsFull || (riderHeat && riderHeat.IsHidden));
             int visual = CurrentVisual();
             if (m_HandVisual.Value != visual) m_HandVisual.Value = visual;
             UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
-            var rooted = blocked || TrainingLocked;
+            var rooted = blocked || TrainingLocked || TuckedAway;
             BikeInput(rooted || Emoting);
             UpdateCrouch(!Riding && !rooted && m_Crouch.IsPressed());
+            HidingView();
             if (Riding) Ride(rooted);
+            else if (TuckedAway) StayPut();
             else UpdateMovement(rooted);
             DrawBike();
             if (KnockedDown) UpdateFall();

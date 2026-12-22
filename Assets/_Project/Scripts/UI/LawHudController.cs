@@ -19,7 +19,9 @@ namespace ProteinUnderground.UI
         VisualElement m_Pursuit, m_EscapeTrack, m_EscapeFill;
         Label m_PursuitTitle, m_PursuitCount, m_PursuitHint;
         int m_LastCount, m_LastMetres;
-        bool m_Lost, m_TackleWarning;
+        bool m_Lost, m_TackleWarning, m_CanThrow;
+        HideKind m_Hiding;
+        VisualElement m_BinView;
 
         const string k_Hidden = "hidden";
         const float k_NoticeSeconds = 4.5f;
@@ -43,6 +45,7 @@ namespace ProteinUnderground.UI
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_Hud = root.Q("lawHud");
+            m_BinView = BuildBinView();
             m_Pursuit = root.Q("pursuit");
             m_EscapeTrack = root.Q("escapeTrack");
             m_EscapeFill = root.Q("escapeFill");
@@ -83,6 +86,22 @@ namespace ProteinUnderground.UI
             HeatDirector.BailAnswered -= OnBailAnswered;
             DisguiseDirector.RequestAnswered -= OnCoverAnswer;
             DisguiseDirector.CoverFlagged -= OnCoverFlagged;
+        }
+
+        /// <summary>Dark, except for the slit under the lid.</summary>
+        VisualElement BuildBinView()
+        {
+            var view = new VisualElement { pickingMode = PickingMode.Ignore };
+            view.AddToClassList("bin-view");
+            view.AddToClassList(k_Hidden);
+            foreach (var part in new[] { "bin-view-lid", "bin-view-tub" })
+            {
+                var dark = new VisualElement { pickingMode = PickingMode.Ignore };
+                dark.AddToClassList(part);
+                view.Add(dark);
+            }
+            m_Hud?.Insert(0, view);
+            return view;
         }
 
         static HeatSettings Settings => HeatDirector.Instance != null ? HeatDirector.Instance.Settings : null;
@@ -136,21 +155,40 @@ namespace ProteinUnderground.UI
 
             bool lost = progress > 0;
             int metres = lost ? 0 : Mathf.CeilToInt(nearest);
-            if (m_LastCount != count || lost != m_Lost || metres != m_LastMetres || tackle != m_TackleWarning)
+            var hiding = local.Hiding;
+            bool canThrow = FirstPersonController.HoldsSomethingToThrow;
+            if (m_LastCount != count || lost != m_Lost || metres != m_LastMetres || tackle != m_TackleWarning
+                || hiding != m_Hiding || canThrow != m_CanThrow)
             {
                 if (m_LastCount == 0 || (m_Lost && !lost)) GameAudio.PlayLocal(SoundId.OfficerHalt);
                 m_Pursuit.EnableInClassList("pursuit--lost", lost);
                 if (tackle && (!m_TackleWarning || m_LastCount == 0)) GameAudio.PlayLocal(SoundId.Whistle);
                 m_TackleWarning = tackle;
-                m_PursuitTitle.text = tackle ? "DODGE!" : lost ? "OUT OF SIGHT" : "POLICE CHASE";
+                m_PursuitTitle.text = tackle ? "DODGE!" : local.IsTuckedAway && !lost ? "THEY SAW YOU GET IN" : lost ? "OUT OF SIGHT" : "POLICE CHASE";
                 m_PursuitCount.text = count == 1 ? "1 officer" : $"{count} officers";
-                m_PursuitHint.text = tackle ? "Sidestep the tackle!" : lost ? "Stay hidden until the bar fills." : $"{metres} m away · Break line of sight!";
+                m_PursuitHint.text = PursuitHint(tackle, lost, metres, hiding) + (canThrow && !tackle && hiding == HideKind.None ? "\n[G] Throw your food to distract them" : "");
+                m_Hiding = hiding;
+                m_CanThrow = canThrow;
                 SetVisible(m_EscapeTrack, lost);
                 m_LastCount = count;
                 m_LastMetres = metres;
                 m_Lost = lost;
             }
             m_EscapeFill.style.width = Length.Percent(progress);
+        }
+
+        static string PursuitHint(bool tackle, bool lost, int metres, HideKind hiding)
+        {
+            if (tackle) return "Sidestep the tackle!";
+            if (hiding is HideKind.Bin or HideKind.Yoga && !lost) return "Get out and run!";
+            if (!lost) return $"{metres} m away · Break line of sight!";
+            return hiding switch
+            {
+                HideKind.Bin => "Don't make a sound. They sometimes check the bins.",
+                HideKind.Yoga => "Blend in: change pose with the class.",
+                HideKind.Pond => "Swim away from them before your air runs out.",
+                _ => "Stay hidden until the bar fills.",
+            };
         }
 
         static bool IsLocal(ulong clientId) => PlayerHeat.Local != null && PlayerHeat.Local.OwnerClientId == clientId;
@@ -170,6 +208,7 @@ namespace ProteinUnderground.UI
             SetMeter(m_HeatFill, m_HeatValue, local.Heat);
             PulseOnHeatRise(local.Heat);
             UpdatePursuit(local);
+            SetVisible(m_BinView, local.Hiding == HideKind.Bin);
             SetMeter(m_DistrictFill, m_DistrictValue, director.DistrictHeat);
             m_Covers.text = CoversText();
             RefreshCrew(local, state);
@@ -377,6 +416,46 @@ namespace ProteinUnderground.UI
                     break;
                 case LawNotice.Fled when local:
                     Push($"You gave the officer the slip. Heat +{Mathf.RoundToInt(settings != null ? settings.FledHeat : 0)}.", true);
+                    break;
+                case LawNotice.SlippedAway when local:
+                    var where = (HideKind)other switch
+                    {
+                        HideKind.Bin => "The officers gave up. You smell like victory, and cabbage.",
+                        HideKind.Yoga => "The officers gave up. Namaste, citizen.",
+                        _ => "The officers gave up. All they saw was a duck.",
+                    };
+                    Push($"{where} Heat +{Mathf.RoundToInt((settings != null ? settings.FledHeat : 0) * HideRules.CleanGetawayHeat)}.", false);
+                    break;
+                case LawNotice.HideRefused when local:
+                    Push((HideRefusal)other switch
+                    {
+                        HideRefusal.Taken => "Somebody is already in there.",
+                        HideRefusal.HandsFull => "Not with a crate in your arms.",
+                        HideRefusal.TooClose => "No time! The officer is right behind you.",
+                        HideRefusal.ClassOver => "The class is over for today.",
+                        HideRefusal.OnBike => "Not on a bicycle.",
+                        _ => "Too far away.",
+                    }, true);
+                    break;
+                case LawNotice.HideoutFound when local:
+                    Push((HideKind)other switch
+                    {
+                        HideKind.Bin => "\"Compost doesn't sneeze, citizen.\"",
+                        HideKind.Yoga => "\"Nobody is that relaxed. Off the mat.\"",
+                        _ => "\"That duck has shoulders.\"",
+                    }, true);
+                    break;
+                case LawNotice.Wobbled when local:
+                    Push(other == 1 ? "You wobbled, and an officer saw it!" : "You wobbled. Keep up with the class!", true);
+                    break;
+                case LawNotice.OutOfBreath when local:
+                    Push("You had to come up for air. Stand up before you dive again.", true);
+                    break;
+                case LawNotice.BackupCalled when local:
+                    Push("\"Requesting backup!\" Another officer is on the way.", true);
+                    break;
+                case LawNotice.LureTaken when local:
+                    Push("An officer stopped to write up your food. Go!", false);
                     break;
                 case LawNotice.CurfewSeen when local:
                     Push($"Out after curfew! An officer spotted you. Heat +{Mathf.RoundToInt(settings != null ? settings.CurfewHeat : 0)}.", true);

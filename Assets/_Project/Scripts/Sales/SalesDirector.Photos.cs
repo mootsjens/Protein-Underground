@@ -58,7 +58,7 @@ namespace ProteinUnderground.Sales
         /// <summary>Host: what a player is visibly doing wrong at this moment.</summary>
         internal static IllegalAct ServerActOf(PlayerHeat player)
         {
-            if (player == null || !player.IsSpawned || player.IsBusy)
+            if (player == null || !player.IsSpawned || player.IsBusy || player.IsHidden)
                 return IllegalAct.None;
             var id = player.OwnerClientId;
             if (TryRedHanded(id, out var mark))
@@ -432,7 +432,7 @@ namespace ProteinUnderground.Sales
             if (act == IllegalAct.None && m_LastAct.TryGetValue(target.OwnerClientId, out var last) && Time.time - last.at < 0.75f)
                 act = last.act;
             var days = Days.DayDirector.Instance;
-            if (act == IllegalAct.None && !target.IsBusy && days != null && days.IsCurfewNow && !days.IsSafe(target.transform.position))
+            if (act == IllegalAct.None && !target.IsBusy && !target.IsHidden && days != null && days.IsCurfewNow && !days.IsSafe(target.transform.position))
                 act = IllegalAct.Curfew;
             return act == IllegalAct.None ? PhotoResult.Innocent : PhotoResult.Kept;
         }

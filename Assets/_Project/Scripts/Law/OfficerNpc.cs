@@ -171,6 +171,8 @@ namespace ProteinUnderground.Law
                 m_Pursued.Value = ulong.MaxValue;
                 m_Escape.Value = 0;
             }
+            if (IsServer && current != OfficerMode.Chase)
+                EndHideSearch();
             if (IsServer && current is not (OfficerMode.Chase or OfficerMode.Search))
                 m_Provoked.Value = false;
             ApplyTag();
@@ -256,7 +258,7 @@ namespace ProteinUnderground.Law
         bool CanSeePlayer(PlayerHeat player)
         {
             var settings = Settings;
-            if (settings == null || !IsOnDuty)
+            if (settings == null || !IsOnDuty || player.IsHidden)
                 return false;
             var eye = transform.position + Vector3.up * k_EyeHeight;
             var target = player.transform.position + Vector3.up * 1.2f;
@@ -277,6 +279,7 @@ namespace ProteinUnderground.Law
         void Update()
         {
             if (IsSpawned) UpdateTackle();
+            if (IsSpawned) ShowWriteUp();
             SetScowl(IsSpawned && (m_Provoked.Value || Tackling));
             if (IsSpawned && Mode == OfficerMode.Down)
             {
@@ -307,6 +310,12 @@ namespace ProteinUnderground.Law
                     m_Indicator.text = "SEARCHING";
                     m_Indicator.color = new Color(1f, 0.85f, 0.3f);
                     ShowAlertIcon(true, new Color(1f, 0.55f, 0.15f), 1.1f, true);
+                }
+                else if (m_WritingUp.Value)
+                {
+                    m_Indicator.text = "EVIDENCE!";
+                    m_Indicator.color = new Color(0.55f, 0.75f, 1f);
+                    ShowAlertIcon(false, default, 0f, false);
                 }
                 else if (LookingForPlayer)
                 {
@@ -574,7 +583,7 @@ namespace ProteinUnderground.Law
                 // A full bar (for example from seeing a deal) sends the officer over even if it is fading.
                 if (before >= 1f || (seesPlayer && OtherPursuer(player)))
                     suspicion = 1f;
-                if (suspicion > highest && !player.IsBusy)
+                if (suspicion > highest && !player.IsBusy && !player.IsHidden)
                 {
                     highest = suspicion;
                     suspect = player;

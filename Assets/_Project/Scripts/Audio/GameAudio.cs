@@ -383,7 +383,15 @@ namespace ProteinUnderground.Audio
             {
                 case LawNotice.DealSeen:
                 case LawNotice.CurfewSeen:
+                case LawNotice.HideoutFound:
+                case LawNotice.BackupCalled:
                     Play(SoundId.Whistle);
+                    break;
+                case LawNotice.Wobbled when other == 1:
+                    Play(SoundId.Whistle);
+                    break;
+                case LawNotice.OutOfBreath:
+                    Motion(MotionSound.Breath, 0.5f, 1.15f);
                     break;
                 case LawNotice.Released:
                 case LawNotice.Bailed:
