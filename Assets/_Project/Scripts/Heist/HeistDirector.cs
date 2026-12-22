@@ -71,10 +71,16 @@ namespace ProteinUnderground.Heist
             m_Crates = new NetworkList<CrateState>();
         }
 
-        public override void OnNetworkSpawn() => Instance = this;
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            if (IsServer)
+                PlayerHeat.ServerDespawning += OnServerPlayerLeaving;
+        }
 
         public override void OnNetworkDespawn()
         {
+            PlayerHeat.ServerDespawning -= OnServerPlayerLeaving;
             foreach (var view in m_Views.Values)
                 if (view != null)
                     Destroy(view.gameObject);
@@ -353,7 +359,14 @@ namespace ProteinUnderground.Heist
 
         static bool IsAtHome(Vector3 position) => DayDirector.Instance != null && DayDirector.Instance.IsInGarage(position);
 
-        /// <summary>The crate stays with whoever holds it. Someone who left drops it where they were.</summary>
+        /// <summary>Host: a friend leaves the game. Their crates stay behind where they stood, while we still know where that is.</summary>
+        void OnServerPlayerLeaving(PlayerHeat player)
+        {
+            if (IsSpawned && player != null && !NetworkManager.ShutdownInProgress && player.OwnerClientId != NetworkManager.ServerClientId)
+                ServerDropAll(player.OwnerClientId);
+        }
+
+        /// <summary>The crate stays with whoever holds it, for as long as there is such a player.</summary>
         void ServerFollowHolders()
         {
             for (var i = 0; i < m_Crates.Count; i++)
