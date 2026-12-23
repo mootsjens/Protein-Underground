@@ -819,9 +819,9 @@ Six customers now live and hang out in Maple Heights (Bernard, Ingrid, Otis, Bib
 
 ## New: the Ministry's films on the street screens
 
-The Ministry TV on the square and the four billboards now show short films, with slogans in between. Minister Thyme presents four of them (Gary and his one scoop, the truth about exercise, a fair taste test, and how to spot a growing neighbour). The other two sell oat milk and tofu.
+The Ministry TV on the square and the four billboards now show short films, with slogans in between. There are twelve. Minister Thyme presents eight of them, among them Gary and his one scoop, the interrogation of an egg, jobs for dumbbells and the weather. The other four sell oat milk, tofu, lentil loaf and Captain Chickpea.
 
-- All the screens show the same film at the same time, for every player. The sound comes from the nearest screen and follows the **Voices** slider.
+- All the screens show the same film at the same time, for every player. Every film is shown once before any comes back, in a new order each round and each game. The sound comes from the nearest screen and follows the **Voices** slider.
 - Paste a crew poster over a billboard and its film is gone until the painters come.
 
 ![Ministry TV](images/propaganda-tv.png)

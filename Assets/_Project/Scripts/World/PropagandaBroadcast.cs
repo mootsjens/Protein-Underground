@@ -10,7 +10,7 @@ using UnityEngine.Video;
 namespace ProteinUnderground.World
 {
     /// <summary>
-    /// Ministry TV on air: plays the films in Resources/Propaganda, in name order, on every <see cref="PropagandaDisplay"/> at once.
+    /// Ministry TV on air: plays the films in Resources/Propaganda, shuffled, on every <see cref="PropagandaDisplay"/> at once.
     /// One player and one texture feed all the screens, and the sound comes from the screen nearest to you. The timing follows the
     /// network clock (<see cref="BroadcastSchedule"/>), so co-op players watch together. Presentation only. If a film can't play on
     /// this PC, the screens keep showing slogans.
@@ -30,6 +30,7 @@ namespace ProteinUnderground.World
 
         VideoClip[] m_Films;
         double[] m_Lengths;
+        BroadcastSchedule m_Schedule;
         VideoPlayer m_Player;
         AudioSource m_Sound;
         RenderTexture m_Picture;
@@ -158,7 +159,10 @@ namespace ProteinUnderground.World
             if (m_Broken || m_Nearest == null || network == null || !network.IsListening ||
                 GameState.Instance == null || !GameState.Instance.IsSpawned)
                 return BroadcastSchedule.Pause;
-            var slot = BroadcastSchedule.SlotAt(network.ServerTime.Time, m_Lengths, k_PauseSeconds);
+            var seed = GameState.Instance.ProgrammeSeed;
+            if (m_Schedule == null || m_Schedule.Seed != seed)
+                m_Schedule = new BroadcastSchedule(m_Lengths, k_PauseSeconds, seed);
+            var slot = m_Schedule.SlotAt(network.ServerTime.Time);
             if (slot.Film >= 0 && slot.Showing != m_Showing && m_Lengths[slot.Film] - slot.At < k_TooLateToJoin)
                 return BroadcastSchedule.Pause;
             return slot;
