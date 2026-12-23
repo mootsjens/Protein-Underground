@@ -1,3 +1,4 @@
+using ProteinUnderground.Player;
 using UnityEngine;
 
 namespace ProteinUnderground.World
@@ -11,9 +12,10 @@ namespace ProteinUnderground.World
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
 
         readonly Transform[] hips=new Transform[2], knees=new Transform[2], feet=new Transform[2];
-        Transform jacket, head, eyes, brow, sleeve, cuff, hand, freeArm;
+        Transform jacket, head, eyes, brow, sleeve, cuff, hand, freeArm, freeElbow;
         Vector3 previous;
-        float phase, stride, idle;
+        float phase, stride, idle, pace;
+        const float Thigh=41, Shin=44, LegScale=(Thigh+Shin)/76;
         bool placed;
 
         protected override void Sculpt()
@@ -22,7 +24,7 @@ namespace ProteinUnderground.World
             Suit();
             Portrait();
             Arms();
-            phase=stride=idle=0;
+            phase=stride=idle=pace=0;
             placed=false;
             Pose(0,0,0);
         }
@@ -172,7 +174,7 @@ namespace ProteinUnderground.World
                 else
                 {
                     freeArm=arm;
-                    elbow.localRotation=Quaternion.Euler(-14,0,0);
+                    freeElbow=elbow;
                     Joint("Relaxed hand",elbow,new(0,-34,0));
                 }
             }
@@ -186,34 +188,49 @@ namespace ProteinUnderground.World
             delta.y=0;
             float distance=placed && delta.sqrMagnitude<1 ? delta.magnitude : 0;
             placed=true;
-            stride=Mathf.MoveTowards(stride,Mathf.Clamp01(distance/Mathf.Max(.001f,Time.deltaTime)/1.3f),Time.deltaTime*8);
-            phase=Mathf.Repeat(phase+distance*Mathf.PI/.68f,Mathf.PI*2);
+            float dt=Time.deltaTime;
+            if(dt>0) pace=Mathf.Lerp(pace,distance/dt,1-Mathf.Exp(-18*dt));
+            stride=Mathf.MoveTowards(stride,Mathf.InverseLerp(.04f,.8f,pace),dt*8);
+            phase=stride==0 ? 0 : new Gait(pace/LegScale).Advance(phase,distance/LegScale);
             idle=stride>.15f ? 0 : idle+Time.deltaTime;
             float t=idle%5.6f;
             float inspect=Mathf.SmoothStep(0,1,(t-.56f)/.86f)*Mathf.SmoothStep(1,0,(t-3)/.85f);
             Pose(inspect,Mathf.Sin(Time.time*2),Mathf.Max(0,1-Mathf.Abs(Time.time%3.8f-1.6f)/.1f));
         }
 
+        // The angle between two sides of a triangle, opposite the third.
+        static float Corner(float a,float b,float opposite) =>
+            Mathf.Acos(Mathf.Clamp((a*a+b*b-opposite*opposite)/(2*a*b),-1,1));
+
         void Pose(float inspect,float breath,float blink)
         {
             float swing=Mathf.Sin(phase)*stride;
+            // The same gait as everyone else, scaled to his longer legs. He is sculpted in centimetres.
+            var gait=new Gait(pace/LegScale);
+            float drop=gait.HipDrop(phase)*stride*LegScale;
             for(int i=0;i<2;i++)
             {
                 int s=Sides[i];
-                float lift=Mathf.Max(0,s*Mathf.Cos(phase))*stride;
-                float thigh=-s*swing*21-lift*17;
-                float bend=lift*37;
+                var foot=gait.Step(phase,s);
+                float back=foot.Back*stride*LegScale*100, down=Thigh+Shin-(drop+foot.Lift*stride*LegScale)*100;
+                float reach=Mathf.Sqrt(back*back+down*down);
+                reach=Mathf.Lerp(reach,Gait.SoftLength(reach,Thigh+Shin),stride);
+                float thigh=(Mathf.Atan2(back,down)-Corner(Thigh,reach,Shin))*Mathf.Rad2Deg;
+                float bend=180-Corner(Thigh,Shin,reach)*Mathf.Rad2Deg;
                 hips[i].localRotation=Quaternion.Euler(thigh,0,0);
                 knees[i].localRotation=Quaternion.Euler(bend,0,0);
-                feet[i].localRotation=Quaternion.Euler(-thigh-bend,s*9,0);
+                // Long loafers: less tilt keeps the toes out of the pavement.
+                feet[i].localRotation=Quaternion.Euler(-thigh-bend+foot.Pitch*.6f*stride,s*9,0);
             }
-            model.localPosition=Vector3.down*(.056f*swing*swing);
+            model.localPosition=Vector3.down*drop;
+            jacket.localRotation=Quaternion.Euler(0,-4*swing,0);
             jacket.localScale=new(1,1+breath*.0024f,1);
             head.localRotation=Quaternion.Euler(-5+inspect*10+breath,-8*inspect,4-10*inspect);
             eyes.localScale=new(1,1-.94f*blink,1);
             brow.localPosition=Vector3.up*(inspect*.9f+breath*.24f);
-            freeArm.localRotation=Quaternion.Euler(8-22*swing,0,-6);
-            sleeve.localRotation=Quaternion.Euler(-10-65*inspect+6*swing,0,5);
+            freeArm.localRotation=Quaternion.Euler(4+18*swing,0,-6);
+            freeElbow.localRotation=Quaternion.Euler(-15+9*Mathf.Sin(phase-.4f)*stride,0,0);
+            sleeve.localRotation=Quaternion.Euler(-10-65*inspect-6*swing,0,5);
             cuff.localRotation=Quaternion.Euler(-103+7*inspect,0,-9*inspect);
             hand.rotation=transform.rotation*Quaternion.Euler(0,0,8+17*inspect);
         }
