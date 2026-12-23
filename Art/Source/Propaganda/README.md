@@ -1,6 +1,6 @@
 # Ministry TV films
 
-The twelve films in `Assets/_Project/Resources/Propaganda` are made by the scripts here, so a line or a joke can be changed and
+The thirteen films in `Assets/_Project/Resources/Propaganda` are made by the scripts here, so a line or a joke can be changed and
 the film built again.
 
 - `narrate.py`: the script. Every spoken line and its caption, read by [flite](http://www.festvox.org/flite/) (`apt install flite`).

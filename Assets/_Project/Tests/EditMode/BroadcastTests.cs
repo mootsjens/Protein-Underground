@@ -83,7 +83,7 @@ namespace ProteinUnderground.Tests
         public void TheFilms_AreInTheGame_TwoToOne_WithOneMonoTrack()
         {
             var films = Resources.LoadAll<VideoClip>("Propaganda");
-            Assert.That(films.Length, Is.EqualTo(12));
+            Assert.That(films.Length, Is.EqualTo(13));
             foreach (var film in films)
             {
                 Assert.That(film.length, Is.InRange(10d, 30d), film.name);

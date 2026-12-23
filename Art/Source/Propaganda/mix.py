@@ -57,7 +57,7 @@ for cid,c in tl.items():
     if cid=='tofu': pads(mus,1.4,end)
     elif cid=='egg': noir(mus,1.6,end)
     elif cid in('oat','lentil','chickpea'): waltz(mus,1.6,end)
-    else: march(mus,1.6,end,cid in('neighbour','gary','mirror'))
+    else: march(mus,1.6,end,cid in('neighbour','gary','mirror','porridge'))
     for q in(1.5,end): add(fx,lp(noise(.35,9),3000),q-.2,.35)
     # end card: two stomps and a flourish
     for k,(q,m) in enumerate(((end+.12,(48,60,64)),(end+.5,(43,59,67)),(end+.95,(48,64,72)))): [add(fx,tone(x,1.6 if k==2 else .35,'brass',1.6 if k==2 else 3),q,.11) for x in m]; add(fx,sweep(120,45,.25,12),q,.5)
@@ -85,6 +85,14 @@ for cid,c in tl.items():
         for i in range(8): add(fx,sweep(2300,1900,.03,60),L[3]['s']-.4+i*.17,.25)
         for i in range(5): add(fx,noise(.05,90),L[3]['s']+1.1+i*(L[3]['e']-L[3]['s']-1)/5,.35)
         honk(fx,L[4]['s']-.9,.14)
+    if cid=='porridge':
+        pop(fx,L[0]['s']+1); pop(fx,L[0]['s']+2.6)
+        for i in range(9): add(fx,sweep(210+(i*37%90),80,.13,14),L[1]['s']+.7+i*.27,.3)
+        add(fx,sweep(260,820,.4,1.5),L[2]['s']+.7,.15); add(fx,sweep(130,50,.25,10),L[2]['s']+1.45,.5); add(fx,noise(.14,26),L[2]['s']+1.9,.35)
+        q=L[2]['s']+2; nn=int((L[4]['e']+.5-q)*SR); w=lp(rng.standard_normal(nn),700)*np.linspace(.15,1,nn); w+=(rng.random(nn)>.9994)*rng.uniform(1,4,nn); add(fx,w,q,.22)
+        for d in(1.35,1.6): pop(fx,L[3]['s']+d)
+        for i in range(6): add(fx,tone(88 if i%2 else 93,.16,'brass',3),L[4]['s']+i*.4,.05)
+        nn=int(1.3*SR); add(fx,bp(rng.standard_normal(nn),900,6000)*np.minimum(1,np.linspace(4,0,nn)),L[4]['e']+.05,.3); ding(fx,L[5]['s']+.9,.14)
     if cid=='lentil':
         for q in(1.5,L[2]['s']-.25,L[3]['s']-.25): add(fx,noise(.16,18),q,.12); ding(fx,q+.1,.08)
         for i in range(3): pop(fx,L[1]['s']+i*(L[1]['e']-L[1]['s'])/3)
