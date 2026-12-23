@@ -527,7 +527,7 @@ namespace ProteinUnderground.Player
             var leg = m_Legs[index] = Pivot(m_Rig, "Leg", new(.064f * side, .847f, 0));
             Fit(leg, new(side * .024f, 0, 0));
             var knee = m_Knees[index] = Pivot(leg, "Knee", Vector3.down * Segment);
-            if (dressed) DressLeg(leg, knee, side, npc.Value.clothes, pants);
+            if (dressed) DressLeg(leg, knee, side, npc.Value.clothes, npc.Value.clothes == NpcAppearance.Outfit.MaxiDress ? m_Skin : pants);
             else Shape(leg, knee, "Cargo trousers", pants,
                 new(.045f, -.715f, .047f, maxW: 0.046f, maxD: 0.048f),
                 new(.046f, -.684f, .047f, maxW: 0.048f, maxD: 0.05f),
@@ -641,20 +641,20 @@ namespace ProteinUnderground.Player
             Shape(mouth, "Lip line", new Color(.19f,.095f,.065f), new(.001f, -.048f, .002f, -smile, -.008f),
                 new(.002f, -.029f, .003f, -.002f, .002f), new(.002f, 0, .003f, 0, .006f),
                 new(.002f, .029f, .003f, -.003f, .002f), new(.001f, .048f, .002f, -smile - .003f, -.008f));
-            BuildHair(npc.HasValue ? (int)npc.Value.hair : look[Feature.Hair], covered);
+            BuildHair(npc.HasValue ? (int)npc.Value.hair : look[Feature.Hair], covered, npc.HasValue && npc.Value.hat == NpcAppearance.Hat.Headband);
         }
 
-        void BuildHair(int style, bool covered)
+        void BuildHair(int style, bool covered, bool band)
         {
             if (style != 3)
             {
-                var scalp = style == (int)NpcAppearance.Hair.Mohawk ? Color.Lerp(m_Skin, Hair, .3f) : Hair; // shaved sides
+                var scalp = style == (int)NpcAppearance.Hair.Mohawk ? Color.Lerp(m_Skin, Shade(Hair, .5f), .62f) : Hair; // shaved sides
                 Oval(m_Head, "Hairline", scalp, new(0, .102f, -.02f), new(.25f, .153f, .232f));
                 Oval(m_Head, "Nape", scalp, new(0, .038f, -.059f), new(.227f, .221f, .146f));
                 for (var side = -1; side <= 1; side += 2)
                     Oval(m_Head, "Temple", scalp, new(.106f * side, .05f, .008f), new(.034f, .137f, .106f), side * -7);
             }
-            if (style > (int)NpcAppearance.Hair.Updo) HippieHair((NpcAppearance.Hair)style, covered);
+            if (style > (int)NpcAppearance.Hair.Updo) HippieHair((NpcAppearance.Hair)style, covered, band);
             else if (style > 3) FancyHair((NpcAppearance.Hair)style, covered);
             if (covered) return;
             if (style == 0)

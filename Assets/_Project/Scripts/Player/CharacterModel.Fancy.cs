@@ -126,7 +126,10 @@ namespace ProteinUnderground.Player
         }
 
         /// <summary>A skirt or coat tails from the hips down. Each half follows its own leg and the middle hangs between them.</summary>
-        void Skirt(string label, Color colour, Func<float, (float from, float to)> span, params Ring[] rings)
+        void Skirt(string label, Color colour, Func<float, (float from, float to)> span, params Ring[] rings) => NarrowSkirt(label, colour, span, .95f, rings);
+
+        /// <param name="between">How much of the width hangs between the legs. A narrow skirt needs less, or the knees come through.</param>
+        void NarrowSkirt(string label, Color colour, Func<float, (float from, float to)> span, float between, params Ring[] rings)
         {
             const int columns = 40;
             int rows = rings.Length, sheet = rows * columns;
@@ -148,7 +151,7 @@ namespace ProteinUnderground.Player
                 var p = points[i] = points[i + sheet] = At(r, c, 0);
                 float leg = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.89f, .74f, p.y));
                 float shin = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.53f, .41f, p.y));
-                float right = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.95f, .95f, p.x / rings[r].Width));
+                float right = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-between, between, p.x / rings[r].Width));
                 // Above the knee the hips share the load. Below it nothing hangs from the hips any more, so four bones are enough.
                 weights[i] = weights[i + sheet] = shin > 0
                     ? new BoneWeight
@@ -494,7 +497,7 @@ namespace ProteinUnderground.Player
                     if (chain) Pin("Medallion", Gold, 0, 1.175f, .025f, new(.054f, .054f, .016f));
                     break;
                 case Style.Neckwear.PeaceBeads:
-                    PeaceBeads();
+                    PeaceBeads(style.clothes);
                     break;
             }
         }

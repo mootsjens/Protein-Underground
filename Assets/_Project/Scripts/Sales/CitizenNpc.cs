@@ -164,7 +164,7 @@ namespace ProteinUnderground.Sales
         public string InteractionText => Indoors
             ? KnockText
             : Snitching
-            ? AlwaysSnitches ? $"Beg {OfferName} to delete that photo" : $"Talk {OfferName} out of posting that photo"
+            ? AlwaysSnitches ? $"Beg {OfferName} to delete that photo\n\"{SnitchRules.Outrage(m_CitizenIndex, false)}\"" : $"Talk {OfferName} out of posting that photo"
             : $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
 
         public void Interact()

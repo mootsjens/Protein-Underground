@@ -9,7 +9,7 @@ namespace ProteinUnderground.Player
     /// </summary>
     public sealed partial class CharacterModel
     {
-        const float Scrawny = .42f;
+        const float Scrawny = .65f;
 
         /// <summary>How far below no muscle at all: the body's growth simply runs backwards.</summary>
         float m_Thinness;
@@ -23,8 +23,21 @@ namespace ProteinUnderground.Player
             foreach (int s in Sides)
             {
                 Oval(m_Head, "Eye bag", Color.Lerp(m_Skin, Blush * .7f, .55f), new(s * .045f, -.02f, .101f), new(.046f, .013f, .014f), s * 6);
-                Oval(m_Head, "Hollow cheek", Color.Lerp(m_Skin, Blush * .8f, .4f), new(s * .074f, -.074f, .07f), new(.032f, .06f, .034f), s * 14);
+                // The arms shrink faster than the shoulders they hang from.
+                var arm = m_Arms[(s + 1) / 2];
+                m_Growth.Add(_ => arm.localPosition += Vector3.right * (s * .052f * m_Thinness));
             }
+            // Hollow cheeks: pull the face in below the cheekbones, and any beard with it.
+            foreach (Transform part in m_Head)
+            {
+                if (part.name is not ("Face" or "Full beard" or "Goatee" or "Moustache") || !part.TryGetComponent<MeshFilter>(out var filter)) continue;
+                var points = filter.sharedMesh.vertices;
+                for (int i = 0; i < points.Length; i++)
+                    if (points[i].y < 0) points[i].x *= 1 - .17f * Mathf.Exp(-Mathf.Pow((points[i].y + .085f) / .04f, 2));
+                filter.sharedMesh.vertices = points;
+                filter.sharedMesh.RecalculateNormals();
+            }
+            m_UpperBody.Find("Neck").localScale = new Vector3(.82f, 1, .74f); // or it shows through the shirt
             ApplyGrowth();
         }
 
@@ -45,6 +58,7 @@ namespace ProteinUnderground.Player
                 case Style.Outfit.Poncho:
                     var light = Color.Lerp(accent, Cream, .55f);
                     PonchoBand("Poncho", main, 0, 1, 0);
+                    PonchoBand("Lining", Shade(main, .7f), 0, 1, -.003f, true);
                     PonchoBand("Woven band", accent, .34f, .46f, .004f);
                     PonchoBand("Woven band", light, .5f, .56f, .004f);
                     PonchoBand("Woven band", accent, .74f, .88f, .004f);
@@ -69,10 +83,11 @@ namespace ProteinUnderground.Player
                     break;
                 case Style.Outfit.MaxiDress:
                     Drape("Rope belt", accent, .008f, .95f, .975f, AllRound, 30, 4);
-                    Skirt("Maxi skirt", main, AllRound, Hang(.09f), Hang(.28f), Hang(.47f), Hang(.66f), Hang(.82f), Hang(.955f));
-                    Skirt("Tier", accent, AllRound, Hang(.085f, .005f), Hang(.13f, .008f), Hang(.17f, .004f));
-                    Skirt("Tier", Color.Lerp(accent, Cream, .5f), AllRound, Hang(.33f, .004f), Hang(.36f, .007f), Hang(.39f, .004f));
-                    Skirt("Tier", accent, AllRound, Hang(.55f, .004f), Hang(.6f, .007f), Hang(.65f, .004f));
+                    NarrowSkirt("Maxi skirt", main, AllRound, .5f, Hang(.085f), Hang(.13f), Hang(.17f), Hang(.33f), Hang(.36f), Hang(.39f),
+                        Hang(.55f), Hang(.6f), Hang(.65f), Hang(.8f), Hang(.9f), Hang(.955f)); // every tier's rows, so they bend together
+                    NarrowSkirt("Tier", accent, AllRound, .5f, Hang(.085f, .005f), Hang(.13f, .008f), Hang(.17f, .004f));
+                    NarrowSkirt("Tier", Color.Lerp(accent, Cream, .5f), AllRound, .5f, Hang(.33f, .004f), Hang(.36f, .007f), Hang(.39f, .004f));
+                    NarrowSkirt("Tier", accent, AllRound, .5f, Hang(.55f, .004f), Hang(.6f, .007f), Hang(.65f, .004f));
                     break;
             }
         }
@@ -99,36 +114,36 @@ namespace ProteinUnderground.Player
         {
             float x = Mathf.Sin(phi), z = Mathf.Cos(phi);
             float inside = Mathf.Clamp01(1 - down);
-            float hem = .93f - .15f * Mathf.Pow(Mathf.Abs(z), 1.5f); // points at the front and back
+            float hem = 1.03f - .17f * Mathf.Pow(Mathf.Abs(z), 1.5f); // points at the front and back
             float grown = t * Mathf.Min(1, down * 8);
             float fold = .012f * down * Mathf.Cos(phi * 6);
-            float width = .07f + .215f * (1 - Mathf.Pow(inside, 7)) + .1f * grown + fold + offset;
-            float depth = .064f + .115f * (1 - Mathf.Pow(inside, 5)) + .045f * grown + fold + offset;
+            float width = .07f + .175f * (1 - Mathf.Pow(inside, 7)) + .1f * grown + fold + offset;
+            float depth = .064f + .118f * (1 - Mathf.Pow(inside, 5)) + .045f * grown + fold + offset;
             return new Vector3(x * width, Mathf.LerpUnclamped(1.352f, hem, down) + .02f * t * inside, z * depth);
         }
 
-        void PonchoBand(string label, Color colour, float top, float bottom, float offset)
+        void PonchoBand(string label, Color colour, float top, float bottom, float offset, bool inside = false)
         {
             int rows = Mathf.Max(3, Mathf.CeilToInt((bottom - top) * 18));
-            Cloth(m_UpperBody, label, colour, rows, 49, (r, c, t) => OnPoncho(Mathf.Lerp(bottom, top, r / (rows - 1f)), c * Tau / 48, offset, t));
+            Cloth(m_UpperBody, label, colour, rows, 49, (r, c, t) => OnPoncho(Mathf.Lerp(bottom, top, r / (rows - 1f)), (inside ? 48 - c : c) * Tau / 48, offset, t));
         }
 
         /// <summary>The maxi dress at a height, a little further out for the tiers.</summary>
         static Ring Hang(float y, float offset = 0)
         {
             float down = Mathf.InverseLerp(.955f, .09f, y);
-            float width = Mathf.Lerp(.133f, .222f, Mathf.Pow(down, .8f)) + offset;
-            float depth = Mathf.Lerp(.094f, .205f, Mathf.Pow(down, .8f)) + offset;
-            return new Ring(width, y, depth, maxW: width + .04f, maxD: depth + .035f);
+            float width = Mathf.Lerp(.14f, .205f, Mathf.Pow(down, .8f)) + offset;
+            float depth = Mathf.Lerp(.1f, .2f, Mathf.Pow(down, .8f)) + offset;
+            return new Ring(width, y, depth, maxW: width + .02f, maxD: depth + .02f);
         }
 
         // Straight to the knee, then a great deal of trouser. Offset outwards, so the two hems don't run into each other.
         void BellBottoms(Transform leg, Transform knee, int side, Color colour) =>
             Shape(leg, knee, "Bell-bottoms", colour,
                 new(.074f, -.745f, .112f, side * .022f, .01f, maxW: .076f, maxD: .114f), new(.071f, -.7f, .102f, side * .02f, .006f, maxW: .073f, maxD: .105f),
-                new(.061f, -.61f, .078f, side * .011f, maxW: .071f, maxD: .09f), new(.053f, -.52f, .06f, side * .004f, maxW: .073f, maxD: .082f),
-                new(.053f, -.45f, .057f, 0, -.004f, maxW: .076f, maxD: .081f), new(.053f, -.39f, .058f, 0, .004f, maxW: .068f, maxD: .074f),
-                new(.06f, -.285f, .066f, maxW: .09f, maxD: .096f), new(.067f, -.2f, .075f, maxW: .101f, maxD: .112f),
+                new(.061f, -.61f, .078f, side * .011f, maxW: .076f, maxD: .096f), new(.053f, -.52f, .06f, side * .004f, maxW: .083f, maxD: .092f),
+                new(.053f, -.45f, .057f, 0, -.004f, maxW: .083f, maxD: .09f), new(.053f, -.39f, .058f, 0, .004f, maxW: .08f, maxD: .086f),
+                new(.06f, -.285f, .066f, maxW: .1f, maxD: .108f), new(.067f, -.2f, .075f, maxW: .112f, maxD: .124f),
                 new(.073f, -.095f, .082f, maxW: .103f, maxD: .116f), new(.073f, -.008f, .081f, maxW: .094f, maxD: .106f),
                 new(.059f, .049f, .068f, maxW: .078f, maxD: .086f));
 
@@ -139,35 +154,75 @@ namespace ProteinUnderground.Player
                 new(.034f, .095f, .05f, 0, -.036f), new(.031f, .15f, .037f, 0, -.036f));
             for (int i = 0; i < 5; i++)
                 Oval(foot, "Toe", m_Skin, new((i - 2) * .018f, .036f, .1f - .006f * Mathf.Abs(i - 2)), new(.019f, .02f, .034f));
-            Oval(foot, "Strap", Suede, new(0, .046f, .045f), new(.1f, .036f, .034f));
-            Oval(foot, "Strap", Suede, new(0, .066f, -.005f), new(.092f, .04f, .03f));
+            Oval(foot, "Strap", Suede, new(0, .045f, .045f), new(.104f, .08f, .028f));
+            Oval(foot, "Strap", Suede, new(0, .06f, -.007f), new(.1f, .126f, .028f));
         }
 
         // ---------------------------------------------------------------- beads, flowers and tinted glasses
 
-        void PeaceBeads()
+        /// <summary>A point on a long string of beads round the neck: 0 is the pendant, half a turn the nape. Lies on whatever they wear.</summary>
+        Vector3 OnString(Style.Outfit clothes, float phi, float t)
         {
-            for (int i = 0; i < 28; i++)
+            bool poncho = clothes == Style.Outfit.Poncho;
+            float low = Mathf.Pow(.5f + .5f * Mathf.Cos(phi), 3);
+            float at = poncho ? Mathf.Lerp(.09f, .36f, low) : 1.334f - .17f * low;
+            Vector3 Surface(float angle, float offset) => poncho ? OnPoncho(at, angle, offset, t) : OnTorso(angle, at, offset, t);
+            float half = Surface(Mathf.PI / 2, 0).x;
+            float angle = Mathf.Asin(Mathf.Clamp(Mathf.Sin(phi) * Mathf.Min(.084f, half) / half, -1, 1));
+            return Surface(Mathf.Cos(phi) < 0 ? Mathf.PI - angle : angle, clothes == Style.Outfit.FringeVest ? .017f : .009f);
+        }
+
+        void PeaceBeads(Style.Outfit clothes)
+        {
+            const int beads = 30;
+            for (int i = 1; i < beads; i++)
             {
-                float phi = i * Tau / 28;
-                float y = 1.349f - .16f * Mathf.Pow(.5f + .5f * Mathf.Cos(phi), 5);
-                Pin("Bead", i % 3 == 0 ? Petals[i % Petals.Length] : WoodBrown, phi, y, .024f, Vector3.one * .021f);
+                float phi = i * Tau / beads;
+                var bead = Oval(m_UpperBody, "Bead", i % 3 == 0 ? Petals[i / 3 % Petals.Length] : WoodBrown, OnString(clothes, phi, 0), Vector3.one * .02f);
+                m_Growth.Add(t => bead.localPosition = OnString(clothes, phi, t));
             }
-            Pin("Peace sign", Gold, 0, 1.155f, .026f, new(.07f, .07f, .012f));
-            Pin("Peace sign", Ink, 0, 1.155f, .032f, new(.008f, .06f, .006f));
-            foreach (int s in Sides) Pin("Peace sign", Ink, s * .085f, 1.143f, .031f, new(.008f, .036f, .006f), s * 45);
+            var pendant = Pivot(m_UpperBody, "Peace sign", OnString(clothes, 0, 0));
+            m_Growth.Add(t => pendant.localPosition = OnString(clothes, 0, t));
+            Oval(pendant, "Medallion", Gold, new(0, -.032f, 0), new(.07f, .07f, .014f));
+            Oval(pendant, "Peace sign", Ink, new(0, -.032f, .006f), new(.008f, .06f, .006f));
+            foreach (int s in Sides) Oval(pendant, "Peace sign", Ink, new(s * .011f, -.044f, .006f), new(.008f, .036f, .006f), s * 45);
         }
 
         void FlowerCrown()
         {
-            for (int i = 0; i < 12; i++)
+            const int flowers = 10;
+            for (int i = 0; i < flowers; i++)
             {
-                float turn = i * Tau / 12;
-                var at = new Vector3(Mathf.Sin(turn) * .127f, .102f, -.006f + Mathf.Cos(turn) * .126f);
-                Oval(m_Head, "Leaf", new Color(.3f, .6f, .24f), at + Vector3.down * .012f, new(.05f, .022f, .05f));
-                Oval(m_Head, "Flower", Petals[i % Petals.Length], at, new(.052f, .044f, .052f));
-                Oval(m_Head, "Flower heart", i % Petals.Length == 1 ? WoodBrown : Gold, at + new Vector3(Mathf.Sin(turn), .25f, Mathf.Cos(turn)) * .023f, Vector3.one * .018f);
+                float turn = i * Tau / flowers;
+                var outwards = new Vector3(Mathf.Sin(turn), .3f, Mathf.Cos(turn)).normalized;
+                var at = new Vector3(Mathf.Sin(turn) * .132f, .098f, -.008f + Mathf.Cos(turn) * .13f);
+                Blossom(m_Head, Petals[i % Petals.Length], at, Quaternion.LookRotation(outwards), i % 2 == 0 ? .043f : .035f);
+                Oval(m_Head, "Flower heart", i % Petals.Length == 1 ? WoodBrown : Gold, at + outwards * .009f, Vector3.one * .021f);
+                turn += Tau / flowers / 2;
+                Oval(m_Head, "Leaf", new Color(.3f, .6f, .24f), new(Mathf.Sin(turn) * .128f, .092f, -.008f + Mathf.Cos(turn) * .126f), new(.04f, .024f, .04f));
             }
+        }
+
+        /// <summary>Five round petals in one piece, facing its own +Z.</summary>
+        void Blossom(Transform parent, Color colour, Vector3 at, Quaternion facing, float size)
+        {
+            const int edge = 40;
+            var points = new Vector3[edge * 2 + 2];
+            var faces = new System.Collections.Generic.List<int>();
+            points[edge * 2] = new(0, 0, size * .12f);
+            points[edge * 2 + 1] = new(0, 0, -size * .2f);
+            for (int i = 0; i < edge; i++)
+            {
+                float turn = i * Tau / edge;
+                var rim = new Vector3(Mathf.Cos(turn), Mathf.Sin(turn)) * (size * (.5f + .5f * Mathf.Sqrt(Mathf.Abs(Mathf.Cos(turn * 2.5f)))));
+                points[i] = rim * .6f + Vector3.forward * (size * .2f);
+                points[edge + i] = rim;
+                int next = (i + 1) % edge;
+                faces.AddRange(new[] { edge * 2, i, next, i, edge + i, edge + next, i, edge + next, next, edge * 2 + 1, edge + next, edge + i });
+            }
+            var flower = CreatePart(parent, "Flower", colour, points, faces);
+            flower.localPosition = at;
+            flower.localRotation = facing;
         }
 
         void TeaShades(Color tint)
@@ -187,7 +242,7 @@ namespace ProteinUnderground.Player
 
         // ---------------------------------------------------------------- hair
 
-        void HippieHair(Style.Hair style, bool covered)
+        void HippieHair(Style.Hair style, bool covered, bool band)
         {
             switch (style)
             {
@@ -207,8 +262,8 @@ namespace ProteinUnderground.Player
                     if (covered) break;
                     for (int i = -3; i <= 3; i++)
                     {
-                        var strand = Oval(m_Head, "Dreadlock", Shade(Hair, .9f + .12f * (Mathf.Abs(i) % 2)), new(i * .032f, .165f - .005f * i * i, -.012f), new(.036f, .04f, .22f));
-                        strand.localRotation = Quaternion.Euler(-5, i * 4, 0);
+                        var strand = Oval(m_Head, "Dreadlock", Shade(Hair, .9f + .12f * (Mathf.Abs(i) % 2)), new(i * .032f, .165f - .005f * i * i, -.012f), new(.036f, .04f, .19f));
+                        strand.localRotation = Quaternion.Euler(-2, i * 4, 0);
                     }
                     break;
                 case Style.Hair.Mohawk:
@@ -235,10 +290,27 @@ namespace ProteinUnderground.Player
                     }
                     break;
                 case Style.Hair.Curtains:
-                    Tresses("Long hair", .94f, (-.36f, .108f, .05f, -.1f, 1.62f), (-.3f, .122f, .064f, -.094f, 1.55f), (-.2f, .134f, .092f, -.066f, 1.36f), (-.1f, .138f, .12f, -.036f, 1.16f),
-                        (-.02f, .134f, .13f, -.02f, 1.08f), (.05f, .138f, .135f, -.014f, 1), (.11f, .124f, .122f, -.01f, .7f), (.16f, .074f, .074f, -.01f, .16f), (.178f, .004f, .004f, -.01f, 0));
-                    // The old colour is still growing out, or the new one ran out.
-                    Tresses("Dipped ends", 1.5f, (-.385f, .1f, .044f, -.102f, 1.66f), (-.36f, .113f, .055f, -.1f, 1.6f), (-.3f, .127f, .069f, -.094f, 1.53f), (-.245f, .13f, .08f, -.081f, 1.45f));
+                    Tresses("Crown", .94f, (.045f, .132f, .128f, -.006f, 1.02f), (.075f, .127f, .124f, -.004f, .95f), (.11f, .123f, .121f, -.004f, .7f),
+                        (.16f, .074f, .074f, -.006f, .16f), (.178f, .004f, .004f, -.006f, 0));
+                    // Long, wavy and never cut. The ends are still an older colour.
+                    const int strands = 17;
+                    var ends = Color.Lerp(Hair, Petals[1], .55f);
+                    for (int i = 0; i < strands; i++)
+                    {
+                        float phi = Mathf.Lerp(1.02f, Tau - 1.02f, i / (strands - 1f));
+                        float tip = -.36f - .03f * (i * 2 % 3), dip = -.24f - .022f * (i * 5 % 4);
+                        Ring Along(float y, float reach, float thick)
+                        {
+                            float turn = phi + .07f * Mathf.Sin(y * 34 + i * 1.9f) * Mathf.InverseLerp(.05f, -.12f, y);
+                            return new(thick, y, thick * .8f, Mathf.Sin(turn) * reach, -.01f + Mathf.Cos(turn) * reach);
+                        }
+                        var lockRings = new System.Collections.Generic.List<Ring> { Along(dip, .139f, .027f), Along(-.2f, .143f, .029f), Along(-.15f, .143f, .029f),
+                            Along(-.1f, .142f, .029f), Along(-.05f, .139f, .029f), Along(0, .135f, .028f), Along(.04f, .126f, .026f) };
+                        if (band || covered) lockRings.Add(Along(.068f, .114f, .02f)); // tucked under it
+                        else lockRings.AddRange(new[] { Along(.08f, .118f, .026f), Along(.12f, .097f, .025f), Along(.155f, .06f, .022f), Along(.178f, .02f, .008f) });
+                        Shape(m_Head, "Long lock", Shade(Hair, .88f + .1f * (i * 2 % 3)), lockRings.ToArray());
+                        Shape(m_Head, "Dipped end", Shade(ends, .9f + .08f * (i * 2 % 3)), Along(tip, .128f, .003f), Along(tip + .025f, .131f, .015f), Along(-.315f, .135f, .023f), Along(dip + .004f, .139f, .0285f));
+                    }
                     break;
             }
         }

@@ -16,7 +16,7 @@ namespace ProteinUnderground.Editor
     {
         static readonly (string name, int colour, TownArea area, float x, float z)[] k_Believers =
         {
-            ("Sage Moonbeam", 0x2F7BFF, TownArea.Burrows, -22, 14),
+            ("Sage Moonbeam", 0x2F7BFF, TownArea.Burrows, -22, 21),
             ("River Quinoa", 0x35D04A, TownArea.Burrows, 20, -16),
             ("Kale Rainwater", 0xE0202E, TownArea.Burrows, 32, 28),
             ("Willow Chard", 0xFF4FC0, TownArea.Burrows, -34, -28),
