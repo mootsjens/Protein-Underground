@@ -98,6 +98,8 @@ namespace ProteinUnderground.Sales
         public StrangerVisit Visit => m_Visit.Value;
         public StrangerPhase Phase => m_Phase.Value;
         public bool Talkable => IsSpawned && Phase is StrangerPhase.Coming or StrangerPhase.Waiting;
+        /// <summary>The trap has just closed on this player; the chase starts in a moment.</summary>
+        public bool Closing(ulong client) => IsSpawned && Phase == StrangerPhase.Gotcha && Visit.Player == client;
 
         /// <summary>The player who asked for something, with the host's answer and the money.</summary>
         public static event Action<StrangerReply, int> Replied;
@@ -106,6 +108,13 @@ namespace ProteinUnderground.Sales
         {
             m_Agent = GetComponent<NavMeshAgent>();
             m_Body = GetComponent<ModularNpc>();
+        }
+
+        // Behind the main menu there is nobody on the street either.
+        void Start()
+        {
+            if (!IsSpawned)
+                Show(false, true);
         }
 
         public override void OnNetworkSpawn()
@@ -125,6 +134,7 @@ namespace ProteinUnderground.Sales
         {
             m_Visit.OnValueChanged -= OnVisitChanged;
             m_Phase.OnValueChanged -= OnPhaseChanged;
+            Show(false);
             if (Instance == this)
                 Instance = null;
         }
@@ -587,7 +597,9 @@ namespace ProteinUnderground.Sales
                 m_Agent.SetDestination(hit.position);
         }
 
-        static bool ServerWorthAskingStill(PlayerHeat player) => player != null && player.IsSpawned && !player.IsBusy && !player.IsHidden;
+        // At home nobody can be arrested, so nobody follows you in there either.
+        static bool ServerWorthAskingStill(PlayerHeat player) => player != null && player.IsSpawned && !player.IsBusy && !player.IsHidden
+            && !(DayDirector.Instance != null && DayDirector.Instance.IsSafe(player.transform.position));
 
         void ServerWait(PlayerHeat player)
         {

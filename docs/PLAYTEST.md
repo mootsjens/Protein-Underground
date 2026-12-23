@@ -164,7 +164,14 @@ Press **E** to talk. The panel sits on the left so you can look them over: a mou
 | **"You're a cop!"** | they're insulted and make a scene: no sale, 4 heat | he runs, drops half the price in cash, your heat goes down by 10 and your reputation goes up |
 | **Not today** | they leave | he leaves |
 
+![Talking to a stranger whose moustache is coming off](images/undercover-talk.png)
+![A fake moustache, a police radio and police boots](images/undercover-clues.png)
+![The trap closes: two seconds to run](images/undercover-gotcha.png)
+![The same face, now in uniform](images/undercover-chase.png)
+
 In co-op a friend can talk to the stranger too, and gets two questions of their own.
+
+Nobody follows you home: strangers who are still looking for you give up when you go inside. Quitting the game while an officer is shouting GOTCHA counts as being caught.
 
 To try it straight away in the editor or a development build: carry something banned, stand in the street, press **F9** and choose **Undercover cop** or **Real stranger**.
 

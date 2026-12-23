@@ -563,6 +563,9 @@ namespace ProteinUnderground.Days
 
         static bool IsChased(ulong clientId)
         {
+            // An undercover officer who is still shouting GOTCHA is after them too.
+            if (StrangerNpc.Instance != null && StrangerNpc.Instance.Closing(clientId))
+                return true;
             foreach (var officer in OfficerNpc.All)
             {
                 if (officer != null && officer.Pursuing(clientId))
@@ -573,6 +576,8 @@ namespace ProteinUnderground.Days
 
         static bool AnyoneChased()
         {
+            if (StrangerNpc.Instance != null && StrangerNpc.Instance.Phase == StrangerPhase.Gotcha)
+                return true;
             foreach (var officer in OfficerNpc.All)
             {
                 if (officer != null && officer.Mode == OfficerMode.Chase)

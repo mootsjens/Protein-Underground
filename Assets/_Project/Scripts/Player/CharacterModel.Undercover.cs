@@ -44,11 +44,16 @@ namespace ProteinUnderground.Player
                 Shape(knee, "Boot shaft", Ink,
                     new(.066f, ground + .07f, .072f, 0, .004f), new(.071f, ground + .16f, .077f),
                     new(.086f, ground + .27f, .092f), new(.09f, ground + .285f, .096f), new(.087f, ground + .295f, .093f));
-            foreach (var ankle in m_Ankles)
+            for (int i = 0; i < 2; i++)
             {
-                const float sole = 2 * Segment - .847f;
-                Oval(ankle, "Boot", Ink, new(0, sole + .062f, .03f), new(.15f, .13f, .275f));
-                Oval(ankle, "Toecap", new Color(.27f, .26f, .33f), new(0, sole + .07f, .118f), new(.118f, .098f, .092f));
+                // Over the trainer, sole and laces included, and turned out like it.
+                var boot = Pivot(m_Ankles[i], "Police boot", new(0, 2 * Segment - .847f, .027f));
+                boot.localRotation = Quaternion.Euler(0, (2 * i - 1) * 7, 0);
+                Shape(boot, "Boot sole", new Color(.1f, .1f, .13f), new(.067f, -.002f, .127f), new(.074f, .01f, .136f),
+                    new(.075f, .038f, .137f), new(.069f, .048f, .13f));
+                Shape(boot, "Boot", Ink, new(.069f, .04f, .13f), new(.07f, .07f, .127f), new(.067f, .1f, .109f, 0, -.01f),
+                    new(.067f, .13f, .092f, 0, -.026f), new(.069f, .175f, .078f, 0, -.026f));
+                Oval(boot, "Toecap", new Color(.27f, .26f, .33f), new(0, .068f, .085f), new(.128f, .092f, .112f));
             }
         }
 

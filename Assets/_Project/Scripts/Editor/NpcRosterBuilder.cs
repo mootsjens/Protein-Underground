@@ -129,6 +129,11 @@ namespace ProteinUnderground.Editor
                     Style(40,Skin.Peach,Hair.SideSweep,Auburn,Eyes.Suspicious,Outfit.Tee,0x325779,Beard.FullBeard,Hat.Officer);
                     npc.appearance.badge=A.Badge.Star;
                     break;
+                // Undercover. He takes over the stranger's face (OfficerNpc.WearFace); this is who he is at the station.
+                case "Officer_Sprout":
+                    Style(36,Skin.Tan,Hair.Curls,Auburn,Eyes.RaisedBrow,Outfit.Tee,0x325779,hat:Hat.Officer);
+                    npc.appearance.badge=A.Badge.Star;
+                    break;
                 default:
                     bool senior = npc.name=="Sergeant_Lentil";
                     bool raid = npc.name.StartsWith("RaidOfficer_");

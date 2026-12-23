@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.Player;
@@ -83,6 +84,10 @@ namespace ProteinUnderground.UI
             button.AddToClassList("offer-cancel");
             if (secondary)
                 button.AddToClassList("game-button--secondary");
+            // One line of three, level and apart.
+            button.style.fontSize = 19f;
+            button.style.marginTop = 10f;
+            button.style.marginLeft = parent.childCount > 0 ? 8f : 0f;
             parent.Add(button);
             return button;
         }
@@ -111,7 +116,7 @@ namespace ProteinUnderground.UI
             stranger.RequestTalk();
             m_Panel.RemoveFromClassList(k_Hidden);
             Rebuild();
-            m_Sell.schedule.Execute(() => m_Questions[0].Focus()).StartingIn(20);
+            m_Sell.schedule.Execute(() => (m_Questions.Children().FirstOrDefault(q => q.focusable && q.enabledSelf) ?? m_Sell).Focus()).StartingIn(20);
         }
 
         void Rebuild()
@@ -132,7 +137,13 @@ namespace ProteinUnderground.UI
                 var button = new Button(() => Ask(question)) { text = UndercoverLines.Questions[q] };
                 button.AddToClassList("offer-choice");
                 button.EnableInClassList("offer-choice--on", asked);
-                button.SetEnabled(!asked && left > 0);
+                // Asked is not greyed out: that is green on green, and nobody could read it.
+                button.SetEnabled(asked || left > 0);
+                if (asked)
+                {
+                    button.focusable = false;
+                    button.pickingMode = PickingMode.Ignore;
+                }
                 m_Questions.Add(button);
             }
         }
