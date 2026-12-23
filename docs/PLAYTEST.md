@@ -819,13 +819,16 @@ Six customers now live and hang out in Maple Heights (Bernard, Ingrid, Otis, Bib
 
 ## New: the Ministry's films on the street screens
 
-The Ministry TV on the square and the four billboards now show short films, with slogans in between. Minister Thyme presents four of them (Gary and his one scoop, the truth about exercise, a fair taste test, and how to spot a growing neighbour). The other two sell oat milk and tofu.
+The Ministry TV on the square and the four billboards now show short films, with slogans in between. There are thirteen. Minister Thyme presents nine of them, among them Gary and his one scoop, the interrogation of an egg, the weather, and why porridge in a duvet does not go in the oven. The other four sell oat milk, tofu, lentil loaf and Captain Chickpea.
 
-- All the screens show the same film at the same time, for every player. The sound comes from the nearest screen and follows the **Voices** slider.
+- All the screens show the same film at the same time, for every player. Every film is shown once before any comes back, in a new order each round and each game. The sound comes from the nearest screen and follows the **Voices** slider.
 - Paste a crew poster over a billboard and its film is gone until the painters come.
 
 ![Ministry TV](images/propaganda-tv.png)
 ![A billboard with a film](images/propaganda-billboard.png)
+![The egg interrogation on a billboard](images/propaganda-egg.png)
+![The weather on Ministry TV](images/propaganda-weather.png)
+![The porridge film on Ministry TV](images/propaganda-porridge.png)
 
 **Please tell us:** which film made you stop and watch? After an hour, were they still funny, or did you want them quieter or less often?
 

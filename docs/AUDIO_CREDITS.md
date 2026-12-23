@@ -34,7 +34,7 @@ Every sound in Protein Underground 0.1.23-greybox was **synthesised by the proje
 
 ## Ministry films
 
-The six films in `Assets/_Project/Resources/Propaganda/*.mp4` were drawn, scored and mixed by the scripts in `Art/Source/Propaganda`. Music and effects are synthesised by `mix.py` (project-owned). They follow the Voices slider directly, not through the mixer: in Unity 6000.6 a VideoPlayer's sound goes silent on a source with a mixer group.
+The thirteen films in `Assets/_Project/Resources/Propaganda/*.mp4` were drawn, scored and mixed by the scripts in `Art/Source/Propaganda`. Music and effects are synthesised by `mix.py` (project-owned). They follow the Voices slider directly, not through the mixer: in Unity 6000.6 a VideoPlayer's sound goes silent on a source with a mixer group.
 
 - **Narration:** synthetic speech from [CMU Flite](http://www.festvox.org/flite/) 2.2, voices `rms` (Minister Thyme) and `slt` (the announcer). Flite has a permissive, BSD-style licence that allows commercial use. No real person was recorded for this project.
 - **Lettering in the pictures:** Bowlby One and Barlow Condensed, both SIL Open Font License 1.1.

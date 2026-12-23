@@ -9,9 +9,17 @@ namespace ProteinUnderground.Tests
     /// <summary>The Ministry's films on the street screens.</summary>
     public class BroadcastTests
     {
-        static readonly double[] s_Lengths = { 20, 10 }; // with pauses of 5: 5-25 the first film, 30-40 the second, then again
+        // Two films keep their order. With pauses of 5: 5-25 the first film, 30-40 the second, then again.
+        static readonly double[] s_Lengths = { 20, 10 };
 
-        static BroadcastSchedule.Slot At(double now) => BroadcastSchedule.SlotAt(now, s_Lengths, 5);
+        static BroadcastSchedule.Slot At(double now) => new BroadcastSchedule(s_Lengths, 5, 1).SlotAt(now);
+
+        /// <summary>What is shown, film by film: twelve films of 10 seconds with pauses of 5.</summary>
+        static int[] Shown(int seed, int count)
+        {
+            var schedule = new BroadcastSchedule(Enumerable.Repeat(10d, 12).ToArray(), 5, seed);
+            return Enumerable.Range(0, count).Select(i => schedule.SlotAt(i * 15 + 6).Film).ToArray();
+        }
 
         [Test]
         public void Films_AlternateWithPauses()
@@ -35,18 +43,47 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void EveryRound_ShowsEachFilmOnce_InANewOrder()
+        {
+            var shown = Shown(77, 36);
+            for (var round = 0; round < 3; round++)
+                Assert.That(shown.Skip(round * 12).Take(12).OrderBy(f => f), Is.EqualTo(Enumerable.Range(0, 12)));
+            Assert.That(shown.Take(12), Is.Not.EqualTo(shown.Skip(12).Take(12)));
+            Assert.That(Shown(78, 12), Is.Not.EqualTo(shown.Take(12)));
+        }
+
+        [Test]
+        public void NoFilm_IsShownTwiceInARow()
+        {
+            for (var seed = 1; seed <= 40; seed++)
+            {
+                var shown = Shown(seed, 240);
+                for (var i = 1; i < shown.Length; i++)
+                    Assert.That(shown[i], Is.Not.EqualTo(shown[i - 1]), $"seed {seed}, film {i}");
+            }
+        }
+
+        [Test]
+        public void JoiningLate_SeesTheSameFilm()
+        {
+            var shown = Shown(5, 60);
+            var late = new BroadcastSchedule(Enumerable.Repeat(10d, 12).ToArray(), 5, 5);
+            Assert.That(late.SlotAt(50 * 15 + 6).Film, Is.EqualTo(shown[50]));
+        }
+
+        [Test]
         public void NothingToShow_IsAPause()
         {
-            Assert.That(BroadcastSchedule.SlotAt(10, new double[0], 5).Film, Is.EqualTo(-1));
-            Assert.That(BroadcastSchedule.SlotAt(10, null, 5).Film, Is.EqualTo(-1));
-            Assert.That(BroadcastSchedule.SlotAt(-1, s_Lengths, 5).Film, Is.EqualTo(-1));
+            Assert.That(new BroadcastSchedule(new double[0], 5, 1).SlotAt(10).Film, Is.EqualTo(-1));
+            Assert.That(new BroadcastSchedule(null, 5, 1).SlotAt(10).Film, Is.EqualTo(-1));
+            Assert.That(At(-1).Film, Is.EqualTo(-1));
         }
 
         [Test]
         public void TheFilms_AreInTheGame_TwoToOne_WithOneMonoTrack()
         {
             var films = Resources.LoadAll<VideoClip>("Propaganda");
-            Assert.That(films.Length, Is.EqualTo(6));
+            Assert.That(films.Length, Is.EqualTo(13));
             foreach (var film in films)
             {
                 Assert.That(film.length, Is.InRange(10d, 30d), film.name);

@@ -19,6 +19,7 @@ namespace ProteinUnderground.Economy
         readonly NetworkVariable<double> m_AnchorServerTime = new NetworkVariable<double>();
         readonly NetworkVariable<int> m_Cash = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_Clean = new NetworkVariable<int>();
+        readonly NetworkVariable<int> m_ProgrammeSeed = new NetworkVariable<int>();
 
         public static GameState Instance { get; private set; }
 
@@ -29,6 +30,8 @@ namespace ProteinUnderground.Economy
         /// <summary>Clean NutriPay money: what legal shops, property, licences and the Ministry take.</summary>
         public int Clean => m_Clean.Value;
         public int Total => m_Cash.Value + m_Clean.Value;
+        /// <summary>Drawn when the host starts: the order of the Ministry's films this game.</summary>
+        public int ProgrammeSeed => m_ProgrammeSeed.Value;
         public float CashSurcharge => m_Settings != null ? m_Settings.CashSurcharge : 0.5f;
         /// <summary>The most the crew can pay at a legal shop: clean money, and cash after the surcharge.</summary>
         public int LegalPower => MoneyRules.LegalPower(Clean, Cash, CashSurcharge);
@@ -64,6 +67,7 @@ namespace ProteinUnderground.Economy
             {
                 m_AnchorDays.Value = m_Settings != null ? m_Settings.StartGameTime : 7.0 / 24.0;
                 m_AnchorServerTime.Value = NetworkManager.ServerTime.Time;
+                m_ProgrammeSeed.Value = UnityEngine.Random.Range(1, int.MaxValue);
                 m_Cash.Value = m_Settings != null ? m_Settings.StartingCash : 100;
                 m_Clean.Value = m_Settings != null ? m_Settings.StartingClean : 0;
             }
