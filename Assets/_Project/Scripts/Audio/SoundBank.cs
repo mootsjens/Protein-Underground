@@ -30,6 +30,7 @@ namespace ProteinUnderground.Audio
         Knock, // 21: SoundBank.asset points this at Knock.wav
         Doorbell, // no bank entry: GameAudio synthesises the chime
         Shutter, // a phone camera; synthesised too
+        RadioCrackle, // a police radio in the wrong coat; synthesised too
     }
 
     /// <summary>The mixer group (and volume slider) a sound belongs to. Master is above all four.</summary>
@@ -84,6 +85,7 @@ namespace ProteinUnderground.Audio
             {
                 case SoundId.MusicLoop: e.Bus = AudioBus.Music; e.Volume = 0.35f; e.PitchJitter = 0f; break;
                 case SoundId.Shutter: e.Volume = 0.8f; e.PitchJitter = 0.04f; break;
+                case SoundId.RadioCrackle: e.Volume = 0.55f; e.MinInterval = 1f; break;
                 case SoundId.UiClick: e.Bus = AudioBus.Ui; e.Volume = 0.45f; e.PitchJitter = 0.08f; break;
                 case SoundId.TextPing: e.Bus = AudioBus.Ui; e.Volume = 0.6f; e.PitchJitter = 0f; break;
                 case SoundId.PhoneBuzz: e.Bus = AudioBus.Ui; e.Volume = 0.7f; e.PitchJitter = 0f; e.MinInterval = 0.8f; break;

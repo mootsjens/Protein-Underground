@@ -729,6 +729,7 @@
 
 .offer-info {
     font-size: 15px;
+    color: rgb(230, 239, 207);
     margin-top: 10px;
     white-space: normal;
     -unity-font-style: normal;

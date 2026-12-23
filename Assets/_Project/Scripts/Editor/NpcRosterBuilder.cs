@@ -122,9 +122,16 @@ namespace ProteinUnderground.Editor
                     Style(11,Skin.Peach,Hair.Bald,Silver,Eyes.Suspicious,Outfit.Hoodie,0x9C7651,Beard.Moustache,glasses:Glasses.RoundGlasses);
                     npc.seated=true;
                     break;
+                // Somebody new every time (StrangerNpc.Look). This one is only for the editor.
+                case "Stranger": Style(14,Skin.Tan,Hair.SlickBack,Brown,Eyes.Suspicious,Outfit.Cardigan,0xB98AC4,hat:Hat.FlatCap); break;
                 // The Evidence Room's night guard. As red as the name.
                 case "Officer_Radish":
                     Style(40,Skin.Peach,Hair.SideSweep,Auburn,Eyes.Suspicious,Outfit.Tee,0x325779,Beard.FullBeard,Hat.Officer);
+                    npc.appearance.badge=A.Badge.Star;
+                    break;
+                // Undercover. He takes over the stranger's face (OfficerNpc.WearFace); this is who he is at the station.
+                case "Officer_Sprout":
+                    Style(36,Skin.Tan,Hair.Curls,Auburn,Eyes.RaisedBrow,Outfit.Tee,0x325779,hat:Hat.Officer);
                     npc.appearance.badge=A.Badge.Star;
                     break;
                 default:

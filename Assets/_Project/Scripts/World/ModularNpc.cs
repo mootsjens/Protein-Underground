@@ -77,6 +77,7 @@ namespace ProteinUnderground.World
         CharacterModel rig;
         Material fallback;
         NpcAppearance built;
+        Law.Clue disguise, builtDisguise;
         bool dirty;
         int? buyer;
         float bonus, nextGrowthCheck;
@@ -86,6 +87,17 @@ namespace ProteinUnderground.World
 
         /// <summary>What scenery people hold in their right hand (a <see cref="HandProp"/> id), or null.</summary>
         internal string Carries { set { if (rig) rig.NpcItem = value; } }
+
+        /// <summary>Dress as a stranger, with whatever gives them away (every peer).</summary>
+        internal void Disguise(NpcAppearance look, Law.Clue clues)
+        {
+            appearance = look;
+            disguise = clues;
+            Refresh();
+        }
+
+        /// <summary>Every frame: the fake moustache keeps slipping.</summary>
+        internal void SlipMoustache() { if (rig) rig.SlipMoustache(Time.time); }
 
         public void SetMuscle(float value)
         {
@@ -140,7 +152,7 @@ namespace ProteinUnderground.World
         {
             if (!this || !isActiveAndEnabled || !gameObject.scene.isLoaded) return;
             dirty = false;
-            if (!rig || !built.Equals(appearance))
+            if (!rig || !built.Equals(appearance) || builtDisguise != disguise)
             {
                 // A duplicated scene object may already contain a copy of the transient rig.
                 for (int i=transform.childCount-1; i>=0; --i)
@@ -153,7 +165,9 @@ namespace ProteinUnderground.World
                     fallback = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.DontSave };
                 rig = CharacterModel.Create(transform, characterMaterial ? characterMaterial : fallback,
                     appearance.Look, npc: appearance);
+                rig.Disguise(disguise);
                 built = appearance;
+                builtDisguise = disguise;
                 foreach (var part in placeholders)
                 {
                     if (!part || part.forceRenderingOff) continue;

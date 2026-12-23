@@ -152,6 +152,33 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
+## New: undercover officers
+
+From day 2, strangers walk up to you in the street and ask to buy something you're carrying. They pay about a third more than the street price. Some are real customers. The others are officers in disguise, and the hotter you are, the more of them there are.
+
+Press **E** to talk. The panel sits on the left so you can look them over: a moustache that's coming off, police boots, a radio on the chest that crackles, or a badge they forgot. Then ask two of the three questions and listen to the answers.
+
+**One odd thing means nothing. Two odd things is a cop.** That rule always holds: a real customer never has more than one, and an officer always gives you at least two if you look and ask both questions. Until day 4 they are very bad at it. After that they get better.
+
+| | A real customer | An officer |
+|---|---|---|
+| **Sell** | good money, and maybe a new contact | he keeps the goods, you get 15 heat, and two seconds later he's after you. If he catches you, you go to jail |
+| **"You're a cop!"** | they're insulted and make a scene: no sale, 4 heat | he runs, drops half the price in cash, your heat goes down by 10 and your reputation goes up |
+| **Not today** | they leave | he leaves |
+
+![Talking to a stranger whose moustache is coming off](images/undercover-talk.png)
+![A fake moustache, a police radio and police boots](images/undercover-clues.png)
+![The trap closes: two seconds to run](images/undercover-gotcha.png)
+![The same face, now in uniform](images/undercover-chase.png)
+
+In co-op a friend can talk to the stranger too, and gets two questions of their own.
+
+Nobody follows you home: strangers who are still looking for you give up when you go inside. Quitting the game while an officer is shouting GOTCHA counts as being caught.
+
+To try it straight away in the editor or a development build: carry something banned, stand in the street, press **F9** and choose **Undercover cop** or **Real stranger**.
+
+**Please test:** could you tell who was a cop? Did it ever feel unfair? Is it still tense after five of them? Are two seconds enough to run? Which line made you laugh?
+
 ## New: police chases with places to hide
 
 Running in a straight line isn't your only plan anymore. When an officer is after you:
