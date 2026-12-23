@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using ProteinUnderground.World;
 using UnityEngine;
 
@@ -8,15 +9,20 @@ namespace ProteinUnderground.Audio
     {
         const int k_Mouths = 5; // as many as there can be speech bubbles
         const float k_MumbleNear = 2.2f, k_MumbleFar = 16f, k_MumbleVolume = .6f;
+        const int k_ClipSamples = MumbleSynth.Rate * 4; // room for the longest line and its last syllable
 
         sealed class Mouth
         {
             public AudioSource Source;
             public ModularNpc Speaker;
             public float Began;
+            public Task<float[]> Voice; // still being made
+            public AudioClip Clip; // one for good: destroying a clip waits for the sound card, 15 to 40 ms
+            public int Length; // samples in this line, 0 when silent
         }
 
         readonly List<Mouth> m_Mouths = new();
+        static readonly float[] s_Line = new float[k_ClipSamples];
 
         /// <summary>This person says a line in their own gibberish, on this PC only. Nothing happens out of earshot.</summary>
         public static void Mumble(ModularNpc speaker, string line)
@@ -32,11 +38,7 @@ namespace ProteinUnderground.Audio
                 return;
             var mouth = MouthFor(speaker);
             Hush(mouth);
-            var samples = MumbleSynth.Speak(line, speaker.Timbre);
-            var clip = AudioClip.Create("Mumble", samples.Length, 1, MumbleSynth.Rate, false);
-            clip.SetData(samples, 0);
             var source = mouth.Source;
-            source.clip = clip;
             source.spatialBlend = 1f;
             source.minDistance = k_MumbleNear;
             source.maxDistance = k_MumbleFar;
@@ -45,7 +47,28 @@ namespace ProteinUnderground.Audio
             source.transform.position = speaker.SpeechPoint;
             mouth.Speaker = speaker;
             mouth.Began = Time.unscaledTime;
-            source.Play();
+            // About 10 ms of work, so off the main thread.
+            var timbre = speaker.Timbre;
+            mouth.Voice = Task.Run(() => MumbleSynth.Speak(line, timbre));
+        }
+
+        static void StartTalking(Mouth mouth)
+        {
+            var voice = mouth.Voice;
+            mouth.Voice = null;
+            if (voice.IsFaulted)
+            {
+                Debug.LogException(voice.Exception);
+                Hush(mouth);
+                return;
+            }
+            var samples = voice.Result;
+            mouth.Length = Mathf.Min(samples.Length, k_ClipSamples);
+            System.Array.Clear(s_Line, 0, s_Line.Length); // silence over whatever was said before
+            System.Array.Copy(samples, s_Line, mouth.Length);
+            if (!mouth.Clip) mouth.Source.clip = mouth.Clip = AudioClip.Create("Mumble", k_ClipSamples, 1, MumbleSynth.Rate, false);
+            mouth.Clip.SetData(s_Line, 0);
+            mouth.Source.Play();
         }
 
         // Their own mouth if they're still talking, then a free one, then whoever has talked the longest.
@@ -68,8 +91,14 @@ namespace ProteinUnderground.Audio
         {
             foreach (var mouth in m_Mouths)
             {
-                if (!mouth.Source.clip) continue;
-                if (!mouth.Speaker || !mouth.Speaker.isActiveAndEnabled || !mouth.Source.isPlaying && !AudioListener.pause)
+                if (mouth.Voice != null)
+                {
+                    if (!mouth.Voice.IsCompleted) continue;
+                    StartTalking(mouth);
+                }
+                if (mouth.Length == 0) continue;
+                if (!mouth.Speaker || !mouth.Speaker.isActiveAndEnabled || mouth.Source.timeSamples >= mouth.Length
+                    || !mouth.Source.isPlaying && !AudioListener.pause)
                     Hush(mouth);
                 else
                     mouth.Source.transform.position = mouth.Speaker.SpeechPoint;
@@ -79,16 +108,18 @@ namespace ProteinUnderground.Audio
         static void Hush(Mouth mouth)
         {
             mouth.Speaker = null;
-            var source = mouth.Source;
-            if (!source) return;
-            source.Stop();
-            if (source.clip) Destroy(source.clip);
-            source.clip = null;
+            mouth.Voice = null;
+            mouth.Length = 0;
+            if (mouth.Source) mouth.Source.Stop();
         }
 
         void ReleaseMumbles()
         {
-            foreach (var mouth in m_Mouths) Hush(mouth);
+            foreach (var mouth in m_Mouths)
+            {
+                Hush(mouth);
+                if (mouth.Clip) Destroy(mouth.Clip);
+            }
         }
     }
 }
