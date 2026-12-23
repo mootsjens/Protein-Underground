@@ -9,7 +9,7 @@ namespace ProteinUnderground.Audio
     {
         const int k_Mouths = 5; // as many as there can be speech bubbles
         const float k_MumbleNear = 2.2f, k_MumbleFar = 16f, k_MumbleVolume = .6f;
-        const int k_ClipSamples = MumbleSynth.Rate * 4; // room for the longest line and its last syllable
+        const int k_ClipSamples = MumbleSynth.Rate * 5; // room for the longest line and its last syllable
 
         sealed class Mouth
         {

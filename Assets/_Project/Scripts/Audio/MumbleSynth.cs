@@ -17,7 +17,7 @@ namespace ProteinUnderground.Audio
         {
             Pitch = Math.Clamp(pitch, 62f, 340f);
             Tract = Math.Clamp(tract, .74f, 1.34f);
-            Pace = Math.Clamp(pace, 4.5f, 9f);
+            Pace = Math.Clamp(pace, 2.9f, 6.5f);
         }
 
         /// <param name="seed">Anything fixed about the person, so neighbours differ.</param>
@@ -34,11 +34,11 @@ namespace ProteinUnderground.Audio
             var b = (mixed >> 10 & 1023) / 1023f;
             var pitch = light ? 185f + 50f * a : gruff ? 98f + 30f * a : 118f + 62f * a;
             var tract = (light ? 1.1f : gruff ? .94f : 1f) + .06f * (b - .5f);
-            var pace = 6.2f + 1.3f * b;
+            var pace = 4.1f + .8f * b;
             if (scrawny)
-                return new MumbleVoice(215f + .45f * (pitch - 98f), tract * 1.17f, pace + 1.2f);
+                return new MumbleVoice(215f + .45f * (pitch - 98f), tract * 1.17f, pace + .9f);
             size = Math.Clamp(size, 0f, 1.5f);
-            return new MumbleVoice(pitch * (1f - .34f * size), tract * (1f - .16f * size), pace - 1.3f * size);
+            return new MumbleVoice(pitch * (1f - .34f * size), tract * (1f - .16f * size), pace - .8f * size);
         }
     }
 
@@ -49,7 +49,7 @@ namespace ProteinUnderground.Audio
     public static class MumbleSynth
     {
         public const int Rate = 24000;
-        public const float Longest = 3.2f;
+        public const float Longest = 4f;
         const float Tau = MathF.PI * 2f;
         const int Block = 24; // samples between filter updates
 
@@ -84,7 +84,7 @@ namespace ProteinUnderground.Audio
                     s.Pitch *= 1.07f - .15f * along;
                     if (mark == '?' && k >= count - 2) s.Pitch *= k == count - 1 ? 1.42f : 1.12f;
                     if (mark == '!') { s.Pitch *= 1.13f; s.Loud *= 1.2f; }
-                    if (k == count - 1) s.Length *= 1.35f;
+                    if (k == count - 1) s.Length *= 1.5f;
                     plan[sentence + k] = s;
                 }
                 sentence = plan.Count;
@@ -99,10 +99,9 @@ namespace ProteinUnderground.Audio
                     if (c is '.' or '!' or '?' && plan.Count > sentence)
                     {
                         EndSentence(c);
-                        at += beat * 1.35f;
+                        at += beat * .95f;
                     }
-                    else if (c is ',' or ':' or ';') at += beat * .8f;
-                    else if (c == ' ') at += beat * .22f;
+                    else if (c is ',' or ':' or ';') at += beat * .45f;
                     i++;
                     continue;
                 }
@@ -213,7 +212,7 @@ namespace ProteinUnderground.Audio
                     while (now + 1 < plan.Count && t >= plan[now + 1].Start) now++;
                     var s = plan[now];
                     var x = t - s.Start;
-                    const float glide = Block / (Rate * .018f);
+                    const float glide = Block / (Rate * .042f);
                     f1 += glide * (s.F1 - f1);
                     f2 += glide * (s.F2 - f2);
                     f3 += glide * (s.F3 - f3);
@@ -221,20 +220,21 @@ namespace ProteinUnderground.Audio
                     r1.Tune(f1, 85f);
                     r2.Tune(f2, 115f);
                     r3.Tune(f3, 190f);
-                    // Closed lips before a stop, a hiss before an s, a hum before an m.
-                    var opening = MathF.Min(.045f, s.Length * .35f);
+                    // The voice never stops inside a sentence: it only dips for a consonant and slides on. Silence is for full stops.
+                    var pause = now + 1 >= plan.Count || plan[now + 1].Start > s.Start + s.Length + .01f;
+                    var opening = MathF.Min(.05f, s.Length * .3f);
                     var closed = x < opening;
-                    wantLevel = x < 0f || x > s.Length - .022f ? 0f : closed ? s.Onset switch { Onset.Stop => 0f, Onset.Hiss => .1f, Onset.Hum => .4f, _ => .75f } : 1f;
+                    wantLevel = x < 0f || pause && x > s.Length - .05f ? 0f : closed ? s.Onset switch { Onset.Stop => .38f, Onset.Hiss => .45f, Onset.Hum => .65f, _ => .88f } : 1f;
                     wantLevel *= s.Loud * (s.Hummed ? .7f : 1f);
                     wantHiss = x < 0f ? 0f : s.Onset switch
                     {
-                        Onset.Hiss when closed => .1f,
-                        Onset.Stop when x > opening - .012f && x < opening + .008f => .13f,
+                        Onset.Hiss when closed => .06f,
+                        Onset.Stop when x > opening - .012f && x < opening + .008f => .05f,
                         _ => .006f
                     };
                 }
-                level += .0075f * (wantLevel - level);
-                hiss += .012f * (wantHiss - hiss);
+                level += .0026f * (wantLevel - level);
+                hiss += .006f * (wantHiss - hiss);
                 var step = pitch / Rate;
                 phase += step;
                 if (phase >= 1f) phase -= 1f;

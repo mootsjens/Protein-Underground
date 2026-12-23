@@ -66,5 +66,21 @@ namespace ProteinUnderground.Tests
             Assert.AreEqual(4, MumbleSynth.CountSyllables("Act natural", Voice()));
             Assert.Greater(MumbleSynth.CountSyllables("Did that pigeon see us?", Voice()), 4);
         }
+
+        [Test]
+        public void WordsRunTogetherWithoutGaps()
+        {
+            foreach (var line in new[] { "You are looking BIG bro", "Did that pigeon see us?", "Keep your voice down!" })
+            {
+                var samples = MumbleSynth.Speak(line, Voice());
+                const int window = MumbleSynth.Rate / 50; // 20 ms
+                for (var from = window * 4; from < samples.Length - window * 7; from += window)
+                {
+                    var loudest = 0f;
+                    for (var i = from; i < from + window; i++) loudest = Math.Max(loudest, Math.Abs(samples[i]));
+                    Assert.Greater(loudest, .04f, $"{line}: a hole at {from / (float)MumbleSynth.Rate:F2} s");
+                }
+            }
+        }
     }
 }
