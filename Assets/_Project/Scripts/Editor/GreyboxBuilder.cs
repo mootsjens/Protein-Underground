@@ -457,23 +457,24 @@ namespace ProteinUnderground.Editor
 
             // Propaganda billboards facing the streets.
             Billboard(group, "MEAT IS DEFEAT!", new Vector3(-k_MainStreetHalfWidth - 1.6f, 0f, -12f), -90f);
-            Billboard(group, "STAY WEAK.\nSTAY COMPLIANT.", new Vector3(-30f, 0f, k_CrossStreetZ[1] - k_CrossStreetHalfWidth - 1.6f), 180f);
+            Billboard(group, "STAY WEAK.\nSTAY COMPLIANT.", new Vector3(-30f, 0f, k_CrossStreetZ[1] - k_CrossStreetHalfWidth - 1.6f), 180f,
+                raise: 1f, shift: 0.4f); // clear of the shop awning and flower box behind it
             Billboard(group, "REAL CITIZENS\nEAT THEIR GREENS!", new Vector3(k_MainStreetHalfWidth + 1.6f, 0f, BurrowsExpansionBuilder.BillboardZ), 90f);
             Billboard(group, "ONE SCOOP TOO MANY\nIS ONE SCOOP TOO FAR!", new Vector3(-k_MainStreetHalfWidth - 1.6f, 0f, 45f), -90f);
         }
 
-        static void Billboard(Transform parent, string text, Vector3 position, float yaw)
+        static void Billboard(Transform parent, string text, Vector3 position, float yaw, float raise = 0f, float shift = 0f)
         {
             var board = new GameObject($"Billboard_{text.Split('\n')[0]}");
             board.transform.SetParent(parent, false);
             board.transform.position = position;
             board.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             Box(board.transform, "Pole", Vector3.zero, Vector3.one, "Wall", local: true,
-                localPosition: new Vector3(0f, 1.5f, 0.15f), localScale: new Vector3(0.25f, 3f, 0.25f));
+                localPosition: new Vector3(0f, 1.5f + raise * 0.5f, 0.15f), localScale: new Vector3(0.25f, 3f + raise, 0.25f));
             Box(board.transform, "Panel", Vector3.zero, Vector3.one, "Propaganda", local: true,
-                localPosition: new Vector3(0f, 4f, 0f), localScale: new Vector3(6f, 2.6f, 0.2f));
+                localPosition: new Vector3(shift, 4f + raise, 0f), localScale: new Vector3(6f, 2.6f, 0.2f));
             var label = Text(board.transform, text, 0.45f, Color.white);
-            label.transform.localPosition = new Vector3(0f, 4f, -0.12f);
+            label.transform.localPosition = new Vector3(shift, 4f + raise, -0.12f);
         }
 
         static void Sign(Transform parent, string text, Vector3 position, float yaw, float size, Color color)

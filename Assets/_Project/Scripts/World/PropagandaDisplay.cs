@@ -87,7 +87,7 @@ namespace ProteinUnderground.World
 
         // The films are 2:1. The Ministry TV's screen is exactly that; on a billboard the film leaves a green edge.
         Vector2 ScreenSize => IsBillboard ? new Vector2(5f, 2.5f) : new Vector2(4.8f, 2.4f);
-        float ScreenHeight => IsBillboard ? 4f : 6.1f;
+        float ScreenHeight => IsBillboard && m_Texts != null && m_Texts.Length > 0 && m_Texts[0] != null ? m_Texts[0].transform.localPosition.y : 6.1f;
 
         public Vector3 ScreenCentre => transform.position + Vector3.up * ScreenHeight;
 
