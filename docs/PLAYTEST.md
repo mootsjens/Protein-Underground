@@ -13,6 +13,8 @@ The version shows at the bottom of the main menu, for example `v0.1.34-greybox (
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
+To check that Continue works without a restart: play past day 1, choose **Leave** in the pause menu, then press **Continue**. Your day, money and backpack should be back. Then leave and continue once more.
+
 **Please send us your playtest log with your answers.** It's `playtest_log.txt` in the same folder; paste `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground` into the File Explorer address bar to open it. Every player gets one, host or not. It records each session, day summary, search, deal, missed order, decree and cash change with the time, which helps us match your answers to what happened. If something went wrong, also send `Player.log` from the same folder.
 
 ## Host and join

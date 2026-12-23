@@ -120,6 +120,8 @@ namespace ProteinUnderground.Days
             m_InBed.OnListChanged += OnInBedChanged;
             if (IsServer)
             {
+                ForgetLastGame();
+                m_InBed.Clear();
                 m_Loaded = SaveFile.PendingLoad;
                 SaveFile.PendingLoad = null;
                 GameState.Instance.CashChanged += OnServerCashChanged;
@@ -134,6 +136,26 @@ namespace ProteinUnderground.Days
                 UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
 #endif
             }
+        }
+
+        /// <summary>
+        /// Leaving to the main menu keeps the scene, and this object with it. Without this, the next game counts as already
+        /// started: the save is never loaded, and the next autosave writes an empty day 1 over it.
+        /// </summary>
+        void ForgetLastGame()
+        {
+            m_Started = false;
+            m_Applying = false;
+            m_SavedOnLeave = false;
+            m_SaveAfterLeave = false;
+            m_NextTick = 0f;
+            m_NextAutosaveAt = double.PositiveInfinity;
+            m_Loaded = null;
+            m_ClaimedNames.Clear();
+            m_PlayersHandled.Clear();
+            m_FirstSeen.Clear();
+            m_TrendDay = 0;
+            m_DemandSeed = 0;
         }
 
         public override void OnNetworkDespawn()
