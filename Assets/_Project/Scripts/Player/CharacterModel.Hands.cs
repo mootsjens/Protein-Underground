@@ -186,15 +186,22 @@ namespace ProteinUnderground.Player
                 1.094f+.012f*Mathf.Sin(m_Stride)*m_Swing,.34f));
             // A phone goes up in front of the face, pointed at whoever they're looking at.
             if (phone) goal = m_UpperBody.TransformPoint(new Vector3(.1f,1.36f,.35f));
+            else if (Mood != Sales.DealMood.None) goal = m_UpperBody.TransformPoint(MoodWrist(m_UpperBody.InverseTransformPoint(goal)));
+            // Reach solves in unscaled bone lengths, and people come in different heights.
+            if (m_Npc) goal = arm.position + (goal-arm.position)/m_Rig.lossyScale.y;
             Reach(arm,elbow,hand,goal,m_UpperBody.rotation*new Vector3(.46f,-1,-.4f));
+            var palm = frame*Quaternion.LookRotation(Vector3.up,new Vector3(.45f,0,-1));
+            if (m_ItemTuck > 0) palm = Quaternion.Slerp(palm,frame*s_PalmToChest,m_ItemTuck);
+            // Turn the hand with the forearm. Between a hanging hand and one on the chest, the shortest way round in the world flips halfway.
+            var wrist = Quaternion.Inverse(elbow.rotation)*palm;
             arm.localRotation = Quaternion.Slerp(upper,arm.localRotation,m_Carry);
             elbow.localRotation = Quaternion.Slerp(lower,elbow.localRotation,m_Carry);
-            var palm = frame*Quaternion.LookRotation(Vector3.up,new Vector3(.45f,0,-1));
-            hand.rotation = Quaternion.Slerp(hand.rotation,palm,m_Carry);
-            for (int j=0;j<4;j++) m_Fingers[1,j].localRotation = Quaternion.Euler(-20*m_Carry,0,0);
+            if (m_Npc) hand.localRotation = Quaternion.Slerp(hand.localRotation,wrist,m_Carry);
+            else hand.rotation = Quaternion.Slerp(hand.rotation,palm,m_Carry);
+            for (int j=0;j<4;j++) m_Fingers[1,j].localRotation = Quaternion.Slerp(m_Fingers[1,j].localRotation,Quaternion.Euler(-20,0,0),m_Carry);
             m_Prop.transform.SetPositionAndRotation(hand.TransformPoint(new Vector3(0,-.075f,.027f)),
                 frame*Quaternion.Euler(0,phone ? 0 : 18,0));
-            m_Prop.transform.localScale = Vector3.one*m_Carry;
+            m_Prop.transform.localScale = Vector3.one*(m_Carry*(1-.98f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,m_ItemTuck))));
         }
 
         void DrawHands(CharacterModel source,string item)

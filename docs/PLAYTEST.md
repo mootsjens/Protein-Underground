@@ -95,7 +95,11 @@ Townspeople no longer wander at random. Every citizen has a timetable and keeps 
 
 **You're looking big, bro:** once your protein starts to show, friends notice. The compliments grow with the person, from "Looking tight, bro" to "Your back has its own postcode". Two big ones greet each other as bros. When you get big yourself, passers-by tell you. The true believers are less pleased.
 
-To test in a development build, press F9 and choose **Street chatter** or **...about muscle**. Press the second one again to see the next size.
+**Mumbling voices:** everyone who gets a speech bubble now mumbles along in gibberish, in the rhythm of the line. Big people sound deep and slow, the vegans who always snitch sound thin and hurried, and customers get deeper as your protein makes them grow. The **Voices** slider sets how loud it is.
+
+**Customers react to a deal:** after a sale the buyer sniffs the goods, flexes, hides them inside their jacket or looks around for witnesses. With an officer nearby nobody flexes. Late or poor goods get a shake of the head, and somebody who says no waves you off. It's only for show: prices, loyalty and heat are the same as before.
+
+To test in a development build, press F9 and choose **Street chatter** or **...about muscle**. Press the second one again to see the next size. **Next deal reaction** has somebody act out each reaction in turn.
 
 **Please test:** follow one person for a day. Does it make sense? Is it easier or harder to find buyers than before? Is there too much talking, or too little? Can you read the bubbles in time? Which line made you laugh, and which one do you never want to see again?
 

@@ -91,6 +91,7 @@ namespace ProteinUnderground.Audio
         {
             ReleaseMotion();
             ReleaseDoorSounds();
+            ReleaseMumbles();
             foreach (var clip in m_Synthesised.Values) if (clip) Destroy(clip);
             m_Synthesised.Clear();
             if (m_AmbientClip) Destroy(m_AmbientClip);
@@ -107,6 +108,7 @@ namespace ProteinUnderground.Audio
         void Update()
         {
             HookUiDocuments();
+            UpdateMumbles();
 
             var state = GameState.Instance != null && GameState.Instance.IsSpawned ? GameState.Instance : null;
             if (state != m_State)

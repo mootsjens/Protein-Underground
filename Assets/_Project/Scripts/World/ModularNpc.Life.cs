@@ -49,7 +49,7 @@ namespace ProteinUnderground.World
             bool delivering = walker && walker.Snitching || shopper && shopper.Snitching;
             rig.NpcItem = filming ? HandProp.Phone : delivering ? HandProp.Photo : walker && walker.HasGroceries ? "kale_bag" : null;
             if (!replying) rig.ReplyTo = filming ? subject : null;
-            bool free = !replying && !filming && !(walker && (walker.AtDoor || walker.Snitching || walker.Fleeing))
+            bool free = !replying && !Reacting && !filming && !(walker && (walker.AtDoor || walker.Snitching || walker.Fleeing))
                 && !(shopper && (BusyCustomer || shopper.Snitching || shopper.MeetingOrderId != 0))
                 && !(officer && (officer.Alert > 0 || officer.Mode is not (OfficerMode.Patrol or OfficerMode.Post)));
             bool bench = walker && walker.OnBench;
@@ -108,7 +108,7 @@ namespace ProteinUnderground.World
                 }
             }
             if (!free || partner || Time.time >= lookUntil) rig.Glance = null;
-            rig.Umbrella = free && !officer && !bench && !sheltered && !member && Raining;
+            rig.Umbrella = (free || Reacting && mood != DealMood.Flex) && !officer && !bench && !sheltered && !member && Raining;
         }
     }
 }

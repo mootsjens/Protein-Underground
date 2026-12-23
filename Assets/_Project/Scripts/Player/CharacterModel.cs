@@ -877,6 +877,7 @@ namespace ProteinUnderground.Player
             GestureArm(1);
             ApplyPatrolPose();
             ApplyYoga(dt);
+            if (m_Npc) ApplyMood();
             if (m_TacklePhase != Law.TacklePhase.None) ApplyTackle();
             if (m_OfficerDown) PoseDownedOfficer();
             if (Wearer) DrawPlayerHands();

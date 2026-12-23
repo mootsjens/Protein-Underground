@@ -672,3 +672,13 @@ the view waits for the change before showing the next carton.
 - The town's news (`ServerNews`) is host memory. It's empty after loading a game.
 - Every PC works out who lives where (`CitizenNpc.TryGetHome`) for the lights in the windows. Citizens now always live on their own side of the gates.
 - `m_Groceries` is a new synced field and `SayRpc` a new message, so everyone needs the same build.
+
+## Deal reactions and mumbling
+
+| What | Who decides | Saved |
+|---|---|---|
+| How a buyer reacts to a deal (`SalesDirector.ReactRpc`: buyer, seller, mood, product, line number) | Host, to everyone | Never |
+| Mumbling voices (`MumbleSynth`) | Nobody: every PC makes the same sound from the same line and person | Never |
+
+- The host keeps a customer in place while they react (`CustomerNpc.ServerHoldFor`). The gestures themselves are local.
+- `ReactRpc` is a new message, so everyone needs the same build.

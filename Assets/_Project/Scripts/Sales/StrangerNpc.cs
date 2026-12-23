@@ -291,6 +291,7 @@ namespace ProteinUnderground.Sales
             if (!m_Officer)
             {
                 Tell(sender, StrangerReply.Sold, paid);
+                sales.ServerReactToSale(this, null, Visit.Product, true); // on the way out
                 ServerLeave(StrangerPhase.Leaving);
                 return;
             }

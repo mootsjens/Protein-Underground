@@ -143,6 +143,8 @@ namespace ProteinUnderground.UI
                 if (GUILayout.Button("...about muscle"))
                     sales.ServerTestChatter(true);
                 GUILayout.EndHorizontal();
+                if (GUILayout.Button("Next deal reaction"))
+                    sales.ServerTestReaction();
             }
             var law = Law.HeatDirector.Instance;
             if (law != null && law.IsSpawned && law.IsServer)
