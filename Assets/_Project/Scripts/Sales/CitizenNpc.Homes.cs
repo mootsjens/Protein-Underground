@@ -9,7 +9,7 @@ namespace ProteinUnderground.Sales
     /// <summary>
     /// Citizens live in the town's houses and flats. Now and then the host walks one to its own front door,
     /// or to a shop or workshop door nearby, steps it through the doorway and hides it for a while.
-    /// It comes back out of the same door. During curfew everyone goes home and stays in.
+    /// It comes back out of the same door. When they go where is up to <see cref="CitizenRoutine"/>. During curfew everyone goes home and stays in.
     /// </summary>
     public partial class CitizenNpc
     {
@@ -64,19 +64,30 @@ namespace ProteinUnderground.Sales
             m_Indoors.OnValueChanged += OnIndoorsChanged;
             if (m_Indoors.Value)
                 ShowBody(false);
-            if (!IsServer)
-                return;
+            // Everybody works out who lives where: the windows light up when they come home.
             var entrances = Entrances();
             var homes = new List<int>();
             var area = Profile?.Area ?? TownArea.Burrows;
             for (var i = 0; i < entrances.Count; i++)
             {
-                // People in the later areas live there. The others can have a house anywhere.
-                if (entrances[i].Home && (area == TownArea.Burrows || TownAreas.At(entrances[i].Street) == area))
+                // On their own side of the gates, or they'd never get home while those are closed.
+                if (entrances[i].Home && TownAreas.At(entrances[i].Street) == area)
                     homes.Add(i);
             }
             m_Home = homes.Count == 0 ? -1 : homes[(m_CitizenIndex * 37 + 11) % homes.Count];
+            if (IsServer)
+                ServerFindWork();
         }
+
+        /// <summary>Their front door, on every PC.</summary>
+        internal bool TryGetHome(out Vector3 door)
+        {
+            door = m_Home >= 0 ? Entrances()[m_Home].Inside : default;
+            return m_Home >= 0;
+        }
+
+        /// <summary>Inside their own front door, on every PC.</summary>
+        internal bool AtHome => Indoors && TryGetHome(out var door) && (transform.position - door).sqrMagnitude < 1f;
 
         public override void OnNetworkDespawn()
         {
@@ -84,6 +95,7 @@ namespace ProteinUnderground.Sales
             ShowBody(true);
             m_Trip = Trip.None;
             m_Answering = false;
+            s_Queue.Remove(this);
             base.OnNetworkDespawn();
         }
 
@@ -155,11 +167,11 @@ namespace ProteinUnderground.Sales
                     {
                         m_Indoors.Value = true;
                         m_Trip = Trip.Inside;
-                        m_OutAt = Time.time + (m_Door == m_Home ? Random.Range(30f, 90f) : Random.Range(10f, 30f));
+                        m_OutAt = Time.time + ServerIndoorsFor();
                     }
                     break;
                 case Trip.Inside:
-                    if (Time.time >= m_OutAt && !(m_Door == m_Home && Curfew))
+                    if ((Time.time >= m_OutAt || ServerDutyOver) && !ServerStaysIn)
                     {
                         m_Indoors.Value = false;
                         m_Trip = Trip.StepOut;
@@ -181,6 +193,8 @@ namespace ProteinUnderground.Sales
                             m_Answering = false;
                             ServerPause(m_Knocker, k_ChatSeconds);
                         }
+                        else
+                            ServerCoffeeBreak();
                     }
                     break;
             }
@@ -201,15 +215,15 @@ namespace ProteinUnderground.Sales
             return t >= 1f;
         }
 
-        /// <summary>Host: after a wait in the street, sometimes head home or into a shop nearby.</summary>
+        /// <summary>Host: after a wait in the street, sometimes pop home or into a shop nearby.</summary>
         bool ServerStartDoorTrip()
         {
             if (m_Home < 0)
                 return false;
             var roll = Random.value;
-            if (roll < 0.3f)
+            if (roll < 0.1f)
                 return WalkToDoor(m_Home);
-            return roll < 0.5f && WalkToDoor(NearbyErrand());
+            return roll < 0.35f && WalkToDoor(NearbyErrand());
         }
 
         /// <summary>Host: at curfew, drop whatever they were doing and go home.</summary>
@@ -266,6 +280,7 @@ namespace ProteinUnderground.Sales
         {
             if (door < 0 || !m_Agent.isOnNavMesh || !m_Agent.SetDestination(Entrances()[door].Street))
                 return false;
+            m_Agent.speed = door == m_Home || door == m_Work ? k_CommuteSpeed : m_WalkSpeed;
             m_Trip = Trip.Walking;
             m_Door = door;
             return true;

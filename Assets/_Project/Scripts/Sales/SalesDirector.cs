@@ -183,6 +183,7 @@ namespace ProteinUnderground.Sales
             Instance = this;
             FindHomes();
             SpawnSnitchFixtures();
+            SpawnChatter();
             World.WellnessInspector.Install(transform);
             m_Orders.OnListChanged += OnOrdersChanged;
             m_Messages.OnListChanged += OnMessagesChanged;
@@ -198,6 +199,7 @@ namespace ProteinUnderground.Sales
         {
             ClearHomes();
             ClearSnitchFixtures();
+            DespawnChatter();
             m_Orders.OnListChanged -= OnOrdersChanged;
             m_Messages.OnListChanged -= OnMessagesChanged;
             m_CustomerStates.OnListChanged -= OnCustomersChanged;
@@ -510,6 +512,7 @@ namespace ProteinUnderground.Sales
         {
             if (!IsServer || !IsSpawned || GameState.Instance == null || !GameState.Instance.IsSpawned)
                 return;
+            ServerChatterTick();
             if (Time.unscaledTime < m_NextTick)
                 return;
             m_NextTick = Time.unscaledTime + k_TickSeconds;

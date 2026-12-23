@@ -83,21 +83,27 @@ namespace ProteinUnderground.Sales
             if (!IsServer || !IsSpawned || ServerDoorTick() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
-            if (Snitching || Curfew) EndBreak();
+            if (Snitching || Curfew)
+            {
+                EndBreak();
+                ServerLeaveQueue();
+            }
             if (ServerPhotoTick())
                 return;
             if (ServerSnitchTick())
                 return;
             if (ServerCurfewWalkHome())
                 return;
+            ServerWatchClock();
             if (!Curfew && ServerStreetLife()) return;
+            if (ServerQueueTick())
+                return;
             if (m_Agent.pathPending || m_Agent.remainingDistance > 0.4f)
                 return;
             if (ServerReachedDoor())
                 return;
             if (m_WaitUntil == 0f)
             {
-                if (!Curfew && TryVisitPark()) return;
                 m_WaitUntil = Time.time + Random.Range(2f, 7f);
                 if (!Curfew && Random.value < .4f) m_Break.Value = Coffee;
                 return;
@@ -106,8 +112,9 @@ namespace ProteinUnderground.Sales
                 return;
             EndBreak();
             m_WaitUntil = 0;
-            if (ServerStartDoorTrip())
+            if (ServerFollowRoutine() || ServerStartDoorTrip())
                 return;
+            m_Agent.speed = m_WalkSpeed;
             for (var tries = 0; tries < 5; tries++)
             {
                 var target = new Vector3(Random.Range(m_WanderMin.x, m_WanderMax.x), 0f, Random.Range(m_WanderMin.y, m_WanderMax.y));

@@ -7,7 +7,9 @@ namespace ProteinUnderground.Player
     public sealed partial class CharacterModel
     {
         internal Transform Bench, Chat, Glance;
-        internal Vector3 SeatPoint;
+        internal Vector3 SeatPoint, SeatFacing;
+        /// <summary>1 while their own speech bubble is up, -1 while the other one is talking, 0 for a silent chat.</summary>
+        internal int Turn;
         internal bool SecondSpeaker, Coffee, Stretching, Umbrella, Impressed;
         List<Object> lifeAssets;
         Transform cup, canopy;
@@ -41,7 +43,7 @@ namespace ProteinUnderground.Player
             if (Chat && Bench) target = NpcLife.LookAngle(m_Rig.InverseTransformDirection(Chat.position-m_Rig.position));
             gazeYaw = Mathf.MoveTowards(gazeYaw,target*(1-sip),dt*180);
             admiration = Mathf.MoveTowards(admiration,Glance && Impressed ? 1 : 0,dt*4);
-            float talk = Mathf.Sin(Time.time*2.4f)*(SecondSpeaker ? -1 : 1);
+            float talk = Turn > 0 ? .7f+.3f*Mathf.Sin(Time.time*5) : Turn < 0 ? -.5f : Mathf.Sin(Time.time*2.4f)*(SecondSpeaker ? -1 : 1);
             chatWeight = Mathf.MoveTowards(chatWeight,Chat ? 1 : 0,dt*4);
             float nod = Mathf.Sin(time*7);
             m_Head.localRotation *= Quaternion.Euler(admiration*(8*nod-4)+chatWeight*5*nod,

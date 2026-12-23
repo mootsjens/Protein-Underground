@@ -81,6 +81,24 @@ Each player can be caught for this once every 20 seconds at most.
 
 **Please test:** in co-op, walk around town together as three while the Assembly Limit is on. Is splitting up fun or just annoying? Under the Walk, Don't Run Act, does walking past officers feel tense? Did you get caught when it felt unfair?
 
+## People with a day of their own, and a lot to say
+
+Townspeople no longer wander at random. Every citizen has a timetable and keeps it every day, so you can learn who is where and when.
+
+- **Work:** most of them walk to the same workplace every day. Now and then they step outside for a coffee, and that's a good moment to offer them something. Knocking on the door still works too.
+- **The co-op queue:** they line up beside the Green Leaf Co-op door, wait their turn and carry a bag of kale away.
+- **Lunch:** they sit on the benches on Willow Green, or by the fountain in Maple Heights, two to a bench.
+- **Home:** in the evening everyone walks home. A citizen's house stays dark until somebody is in, and then the lights come on.
+- **Different shifts:** Juniper, Chad and Doris start early. Herbert and Mrs Pumpernickel are retired and shop in the morning. The vegans who always snitch don't work, they watch. Rain, curfew and a player who wants to talk come before the timetable.
+
+**Street chatter:** people talk in speech bubbles, about ducks, turnips and their knees, about the Ministry, and about what really happened: raids, arrests, chases, smashed snitch boxes, new decrees and customers who lost their temper. Now and then somebody tells you when a neighbour is at the co-op.
+
+**You're looking big, bro:** once your protein starts to show, friends notice. The compliments grow with the person, from "Looking tight, bro" to "Your back has its own postcode". Two big ones greet each other as bros. When you get big yourself, passers-by tell you. The true believers are less pleased.
+
+To test in a development build, press F9 and choose **Street chatter** or **...about muscle**. Press the second one again to see the next size.
+
+**Please test:** follow one person for a day. Does it make sense? Is it easier or harder to find buyers than before? Is there too much talking, or too little? Can you read the bubbles in time? Which line made you laugh, and which one do you never want to see again?
+
 ## Snitch boxes and block wardens
 
 While any decree is in force, yellow Ministry snitch boxes stand beside shop doors in town.

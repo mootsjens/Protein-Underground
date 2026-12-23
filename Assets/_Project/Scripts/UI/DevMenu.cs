@@ -61,7 +61,7 @@ namespace ProteinUnderground.UI
             if (!m_Open)
                 return;
             m_Title ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 15 };
-            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 720f), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 780f), GUI.skin.box);
             GUILayout.Label("DEVELOPMENT MENU  (F9 to close)", m_Title);
 
             var muscle = PlayerMuscle.Local;
@@ -133,6 +133,15 @@ namespace ProteinUnderground.UI
                     Send(stranger, true);
                 if (GUILayout.Button("Real stranger") && stranger != null)
                     Send(stranger, false);
+                GUILayout.EndHorizontal();
+            }
+            if (sales != null && sales.IsServer)
+            {
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Street chatter"))
+                    sales.ServerTestChatter(false);
+                if (GUILayout.Button("...about muscle"))
+                    sales.ServerTestChatter(true);
                 GUILayout.EndHorizontal();
             }
             var law = Law.HeatDirector.Instance;

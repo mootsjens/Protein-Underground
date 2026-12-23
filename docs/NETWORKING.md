@@ -658,3 +658,17 @@ the view waits for the change before showing the next carton.
 - `DayDirector.IsSafe` doesn't protect anyone in the Detention Wing after curfew while the job is on.
 - Officer Radish, the night guard, is only on duty then. `OfficerNpc.ServerInvestigate` sends patrolling officers to a noise.
 - `HeistDirector` and Officer Radish are new in the scene, so everyone needs the same build.
+
+## Routines and street chatter
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| What a citizen is doing (`m_Break`: a partner, a coffee, a seat; `m_Groceries`: carrying the shopping) | Host | Never |
+| What somebody says (`SalesDirector.SayRpc`, one line of text) | Host, to everyone | Never |
+
+- `CitizenRoutine` is pure and works from the shared clock. Only the host acts on it, so nothing about it is synced or saved.
+- `m_Break` holds the seat as `Bench - seat`. The seats come from `Seating.All`, which has the same order on every PC.
+- Lines are sent only while a player is within earshot. Somebody who joins halfway through a talk sees the next line. No rule may depend on a line.
+- The town's news (`ServerNews`) is host memory. It's empty after loading a game.
+- Every PC works out who lives where (`CitizenNpc.TryGetHome`) for the lights in the windows. Citizens now always live on their own side of the gates.
+- `m_Groceries` is a new synced field and `SayRpc` a new message, so everyone needs the same build.

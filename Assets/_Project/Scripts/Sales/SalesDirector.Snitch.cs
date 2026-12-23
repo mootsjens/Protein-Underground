@@ -314,6 +314,7 @@ namespace ProteinUnderground.Sales
             if (seen && HeatDirector.Instance != null)
                 HeatDirector.Instance.ServerAddHeat(player, Snitch.SmashSeenHeat);
             Regime.RegimeDirector.Instance?.ServerResistanceAct(Regime.RepealTask.SnitchBoxes);
+            ServerNews(TownNews.BoxSmashed);
             SmashedRpc(box, lost, seen, RpcTarget.Single(sender, RpcTargetUse.Temp));
             BoxSmashSoundRpc(m_BoxSites[box].Position);
         }
