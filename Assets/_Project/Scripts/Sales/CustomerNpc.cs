@@ -294,6 +294,14 @@ namespace ProteinUnderground.Sales
 
         static float FlatDistance(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
+        World.ModularNpc m_Voice;
+        /// <summary>The body that says things in this customer's name.</summary>
+        internal World.ModularNpc Voice => m_Voice || TryGetComponent(out m_Voice) ? m_Voice : null;
+
+        /// <summary>Host: hanging about with nothing better to do than comment on people.</summary>
+        internal bool ServerCanTalk => IsServer && IsSpawned && !InsideHome && !Answering && !Lifting && !Filming && !Snitching && !IsRaging
+            && MeetingOrderId == 0 && !Runners.RunnerDirector.IsEmployed(m_CustomerIndex);
+
         // ---------------------------------------------------------------- rage (steroids)
 
         /// <summary>Host: free to kick off (not working for the crew, not waiting at a meeting, not already at it).</summary>

@@ -9,7 +9,6 @@ namespace ProteinUnderground.World
     public sealed partial class ModularNpc
     {
         static DayNightLighting sky;
-        static WillowGreen green;
         static int lastSkySearch = -1;
         internal static bool Raining
         {
@@ -23,6 +22,10 @@ namespace ProteinUnderground.World
                 return sky && sky.Conditions.Rain > .18f;
             }
         }
+
+        /// <summary>Just over their head, for a speech bubble.</summary>
+        internal Vector3 SpeechPoint => (rig && rig.Bench ? rig.SeatPoint - Vector3.up*(.31f*height) : transform.position)
+            + Vector3.up*((appearance.CoversHair ? 2.02f : 1.88f)*height);
 
         float nextLook, lookUntil, lookAgain;
         bool sheltered;
@@ -44,25 +47,29 @@ namespace ProteinUnderground.World
             var subject = walker ? walker.FilmSubject : shopper ? shopper.FilmSubject : null;
             bool filming = walker && walker.Filming || shopper && shopper.Filming;
             bool delivering = walker && walker.Snitching || shopper && shopper.Snitching;
-            rig.NpcItem = filming ? HandProp.Phone : delivering ? HandProp.Photo : null;
+            rig.NpcItem = filming ? HandProp.Phone : delivering ? HandProp.Photo : walker && walker.HasGroceries ? "kale_bag" : null;
             if (!replying) rig.ReplyTo = filming ? subject : null;
             bool free = !replying && !filming && !(walker && (walker.AtDoor || walker.Snitching || walker.Fleeing))
                 && !(shopper && (BusyCustomer || shopper.Snitching || shopper.MeetingOrderId != 0))
                 && !(officer && (officer.Alert > 0 || officer.Mode is not (OfficerMode.Patrol or OfficerMode.Post)));
             bool bench = walker && walker.OnBench;
-            if (bench && !green) green = FindAnyObjectByType<WillowGreen>();
-            rig.Bench = bench && green ? green.transform : null;
-            if (rig.Bench) rig.SeatPoint = green.transform.TransformPoint(walker.Seat);
+            rig.Bench = bench ? walker.transform : null;
+            if (bench)
+            {
+                var seat = walker.Seat;
+                rig.SeatPoint = seat.Point;
+                rig.SeatFacing = seat.Facing;
+            }
             if (walker) walker.AlignSeat(rig.Bench,rig.SeatPoint);
             var partner = walker && free ? walker.Partner : null;
             if (bench && free)
             {
-                var neighbour = CitizenNpc.Find(walker.CitizenIndex == 0 ? 2 : 0);
-                if (neighbour && neighbour.OnBench) partner = neighbour;
+                partner = walker.BenchNeighbour;
             }
             rig.Chat = partner ? partner.transform : null;
             rig.SecondSpeaker = partner && partner.CitizenIndex < walker.CitizenIndex;
-            rig.Coffee = free && ((walker && walker.HasCup) || (officer && officer.CoffeeBreak));
+            rig.Turn = !partner ? 0 : UI.SpeechBubbles.IsSpeaking(this) ? 1 : partner.Voice && UI.SpeechBubbles.IsSpeaking(partner.Voice) ? -1 : 0;
+            rig.Coffee = free && ((walker && walker.HasCup && !walker.HasGroceries) || (officer && officer.CoffeeBreak));
             bool member = shopper && shopper.GymClub != 0;
             rig.Stretching = free && shopper && shopper.Stretching && (member || !Raining);
             // Members lift with the player's animations, on the same equipment.

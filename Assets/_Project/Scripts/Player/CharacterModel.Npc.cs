@@ -19,7 +19,7 @@ namespace ProteinUnderground.Player
         {
             if (Bench || Chat || ReplyTo)
             {
-                var look = Bench ? -Bench.right : Vector3.ProjectOnPlane((ReplyTo ? ReplyTo : Chat).position-transform.position,Vector3.up);
+                var look = Bench ? SeatFacing : Vector3.ProjectOnPlane((ReplyTo ? ReplyTo : Chat).position-transform.position,Vector3.up);
                 if (look.sqrMagnitude > .001f)
                     m_Rig.rotation = Quaternion.RotateTowards(m_Rig.rotation,Quaternion.LookRotation(look),dt*360);
                 m_Stride = m_Swing = m_Speed = 0;

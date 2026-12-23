@@ -8,18 +8,31 @@ namespace ProteinUnderground.Sales
 {
     public partial class CitizenNpc
     {
-        // Nonnegative values are the other citizen's index. Only the host assigns partners.
-        const int Walking = -1, Coffee = -2, Bench = -3, Flee = -4;
+        // Nonnegative values are the other citizen's index, Bench and below the seat they're on (Bench - seat). Only the host writes it.
+        const int Walking = -1, Coffee = -2, Flee = -4, Bench = -10;
         readonly NetworkVariable<int> m_Break = new(Walking);
-        float m_NextChat, m_NextVisit, m_SafeAt;
-        bool m_Visiting;
+        float m_NextChat, m_SafeAt;
+        bool m_Visiting; // on the way to seat m_Seat
+        int m_Seat;
         Vector3 m_Approach;
 
         internal bool Fleeing => m_Break.Value == Flee;
-        internal bool OnBench => m_Break.Value == Bench;
+        internal bool OnBench => m_Break.Value <= Bench;
         internal bool HasCup => m_Break.Value == Coffee || OnBench;
         internal CitizenNpc Partner => m_Break.Value >= 0 ? Find(m_Break.Value) : null;
-        internal Vector3 Seat => new(3.29f,.12f,CitizenIndex == 0 ? 4.43f : 5.57f);
+        internal Seating.Seat Seat => Seating.All.Count > Bench - m_Break.Value && OnBench ? Seating.All[Bench - m_Break.Value] : default;
+        /// <summary>Whoever sits next to them, or null.</summary>
+        internal CitizenNpc BenchNeighbour
+        {
+            get
+            {
+                if (!OnBench) return null;
+                int beside = Bench - ((Bench - m_Break.Value) ^ 1);
+                foreach (var other in s_All)
+                    if (other && other.m_Break.Value == beside) return other;
+                return null;
+            }
+        }
 
         CapsuleCollider seatCollider;
         Vector3 standingCentre, standingTag;
@@ -52,33 +65,34 @@ namespace ProteinUnderground.Sales
             m_Break.Value = Walking;
         }
 
-        bool TryVisitPark()
-        {
-            // Two regulars, one place each on the east bench. Leave the agent on the path.
-            if ((CitizenIndex != 0 && CitizenIndex != 2) || Time.time < m_NextVisit || ModularNpc.Raining) return false;
-            m_NextVisit = Time.time + Random.Range(180f,270f);
-            var park = FindAnyObjectByType<WillowGreen>();
-            if (!park) return false;
-            var goal = park.transform.TransformPoint(Seat + Vector3.left);
-            var path = new NavMeshPath();
-            if (!NavMesh.SamplePosition(goal,out var hit,.65f,NavMesh.AllAreas)
-                || !m_Agent.CalculatePath(hit.position,path) || path.status != NavMeshPathStatus.PathComplete
-                || !m_Agent.SetPath(path)) return false;
-            m_Approach = hit.position;
-            m_Visiting = true;
-            return true;
-        }
-
-        bool FreeToChat => IsSpawned && !Snitching && m_Trip == Trip.None && !m_Visiting
+        // Somebody on their way to work has a minute too, unless they're nearly at the door.
+        bool FreeToChat => IsSpawned && !Snitching && !m_Visiting && !ServerInQueue
+            && (m_Trip == Trip.None || m_Trip == Trip.Walking && m_Agent.hasPath && m_Agent.remainingDistance > 5)
             && m_Break.Value == Walking && Time.time >= m_NextChat && m_Agent.isOnNavMesh && !m_Agent.isStopped;
 
-        void ChatWith(CitizenNpc other)
+        void ChatWith(CitizenNpc other,float seconds)
         {
+            CancelDoorTrip();
             m_Agent.ResetPath();
             m_Break.Value = other.CitizenIndex;
-            m_WaitUntil = Time.time + 6;
-            m_NextChat = Time.time + 45;
+            m_WaitUntil = Time.time + seconds;
+            m_NextChat = Time.time + seconds + Random.Range(18f,35f);
         }
+
+        /// <summary>Host: stop and gossip, for as long as they have something to say.</summary>
+        internal static void ServerChat(CitizenNpc a,CitizenNpc b)
+        {
+            var sales = SalesDirector.Instance;
+            float seconds = sales ? sales.ServerStartGossip(a,b) : 6;
+            a.ChatWith(b,seconds);
+            b.ChatWith(a,seconds);
+        }
+
+        /// <summary>Host: still in the same chat, or side by side on a bench.</summary>
+        internal bool ServerChattingWith(CitizenNpc other) => other && (Partner == other || BenchNeighbour == other);
+
+        /// <summary>Host: out in the open and not up to anything serious, so they can say something in passing.</summary>
+        internal bool ServerCanTalk => IsSpawned && !AtDoor && !Filming && !Snitching && !Fleeing;
 
         bool ServerStreetLife()
         {
@@ -102,6 +116,7 @@ namespace ProteinUnderground.Sales
                         || Vector3.Dot(exit.position-transform.position,away) <= 0
                         || m_Agent.Raycast(exit.position,out _)) continue;
                     CancelDoorTrip();
+                    ServerLeaveQueue();
                     EndBreak();
                     m_WaitUntil = 0;
                     m_Break.Value = Flee;
@@ -122,8 +137,9 @@ namespace ProteinUnderground.Sales
                 if ((transform.position-m_Approach).sqrMagnitude < .36f && !ModularNpc.Raining)
                 {
                     m_Agent.ResetPath();
-                    m_Break.Value = Bench;
-                    m_WaitUntil = Time.time + 36;
+                    m_Break.Value = Bench - m_Seat;
+                    m_DutyDone = true;
+                    m_WaitUntil = Time.time + Random.Range(34f,55f);
                     return true;
                 }
             }
@@ -139,8 +155,7 @@ namespace ProteinUnderground.Sales
                 if (!other || other == this || !other.FreeToChat) continue;
                 float distance = (other.transform.position-transform.position).sqrMagnitude;
                 if (distance < 1.6f || distance > 10 || m_Agent.Raycast(other.transform.position,out _)) continue;
-                ChatWith(other);
-                other.ChatWith(this);
+                ServerChat(this,other);
                 return true;
             }
             return false;
