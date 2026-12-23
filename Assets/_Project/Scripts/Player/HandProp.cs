@@ -14,6 +14,8 @@ namespace ProteinUnderground.Player
         string showing;
 
         internal const string Phone = "phone", Photo = "photo";
+        /// <summary>Followed by the colour of each rolled-up mat, such as "yoga_mat:4E957F,EDA739".</summary>
+        internal const string YogaMat = "yoga_mat:";
 
         internal void Display(string id)
         {
@@ -59,6 +61,22 @@ namespace ProteinUnderground.Player
                     m.Box(new(0,.071f,side*.0022f),new(.084f,.084f,.001f),0x6F8FA0,.0005f);
                     m.Oval(new(0,.088f,side*.0028f),new(.012f,.014f,.001f),0xE8B78E,12);
                     m.Oval(new(0,.055f,side*.0028f),new(.022f,.024f,.001f),0xC7523B,12);
+                }
+                return;
+            }
+            if (id.StartsWith(YogaMat, System.StringComparison.Ordinal))
+            {
+                // Upright against the shoulder, more of them side by side.
+                var colours = id.Substring(YogaMat.Length).Split(',');
+                for (int i = 0; i < colours.Length; i++)
+                {
+                    var at = colours.Length == 1 ? Vector3.zero : new Vector3((i%2-.5f)*.108f,0,(i/2-.5f)*.108f);
+                    int mat = System.Convert.ToInt32(colours[i],16);
+                    m.Tube(mat,.052f,at+Vector3.down*.16f,at+Vector3.up*.44f);
+                    foreach (float y in new[] { -.02f, .3f })
+                        m.Tube(Cream,.055f,at+Vector3.up*y,at+Vector3.up*(y+.022f));
+                    foreach (float y in new[] { -.16f, .44f })
+                        m.Oval(at+Vector3.up*y,new(.026f,.004f,.026f),Ink,12);
                 }
                 return;
             }

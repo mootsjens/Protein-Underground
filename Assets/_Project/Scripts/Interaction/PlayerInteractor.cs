@@ -197,7 +197,7 @@ namespace ProteinUnderground.Interaction
                     m_PosedBeat = beat; // the class is already in this one
                 }
                 var due = m_PosedBeat != beat && Law.HeatDirector.SinceYogaPose <= Law.HideRules.PoseWindow;
-                CurrentPrompt = (due ? $"[{(UsingGamepad() ? "A" : "Space")}] NEW POSE: {pose}!" : $"Hold it... {pose}") + $"\n[{KeyLabel()}] Leave the class";
+                CurrentPrompt = (due ? $"[{(UsingGamepad() ? "A" : "Space")}] NEW POSE: {pose}!" : (Law.HeatDirector.YogaClassEnding ? $"Hold it... {pose}\nThe class is almost over" : $"Hold it... {pose}")) + $"\n[{KeyLabel()}] Leave the class";
                 if (open && (Keyboard.current?.spaceKey.wasPressedThisFrame == true || Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
                 {
                     if (due) m_PosedBeat = beat;

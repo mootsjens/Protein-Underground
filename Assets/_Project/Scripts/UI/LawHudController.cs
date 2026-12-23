@@ -432,7 +432,7 @@ namespace ProteinUnderground.UI
                         HideRefusal.Taken => "Somebody is already in there.",
                         HideRefusal.HandsFull => "Not with a crate in your arms.",
                         HideRefusal.TooClose => "No time! The officer is right behind you.",
-                        HideRefusal.ClassOver => "The class is over for today.",
+                        HideRefusal.ClassOver => "The class is over. Roll up and go.",
                         HideRefusal.OnBike => "Not on a bicycle.",
                         _ => "Too far away.",
                     }, true);

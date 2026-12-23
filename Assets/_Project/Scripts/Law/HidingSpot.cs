@@ -36,6 +36,13 @@ namespace ProteinUnderground.Law
             return spot;
         }
 
+        /// <summary>A mat nobody has unrolled yet can't be looked at or used.</summary>
+        internal void SetOpen(bool open)
+        {
+            if (TryGetComponent<BoxCollider>(out var box) && box.enabled != open)
+                box.enabled = open;
+        }
+
         internal void SetLid(Transform lid) => m_Lid = lid;
 
         public static HidingSpot Find(int id)

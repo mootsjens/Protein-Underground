@@ -84,6 +84,9 @@ namespace ProteinUnderground.World
         /// <summary>The Mandatory Mindfulness pose, or -1 to stand normally.</summary>
         internal int YogaPose { set { if (rig) rig.YogaPose = value; } }
 
+        /// <summary>What scenery people hold in their right hand (a <see cref="HandProp"/> id), or null.</summary>
+        internal string Carries { set { if (rig) rig.NpcItem = value; } }
+
         public void SetMuscle(float value)
         {
             muscle = Mathf.Clamp(value,0,100);

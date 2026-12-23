@@ -40,13 +40,12 @@ namespace ProteinUnderground.Law
         // ---------------------------------------------------------------- the yoga class
 
         public const float PoseSeconds = 7f, PoseWindow = 2f, PoseGrace = 0.5f, SettleIn = 2f;
-        public const float ClassFrom = 8f, ClassUntil = 19f, WobbleSeenRange = 14f;
+        public const float WobbleSeenRange = 14f;
 
         static readonly string[] s_Poses = { "Obedient Beanstalk", "Compliant Tree", "Patrolling Officer", "Wilting Lettuce" };
         public static int PoseCount => s_Poses.Length;
         public static string PoseName(long beat) => s_Poses[PoseOf(beat)];
 
-        public static bool ClassOn(double hour) => hour >= ClassFrom && hour < ClassUntil;
         public static long Beat(double serverTime) => (long)Math.Floor(serverTime / PoseSeconds);
         public static int PoseOf(long beat) => (int)((beat % PoseCount + PoseCount) % PoseCount);
         /// <summary>Seconds since the class changed pose.</summary>

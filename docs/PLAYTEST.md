@@ -156,7 +156,7 @@ Running in a straight line isn't your only plan anymore. When an officer is afte
 
 - **Compost bins** stand in the alleys behind the houses. Press **E** to climb in and **E** to climb out. It only works if the officer after you didn't see you do it. If they did, they walk over and pull you out. Officers who lost you sometimes open the nearest bin, more often when you're hot.
 - **The duck pond** on Willow Green: crouch in the water and you hide under a duck. You have about nine seconds of air. Officers wade in and can bump into you, so swim away from where you went under.
-- **Mandatory Mindfulness**, the yoga class on Willow Green (8:00 to 19:00): press **E** on a free mat. The class changes pose every seven seconds. Press **Space** when it does. If you're late you wobble, and an officer who sees it comes for you.
+- **Mandatory Mindfulness**, the yoga class on Willow Green. It's only there once or twice a day, for two and a half game hours, and the sign on the green shows today's times. People walk in with a rolled-up mat and carry it home afterwards, and the instructor brings three spare mats. While the class is on, press **E** on a spare mat. The class changes pose every seven seconds. Press **Space** when it does. If you're late you wobble, and an officer who sees it comes for you.
 - **Throw your food**: hold banned food that isn't disguised and press **G**. Officers who see it land have to stop and write it up. You lose what you throw, and the same officer won't fall for it again for a while.
 
 ![An officer looking around next to a compost bin](images/chase-bin.png)
@@ -167,7 +167,7 @@ Running in a straight line isn't your only plan anymore. When an officer is afte
 
 **Officers learned something too.** A second officer runs ahead to cut you off. An officer who loses you follows a colleague who can still see you. After ten seconds of running in plain sight, a hot player gets another officer sent after them. If they give up while you're hidden, you only get half the usual heat for running.
 
-To try it straight away in the editor or a development build: **F9**, then **Heat 60** and **Chase me now**.
+To try it straight away in the editor or a development build: **F9**, then **Heat 60** and **Chase me now**. **Next yoga class** skips to just before people walk in.
 
 **Please test:** do you find the bins in time? Is nine seconds under water enough? Is the yoga class tense or just funny? Is throwing food worth what it costs? Try it with two players and two officers.
 

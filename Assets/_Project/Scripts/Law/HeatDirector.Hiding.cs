@@ -20,7 +20,11 @@ namespace ProteinUnderground.Law
             ? NetworkManager.Singleton.ServerTime.Time : Time.timeAsDouble;
 
         public static bool YogaClassOn => GameState.Instance != null && GameState.Instance.IsSpawned
-                                          && HideRules.ClassOn(Days.DayRules.HourOfDay(GameState.Instance.Now));
+                                          && YogaRules.IsOn(GameState.Instance.Now);
+
+        /// <summary>The last ten seconds or so.</summary>
+        public static bool YogaClassEnding => YogaClassOn && YogaRules.TryGetClass(GameState.Instance.Now, out var hours)
+                                              && hours > YogaRules.Length - 0.25;
 
         /// <summary>The class changes pose at the same moment on every PC.</summary>
         public static long YogaBeat => HideRules.Beat(ServerNow);
@@ -128,6 +132,8 @@ namespace ProteinUnderground.Law
                 if (spot == null || (settled && Vector3.Distance(player.transform.position, spot.Inside) > 2.5f)
                     || (spot.Kind == HideKind.Yoga && !YogaClassOn))
                 {
+                    if (spot != null && spot.Kind == HideKind.Yoga && !YogaClassOn)
+                        NoticeRpc(player.OwnerClientId, LawNotice.HideRefused, (ulong)HideRefusal.ClassOver);
                     player.ServerHide(HideRules.Nowhere);
                     continue;
                 }

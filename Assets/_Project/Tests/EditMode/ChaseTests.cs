@@ -66,11 +66,69 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
-        public void TheClassOnlyRunsInTheDaytime()
+        public void ThereAreOneOrTwoClassesADayAtChangingTimes()
         {
-            Assert.IsFalse(HideRules.ClassOn(6));
-            Assert.IsTrue(HideRules.ClassOn(12));
-            Assert.IsFalse(HideRules.ClassOn(22));
+            var different = Enumerable.Range(1, 40).Select(YogaRules.Times).Distinct().Count();
+            Assert.Greater(different, 8);
+            for (var day = 1; day <= 200; day++)
+            {
+                var starts = YogaRules.StartsOn(day);
+                Assert.That(starts.Length, Is.InRange(1, 2));
+                CollectionAssert.AreEqual(starts, YogaRules.StartsOn(day), "the same on every PC");
+                Assert.GreaterOrEqual(starts[0] - YogaRules.Walking, 7, "nobody comes before the town wakes up");
+                Assert.LessOrEqual(starts[^1] + YogaRules.Length + YogaRules.Walking, 21, "everybody is home before curfew");
+                if (starts.Length == 2)
+                    Assert.Greater(starts[1] - YogaRules.Walking, starts[0] + YogaRules.Length + YogaRules.Walking, "one class is gone before the next comes");
+            }
+        }
+
+        [Test]
+        public void MostOfTheDayThereIsNoClass()
+        {
+            var on = 0;
+            for (var i = 0; i < 2400; i++)
+                if (YogaRules.IsOn(1 + i / 24.0 / 5))
+                    on++;
+            Assert.Greater(on, 0);
+            Assert.Less(on / 2400f, 0.3f);
+            var start = YogaRules.NextStart(3.0);
+            Assert.IsFalse(YogaRules.IsOn(start - 0.001));
+            Assert.IsTrue(YogaRules.IsOn(start + 0.001));
+            Assert.IsFalse(YogaRules.IsOn(start + YogaRules.Length / 24.0 + 0.001));
+        }
+
+        [Test]
+        public void PeopleBringTheirMatAndTakeItHome()
+        {
+            for (var order = 0; order < YogaClass.People; order++)
+            {
+                YogaRules.Attendee(-YogaRules.Walking, order, YogaClass.People, out var away, out var rolledOut);
+                Assert.GreaterOrEqual(away, YogaRules.LongestWalk(YogaClass.People) - 0.01f);
+                Assert.AreEqual(0f, rolledOut);
+                foreach (var hours in new[] { 0.001, 1.0, YogaRules.Length - 0.001 })
+                {
+                    YogaRules.Attendee(hours, order, YogaClass.People, out away, out rolledOut);
+                    Assert.AreEqual(0f, away);
+                    Assert.AreEqual(1f, rolledOut, 0.001f);
+                }
+                YogaRules.Attendee(YogaRules.Length + YogaRules.Walking, order, YogaClass.People, out away, out rolledOut);
+                Assert.GreaterOrEqual(away, YogaRules.LongestWalk(YogaClass.People) - 0.01f);
+                Assert.AreEqual(0f, rolledOut);
+            }
+        }
+
+        [Test]
+        public void EverybodyCanWalkHomeInTime()
+        {
+            var go = new GameObject("Class");
+            try
+            {
+                Assert.LessOrEqual(go.AddComponent<YogaClass>().LongestWalk(), YogaRules.LongestWalk(YogaClass.People));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         [Test]
