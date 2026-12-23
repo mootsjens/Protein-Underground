@@ -113,6 +113,13 @@ namespace ProteinUnderground.Editor
                 case "Citizen_11": Style(15,Skin.Chestnut,Hair.Waves,Black,Eyes.WideBlue,Outfit.SunDress,0xF6C9D8,hat:Hat.SunHat,height:1.02f); Finery(0xC98A6B,0x5C9E62,Neck.None,Shoes.Pumps); break;
                 case "Citizen_12": Style(22,Skin.Espresso,Hair.Curls,Silver,Eyes.Suspicious,Outfit.DinnerJacket,0x7C2430,Beard.Imperial,Hat.TopHat); Finery(0x26222C,0x2B2B33,Neck.BowTie,Shoes.Polished,cane:true); break;
                 case "Citizen_13": Style(12,Skin.Tan,Hair.Bob,0x2C2230,Eyes.Bright,Outfit.BallGown,0x3F6FD8,hat:Hat.Tiara,height:.97f); Finery(0xC98A6B,0xF4EFE4,Neck.Pearls,Shoes.Pumps,gloves:true); break;
+                // True believers: dyed hair, hippie clothes, not a gram of muscle.
+                case "Citizen_14": Style(0,Skin.Peach,Hair.Dreads,0x2F7BFF,Eyes.WideBlue,Outfit.Poncho,0xC9572E,Beard.FullBeard,height:1.12f); Finery(0x6B5B3E,0x2E8C86,Neck.PeaceBeads,Shoes.Sandals); npc.appearance.scrawny=true; break;
+                case "Citizen_15": Style(0,Skin.Tan,Hair.Mohawk,0x35D04A,Eyes.Suspicious,Outfit.TieDye,0x7A3FD0,glasses:Glasses.RoundGlasses,height:1.08f); Finery(0x3F5F8F,0x28C7C0,Neck.PeaceBeads,Shoes.Sandals); npc.appearance.scrawny=true; break;
+                case "Citizen_16": Style(0,Skin.Peach,Hair.Curtains,0xE0202E,Eyes.RaisedBrow,Outfit.FringeVest,0xF0D9A0,Beard.Goatee,glasses:Glasses.TeaShades,height:1.15f); Finery(0x5E7F3A,0xF08A24,Neck.PeaceBeads,Shoes.Sandals); npc.appearance.scrawny=true; break;
+                case "Citizen_17": Style(0,Skin.Tan,Hair.SpaceBuns,0xFF4FC0,Eyes.WideBlue,Outfit.MaxiDress,0x4FA36B,hat:Hat.FlowerCrown,height:1.03f); Finery(0xC98A6B,0xF2C230,Neck.PeaceBeads,Shoes.Sandals); npc.appearance.scrawny=true; break;
+                case "Citizen_18": Style(0,Skin.Chestnut,Hair.Curtains,0x18C9C4,Eyes.Suspicious,Outfit.TieDye,0xE8517A,hat:Hat.Headband,height:1.06f); Finery(0x4A3A6B,0x3D7BE0,Neck.None,Shoes.Sandals); npc.appearance.scrawny=true; break;
+                case "Citizen_19": Style(0,Skin.Espresso,Hair.Dreads,0x9A3FF0,Eyes.RaisedBrow,Outfit.MaxiDress,0xE9862E,glasses:Glasses.TeaShades,height:1.1f); Finery(0x5A3226,0x2FA8A0,Neck.PeaceBeads,Shoes.Sandals); npc.appearance.scrawny=true; break;
                 case "CashierFern":
                     Style(24,Skin.Tan,Hair.Curls,Auburn,Eyes.Bright,Outfit.Tee,0x34725B);
                     npc.appearance.badge=A.Badge.NameTag;

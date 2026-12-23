@@ -61,6 +61,15 @@ namespace ProteinUnderground.Sales
         /// <summary>Host: free to take a picture right now.</summary>
         internal bool ServerFreeToFilm => IsServer && IsSpawned && !AtDoor && !Snitching && !Filming && !Fleeing && m_Agent.isOnNavMesh;
 
+        /// <summary>Host, development builds: put them on the pavement here. False while they're busy or there's no pavement.</summary>
+        internal bool ServerDebugBring(Vector3 spot, Vector3 lookAt)
+        {
+            if (!ServerFreeToFilm || !UnityEngine.AI.NavMesh.SamplePosition(spot, out var hit, 2.5f, UnityEngine.AI.NavMesh.AllAreas) || !m_Agent.Warp(hit.position))
+                return false;
+            ServerPause(lookAt, 6f);
+            return true;
+        }
+
         /// <summary>Host: stop and raise a phone at a player. False if they're not free to.</summary>
         internal bool ServerStartPhoto(PlayerHeat target, PhotoUse use, float heat)
         {
@@ -160,7 +169,9 @@ namespace ProteinUnderground.Sales
             if (m_NameTag == null || plain && !alert)
                 return;
             var name = Profile?.DisplayName ?? "Citizen";
-            var text = SnitchWalk.Tag(name, alert && Filming, alert && Snitching);
+            var text = alert && AlwaysSnitches
+                ? $"{name}\n\"{SnitchRules.Outrage(m_CitizenIndex, Filming)}\""
+                : SnitchWalk.Tag(name, alert && Filming, alert && Snitching);
             if (text == m_TagText)
                 return;
             if (plain)

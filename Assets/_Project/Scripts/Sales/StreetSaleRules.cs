@@ -34,6 +34,8 @@ namespace ProteinUnderground.Sales
         public int Loyalty;
         public bool IsOfficer;
         public float Relationship;
+        /// <summary>A true believer: every offer ends in a report.</summary>
+        public bool AlwaysReports;
     }
 
     /// <summary>
@@ -99,6 +101,8 @@ namespace ProteinUnderground.Sales
         {
             if (target.IsOfficer)
                 return OfferOutcome.OfficerSearch;
+            if (target.AlwaysReports)
+                return OfferOutcome.Reported;
             if (Clamp01(buyRoll) < BuyChance(target, tier, total, watched, s))
                 return OfferOutcome.Bought;
             var report = ReportChance(target, tier, watched, s);

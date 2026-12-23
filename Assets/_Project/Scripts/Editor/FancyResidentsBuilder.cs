@@ -52,7 +52,7 @@ namespace ProteinUnderground.Editor
         };
 
         // Corners of the pavements each area's strollers keep to.
-        static (Vector2 min, Vector2 max) Stroll(TownArea area) => area == TownArea.CrownPark
+        internal static (Vector2 min, Vector2 max) Stroll(TownArea area) => area == TownArea.CrownPark
             ? (new Vector2(29, 119.5f), new Vector2(75, 130.5f)) : (new Vector2(-8, 67), new Vector2(8, 130));
 
         [MenuItem("Protein Underground/Characters/Add Residents of the Later Areas", priority = 42)]
@@ -129,10 +129,10 @@ namespace ProteinUnderground.Editor
                 Dress(npc);
             }
             var people = root.transform.Find("Citizens");
-            for (var i = citizens.Count - k_Strollers.Length; i < citizens.Count; i++)
+            foreach (var s in k_Strollers)
             {
+                var i = citizens.Citizens.FindIndex(c => c.DisplayName == s.name);
                 if (people.Find($"Citizen_{i}") != null) continue;
-                var s = k_Strollers[i - (citizens.Count - k_Strollers.Length)];
                 var so = new SerializedObject(StreetSetupBuilder.BuildCitizen(people, citizens.Get(i), i, new Vector3(s.x, 0, s.z)));
                 var (min, max) = Stroll(s.area);
                 so.FindProperty("m_WanderMin").vector2Value = min;
@@ -153,7 +153,7 @@ namespace ProteinUnderground.Editor
             EditorUtility.SetDirty(model);
         }
 
-        static bool Reaches(Vector3 place, Vector3 town)
+        internal static bool Reaches(Vector3 place, Vector3 town)
         {
             var path = new NavMeshPath();
             return NavMesh.SamplePosition(place, out var hit, .7f, NavMesh.AllAreas)

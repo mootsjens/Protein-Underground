@@ -126,7 +126,10 @@ namespace ProteinUnderground.Player
         }
 
         /// <summary>A skirt or coat tails from the hips down. Each half follows its own leg and the middle hangs between them.</summary>
-        void Skirt(string label, Color colour, Func<float, (float from, float to)> span, params Ring[] rings)
+        void Skirt(string label, Color colour, Func<float, (float from, float to)> span, params Ring[] rings) => NarrowSkirt(label, colour, span, .95f, rings);
+
+        /// <param name="between">How much of the width hangs between the legs. A narrow skirt needs less, or the knees come through.</param>
+        void NarrowSkirt(string label, Color colour, Func<float, (float from, float to)> span, float between, params Ring[] rings)
         {
             const int columns = 40;
             int rows = rings.Length, sheet = rows * columns;
@@ -148,7 +151,7 @@ namespace ProteinUnderground.Player
                 var p = points[i] = points[i + sheet] = At(r, c, 0);
                 float leg = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.89f, .74f, p.y));
                 float shin = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.53f, .41f, p.y));
-                float right = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.95f, .95f, p.x / rings[r].Width));
+                float right = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-between, between, p.x / rings[r].Width));
                 // Above the knee the hips share the load. Below it nothing hangs from the hips any more, so four bones are enough.
                 weights[i] = weights[i + sheet] = shin > 0
                     ? new BoneWeight
@@ -193,14 +196,14 @@ namespace ProteinUnderground.Player
 
         // ---------------------------------------------------------------- how the body underneath is built
 
-        static bool Bare(Style.Outfit outfit) => outfit is Style.Outfit.SunDress or Style.Outfit.BallGown;
+        static bool Bare(Style.Outfit outfit) => outfit is Style.Outfit.SunDress or Style.Outfit.BallGown or Style.Outfit.MaxiDress;
 
         /// <summary>The arms under each outfit, in the terms the player's clothes use: 0 short sleeves, 1 none, 2 long.</summary>
         static int Sleeves(Style.Outfit outfit) => outfit switch
         {
             <= Style.Outfit.Stripes => (int)outfit,
-            Style.Outfit.Polo => 0,
-            Style.Outfit.SunDress or Style.Outfit.BallGown => 1,
+            Style.Outfit.Polo or Style.Outfit.TieDye => 0,
+            Style.Outfit.SunDress or Style.Outfit.BallGown or Style.Outfit.MaxiDress or Style.Outfit.FringeVest => 1,
             _ => 2
         };
 
@@ -209,15 +212,16 @@ namespace ProteinUnderground.Player
         {
             <= Style.Outfit.Stripes => style.shirt,
             Style.Outfit.BallGown => m_Skin,
-            Style.Outfit.Polo or Style.Outfit.SunDress => style.shirt,
+            Style.Outfit.Polo or Style.Outfit.SunDress or >= Style.Outfit.TieDye => style.shirt,
             Style.Outfit.FurCoat => style.accent,
             _ => Cream
         };
 
         // Straight pressed trousers, or stockings under a dress. No cargo pockets at the opera.
-        void DressLeg(Transform leg, Transform knee, bool stockings, Color colour)
+        void DressLeg(Transform leg, Transform knee, int side, Style.Outfit outfit, Color colour)
         {
-            if (stockings)
+            if (outfit >= Style.Outfit.TieDye && !Bare(outfit)) BellBottoms(leg, knee, side, colour);
+            else if (Bare(outfit))
                 Shape(leg, knee, "Stockings", colour,
                     new(.029f, -.765f, .031f, maxW: .034f, maxD: .036f), new(.03f, -.72f, .032f, maxW: .036f, maxD: .038f), new(.034f, -.66f, .036f, maxW: .043f, maxD: .046f),
                     new(.047f, -.56f, .05f, 0, -.006f, maxW: .064f, maxD: .07f), new(.046f, -.48f, .049f, 0, -.005f, maxW: .064f, maxD: .068f),
@@ -235,6 +239,11 @@ namespace ProteinUnderground.Player
 
         void BuildShoe(Transform foot, Style.Shoes shoes, Color accent)
         {
+            if (shoes == Style.Shoes.Sandals)
+            {
+                BuildSandal(foot);
+                return;
+            }
             bool pumps = shoes == Style.Shoes.Pumps;
             var leather = pumps ? accent : shoes == Style.Shoes.Loafers ? WoodBrown * .62f : Ink * 1.5f;
             leather.a = 1;
@@ -370,6 +379,9 @@ namespace ProteinUnderground.Player
                     for (int i = 0; i < 3; i++) Pin("Button", Gold, .16f, .93f + i * .075f, .021f, new(.025f, .025f, .011f));
                     Cuffs(main, fur, .014f);
                     break;
+                default:
+                    HippieOutfit(style);
+                    break;
             }
             if (style.clothes == Style.Outfit.Blazer || style.clothes == Style.Outfit.DinnerJacket) ShirtCollar(Cream);
             if (style.clothes == Style.Outfit.Polo) ShirtCollar(Shade(main, .86f));
@@ -484,6 +496,9 @@ namespace ProteinUnderground.Player
                     }
                     if (chain) Pin("Medallion", Gold, 0, 1.175f, .025f, new(.054f, .054f, .016f));
                     break;
+                case Style.Neckwear.PeaceBeads:
+                    PeaceBeads(style.clothes);
+                    break;
             }
         }
 
@@ -526,11 +541,19 @@ namespace ProteinUnderground.Player
                         Oval(m_Head, "Jewel", i == 5 ? accent : Pearl, at + Vector3.up * (peakHeight + .006f), Vector3.one * (i == 5 ? .03f : .017f));
                     }
                     break;
+                case Style.Hat.FlowerCrown:
+                    FlowerCrown();
+                    break;
             }
         }
 
         void FancyEyewear(in Style style)
         {
+            if (style.glasses == Style.Eyewear.TeaShades)
+            {
+                TeaShades(style.accent);
+                return;
+            }
             if (style.glasses == Style.Eyewear.Monocle)
             {
                 var frame = Pivot(m_Head, "Monocle", new Vector3(.046f, .009f, .133f));

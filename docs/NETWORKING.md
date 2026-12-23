@@ -625,6 +625,7 @@ the view waits for the change before showing the next carton.
 | Photos on players' phones (`CrewPhoto`, by name) | Host only | `PhotoRpc(subject, jpeg)`, `MyPhotosRpc()`, both answered to the sender only |
 
 - `SalesDirector.ServerActOf` is the one rule for what counts as illegal. NPCs, wardens and players all go through it. A sale, a smashed box, a poster and a cooked batch are over at once, so `ServerMarkAct` keeps them photographable for `RedHandedSeconds`.
+- `CitizenProfile.AlwaysSnitches` (roster data, never synced or saved) marks the true believers. `ServerBelieversNotice` has no dice and doesn't need a decree, and `StopTipRpc` refuses to stop them.
 - `SnitchShot` holds the aiming for every NPC. The act and the line of sight have to last until the picture is taken.
 - The host renders NPCs' pictures itself (`PhotoCamera`). A player's own machine renders theirs and sends the JPEG (256 x 192, usually under 15 KB, 48 KB at most). The host never trusts the picture: it checks range, direction, line of sight and the act before it keeps one.
 - Pictures aren't synced. They go to one player at a time: their own photos when they open Form 7B, what falls out of a box they smash, and the photo of them that the Ministry acted on.

@@ -18,6 +18,8 @@ namespace ProteinUnderground.Sales
         [Min(1)] public int Budget = 30;
         [Tooltip("0 = hates the regime, 1 = would report their own gran.")]
         [Range(0f, 1f)] public float RegimeLoyalty = 0.3f;
+        [Tooltip("A true believer: photographs and reports anything illegal they notice, every time. Never buys, and can't be talked out of it.")]
+        public bool AlwaysSnitches;
     }
 
     /// <summary>The wandering citizens (0.1.6). Index matches CitizenNpc.m_CitizenIndex.</summary>

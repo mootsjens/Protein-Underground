@@ -111,6 +111,8 @@ namespace ProteinUnderground.Sales
             if (guilty != null)
                 ServerWardensNotice(guilty, now);
             ServerWardenShots(now);
+            if (guilty != null)
+                ServerBelieversNotice(guilty, now);
             if (guilty == null || !DecreesActive || ServerNearestBox(Vector3.zero) < 0)
                 return;
             ServerCitizensNotice(guilty, now);
@@ -118,7 +120,7 @@ namespace ProteinUnderground.Sales
         }
 
         /// <summary>The nearest player doing something this person can see, and would care about.</summary>
-        static PlayerHeat NoticedBy(Transform npc, int key, List<PlayerHeat> guilty, float range)
+        static PlayerHeat NoticedBy(Transform npc, int key, List<PlayerHeat> guilty, float range, bool buys = true)
         {
             PlayerHeat best = null;
             var bestDistance = float.MaxValue;
@@ -133,7 +135,7 @@ namespace ProteinUnderground.Sales
                     continue;
                 if (TryRedHanded(player.OwnerClientId, out var mark) && mark.Buyer == key)
                     continue; // their own deal
-                if (distance < 3.2f && IsHandingOver(player.OwnerClientId))
+                if (buys && distance < 3.2f && IsHandingOver(player.OwnerClientId))
                     continue; // most likely the one being served
                 if (!HasView(eye, player, range))
                     continue;
@@ -144,6 +146,25 @@ namespace ProteinUnderground.Sales
         }
 
         bool ServerMayLook(int key) => !m_NextLook.TryGetValue(key, out var next) || Time.unscaledTime >= next;
+
+        /// <summary>True believers photograph anything illegal they notice: no dice, no grudge needed, and with no box up the
+        /// picture goes straight to the Ministry. Only their view, or a photo they've just taken, saves you.</summary>
+        void ServerBelieversNotice(List<PlayerHeat> guilty, double now)
+        {
+            if (!m_Citizens)
+                return;
+            foreach (var npc in CitizenNpc.All)
+            {
+                if (npc == null || !npc.AlwaysSnitches || !npc.ServerFreeToFilm)
+                    continue;
+                var key = BuyerGrowth.CitizenKey(npc.CitizenIndex);
+                if (!ServerMayLook(key) || m_NextTipAt.TryGetValue(key, out var next) && now < next)
+                    continue;
+                var seen = NoticedBy(npc.transform, key, guilty, Snitch.BelieverRange, false);
+                if (seen != null)
+                    npc.ServerStartPhoto(seen, PhotoUse.BoxOrSend, Snitch.TipHeat);
+            }
+        }
 
         void ServerCitizensNotice(List<PlayerHeat> guilty, double now)
         {
@@ -156,7 +177,7 @@ namespace ProteinUnderground.Sales
                     continue;
                 var key = BuyerGrowth.CitizenKey(npc.CitizenIndex);
                 var profile = m_Citizens.Get(npc.CitizenIndex);
-                if (profile == null || !ServerMayLook(key))
+                if (profile == null || profile.AlwaysSnitches || !ServerMayLook(key))
                     continue;
                 var seen = NoticedBy(npc.transform, key, guilty, s.NoticeRange);
                 if (seen == null)
@@ -279,15 +300,19 @@ namespace ProteinUnderground.Sales
                 return;
             var now = state.Now;
             var key = npc.SnitchBuyerKey;
+            var believer = npc is CitizenNpc { AlwaysSnitches: true };
             if (step != AimStep.Taken)
             {
-                m_NextTipAt[key] = now + Snitch.MissedPhotoHours / 24.0;
+                if (believer)
+                    m_NextLook[key] = Time.unscaledTime + 1.5f; // a deep breath, and they try again
+                else
+                    m_NextTipAt[key] = now + Snitch.MissedPhotoHours / 24.0;
                 if (shot.Use == PhotoUse.Officer)
                     ServerRemember(key, Encounter.Annoyed);
                 ServerTellMissed(shot.Target, npc.OfferName);
                 return;
             }
-            m_NextTipAt[key] = now + Snitch.TipCooldownDays;
+            m_NextTipAt[key] = now + (believer ? Snitch.BelieverPhotoHours / 24.0 : Snitch.TipCooldownDays);
             var target = shot.Target;
             var eye = npc.transform.position + Vector3.up * 1.5f;
             var photo = ServerDevelop(shot, eye, npc.OfferName);
@@ -305,7 +330,7 @@ namespace ProteinUnderground.Sales
             var box = ServerNearestBox(npc.transform.position);
             if (box >= 0 && npc.ServerStartSnitch(box, m_BoxSites[box].Position, photo))
             {
-                PhotoTakenRpc(npc.OfferName, photo.Act, PhotoFate.Box, 0, to);
+                PhotoTakenRpc(npc.OfferName, photo.Act, believer ? PhotoFate.BoxForSure : PhotoFate.Box, 0, to);
                 return;
             }
             if (shot.Use != PhotoUse.BoxOrSend)
@@ -374,6 +399,21 @@ namespace ProteinUnderground.Sales
             ServerMarkAct(me.OwnerClientId, IllegalAct.Selling);
             if (nearest == null || !nearest.ServerStartPhoto(me, PhotoUse.BoxOrSend, Snitch.TipHeat))
                 UI.PhoneController.Toast("Snitching", "Nobody with a view of you. Stand near a passer-by.", true);
+        }
+
+        /// <summary>Host, development builds: a true believer steps out in front of the host.</summary>
+        public void ServerTestBeliever()
+        {
+            var me = PlayerHeat.Local;
+            if (!IsServer || me == null)
+                return;
+            foreach (var npc in CitizenNpc.All)
+            {
+                if (npc != null && npc.AlwaysSnitches && (npc.transform.position - me.transform.position).sqrMagnitude > 400f
+                    && npc.ServerDebugBring(me.transform.position + me.transform.forward * 6f, me.transform.position))
+                    return;
+            }
+            UI.PhoneController.Toast("Snitching", "No true believer is free, or there's no pavement in front of you.", true);
         }
 
         // ---------------------------------------------------------------- players' own photos
@@ -503,6 +543,7 @@ namespace ProteinUnderground.Sales
             UI.PhoneController.Toast("Click!", fate switch
             {
                 PhotoFate.Box => $"{what} and is off to a snitch box with it. Talk them out of it, or smash the box.",
+                PhotoFate.BoxForSure => $"{what} and is marching to a snitch box with it. There's no talking this one out of it: smash the box.",
                 PhotoFate.Officer => $"{what} and showed it to an officer. Heat +{heat}, and they're on their way!",
                 _ => $"{what} and sent it straight to the Ministry. Heat +{heat}.",
             }, true);

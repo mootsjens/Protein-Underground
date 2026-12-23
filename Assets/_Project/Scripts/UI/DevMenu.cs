@@ -121,8 +121,12 @@ namespace ProteinUnderground.UI
                 GUILayout.Label("SNITCHING (host)", m_Title);
                 if (GUILayout.Button("Someone reports me now"))
                     sales.ServerTestFriendTip();
-                if (GUILayout.Button("A passer-by films me now"))
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Passer-by films me"))
                     sales.ServerTestPhoto();
+                if (GUILayout.Button("Bring a vegan"))
+                    sales.ServerTestBeliever();
+                GUILayout.EndHorizontal();
                 var stranger = StrangerNpc.Instance;
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("Undercover cop") && stranger != null)

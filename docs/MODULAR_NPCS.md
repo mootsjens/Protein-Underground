@@ -28,6 +28,21 @@ Mix them as you like: every part works with every other, at any muscle and heigh
 
 Jackets and jewellery are laid over the same rings as the shirt, so they grow with it. Skirts and coat tails follow both legs when somebody walks, sits or lies on the bench. The code is in `CharacterModel.Fancy.cs`. Scenes store the option numbers, so add new options at the end of their list. Players can't wear these yet: their save only has room for four of each part.
 
+## Vegans who always snitch
+
+![The six vegans who report everything](images/vegans-lineup.png)
+
+| Part | Options |
+| --- | --- |
+| **Clothes** | Tie Dye, Poncho, Fringe Vest (with bell-bottoms), Maxi Dress |
+| **Hair** | Dreads, Mohawk, Space Buns, Curtains |
+| **Hat** | Flower Crown (leaves the hair showing) |
+| **Glasses, neck, shoes** | Tea Shades, Peace Beads, Sandals |
+
+**Scrawny** makes anybody thinner than muscle 0: the same growth, run backwards. The code is in `CharacterModel.Hippie.cs`.
+
+**Always Snitches** on a citizen in the Citizen Roster makes them report everything illegal they notice. **Protein Underground → Characters → Add Vegans Who Always Snitch** puts the six back after a scene rebuild; run it after the residents.
+
 ## People of the later areas
 
 Set **Area** and **Area Hangout** on a customer to let them live in Maple Heights or Crown Park. Until the gate opens nobody introduces them, and the introduction arrives once it does. A customer the crew already knows from an older save waits at **Home Position** in the Burrows until then. **Protein Underground → Characters → Add Residents of the Later Areas** builds the people, strollers and meeting spots of both areas again after a scene rebuild.

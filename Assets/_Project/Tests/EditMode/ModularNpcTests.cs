@@ -32,6 +32,28 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void ScrawnyIsThinnerThanNoMuscleAtAll()
+        {
+            var root = new GameObject();
+            try
+            {
+                var npc = root.AddComponent<ModularNpc>();
+                Bounds Part(string path, bool scrawny)
+                {
+                    npc.appearance.scrawny = scrawny;
+                    npc.SetMuscle(0);
+                    npc.Refresh();
+                    var part = root.GetComponentInChildren<CharacterModel>().transform.Find("Rig/Upper body/" + path);
+                    return part.TryGetComponent<MeshFilter>(out var mesh) ? mesh.sharedMesh.bounds : part.GetComponent<SkinnedMeshRenderer>().sharedMesh.bounds;
+                }
+                Assert.Less(Part("Shirt", true).size.x, Part("Shirt", false).size.x * .9f);
+                Assert.Less(Part("Arm/Forearm and upper arm", true).size.x, Part("Arm/Forearm and upper arm", false).size.x * .8f);
+                Assert.AreEqual(Part("Head/Face", true), Part("Head/Face", false));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
         public void ChangingOutfitsKeepsOneRigAndRestoresOriginalOnDisable()
         {
             var root = new GameObject();

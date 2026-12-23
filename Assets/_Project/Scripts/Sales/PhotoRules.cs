@@ -43,7 +43,12 @@ namespace ProteinUnderground.Sales
     public enum AimStep : byte { Aiming, Taken, Missed }
 
     /// <summary>Where an NPC's finished photo went (for the message).</summary>
-    public enum PhotoFate : byte { Box, Officer, Ministry }
+    public enum PhotoFate : byte
+    {
+        Box, Officer, Ministry,
+        /// <summary>On its way to a box with a true believer, who can't be talked out of it.</summary>
+        BoxForSure,
+    }
 
     /// <summary>The host's answer to a player who took a photo of a crew member.</summary>
     public enum PhotoResult : byte
