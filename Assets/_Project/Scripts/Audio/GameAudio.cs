@@ -252,6 +252,15 @@ namespace ProteinUnderground.Audio
             StartLoop(source, id);
         }
 
+        /// <summary>
+        /// Gives a source fed by a VideoPlayer (the Ministry's films) the loudness of a bus. Call it now and then, so it follows the
+        /// volume sliders. Not through the mixer: in Unity 6000.6 a film's sound goes silent as soon as its source has a mixer group.
+        /// </summary>
+        public static void FollowBus(AudioSource source, AudioBus bus, float volume)
+        {
+            source.volume = volume * AudioVolumes.Effective(bus);
+        }
+
         AudioSource NewSource(string name, bool loop)
         {
             var go = new GameObject(name);

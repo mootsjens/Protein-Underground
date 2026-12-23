@@ -22,6 +22,9 @@ namespace ProteinUnderground.Audio
             if (Time.time < m_NextAt)
                 return;
             m_NextAt = Time.time + m_EverySeconds;
+            // The films open with a jingle of their own.
+            if (m_Sound == SoundId.TvJingle && World.PropagandaBroadcast.OnAir)
+                return;
             var listener = FindListener();
             if (listener == null || (listener.transform.position - transform.position).sqrMagnitude > m_Range * m_Range)
                 return;
