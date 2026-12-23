@@ -826,6 +826,9 @@ The Ministry TV on the square and the four billboards now show short films, with
 
 ![Ministry TV](images/propaganda-tv.png)
 ![A billboard with a film](images/propaganda-billboard.png)
+![The egg interrogation on a billboard](images/propaganda-egg.png)
+![The weather on Ministry TV](images/propaganda-weather.png)
+![The porridge film on Ministry TV](images/propaganda-porridge.png)
 
 **Please tell us:** which film made you stop and watch? After an hour, were they still funny, or did you want them quieter or less often?
 
