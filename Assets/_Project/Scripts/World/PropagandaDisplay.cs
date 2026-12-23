@@ -7,7 +7,8 @@ namespace ProteinUnderground.World
 {
     /// <summary>
     /// A billboard or screen whose slogan follows the regime's mood (active decrees, arrests, district heat).
-    /// Every peer works the text out from synced state, so all players read the same slogan. Presentation only.
+    /// Every peer works the text out from synced state, so all players read the same slogan. While a Ministry film
+    /// is on (<see cref="PropagandaBroadcast"/>) the film covers the slogan, unless the crew's poster is up. Presentation only.
     /// </summary>
     public class PropagandaDisplay : MonoBehaviour, IInteractable
     {
@@ -23,6 +24,9 @@ namespace ProteinUnderground.World
         float m_NextUpdate;
         string m_Shown;
         Color[] m_Colours;
+        MeshRenderer[] m_Lettering;
+        GameObject[] m_Screens;
+        bool m_ShowsFilm;
 
         public int Slot => m_Slot;
         public string Shown => m_Shown;
@@ -81,6 +85,28 @@ namespace ProteinUnderground.World
             return Vector2.Distance(new Vector2(p.x, p.z), new Vector2(point.x, point.z));
         }
 
+        // The films are 2:1. The Ministry TV's screen is exactly that; on a billboard the film leaves a green edge.
+        Vector2 ScreenSize => IsBillboard ? new Vector2(5f, 2.5f) : new Vector2(4.8f, 2.4f);
+        float ScreenHeight => IsBillboard ? 4f : 6.1f;
+
+        public Vector3 ScreenCentre => transform.position + Vector3.up * ScreenHeight;
+
+        /// <summary>The closest display that shows the Ministry's films (no crew poster over it), or null when none is in range.</summary>
+        public static PropagandaDisplay NearestScreen(Vector3 point, float range)
+        {
+            PropagandaDisplay nearest = null;
+            var best = range * range;
+            foreach (var display in s_All)
+            {
+                var distance = (display.ScreenCentre - point).sqrMagnitude;
+                if (distance >= best || display.IsCrew)
+                    continue;
+                nearest = display;
+                best = distance;
+            }
+            return nearest;
+        }
+
         bool IsCrew => IsBillboard && RegimeDirector.IsCrewPoster(BillboardIndex);
 
         public string InteractionText
@@ -136,10 +162,50 @@ namespace ProteinUnderground.World
             // Before a game starts, a billboard keeps whatever it was built with.
             if (m_Texts != null && m_Texts.Length > 0 && m_Texts[0] != null && !string.IsNullOrEmpty(m_Texts[0].text))
                 m_Fallback = m_Texts[0].text;
+            PropagandaBroadcast.Ensure();
+        }
+
+        void ShowFilm(bool show)
+        {
+            if (show == m_ShowsFilm || m_Texts == null)
+                return;
+            m_ShowsFilm = show;
+            if (m_Screens == null)
+            {
+                m_Screens = new GameObject[m_Texts.Length];
+                m_Lettering = System.Array.ConvertAll(GetComponentsInChildren<TextMesh>(), text => text.GetComponent<MeshRenderer>());
+                for (var i = 0; i < m_Texts.Length; i++)
+                    if (m_Texts[i] != null)
+                        m_Screens[i] = BuildScreen(m_Texts[i].transform);
+            }
+            foreach (var lettering in m_Lettering)
+                if (lettering != null)
+                    lettering.enabled = !show;
+            foreach (var screen in m_Screens)
+                if (screen != null)
+                    screen.SetActive(show);
+        }
+
+        /// <summary>A flat screen in the plane of the slogan, facing the same way.</summary>
+        GameObject BuildScreen(Transform slogan)
+        {
+            var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            screen.name = "Film";
+            Destroy(screen.GetComponent<Collider>());
+            screen.transform.SetParent(slogan.parent, false);
+            screen.transform.localPosition = new Vector3(slogan.localPosition.x, ScreenHeight, slogan.localPosition.z);
+            screen.transform.localRotation = slogan.localRotation;
+            screen.transform.localScale = new Vector3(ScreenSize.x, ScreenSize.y, 1f);
+            var renderer = screen.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = PropagandaBroadcast.Picture;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            return screen;
         }
 
         void Update()
         {
+            ShowFilm(PropagandaBroadcast.OnAir && !IsCrew);
             if (Time.unscaledTime < m_NextUpdate)
                 return;
             m_NextUpdate = Time.unscaledTime + 1f;

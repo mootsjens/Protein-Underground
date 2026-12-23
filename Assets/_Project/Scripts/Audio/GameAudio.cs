@@ -252,6 +252,13 @@ namespace ProteinUnderground.Audio
             StartLoop(source, id);
         }
 
+        /// <summary>Puts someone else's source (the Ministry's films) on a bus. Call it now and then, so it follows the volume sliders.</summary>
+        public void Route(AudioSource source, AudioBus bus, float volume)
+        {
+            source.outputAudioMixerGroup = GroupFor(bus);
+            source.volume = volume * BusGain(bus);
+        }
+
         AudioSource NewSource(string name, bool loop)
         {
             var go = new GameObject(name);
