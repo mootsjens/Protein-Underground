@@ -56,10 +56,10 @@ namespace ProteinUnderground.Sales
             DealMood.Sniff => 1.55f, DealMood.Flex => .8f, DealMood.Stash => .7f, DealMood.LookAround => .5f, DealMood.Unimpressed => 1.2f, _ => .1f
         };
 
-        /// <summary>Until when the goods are in their hand. After that they're gone, or the hand is needed for something else.</summary>
+        /// <summary>Until when the goods are in their hand. By then they are inside the jacket, with time left for the arm to come down.</summary>
         public static float HoldsUntil(DealMood mood) => mood switch
         {
-            DealMood.Flex => .55f, DealMood.Refuse => 0f, _ => Seconds(mood)
+            DealMood.Sniff => 2.55f, DealMood.Flex => .41f, DealMood.Stash => 2.3f, DealMood.LookAround => 2.7f, DealMood.Unimpressed => 2.5f, _ => 0f
         };
 
         public static string[] Lines(DealMood mood) => mood switch

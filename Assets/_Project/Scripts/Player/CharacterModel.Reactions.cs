@@ -14,6 +14,11 @@ namespace ProteinUnderground.Player
         static float Between(float t, float from, float full, float until, float gone) =>
             Mathf.SmoothStep(0,1,Mathf.InverseLerp(from,full,t)) * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(until,gone,t)));
 
+        // Stays inside the jacket: the arm comes down once the hand is empty (DealReactions.HoldsUntil).
+        static float Tucked(float t, float from, float full) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(from,full,t));
+        // Palm against the chest, fingers across it.
+        static readonly Quaternion s_PalmToChest = Quaternion.LookRotation(new Vector3(.12f,0,-1),new Vector3(1,-.3f,.12f));
+
         // On top of the finished standing pose. Every curve starts and ends at nothing, so there is nothing to blend.
         void ApplyMood()
         {
@@ -30,15 +35,17 @@ namespace ProteinUnderground.Player
                     pitch -= 15*bliss;
                     lean = -4*bliss;
                     shiver = 2.4f*bliss*Mathf.Sin(t*38);
+                    m_ItemTuck = Tucked(t,2.1f,2.5f);
                     break;
                 case DealMood.Flex:
-                    // A look at one arm, then at the other.
+                    // Pocket it first. Then a look at one arm, and at the other.
                     yaw = 34*Between(t,.75f,1,1.35f,1.6f) - 34*Between(t,1.45f,1.7f,2.1f,2.45f);
                     pitch = 5*Between(t,.75f,1,2.1f,2.45f);
+                    m_ItemTuck = Tucked(t,.12f,.4f);
                     break;
                 case DealMood.Stash:
                     yaw = 42*Between(t,.15f,.35f,.5f,.7f) - 42*Between(t,.55f,.75f,.9f,1.1f);
-                    m_ItemTuck = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.85f,1.3f,t));
+                    m_ItemTuck = Tucked(t,.85f,1.3f);
                     m_ItemPat = Between(t,1.4f,1.47f,1.5f,1.6f) + Between(t,1.65f,1.72f,1.75f,1.85f);
                     pitch = 10*Between(t,.9f,1.15f,1.75f,2.05f);
                     lean = 5*Between(t,.2f,.5f,1.2f,1.6f);
@@ -47,7 +54,7 @@ namespace ProteinUnderground.Player
                     yaw = 50*Between(t,.1f,.3f,.65f,.9f) - 50*Between(t,.7f,.95f,1.3f,1.55f) + 38*Between(t,1.4f,1.55f,1.65f,1.85f);
                     lean = 9*Between(t,.05f,.35f,1.8f,2.3f);
                     pitch = -6*Between(t,.05f,.35f,1.8f,2.3f);
-                    m_ItemTuck = Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.95f,2.35f,t));
+                    m_ItemTuck = Tucked(t,1.95f,2.35f);
                     break;
                 case DealMood.Unimpressed:
                     m_ItemLift = Between(t,.1f,.45f,.75f,.95f);
@@ -56,6 +63,7 @@ namespace ProteinUnderground.Player
                     float no = Between(t,1.15f,1.3f,2.1f,2.5f);
                     yaw = 21*no*Mathf.Sin((t-1.15f)*11);
                     tilt = 7*no;
+                    m_ItemTuck = Tucked(t,2.05f,2.45f);
                     break;
                 case DealMood.Refuse:
                     float never = Between(t,.05f,.2f,1.2f,1.6f);
@@ -82,11 +90,13 @@ namespace ProteinUnderground.Player
             var lower = elbow.localRotation;
             var frame = m_Rig.rotation;
             var goal = m_UpperBody.TransformPoint(new Vector3(.17f+.05f*Mathf.Sin(t*12),1.2f,.36f+.05f*m_Physique));
+            goal = arm.position + (goal-arm.position)/m_Rig.lossyScale.y; // Reach solves in unscaled bone lengths
             Reach(arm,elbow,hand,goal,frame*new Vector3(.7f,-1,-.3f));
+            // Fingers up, palm to whoever is asking. The same palm as the wave. Turned with the forearm: hanging and raised are half a turn apart.
+            var palm = Quaternion.Inverse(elbow.rotation)*frame*Quaternion.Euler(0,0,180);
             arm.localRotation = Quaternion.Slerp(upper,arm.localRotation,weight);
             elbow.localRotation = Quaternion.Slerp(lower,elbow.localRotation,weight);
-            // Fingers up, palm to whoever is asking. The same palm as the wave.
-            hand.rotation = Quaternion.Slerp(hand.rotation,frame*Quaternion.Euler(0,0,180),weight);
+            hand.localRotation = Quaternion.Slerp(hand.localRotation,palm,weight);
             for (int j=0;j<4;j++)
             {
                 m_Fingers[1,j].localRotation = Quaternion.Slerp(m_Fingers[1,j].localRotation,Quaternion.Euler(0,0,(1.5f-j)*7),weight);
