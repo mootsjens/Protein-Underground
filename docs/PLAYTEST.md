@@ -163,11 +163,13 @@ Running in a straight line isn't your only plan anymore. When an officer is afte
 ![The view from inside the bin](images/chase-bin-inside.png)
 ![One of these ducks is a player](images/chase-pond.png)
 ![Mandatory Mindfulness, with a player in black on a mat](images/chase-yoga.png)
+![People walking to the class with their mats](images/chase-yoga-arriving.png)
+![The sign with the times for the week](images/chase-yoga-sign.png)
 ![An officer writing up thrown food](images/chase-lure.png)
 
 **Officers learned something too.** A second officer runs ahead to cut you off. An officer who loses you follows a colleague who can still see you. After ten seconds of running in plain sight, a hot player gets another officer sent after them. If they give up while you're hidden, you only get half the usual heat for running.
 
-To try it straight away in the editor or a development build: **F9**, then **Heat 60** and **Chase me now**. **Next yoga class** skips to just before people walk in.
+To try it straight away in the editor or a development build: **F9**, then **Heat 60** and **Chase me now**. **Next yoga class** skips to just before people walk in for the next class that is not rained off. On day 1 it always rains at four, so Monday's class is cancelled.
 
 **Please test:** do you find the bins in time? Is nine seconds under water enough? Is the yoga class tense or just funny? Is throwing food worth what it costs? Try it with two players and two officers.
 

@@ -21,9 +21,13 @@ namespace ProteinUnderground.World
 
         public Material characters, lettering;
 
-        [Tooltip("The way home from the middle of the class, over the park path and through the gate. The last point must be somewhere "
-                 + "people can disappear, like a front door.")]
-        public Vector3[] wayHome = { new(8f, 0f, 0f), new(9.8f, 0f, 0f), new(9.8f, 0f, -20f), new(19.5f, 0f, -20f) };
+        [Tooltip("The way home from the middle of the class: through the gate, over the pavement and the zebra crossing. The heights are "
+                 + "the kerbs.")]
+        public Vector3[] wayHome = { new(8.3f, 0f, 0f), new(8.6f, 0.038f, 0f), new(10.9f, 0.038f, 0f), new(11.1f, -0.01f, 0f),
+            new(18.9f, -0.01f, 0f), new(19.1f, 0.03f, 0f), new(20.8f, 0.03f, 0f) };
+
+        [Tooltip("Just inside the front doors across the street, where people come from and disappear again.")]
+        public Vector3[] homes = { new(26.15f, 0.03f, -4.75f), new(26.15f, 0.03f, 14.25f), new(26.15f, 0.03f, -14.25f) };
 
         sealed class Attendee
         {
@@ -57,9 +61,13 @@ namespace ProteinUnderground.World
         /// <summary>The longest walk anybody has, from the way home (in metres).</summary>
         public float LongestWalk()
         {
-            var longest = Metres(Way(s_TeacherMat, true));
-            for (var i = 0; i < 8; i++)
-                longest = Mathf.Max(longest, Metres(Way(MatAt(i), false)));
+            var longest = 0f;
+            foreach (var home in homes)
+            {
+                longest = Mathf.Max(longest, Metres(Way(s_TeacherMat, true, home)));
+                for (var i = 0; i < 8; i++)
+                    longest = Mathf.Max(longest, Metres(Way(MatAt(i), false, home)));
+            }
             return longest;
         }
 
@@ -133,13 +141,15 @@ namespace ProteinUnderground.World
         }
 
         /// <summary>Off the mat, down the middle of the class to the path, and home. The instructor stands in front of the mats.</summary>
-        Vector3[] Way(Vector3 mat, bool teacher)
+        Vector3[] Way(Vector3 mat, bool teacher, Vector3 home)
         {
             var way = new List<Vector3> { mat };
             if (!teacher)
                 way.Add(new Vector3(0f, 0f, mat.z));
             way.Add(new Vector3(teacher ? mat.x : 0f, 0f, 0f));
             way.AddRange(wayHome);
+            way.Add(home + Vector3.left * 1.3f); // straight at the door
+            way.Add(home);
             return way.ToArray();
         }
 
@@ -193,7 +203,7 @@ namespace ProteinUnderground.World
             npc.muscle = teacher ? 12 : 4 + index * 3;
             npc.height = .93f + .02f * (index * 3 % 7);
             npc.characterMaterial = characters;
-            var person = new Attendee { Npc = npc, Body = body, Way = Way(at, teacher), Yaw = yaw, Order = order };
+            var person = new Attendee { Npc = npc, Body = body, Way = Way(at, teacher, homes[order % homes.Length]), Yaw = yaw, Order = order };
             people.Add(person);
             return person;
         }
@@ -207,9 +217,9 @@ namespace ProteinUnderground.World
             m.Box(new(0f, 1.25f, 0f), new(1.36f, 1.2f, 0.06f), Cream, 0.03f);
             m.Box(new(0f, 1.91f, 0f), new(1.62f, 0.09f, 0.14f), Pine, 0.02f);
             m.Space(Vector3.zero);
-            Text("Class name", 1.72f, 0.0112f, "MANDATORY MINDFULNESS");
-            week = Text("Class times", 1.27f, 0.0112f, string.Join("\n", YogaRules.Timetable()));
-            notice = Text("Rain notice", 0.77f, 0.0112f, RelaxLine);
+            Text("Class name", 1.72f, 0.0125f, "MANDATORY MINDFULNESS");
+            week = Text("Class times", 1.26f, 0.0128f, string.Join("\n", YogaRules.Timetable()));
+            notice = Text("Rain notice", 0.77f, 0.0125f, RelaxLine);
         }
 
         TextMesh Text(string label, float height, float size, string text)
@@ -239,7 +249,7 @@ namespace ProteinUnderground.World
             signDay = today;
             var lines = YogaRules.Timetable();
             var index = GameClock.WeekdayIndex(today);
-            lines[index] = $"<color=#A5341F>{lines[index]}</color>";
+            lines[index] = $"<color=#600904>{lines[index]}</color>";
             week.text = string.Join("\n", lines);
             var rain = YogaRules.RainNotice(today);
             notice.text = rain ?? RelaxLine;

@@ -128,6 +128,7 @@ namespace ProteinUnderground.UI
                     law.ServerDebugChase(Law.PlayerHeat.Local);
                 if (GUILayout.Button("Heat 60"))
                     law.ServerDebugSetHeat(Law.HeatDirector.Instance.NetworkManager.LocalClientId, 60f);
+                GUILayout.EndHorizontal();
                 var clock = Economy.GameState.Instance;
                 if (GUILayout.Button("Next yoga class") && clock != null)
                 {
@@ -136,7 +137,6 @@ namespace ProteinUnderground.UI
                     if (skip > 0)
                         clock.AdvanceTime(skip);
                 }
-                GUILayout.EndHorizontal();
             }
             var crew = Runners.RunnerDirector.Instance;
             if (crew != null && crew.IsServer)

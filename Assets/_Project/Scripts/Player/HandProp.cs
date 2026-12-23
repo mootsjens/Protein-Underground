@@ -66,17 +66,19 @@ namespace ProteinUnderground.Player
             }
             if (id.StartsWith(YogaMat, System.StringComparison.Ordinal))
             {
-                // Upright against the shoulder, more of them side by side.
+                // Standing on the palm and leaning over the shoulder, clear of the face. More of them side by side.
                 var colours = id.Substring(YogaMat.Length).Split(',');
+                var up = new Vector3(.26f,.87f,-.41f).normalized;
+                var tilt = Quaternion.FromToRotation(Vector3.up,up).eulerAngles;
                 for (int i = 0; i < colours.Length; i++)
                 {
-                    var at = colours.Length == 1 ? Vector3.zero : new Vector3((i%2-.5f)*.108f,0,(i/2-.5f)*.108f);
+                    var at = colours.Length == 1 ? new Vector3(.01f,0,0) : new Vector3((i%2-.5f)*.108f+.05f,0,(i/2-.5f)*.108f);
                     int mat = System.Convert.ToInt32(colours[i],16);
-                    m.Tube(mat,.052f,at+Vector3.down*.16f,at+Vector3.up*.44f);
-                    foreach (float y in new[] { -.02f, .3f })
-                        m.Tube(Cream,.055f,at+Vector3.up*y,at+Vector3.up*(y+.022f));
-                    foreach (float y in new[] { -.16f, .44f })
-                        m.Oval(at+Vector3.up*y,new(.026f,.004f,.026f),Ink,12);
+                    m.Tube(mat,.052f,at+up*.015f,at+up*.57f);
+                    foreach (float y in new[] { .13f, .43f })
+                        m.Tube(Cream,.055f,at+up*y,at+up*(y+.022f));
+                    foreach (float y in new[] { .015f, .57f })
+                        m.Oval(at+up*y,new(.052f,.008f,.052f),Ink,12,tilt);
                 }
                 return;
             }
