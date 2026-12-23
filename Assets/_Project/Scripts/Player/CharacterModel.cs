@@ -165,6 +165,8 @@ namespace ProteinUnderground.Player
         void OnDisable()
         {
             if (m_ViewHands) m_ViewHands.gameObject.SetActive(false);
+            m_RaisedArms = 0; // so they come back up after hiding
+            m_ArmLift = 0;
         }
 
         void OnDestroy()
@@ -867,6 +869,7 @@ namespace ProteinUnderground.Player
             if (m_Npc) AnimateLife(dt);
             GestureArm(1);
             ApplyPatrolPose();
+            ApplyYoga(dt);
             if (m_TacklePhase != Law.TacklePhase.None) ApplyTackle();
             if (m_OfficerDown) PoseDownedOfficer();
             if (Wearer) DrawPlayerHands();

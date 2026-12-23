@@ -51,8 +51,11 @@ namespace ProteinUnderground.World
             // Cross streets used to terminate at x=-60. Both now lead into the green.
             m.Box(new(15,.018f,0),new(8,.036f,116),0x474851,0);
             for(int i=-14;i<=14;i++)
-                if(Mathf.Abs(Mathf.Abs(i*4)-25)>4)
+                if(i!=0 && Mathf.Abs(Mathf.Abs(i*4)-25)>4)
                     m.Box(new(15,.04f,i*4),new(.12f,.008f,1.86f),0xFFDA72,0);
+            // The zebra crossing in front of the gate.
+            for(int i=0;i<9;i++)
+                m.Box(new(11.68f+i*.83f,.047f,0),new(.4f,.01f,2.4f),Cream,0);
             foreach(int s in Sides)
             {
                 m.Box(new(21.5f,.017f,25*s),new(5,.034f,8),0x474851,0);

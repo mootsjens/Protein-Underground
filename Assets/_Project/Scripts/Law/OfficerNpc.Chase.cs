@@ -42,8 +42,10 @@ namespace ProteinUnderground.Law
             m_Target = player;
             m_RunnerTarget = -1;
             m_ChaseStartedAt = Time.time;
-            m_LastSeen = player.transform.position;
+            m_LastSeen = m_PreviousPosition = player.transform.position;
             m_Sweeping = false;
+            m_LostAt = Time.time;
+            ResetHideSearch();
             m_Pursued.Value = player.OwnerClientId;
             m_Escape.Value = 0;
             m_Mode.Value = OfficerMode.Chase;
@@ -76,18 +78,22 @@ namespace ProteinUnderground.Law
             }
 
             if (m_Tackle.Value != TacklePhase.None) return;
+            if (WriteUpLure()) return;
+            if (!m_Target.IsHidden) m_SawHide = false;
+            else if (ChaseHidden(director, settings)) return;
             var elapsed = Time.time - m_ChaseStartedAt;
             var distance = Vector3.Distance(transform.position, position);
-            var eye = transform.position + Vector3.up * k_EyeHeight;
+            float speed = PursuitRules.Speed(m_Target.Heat, settings) * World.WillowPond.Pace(transform.position);
             // Already alerted: track a wider arc than a patrolling officer. Never see through cover.
-            bool inRange = distance <= settings.SearchDistance || HeatRules.InVisionCone(eye, transform.forward,
-                position + Vector3.up * 1.2f, HeatRules.VisionRangeFor(m_Target.Heat, settings) * 1.6f, 120);
-            bool visible = inRange && ClearViewOf(m_Target);
+            bool visible = !m_Target.IsHidden && Tracks(m_Target, settings);
+            var goal = m_LastSeen;
             if (visible)
             {
                 m_LastSeen = position;
                 m_Escape.Value = 0;
-                m_Sweeping = false;
+                m_Sweeping = m_LookedInBin = false;
+                m_CheckBin = HideRules.Nowhere;
+                goal = ChaseGoal(director, speed);
                 if (PursuitRules.CanStartTackle(elapsed, distance, visible, settings))
                 {
                     BeginTackle(position);
@@ -99,7 +105,7 @@ namespace ProteinUnderground.Law
                 if (!LookingForPlayer) m_LostAt = Time.time;
                 float lost = Time.time - m_LostAt;
                 float progress = lost / PursuitRules.HideSeconds(m_Target.Heat, settings);
-                if (progress >= 1)
+                if (progress >= 1 && m_CheckBin == HideRules.Nowhere)
                 {
                     m_Suspicion[id] = .35f;
                     m_Witnessed.Remove(id);
@@ -108,6 +114,14 @@ namespace ProteinUnderground.Law
                     return;
                 }
                 m_Escape.Value = (byte)Mathf.Clamp(Mathf.RoundToInt(progress * 100), 1, 99);
+                m_SeenFor = 0f;
+                // A colleague still sees them: follow instead of standing here. His own patience keeps running out.
+                if (m_CheckBin == HideRules.Nowhere && ColleagueSees(out var seen))
+                {
+                    goal = m_LastSeen = seen;
+                    m_Sweeping = false;
+                }
+                if (m_Sweeping && CheckBins(director)) return;
                 // Sweep the last visible corner, never the hidden player's current location.
                 if (m_Sweeping || FlatDistance(transform.position, m_LastSeen) < 1.1f ||
                     (!m_Agent.pathPending && m_Agent.hasPath && m_Agent.remainingDistance < .55f))
@@ -123,8 +137,8 @@ namespace ProteinUnderground.Law
                     return;
                 }
             }
-            m_Agent.speed = PursuitRules.Speed(m_Target.Heat, settings) * World.WillowPond.Pace(transform.position);
-            GoTo(m_LastSeen, .3f);
+            m_Agent.speed = speed;
+            GoTo(goal, .3f);
         }
     }
 }

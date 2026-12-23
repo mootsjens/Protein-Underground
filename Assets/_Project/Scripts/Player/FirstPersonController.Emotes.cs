@@ -9,7 +9,7 @@ namespace ProteinUnderground.Player
         internal bool Emoting => emoteUntil > 0;
         internal bool CanEmote => IsSpawned && IsOwner && m_Identity && m_Identity.Model
             && !Riding && !HandsFull && !TrainingLocked && !SearchLocked && !KnockedDown && !Base.FurnitureMover.Active
-            && !(riderHeat && riderHeat.IsBusy) && !(riderMuscle && riderMuscle.IsTraining);
+            && !(riderHeat && (riderHeat.IsBusy || riderHeat.IsHidden)) && !(riderMuscle && riderMuscle.IsTraining);
 
         internal void PlayEmote(FlexPose pose)
         {

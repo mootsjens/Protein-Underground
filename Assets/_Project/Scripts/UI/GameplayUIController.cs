@@ -104,7 +104,7 @@ namespace ProteinUnderground.UI
                 ClosePanels();
 
             var now = state.Now;
-            m_Clock.text = GameClock.Format(now);
+            m_Clock.text = $"{GameClock.Weekday((int)System.Math.Floor(now))}  ·  {GameClock.Format(now)}";
             m_Cash.text = $"${state.Cash}";
             if (m_Clean != null)
                 m_Clean.text = $"${state.Clean}";

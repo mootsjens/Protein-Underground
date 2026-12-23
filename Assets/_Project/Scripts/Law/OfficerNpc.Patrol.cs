@@ -70,13 +70,13 @@ namespace ProteinUnderground.Law
                 ReleasePatrol();
                 return;
             }
-            if (Time.time < m_ResumeAt) return;
+            if (Time.time < m_ResumeAt || m_WritingUp.Value) return;
             var forward = Vector3.ProjectOnPlane(m_Agent.steeringTarget - transform.position, Vector3.up).normalized;
             PlayerHeat nearest = null;
             float best = float.PositiveInfinity;
             foreach (var player in PlayerHeat.All)
             {
-                if (!player || !player.IsSpawned || player.IsBusy) continue;
+                if (!player || !player.IsSpawned || player.IsBusy || player.IsHidden) continue;
                 var offset = player.transform.position - transform.position;
                 if (!BlocksPath(offset, forward) || offset.sqrMagnitude >= best) continue;
                 var chest = Vector3.up * .85f;

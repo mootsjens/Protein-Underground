@@ -6,6 +6,36 @@
     bottom: 0;
 }
 
+/* ---------- inside a compost bin ---------- */
+.bin-view {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.bin-view-lid, .bin-view-tub {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: rgb(9, 17, 13);
+}
+
+.bin-view-lid {
+    top: 0;
+    height: 31%;
+    border-bottom-width: 10px;
+    border-bottom-color: rgb(30, 58, 44);
+}
+
+.bin-view-tub {
+    bottom: 0;
+    height: 35%;
+    border-top-width: 14px;
+    border-top-color: rgb(47, 92, 62);
+}
+
 /* ---------- heat meters (top right) ---------- */
 .heat-box {
     position: absolute;

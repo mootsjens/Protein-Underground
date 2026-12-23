@@ -22,6 +22,20 @@ namespace ProteinUnderground.Law
         RunningSeen,
         /// <summary>An officer saw them in a group larger than the Assembly Limit (other = the group size).</summary>
         AssemblySeen,
+        /// <summary>The host said no to a hiding place (other = <see cref="HideRefusal"/>).</summary>
+        HideRefused,
+        /// <summary>An officer pulled them out of their hiding place (other = <see cref="HideKind"/>).</summary>
+        HideoutFound,
+        /// <summary>Out of step with the yoga class (other = 1 when an officer saw it).</summary>
+        Wobbled,
+        /// <summary>Had to come up for air in the pond.</summary>
+        OutOfBreath,
+        /// <summary>The officer chasing them called another one over.</summary>
+        BackupCalled,
+        /// <summary>An officer went to write up the food they threw.</summary>
+        LureTaken,
+        /// <summary>Lost the officers while hidden (other = <see cref="HideKind"/>).</summary>
+        SlippedAway,
     }
 
     /// <summary>
@@ -268,8 +282,10 @@ namespace ProteinUnderground.Law
         {
             if (!IsServer || player == null)
                 return;
-            ServerAddHeat(player, m_Settings.FledHeat);
-            NoticeRpc(player.OwnerClientId, LawNotice.Fled, player.OwnerClientId);
+            var hidden = player.IsHidden;
+            ServerAddHeat(player, m_Settings.FledHeat * (hidden ? HideRules.CleanGetawayHeat : 1f));
+            NoticeRpc(player.OwnerClientId, hidden ? LawNotice.SlippedAway : LawNotice.Fled,
+                hidden ? (ulong)player.Hiding : player.OwnerClientId);
         }
 
         // ================================================================ searches (host)
@@ -458,6 +474,8 @@ namespace ProteinUnderground.Law
 
             DecayHeat(now);
             ServerCheckPublicOrder();
+            ServerTickHideouts();
+            ServerTickLures();
 
             foreach (var player in PlayerHeat.All)
             {

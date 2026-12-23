@@ -42,6 +42,7 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 | Emote | Hold C, hover a pose and release C. Release in the centre or press Esc to cancel. | — |
 | Use, talk, buy, deal, train, sleep, offer goods, pay Big Ron, upgrades, wash, wage tin | E | X / Square |
 | Eat or drink one of your own goods | F | D-pad up |
+| Throw the banned food in your hand | G | RB / R1 |
 | Packing at the workbench: hand, grab, tilt, skip, stop | Mouse, click, drag up, Space, Esc | Left stick, A, RT, Y, B |
 | Burner phone (texts, map, contacts, decrees, rank, crew) | Tab | View / Select |
 | Phone straight to the map | M | - |
@@ -148,6 +149,29 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 ## What to try
 
 In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+
+## New: police chases with places to hide
+
+Running in a straight line isn't your only plan anymore. When an officer is after you:
+
+- **Compost bins** stand in the alleys behind the houses. Press **E** to climb in and **E** to climb out. It only works if the officer after you didn't see you do it. If they did, they walk over and pull you out. Officers who lost you sometimes open the nearest bin, more often when you're hot.
+- **The duck pond** on Willow Green: crouch in the water and you hide under a duck. You have about nine seconds of air. Officers wade in and can bump into you, so swim away from where you went under.
+- **Mandatory Mindfulness**, the yoga class on Willow Green. It's only there at certain hours, and the sign on the green shows the times for the whole week, such as "Tuesday 12-13 and 18-19". The clock on screen shows the weekday. When it rains, the class is cancelled and the sign says so. People walk in with a rolled-up mat and carry it home afterwards, and the instructor brings three spare mats. While the class is on, press **E** on a spare mat. The class changes pose every seven seconds. Press **Space** when it does. If you're late you wobble, and an officer who sees it comes for you.
+- **Throw your food**: hold banned food that isn't disguised and press **G**. Officers who see it land have to stop and write it up. You lose what you throw, and the same officer won't fall for it again for a while.
+
+![An officer looking around next to a compost bin](images/chase-bin.png)
+![The view from inside the bin](images/chase-bin-inside.png)
+![One of these ducks is a player](images/chase-pond.png)
+![Mandatory Mindfulness, with a player in black on a mat](images/chase-yoga.png)
+![People walking to the class with their mats](images/chase-yoga-arriving.png)
+![The sign with the times for the week](images/chase-yoga-sign.png)
+![An officer writing up thrown food](images/chase-lure.png)
+
+**Officers learned something too.** A second officer runs ahead to cut you off. An officer who loses you follows a colleague who can still see you. After ten seconds of running in plain sight, a hot player gets another officer sent after them. If they give up while you're hidden, you only get half the usual heat for running.
+
+To try it straight away in the editor or a development build: **F9**, then **Heat 60** and **Chase me now**. **Next yoga class** skips to just before people walk in for the next class that is not rained off. On day 1 it always rains at four, so Monday's class is cancelled.
+
+**Please test:** do you find the bins in time? Is nine seconds under water enough? Is the yoga class tense or just funny? Is throwing food worth what it costs? Try it with two players and two officers.
 
 ## New: the Evidence Room, your first heist
 

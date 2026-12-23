@@ -24,6 +24,8 @@ namespace ProteinUnderground.Interaction
         Base.Furniture m_Furniture;      // movable furniture under the crosshair (0.1.16): hold E to move it
         Base.Furniture m_Pressing;       // E went down on this furniture and is still held
         float m_PressedAt;
+        int m_YogaPlace = Law.HideRules.Nowhere;
+        long m_PosedBeat;
         Collider m_Hit;
         Vector3 m_HitPoint;
 
@@ -85,6 +87,12 @@ namespace ProteinUnderground.Interaction
             var blocked = FirstPersonController.InputBlocked || FirstPersonController.SearchLocked
                 || (FirstPersonController.Local && (FirstPersonController.Local.KnockedDown || FirstPersonController.Local.Emoting));
             var rider = FirstPersonController.Local;
+            var hidden = Law.PlayerHeat.Local;
+            if (hidden && hidden.IsHidden)
+            {
+                WhileHidden(hidden, blocked);
+                return;
+            }
             if (rider && rider.Riding)
             {
                 m_Target = null;
@@ -159,6 +167,49 @@ namespace ProteinUnderground.Interaction
             {
                 m_Pressing = null;
                 m_Target?.Interact();
+            }
+        }
+
+        /// <summary>In a bin you can only climb out. In the yoga class you keep up, and under water you count the seconds.</summary>
+        void WhileHidden(Law.PlayerHeat hidden, bool blocked)
+        {
+            m_Target = null;
+            m_Pressing = null;
+            m_Furniture = null;
+            CurrentPrompt = string.Empty;
+            var director = Law.HeatDirector.Instance;
+            if (blocked || director == null)
+                return;
+            if (hidden.Hiding == Law.HideKind.Pond)
+            {
+                var left = Mathf.Max(0, Mathf.CeilToInt((float)(hidden.BreathEnds - NetworkManager.ServerTime.Time)));
+                CurrentPrompt = $"You are a duck. Air left: {left} s\nStand up to breathe";
+                return;
+            }
+            var open = !UI.PanelState.IsOpen;
+            if (hidden.Hiding == Law.HideKind.Yoga)
+            {
+                var beat = Law.HeatDirector.YogaBeat;
+                var pose = Law.HideRules.PoseName(beat);
+                if (m_YogaPlace != hidden.Hideout)
+                {
+                    m_YogaPlace = hidden.Hideout;
+                    m_PosedBeat = beat; // the class is already in this one
+                }
+                var due = m_PosedBeat != beat && Law.HeatDirector.SinceYogaPose <= Law.HideRules.PoseWindow;
+                CurrentPrompt = (due ? $"[{(UsingGamepad() ? "A" : "Space")}] NEW POSE: {pose}!" : (Law.HeatDirector.YogaClassEnding ? $"Hold it... {pose}\nThe class is almost over" : $"Hold it... {pose}")) + $"\n[{KeyLabel()}] Leave the class";
+                if (open && (Keyboard.current?.spaceKey.wasPressedThisFrame == true || Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
+                {
+                    if (due) m_PosedBeat = beat;
+                    director.RequestPose();
+                }
+            }
+            else
+                CurrentPrompt = $"Shhh. You are compost.\n[{KeyLabel()}] Climb out";
+            if (open && m_InteractAction != null && m_InteractAction.WasPressedThisFrame())
+            {
+                m_YogaPlace = Law.HideRules.Nowhere;
+                director.RequestLeaveHideout();
             }
         }
 

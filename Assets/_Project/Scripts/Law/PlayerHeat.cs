@@ -11,7 +11,7 @@ namespace ProteinUnderground.Law
     /// searched and whether they are in jail. The host writes every value (through <see cref="HeatDirector"/>);
     /// the owner moves itself when the host asks (movement is owner-authoritative).
     /// </summary>
-    public class PlayerHeat : NetworkBehaviour
+    public partial class PlayerHeat : NetworkBehaviour
     {
         static readonly List<PlayerHeat> s_All = new List<PlayerHeat>();
 
@@ -83,6 +83,7 @@ namespace ProteinUnderground.Law
             m_Heat.OnValueChanged += OnFloatChanged;
             m_Jailed.OnValueChanged += OnBoolChanged;
             m_Searched.OnValueChanged += OnBoolChanged;
+            m_Hideout.OnValueChanged += OnHideoutChanged;
             Changed?.Invoke();
         }
 
@@ -100,6 +101,7 @@ namespace ProteinUnderground.Law
             m_Heat.OnValueChanged -= OnFloatChanged;
             m_Jailed.OnValueChanged -= OnBoolChanged;
             m_Searched.OnValueChanged -= OnBoolChanged;
+            m_Hideout.OnValueChanged -= OnHideoutChanged;
             Changed?.Invoke();
         }
 
@@ -131,6 +133,7 @@ namespace ProteinUnderground.Law
         {
             if (!IsServer)
                 return;
+            ServerHide(HideRules.Nowhere); // out you come
             m_SearcherPosition.Value = officerPosition;
             m_SearchKind.Value = kind;
             m_SearchLine.Value = line;
@@ -148,6 +151,7 @@ namespace ProteinUnderground.Law
         {
             if (!IsServer)
                 return;
+            ServerHide(HideRules.Nowhere);
             m_ReleaseAt.Value = releaseAt;
             m_JailLine.Value = line;
             m_Jailed.Value = true;

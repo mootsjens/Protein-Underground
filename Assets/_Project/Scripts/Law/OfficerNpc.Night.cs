@@ -32,6 +32,8 @@ namespace ProteinUnderground.Law
         /// <summary>Host: on the way to a noise, or looking around there.</summary>
         bool Investigate()
         {
+            if (WriteUpLure())
+                return true;
             if (Time.time >= m_NoiseUntil)
                 return false;
             if (m_LookUntil <= 0f)
