@@ -22,7 +22,7 @@ namespace ProteinUnderground.Sales
         enum Trip { None, Walking, StepIn, Inside, StepOut }
 
         /// <summary>A door and the pavement spot in front of it that the navmesh can reach.</summary>
-        readonly struct Entrance
+        internal readonly struct Entrance
         {
             public readonly Vector3 Inside;
             public readonly Vector3 Street;
@@ -87,7 +87,7 @@ namespace ProteinUnderground.Sales
             base.OnNetworkDespawn();
         }
 
-        static List<Entrance> Entrances()
+        internal static List<Entrance> Entrances()
         {
             if (s_Entrances != null && s_EntrancesOwner)
                 return s_Entrances;

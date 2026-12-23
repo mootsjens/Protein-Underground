@@ -35,6 +35,8 @@ namespace ProteinUnderground.UI
         HandoverView m_Handover;
         // Reporting a crew member at a snitch box shares this document and its look.
         SnitchReportView m_Report;
+        // So does talking to a stranger.
+        StrangerView m_Stranger;
 
         void OnEnable()
         {
@@ -61,6 +63,8 @@ namespace ProteinUnderground.UI
             SalesDirector.OfferResolved += OnOfferResolved;
             m_Handover ??= new HandoverView(root, this);
             m_Report ??= new SnitchReportView(root);
+            m_Stranger ??= new StrangerView(root);
+            m_Stranger.Listen(true);
             SnitchBox.ReportRequested += m_Report.Open;
             m_CloseAction = new InputAction("CloseOffer", InputActionType.Button, "<Keyboard>/escape");
             m_CloseAction.AddBinding("<Gamepad>/buttonEast");
@@ -81,6 +85,7 @@ namespace ProteinUnderground.UI
             StreetOffer.HandoverRequested -= OpenHandover;
             SalesDirector.OfferResolved -= OnOfferResolved;
             m_Handover?.Cancel();
+            m_Stranger?.Listen(false);
             if (m_Report != null)
             {
                 SnitchBox.ReportRequested -= m_Report.Open;
@@ -101,6 +106,8 @@ namespace ProteinUnderground.UI
                 m_Handover.Cancel();
             else if (m_Report != null && m_Report.IsOpen)
                 m_Report.Close();
+            else if (m_Stranger != null && m_Stranger.IsOpen)
+                m_Stranger.Close();
             else if (PanelState.IsOpenBy(this))
                 Close();
         }
@@ -110,6 +117,7 @@ namespace ProteinUnderground.UI
         void Update()
         {
             m_Report?.Update();
+            m_Stranger?.Update();
             if (m_Handover != null && m_Handover.IsOpen)
             {
                 m_Handover.Update();

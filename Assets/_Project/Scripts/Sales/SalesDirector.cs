@@ -938,7 +938,12 @@ namespace ProteinUnderground.Sales
             }
             if (citizen == null || UnityEngine.Random.value >= s.ReferralChance)
                 return;
-            // Someone they know is looking for a dealer.
+            ServerPassNumberOn(citizen.CitizenIndex);
+        }
+
+        /// <summary>Host: someone they know is looking for a dealer. <paramref name="from"/> is the citizen, or -1 for a stranger.</summary>
+        void ServerPassNumberOn(int from)
+        {
             var unknown = new List<int>();
             for (var i = 0; i < m_CustomerStates.Count; i++)
             {
@@ -946,7 +951,7 @@ namespace ProteinUnderground.Sales
                     unknown.Add(i);
             }
             if (unknown.Count > 0)
-                ServerMakeKnown(unknown[UnityEngine.Random.Range(0, unknown.Count)], MessageKind.StreetReferral, citizen.CitizenIndex);
+                ServerMakeKnown(unknown[UnityEngine.Random.Range(0, unknown.Count)], MessageKind.StreetReferral, from);
         }
 
         void ServerMakeKnown(int customerIndex, MessageKind kind, int value)

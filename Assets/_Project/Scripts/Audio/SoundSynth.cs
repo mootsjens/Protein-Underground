@@ -23,6 +23,7 @@ namespace ProteinUnderground.Audio
                 SoundId.PhoneBuzz => PhoneBuzz(),
                 SoundId.Doorbell => Doorbell(),
                 SoundId.Shutter => Shutter(),
+                SoundId.RadioCrackle => RadioCrackle(),
                 SoundId.TextPing => TextPing(),
                 SoundId.CashIn => CashIn(),
                 SoundId.CashOut => CashOut(),
@@ -293,6 +294,22 @@ namespace ProteinUnderground.Audio
                 }
             }
             return s;
+        }
+
+        static float[] RadioCrackle()
+        {
+            // A click of the button, a burst of static with somebody mumbling in it, and the beep at the end.
+            var s = Buffer(0.95f);
+            var random = new Random(53);
+            for (var i = 0; i < Index(0.68f); i++)
+            {
+                var t = i / (float)SampleRate;
+                var noise = (float)(random.NextDouble() * 2.0 - 1.0);
+                var words = 0.35f + 0.65f * Math.Abs(Sine(3.4f * t) * Sine(7.3f * t + 0.2f));
+                s[i] += (0.32f * noise + 0.3f * Square((165f + 40f * Sine(2.3f * t)) * t) * words) * Env(t, 0.68f, 0.005f, 0.03f);
+            }
+            AddTone(s, 0.72f, 0.16f, 1180f, 0.4f, Wave.Sine, 0.03f);
+            return LowPass(s, 2600f);
         }
 
         static float[] Knock()

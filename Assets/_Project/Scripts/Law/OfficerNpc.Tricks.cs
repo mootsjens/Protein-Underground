@@ -22,7 +22,7 @@ namespace ProteinUnderground.Law
         CharacterModel m_BendingModel;
 
         /// <summary>Host: free to come running when another officer calls.</summary>
-        internal bool CanBackUp => IsServer && IsSpawned && !m_NightGuard && Mode == OfficerMode.Patrol && m_Lure == 0;
+        internal bool CanBackUp => IsServer && IsSpawned && !m_NightGuard && !m_Undercover && Mode == OfficerMode.Patrol && m_Lure == 0;
 
         /// <summary>He's after them: a wide arc, but never through cover.</summary>
         bool Tracks(PlayerHeat player, HeatSettings settings)

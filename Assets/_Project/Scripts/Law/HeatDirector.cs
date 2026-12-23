@@ -347,7 +347,10 @@ namespace ProteinUnderground.Law
             // which keeps its gentle rules.) The normal search above worked on a copy, so this looks at the whole bag again.
             // The same goes for a crate from the Ministry's own Evidence Room: crate, backpack, fine and a cell.
             var withCrate = Heist.HeistDirector.ServerWasCaughtCarrying(target.OwnerClientId, out var crateUnits);
-            if (withCrate || (search.Kind == SearchKind.Witnessed && !story && SearchRules.ContrabandUnits(backpack.Snapshot(), contraband) > 0))
+            // An undercover officer has the goods in his own pocket: he needs nothing more.
+            var trapped = search.Officer != null && search.Officer.HoldsEvidence;
+            if (withCrate || (search.Kind == SearchKind.Witnessed && !story
+                && (trapped || SearchRules.ContrabandUnits(backpack.Snapshot(), contraband) > 0)))
             {
                 fine = state.PayOfficial(SearchRules.Fine(state.Total, m_Settings, Regime.RegimeDirector.Modifiers.FineMultiplier));
                 ServerAddHeat(target, m_Settings.FailedSearchHeat);

@@ -15,7 +15,7 @@ namespace ProteinUnderground.Law
         float m_NoiseUntil, m_LookUntil, m_LookYaw;
 
         /// <summary>Not on the street by default: waits at the station until called on duty.</summary>
-        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard;
+        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard || m_Undercover;
 
         /// <summary>Host: they heard something. A patrolling officer runs over, looks around and goes back to the round.</summary>
         public void ServerInvestigate(Vector3 noise)

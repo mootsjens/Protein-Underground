@@ -44,6 +44,12 @@ namespace ProteinUnderground.UI
             PanelState.Close(this);
         }
 
+        static void Send(StrangerNpc stranger, bool officer)
+        {
+            if (!stranger.ServerVisit(Law.PlayerHeat.Local, officer))
+                PhoneController.Toast("NOBODY CAME", "Carry something banned, stand in the street, and wait until the last one is back.", true);
+        }
+
         void OnDisable()
         {
             if (m_Open)
@@ -117,6 +123,13 @@ namespace ProteinUnderground.UI
                     sales.ServerTestFriendTip();
                 if (GUILayout.Button("A passer-by films me now"))
                     sales.ServerTestPhoto();
+                var stranger = StrangerNpc.Instance;
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Undercover cop") && stranger != null)
+                    Send(stranger, true);
+                if (GUILayout.Button("Real stranger") && stranger != null)
+                    Send(stranger, false);
+                GUILayout.EndHorizontal();
             }
             var law = Law.HeatDirector.Instance;
             if (law != null && law.IsSpawned && law.IsServer)

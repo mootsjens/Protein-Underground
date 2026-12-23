@@ -157,7 +157,7 @@ namespace ProteinUnderground.Audio
         void PlayInternal(SoundId id, Vector3? position)
         {
             var entry = m_Bank != null ? m_Bank.Find(id) : null;
-            if (id is SoundId.Doorbell or SoundId.Shutter && m_Bank && (entry == null || !entry.Clip))
+            if (id is SoundId.Doorbell or SoundId.Shutter or SoundId.RadioCrackle && m_Bank && (entry == null || !entry.Clip))
             {
                 if (!m_Synthesised.TryGetValue(id, out var clip) || !clip)
                 {
