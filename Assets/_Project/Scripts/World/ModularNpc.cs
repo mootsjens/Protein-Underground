@@ -12,16 +12,16 @@ namespace ProteinUnderground.World
     {
         // The first four of hair, beard and outfit match CharacterLook. Extra NPC options stay out of player save data.
         // Scenes store the numbers, so only ever add to the end.
-        public enum Hair { SideSweep, Curls, TopKnot, Bald, SlickBack, Bob, Waves, Updo }
+        public enum Hair { SideSweep, Curls, TopKnot, Bald, SlickBack, Bob, Waves, Updo, Dreads, Mohawk, SpaceBuns, Curtains }
         public enum Beard { CleanShaven, Moustache, Goatee, FullBeard, Handlebar, Imperial }
         public enum Eyes { Bright, Suspicious, WideBlue, RaisedBrow }
         public enum Skin { Peach, Tan, Chestnut, Espresso }
-        public enum Outfit { Tee, Tank, Hoodie, Stripes, Blazer, Polo, Cardigan, SunDress, Waistcoat, DinnerJacket, BallGown, FurCoat }
-        public enum Hat { None, Cap, Beanie, Officer, Minister, Headband, Bucket, Chef, SunHat, FlatCap, TopHat, Tiara }
-        public enum Eyewear { None, RoundGlasses, Shades, CatEye, Monocle }
+        public enum Outfit { Tee, Tank, Hoodie, Stripes, Blazer, Polo, Cardigan, SunDress, Waistcoat, DinnerJacket, BallGown, FurCoat, TieDye, Poncho, FringeVest, MaxiDress }
+        public enum Hat { None, Cap, Beanie, Officer, Minister, Headband, Bucket, Chef, SunHat, FlatCap, TopHat, Tiara, FlowerCrown }
+        public enum Eyewear { None, RoundGlasses, Shades, CatEye, Monocle, TeaShades }
         public enum Badge { None, Star, NameTag }
-        public enum Neckwear { None, BowTie, Tie, Cravat, Pearls, GoldChain }
-        public enum Shoes { Trainers, Loafers, Polished, Pumps }
+        public enum Neckwear { None, BowTie, Tie, Cravat, Pearls, GoldChain, PeaceBeads }
+        public enum Shoes { Trainers, Loafers, Polished, Pumps, Sandals }
 
         public Skin skin;
         public Eyes eyes;
@@ -42,9 +42,11 @@ namespace ProteinUnderground.World
         public bool cane;
         [Tooltip("Ties, hat bands, belts, sashes, the jumper over the shoulders, pumps and coloured glasses.")]
         public Color accent;
+        [Tooltip("Lives on lentils and principles: thinner than no muscle at all.")]
+        public bool scrawny;
 
-        /// <summary>A headband or a tiara leaves the hair free.</summary>
-        internal bool CoversHair => hat is not (Hat.None or Hat.Headband or Hat.Tiara);
+        /// <summary>A headband, a tiara or a flower crown leaves the hair free.</summary>
+        internal bool CoversHair => hat is not (Hat.None or Hat.Headband or Hat.Tiara or Hat.FlowerCrown);
 
         /// <summary>The parts without their colours. Two people with the same shape are near-twins, whatever they wear.</summary>
         public int Shape => (int)skin | (int)hair << 4 | (int)facialHair << 8 | (int)clothes << 12 | (int)glasses << 17 | (int)hat << 21;

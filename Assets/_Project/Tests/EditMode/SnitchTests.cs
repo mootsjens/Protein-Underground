@@ -63,6 +63,58 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void TrueBelievers_ReportEveryOffer()
+        {
+            var street = ScriptableObject.CreateInstance<StreetSaleSettings>();
+            try
+            {
+                var target = new OfferTarget { Likes = true, Budget = 1000, RegimeLoyalty = 0f, Relationship = 0.4f, AlwaysReports = true };
+                foreach (var tier in new[] { PriceTier.Cheap, PriceTier.Fair, PriceTier.Greedy })
+                    for (var roll = 0f; roll <= 1f; roll += 0.25f)
+                        Assert.AreEqual(OfferOutcome.Reported, StreetSaleRules.Resolve(target, tier, 1, false, roll, 1f - roll, street));
+            }
+            finally { Object.DestroyImmediate(street); }
+        }
+
+        [Test]
+        public void TrueBelievers_AlwaysHaveSomethingToShout()
+        {
+            for (var i = -2; i < 20; i++)
+            {
+                Assert.IsNotEmpty(SnitchRules.Outrage(i, true));
+                Assert.AreNotEqual(SnitchRules.Outrage(i, true), SnitchRules.Outrage(i, false));
+            }
+        }
+
+        [Test]
+        public void TheVegansInTown_AllSnitch_AndLookThePart()
+        {
+            var roster = UnityEditor.AssetDatabase.LoadAssetAtPath<CitizenRoster>("Assets/_Project/Data/CitizenRoster.asset");
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/Burrows.unity");
+            try
+            {
+                var believers = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                foreach (var npc in root.GetComponentsInChildren<CitizenNpc>(true))
+                {
+                    var profile = roster.Get(npc.CitizenIndex);
+                    Assert.IsNotNull(profile, npc.name);
+                    if (!profile.AlwaysSnitches)
+                        continue;
+                    believers++;
+                    Assert.IsEmpty(profile.Likes, profile.DisplayName);
+                    var look = npc.GetComponent<ModularNpc>();
+                    Assert.IsTrue(look.appearance.scrawny, profile.DisplayName);
+                    Assert.AreEqual(0f, look.muscle, profile.DisplayName);
+                    Color.RGBToHSV(look.appearance.hairColour, out _, out var saturation, out var value);
+                    Assert.Greater(saturation * value, 0.55f, profile.DisplayName + "'s hair is dyed");
+                }
+                Assert.AreEqual(6, believers);
+            }
+            finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        [Test]
         public void NearestBox_SkipsSmashedOnes()
         {
             var sites = new List<BoxSite> { new BoxSite(Vector3.zero, Vector3.forward), new BoxSite(new Vector3(30f, 0f, 0f), Vector3.forward) };

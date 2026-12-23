@@ -91,7 +91,7 @@ namespace ProteinUnderground.Sales
                     && !hit.transform.IsChildOf(player.transform.root)) continue;
                 var key = BuyerGrowth.CitizenKey(citizen.CitizenIndex);
                 float trust = MemoryOf(key).TradeModifier(Economy.GameState.Instance.Now);
-                if (Random.value > profile.RegimeLoyalty * (1 - 2 * trust)) continue;
+                if (!profile.AlwaysSnitches && Random.value > profile.RegimeLoyalty * (1 - 2 * trust)) continue;
                 if (citizen.ServerStartPhoto(player, PhotoUse.BoxOrSend, law.Settings.DealSeenHeat)) return;
             }
         }

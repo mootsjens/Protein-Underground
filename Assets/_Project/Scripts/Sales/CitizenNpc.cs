@@ -41,6 +41,9 @@ namespace ProteinUnderground.Sales
             }
         }
 
+        /// <summary>A true believer: reports whatever they notice, and won't be talked out of it.</summary>
+        public bool AlwaysSnitches => Profile is { AlwaysSnitches: true };
+
         public string OfferName => Profile?.DisplayName ?? "Citizen";
 
         void Awake() => m_Agent = GetComponent<NavMeshAgent>();
@@ -150,7 +153,7 @@ namespace ProteinUnderground.Sales
             var profile = Profile;
             return profile == null
                 ? new OfferTarget { Budget = 0, RegimeLoyalty = 1f }
-                : new OfferTarget { Likes = StreetOffer.Likes(profile.Likes, product), Budget = profile.Budget, RegimeLoyalty = profile.RegimeLoyalty };
+                : new OfferTarget { Likes = StreetOffer.Likes(profile.Likes, product), Budget = profile.Budget, RegimeLoyalty = profile.RegimeLoyalty, AlwaysReports = profile.AlwaysSnitches };
         }
 
         // ---------------------------------------------------------------- interaction (local)
@@ -161,7 +164,7 @@ namespace ProteinUnderground.Sales
         public string InteractionText => Indoors
             ? KnockText
             : Snitching
-            ? $"Talk {OfferName} out of posting that photo"
+            ? AlwaysSnitches ? $"Beg {OfferName} to delete that photo" : $"Talk {OfferName} out of posting that photo"
             : $"Offer {OfferName} something{SalesDirector.Instance.RelationshipSuffix(BuyerGrowth.CitizenKey(CitizenIndex))}";
 
         public void Interact()

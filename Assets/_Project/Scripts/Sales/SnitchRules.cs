@@ -54,6 +54,12 @@ namespace ProteinUnderground.Sales
         [Tooltip("Chance they do, per check (halved when the player only holds protein).")]
         [Range(0f, 1f)] public float WitnessTipChance = 0.8f;
 
+        [Header("True believers (CitizenProfile.AlwaysSnitches)")]
+        [Tooltip("They notice anything illegal this close (metres).")]
+        [Min(1f)] public float BelieverRange = 16f;
+        [Tooltip("Game hours after a finished photo before they can take the next one, so one mistake isn't reported ten times over.")]
+        [Min(0f)] public float BelieverPhotoHours = 0.5f;
+
         [Header("Block wardens")]
         [Tooltip("The most loyal citizens, one per street, become block wardens.")]
         [Min(0)] public int Wardens = 3;
@@ -178,6 +184,24 @@ namespace ProteinUnderground.Sales
                 return false;
             var chance = s.TipChance * Mathf.Clamp01(loyalty) * (upset ? 2f : 1f);
             return roll < chance;
+        }
+
+        static readonly string[] s_Filming =
+        {
+            "THAT HAD A MOTHER!", "I'M FILMING! I'M SHAKING!", "THIS IS NOT PLANT-BASED!",
+            "MY CRYSTALS KNEW IT!", "EXPLAIN THIS TO A CHICKPEA!", "I CAN SMELL THE WHEY!",
+        };
+        static readonly string[] s_Posting =
+        {
+            "The box shall hear of this!", "Reporting is self-care!", "For the lentils!",
+            "The Ministry will be so proud!", "Snitching is composting for society!", "Namaste. You're finished.",
+        };
+
+        /// <summary>What a true believer shouts while taking the photo, and on the way to the box.</summary>
+        public static string Outrage(int citizen, bool filming)
+        {
+            var lines = filming ? s_Filming : s_Posting;
+            return lines[(citizen % lines.Length + lines.Length) % lines.Length];
         }
 
         /// <summary>Whether a customer who saw a deal goes to post a tip: only if they dislike the crew, it wasn't their own deal,

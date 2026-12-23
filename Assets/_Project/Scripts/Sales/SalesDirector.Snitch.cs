@@ -155,7 +155,8 @@ namespace ProteinUnderground.Sales
             var doors = new List<(Vector3 door, Vector3 outward)>();
             for (var i = 0; i < m_Citizens.Count; i++)
             {
-                loyalty.Add(m_Citizens.Get(i).RegimeLoyalty);
+                var profile = m_Citizens.Get(i);
+                loyalty.Add(profile.AlwaysSnitches ? -1f : profile.RegimeLoyalty); // true believers patrol the streets instead
                 var npc = CitizenNpc.Find(i);
                 if (npc != null && npc.ServerHomeDoor(out var door, out var outward))
                 {
@@ -350,6 +351,11 @@ namespace ProteinUnderground.Sales
             if (player == null || player.IsBusy || !target.TryGet(out var obj) || !obj.TryGetComponent<ISnitch>(out var citizen)
                 || !citizen.Snitching || (player.transform.position - citizen.transform.position).sqrMagnitude > Snitch.Reach * Snitch.Reach)
                 return;
+            if (citizen is CitizenNpc { AlwaysSnitches: true })
+            {
+                TipRefusedRpc(citizen.OfferName, RpcTarget.Single(sender, RpcTargetUse.Temp));
+                return;
+            }
             citizen.ServerStopSnitch(player.transform.position);
             // They didn't enjoy being stopped, but there's no tip.
             ServerRemember(citizen.SnitchBuyerKey, Encounter.Annoyed);
@@ -387,6 +393,10 @@ namespace ProteinUnderground.Sales
         [Rpc(SendTo.SpecifiedInParams)]
         void TipStoppedRpc(string citizen, RpcParams rpcParams) =>
             UI.PhoneController.Toast("Photo deleted", $"You talked {citizen} out of posting that photo. They're not happy about it.", false);
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void TipRefusedRpc(string citizen, RpcParams rpcParams) =>
+            UI.PhoneController.Toast("Not a chance", $"{citizen} covers both ears and hums at you. There's no reasoning with this one: smash the box instead.", true);
 
         // ---------------------------------------------------------------- save
 

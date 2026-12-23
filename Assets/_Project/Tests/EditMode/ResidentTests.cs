@@ -44,6 +44,11 @@ namespace ProteinUnderground.Tests
             foreach (NpcAppearance.Shoes v in Enum.GetValues(typeof(NpcAppearance.Shoes))) { var l = Plain(); l.shoes = v; yield return Case(v, l); }
             var cane = Plain(); cane.cane = true;
             yield return new TestCaseData(cane).SetName("Fits_Cane");
+            foreach (NpcAppearance.Outfit v in Enum.GetValues(typeof(NpcAppearance.Outfit)))
+            {
+                var thin = Plain(); thin.clothes = v; thin.scrawny = true;
+                yield return new TestCaseData(thin).SetName($"Fits_Scrawny_{v}");
+            }
         }
 
         [TestCaseSource(nameof(Parts))]
@@ -129,7 +134,7 @@ namespace ProteinUnderground.Tests
                 var places = residents.ToDictionary(c => c.name, c => c.AreaHangout);
                 foreach (var citizen in Object.FindObjectsByType<CitizenNpc>().Where(c => c.CitizenIndex >= 10))
                     places.Add(citizen.name, citizen.transform.position);
-                Assert.AreEqual(16, places.Count);
+                Assert.AreEqual(22, places.Count);
                 var spots = Object.FindObjectsByType<MeetingSpot>();
                 Assert.AreEqual(3, spots.Count(s => s.Area == TownArea.MapleHeights));
                 Assert.AreEqual(3, spots.Count(s => s.Area == TownArea.CrownPark));
