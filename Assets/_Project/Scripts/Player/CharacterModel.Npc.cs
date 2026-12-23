@@ -9,7 +9,6 @@ namespace ProteinUnderground.Player
         bool m_Npc;
         float m_IdleOffset;
         Mesh m_OvalMesh;
-        NpcStride m_Step;
 
         internal Transform ReplyTo { get; set; }
         /// <summary>What an NPC holds in their right hand (<see cref="HandProp"/>), or null.</summary>
@@ -23,22 +22,19 @@ namespace ProteinUnderground.Player
                 var look = Bench ? -Bench.right : Vector3.ProjectOnPlane((ReplyTo ? ReplyTo : Chat).position-transform.position,Vector3.up);
                 if (look.sqrMagnitude > .001f)
                     m_Rig.rotation = Quaternion.RotateTowards(m_Rig.rotation,Quaternion.LookRotation(look),dt*360);
-                m_Step = default;
-                m_Swing = m_Speed = 0;
+                m_Stride = m_Swing = m_Speed = 0;
                 return;
             }
             if (distance > 1.5f || m_Seated)
             {
-                m_Step = default;
-                m_Swing = m_Speed = 0;
+                m_Stride = m_Swing = m_Speed = 0;
                 m_Rig.localRotation = Quaternion.identity;
                 return;
             }
             float scale = Mathf.Max(.01f, transform.lossyScale.y);
             float speed = m_Speed / scale;
             m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.04f,.8f,speed), dt * 8);
-            if (m_Swing == 0) m_Step = default;
-            else m_Step.Advance(distance / scale, speed);
+            m_Stride = m_Swing == 0 ? 0 : GaitNow.Advance(m_Stride, distance / scale);
 
             // Navigation can turn more slowly than it steers, particularly on a reversal.
             // Face the actual path without changing the networked root or its interaction direction.

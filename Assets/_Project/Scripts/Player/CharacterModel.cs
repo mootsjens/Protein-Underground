@@ -364,6 +364,7 @@ namespace ProteinUnderground.Player
             }
             var sleeve = shirt;
             var skirted = npc.HasValue && Bare(npc.Value.clothes);
+            if (skirted) m_StepReach = .8f;
             if (npc.HasValue)
             {
                 if (npc.Value.clothes == NpcAppearance.Outfit.Waistcoat) sleeve = Cream;
@@ -761,7 +762,7 @@ namespace ProteinUnderground.Player
             return m_PoseWeights.x + m_PoseWeights.y + m_PoseWeights.z;
         }
 
-        void PoseArm(int i, int side, float flex, Quaternion swing, float walkingBend)
+        void PoseArm(int i, int side, float flex, Quaternion swing, float walkingBend, float relaxedCurl)
         {
             var biceps = m_PoseWeights.x;
             var lats = m_PoseWeights.y;
@@ -777,7 +778,7 @@ namespace ProteinUnderground.Player
             m_Elbows[i].localRotation = Quaternion.Euler(-walkingBend * (1 - flex) - bend, 0, 0);
             var effort = biceps + .45f * lats + (extended ? .15f : 1) * archer;
             m_Biceps[i].SetBlendShapeWeight(0, effort * Mathf.Lerp(22, 100, m_Physique));
-            var curl = flex - (extended ? archer : 0);
+            var curl = flex - (extended ? archer : 0) + relaxedCurl * (1 - flex);
             for (int finger = 0; finger < 4; finger++)
             {
                 var digit = m_Fingers[i, finger];
@@ -810,32 +811,31 @@ namespace ProteinUnderground.Player
                 if (m_Npc) AdvanceNpc(delta, distance, dt);
                 else
                 {
-                    m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.08f, 2.2f, m_Speed), dt * 7);
-                    var cadence = Mathf.Lerp(.65f, 1.85f, m_Speed / 7.5f);
-                    m_Stride = Mathf.Repeat(m_Stride + dt * cadence * m_Swing * 2 * Mathf.PI, 2 * Mathf.PI);
+                    m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.08f, 1.2f, m_Speed), dt * 7);
+                    if (distance <= 1.5f) AdvancePlayer(delta, distance, dt);
                 }
             }
-            var run = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4.5f, 7.5f, m_Speed));
+            var gait = GaitNow;
+            var run = gait.Run;
             float landing = Wearer ? Wearer.FollowStride(m_Stride,m_Swing,m_Speed,distance,m_Physique) : 0;
             float airborne = Wearer ? Wearer.AirPose : 0;
-            var swing = m_Npc ? m_Step.Swing : Mathf.Sin(m_Stride);
-            var reach = Mathf.Lerp(.255f, .365f, run) * m_Swing;
-            // Lower the hips at the ends of each step to keep the supporting foot on the ground.
-            var drop = m_Npc ? m_Swing * (.006f + m_Step.HipDrop(2 * Segment))
-                : m_Swing * Mathf.Lerp(.012f, .035f, run) + reach * reach * swing * swing / (4 * Segment);
-            // Brief flight as the legs pass full extension at running speed.
-            var flight = run * m_Swing * .044f * Mathf.Pow(swing * swing, 3);
-            drop += .115f*landing;
-            m_Rig.localPosition = Vector3.down * (drop - flight);
+            var swing = Mathf.Sin(m_Stride);
+            var drop = m_Swing * (1 - airborne) * gait.HipDrop(m_Stride) + .115f*landing;
+            // Carry the weight over the standing leg.
+            var sway = m_Swing * (1 - airborne) * Mathf.Lerp(.018f, .009f, run) * Mathf.Cos(m_Stride);
+            m_Rig.localPosition = m_Rig.localRotation * new Vector3(sway, 0, 0) + Vector3.down * drop;
             // Keep the feet planted and let the chest lead the idle motion.
             var time = Time.unscaledTime + m_IdleOffset;
             var breath = Mathf.Sin(time * 1.55f) * (1 - m_Swing);
             var waist = Vector3.up * .89f;
-            var lean = Mathf.Lerp(2, 10, run) * m_Swing + 9*landing + 4*airborne;
+            var lean = Mathf.Lerp(2, 6 + 4 * gait.Sprint, run) * m_Swing * m_Ahead + 9*landing + 4*airborne;
             var flex = UpdateFlex();
             UpdateGesture();
             var turn = 17 * m_PoseWeights.z;
-            var torso = Quaternion.Euler(lean - 4 * flex, -swing * m_Swing * 5 + turn, 6 * m_PoseWeights.z);
+            // The shoulders turn against the hips. The head stays on the road ahead.
+            var twist = -swing * m_Swing * Mathf.Lerp(5, 9, run);
+            var roll = -Mathf.Cos(m_Stride) * m_Swing * 1.5f;
+            var torso = Quaternion.Euler(lean - 4 * flex, twist + turn, roll + 6 * m_PoseWeights.z);
             m_UpperBody.localRotation = torso;
             m_UpperBody.localPosition = waist - torso * waist + Vector3.up * (.0035f * breath);
             var blink = Mathf.Clamp01(Mathf.Abs(Mathf.Repeat(time + .7f, 3.6f) - 1.8f) * 14);
@@ -843,31 +843,31 @@ namespace ProteinUnderground.Player
             {
                 var side = i * 2 - 1;
                 m_Eyes[i].localScale = new(1, Mathf.Max(.07f, blink), 1);
-                var armSpread = Mathf.Lerp(6.5f + side * .6f, 10, m_Swing) + .35f * breath;
-                var phase = side * swing;
-                var shoulder = Mathf.Lerp(8, 28, run) - phase * Mathf.Lerp(22, 39, run);
-                var bend = Mathf.Lerp(14, 77, run) + phase * 9;
-                var arm = Quaternion.Euler(Mathf.Lerp(side, shoulder, m_Swing) - .45f * breath, 0, side * armSpread);
-                PoseArm(i, side, flex, arm, bend * m_Swing);
+                PoseArm(i, side, flex, SwingArm(side, gait, breath, out var bend), bend,
+                    Mathf.Lerp(.14f, .5f, run * m_Swing));
 
-                // Solve the two equal leg segments from the ankle target. Only the returning foot lifts.
-                var recovery = Mathf.Max(0, -side * Mathf.Cos(m_Stride));
-                var lift = (m_Npc ? m_Step.Lift(side) : recovery * recovery) * Mathf.Lerp(.085f, .235f, run) * m_Swing;
+                // Solve the two equal leg segments from the ankle target.
+                var foot = gait.Step(m_Stride, side);
+                var lift = Mathf.Lerp(foot.Lift * m_Swing, .095f + .032f*side, airborne);
+                var back = Mathf.Lerp(foot.Back * m_Swing, side*.105f, airborne);
+                var pitch = Mathf.Lerp(foot.Pitch * m_Swing, 14, airborne);
+                // Feet stand a little apart, and land closer to the middle on the move.
+                var outward = Mathf.Lerp(.053f, Mathf.Lerp(-.012f, -.028f, run), m_Swing) + .053f * flex - side * sway;
                 var down = 2 * Segment - drop - lift;
-                down -= airborne*(.095f+.032f*side);
-                var back = m_Npc ? m_Step.Back(side) * m_Swing : Mathf.Lerp(phase*reach,side*.105f,airborne);
+                var spread = Quaternion.AngleAxis(m_LegTurn, Vector3.up)
+                    * Quaternion.AngleAxis(side * Mathf.Atan2(outward, down) * Mathf.Rad2Deg, Vector3.forward);
+                down = Mathf.Sqrt(down * down + outward * outward);
                 var length = Mathf.Sqrt(down * down + back * back);
+                length = Mathf.Lerp(length, Gait.SoftLength(length, 2 * Segment), m_Swing);
                 var halfBend = Mathf.Acos(Mathf.Clamp01(length / (2 * Segment))) * Mathf.Rad2Deg;
                 var thigh = Mathf.Atan2(back, down) * Mathf.Rad2Deg - halfBend;
-                var spread = Quaternion.AngleAxis(side * (Mathf.Lerp(4, 1, m_Swing) + 4 * flex), Vector3.forward);
                 m_Legs[i].localRotation = spread * Quaternion.Euler(thigh, 0, 0);
                 m_Knees[i].localRotation = Quaternion.Euler(2 * halfBend, 0, 0);
-                var toePitch = lift * (95 + 55 * phase);
                 m_Ankles[i].localRotation = Quaternion.Euler(-thigh - 2 * halfBend, 0, 0)
-                    * Quaternion.Inverse(spread) * Quaternion.Euler(toePitch, 0, 0);
+                    * Quaternion.Inverse(spread) * Quaternion.Euler(0, m_LegTurn, 0) * Quaternion.Euler(pitch, 0, 0);
             }
             m_Head.localRotation = Quaternion.Euler(-.55f * breath - lean * .75f,
-                Mathf.Sin(time * .72f) * 1.2f + swing * m_Swing * 4 - turn * .6f, -.5f - 4 * m_PoseWeights.z);
+                Mathf.Sin(time * .72f) * 1.2f - twist * .9f - turn * .6f, -.5f - roll * .8f - 4 * m_PoseWeights.z);
             if (m_Seated) SeatPose();
             if (m_Npc) AnimateLife(dt);
             GestureArm(1);
