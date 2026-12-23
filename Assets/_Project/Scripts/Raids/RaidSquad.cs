@@ -254,6 +254,13 @@ namespace ProteinUnderground.Raids
         static void Place(Transform member, Vector3 position, Vector3 direction)
         {
             direction.y = 0f;
+            // The route runs straight over kerbs and doorsteps, the shoes don't.
+            if (Physics.Raycast(position + Vector3.up * .5f, Vector3.down, out var ground, .8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                && Mathf.Abs(ground.point.y - position.y) < .2f)
+            {
+                var y = member.position.y;
+                position.y = Mathf.Abs(y - ground.point.y) < .3f ? Mathf.MoveTowards(y, ground.point.y, Time.deltaTime * .8f) : ground.point.y;
+            }
             member.position = position; // everyone's own model takes the steps
             if (direction.sqrMagnitude > 0.001f)
                 member.rotation = Quaternion.Slerp(member.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-10f * Time.deltaTime));

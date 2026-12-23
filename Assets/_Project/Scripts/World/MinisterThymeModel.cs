@@ -189,8 +189,13 @@ namespace ProteinUnderground.World
             float distance=placed && delta.sqrMagnitude<1 ? delta.magnitude : 0;
             placed=true;
             float dt=Time.deltaTime;
-            if(dt>0) pace=Mathf.Lerp(pace,distance/dt,1-Mathf.Exp(-18*dt));
-            stride=Mathf.MoveTowards(stride,Mathf.InverseLerp(.04f,.8f,pace),dt*8);
+            if(dt>0)
+            {
+                // He keeps the shape of his stride while his legs come to rest, like everyone else.
+                float speed=distance/dt, wanted=Mathf.InverseLerp(.04f,.8f,speed);
+                if(speed>.05f || stride==0) pace=Mathf.Lerp(pace,speed,1-Mathf.Exp(-18*dt));
+                stride=Mathf.MoveTowards(stride,wanted,dt*(wanted<stride ? 4 : 8));
+            }
             phase=stride==0 ? 0 : new Gait(pace/LegScale).Advance(phase,distance/LegScale);
             idle=stride>.15f ? 0 : idle+Time.deltaTime;
             float t=idle%5.6f;
