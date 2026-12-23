@@ -15,7 +15,7 @@ namespace ProteinUnderground.Player
         internal string NpcItem { get; set; }
         internal Vector3 NpcFacing => m_Rig.forward;
 
-        void AdvanceNpc(Vector3 delta, float distance, float dt)
+        void AdvanceNpc(Vector3 delta, float distance, float speed, float dt)
         {
             if (Bench || Chat || ReplyTo)
             {
@@ -31,10 +31,8 @@ namespace ProteinUnderground.Player
                 m_Rig.localRotation = Quaternion.identity;
                 return;
             }
-            float scale = Mathf.Max(.01f, transform.lossyScale.y);
-            float speed = m_Speed / scale;
-            m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.04f,.8f,speed), dt * 8);
-            m_Stride = m_Swing == 0 ? 0 : GaitNow.Advance(m_Stride, distance / scale);
+            FollowPace(speed, Mathf.InverseLerp(.04f,.8f,speed / StrideScale), 8, dt);
+            m_Stride = m_Swing == 0 ? 0 : GaitNow.Advance(m_Stride, distance / StrideScale);
 
             // Navigation can turn more slowly than it steers, particularly on a reversal.
             // Face the actual path without changing the networked root or its interaction direction.

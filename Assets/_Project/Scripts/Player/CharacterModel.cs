@@ -364,7 +364,7 @@ namespace ProteinUnderground.Player
             }
             var sleeve = shirt;
             var skirted = npc.HasValue && Bare(npc.Value.clothes);
-            if (skirted) m_StepReach = .8f;
+            if (skirted) m_StepReach = npc.Value.clothes == NpcAppearance.Outfit.SunDress ? .8f : .7f;
             if (npc.HasValue)
             {
                 if (npc.Value.clothes == NpcAppearance.Outfit.Waistcoat) sleeve = Cream;
@@ -807,11 +807,10 @@ namespace ProteinUnderground.Player
             {
                 // Smooth network position updates and ignore abrupt relocations.
                 var speed = distance > 1.5f ? 0 : Mathf.Min(distance / dt, 12);
-                m_Speed = Mathf.Lerp(m_Speed, speed, 1 - Mathf.Exp(-18 * dt));
-                if (m_Npc) AdvanceNpc(delta, distance, dt);
+                if (m_Npc) AdvanceNpc(delta, distance, speed, dt);
                 else
                 {
-                    m_Swing = Mathf.MoveTowards(m_Swing, Mathf.InverseLerp(.08f, 1.2f, m_Speed), dt * 7);
+                    FollowPace(speed, Mathf.InverseLerp(.08f, 1.2f, speed), 7, dt);
                     if (distance <= 1.5f) AdvancePlayer(delta, distance, dt);
                 }
             }
@@ -823,7 +822,7 @@ namespace ProteinUnderground.Player
             var drop = m_Swing * (1 - airborne) * gait.HipDrop(m_Stride) + .115f*landing;
             // Carry the weight over the standing leg.
             var sway = m_Swing * (1 - airborne) * Mathf.Lerp(.018f, .009f, run) * Mathf.Cos(m_Stride);
-            m_Rig.localPosition = m_Rig.localRotation * new Vector3(sway, 0, 0) + Vector3.down * drop;
+            m_Rig.localPosition = m_Rig.localRotation * new Vector3(sway, 0, 0) + Vector3.down * (drop + Sink(dt));
             // Keep the feet planted and let the chest lead the idle motion.
             var time = Time.unscaledTime + m_IdleOffset;
             var breath = Mathf.Sin(time * 1.55f) * (1 - m_Swing);
@@ -853,8 +852,13 @@ namespace ProteinUnderground.Player
                 var pitch = Mathf.Lerp(foot.Pitch * m_Swing, 14, airborne);
                 // Feet stand a little apart, and land closer to the middle on the move.
                 var outward = Mathf.Lerp(.053f, Mathf.Lerp(-.012f, -.028f, run), m_Swing) + .053f * flex - side * sway;
+                // What the knees don't turn towards a sideways step, the whole leg swings out.
+                var legTurn = Mathf.Clamp(m_LegTurn, -MaxLegTurn, MaxLegTurn);
+                var aside = (m_LegTurn - legTurn) * Mathf.Deg2Rad;
+                outward -= side * back * Mathf.Sin(aside);
+                back *= Mathf.Cos(aside);
                 var down = 2 * Segment - drop - lift;
-                var spread = Quaternion.AngleAxis(m_LegTurn, Vector3.up)
+                var spread = Quaternion.AngleAxis(legTurn, Vector3.up)
                     * Quaternion.AngleAxis(side * Mathf.Atan2(outward, down) * Mathf.Rad2Deg, Vector3.forward);
                 down = Mathf.Sqrt(down * down + outward * outward);
                 var length = Mathf.Sqrt(down * down + back * back);
@@ -864,7 +868,7 @@ namespace ProteinUnderground.Player
                 m_Legs[i].localRotation = spread * Quaternion.Euler(thigh, 0, 0);
                 m_Knees[i].localRotation = Quaternion.Euler(2 * halfBend, 0, 0);
                 m_Ankles[i].localRotation = Quaternion.Euler(-thigh - 2 * halfBend, 0, 0)
-                    * Quaternion.Inverse(spread) * Quaternion.Euler(0, m_LegTurn, 0) * Quaternion.Euler(pitch, 0, 0);
+                    * Quaternion.Inverse(spread) * Quaternion.Euler(0, legTurn, 0) * Quaternion.Euler(pitch, 0, 0);
             }
             m_Head.localRotation = Quaternion.Euler(-.55f * breath - lean * .75f,
                 Mathf.Sin(time * .72f) * 1.2f - twist * .9f - turn * .6f, -.5f - roll * .8f - 4 * m_PoseWeights.z);
