@@ -684,7 +684,7 @@ namespace ProteinUnderground.Player
             bool free = !Umbrella && !m_Seated && sit <= 0 && stretchWeight <= 0 && !ReplyTo && gestureWeight <= 0 && !m_OfficerDown;
             if (m_Cane.gameObject.activeSelf != free) m_Cane.gameObject.SetActive(free);
             if (!free) return;
-            float swing = m_Step.Swing * m_Swing;
+            float swing = Mathf.Sin(m_Stride) * m_Swing;
             float reach = -m_CaneReach - .07f * m_Physique;
             Grip(0, new Vector3(reach, CaneLength + .035f + .03f * m_Swing, .15f + .05f * swing), m_Cane, 14 * swing);
         }

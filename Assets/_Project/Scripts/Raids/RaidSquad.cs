@@ -209,9 +209,8 @@ namespace ProteinUnderground.Raids
         static void Walk(Transform member, List<Vector3> points, float distance, bool back)
         {
             var length = Length(points);
-            var walking = distance > 0f && distance < length;
             var position = Along(points, Mathf.Clamp(distance, 0f, length), out var direction);
-            Place(member, position, back ? -direction : direction, walking);
+            Place(member, position, back ? -direction : direction);
         }
 
         void Inspect(Transform member, List<Vector3> round, float share, int index)
@@ -249,14 +248,20 @@ namespace ProteinUnderground.Raids
                     }
                 }
             }
-            Place(member, position, direction, walking);
+            Place(member, position, direction);
         }
 
-        static void Place(Transform member, Vector3 position, Vector3 direction, bool walking)
+        static void Place(Transform member, Vector3 position, Vector3 direction)
         {
             direction.y = 0f;
-            // Thyme plants his own feet using distance travelled.
-            member.position = position + Vector3.up * (walking && !member.TryGetComponent<World.MinisterThymeModel>(out _) ? Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.06f : 0f);
+            // The route runs straight over kerbs and doorsteps, the shoes don't.
+            if (Physics.Raycast(position + Vector3.up * .5f, Vector3.down, out var ground, .8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                && Mathf.Abs(ground.point.y - position.y) < .2f)
+            {
+                var y = member.position.y;
+                position.y = Mathf.Abs(y - ground.point.y) < .3f ? Mathf.MoveTowards(y, ground.point.y, Time.deltaTime * .8f) : ground.point.y;
+            }
+            member.position = position; // everyone's own model takes the steps
             if (direction.sqrMagnitude > 0.001f)
                 member.rotation = Quaternion.Slerp(member.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-10f * Time.deltaTime));
         }

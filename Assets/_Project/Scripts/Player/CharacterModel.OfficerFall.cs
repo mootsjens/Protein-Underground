@@ -31,8 +31,7 @@ namespace ProteinUnderground.Player
             m_OfficerDown = false;
             m_Rig.localRotation = Quaternion.identity;
             m_Rig.localPosition = Vector3.zero;
-            m_Step = default;
-            m_Speed = m_Swing = 0;
+            m_Stride = m_Speed = m_Swing = 0;
         }
 
         // Play from the replicated clock so joining mid-fall shows the current pose.

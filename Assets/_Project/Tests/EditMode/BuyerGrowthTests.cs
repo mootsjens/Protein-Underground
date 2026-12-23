@@ -146,30 +146,5 @@ namespace ProteinUnderground.Tests
             Assert.Less(BuyerGrowthRules.QuestionChance(100, 12, s), 12 * .03f);
             UnityEngine.Object.DestroyImmediate(s);
         }
-
-        [Test]
-        public void StanceFootTracksDistanceAtDifferentSpeedsAndScales()
-        {
-            foreach (float height in new[] { .85f, 1f, 1.15f })
-            foreach (float speed in new[] { 1.1f, 1.3f, 2.8f, 4.5f })
-            {
-                var stride = new NpcStride();
-                float distance = speed / 60;
-                int samples = 0;
-                for (int frame = 0; frame < 180; frame++)
-                {
-                    var previous = stride;
-                    stride.Advance(distance / height, speed / height);
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        if (previous.Lift(side) > 0 || stride.Lift(side) > 0) continue;
-                        float footTravel = distance - (stride.Back(side) - previous.Back(side)) * height;
-                        Assert.AreEqual(0, footTravel, .0001f);
-                        samples++;
-                    }
-                }
-                Assert.Greater(samples, 140);
-            }
-        }
     }
 }
