@@ -151,6 +151,21 @@ namespace ProteinUnderground.Tests
                 Assert.IsTrue(last.Add(StreetTalk.Pick(StreetTalk.Random, random, recent)[0]), "heard that one already");
         }
 
+        [Test]
+        public void ASmallPoolGoesRoundBeforeALineComesBack()
+        {
+            var random = new System.Random(5);
+            var recent = new List<string>();
+            var lastHeard = new Dictionary<string, int>();
+            for (var i = 0; i < StreetTalk.Queue.Length * 6; i++)
+            {
+                var line = StreetTalk.Pick(StreetTalk.Queue, random, recent);
+                if (lastHeard.TryGetValue(line, out var before))
+                    Assert.AreEqual(StreetTalk.Queue.Length, i - before, line);
+                lastHeard[line] = i;
+            }
+        }
+
         [TestCase("Gym-Bro Kyle", "Kyle")]
         [TestCase("Mrs Pumpernickel", "Mrs Pumpernickel")]
         [TestCase("Tiny Tim (6'5\")", "Tim")]

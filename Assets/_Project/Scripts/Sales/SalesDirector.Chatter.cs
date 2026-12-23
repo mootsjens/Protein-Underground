@@ -18,6 +18,7 @@ namespace ProteinUnderground.Sales
     {
         const float k_ChatterTick = .4f;
         const float k_Earshot = 24f;    // metres from a player: further away nobody could read it
+        const float k_Readable = 16f;   // remarks come from people this near: a bubble is gone at 18 m
         const float k_Passing = 4.5f;   // to say something to somebody in passing
         const float k_RemarkGap = 3.5f; // real seconds between remarks anywhere in town, at least
         const double k_NewsDays = 1.0;
@@ -36,6 +37,7 @@ namespace ProteinUnderground.Sales
         readonly List<string> m_RecentTalk = new();
         readonly List<(TownNews what, string about, double when)> m_News = new();
         readonly Dictionary<ModularNpc, float> m_QuietUntil = new();
+        readonly Dictionary<ModularNpc, float> m_SpeaksUntil = new();
         readonly List<ModularNpc> m_Talkers = new();
         System.Random m_TalkRandom = new();
         float m_NextChatter, m_NextRemark, m_LastArrest = -100f;
@@ -47,6 +49,7 @@ namespace ProteinUnderground.Sales
             m_RecentTalk.Clear();
             m_News.Clear();
             m_QuietUntil.Clear();
+            m_SpeaksUntil.Clear();
             m_WasChase = false;
             if (!IsServer)
                 return;
@@ -65,6 +68,7 @@ namespace ProteinUnderground.Sales
             m_Gossips.Clear();
             m_News.Clear();
             m_QuietUntil.Clear();
+            m_SpeaksUntil.Clear();
         }
 
         // ---------------------------------------------------------------- news
@@ -115,9 +119,9 @@ namespace ProteinUnderground.Sales
             if (!a.Voice || !b.Voice || !InEarshot(a.transform.position))
                 return quiet;
             var lines = StreetTalk.Gossip(TopicFor(a.Voice, b.Voice), m_TalkRandom, m_RecentTalk, out var swap);
-            var gossip = new Gossip { First = swap ? b.Voice : a.Voice, Second = swap ? a.Voice : b.Voice, Holds = a, HoldsWith = b, Lines = lines, NextAt = Time.time + .7f };
+            var gossip = new Gossip { First = swap ? b.Voice : a.Voice, Second = swap ? a.Voice : b.Voice, Holds = a, HoldsWith = b, Lines = lines, NextAt = Mathf.Max(Time.time + .7f, SpeaksUntil(a.Voice), SpeaksUntil(b.Voice)) };
             m_Gossips.Add(gossip);
-            return .7f + StreetTalk.SecondsFor(lines) + .8f;
+            return gossip.NextAt - Time.time + StreetTalk.SecondsFor(lines) + .8f;
         }
 
         StreetTalk.Topic TopicFor(ModularNpc a, ModularNpc b)
@@ -180,9 +184,10 @@ namespace ProteinUnderground.Sales
             if (!CanTalk(gossip.First) || !CanTalk(gossip.Second))
                 return false;
             if (gossip.Holds ? !gossip.Holds.ServerChattingWith(gossip.HoldsWith)
-                : (gossip.First.transform.position - gossip.Second.transform.position).sqrMagnitude > 64f)
+                : (gossip.First.transform.position - gossip.Second.transform.position).sqrMagnitude > 100f)
                 return false;
-            if (Time.time < gossip.NextAt)
+            // One at a time: either of them may still be muttering something from before.
+            if (Time.time < Mathf.Max(gossip.NextAt, SpeaksUntil(gossip.First), SpeaksUntil(gossip.Second)))
                 return true;
             if (gossip.Next >= gossip.Lines.Length)
                 return false;
@@ -211,7 +216,7 @@ namespace ProteinUnderground.Sales
                 m_Talkers.RemoveAt(pick);
                 if (!ServerRemark(speaker))
                     continue;
-                m_QuietUntil[speaker] = Time.time + 22f + (float)m_TalkRandom.NextDouble() * 20f;
+                m_QuietUntil[speaker] = Time.time + 10f + (float)m_TalkRandom.NextDouble() * 10f;
                 return true;
             }
             return false;
@@ -219,7 +224,7 @@ namespace ProteinUnderground.Sales
 
         void Consider(ModularNpc npc)
         {
-            if (npc && CanTalk(npc) && !InGossip(npc) && (!m_QuietUntil.TryGetValue(npc, out var until) || Time.time >= until) && InEarshot(npc.transform.position))
+            if (npc && CanTalk(npc) && !InGossip(npc) && (!m_QuietUntil.TryGetValue(npc, out var until) || Time.time >= until) && InEarshot(npc.transform.position, k_Readable))
                 m_Talkers.Add(npc);
         }
 
@@ -257,7 +262,7 @@ namespace ProteinUnderground.Sales
                     m_Gossips.Add(Between(speaker, near, StreetTalk.Pick(StreetTalk.SizeLines(size, believer), m_TalkRandom, m_RecentTalk), false));
                     return true;
                 }
-                if (m_TalkRandom.NextDouble() < .35)
+                if (m_TalkRandom.NextDouble() < .65)
                 {
                     m_Gossips.Add(Between(speaker, near, StreetTalk.Gossip(TopicFor(speaker, near), m_TalkRandom, m_RecentTalk, out var swap), swap));
                     return true;
@@ -310,10 +315,10 @@ namespace ProteinUnderground.Sales
         static bool CanTalk(ModularNpc npc) => npc && npc.isActiveAndEnabled
             && (npc.TryGetComponent<CitizenNpc>(out var citizen) ? citizen.ServerCanTalk : npc.TryGetComponent<CustomerNpc>(out var customer) && customer.ServerCanTalk);
 
-        bool InEarshot(Vector3 at)
+        bool InEarshot(Vector3 at, float range = k_Earshot)
         {
             foreach (var client in NetworkManager.ConnectedClientsList)
-                if (client.PlayerObject && (client.PlayerObject.transform.position - at).sqrMagnitude < k_Earshot * k_Earshot)
+                if (client.PlayerObject && (client.PlayerObject.transform.position - at).sqrMagnitude < range * range)
                     return true;
             return false;
         }
@@ -324,9 +329,13 @@ namespace ProteinUnderground.Sales
 
         void ServerSay(ModularNpc speaker, string line)
         {
-            if (speaker.TryGetComponent<NetworkObject>(out var body) && body.IsSpawned)
-                SayRpc(body.NetworkObjectId, line);
+            if (!speaker.TryGetComponent<NetworkObject>(out var body) || !body.IsSpawned)
+                return;
+            m_SpeaksUntil[speaker] = Time.time + StreetTalk.SecondsFor(line);
+            SayRpc(body.NetworkObjectId, line);
         }
+
+        float SpeaksUntil(ModularNpc npc) => m_SpeaksUntil.TryGetValue(npc, out var until) ? until : 0f;
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void SayRpc(ulong speaker, string line)
@@ -370,7 +379,8 @@ namespace ProteinUnderground.Sales
         {
             var index = GrowthIndex(buyer);
             var growth = index < 0 ? new BuyerGrowth { Buyer = buyer } : m_Growth[index];
-            growth.Purchase(now, new BuyerDose(30f, 48f, .4f, true));
+            var firm = StreetTalk.StageOf(growth.At(now)) != SizeStage.Usual;
+            growth.Purchase(now, new BuyerDose(firm ? 30f : 15f, 48f, .4f, true));
             growth.Earned = growth.Target; // no waiting
             if (index < 0) m_Growth.Add(growth);
             else m_Growth[index] = growth;

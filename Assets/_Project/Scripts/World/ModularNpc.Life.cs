@@ -25,7 +25,7 @@ namespace ProteinUnderground.World
 
         /// <summary>Just over their head, for a speech bubble.</summary>
         internal Vector3 SpeechPoint => (rig && rig.Bench ? rig.SeatPoint - Vector3.up*(.31f*height) : transform.position)
-            + Vector3.up*((appearance.CoversHair ? 2.12f : 1.98f)*height);
+            + Vector3.up*((appearance.CoversHair ? 2.02f : 1.88f)*height);
 
         float nextLook, lookUntil, lookAgain;
         bool sheltered;

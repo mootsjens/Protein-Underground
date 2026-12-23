@@ -19,7 +19,7 @@ namespace ProteinUnderground.Sales
         const float k_ServeSeconds = 7f;
         const float k_QueueGap = 1.05f;
         const int k_QueueLength = 5;
-        const float k_LunchWalk = 85f;
+        const float k_LunchWalk = 110f; // from the far ends of Main Street to Willow Green
         const float k_GrocerySeconds = 75f;
 
         // Host: who is in line at the co-op, front first.

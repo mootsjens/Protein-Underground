@@ -172,7 +172,7 @@ namespace ProteinUnderground.UI
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("A customer offers now"))
                     crew.ServerDebugDealerOffer();
-                if (GUILayout.Button("Their customers buy now"))
+                if (GUILayout.Button("Customers buy now"))
                     crew.ServerDebugClientsDue();
                 GUILayout.EndHorizontal();
             }

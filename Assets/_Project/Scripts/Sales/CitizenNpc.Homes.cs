@@ -75,8 +75,24 @@ namespace ProteinUnderground.Sales
                     homes.Add(i);
             }
             m_Home = homes.Count == 0 ? -1 : homes[(m_CitizenIndex * 37 + 11) % homes.Count];
-            if (IsServer)
-                ServerFindWork();
+            if (!IsServer)
+                return;
+            ServerStartOutside();
+            ServerFindWork();
+        }
+
+        /// <summary>
+        /// Host: the buildings are hollow and have walkable floor inside. Anybody who starts in there could never get out, so they
+        /// start on their own doorstep instead.
+        /// </summary>
+        void ServerStartOutside()
+        {
+            if (m_Home < 0 || !m_Agent.isOnNavMesh)
+                return;
+            var street = Entrances()[m_Home].Street;
+            var path = new UnityEngine.AI.NavMeshPath();
+            if (!m_Agent.CalculatePath(street, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete)
+                m_Agent.Warp(street);
         }
 
         /// <summary>Their front door, on every PC.</summary>

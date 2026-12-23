@@ -250,6 +250,15 @@ namespace ProteinUnderground.Sales
             "Do I turn here? I live here. I should know this.", "Mmm. Air.", "Nobody saw that. Good.",
             "Thirty steps to go. Thirty more lies about lentils.", "I'm not lost, I'm early.", "Who paints a hydrant GREEN?",
             "La la la... oh no, I'm humming.", "What day is bin day? What is a bin day?",
+            "Knees, don't fail me now. Or do. I'd like a sit-down.", "Is it lunch yet? Is it lunch NOW?", "I've had this song in my head since April.",
+            "That cloud looks like a pork chop. I said nothing.", "Who left a single shoe here? And why is it mine?", "I'm walking. Look at me go.",
+            "Note to self: buy notes.", "I should learn French. Or whistling.", "If I hold my stomach in, does it count as exercise?",
+            "I had a great idea a minute ago. It's gone. It was about soup.", "That lamp post is new. Or I am.", "I smell toast. Am I fine? I think I'm fine.",
+            "Eleven steps without tripping. New record.", "I bet the ducks have a better pension.", "Oh good, more pavement.",
+            "Was I going somewhere or coming back?", "I'd be a brilliant horse.", "Don't mind me. Nobody ever does.",
+            "Every day I get up, and for what? Oats.", "Hello, wall.", "I dreamt I was a wheel of cheese. I was so loved.",
+            "Is this my jacket? Whose keys are these?", "One potato, two potato... that's all we had.", "If a pigeon winks at you, do you wink back?",
+            "Today's going to be a good day. I've read the leaflet.", "I miss gravy. There. I thought it.",
         };
 
         public static readonly string[] Queue =
@@ -363,38 +372,45 @@ namespace ProteinUnderground.Sales
         /// <summary>One of these that hasn't been heard lately. Remembers it.</summary>
         public static string[] Pick(string[][] from, System.Random random, List<string> recent)
         {
-            var at = random.Next(from.Length);
-            for (var i = 0; i < from.Length; i++)
-            {
-                var pick = from[(at + i) % from.Length];
-                if (recent != null && recent.Contains(pick[0]))
-                    continue;
-                Remember(pick[0], recent);
-                return pick;
-            }
-            return from[at];
+            var pick = from[Freshest(from.Length, i => from[i][0], random, recent)];
+            Remember(pick[0], recent);
+            return pick;
         }
 
         public static string Pick(string[] from, System.Random random, List<string> recent)
         {
-            var at = random.Next(from.Length);
-            for (var i = 0; i < from.Length; i++)
+            var pick = from[Freshest(from.Length, i => from[i], random, recent)];
+            Remember(pick, recent);
+            return pick;
+        }
+
+        // Any line that hasn't been heard lately, or else the one that was heard longest ago.
+        static int Freshest(int count, Func<int, string> line, System.Random random, List<string> recent)
+        {
+            var start = random.Next(count);
+            var best = start;
+            var bestHeard = int.MaxValue;
+            for (var i = 0; i < count && recent != null; i++)
             {
-                var pick = from[(at + i) % from.Length];
-                if (recent != null && recent.Contains(pick))
+                var at = (start + i) % count;
+                var heard = recent.LastIndexOf(line(at));
+                if (heard < 0)
+                    return at;
+                if (heard >= bestHeard)
                     continue;
-                Remember(pick, recent);
-                return pick;
+                bestHeard = heard;
+                best = at;
             }
-            return from[at];
+            return best;
         }
 
         static void Remember(string line, List<string> recent)
         {
             if (recent == null)
                 return;
+            recent.Remove(line);
             recent.Add(line);
-            if (recent.Count > 45)
+            if (recent.Count > 120)
                 recent.RemoveAt(0);
         }
 
