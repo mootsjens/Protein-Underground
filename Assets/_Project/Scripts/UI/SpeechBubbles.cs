@@ -42,6 +42,7 @@ namespace ProteinUnderground.UI
             if (!speaker || string.IsNullOrEmpty(line) || !Ready())
                 return;
             s_Instance.Add(speaker, line, seconds);
+            Audio.GameAudio.Mumble(speaker, line);
         }
 
         public static bool IsSpeaking(ModularNpc npc)

@@ -19,7 +19,7 @@ namespace ProteinUnderground.World
         // Called on the host at the existing half-second buyer update. One greeting per encounter.
         void CheckRecognition(SalesDirector sales, int key, double now)
         {
-            if (!rig || replying || UnavailableCitizen || BusyCustomer
+            if (!rig || replying || Reacting || UnavailableCitizen || BusyCustomer
                 || !TryGetComponent<NetworkObject>(out var body) || !body.IsSpawned) return;
             var memory = sales.MemoryOf(key);
             bool friendly = memory.Friendly(now);
@@ -56,7 +56,7 @@ namespace ProteinUnderground.World
             var eye = source.position + Vector3.up*1.55f;
             foreach (var npc in FindObjectsByType<ModularNpc>())
             {
-                if (!npc.isActiveAndEnabled || !npc.rig || (npc.replying && !npc.greeting) ||
+                if (!npc.isActiveAndEnabled || !npc.rig || npc.Reacting || (npc.replying && !npc.greeting) ||
                     npc.appearance.hat == NpcAppearance.Hat.Officer || npc.TryGetComponent<Law.OfficerNpc>(out _)) continue;
                 var point = (npc.rig.Bench ? npc.rig.SeatPoint : npc.transform.position)
                     + Vector3.up*(1.44f*npc.height - (npc.seated || npc.rig.Bench ? .31f : 0));
@@ -76,6 +76,7 @@ namespace ProteinUnderground.World
 
         internal void Respond(Transform source, FlexPose pose, bool host, bool unsolicited)
         {
+            if (Reacting) return; // busy with what they just bought
             greeting = unsolicited;
             replying = true;
             greetedNearby = true;

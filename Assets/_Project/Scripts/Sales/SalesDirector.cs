@@ -446,6 +446,7 @@ namespace ProteinUnderground.Sales
 
             // Anyone who sees it now has a few seconds to get it on camera.
             ServerMarkSale(sender, order.CustomerIndex);
+            ServerReactToSale(npc, client.PlayerObject, order.ProductIndex, !outcome.Late && outcome.LoyaltyDelta >= 0 && outcome.Tip >= 0);
             if (order.IsDelivery) CheckNeighbours(sender, playerPosition);
 
             // Every deal warms you up a little; one an officer sees warms you up a lot.
@@ -886,12 +887,17 @@ namespace ProteinUnderground.Sales
                         lawDirector.ServerReportDeal(sender, playerPosition, WithPeptideHeat(Powder.BlendDirector.HeatWeight(product) * extra.Heat, peptides));
                     ServerAfterStreetSale(customerIndex, citizen);
                     ServerMarkSale(sender, buyerKey);
+                    ServerReactToSale(targetObject, client.PlayerObject, productIndex, extra.Loyalty >= 0);
                     if (GetCustomerState(customerIndex).Known)
                         ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
                     ServerDeliverDust(customerIndex, dose, 0);
                     Progress.ProgressDirector.Instance?.ServerOnStreetSale();
                     break;
+                case OfferOutcome.DeclinedPolitely:
+                    ServerReactToRefusal(targetObject, client.PlayerObject);
+                    break;
                 case OfferOutcome.DeclinedAnnoyed:
+                    ServerReactToRefusal(targetObject, client.PlayerObject);
                     if (lawDirector != null && heat != null)
                         lawDirector.ServerAddHeat(heat, s.AnnoyedHeat);
                     if (customerIndex >= 0 && GetCustomerState(customerIndex).Known)
@@ -1064,6 +1070,7 @@ namespace ProteinUnderground.Sales
                 outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta);
             m_Orders[index] = order;
             payment = outcome.Payment;
+            ServerReactToSale(npc, null, order.ProductIndex, !outcome.Late && outcome.LoyaltyDelta >= 0 && outcome.Tip >= 0);
             ServerDealDone?.Invoke();
             ServerFeedBuyer(order.CustomerIndex, state.Catalog.Get(order.ProductIndex), order.Quantity, now, null, order.Peptides,
                 RageRules.FromGoods(extra.Anger, dose, order.Quantity, m_Settings));

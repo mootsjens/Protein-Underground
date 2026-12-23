@@ -186,6 +186,7 @@ namespace ProteinUnderground.Player
                 1.094f+.012f*Mathf.Sin(m_Stride)*m_Swing,.34f));
             // A phone goes up in front of the face, pointed at whoever they're looking at.
             if (phone) goal = m_UpperBody.TransformPoint(new Vector3(.1f,1.36f,.35f));
+            else if (Mood != Sales.DealMood.None) goal = m_UpperBody.TransformPoint(MoodWrist(m_UpperBody.InverseTransformPoint(goal)));
             Reach(arm,elbow,hand,goal,m_UpperBody.rotation*new Vector3(.46f,-1,-.4f));
             arm.localRotation = Quaternion.Slerp(upper,arm.localRotation,m_Carry);
             elbow.localRotation = Quaternion.Slerp(lower,elbow.localRotation,m_Carry);
@@ -194,7 +195,7 @@ namespace ProteinUnderground.Player
             for (int j=0;j<4;j++) m_Fingers[1,j].localRotation = Quaternion.Euler(-20*m_Carry,0,0);
             m_Prop.transform.SetPositionAndRotation(hand.TransformPoint(new Vector3(0,-.075f,.027f)),
                 frame*Quaternion.Euler(0,phone ? 0 : 18,0));
-            m_Prop.transform.localScale = Vector3.one*m_Carry;
+            m_Prop.transform.localScale = Vector3.one*(m_Carry*(1-.98f*m_ItemTuck));
         }
 
         void DrawHands(CharacterModel source,string item)

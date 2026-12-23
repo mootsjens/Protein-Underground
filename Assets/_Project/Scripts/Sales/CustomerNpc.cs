@@ -173,6 +173,15 @@ namespace ProteinUnderground.Sales
                 return;
             }
 
+            // Still busy with what you just sold them.
+            if (Time.time < m_HoldUntil)
+            {
+                LeaveMeeting();
+                if (m_Agent.hasPath)
+                    m_Agent.ResetPath();
+                return;
+            }
+
             var now = state.Now;
             if (now >= m_SpookedUntil && director.TryGetMeetingOrder(m_CustomerIndex, now, out var order))
             {
@@ -215,6 +224,10 @@ namespace ProteinUnderground.Sales
                 return;
             Idle(Hangout);
         }
+
+        float m_HoldUntil;
+        /// <summary>Host: stand still for a moment, to react to a deal.</summary>
+        internal void ServerHoldFor(float seconds) => m_HoldUntil = Time.time + seconds;
 
         void LeaveMeeting()
         {
