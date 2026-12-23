@@ -252,11 +252,13 @@ namespace ProteinUnderground.Audio
             StartLoop(source, id);
         }
 
-        /// <summary>Puts someone else's source (the Ministry's films) on a bus. Call it now and then, so it follows the volume sliders.</summary>
-        public void Route(AudioSource source, AudioBus bus, float volume)
+        /// <summary>
+        /// Gives a source fed by a VideoPlayer (the Ministry's films) the loudness of a bus. Call it now and then, so it follows the
+        /// volume sliders. Not through the mixer: in Unity 6000.6 a film's sound goes silent as soon as its source has a mixer group.
+        /// </summary>
+        public static void FollowBus(AudioSource source, AudioBus bus, float volume)
         {
-            source.outputAudioMixerGroup = GroupFor(bus);
-            source.volume = volume * BusGain(bus);
+            source.volume = volume * AudioVolumes.Effective(bus);
         }
 
         AudioSource NewSource(string name, bool loop)

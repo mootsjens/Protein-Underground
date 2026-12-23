@@ -199,8 +199,7 @@ namespace ProteinUnderground.World
             m_Nearest = m_Listener != null ? PropagandaDisplay.NearestScreen(m_Listener.transform.position, k_WatchDistance) : null;
             if (m_Nearest != null)
                 transform.position = m_Nearest.ScreenCentre;
-            if (GameAudio.Instance != null)
-                GameAudio.Instance.Route(m_Sound, AudioBus.Voice, k_Volume);
+            GameAudio.FollowBus(m_Sound, AudioBus.Voice, k_Volume);
         }
     }
 }

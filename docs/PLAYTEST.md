@@ -824,6 +824,9 @@ The Ministry TV on the square and the four billboards now show short films, with
 - All the screens show the same film at the same time, for every player. The sound comes from the nearest screen and follows the **Voices** slider.
 - Paste a crew poster over a billboard and its film is gone until the painters come.
 
+![Ministry TV](images/propaganda-tv.png)
+![A billboard with a film](images/propaganda-billboard.png)
+
 **Please tell us:** which film made you stop and watch? After an hour, were they still funny, or did you want them quieter or less often?
 
 ## Questions for playtesters
