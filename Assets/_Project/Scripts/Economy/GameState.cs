@@ -205,6 +205,12 @@ namespace ProteinUnderground.Economy
     {
         public static int DayNumber(double gameTime) => (int)Math.Floor(gameTime) + 1;
 
+        static readonly string[] s_Weekdays = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
+
+        /// <summary>0 for Monday. Day 1 (the calendar day 0) is a Monday.</summary>
+        public static int WeekdayIndex(int calendarDay) => (calendarDay % 7 + 7) % 7;
+        public static string Weekday(int calendarDay) => s_Weekdays[WeekdayIndex(calendarDay)];
+
         public static string Format(double gameTime)
         {
             var day = DayNumber(gameTime);

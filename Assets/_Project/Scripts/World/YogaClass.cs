@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ProteinUnderground.World
 {
     /// <summary>
-    /// Mandatory Mindfulness on Willow Green, once or twice a day (<see cref="YogaRules"/>). An instructor and five citizens walk in
+    /// Mandatory Mindfulness on Willow Green, at the times on the sign unless it rains (<see cref="YogaRules"/>). An instructor and five citizens walk in
     /// with a rolled-up mat, unroll it, change pose together and carry it home again. The instructor also brings three spare mats
     /// to hide on. The people are scenery that follows the game clock, so every PC sees the same.
     /// </summary>
@@ -15,6 +15,8 @@ namespace ProteinUnderground.World
         const int Cream = 0xFFF0CA, Pine = 0x275451, Teacher = 8;
         const float Head = 0.9f, Width = 0.72f;
         static readonly int[] s_Mats = { 0x4E957F, 0xEDA739, 0xB15977, 0x439FAE };
+        const string RelaxLine = "RELAX. THAT'S AN ORDER.";
+        static readonly Color s_Ink = new(.015f, .07f, .065f), s_Warning = new(.65f, .06f, .03f);
         static readonly Vector3 s_TeacherMat = new(-4.45f, 0f, 2.35f);
 
         public Material characters, lettering;
@@ -41,7 +43,7 @@ namespace ProteinUnderground.World
         }
 
         readonly List<Attendee> people = new();
-        TextMesh sign;
+        TextMesh week, notice;
         int signDay = int.MinValue;
 
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
@@ -196,28 +198,52 @@ namespace ProteinUnderground.World
             return person;
         }
 
+        /// <summary>A small notice board with the week's times.</summary>
         void Sign()
         {
             m.Space(new(-5.15f, 0f, -1.9f), 90f);
             foreach (var s in new[] { -1, 1 })
-                m.Box(new(s * 0.62f, 0.7f, 0f), new(0.08f, 1.4f, 0.08f), Pine);
-            m.Box(new(0f, 1.15f, 0f), new(1.6f, 0.82f, 0.07f), Cream, 0.03f);
+                m.Box(new(s * 0.72f, 0.95f, 0f), new(0.08f, 1.9f, 0.08f), Pine);
+            m.Box(new(0f, 1.25f, 0f), new(1.36f, 1.2f, 0.06f), Cream, 0.03f);
+            m.Box(new(0f, 1.91f, 0f), new(1.62f, 0.09f, 0.14f), Pine, 0.02f);
             m.Space(Vector3.zero);
-            var go = new GameObject("Class times") { hideFlags = HideFlags.DontSave };
+            Text("Class name", 1.72f, 0.0112f, "MANDATORY MINDFULNESS");
+            week = Text("Class times", 1.27f, 0.0112f, string.Join("\n", YogaRules.Timetable()));
+            notice = Text("Rain notice", 0.77f, 0.0112f, RelaxLine);
+        }
+
+        TextMesh Text(string label, float height, float size, string text)
+        {
+            var go = new GameObject(label) { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(model, false);
             // TextMesh reads from its -Z side, and the class stands to the east of it.
-            go.transform.localPosition = new Vector3(-5.1f, 1.15f, -1.9f);
+            go.transform.localPosition = new Vector3(-5.1f, height, -1.9f);
             go.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
-            sign = go.AddComponent<TextMesh>();
-            sign.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            sign.fontSize = 64;
-            sign.fontStyle = FontStyle.Bold;
-            sign.characterSize = .0145f;
-            sign.anchor = TextAnchor.MiddleCenter;
-            sign.alignment = TextAlignment.Center;
-            sign.color = new Color(.015f, .07f, .065f);
-            sign.text = "MANDATORY\nMINDFULNESS\nRELAX.\nTHAT'S AN ORDER.";
-            go.GetComponent<MeshRenderer>().sharedMaterial = lettering ? lettering : sign.font.material;
+            var mesh = go.AddComponent<TextMesh>();
+            mesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            mesh.fontSize = 64;
+            mesh.fontStyle = FontStyle.Bold;
+            mesh.characterSize = size;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.alignment = TextAlignment.Center;
+            mesh.richText = true;
+            mesh.color = s_Ink;
+            mesh.text = text;
+            go.GetComponent<MeshRenderer>().sharedMaterial = lettering ? lettering : mesh.font.material;
+            return mesh;
+        }
+
+        /// <summary>Today stands out, and a rained-off class is announced at the bottom.</summary>
+        void WriteSign(int today)
+        {
+            signDay = today;
+            var lines = YogaRules.Timetable();
+            var index = GameClock.WeekdayIndex(today);
+            lines[index] = $"<color=#A5341F>{lines[index]}</color>";
+            week.text = string.Join("\n", lines);
+            var rain = YogaRules.RainNotice(today);
+            notice.text = rain ?? RelaxLine;
+            notice.color = rain != null ? s_Warning : s_Ink;
         }
 
         void Update()
@@ -228,11 +254,8 @@ namespace ProteinUnderground.World
             var playing = state != null && state.IsSpawned;
             var now = playing ? state.Now : 0;
             var today = Mathf.FloorToInt((float)now);
-            if (playing && today != signDay && sign)
-            {
-                signDay = today;
-                sign.text = $"MANDATORY\nMINDFULNESS\nTODAY {YogaRules.Times(today)}\nTHAT'S AN ORDER.";
-            }
+            if (playing && today != signDay && week && notice)
+                WriteSign(today);
             var hours = 0.0;
             var there = playing && YogaRules.TryGetClass(now, out hours);
             var on = there && YogaRules.IsOn(now);

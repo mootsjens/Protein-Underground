@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.World;
 using UnityEngine;
@@ -66,15 +67,19 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
-        public void ThereAreOneOrTwoClassesADayAtChangingTimes()
+        public void TheSignShowsTheWeek()
         {
-            var different = Enumerable.Range(1, 40).Select(YogaRules.Times).Distinct().Count();
-            Assert.Greater(different, 8);
-            for (var day = 1; day <= 200; day++)
+            var week = YogaRules.Timetable();
+            Assert.AreEqual(7, week.Length);
+            Assert.AreEqual("Monday 16-17", week[0]);
+            Assert.AreEqual("Tuesday 12-13 and 18-19", week[1]);
+            StringAssert.StartsWith("Sunday", week[6]);
+            Assert.AreEqual("Monday", GameClock.Weekday(0), "day 1 is a Monday");
+            Assert.AreEqual("Monday", GameClock.Weekday(14));
+            for (var day = 0; day < 7; day++)
             {
                 var starts = YogaRules.StartsOn(day);
                 Assert.That(starts.Length, Is.InRange(1, 2));
-                CollectionAssert.AreEqual(starts, YogaRules.StartsOn(day), "the same on every PC");
                 Assert.GreaterOrEqual(starts[0] - YogaRules.Walking, 7, "nobody comes before the town wakes up");
                 Assert.LessOrEqual(starts[^1] + YogaRules.Length + YogaRules.Walking, 21, "everybody is home before curfew");
                 if (starts.Length == 2)
@@ -83,14 +88,33 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void ClassesAreCancelledInTheRain()
+        {
+            int held = 0, cancelled = 0;
+            for (var day = 0; day < 140; day++)
+                foreach (var start in YogaRules.StartsOn(day))
+                {
+                    var off = YogaRules.IsCancelled(day, start);
+                    if (off) cancelled++; else held++;
+                    var on = false;
+                    var rain = false;
+                    for (var hour = start + 0.01; hour < start + YogaRules.Length; hour += 0.1)
+                    {
+                        on |= YogaRules.IsOn(day + hour / 24.0);
+                        rain |= Weather.For(Weather.Forecast(Weather.Period(day + hour / 24.0))).Rain > 0f;
+                    }
+                    Assert.AreEqual(!off, on, $"day {day}, {start}:00");
+                    Assert.IsFalse(on && rain, $"yoga in the rain on day {day}, {start}:00");
+                    if (off)
+                        StringAssert.Contains("RAIN", YogaRules.RainNotice(day));
+                }
+            Assert.Greater(cancelled, 0);
+            Assert.Greater(held, cancelled, "most classes go on");
+        }
+
+        [Test]
         public void MostOfTheDayThereIsNoClass()
         {
-            var on = 0;
-            for (var i = 0; i < 2400; i++)
-                if (YogaRules.IsOn(1 + i / 24.0 / 5))
-                    on++;
-            Assert.Greater(on, 0);
-            Assert.Less(on / 2400f, 0.3f);
             var start = YogaRules.NextStart(3.0);
             Assert.IsFalse(YogaRules.IsOn(start - 0.001));
             Assert.IsTrue(YogaRules.IsOn(start + 0.001));
@@ -105,7 +129,7 @@ namespace ProteinUnderground.Tests
                 YogaRules.Attendee(-YogaRules.Walking, order, YogaClass.People, out var away, out var rolledOut);
                 Assert.GreaterOrEqual(away, YogaRules.LongestWalk(YogaClass.People) - 0.01f);
                 Assert.AreEqual(0f, rolledOut);
-                foreach (var hours in new[] { 0.001, 1.0, YogaRules.Length - 0.001 })
+                foreach (var hours in new[] { 0.001, YogaRules.Length / 2, YogaRules.Length - 0.001 })
                 {
                     YogaRules.Attendee(hours, order, YogaClass.People, out away, out rolledOut);
                     Assert.AreEqual(0f, away);
