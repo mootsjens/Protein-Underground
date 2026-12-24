@@ -367,6 +367,9 @@ Get a patrolling officer's attention with the middle finger emote, a witnessed s
 - Let a tackle connect. Strength gives you a chance to shrug it off, up to 75% at maximum regular strength. Otherwise you fall and the normal search and contraband rules apply. In co-op, check that only the pursued player's HUD shows the warning.
 - Look at a tackled player from outside, scrawny and at full muscle, on the road and next to a kerb. The body should lie on the ground, without floating or sinking in: on the back when hit from the front, on the stomach when hit from behind, and clear of a wall behind them. In first person you should see the officer climb off you, without your own shirt filling the view.
 
+![An officer leaping at a player](images/tackle-leap.png)
+![The player on their back, the officer getting up](images/tackle-down.png)
+
 ## Relationships and memory
 
 The crew shares a reputation with each customer and passer-by. Look at someone up close to see their standing. Check the offer panel or a known customer's Contacts card for what they remember. Loyalty still tracks order frequency, referrals and story progress.
