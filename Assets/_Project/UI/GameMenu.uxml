@@ -51,7 +51,7 @@
                 <ui:Button name="pauseControlsButton" text="CONTROLS" class="game-button game-button--secondary pause-button" />
                 <ui:Button name="leaveButton" text="LEAVE GAME" class="game-button game-button--danger pause-button" />
                 <ui:VisualElement name="volumeBox" class="volume-box">
-                    <ui:Label text="SOUND &amp; MOVEMENT" class="volume-title" />
+                    <ui:Label text="SOUND, CAMERA &amp; MOUSE" class="volume-title" />
                     <ui:VisualElement class="volume-row"><ui:Label text="Master" class="volume-name" /><ui:Slider name="volumeMaster" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeMasterValue" text="80%" class="volume-value" /></ui:VisualElement>
                     <ui:VisualElement class="volume-row"><ui:Label text="Music" class="volume-name" /><ui:Slider name="volumeMusic" low-value="0" high-value="1" value="0.6" class="volume-slider" /><ui:Label name="volumeMusicValue" text="60%" class="volume-value" /></ui:VisualElement>
                     <ui:VisualElement class="volume-row"><ui:Label text="Ambience" class="volume-name" /><ui:Slider name="volumeAmbience" low-value="0" high-value="1" value="0.5" class="volume-slider" /><ui:Label name="volumeAmbienceValue" text="50%" class="volume-value" /></ui:VisualElement>
@@ -59,6 +59,8 @@
                     <ui:VisualElement class="volume-row"><ui:Label text="Phone + UI" class="volume-name" /><ui:Slider name="volumeUi" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeUiValue" text="80%" class="volume-value" /></ui:VisualElement>
                     <ui:VisualElement class="volume-row"><ui:Label text="Voices" class="volume-name" /><ui:Slider name="volumeVoice" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeVoiceValue" text="80%" class="volume-value" /></ui:VisualElement>
                     <ui:VisualElement class="volume-row"><ui:Label text="Camera bob" class="volume-name" /><ui:Slider name="cameraBob" low-value="0" high-value="1" value="0.45" class="volume-slider" /><ui:Label name="cameraBobValue" text="45%" class="volume-value" /></ui:VisualElement>
+                    <ui:VisualElement class="volume-row"><ui:Label text="Field of view" class="volume-name" /><ui:Slider name="fieldOfView" low-value="60" high-value="95" value="70" class="volume-slider" /><ui:Label name="fieldOfViewValue" text="70°" class="volume-value" /></ui:VisualElement>
+                    <ui:VisualElement class="volume-row"><ui:Label text="Mouse speed" class="volume-name" /><ui:Slider name="mouseSensitivity" low-value="0.2" high-value="3" value="1" class="volume-slider" /><ui:Label name="mouseSensitivityValue" text="1.00x" class="volume-value" /></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         <ui:VisualElement name="controlsPanel" class="menu-backdrop controls-backdrop hidden">

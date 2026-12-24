@@ -11,6 +11,8 @@ namespace ProteinUnderground.Law
         // He leaps at a full run, a little faster than he chases. Nobody is caught before his feet leave the ground.
         public const float Leap = .5f, LeapSpeed = 7.2f, Takeoff = .1f, Grip = .6f;
         public const float SkidSeconds = .3f, Recovery = 1.65f, LandedSeconds = 1.25f, Breather = .5f;
+        // How wide his arms catch. A little under Grip, because a sidestep takes a moment to get up to speed.
+        public const float Hold = .52f;
         // How far his head and shoulders are ahead of his feet when he is flat out.
         public const float Reach = .85f;
 
@@ -50,7 +52,7 @@ namespace ProteinUnderground.Law
             float ahead = Vector3.Dot(offset, forward);
             if (ahead < 0) return false;
             var closest = forward * Mathf.Clamp(ahead, .24f, .24f + step);
-            return (offset - closest).sqrMagnitude <= Grip * Grip;
+            return (offset - closest).sqrMagnitude <= Hold * Hold;
         }
 
         public static bool Resists(float physique, float roll) => roll < Mathf.Clamp01(physique) * .75f;
