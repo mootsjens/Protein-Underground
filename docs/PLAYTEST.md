@@ -867,6 +867,9 @@ The Ministry's films also have a new voice: Minister Thyme, the same as in the i
 
 Thyme is also in charge in the game itself now, as at the end of the intro. He replaces Chancellor Kale: he announces, explains and withdraws the decrees on TV and by text, with his own portrait, and still leads the raids.
 
+![Minister Thyme announces a decree](images/thyme-decree.png)
+![His texts on the phone](images/thyme-texts.png)
+
 ![The intro film](images/intro-playing.png)
 ![Watch intro in the main menu](images/intro-menu.png)
 
