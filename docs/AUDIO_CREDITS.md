@@ -8,7 +8,7 @@ Every sound in Protein Underground 0.1.23-greybox was **synthesised by the proje
 
 | File | What it is | Bus | Source | Licence |
 |---|---|---|---|---|
-| PhoneBuzz.wav | Burner phone vibrating on a table (new order or referral) | UI | SoundSynth (procedural) | Project-owned |
+| PhoneBuzz.wav | Burner phone's soft "bzz-bzz" (new order or referral, or someone starts filming you) | UI | SoundSynth (procedural) | Project-owned |
 | TextPing.wav | Two-note text alert (other texts, Big Ron's tips) | UI | SoundSynth (procedural) | Project-owned |
 | UiClick.wav | Button click (every button, mouse or gamepad) | UI | SoundSynth (procedural) | Project-owned |
 | CashIn.wav | "Cha-ching" when the team's cash goes up | SFX | SoundSynth (procedural) | Project-owned |
