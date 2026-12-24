@@ -1,5 +1,5 @@
-# Clip.ps1 clip.mp4 [-OutDir Art/Source/Gameplay/clips]: editing copy, 1920x1080, constant 30 fps, H.264 10 Mbit/s, AAC 192k. No ffmpeg needed.
-param([string]$Clip, [string]$OutDir = "$PSScriptRoot\..\..\Art\Source\Gameplay\clips")
+# Clip.ps1 clip.mp4 [-Name v2_01] [-OutDir Art/Source/Gameplay/clips]: editing copy, 1920x1080, constant 30 fps, H.264 10 Mbit/s, AAC 192k. No ffmpeg needed.
+param([string]$Clip, [string]$OutDir = "$PSScriptRoot\..\..\Art\Source\Gameplay\clips", [string]$Name)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $null = [Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime]
@@ -11,7 +11,7 @@ $prog = ($m | ? { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and 
 function Await($o, $t) { $k = $op.MakeGenericMethod($t).Invoke($null, @($o)); $null = $k.Wait(30000); $k.Result }
 $null = New-Item -ItemType Directory -Force $OutDir
 $in = (Resolve-Path $Clip).Path
-$out = Join-Path (Resolve-Path $OutDir).Path (Split-Path $in -Leaf)
+$out = Join-Path (Resolve-Path $OutDir).Path $(if ($Name) { "$Name.mp4" } else { Split-Path $in -Leaf })
 [IO.File]::WriteAllBytes($out, @())
 $a = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($in)) ([Windows.Storage.StorageFile])
 $b = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($out)) ([Windows.Storage.StorageFile])

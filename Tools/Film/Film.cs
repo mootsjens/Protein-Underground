@@ -80,6 +80,9 @@ public static class Film
 
     public static OfficerNpc Cop(string name) => OfficerNpc.All.First(o => o.DisplayName == name);
 
+    /// A text message is on the screen.
+    static bool PhoneBusy() => UnityEngine.Object.FindObjectsByType<UIDocument>().Any(d => d.rootVisualElement?.Q("notification") is { } n && n.resolvedStyle.display != DisplayStyle.None);
+
     static void Forget(OfficerNpc o) => ((System.Collections.IDictionary)Get(o, "m_Suspicion")).Clear();
 
     static void PlaceCop(OfficerNpc o, Vector3 at)
@@ -103,6 +106,7 @@ public static class Film
         var pm = PlayerMuscle.Local;
         pm.RequestDevAnger(0, true);
         pm.ServerLoad(muscle, muscle >= 50);
+        Bag();
         Me.TeleportTo(new Vector3(px, .1f, pz), yaw);
         var o = Cop(cop);
         PlaceCop(o, new Vector3(ox, 0, oz));
@@ -140,6 +144,7 @@ public static class Film
         Guard();
         var o = Cop(cop);
         var log = new StringBuilder();
+        if (!rage) { var mark = o.transform.position; await Quiet(12.5); PlaceCop(o, mark); Set(o, "m_Waypoint", 1); }
         if (rage)
         {
             // Officers notice a raging player by themselves. Keep this one down the street until the ROID RAGE message is gone.
@@ -147,13 +152,14 @@ public static class Film
             PlaceCop(o, new Vector3(start.x, 0, -48));
             PlayerMuscle.Local.RequestDevAnger(100, true);
             for (float t = Time.time + 8; Time.time < t;) await Task.Yield();
+            await Quiet(11);
             PlaceCop(o, new Vector3(start.x, 0, Me.transform.position.z - at - 3));
         }
         float quit = Time.time + 45;
         float Gap() => Vector3.ProjectOnPlane(o.transform.position - Me.transform.position, Vector3.up).magnitude;
         // The rage message needs a few seconds to leave the screen.
         float ready = Time.time;
-        while ((Gap() > at + 1.6f || Time.time < ready) && Time.time < quit) { if (rage) Forget(o); await Task.Yield(); }
+        while ((Gap() > at + 1.75f || Time.time < ready || PhoneBusy()) && Time.time < quit) { Forget(o); await Task.Yield(); }
         if (Time.time >= quit) return "Officer never came close: " + Gap();
 
         CleanHud();
@@ -167,8 +173,8 @@ public static class Film
             // The recorder's own start costs one long frame. Count from half a second in.
             if (Time.time - t0 < .5f) { t1 = Time.time; s1 = ServerNow; r1 = Time.realtimeSinceStartup; f1 = Time.frameCount; }
             else { worst = Mathf.Max(worst, Time.unscaledDeltaTime); drift = Math.Max(drift, Math.Abs(ServerNow - s1 - (Time.time - t1))); }
-            if (rage && !gave) Forget(o); // the finger sets him off, not the muscles he would notice a moment sooner
-            if (!gave && Time.time - t0 > .9f && Gap() <= at)
+            if (!gave) Forget(o); // the finger sets him off, not the muscles he would notice a moment sooner
+            if (!gave && Time.time - t0 > 1f && Gap() <= at)
             {
                 gave = true;
                 Me.GetType().GetMethod("PlayEmote", All).Invoke(Me, new[] { Enum.ToObject(Game("Player.FlexPose"), 5) });
@@ -181,10 +187,11 @@ public static class Film
             if (o.Mode == OfficerMode.Down && !fell) { fell = true; Note("OFFICER DOWN"); end = Time.time + after; }
             // A person's eyes follow him, a little late.
             if (!Me.KnockedDown)
-                {
-                // Slightly past him, so his face and the raised hand both have room.
-                var to = Quaternion.Euler(0, o.Mode == OfficerMode.Down ? aside + 7 : aside, 0) * (o.transform.position - Me.transform.position);
-                Me.FaceTowards(Me.transform.position + to + Vector3.up * (o.Mode == OfficerMode.Down ? .35f : 1.35f), 1 - Mathf.Exp(-5 * Time.deltaTime));
+            {
+                // Slightly past him, so his face and the raised hand both have room. In the air he is lower, and the eyes go with him.
+                bool down = o.Mode == OfficerMode.Down;
+                var to = Quaternion.Euler(0, down ? aside + 7 : o.Tackling ? aside * .6f : aside, 0) * (o.transform.position - Me.transform.position);
+                Me.FaceTowards(Me.transform.position + to + Vector3.up * (down ? .35f : o.Tackling ? .95f : 1.35f), 1 - Mathf.Exp((o.Tackling ? -10 : -5) * Time.deltaTime));
             }
             await Task.Yield();
         }
@@ -350,6 +357,7 @@ public static class Film
         Stage(11, px, pz, 180, cop, px, -48, 1, rage ? 150 : 0);
         await Wait(1);
         if (rage) { PlayerMuscle.Local.RequestDevAnger(100, true); await Wait(5); }
+        await Quiet(12);
         PlaceCop(o, new Vector3(px, 0, pz - at - 4.5f));
         Set(o, "m_Waypoint", 1);
         using var film = new Outside(fov);
@@ -361,18 +369,19 @@ public static class Film
             // Both of them in the picture, closer as they get closer.
             float gap = Mathf.Min(Gap(), at + 1);
             var want = Vector3.Lerp(Me.transform.position, o.transform.position, gap < .1f ? .5f : gap / 2 / Mathf.Max(Gap(), .1f));
-            float far = Mathf.Max(5f, (gap + 1.7f) / (2 * Mathf.Tan(fov * Mathf.Deg2Rad / 2) * 16 / 9f));
+            float far = Mathf.Max(4.5f, (gap + 1.7f) / (2 * Mathf.Tan(fov * Mathf.Deg2Rad / 2) * 16 / 9f));
             float s = first ? 1 : 1 - Mathf.Exp(-6 * Time.deltaTime);
             first = false;
             aim = Vector3.Lerp(aim, want, s); back = Mathf.Lerp(back, far, s);
-            film.Look(new Vector3(px + side * back, 1.6f, aim.z), new Vector3(px, 1.6f, aim.z));
+            float y = Mathf.Lerp(1.5f, 1.6f, (back - 4.5f) / 2);
+            film.Look(new Vector3(px + side * back, y, aim.z), new Vector3(px, y, aim.z));
         }
         while (Gap() > at + 1.6f) { Forget(o); Me.FaceTowards(o.transform.position + Vector3.up * 1.5f, 1); Frame(); await Task.Yield(); }
         bool gave = false, fell = false; string mode = "", tackle = ""; float end = 14, closest = 99;
         return await Roll(file, 14, (t, Note) =>
         {
-            if (rage && !gave) Forget(o);
-            if (!gave && t > .9f && Gap() <= at) { gave = true; Emote(5); Note($"FINGER gap {Gap():F1}"); }
+            if (!gave) Forget(o);
+            if (!gave && t > 1f && Gap() <= at) { gave = true; Emote(5); Note($"FINGER gap {Gap():F1}"); }
             var m = o.Mode.ToString(); var k = Net(o, "m_Tackle").ToString();
             if (m != mode) Note($"officer {mode = m} gap {Gap():F2}");
             if (k != tackle) Note($"tackle {tackle = k} gap {Gap():F2}");
@@ -382,6 +391,73 @@ public static class Film
             Frame();
             return t < end;
         });
+    }
+
+    /// 6F and 6G: he runs away, turns round, and steps aside `react` seconds after the officer has thrown himself. Outside: from the side.
+    public static async Task<string> Dodge(string file, bool seen, float px, float pz, float gap, float run, float react, float step, float after, float dist, float fov)
+    {
+        Calm(11, 0);
+        var stand = new Vector3(px, .1f, pz);
+        NoSnitches(px, pz);
+        Me.TeleportTo(stand, 0);
+        Bag(("eggs", 2));
+        typeof(FirstPersonController).GetProperty("HeldSlot", All).SetValue(Me, -1);
+        var o = Cop("Officer Kale");
+        OfficersAway(stand, o);
+        Set(o, "m_WiseUntil", Time.time + 60);
+        PlaceCop(o, stand + Vector3.back * 30);
+        await Wait(3, () => { Forget(o); Turn(Me.transform.position + Vector3.forward * 8 + Vector3.up * 1.5f, 20); });
+        CleanHud();
+        while (PhoneBusy()) await Task.Yield();
+        await Quiet(7);
+        Chase(o, stand + Vector3.back * gap);
+        o.transform.rotation = Quaternion.identity;
+        var w = UnityEngine.InputSystem.Key.W; var d = UnityEngine.InputSystem.Key.D; var fast = UnityEngine.InputSystem.Key.LeftShift;
+        var watch = Watch(o);
+        float leapt = -1, down = -1, end = 12, closest = 99; string tackle = "None"; bool first = true;
+        Vector3 aim = default; float back = dist;
+        Outside rig = seen ? new Outside(fov) : null;
+        void Frame()
+        {
+            if (rig == null) return;
+            // Between the two of them, and with him once he has flown past.
+            var want = Vector3.Lerp(Me.transform.position, o.transform.position, down >= 0 ? .65f : leapt >= 0 ? .5f : .3f);
+            float far = Mathf.Max(dist, (Flat(o.transform.position, Me.transform.position) + 3.4f) / (2 * Mathf.Tan(fov * Mathf.Deg2Rad / 2) * 16 / 9f));
+            float s = first ? 1 : 1 - Mathf.Exp(-7 * Time.deltaTime);
+            aim = Vector3.Lerp(aim, want, s); back = Mathf.Lerp(back, far, s);
+            first = false;
+            rig.Look(new Vector3(px + back, 1.6f, aim.z + back * .2f), new Vector3(px, 1.33f, aim.z));
+        }
+        try
+        {
+            return await Roll(file, 12, (t, Note) =>
+            {
+                var k = Net(o, "m_Tackle").ToString();
+                if (k != tackle)
+                {
+                    tackle = k; Note($"tackle {k} gap {Flat(o.transform.position, Me.transform.position):F2}");
+                    if (k == "Lunge" && leapt < 0) leapt = t;
+                    if (k == "Stumble" && down < 0) { down = t; end = t + after; Note($"MISSED, closest {closest:F2}"); }
+                    if (down < 0 && (k == "Landed" || k == "Rebuffed")) end = t + 1;
+                }
+                if (leapt >= 0 && down < 0) closest = Mathf.Min(closest, Flat(o.transform.position, Me.transform.position));
+                bool aside = leapt >= 0 && t >= leapt + react && t < leapt + react + step;
+                if (t < run) { Keys(w, fast); Turn(Me.transform.position + Vector3.forward * 8 + Vector3.up * 1.5f, 8); }
+                else
+                {
+                    if (aside) Keys(d, fast); else Keys();
+                    var to = o.transform.position + Vector3.up * (down >= 0 ? .3f : leapt >= 0 ? .95f : 1.35f);
+                    float left = Vector3.Angle(Vector3.ProjectOnPlane(to - Me.transform.position, Vector3.up), Me.transform.forward);
+                    // Round by the right at first; later a head can only follow him so fast.
+                    if (leapt < 0 && left > 100) Turn(Me.transform.position + Quaternion.Euler(0, 80, 0) * Me.transform.forward * 5 + Vector3.up * 1.5f, 11);
+                    else Turn(to, leapt < 0 ? 10 : t < leapt + react ? 9 : 17);
+                }
+                watch(Note);
+                Frame();
+                return t < end;
+            });
+        }
+        finally { Keys(); rig?.Dispose(); }
     }
 
     public static string Boards()
@@ -525,11 +601,13 @@ public static class Film
     }
 
     /// Changes the evening's programme so that no film starts for this long: the billboards show their slogans.
-    static void NothingOnTelevision(double seconds)
+    static async Task Quiet(double seconds) { for (float t = Time.time + 40; Time.time < t && !NothingOnTelevision(seconds, false);) await Wait(.4f); }
+
+    static bool NothingOnTelevision(double seconds, bool must = true)
     {
         var tv = Resources.FindObjectsOfTypeAll<ProteinUnderground.World.PropagandaBroadcast>().First(p => p.gameObject.scene.IsValid());
         double now = ServerNow;
-        for (int seed = 1; seed < 100000; seed++)
+        for (int seed = 1; seed < (must ? 100000 : 1500); seed++)
         {
             var schedule = new ProteinUnderground.Regime.BroadcastSchedule((double[])Get(tv, "m_Lengths"), 14, seed);
             bool quiet = true;
@@ -537,9 +615,10 @@ public static class Film
             if (!quiet) continue;
             var net = Get(GameState.Instance, "m_ProgrammeSeed");
             net.GetType().GetProperty("Value").SetValue(net, seed);
-            return;
+            return true;
         }
-        throw new Exception("no quiet programme found");
+        if (must) throw new Exception("no quiet programme found");
+        return false;
     }
 
     // ---------------------------------------------------------------- customers, snitches and officers with moustaches
