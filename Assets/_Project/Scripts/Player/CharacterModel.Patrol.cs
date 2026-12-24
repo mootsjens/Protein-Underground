@@ -107,6 +107,12 @@ namespace ProteinUnderground.Player
             if (!Wearer || !Wearer.IsOwner) return;
             // The eyes pass through the chest on the way down, and look back over it when lying face down.
             ClearOwnView(false);
+            // An arm the camera was showing goes back to the body first, or it would pop into view halfway down.
+            if (m_RaisedArms != 0)
+            {
+                m_RaisedArms = 0;
+                ShowInMirror(false);
+            }
             m_InTheWay.Clear();
             foreach (var part in m_Parts)
                 if (part.shadowCastingMode == ShadowCastingMode.On && (m_FaceDown || part.transform.IsChildOf(m_UpperBody)))
