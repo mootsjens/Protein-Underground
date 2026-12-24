@@ -124,11 +124,11 @@ namespace ProteinUnderground.Player
         /// <summary>An arm hanging at the side, front towards +Z. <paramref name="over"/> is how far past natural it is.</summary>
         static Sculpt Muscles(int side, float over, float flex, float soft = 0)
         {
-            float big = 1 + .2f * over;
+            float big = 1 + .33f * over;
             Vector3 At(float x, float y, float z) => new(x * side, y, z);
             Vector3 Size(float x, float y, float z) => new(x * big, y * (1 + .04f * over), z * big);
             Quaternion Lean(float x, float y, float z) => Quaternion.Euler(x, y * side, z * side);
-            float bone = 1 + .12f * over;
+            float bone = 1 + .16f * over;
             var elbow = At(0, -.279f, -.027f);
             return new Sculpt()
                 .Limb(At(0, -.03f, 0), elbow, .05f * bone, .036f * bone, 0)
@@ -153,7 +153,7 @@ namespace ProteinUnderground.Player
 
         static Sculpt TorsoMuscles(float over, bool heavy)
         {
-            float big = 1 + .13f * over, wide = 1 + .17f * over;
+            float big = 1 + .17f * over, wide = 1 + .19f * over;
             var body = new Sculpt()
                 .Belly(new(0, .90f, 0), new(.158f + .014f * over, .17f, .108f + .008f * over), 0)
                 .Belly(new(0, 1.16f, -.006f), new(.168f * wide, .215f, .112f * big), .05f)

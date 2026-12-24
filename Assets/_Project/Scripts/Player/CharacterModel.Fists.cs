@@ -123,7 +123,7 @@ namespace ProteinUnderground.Player
 
         static Sculpt ModelHand(bool rude)
         {
-            var hand = new Sculpt().Limb(new(0,.004f,0), new(0,-.008f,0), .0205f, .02f, 0);
+            var hand = new Sculpt().Limb(new(0,.002f,0), new(0,-.008f,0), .0188f, .0195f, 0);
             for (int j = 0; j < 4; j++)
             {
                 float x = (1.5f - j) * .0172f;
@@ -133,8 +133,8 @@ namespace ProteinUnderground.Player
             hand.Belly(new(.021f,-.031f,.013f), new(.0155f,.027f,.0165f), .010f, Quaternion.Euler(0, 0, 16))
                 .Belly(new(-.019f,-.031f,.009f), new(.0135f,.027f,.014f), .010f, Quaternion.Euler(0, 0, -7))
                 // Tendons of the wrist.
-                .Limb(new(.003f,.008f,.015f), new(.003f,-.006f,.0155f), .0042f, .004f, .006f)
-                .Limb(new(-.006f,.008f,.014f), new(-.005f,-.006f,.015f), .0038f, .0035f, .006f)
+                .Limb(new(.003f,-.004f,.0135f), new(.003f,-.014f,.0155f), .0042f, .004f, .006f)
+                .Limb(new(-.006f,-.004f,.0125f), new(-.005f,-.014f,.015f), .0038f, .0035f, .006f)
                 .Crease(new(-.02f,.0005f,.0205f), new(.02f,-.002f,.0205f), .0006f, .003f)
                 .Crease(new(-.02f,.0055f,.0205f), new(.02f,.0035f,.0205f), .0005f, .003f);
             for (int j = 0; j < 4; j++)
