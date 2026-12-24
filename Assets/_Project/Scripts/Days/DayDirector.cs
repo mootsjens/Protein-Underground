@@ -139,8 +139,9 @@ namespace ProteinUnderground.Days
         }
 
         /// <summary>
-        /// Leaving to the main menu keeps the scene, and this object with it. Without this, the next game counts as already
-        /// started: the save is never loaded, and the next autosave writes an empty day 1 over it.
+        /// Leaving loads the scene again (see SessionService), but hosting a second time in the same scene is still possible after
+        /// a failed attempt. Without this, that game counts as already started: the save is never loaded, and the next autosave
+        /// writes an empty day 1 over it.
         /// </summary>
         void ForgetLastGame()
         {

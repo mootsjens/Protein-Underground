@@ -5,6 +5,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ProteinUnderground.Networking
 {
@@ -24,6 +25,10 @@ namespace ProteinUnderground.Networking
     public class SessionService : MonoBehaviour
     {
         public const int MaxPlayers = 4;
+        const float k_StopSeconds = 5f;
+
+        // Why the last game ended: shown on the menu of the freshly loaded scene.
+        static string s_LeaveReason = string.Empty;
 
         public static SessionService Instance { get; private set; }
 
@@ -46,6 +51,8 @@ namespace ProteinUnderground.Networking
                 return;
             }
             Instance = this;
+            Status = s_LeaveReason;
+            s_LeaveReason = string.Empty;
         }
 
         void OnDestroy()
@@ -122,6 +129,7 @@ namespace ProteinUnderground.Networking
             }
         }
 
+        /// <summary>Leaves the game and loads the scene again, so the next game starts with nothing left over from this one.</summary>
         public async Task LeaveAsync(string reason = "")
         {
             if (Session == null)
@@ -146,7 +154,34 @@ namespace ProteinUnderground.Networking
             if (networkManager != null && networkManager.IsListening && !networkManager.ShutdownInProgress)
                 networkManager.Shutdown();
 
-            SetPhase(SessionPhase.Idle, reason);
+            // Everything despawns first; destroying the NetworkManager below stops it if this takes too long.
+            var giveUpAt = Time.realtimeSinceStartup + k_StopSeconds;
+            while (networkManager != null && (networkManager.IsListening || networkManager.ShutdownInProgress)
+                   && Time.realtimeSinceStartup < giveUpAt)
+                await Task.Yield();
+
+            // It outlives scene loads, and there may be only one. It has to be gone before the scene loads: the new one doesn't
+            // register itself while the old one is still there, and without a NetworkManager no game can start.
+            if (networkManager != null)
+                Destroy(networkManager.gameObject);
+            while (networkManager != null)
+                await Task.Yield();
+
+            if (this == null)
+                return; // the application (or play mode) ended meanwhile
+            ReloadScene(reason);
+        }
+
+        /// <summary>
+        /// The town and its directors are part of the scene and keep their state when a game ends: reputation, upgrades, stashes,
+        /// runners, decrees. Loading the scene again is what resets them. The phase stays Busy until then, so the menu can't
+        /// start a game in the old scene; the new scene brings its own SessionService and NetworkManager.
+        /// </summary>
+        static void ReloadScene(string reason)
+        {
+            s_LeaveReason = reason ?? string.Empty;
+            UI.PanelState.Forget();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         static async Task EnsureSignedInAsync()
