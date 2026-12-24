@@ -96,6 +96,7 @@ namespace ProteinUnderground.Audio
             foreach (var clip in m_Synthesised.Values) if (clip) Destroy(clip);
             m_Synthesised.Clear();
             if (m_AmbientClip) Destroy(m_AmbientClip);
+            ReleaseMusic();
             if (Instance == this)
                 Instance = null;
         }
@@ -115,6 +116,7 @@ namespace ProteinUnderground.Audio
             if (state != m_State)
                 SetState(state);
             UpdateAmbience();
+            UpdateMusic();
             if (m_State == null)
             {
                 m_WasSearched = m_WasJailed = m_HaveCurfew = false;
@@ -223,12 +225,6 @@ namespace ProteinUnderground.Audio
             return stolen;
         }
 
-        void StartMusic()
-        {
-            if (!s_MusicHushed)
-                StartLoop(m_Music, SoundId.MusicLoop);
-        }
-
         static bool s_MusicHushed;
 
         /// <summary>Holds the music while the intro film plays, which has its own.</summary>
@@ -257,12 +253,14 @@ namespace ProteinUnderground.Audio
                 m_Drumroll.Stop();
         }
 
-        void StartLoop(AudioSource source, SoundId id)
+        void StartLoop(AudioSource source, SoundId id, AudioClip clip = null)
         {
             var entry = m_Bank != null ? m_Bank.Find(id) : null;
-            if (source == null || entry == null || entry.Clip == null)
+            if (clip == null)
+                clip = entry?.Clip;
+            if (source == null || entry == null || clip == null)
                 return;
-            source.clip = entry.Clip;
+            source.clip = clip;
             source.outputAudioMixerGroup = GroupFor(entry.Bus);
             source.volume = entry.Volume * BusGain(entry.Bus);
             if (!source.isPlaying)
@@ -338,7 +336,7 @@ namespace ProteinUnderground.Audio
             }
             // Loops keep playing, so give them the new volume and routing straight away.
             if (m_Music != null && m_Music.isPlaying)
-                StartLoop(m_Music, SoundId.MusicLoop);
+                StartMusic();
             if (m_Drumroll != null && m_Drumroll.isPlaying)
                 StartLoop(m_Drumroll, SoundId.SearchDrumroll);
         }
@@ -439,6 +437,7 @@ namespace ProteinUnderground.Audio
         void OnSummary(DaySummary summary)
         {
             StopDrumroll();
+            m_EscapeWatch.Reset(); // the day ended the chase, not you
             Play(SoundId.DayEnd);
         }
 
