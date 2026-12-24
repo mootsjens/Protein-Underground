@@ -1,0 +1,5 @@
+voice/
+seg/
+out/
+*.wav
+timeline.json
