@@ -18,6 +18,7 @@ namespace ProteinUnderground.UI
     {
         const string k_Hidden = "hidden";
         const float k_BannerSeconds = 6f;
+        const float k_BannerWait = 2.5f;
 
         enum Mode { None, Loan, Board, Tin }
 
@@ -29,7 +30,10 @@ namespace ProteinUnderground.UI
         ScrollView m_Rows;
         Button m_Close;
         Mode m_Mode;
-        float m_BannerUntil;
+        float m_BannerUntil, m_BannerFrom;
+        // A rank whose flex is still to come. The banner goes with it, or up on its own when that takes too long.
+        int m_MomentRank = -1;
+        float m_MomentLate;
         float m_NextRefresh;
         bool m_Dirty;
         // The crew cash the open panel was built with: when it changes the PAY and BUY buttons need rebuilding.
@@ -108,6 +112,7 @@ namespace ProteinUnderground.UI
                 m_AwaitingBench = false;
                 SetVisible(m_Hud, false);
                 SetVisible(m_Banner, false);
+                m_MomentRank = -1;
                 return;
             }
 
@@ -117,6 +122,7 @@ namespace ProteinUnderground.UI
                 m_BannerUntil = 0f;
                 SetVisible(m_Banner, false);
             }
+            UpdateMoment();
 
             if (m_Mode != Mode.None)
             {
@@ -185,6 +191,42 @@ namespace ProteinUnderground.UI
 
         void OnRankReached(int rank)
         {
+            Audio.GameAudio.PrepareRankUp();
+            m_MomentRank = rank;
+            m_MomentLate = Time.unscaledTime + k_BannerWait;
+            if (FirstPersonController.Local != null)
+                FirstPersonController.Local.AwaitMoment();
+        }
+
+        void UpdateMoment()
+        {
+            if (m_BannerUntil > 0f)
+            {
+                // Slams in a little too big.
+                var pop = Mathf.Clamp01((Time.unscaledTime - m_BannerFrom) / 0.3f);
+                var size = Mathf.Lerp(1.7f, 1f, 1f - (1f - pop) * (1f - pop)) - 0.09f * Mathf.Sin(pop * Mathf.PI);
+                m_Banner.style.scale = new Scale(new Vector3(size, size, 1f));
+                m_Banner.style.opacity = Mathf.Clamp01(pop * 2.5f);
+            }
+            if (m_MomentRank < 0)
+                return;
+            var player = FirstPersonController.Local;
+            if (player.Celebrating || !player.MomentWaiting)
+            {
+                // Over before it began, or never: the banner is all there is, once.
+                if (player.Celebrating || m_MomentLate > 0f)
+                    ShowBanner(m_MomentRank);
+                m_MomentRank = -1;
+            }
+            else if (m_MomentLate > 0f && Time.unscaledTime > m_MomentLate)
+            {
+                m_MomentLate = 0f;
+                ShowBanner(m_MomentRank);
+            }
+        }
+
+        void ShowBanner(int rank)
+        {
             var director = ProgressDirector.Instance;
             var s = director != null ? director.Settings : null;
             if (s == null || rank < 0 || rank >= s.Ranks.Count)
@@ -194,8 +236,10 @@ namespace ProteinUnderground.UI
             m_BannerSlogan.text = definition.Slogan;
             m_BannerUnlocks.text = string.IsNullOrEmpty(definition.Unlocks) ? string.Empty : "Unlocked: " + definition.Unlocks.Replace("\n", "  ·  ");
             SetVisible(m_Banner, true);
-            m_BannerUntil = Time.unscaledTime + k_BannerSeconds;
-            Audio.GameAudio.PlayLocal(Audio.SoundId.TvJingle);
+            m_BannerFrom = Time.unscaledTime;
+            m_Banner.style.opacity = 0f;
+            m_BannerUntil = m_BannerFrom + k_BannerSeconds;
+            Audio.GameAudio.RankUp();
             m_Dirty = true;
         }
 

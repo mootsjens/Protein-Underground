@@ -109,6 +109,8 @@ Townspeople no longer wander at random. Every citizen has a timetable and keeps 
 
 **Customers react to a deal:** after a sale the buyer sniffs the goods, flexes, hides them inside their jacket or looks around for witnesses. With an officer nearby nobody flexes. Late or poor goods get a shake of the head, and somebody who says no waves you off. It's only for show: prices, loyalty and heat are the same as before.
 
+**Rank-ups are a moment:** when the crew goes up a rank, everybody flexes. The camera shows you from outside while people nearby clap or stare, and the true believers beg you to cover yourself. With an officer nearby nobody dares to clap. It waits until you stand still and nobody is chasing you, and walking off ends it straight away. Press F9 and choose **Rank-up moment**, then close the menu to see it again.
+
 To test in a development build, press F9 and choose **Street chatter** or **...about muscle**. Press the second one again to see the next size. **Next deal reaction** has somebody act out each reaction in turn.
 
 **Please test:** follow one person for a day. Does it make sense? Is it easier or harder to find buyers than before? Is there too much talking, or too little? Can you read the bubbles in time? Which line made you laugh, and which one do you never want to see again?
@@ -349,6 +351,15 @@ Saves are version 28. Older saves still load.
 - Walk down Main Street in the rain and go indoors. Check that puddles stay outside and the sound softens. During thunderstorms, look for a brief glow in the clouds followed by distant thunder. The pause menu's Ambience slider controls weather sounds too.
 - In Unity Play Mode, select DayNightLighting, enable Preview and change Preview Weather and Preview Hour. Turn Preview off to return to the shared clock. The phone always reports the game forecast.
 - In co-op, compare conditions and the phone forecast after joining in the middle of a shower. Save and continue to check the same time and weather.
+
+## Music that follows the action
+
+- **Day and night.** By day you hear the usual tune. Around sunset it changes to finger snaps, plucked notes and a lonely vibraphone, and back again after sunrise. To hear it quickly: **F9**, then **Skip to curfew**.
+- **Drums mean trouble.** Soft drums start when an officer near you gets suspicious. In a chase the tune gives way to drums and strings, and the closer he gets the louder and busier they are. They ease off when he loses sight of you.
+- **Hiding.** In a bin, on a yoga mat or under water only a heartbeat is left. It beats twice as fast while an officer is close.
+- **Getting away.** Lose them, or make it home, and you hear a short victory tune. Then the music starts from the top. No victory tune if you're searched or arrested, or if the chase lasted less than two seconds.
+- An undercover officer gives himself away by his clues, never by the music. The drums start when the moustache comes off.
+- In co-op everyone hears their own chase. The Music slider controls all of it.
 
 ## Neighbourhood audio
 

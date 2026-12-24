@@ -151,7 +151,7 @@ namespace ProteinUnderground.Sales
             return topic;
         }
 
-        static bool Believes(ModularNpc npc) => npc.TryGetComponent<CitizenNpc>(out var citizen) && citizen.AlwaysSnitches;
+        internal static bool Believes(ModularNpc npc) => npc.TryGetComponent<CitizenNpc>(out var citizen) && citizen.AlwaysSnitches;
 
         static string NameOf(ModularNpc npc) =>
             StreetTalk.ShortName(npc.TryGetComponent<IOfferTarget>(out var target) ? target.OfferName : null);
