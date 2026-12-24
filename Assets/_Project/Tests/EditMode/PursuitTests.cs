@@ -59,6 +59,7 @@ namespace ProteinUnderground.Tests
             Assert.True(Caught(1.8f, Vector3.forward * 4.5f, Vector3.forward * 4.5f, 0), "walking straight away");
             Assert.False(Caught(far, Vector3.zero, walk, .2f), "sidestepped in time");
             Assert.False(Caught(far, Vector3.zero, -walk, .2f), "the other way works too");
+            Assert.False(Caught(far, Vector3.zero, walk, .25f), "just in time");
             Assert.True(Caught(far, Vector3.zero, walk, .35f), "too late");
             Assert.False(Caught(far, Vector3.back * 4.5f, walk, .1f), "sidestepped while walking up to him");
         }

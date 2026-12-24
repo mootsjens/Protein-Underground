@@ -11,8 +11,8 @@ namespace ProteinUnderground.Law
         // He leaps at a full run, a little faster than he chases. Nobody is caught before his feet leave the ground.
         public const float Leap = .5f, LeapSpeed = 7.2f, Takeoff = .1f, Grip = .6f;
         public const float SkidSeconds = .3f, Recovery = 1.65f, LandedSeconds = 1.25f, Breather = .5f;
-        // How wide his arms catch. A little under Grip, because a sidestep takes a moment to get up to speed.
-        public const float Hold = .52f;
+        // How wide his arms catch. Less than Grip, because a sidestep takes a moment to get up to speed.
+        public const float Hold = .46f;
         // How far his head and shoulders are ahead of his feet when he is flat out.
         public const float Reach = .85f;
 
@@ -84,14 +84,6 @@ namespace ProteinUnderground.Law
         {
             if (Mode != OfficerMode.Chase || m_RunnerTarget >= 0 || !m_Target || !m_Target.IsSpawned) return;
             var position = m_Target.transform.position;
-            if (Time.deltaTime > 0)
-            {
-                var velocity = (position - m_TargetWas) / Time.deltaTime;
-                // A jump that big is a teleport, not running.
-                m_TargetVelocity = velocity.sqrMagnitude > 400f ? Vector3.zero
-                    : Vector3.Lerp(m_TargetVelocity, velocity, 1 - Mathf.Exp(-14 * Time.deltaTime));
-            }
-            m_TargetWas = position;
             var settings = Settings;
             if (!m_SeesTarget || Time.time < m_LeapAgainAt || !settings || m_Lure != 0 || m_WritingUp.Value || m_Target.IsHidden || m_Target.IsBusy
                 || !m_Agent.isOnNavMesh) return;
@@ -104,6 +96,19 @@ namespace ProteinUnderground.Law
             m_Agent.ResetPath();
             m_Agent.velocity = Vector3.zero;
             SetTackle(TacklePhase.Lunge);
+        }
+
+        /// <summary>Host: how fast they are really going. After every player has moved, or one slow frame makes a runner
+        /// look slow and he leaps too early.</summary>
+        void LateUpdate()
+        {
+            if (!IsSpawned || !IsServer || Mode != OfficerMode.Chase || !m_Target || Time.deltaTime <= 0) return;
+            var position = m_Target.transform.position;
+            var velocity = (position - m_TargetWas) / Time.deltaTime;
+            // A jump that big is a teleport, not running.
+            m_TargetVelocity = velocity.sqrMagnitude > 400f ? Vector3.zero
+                : Vector3.Lerp(m_TargetVelocity, velocity, 1 - Mathf.Exp(-14 * Time.deltaTime));
+            m_TargetWas = position;
         }
 
         void UpdateTackle()

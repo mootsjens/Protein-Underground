@@ -11,7 +11,7 @@ namespace ProteinUnderground.Player
         /// <summary>Seconds from walking pace to flat out, however fast that is for this player.</summary>
         public const float BuildUp = .5f;
         // Metres per second, per second.
-        const float Push = 75, Brake = 32, Air = 18;
+        const float Push = 100, Brake = 32, Air = 18;
 
         /// <summary>Over the ground, in the world.</summary>
         public Vector3 Velocity;
