@@ -342,6 +342,15 @@ Saves are version 28. Older saves still load.
 - In Unity Play Mode, select DayNightLighting, enable Preview and change Preview Weather and Preview Hour. Turn Preview off to return to the shared clock. The phone always reports the game forecast.
 - In co-op, compare conditions and the phone forecast after joining in the middle of a shower. Save and continue to check the same time and weather.
 
+## Music that follows the action
+
+- **Day and night.** By day you hear the usual tune. Around sunset it changes to finger snaps, plucked notes and a lonely vibraphone, and back again after sunrise. To hear it quickly: **F9**, then **Skip to curfew**.
+- **Drums mean trouble.** Soft drums start when an officer near you gets suspicious. In a chase the tune gives way to drums and strings, and the closer he gets the louder and busier they are. They ease off when he loses sight of you.
+- **Hiding.** In a bin, on a yoga mat or under water only a heartbeat is left. It beats twice as fast while an officer is close.
+- **Getting away.** Lose them, or make it home, and you hear a short victory tune. Then the music starts from the top. No victory tune if you're searched or arrested, or if the chase lasted less than two seconds.
+- An undercover officer gives himself away by his clues, never by the music. The drums start when the moustache comes off.
+- In co-op everyone hears their own chase. The Music slider controls all of it.
+
 ## Neighbourhood audio
 
 - In the pause menu, turn Music down and listen near Willow Green and Edda's farm. Listen for occasional birds in daylight and crickets after dark. Step inside the farmhouse and back out to check the fade.
