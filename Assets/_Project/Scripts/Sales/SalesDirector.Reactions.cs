@@ -15,7 +15,7 @@ namespace ProteinUnderground.Sales
         const ulong k_Nobody = ulong.MaxValue;
         DealMood m_LastMood;
 
-        static bool OfficerNear(Vector3 at)
+        internal static bool OfficerNear(Vector3 at)
         {
             foreach (var officer in OfficerNpc.All)
                 if (officer != null && officer.IsOnDuty && (officer.transform.position - at).sqrMagnitude < k_Nervous * k_Nervous)
@@ -38,6 +38,9 @@ namespace ProteinUnderground.Sales
             if (buyer && buyer.TryGetComponent<ModularNpc>(out var body))
                 ServerReact(body, seller, -1, DealMood.Refuse);
         }
+
+        /// <summary>Host: no small talk from them for this long.</summary>
+        internal void ServerHush(ModularNpc body, float seconds) => m_QuietUntil[body] = m_SpeaksUntil[body] = Time.time + seconds;
 
         void ServerReact(ModularNpc body, NetworkObject seller, int product, DealMood mood)
         {

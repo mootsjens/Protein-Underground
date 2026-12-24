@@ -465,7 +465,7 @@ namespace ProteinUnderground.Progress
                 CrewTextRpc("Big Ron", "Kingpin! Crown Park just opened up. Take the east path by the Maple Heights fountain. Meet your new customers by the golden broccoli statue.");
             }
             if (after > before)
-                RankUpRpc(after);
+                ServerRankUp(after);
             if (m_Settings.Peptides != null && before < m_Settings.PeptidesRank && after >= m_Settings.PeptidesRank)
                 CrewTextRpc("Dmitri", m_Settings.DmitriPeptidesText);
             ServerCheckDmitri();

@@ -27,8 +27,9 @@ namespace ProteinUnderground.World
                 || appearance.clothes is NpcAppearance.Outfit.SunDress or NpcAppearance.Outfit.BallGown or NpcAppearance.Outfit.MaxiDress),
             appearance.scrawny);
 
-        /// <summary>Act out how a deal went, on this PC. <paramref name="seller"/>: who to turn to, or null.</summary>
-        internal void React(DealMood how, string item, string line, Transform seller)
+        /// <summary>Act out how a deal went, on this PC. <paramref name="seller"/>: who to turn to, or null.
+        /// <paramref name="hold"/>: on the host, also stop walking for it.</summary>
+        internal void React(DealMood how, string item, string line, Transform seller, float delay = DealReactions.Delay, bool hold = false)
         {
             FinishReply();
             FinishReaction();
@@ -38,8 +39,9 @@ namespace ProteinUnderground.World
             moodLine = line;
             moodSeller = seller;
             moodSpot = transform.position;
-            moodStart = Time.time + DealReactions.Delay;
+            moodStart = Time.time + delay;
             moodSpoken = false;
+            if (hold) StandStill();
         }
 
         // After UpdateLife, which would otherwise empty their hand again.
@@ -56,12 +58,13 @@ namespace ProteinUnderground.World
             }
             // Pushed or already walking off: don't slide along sideways.
             bool still = (transform.position - moodSpot).sqrMagnitude < .09f;
-            rig.ReplyTo = still && moodSeller ? moodSeller : null;
+            rig.ReplyTo = still && moodSeller && t > -DealReactions.Delay ? moodSeller : null;
             if (t < 0) return;
             rig.Mood = mood;
             rig.MoodTime = t;
             rig.NpcItem = t < DealReactions.HoldsUntil(mood) ? moodItem : null;
             rig.Pose = mood == DealMood.Flex && t > .55f && t < 2.45f ? FlexPose.DoubleBiceps : FlexPose.Relaxed;
+            rig.GestureScowl = mood == DealMood.Appalled && t < 2.6f;
             if (moodSpoken || t < DealReactions.SpeaksAt(mood)) return;
             moodSpoken = true;
             if (mood == DealMood.Refuse) GameAudio.Mumble(this, moodLine);
@@ -71,6 +74,7 @@ namespace ProteinUnderground.World
         void FinishReaction()
         {
             if (!Reacting) return;
+            WalkOn();
             mood = DealMood.None;
             moodSeller = null;
             if (!rig) return;
@@ -78,6 +82,7 @@ namespace ProteinUnderground.World
             rig.ReplyTo = null;
             rig.NpcItem = null;
             rig.Pose = FlexPose.Relaxed;
+            rig.GestureScowl = false;
         }
     }
 }

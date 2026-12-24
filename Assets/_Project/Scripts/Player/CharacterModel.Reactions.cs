@@ -71,6 +71,26 @@ namespace ProteinUnderground.Player
                     lean = -5*never;
                     WaveOff(never,t);
                     break;
+                case DealMood.Clap:
+                    float cheer = Between(t,.05f,.35f,3,3.5f);
+                    pitch = cheer*(-5 + 4*Mathf.Sin(t*9));
+                    tilt = 5*cheer*Mathf.Sin(t*4.5f);
+                    lean = -3*cheer;
+                    Clap(cheer,t);
+                    break;
+                case DealMood.Gawp:
+                    // Look them up and down with both hands on the cheeks.
+                    float gasp = Between(t,.1f,.4f,2.8f,3.3f);
+                    pitch = 7*Between(t,.7f,1.1f,1.3f,1.8f) - 4*gasp;
+                    lean = 6*gasp;
+                    HoldFace(gasp);
+                    break;
+                case DealMood.Appalled:
+                    float outrage = Between(t,.1f,.35f,2.3f,2.8f);
+                    yaw = 26*outrage*Mathf.Sin((t-.1f)*9);
+                    lean = -8*outrage;
+                    WaveOff(outrage,t);
+                    break;
             }
             // Around the waist, like the walking lean.
             var waist = Vector3.up*.89f;

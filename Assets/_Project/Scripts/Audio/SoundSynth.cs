@@ -9,7 +9,7 @@ namespace ProteinUnderground.Audio
     /// setup writes the results to .wav files, and Edit Mode tests check them. Deterministic: the same id
     /// always gives the same samples.
     /// </summary>
-    public static class SoundSynth
+    public static partial class SoundSynth
     {
         public const int SampleRate = 44100;
 

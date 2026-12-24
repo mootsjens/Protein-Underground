@@ -3,7 +3,7 @@ using System;
 namespace ProteinUnderground.Sales
 {
     /// <summary>What a buyer does with their body once you've put something in their hand (or tried to).</summary>
-    public enum DealMood : byte { None, Sniff, Flex, Stash, LookAround, Unimpressed, Refuse }
+    public enum DealMood : byte { None, Sniff, Flex, Stash, LookAround, Unimpressed, Refuse, Clap, Gawp, Appalled }
 
     /// <summary>Which reaction, how long and which words. Only for show: no price, loyalty or heat depends on it.</summary>
     public static class DealReactions
@@ -47,13 +47,15 @@ namespace ProteinUnderground.Sales
         public static float Seconds(DealMood mood) => mood switch
         {
             DealMood.Sniff => 2.8f, DealMood.Flex => 2.9f, DealMood.Stash => 2.5f, DealMood.LookAround => 2.9f,
-            DealMood.Unimpressed => 2.7f, DealMood.Refuse => 1.7f, _ => 0f
+            DealMood.Unimpressed => 2.7f, DealMood.Refuse => 1.7f,
+            DealMood.Clap => 3.6f, DealMood.Gawp => 3.4f, DealMood.Appalled => 3f, _ => 0f
         };
 
         /// <summary>When they open their mouth, in seconds from the start.</summary>
         public static float SpeaksAt(DealMood mood) => mood switch
         {
-            DealMood.Sniff => 1.55f, DealMood.Flex => .8f, DealMood.Stash => .7f, DealMood.LookAround => .5f, DealMood.Unimpressed => 1.2f, _ => .1f
+            DealMood.Sniff => 1.55f, DealMood.Flex => .8f, DealMood.Stash => .7f, DealMood.LookAround => .5f, DealMood.Unimpressed => 1.2f,
+            DealMood.Clap => .5f, DealMood.Gawp => .7f, DealMood.Appalled => .3f, _ => .1f
         };
 
         /// <summary>Until when the goods are in their hand. By then they are inside the jacket, with time left for the arm to come down.</summary>
@@ -65,7 +67,8 @@ namespace ProteinUnderground.Sales
         public static string[] Lines(DealMood mood) => mood switch
         {
             DealMood.Sniff => s_Sniff, DealMood.Flex => s_Flex, DealMood.Stash => s_Stash, DealMood.LookAround => s_Look,
-            DealMood.Unimpressed => s_Unimpressed, DealMood.Refuse => s_Refuse, _ => Array.Empty<string>()
+            DealMood.Unimpressed => s_Unimpressed, DealMood.Refuse => s_Refuse,
+            DealMood.Clap => s_Clap, DealMood.Gawp => s_Gawp, DealMood.Appalled => s_Appalled, _ => Array.Empty<string>()
         };
 
         public static string Line(DealMood mood, int index)
@@ -93,6 +96,19 @@ namespace ProteinUnderground.Sales
         static readonly string[] s_Unimpressed =
         {
             "Hmm. I've had better.", "This is what I waited for?", "Is it meant to smell like that?", "My lentils had more bite.", "I'm telling Kevin."
+        };
+        // The street when the crew goes up a rank and a player flexes (CelebrationRules).
+        static readonly string[] s_Clap =
+        {
+            "Look at those ARMS!", "That's my supplier!", "Encore!", "Somebody feed that hero!", "I'd vote for that back!", "Do the other one!", "Bravo! BRAVO!"
+        };
+        static readonly string[] s_Gawp =
+        {
+            "Is that... legal?", "I've dropped my turnip.", "Were those always there?", "It has its own shadow.", "I thought those were extinct.", "Don't point. Just look."
+        };
+        static readonly string[] s_Appalled =
+        {
+            "Cover yourself!", "Think of the lentils!", "Those are UNLICENSED!", "My eyes! My organic eyes!", "This is a kale zone!"
         };
         // Heard, not read: the refusal itself is already on the screen.
         static readonly string[] s_Refuse = { "Oh no, no, no.", "Hmm. No.", "Not for me!", "Absolutely not!" };

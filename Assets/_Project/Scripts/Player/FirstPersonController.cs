@@ -173,10 +173,11 @@ namespace ProteinUnderground.Player
             if (KnockedDown && SearchLocked && !m_Tackled) EndFall();
             var blocked = InputBlocked || SearchLocked || KnockedDown;
             UpdateEmote(blocked);
+            UpdateMoment(blocked);
             UpdateHeldSlot(blocked || Riding || TrainingLocked || HandsFull || (riderHeat && riderHeat.IsHidden));
             int visual = CurrentVisual();
             if (m_HandVisual.Value != visual) m_HandVisual.Value = visual;
-            UpdateLook(blocked || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
+            UpdateLook(blocked || Celebrating || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked || TuckedAway;
             BikeInput(rooted || Emoting);
             UpdateCrouch(!Riding && !rooted && m_Crouch.IsPressed());
