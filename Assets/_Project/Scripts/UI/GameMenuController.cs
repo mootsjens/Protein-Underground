@@ -100,6 +100,19 @@ namespace ProteinUnderground.UI
                     ShowVolume(value,e.newValue);
                 });
             }
+            var rumble = root.Q<Slider>("rumble");
+            if (rumble != null)
+            {
+                var value = root.Q<Label>("rumbleValue");
+                rumble.SetValueWithoutNotify(Rumble.Strength);
+                ShowVolume(value, rumble.value);
+                rumble.RegisterValueChangedCallback(e =>
+                {
+                    Rumble.Strength = e.newValue;
+                    ShowVolume(value, e.newValue);
+                    Rumble.Play(RumbleKind.Shrug); // so they can feel what they picked
+                });
+            }
             root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
 
             m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");

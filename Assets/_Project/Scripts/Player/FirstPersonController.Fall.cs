@@ -42,12 +42,13 @@ namespace ProteinUnderground.Player
             m_SlideFraction = 0;
             m_FallEnd = Time.time + FallDuration;
             if (m_Identity && m_Identity.Model) m_Identity.Model.BeginFall(motion.normalized, m_FallEnd, tackled);
+            FeelBlow(tackled);
         }
 
         void EndFall()
         {
             if (m_FallEnd <= 0) return;
-            m_FallEnd = 0;
+            m_FallEnd = m_SlamAt = 0;
             if (m_Identity && m_Identity.Model) m_Identity.Model.CancelFall();
         }
 
