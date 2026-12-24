@@ -16,6 +16,7 @@ namespace ProteinUnderground.Progress
     {
         // Host: players who still have a moment coming. One flex per rank, whatever a client sends.
         readonly HashSet<ulong> m_MomentsOwed = new();
+        float m_ApplauseUntil;
 
         void ServerRankUp(int rank)
         {
@@ -90,9 +91,13 @@ namespace ProteinUnderground.Progress
             if (first)
                 foreach (var npc in ModularNpc.Watchers(player.transform, CelebrationRules.CrowdRange))
                     if (count < CelebrationRules.MostWatchers && !npc.TryGetComponent<NetworkObject>(out _))
-                        Watch(npc, npc.appearance.Shape % 3 == 0 ? DealMood.Gawp : DealMood.Clap);
-            if (claps > 0)
+                        Watch(npc, CelebrationRules.Reaction(false, SalesDirector.OfficerNear(npc.transform.position), npc.appearance.Shape % 3 == 0 ? 1f : 0f));
+            // Latecomers join the applause that is already going.
+            if (claps > 0 && Time.time > m_ApplauseUntil)
+            {
+                m_ApplauseUntil = Time.time + 4f;
                 Audio.GameAudio.Applaud(player.transform.position + Vector3.up, claps);
+            }
         }
 
         // ---------------------------------------------------------------- development builds
