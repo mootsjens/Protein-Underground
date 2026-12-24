@@ -348,19 +348,19 @@ namespace ProteinUnderground.Editor.Intro
                 }
                 m_Warm.intensity = 12 + 22 * Ss(.35f, 1.4f, u);
                 float offer = Ss(lines[0].s - change - .6f, lines[0].s - change - .05f, u), closer = Ss(1.5f, title - change - .3f, u);
-                m_Ron.Stand(m_Lockup.At(0, .08f, -1), m_Lockup.Yaw(0), 1.04f, t, Talk("ron", t), 3 * offer);
+                m_Ron.Stand(m_Lockup.At(0, .08f, Mix(-1, -.62f, offer)), m_Lockup.Yaw(0), 1.04f, t, Talk("ron", t), 7 * offer);
                 m_Ron.Look(4 + 5 * Talk("ron", t), -4 * offer, -4 + 2 * Mathf.Sin(t * 1.4f));
                 m_Ron.Reach(-1, m_Ron.Root.TransformPoint(-.62f, .98f, .12f), new Vector3(-1, .1f, -.4f));
                 // His right hand, on the left of the picture, comes out with the egg.
                 var rest = m_Ron.Root.TransformPoint(.56f, .92f, .1f);
-                var give = m_Lockup.At(-.28f, 1.3f + .012f * Mathf.Sin(t * 2.2f), -.28f);
+                var give = m_Lockup.At(-.2f, 1.42f + .012f * Mathf.Sin(t * 2.2f), .7f);
                 m_Ron.Reach(1, Vector3.Lerp(rest, give, offer), new Vector3(.8f, -1, 0));
                 bool cracked = t > title - .28f;
-                float size = 1.35f + (cracked ? .06f : 0);
+                float size = 1.45f + (cracked ? .06f : 0);
                 Lay(m_Egg, m_Ron.Fist(1) + m_Lockup.Way(0, .145f, .05f), m_Lockup.Facing(0) * Quaternion.Euler(0, 0, cracked ? 6 * Mathf.Sin(t * 60) : 3 * Mathf.Sin(t * 2)), size);
                 m_Egg.Show(offer > .02f || open > 1.2f);
                 m_Crack.Show(cracked);
-                Aim(m_Lockup, V(Mix(.5f, -.12f, closer), Mix(1.35f, 1.5f, closer), Mix(5.2f, 1.75f, closer)), V(0, Mix(1.5f, 1.56f, closer), -1), Mix(38, 36, closer));
+                Aim(m_Lockup, V(Mix(.5f, -.12f, closer), Mix(1.35f, 1.64f, closer), Mix(5.2f, 1.34f, closer)), V(Mix(0, -.1f, closer), Mix(1.5f, 1.68f, closer), -1), Mix(38, 40, closer));
                 Fade(1 - u / .35f, Color.black);
                 return;
             }

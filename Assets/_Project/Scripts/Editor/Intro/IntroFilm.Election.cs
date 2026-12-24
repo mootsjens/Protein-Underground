@@ -26,12 +26,16 @@ namespace ProteinUnderground.Editor.Intro
                     foreach (int side in new[] { -1, 1 }) who.Raise(side, Mix(12, 158 + 9 * Mathf.Sin(t * 12 + i + side), rise), 12);
                     who.Look(-6, 0).Face(.35f + .25f * Mathf.Sin(t * 12 + i), -.1f);
                 }
-                else who.Look(2 + 2 * Mathf.Sin(t * 3 + i), inward * 24);
+                else Hope(who, i, u, t, inward);
             }
-            m_Thyme.Stand(m_Stall.At(-.08f, 0, .02f), m_Stall.Yaw(0), 1.04f, t, Talk("thyme", t), vote ? 1 : .2f, 3);
-            m_Thyme.Look(-6 - 6 * rise + 4 * Talk("thyme", t), 10 * Mathf.Sin(t * .9f) * (1 - rise), 4);
+            // A wave to the crowd there might have been, then a hand for anyone at all.
+            float greet = Pulse(.5f, 2.1f, u), offer = Pulse(2.6f, 4.3f, u) * (1 - rise);
+            m_Thyme.Stand(m_Stall.At(-.08f, 0, .02f), m_Stall.Yaw(0), 1.04f, t, Talk("thyme", t), vote ? 1 : .2f, 3 + 6 * offer);
+            m_Thyme.Look(-6 - 6 * rise + 4 * Talk("thyme", t), (16 * Mathf.Sin(t * 1.5f) * (1 - offer) - 8 * offer) * (1 - rise), 4 + 5 * offer);
+            var idle = Vector3.Lerp(m_Stall.At(.42f, 1.02f, .42f), m_Stall.At(.66f + .13f * Mathf.Sin(t * 11), 1.98f, .3f), greet);
+            idle = Vector3.Lerp(idle, m_Stall.At(.3f, 1.66f + .05f * Mathf.Sin(t * 7), .86f), offer);
             // One finger to the sky, for less.
-            m_Thyme.Reach(-1, Vector3.Lerp(m_Stall.At(.42f, 1.02f, .42f), m_Stall.At(.42f, 2.06f, .22f), rise), new Vector3(-1, -.6f, 0));
+            m_Thyme.Reach(-1, Vector3.Lerp(idle, m_Stall.At(.42f, 2.06f, .22f), rise), new Vector3(-1, -.6f, 0));
             // The audience.
             float start = lines[2].e + .3f, hop = Mathf.Clamp01((t - start) / .45f), away = Mathf.Clamp01((t - start - .45f) / 1.14f);
             bool flying = t > start + .45f;
@@ -52,6 +56,48 @@ namespace ProteinUnderground.Editor.Intro
             m_StolenCelery.Show(flying);
             m_StallCelery.Show(!flying);
             Aim(m_Stall, V(Mix(-.5f, .35f, u / 7.8f), 1.72f, 7.6f - 1.15f * u / 7.8f), V(.1f, 1.5f, 0), 41);
+        }
+
+        static float Pulse(float from, float to, float t) => Ss(from, from + .35f, t) * (1 - Ss(to - .35f, to, t));
+
+        /// <summary>Six people waiting for a crowd, each in their own way.</summary>
+        void Hope(Person who, int i, float u, float t, int inward)
+        {
+            float pitch = 2 + 2 * Mathf.Sin(t * 3 + i), yaw = inward * 24, roll = 0;
+            void Arm(int side, float up, float height, float swing) =>
+                who.Raise(side, Mix(10, height + swing * Mathf.Sin(t * 13 + i), up), Mix(10, 24, up));
+            switch (i)
+            {
+                case 0: // Nods along. Nobody has said anything yet.
+                    pitch += 11 * Mathf.Sin(u * 8) * Pulse(.4f, 1.9f, u);
+                    yaw = Mix(yaw, 0, Pulse(2.3f, 4.2f, u));
+                    break;
+                case 1: // Waves at the far end of the street.
+                    float hello = Pulse(1, 2.9f, u);
+                    if (hello > 0) Arm(1, hello, 148, 15);
+                    yaw = Mix(yaw, -32, hello);
+                    break;
+                case 2: // Looks for the crowd, first one way, then the other.
+                    yaw = 42 * Mathf.Sin(u * 1.7f);
+                    break;
+                case 3: // A small, brave wave.
+                    float brave = Pulse(2.4f, 4.1f, u);
+                    if (brave > 0) Arm(-1, brave, 112, 11);
+                    yaw = Mix(yaw, 6, brave);
+                    break;
+                case 4: // Has seen the audience.
+                    float seen = Pulse(1.5f, 4.6f, u);
+                    yaw = Mix(yaw, 34, seen);
+                    pitch += 16 * seen;
+                    roll = 9 * seen;
+                    break;
+                case 5: // Shrugs.
+                    float shrug = Pulse(2.9f, 3.9f, u);
+                    if (shrug > 0) foreach (int side in new[] { -1, 1 }) who.Raise(side, Mix(10, 34, shrug), Mix(10, 75, shrug));
+                    yaw = Mix(yaw, 0, Pulse(.8f, 2.4f, u) + shrug);
+                    break;
+            }
+            who.Look(pitch, yaw, roll);
         }
 
         void RonRally(float t, Line[] lines)
@@ -211,25 +257,25 @@ namespace ProteinUnderground.Editor.Intro
         void Compost(float t)
         {
             m_Compost.Show(true);
-            m_Compost.Put(1.75f, 0, .1f);
+            m_Compost.Put(1.95f, 0, .1f);
             float tip = Ss(1.2f, 2, t);
             var sage = m_Vegans[0];
             sage.Size(0).Stand(m_Count.At(-.35f, 0, .1f), m_Count.Yaw(62), 1.05f, t).Bend(Mix(-6, 12, tip));
             // Tip the ballots over the edge and shake out the last ones.
             float shake = tip > .9f ? .035f * Mathf.Sin(t * 22) * (1 - Ss(3.2f, 3.7f, t)) : 0;
-            var hold = m_Count.At(Mix(.36f, .74f, tip), Mix(1.12f, 1.52f, tip) + shake, .16f);
+            var hold = m_Count.At(Mix(.33f, .84f, tip), Mix(1.12f, 1.87f, Ss(1, 1.65f, t)) + shake, .16f);
             const float s = .72f;
-            var turn = m_Count.Facing(0) * Quaternion.Euler(0, 0, -Mix(0, 118, tip));
+            var turn = m_Count.Facing(0) * Quaternion.Euler(0, 0, Mix(0, 128, tip));
             Lay(m_RonBox, hold - turn * new Vector3(0, .5f * s, 0), turn, s);
             foreach (int side in new[] { -1, 1 })
                 sage.Reach(side, m_RonBox.TransformPoint(side > 0 ? new Vector3(.3f, .06f, .44f) : new Vector3(.3f, .06f, -.44f)), new Vector3(side, -1, 0), .5f);
             sage.LookAt(m_Count.At(1.7f, 1.1f, .1f)).Face(tip > .5f ? .25f : 0, -.8f);
             var mouth = m_RonBox.TransformPoint(0, 1.1f, 0);
-            for (int i = 0; i < 26; i++)
+            for (int i = 0; i < 45; i++)
             {
                 if (i == 22) continue;
                 var sheet = m_Ballots[i];
-                float h = Ease.Hash(i), w = (t - 1.55f - i * .075f) / .55f;
+                float h = Ease.Hash(i), w = (t - 1.5f - i * .05f) / .55f;
                 if (w <= 0)
                 {
                     if (i > 11) continue;
@@ -238,8 +284,8 @@ namespace ProteinUnderground.Editor.Intro
                     continue;
                 }
                 if (w >= 1) continue;
-                var into = m_Count.At(1.75f + (h - .5f) * 1.1f, 1.1f, .1f + (Ease.Hash(i + 5) - .5f) * .6f);
-                Lay(sheet, Vector3.Lerp(mouth, into, w) + Vector3.up * (.35f * Mathf.Sin(w * Mathf.PI)), m_Count.Facing(0) * Quaternion.Euler(w * 300 + i * 40, w * 160, w * 200), .85f);
+                var into = m_Count.At(1.85f + (h - .5f) * 1.2f, 1.1f, .1f + (Ease.Hash(i + 5) - .5f) * .6f);
+                Lay(sheet, Vector3.Lerp(mouth + turn * new Vector3((Ease.Hash(i + 31) - .5f) * .5f, 0, 0), into, w) + Vector3.up * (.1f * Mathf.Sin(w * Mathf.PI)), m_Count.Facing(0) * Quaternion.Euler(w * 300 + i * 40, w * 160, w * 200), 1);
             }
             // The Minister lights the way and keeps his gloves clean.
             m_Thyme.Stand(m_Count.At(-2.15f, 0, .35f), m_Count.Yaw(58), 1.05f, t, Talk("thyme", t), .7f, 5);
@@ -327,7 +373,7 @@ namespace ProteinUnderground.Editor.Intro
             {
                 var fine = m_Fine.transform.parent;
                 fine.Show(true);
-                fine.Put(2.5f, 1.72f, .25f, Mathf.Max(.01f, Ease.Pop(.75f, s, .25f)));
+                fine.Put(1.55f, 2.17f, .25f, Mathf.Max(.01f, Ease.Pop(.75f, s, .25f)));
             }
             Pane("BALLOTS CAST BY RIVER", (311 + k - (s < .75f ? 1 : 0)).ToString());
             Aim(m_Count, V(Mix(-.3f, .2f, (t - 7.9f) / 6), 1.5f, 5.35f - .05f * (t - 7.9f)), V(.12f, 1.4f, 0), 36);
