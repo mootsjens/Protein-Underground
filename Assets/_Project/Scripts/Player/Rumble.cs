@@ -87,6 +87,12 @@ namespace ProteinUnderground.Player
             if (s_Instance) s_Instance.Begin(Beats(kind), scale);
         }
 
+        /// <summary>Lets go at once. Needed before a scene load: that holds up Update, and the motors would run on.</summary>
+        public static void Stop()
+        {
+            if (s_Instance) s_Instance.Release();
+        }
+
         void Begin(Beat[] beats, float scale)
         {
             if (!m_OnPad || Strength <= 0 || !Application.isFocused) return;

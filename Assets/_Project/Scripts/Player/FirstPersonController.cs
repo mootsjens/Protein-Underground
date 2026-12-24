@@ -127,6 +127,7 @@ namespace ProteinUnderground.Player
                 return;
 
             Local = null;
+            Rumble.Stop();
             InputBlocked = false;
             SearchLocked = false;
             TrainingLocked = false;
