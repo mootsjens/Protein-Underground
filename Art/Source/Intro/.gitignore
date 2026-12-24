@@ -3,3 +3,4 @@ seg/
 out/
 kokoro/
 *.wav
+__pycache__/
