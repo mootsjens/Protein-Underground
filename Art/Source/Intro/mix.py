@@ -81,16 +81,14 @@ for i in range(3): add(fx,sweep(3900,3700,.05,6),c+.1+i*.13,.03)
 add(fx,band(noise(2.2,1.2),900,6000),c+1.7,.3)
 for i in range(6): thud(c+4.4+i*.58+.13,.42); ding(c+4.4+i*.58+.2,.03)
 for q in(7.9,9.0,L('cheat',2)['s']-.25,11.8): pop(c+q+.05,.26); add(fx,band(noise(.1,30),1200,6000),c+q+.72,.2)
-whoosh(c+14.4,.5,.3); whoosh(c+14.7,.5,.3); ding(c+15.3,.13)
 q=at('cheat',3); [add(mus,tone(m,3.0,'pad',.3),q-.2,.06) for m in(45,52,57,60)]; q=at('cheat',3,'e'); add(fx,sweep(200,520,.45,1.5),q+.35,.12); add(fx,noise(.25,16),q+.8,.5); thud(q+.82,.4)
 # 5 result
 c=S('result'); [add(fx,noise(.06,45),c+.15+i*.055,.07+.004*i) for i in range(30)]; add(fx,crowd(1.9,250,1200),c,.07)
 for i,(m,d) in enumerate(((67,.16),(67,.16),(72,.9))): add(fx,tone(m,d,'brass',1.6),c+1.9+[0,.17,.34][i],.12)
 q=at('result',0,'e'); thud(q+1.2,1.0); clink(q+1.22,.16); clink(q+1.5,.07); clink(q+1.66,.04)
 b=at('result',1)-1.7; [add(fx,tone(m,.2,'brass',5),b+i*.13,.09) for i,m in enumerate((67,72,76,79))]
-for i in range(3): add(fx,sweep(900,500,.05,30),b+.35+i*.3,.25)
-add(fx,sweep(700,220,.35,3),b+1.15,.2); add(fx,sweep(180,90,.25,8),b+2.2,.3)
-[add(mus,tone(m,5.8,'pad',.12),b+1.9,.05) for m in(41,48,53,56,60)]; [add(mus,tone(m,1.2,'bell',2.4),b+2.2+i*1.5,.04) for i,m in enumerate((77,75,72,68))]
+add(fx,sweep(180,90,.25,8),b+.6,.35); add(fx,crowd(2.0,500,2600),b+.3,.12)
+[add(mus,tone(m,6.5,'pad',.1),b+.7,.05) for m in(41,48,53,56,60)]; [add(mus,tone(m,1.2,'bell',2.4),b+1.1+i*1.5,.04) for i,m in enumerate((77,75,72,68))]
 # 6 takeover
 c=S('takeover'); decline(c+.1,at('takeover',3)-.6); whoosh(c-.2,.5,.3)
 for k,e in((0,'e'),(1,'e')): add(fx,sweep(300,160,.15,12),S('takeover')+L('takeover',k)[e]-.1,.35); thud(S('takeover')+L('takeover',k)[e]-.05,.3)

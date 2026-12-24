@@ -3,7 +3,7 @@ import json, os, subprocess, wave, numpy as np
 FPS=24
 # voice, pitch, stretch, playback speed (below 1 = a bigger person)
 R=dict(v='awb',f0=84,st=.98,sp=.93); T=dict(v='rms',f0=92,st=1.08,sp=1); W=dict(v='rms',f0=80,st=1.1,sp=1)
-A=dict(v='slt',f0=180,st=1.05,sp=1); K=dict(v='slt',f0=150,st=1.12,sp=.94); V=dict(v='kal16',f0=105,st=1.0,sp=1)
+A=dict(v='slt',f0=180,st=1.05,sp=1); V=dict(v='kal16',f0=105,st=1.0,sp=1)
 # scene: (shortest length, silence after the last line, [(who, voice, spoken, caption, start: a number = gap after the last line, '@n' = at n s)])
 SCENES={
  'town':(0,1.9,[('ron',R,'This was the Burrows. Best town in the world.','This was the Burrows. Best town in the world.',1.6),
@@ -14,13 +14,13 @@ SCENES={
    ('thyme',T,'Vote for less!','VOTE FOR LESS!',.5)]),
  'vote':(0,1.7,[('ron',R,'Everybody voted for me.','Everybody voted for me.',.7),
    ('ron',R,'I know, because I asked them. All of them.','I know, because I asked them. All of them.',1.3)]),
- 'cheat':(18.6,1.7,[('thyme',W,'Quickly. Into the compost.','Quickly! Into the compost!',1.0),
+ 'cheat':(16.8,1.7,[('thyme',W,'Quickly. Into the compost.','Quickly! Into the compost!',1.0),
    ('river',V,'Hello. I am a different man.','Hello. I am a different man.','@8.2'),
    ('river',V,'Hello. I am also a different man.','Hello. I am ALSO a different man.',.5),
-   ('thyme',W,'A fair, and honest, election.','A fair and honest election.','@16.0')]),
+   ('thyme',W,'A fair, and honest, election.','A fair and honest election.','@14.2')]),
  'result':(0,1.3,[('tv',A,'And the winner is, Basil Thyme!','And the winner is... BASIL THYME!',1.2),
-   ('kale',K,'Thank you, Basil. I will take it from here.','Thank you, Basil. I will take it from here.',4.2),
-   ('kale',K,'Citizens. Please put down your eggs.','Citizens. Please put down your eggs.',.9)]),
+   ('thyme',T,'At last. A proper chair.','At last. A proper chair.',4.4),
+   ('thyme',T,'Citizens. Please, put down your eggs.','Citizens. Please put down your eggs.',1.2)]),
  'takeover':(0,2.6,[('ron',R,'First, they took the bacon.','First they took the bacon.',1.0),
    ('ron',R,'Then, they took the eggs.','Then they took the eggs.',1.7),
    ('ron',R,'Then, the gyms.','Then the gyms.',2.2),
