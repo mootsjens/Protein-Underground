@@ -109,6 +109,8 @@ namespace ProteinUnderground.Editor.Intro
 
             BuildCast();
             BuildSets();
+            // The first picture of anybody can still have the wrong colours. Nobody sees these.
+            foreach (float early in new[] { 3f, 14, 17, 40, 60, 78, 90 }) Draw(early);
         }
 
         public void Dispose()
@@ -210,9 +212,9 @@ namespace ProteinUnderground.Editor.Intro
         void Encode(string path, int from, int to)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var h264 = new H264EncoderAttributes { gopSize = Fps, numConsecutiveBFrames = 2, profile = VideoEncodingProfile.H264High };
+            var h264 = new H264EncoderAttributes { gopSize = Fps * 5, numConsecutiveBFrames = 2, profile = VideoEncodingProfile.H264High };
             var track = new VideoTrackEncoderAttributes(h264)
-                { frameRate = new MediaRational(Fps), width = Width, height = Height, includeAlpha = false, targetBitRate = 14_000_000 };
+                { frameRate = new MediaRational(Fps), width = Width, height = Height, includeAlpha = false, targetBitRate = 5_000_000 };
             var frame = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
             using (var encoder = new MediaEncoder(path, track))
                 for (int i = from; i < to; i++)
