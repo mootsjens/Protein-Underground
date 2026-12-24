@@ -383,7 +383,7 @@ namespace ProteinUnderground.Sales
                 + (seen ? $"An officer saw you! Heat +{Mathf.RoundToInt(Snitch.SmashSeenHeat)}." : "Nobody saw. The Ministry will put up a new one tomorrow."), seen);
 
         [Rpc(SendTo.Everyone)]
-        void BoxSmashSoundRpc(Vector3 at) => Audio.GameAudio.Instance?.PlayAt(Audio.SoundId.Knock, at);
+        void BoxSmashSoundRpc(Vector3 at) => Audio.GameAudio.Instance?.PlayAt(Audio.SoundId.BoxSmash, at);
 
         [Rpc(SendTo.SpecifiedInParams)]
         void BribeAnswerRpc(bool paid, RpcParams rpcParams) =>

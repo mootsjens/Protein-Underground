@@ -12,8 +12,8 @@ Every sound in Protein Underground 0.1.23-greybox was **synthesised by the proje
 | TextPing.wav | Two-note text alert (other texts, Big Ron's tips) | UI | SoundSynth (procedural) | Project-owned |
 | UiClick.wav | Button click (every button, mouse or gamepad) | UI | SoundSynth (procedural) | Project-owned |
 | CashIn.wav | "Cha-ching" when the team's cash goes up | SFX | SoundSynth (procedural) | Project-owned |
-| CashOut.wav | Falling blip and coin when cash goes down | SFX | SoundSynth (procedural) | Project-owned |
-| DealFailed.wav | Low buzzer when a hand-over fails | SFX | SoundSynth (procedural) | Project-owned |
+| CashOut.wav | Falling note and a small coin when cash goes down | SFX | SoundSynth (procedural) | Project-owned |
+| DealFailed.wav | Soft falling "uh-uh" when something fails | SFX | SoundSynth (procedural) | Project-owned |
 | SearchDrumroll.wav | Looping snare roll while an officer searches you | SFX | SoundSynth (procedural) | Project-owned |
 | SearchClean.wav | "Ta-da" brass when you're waved through or come up clean | SFX | SoundSynth (procedural) | Project-owned |
 | SearchCaught.wav | Sad trombone when you're caught | SFX | SoundSynth (procedural) | Project-owned |
@@ -28,7 +28,9 @@ Every sound in Protein Underground 0.1.23-greybox was **synthesised by the proje
 | BlenderLoop.wav | The blender's motor while someone makes powder | SFX | SoundSynth (procedural) | Project-owned |
 | GymGrunt.wav | Effort grunt at the crate gym | Voice | SoundSynth (procedural) | Project-owned |
 | OfficerHalt.wav | Officer's "Halt!" bark when a search starts (3D) | Voice | SoundSynth (procedural) | Project-owned |
-| MusicLoop.wav | 10-second sneaky minor groove at 96 BPM; loops | Music | SoundSynth (procedural) | Project-owned |
+| MusicLoop.wav | One-minute sneaky minor groove at 96 BPM, in six sections; loops | Music | SoundSynth (procedural) | Project-owned |
+
+The doorbell, phone camera, police radio and smashed snitch box have no files: `SoundSynth.cs` makes them while the game runs.
 
 The townspeople's mumbling has no files. `MumbleSynth.cs` makes it from the text of the line while the game runs (Voice bus, project-owned). No voice was recorded or imitated.
 

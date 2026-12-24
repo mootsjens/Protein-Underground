@@ -31,12 +31,24 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
-        public void Music_IsExactlyTenSeconds_SoItLoopsOnTheBeat()
+        public void Music_IsExactlyOneMinute_SoItLoopsOnTheBeat()
         {
             Assert.AreEqual((int)Math.Round(SoundSynth.MusicSeconds * SoundSynth.SampleRate), SoundSynth.Generate(SoundId.MusicLoop).Length);
             Assert.IsTrue(SoundSynth.IsLoop(SoundId.MusicLoop));
             Assert.IsTrue(SoundSynth.IsLoop(SoundId.SearchDrumroll));
             Assert.IsFalse(SoundSynth.IsLoop(SoundId.CashIn));
+        }
+
+        [Test]
+        public void CashOut_SlidesDown_ButNeverToAThud()
+        {
+            // Around the end of the slide (0.13 to 0.18 s) the note is still 330 to 430 Hz: about 19 rising zero crossings.
+            var s = SoundSynth.Generate(SoundId.CashOut);
+            var crossings = 0;
+            for (var i = (int)(0.13f * SoundSynth.SampleRate); i < (int)(0.18f * SoundSynth.SampleRate); i++)
+                if (s[i - 1] < 0f && s[i] >= 0f)
+                    crossings++;
+            Assert.GreaterOrEqual(crossings, 15);
         }
 
         [Test]

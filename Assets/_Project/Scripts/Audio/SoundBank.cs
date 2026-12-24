@@ -31,6 +31,7 @@ namespace ProteinUnderground.Audio
         Doorbell, // no bank entry: GameAudio synthesises the chime
         Shutter, // a phone camera; synthesised too
         RadioCrackle, // a police radio in the wrong coat; synthesised too
+        BoxSmash, // a snitch box caved in; synthesised too
     }
 
     /// <summary>The mixer group (and volume slider) a sound belongs to. Master is above all four.</summary>
@@ -97,8 +98,12 @@ namespace ProteinUnderground.Audio
                 case SoundId.DayEnd: e.Volume = 0.7f; e.PitchJitter = 0f; break;
                 case SoundId.TvJingle: e.Volume = 0.8f; e.PitchJitter = 0f; break;
                 case SoundId.BlenderLoop: e.Volume = 0.6f; e.PitchJitter = 0f; break;
+                case SoundId.DealFailed: e.Volume = 0.6f; e.PitchJitter = 0.03f; e.MinInterval = 0.2f; break;
+                case SoundId.Whistle: e.Volume = 0.5f; e.PitchJitter = 0.03f; e.MinInterval = 1f; break;
+                case SoundId.Arrested: e.Volume = 0.5f; e.PitchJitter = 0f; break;
+                case SoundId.Knock: e.PitchJitter = 0.06f; e.MinInterval = 0.3f; break;
                 case SoundId.CashIn: e.Volume = 0.75f; e.PitchJitter = 0.04f; e.MinInterval = 0.25f; break;
-                case SoundId.CashOut: e.Volume = 0.55f; e.MinInterval = 0.15f; break;
+                case SoundId.CashOut: e.Volume = 0.35f; e.MinInterval = 0.15f; break;
             }
             return e;
         }

@@ -34,15 +34,15 @@ MonoBehaviour:
   - Id: 3
     Clip: {fileID: 8300000, guid: 43a5aba83a35bf04d95cd2f8969bf0c1, type: 3}
     Bus: 2
-    Volume: 0.55
+    Volume: 0.35
     PitchJitter: 0.05
     MinInterval: 0.15
   - Id: 4
     Clip: {fileID: 8300000, guid: 1ee4eb64fe123bf4e8a2b56c716c9fd1, type: 3}
     Bus: 2
-    Volume: 0.8
-    PitchJitter: 0.05
-    MinInterval: 0.05
+    Volume: 0.6
+    PitchJitter: 0.03
+    MinInterval: 0.2
   - Id: 5
     Clip: {fileID: 8300000, guid: cb83d2b9701aacf40a3363da38eea287, type: 3}
     Bus: 2
@@ -64,15 +64,15 @@ MonoBehaviour:
   - Id: 8
     Clip: {fileID: 8300000, guid: 9a9b13445492f364c884fc4386ab76fd, type: 3}
     Bus: 2
-    Volume: 0.8
-    PitchJitter: 0.05
+    Volume: 0.5
+    PitchJitter: 0
     MinInterval: 0.05
   - Id: 9
     Clip: {fileID: 8300000, guid: b02423a70da8f9e448319ccad4a7aae8, type: 3}
     Bus: 2
-    Volume: 0.8
-    PitchJitter: 0.05
-    MinInterval: 0.05
+    Volume: 0.5
+    PitchJitter: 0.03
+    MinInterval: 1
   - Id: 10
     Clip: {fileID: 8300000, guid: aee5a36cb92c7af4aa4bfc8f8b50250a, type: 3}
     Bus: 2
