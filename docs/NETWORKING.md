@@ -682,3 +682,14 @@ the view waits for the change before showing the next carton.
 
 - The host keeps a customer in place while they react (`CustomerNpc.ServerHoldFor`). The gestures themselves are local.
 - `ReactRpc` is a new message, so everyone needs the same build.
+
+## Police dogs
+
+| What | Who writes it | Client requests |
+|---|---|---|
+| Which officers have a dog (`OfficerNpc.m_Dog`), who it smells and how sure it is (`m_ScentOf`, `m_Scent`), when it last ate (`m_DogAteAt`) | Host | Never |
+
+- The dog isn't a network object. Every PC draws its own next to the officer (`PoliceDog`) from those values, so no rule may depend on where the dog stands. The host measures the smell from the officer.
+- `HeatDirector.ServerTickDogs` hands dogs out and takes them back only where no player can see it.
+- `SearchKind.Sniffed` is a search that ignores packaging. Dogs aren't saved: after loading, heat and decrees bring them back.
+- The synced fields, the notices and the decree (added at the end of the list) are new, so everyone needs the same build.

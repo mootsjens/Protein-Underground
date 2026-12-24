@@ -1,0 +1,163 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ProteinUnderground.World
+{
+    /// <summary>A Ministry sniffer dog in a few moving parts: a shepherd in a green vest and a very small cap. Faces +Z, origin
+    /// under its feet.</summary>
+    public sealed class DogModel : MonoBehaviour
+    {
+        const int Tan = 0xC98A4A, Light = 0xE2B27A, Dark = 0x33292B, Nose = 0x17151A, Tongue = 0xE2747C,
+            Vest = 0x2F7D4B, Trim = 0xF2D36B, Cream = 0xFFF1CF, Leaf = 0x7CC04B, Cap = 0x24563A;
+        const float HipHeight = .52f, HipBack = -.25f, Shoulder = .5f;
+
+        readonly List<Object> owned = new();
+        // Front left, front right, back left, back right.
+        readonly Transform[] legs = new Transform[4], shins = new Transform[4];
+        Transform body, head, jaw, tail;
+        float stride, breath;
+
+        /// <summary>Where the lead is clipped on.</summary>
+        public Vector3 Collar => head.TransformPoint(0, .07f, -.07f);
+
+        /// <summary>One pose. All from 0 to 1 except <see cref="Turn"/> (degrees the head looks aside).</summary>
+        public struct Pose
+        {
+            public float Sit, NoseDown, Bark, Wag, Chew, Turn;
+        }
+
+        internal static DogModel Create(string name)
+        {
+            var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
+            var dog = go.AddComponent<DogModel>();
+            dog.Build();
+            return dog;
+        }
+
+        void OnDestroy()
+        {
+            foreach (var asset in owned)
+                if (asset) Destroy(asset);
+        }
+
+        // Geometry is drawn around the joint, then hung where the joint belongs.
+        static Transform Part(FarmMesh m, string name, Transform parent, Vector3 joint)
+        {
+            var part = m.Batch(name);
+            part.SetParent(parent, false);
+            part.localPosition = joint;
+            return part;
+        }
+
+        void Build()
+        {
+            var m = new FarmMesh(transform, owned);
+            // The body turns around the hips, so it can sit down.
+            m.Oval(new(0, -.01f, .03f), new(.128f, .15f, .17f), Tan, 18);
+            m.Oval(new(0, -.005f, .22f), new(.122f, .135f, .28f), Tan, 18);
+            m.Oval(new(0, -.015f, .43f), new(.132f, .172f, .175f), Light, 18);
+            m.Oval(new(0, .045f, .17f), new(.118f, .115f, .33f), Dark, 18);
+            m.Oval(new(0, .012f, .31f), new(.147f, .172f, .135f), Vest, 20);
+            foreach (float z in new[] { .205f, .415f })
+                m.Oval(new(0, .012f, z), new(.137f, .16f, .014f), Trim, 20);
+            foreach (int s in new[] { -1, 1 })
+            {
+                m.Oval(new(.143f * s, .035f, .31f), new(.008f, .052f, .052f), Cream, 14);
+                m.Oval(new(.149f * s, .035f, .31f), new(.006f, .034f, .02f), Leaf, 10, new(35, 0, 0));
+            }
+            body = Part(m, "Body", transform, new(0, HipHeight, HipBack));
+
+            m.Oval(new(0, .09f, .03f), new(.083f, .16f, .092f), Tan, 14, new(24, 0, 0));
+            m.Oval(new(0, .1f, -.012f), new(.07f, .16f, .075f), Dark, 14, new(24, 0, 0));
+            m.Oval(new(0, .075f, .02f), new(.096f, .021f, .102f), 0xC23B32, 16, new(24, 0, 0));
+            m.Oval(new(0, .045f, .12f), new(.022f, .024f, .009f), Trim, 10);
+            m.Oval(new(0, .245f, .1f), new(.092f, .085f, .102f), Tan, 16);
+            m.Oval(new(0, .265f, .075f), new(.08f, .072f, .092f), Dark, 14);
+            m.Oval(new(0, .217f, .225f), new(.047f, .037f, .105f), Dark, 14);
+            m.Oval(new(0, .232f, .322f), new(.024f, .02f, .02f), Nose, 10);
+            foreach (int s in new[] { -1, 1 })
+            {
+                m.Oval(new(.05f * s, .213f, .135f), new(.045f, .045f, .06f), Light, 12);
+                m.Oval(new(.07f * s, .37f, .055f), new(.033f, .083f, .017f), Dark, 12, new(-6, -14 * s, -12 * s));
+                m.Oval(new(.071f * s, .362f, .066f), new(.019f, .058f, .012f), 0xD99A86, 10, new(-6, -14 * s, -12 * s));
+                m.Oval(new(.04f * s, .268f, .183f), new(.019f, .021f, .012f), Cream, 12);
+                m.Oval(new(.039f * s, .267f, .192f), new(.012f, .015f, .008f), Nose, 10);
+                m.Oval(new(.043f * s, .273f, .199f), new(.004f, .004f, .003f), 0xFFFFFF, 8);
+                m.Oval(new(.042f * s, .298f, .176f), new(.02f, .008f, .011f), Light, 8, new(0, 0, 14 * s));
+            }
+            // Regulation headgear, sized for a turnip.
+            m.Oval(new(0, .338f, .085f), new(.058f, .034f, .062f), Cap, 16);
+            m.Oval(new(0, .322f, .147f), new(.045f, .007f, .032f), Nose, 14, new(12, 0, 0));
+            m.Oval(new(0, .342f, .144f), new(.011f, .016f, .006f), Leaf, 8);
+            head = Part(m, "Head", body, new(0, .1f, .53f));
+
+            m.Oval(new(0, -.012f, .072f), new(.034f, .014f, .082f), Dark, 12);
+            m.Oval(new(0, .003f, .085f), new(.021f, .007f, .075f), Tongue, 10);
+            jaw = Part(m, "Jaw", head, new(0, .197f, .15f));
+
+            m.Oval(new(0, -.05f, -.14f), new(.036f, .04f, .175f), Dark, 12, new(-24, 0, 0));
+            m.Oval(new(0, -.115f, -.27f), new(.026f, .03f, .075f), Tan, 10, new(-24, 0, 0));
+            tail = Part(m, "Tail", body, new(0, .05f, -.12f));
+
+            for (int i = 0; i < 4; i++)
+            {
+                int s = i % 2 * 2 - 1;
+                bool front = i < 2;
+                m.Oval(new(0, -.1f, 0), front ? new(.044f, .15f, .056f) : new(.052f, .165f, .085f), Tan, 12);
+                legs[i] = Part(m, "Leg", front ? body : transform,
+                    front ? new(.088f * s, -.02f, Shoulder - .04f) : new(.092f * s, HipHeight - .02f, HipBack));
+                float length = front ? .26f : .27f;
+                m.Oval(new(0, -length * .47f, 0), new(.031f, length * .55f, .035f), Light, 10);
+                m.Oval(new(0, .022f - length, .028f), new(.041f, .024f, .061f), Light, 12);
+                shins[i] = Part(m, "Shin", legs[i], new(0, front ? -.24f : -.25f, 0));
+            }
+            m.Finish();
+            Apply(default, 0, 0);
+        }
+
+        /// <summary>One frame. <paramref name="metres"/> moved since the last one.</summary>
+        internal void Apply(in Pose pose, float metres, float seconds)
+        {
+            float speed = seconds > 0 ? metres / seconds : 0;
+            float run = Mathf.InverseLerp(2.6f, 5.5f, speed), going = Mathf.Clamp01(speed / .8f) * (1 - pose.Sit);
+            stride = Mathf.Repeat(stride + metres / Mathf.Lerp(.115f, .3f, run), Mathf.PI * 2);
+            breath += seconds;
+            float down = pose.NoseDown * (1 - pose.Sit);
+            float pitch = 10 * down - 33 * pose.Sit + run * 7 * Mathf.Sin(stride) - 5 * pose.Bark;
+            float bounce = going * Mathf.Lerp(.008f, .045f, run) * Mathf.Abs(Mathf.Sin(stride)) + .018f * pose.Bark;
+            body.localPosition = new Vector3(0, HipHeight - .25f * pose.Sit + bounce, HipBack);
+            body.localRotation = Quaternion.Euler(pitch, 0, 0);
+
+            // Nose to the ground, swinging from side to side; otherwise the head stays level whatever the body does.
+            float sweep = down * 16 * Mathf.Sin(breath * 5);
+            float nibble = pose.Chew * 6 * Mathf.Sin(breath * 17);
+            head.localRotation = Quaternion.Euler(-pitch + 88 * down - 14 * pose.Bark + nibble, 0, 0)
+                * Quaternion.Euler(0, pose.Turn * (1 - down) + sweep, 0);
+            float pant = (1 - down) * (.35f + .3f * Mathf.Sin(breath * 11));
+            jaw.localRotation = Quaternion.Euler(Mathf.Max(30 * pose.Bark, Mathf.Max(9 * pant, 13 * pose.Chew * (1 + Mathf.Sin(breath * 17)))), 0, 0);
+            tail.localRotation = Quaternion.Euler(Mathf.Lerp(-8, 38, Mathf.Max(pose.Wag, run)) - pitch * .6f,
+                (5 + 34 * pose.Wag) * Mathf.Sin(breath * Mathf.Lerp(3, 17, pose.Wag)), 0);
+
+            for (int i = 0; i < 4; i++)
+            {
+                bool front = i < 2;
+                // Diagonal pairs when trotting; front and back together at a gallop.
+                float trot = i is 0 or 3 ? 0 : Mathf.PI, gallop = front ? i * .5f : Mathf.PI + (i - 2) * .5f;
+                float swing = Mathf.Sin(stride + Mathf.Lerp(trot, gallop, run)) * going * Mathf.Lerp(24, 44, run);
+                float lift = Mathf.Max(0, Mathf.Cos(stride + Mathf.Lerp(trot, gallop, run))) * going * Mathf.Lerp(28, 60, run);
+                if (front)
+                {
+                    float fold = 30 * down;
+                    legs[i].localRotation = Quaternion.Euler(-pitch - swing - fold, 0, 0);
+                    shins[i].localRotation = Quaternion.Euler(lift + 2 * fold, 0, 0);
+                }
+                else
+                {
+                    legs[i].localPosition = new Vector3(legs[i].localPosition.x, HipHeight - .02f - .23f * pose.Sit + bounce, HipBack);
+                    legs[i].localRotation = Quaternion.Euler(Mathf.Lerp(-18 - swing, -88, pose.Sit), pose.Sit * (i == 2 ? -12 : 12), 0);
+                    shins[i].localRotation = Quaternion.Euler(Mathf.Lerp(34 + lift, 104, pose.Sit), 0, 0);
+                }
+            }
+        }
+    }
+}

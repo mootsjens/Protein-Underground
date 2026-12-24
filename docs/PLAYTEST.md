@@ -237,6 +237,20 @@ To try it straight away in the editor or a development build: **F9**, then **Hea
 
 **Please test:** do you find the bins in time? Is nine seconds under water enough? Is the yoga class tense or just funny? Is throwing food worth what it costs? Try it with two players and two officers.
 
+## New: police dogs
+
+The Ministry has sniffer dogs now: Sergeant Sprout, Corporal Courgette and Constable Chickpea, in green vests and very small caps. They walk on a lead next to an officer and smell banned goods **through any packaging**. A perfect tofu box doesn't fool them.
+
+- **When they're out:** when anybody in the crew has 60 heat or more, or the district has 45 or more. 25 more brings a second dog. They stay until the heat is 10 below that. Two decrees send them out too: the new **Canine Nutrition Act** (two dogs, for three days) and the **Powder Registry** (one dog). There are never more than three. A message tells you when the first dog comes out. During the Kevin Job on day one there are none.
+- **How they smell you:** within 7 metres, in every direction and round corners, but not through walls. The dog pulls towards you with its nose down and a message warns you. You have a few seconds to get away: fewer when you're close or carry a lot. Once it's sure, it barks and the officer comes after you.
+- **The search:** with a dog there, the officer opens every box. Everything banned is taken, you're fined, and at 70 heat or more you go to jail, as with any failed search.
+- **What helps:** keep your distance, eat the evidence, or hide in a **compost bin** or under water in the **duck pond**, where a dog can't smell you. A yoga mat doesn't help. Or **throw some food (G)**: while the officer writes it up, the dog eats it, and smells nothing for 30 seconds.
+- The checkpoint has no dog, so packing still gets your goods into town.
+
+To try it straight away in the editor or a development build: carry something packed, press **F9** and choose **Police dogs**. It puts a dog next to every patrolling officer, up to three.
+
+**Please test:** do you see the dog in time to turn around? Does packing still feel worth it? In co-op, does everybody see the dog go for the same person?
+
 ## New: the Evidence Room, your first heist
 
 From the Supplier rank on, Big Ron texts every six to nine days that the Ministry's **Evidence Room** is full. It's the back room of the Detention Wing on the west side of town. The job stays open until you use it. You can only go in **after curfew**, and the job ends with the day you broke in.

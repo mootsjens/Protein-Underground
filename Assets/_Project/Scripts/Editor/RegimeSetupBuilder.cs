@@ -215,10 +215,11 @@ namespace ProteinUnderground.Editor
                 Decree("powder_registry", "Powder Registry", d =>
                 {
                     d.BroadcastText = "All powders must now be registered: flour, chalk, talc and anything that makes a man's shirt tight. " +
-                                      "Officers will test suspicious bags with their tongues.";
+                                      "Officers will test suspicious bags with their tongues. The dog goes first.";
                     d.PosterSlogan = "UNREGISTERED POWDER\nIS UNREGISTERED DANGER.";
                     d.Trigger = DecreeTrigger.ProductSold; d.TriggerProduct = whey; d.WeightPerTriggerEvent = 0.15f;
                     d.ProductEffects.Add(new ProductDecreeEffect { Product = whey, SearchMultiplier = 1.6f });
+                    d.PoliceDogs = 1;
                 }),
                 Decree("walk_dont_run", "Walk, Don't Run Act", d =>
                 {
@@ -235,6 +236,14 @@ namespace ProteinUnderground.Editor
                     d.PosterSlogan = "TWO IS COMPANY.\nTHREE IS A CONSPIRACY.";
                     d.Trigger = DecreeTrigger.DealsDone; d.WeightPerTriggerEvent = 0.15f;
                     d.AssemblyLimit = 2; d.DurationDays = 3;
+                }),
+                Decree("sniffer_dogs", "Canine Nutrition Act", d =>
+                {
+                    d.BroadcastText = "Citizens have been hiding things in tofu. Our officers cannot smell the difference, because our officers eat tofu. " +
+                                      "Please welcome the Canine Nutrition Unit. The dogs are strictly vegan, and extremely motivated.";
+                    d.PosterSlogan = "THE NOSE KNOWS.\nTOFU DOESN'T BARK.";
+                    d.Trigger = DecreeTrigger.CoversPacked; d.WeightPerTriggerEvent = 0.3f;
+                    d.PoliceDogs = 2; d.DurationDays = 3;
                 }),
             };
         }
