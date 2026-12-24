@@ -446,7 +446,8 @@ namespace ProteinUnderground.Audio
             int[] roots = { 0, 0, 5, 0,   0, 0, 5, 7,   -4, -2, 0, 0,   5, 5, 0, 0,   0, 0, -4, -2,   5, 0, 7, 7 };
             bool[] major = { false, false, false, false,   false, false, false, true,   true, true, false, false,
                              false, false, false, false,   false, false, true, true,   false, false, true, true };
-            int[] walk = { 0, 0, 7, 0, 12, 7, 3, 0 }, walkBack = { 0, 7, 12, 7, 5, 3, 0, 0 };
+            // Bass, per beat: the root and its fifth only, so it never argues with the chords or the melody.
+            int[] walk = { 0, 0, 7, 0 }, walkBack = { 0, 7, 0, 7 };
 
             for (var bar = 0; bar < roots.Length; bar++)
             {
@@ -468,27 +469,26 @@ namespace ProteinUnderground.Audio
                     if (b % 2 == 1)
                         AddTone(s, t0, 0.03f, 1500f, breakdown ? 0.07f : 0.11f, Wave.Sine, 0.02f);
 
-                    // Bass: swung eighths; long notes in the breakdown.
-                    var steps = fill ? walkBack : walk;
+                    // Bass: one round plucked note per beat and a soft pickup into the next bar; long notes in the breakdown.
+                    var root = Low(roots[bar]);
                     if (breakdown)
                     {
                         if (b % 2 == 0)
-                            AddTone(bass, t0, beat * 1.7f, Note(roots[bar] + (b == 0 ? 0 : 7) - 24), 0.45f, Wave.Triangle, 0.3f);
+                            AddBass(bass, t0, beat * 1.9f, Note(root + (b == 0 ? 0 : 7)), 0.42f, 1.2f);
                     }
                     else
                     {
-                        AddTone(bass, t0, beat * swing * 0.88f, Note(roots[bar] + Third(steps[b * 2], major[bar]) - 24), 0.5f, Wave.Saw, 0.06f);
-                        AddTone(bass, off, beat * (1f - swing) * 0.85f, Note(roots[bar] + Third(steps[b * 2 + 1], major[bar]) - 24), 0.4f, Wave.Saw, 0.06f);
+                        AddBass(bass, t0, beat * (b == 3 ? swing : 0.95f), Note(root + (fill ? walkBack : walk)[b]), b == 0 ? 0.5f : 0.42f, 3.2f);
+                        if (b == 3)
+                            AddBass(bass, off, beat * (1f - swing) * 0.95f, Note(root), 0.28f, 3.2f);
                     }
 
                     // Short chords off the beat, from the third section on.
                     if (section >= 2 && b % 2 == 1)
                         foreach (var n in new[] { 0, major[bar] ? 4 : 3, 7 })
-                            AddTone(s, off, breakdown ? 0.3f : 0.14f, Note(roots[bar] + n - 12), 0.055f, Wave.Triangle, 0.1f);
+                            AddTone(s, off, breakdown ? 0.3f : 0.14f, Note(Low(roots[bar]) + 24 + n), 0.04f, Wave.Triangle, 0.1f);
                 }
             }
-            bass = LowPass(bass, 420f);
-
             // The melodies: beat within the section, semitones from A4, length in beats.
             float[,] first = { { 0, 0, .5f }, { 1, 3, .5f }, { 1.58f, 5, .4f }, { 2, 7, 1.4f }, { 5, 5, .5f }, { 5.58f, 3, .4f }, { 6, 0, 1.4f },
                                { 8, 5, .5f }, { 9, 8, .5f }, { 9.58f, 7, .4f }, { 10, 5, 1.4f }, { 12, 7, .5f }, { 13, 2, .5f }, { 14, -1, 1.5f } };
@@ -504,7 +504,20 @@ namespace ProteinUnderground.Audio
                 s[i] += bass[i];
             return s;
 
-            static int Third(int step, bool isMajor) => isMajor && step == 3 ? 4 : step;
+            // A root in the bass octave: E2 (82 Hz) to D3 (147 Hz).
+            static int Low(int fromA) => (fromA > 5 ? fromA - 12 : fromA) - 24;
+
+            // An upright-ish pluck: a sine that dies away, with two quiet overtones that die sooner and let small speakers follow it.
+            static void AddBass(float[] s, float start, float length, float hz, float amp, float decay)
+            {
+                var from = Index(start);
+                for (int i = from, end = Index(start + length); i < end && i < s.Length; i++)
+                {
+                    var t = (i - from) / (float)SampleRate;
+                    var overtones = 0.35f * Sine(2f * hz * t) + 0.12f * Sine(3f * hz * t);
+                    s[i] += amp * Env(t, length, 0.012f, 0.07f) * (float)Math.Exp(-t * decay) * (Sine(hz * t) + overtones * (float)Math.Exp(-t * 4f));
+                }
+            }
 
             static void AddMelody(float[] s, float[,] notes, int startBeat, float amp, bool bells)
             {
