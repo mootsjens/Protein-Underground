@@ -75,20 +75,25 @@ namespace ProteinUnderground.Audio
 
         static float[] PhoneBuzz()
         {
-            // Two bursts of a phone vibrating on a table: a low square rattled at 32 Hz.
-            var s = Buffer(0.78f);
-            for (var burst = 0; burst < 2; burst++)
+            // "Bzz-bzz": two short pulses of a phone's vibration motor. Soft rounded tones (no square wave: that sounds like a
+            // wrong-answer buzzer) that spin up and run down, with a few overtones so small laptop speakers still carry it.
+            const float length = 0.2f, spinUp = 0.03f, runDown = 0.09f;
+            var s = Buffer(0.52f);
+            for (var pulse = 0; pulse < 2; pulse++)
             {
-                var start = burst * 0.42f;
-                for (int i = Index(start), end = Index(start + 0.3f); i < end && i < s.Length; i++)
+                var first = Index(pulse * 0.29f);
+                var phase = 0.0;
+                for (int i = first, end = Index(pulse * 0.29f + length); i < end && i < s.Length; i++)
                 {
-                    var t = (i - Index(start)) / (float)SampleRate;
-                    var rattle = 0.55f + 0.45f * Square(32f * t);
-                    s[i] += 0.6f * Square(178f * t) * rattle * Env(t, 0.3f, 0.01f, 0.04f);
-                    s[i] += 0.25f * Sine(356f * t) * Env(t, 0.3f, 0.01f, 0.04f);
+                    var t = (i - first) / (float)SampleRate;
+                    var power = SmoothStep(t / spinUp) * SmoothStep((length - t) / runDown);
+                    phase += Lerp(120f, 168f, power) / SampleRate;
+                    var c = (float)phase;
+                    var tone = Sine(c) + 0.5f * Sine(2f * c) + 0.25f * Sine(3f * c) + 0.1f * Sine(4f * c);
+                    s[i] += tone * power * (0.9f + 0.1f * Sine(28f * t));
                 }
             }
-            return LowPass(s, 1400f);
+            return s;
         }
 
         static float[] TextPing()
