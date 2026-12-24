@@ -48,6 +48,7 @@ namespace ProteinUnderground.Player
 
         /// <summary>Sprint speed is multiplied by this (a Toned player runs faster).</summary>
         public static float SprintMultiplier { get; set; } = 1f;
+
         /// <summary>Camera shake in degrees (anger): 0 for none. A stand-in until the real shaking visuals.</summary>
         public static float ShakeDegrees { get; set; }
 
@@ -75,7 +76,8 @@ namespace ProteinUnderground.Player
         readonly List<GameObject> m_DisabledSceneCameras = new List<GameObject>();
 
         const float k_FallRescueHeight = -50f;
-        float m_Yaw, m_Pitch, m_VerticalVelocity, m_CurrentHeight;
+        float m_Yaw, m_Pitch, m_VerticalVelocity, m_CurrentHeight, m_LastGrounded;
+        Momentum m_Momentum;
         bool m_SpawnApplied;
 
         void Awake()
@@ -187,6 +189,7 @@ namespace ProteinUnderground.Player
             if (Riding) Ride(rooted);
             else if (TuckedAway) StayPut();
             else UpdateMovement(rooted);
+            if (Riding || TuckedAway) m_Momentum = default;
             DrawBike();
             if (KnockedDown) UpdateFall();
         }
@@ -205,6 +208,7 @@ namespace ProteinUnderground.Player
             m_Yaw = yaw;
             m_Pitch = 0f;
             m_VerticalVelocity = 0f;
+            m_Momentum = default;
             m_SpawnApplied = true; // a teleport from the host (a saved spot) must not be undone by the first spawn placement
             if (m_NetworkTransform != null && m_NetworkTransform.CanCommitToTransform)
                 m_NetworkTransform.Teleport(position, rotation, transform.localScale);
@@ -236,7 +240,7 @@ namespace ProteinUnderground.Player
         {
             if (!blocked)
             {
-                var mouse = m_LookMouse.ReadValue<Vector2>() * m_MouseSensitivity;
+                var mouse = m_LookMouse.ReadValue<Vector2>() * (m_MouseSensitivity * MouseSensitivity);
                 var stick = m_LookStick.ReadValue<Vector2>() * (m_StickDegreesPerSecond * Time.deltaTime);
                 var delta = mouse + stick;
                 if (!Riding) m_Yaw += delta.x;
@@ -290,10 +294,10 @@ namespace ProteinUnderground.Player
             // Nobody sprints up to their knees in a duck pond.
             var wading = World.WillowPond.Depth(transform.position);
             var sprinting = wading < .1f && !blocked && !crouched && !HandsFull && input.y > 0.1f && m_Sprint.IsPressed();
-            var speed = crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed * SprintMultiplier : m_WalkSpeed;
-            speed *= World.WillowPond.PaceFor(wading);
+            var pace = World.WillowPond.PaceFor(wading);
             if (HandsFull)
-                speed *= Heist.HeistDirector.PaceOf(OwnerClientId);
+                pace *= Heist.HeistDirector.PaceOf(OwnerClientId);
+            var speed = pace * (crouched ? m_CrouchSpeed : sprinting ? m_SprintSpeed * SprintMultiplier : m_WalkSpeed);
             var hurrying = sprinting && grounded;
             if (m_Hurrying.Value != hurrying)
                 m_Hurrying.Value = hurrying;
@@ -302,8 +306,19 @@ namespace ProteinUnderground.Player
                 m_VerticalVelocity = Mathf.Sqrt(m_JumpHeight * -2f * m_Gravity);
             m_VerticalVelocity += m_Gravity * Time.deltaTime;
 
-            var horizontal = (transform.right * input.x + transform.forward * input.y) * speed;
-            m_Controller.Move((horizontal + Vector3.up * m_VerticalVelocity) * Time.deltaTime);
+            // An officer, a fall or a workout stops you dead. Opening a menu lets you finish your step.
+            if (SearchLocked || KnockedDown || TrainingLocked)
+                m_Momentum = default;
+            if (grounded)
+                m_LastGrounded = Time.time;
+            // Losing touch for a moment on stairs or a bump isn't a jump.
+            var firm = grounded || (m_VerticalVelocity <= 0f && Time.time - m_LastGrounded < 0.12f);
+            var wanted = (transform.right * input.x + transform.forward * input.y) * speed;
+            var step = m_Momentum.Step(wanted, m_WalkSpeed * pace, firm, Time.deltaTime);
+            var from = transform.position;
+            var touched = m_Controller.Move(step + Vector3.up * (m_VerticalVelocity * Time.deltaTime));
+            if ((touched & CollisionFlags.Sides) != 0)
+                m_Momentum.Blocked(step, transform.position - from, Time.deltaTime);
         }
 
         void OnCrouchingChanged(bool previous, bool current)

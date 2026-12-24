@@ -100,6 +100,10 @@ namespace ProteinUnderground.UI
                     ShowVolume(value,e.newValue);
                 });
             }
+            BindSetting(root, "mouseSensitivity", FirstPersonController.MouseSensitivity,
+                v => FirstPersonController.MouseSensitivity = v, v => $"{v:0.00}x");
+            BindSetting(root, "fieldOfView", FirstPersonController.FieldOfView,
+                v => FirstPersonController.FieldOfView = v, v => $"{Mathf.RoundToInt(v)}\u00b0");
             var rumble = root.Q<Slider>("rumble");
             if (rumble != null)
             {
@@ -406,6 +410,23 @@ namespace ProteinUnderground.UI
                     ShowVolume(value, e.newValue);
                 });
             }
+        }
+
+        static void BindSetting(VisualElement root, string name, float current, System.Action<float> set, System.Func<float, string> show)
+        {
+            var slider = root.Q<Slider>(name);
+            var label = root.Q<Label>(name + "Value");
+            if (slider == null)
+                return;
+            slider.SetValueWithoutNotify(current);
+            if (label != null)
+                label.text = show(current);
+            slider.RegisterValueChangedCallback(e =>
+            {
+                set(e.newValue);
+                if (label != null)
+                    label.text = show(e.newValue);
+            });
         }
 
         static void ShowVolume(Label label, float value)

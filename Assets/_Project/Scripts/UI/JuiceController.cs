@@ -11,7 +11,7 @@ namespace ProteinUnderground.UI
     /// <summary>
     /// Feedback that makes things feel like they happened: floating "+$48" when the team's cash changes, a
     /// coloured screen-edge flash when a search or a deal ends, and the camera closing in while an officer
-    /// searches you. Local presentation only, worked out from synced state and the existing one-shot RPCs.
+    /// searches you or widening while you sprint. Local presentation only, worked out from synced state and the existing one-shot RPCs.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class JuiceController : MonoBehaviour
@@ -37,7 +37,6 @@ namespace ProteinUnderground.UI
         GameState m_State;
         float m_QuietUntil;
         Camera m_Camera;
-        float m_BaseFov;
 
         void OnEnable()
         {
@@ -64,7 +63,7 @@ namespace ProteinUnderground.UI
 
             AnimatePops();
             AnimateFlash();
-            ZoomWhileSearched();
+            UpdateView();
         }
 
         // ================================================================ cash pop-ups
@@ -161,9 +160,9 @@ namespace ProteinUnderground.UI
             m_Flash.style.opacity = t >= 1f ? 0f : 0.85f * (1f - t);
         }
 
-        // ================================================================ search zoom
+        // ================================================================ field of view
 
-        void ZoomWhileSearched()
+        void UpdateView()
         {
             var player = FirstPersonController.Local;
             var camera = player != null ? player.GetComponentInChildren<Camera>() : null;
@@ -171,21 +170,27 @@ namespace ProteinUnderground.UI
             {
                 RestoreFov();
                 m_Camera = camera;
-                if (m_Camera != null)
-                    m_BaseFov = m_Camera.fieldOfView;
+                RestoreFovTo(m_Camera);
             }
             if (m_Camera == null)
                 return;
             var searched = PlayerHeat.Local != null && PlayerHeat.Local.IsSearched;
-            var target = searched ? m_BaseFov - m_SearchZoom : m_BaseFov;
+            var target = FirstPersonController.FieldOfView;
+            if (searched) target -= m_SearchZoom;
+            else if (!PhoneController.CameraUp) target += player.SpeedView; // a phone doesn't zoom out because you run
             m_Camera.fieldOfView = Mathf.Lerp(m_Camera.fieldOfView, target, 1f - Mathf.Exp(-m_ZoomSpeed * Time.unscaledDeltaTime));
         }
 
         void RestoreFov()
         {
-            if (m_Camera != null)
-                m_Camera.fieldOfView = m_BaseFov;
+            RestoreFovTo(m_Camera);
             m_Camera = null;
+        }
+
+        static void RestoreFovTo(Camera camera)
+        {
+            if (camera != null)
+                camera.fieldOfView = FirstPersonController.FieldOfView;
         }
     }
 }

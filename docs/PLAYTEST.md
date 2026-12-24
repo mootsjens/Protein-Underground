@@ -54,6 +54,14 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 
 With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out (out of a conversation first, then out of the phone), and d-pad left/right moves a volume slider.
 
+## Movement, camera and mouse
+
+- Sprinting takes half a second to reach full speed, and you take a step or two to stop. First steps, turns and sidesteps stay quick, so you can still dodge a tackle.
+- The view gets a little wider while you sprint.
+- The pause menu has sliders for **Field of view** (60 to 95 degrees, measured top to bottom) and **Mouse speed** (0.2 to 3 times normal). They work straight away and are saved on your PC.
+
+**Please try:** dodging an officer's leap, and stopping next to a door or a customer. Does it feel heavy in a good way, or sluggish?
+
 ## Sound
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
