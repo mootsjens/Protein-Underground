@@ -1,6 +1,6 @@
 # First-launch intro, rough version
 
-A 99-second drawn version of the intro, made to judge the story, jokes and timing..
+A 99-second drawn version of the intro, made to judge the story, jokes and timing.
 
 - `narrate.py`: the script. Every line, its voice and its timing. Needs `kokoro-onnx` and its model files (see the top of the script).
 - `mix.py`: music and effects, all synthesised.
