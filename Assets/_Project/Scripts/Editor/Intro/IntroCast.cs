@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using ProteinUnderground.Player;
 using ProteinUnderground.World;
+using Unity.Collections;
 using UnityEngine;
 
 namespace ProteinUnderground.Editor.Intro
@@ -335,7 +337,14 @@ namespace ProteinUnderground.Editor.Intro
     {
         readonly Transform m_Chest;
         readonly Transform[] m_Shoulders, m_Elbows;
-        static readonly Vector3 k_Elbow = new(0, -34, 0), k_Fist = new(0, -39, 0);
+        static readonly Vector3 k_Elbow = new(0, -34, 0), k_Fist = new(0, -39, 0), k_Wrist = new(0, -32, 0);
+        readonly MeshFilter m_Forearm;
+        readonly Mesh m_WithFist, m_WithoutFist;
+        readonly Transform m_OpenHand, m_Stump;
+        /// <summary>The egg the open hand is made for, in Ron's centimetres: half its width and half its height.</summary>
+        public const float EggWide = 6.4f, EggTall = 8.46f;
+        /// <summary>From the middle of that egg to the wrist, as the viewer sees it: right, up, front.</summary>
+        static readonly Vector3 k_Heel = new(-9.2f, -10.6f, -8.4f);
 
         public Ron(Transform parent, IntroPaint paint)
         {
@@ -350,6 +359,112 @@ namespace ProteinUnderground.Editor.Intro
             Mouth = new Sculptor(paint).Oval(Vector3.zero, new(5.6f, 3.1f, 1.2f), 0x4A141C, 24)
                 .Box(new(0, 1.75f, .7f), new(7.4f, 1.5f, 1), 0xFFF4DF, .4f).Box(new(-2.2f, 1.75f, .95f), new(1.4f, 1.5f, .8f), 0xFFBF36, .2f)
                 .Oval(new(0, -2, .5f), new(3, 1.1f, .8f), 0xB8504A, 14).Batch("Open mouth", Head);
+            m_Forearm = m_Elbows[1].GetComponent<MeshFilter>();
+            m_WithFist = m_Forearm.sharedMesh;
+            m_WithoutFist = paint.Keep(WithoutFist(m_WithFist));
+            m_OpenHand = OpenHand(new Sculptor(paint));
+            // Closes the wristband where the fist was.
+            m_Stump = new Sculptor(paint).Oval(new(0, -30.5f, 0), new(6.5f, 4.2f, 6.9f), 0xCC8156, 28).Batch("Wrist", m_Elbows[1]).Show(false);
+        }
+
+        /// <summary>The forearm up to the wrist. The model itself stays as it is in the game.</summary>
+        static Mesh WithoutFist(Mesh whole)
+        {
+            // The game's mesh can only be read through the editor.
+            using var read = UnityEditor.MeshUtility.AcquireReadOnlyMeshData(whole);
+            var data = read[0];
+            using var points = new NativeArray<Vector3>(data.vertexCount, Allocator.Temp);
+            using var normals = new NativeArray<Vector3>(data.vertexCount, Allocator.Temp);
+            using var uv = new NativeArray<Vector2>(data.vertexCount, Allocator.Temp);
+            using var corners = new NativeArray<int>(data.GetSubMesh(0).indexCount, Allocator.Temp);
+            data.GetVertices(points);
+            data.GetNormals(normals);
+            data.GetUVs(0, uv);
+            data.GetIndices(corners, 0);
+            // Each oval and sleeve is a loose part. The parts of the fist all have their middle below the wrist.
+            var part = new int[points.Length];
+            for (int i = 0; i < part.Length; i++) part[i] = i;
+            int Part(int i)
+            {
+                while (part[i] != i) i = part[i] = part[part[i]];
+                return i;
+            }
+            for (int i = 0; i < corners.Length; i += 3)
+            {
+                part[Part(corners[i + 1])] = Part(corners[i]);
+                part[Part(corners[i + 2])] = Part(corners[i]);
+            }
+            var low = new float[points.Length];
+            var high = new float[points.Length];
+            Array.Fill(low, float.MaxValue);
+            Array.Fill(high, float.MinValue);
+            for (int i = 0; i < points.Length; i++)
+            {
+                int k = Part(i);
+                low[k] = Mathf.Min(low[k], points[i].y);
+                high[k] = Mathf.Max(high[k], points[i].y);
+            }
+            var kept = new List<int>();
+            for (int i = 0; i < corners.Length; i++)
+            {
+                int k = Part(corners[i]);
+                if (low[k] + high[k] > -66) kept.Add(corners[i]);
+            }
+            var mesh = new Mesh { name = "Forearm" };
+            mesh.SetVertices(points);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(kept, 0);
+            return mesh;
+        }
+
+        /// <summary>
+        /// A right hand, palm up, round an egg whose middle is the origin. As the viewer sees it, the fingers come up on the right
+        /// and in front, and the thumb on the left.
+        /// </summary>
+        Transform OpenHand(Sculptor m)
+        {
+            const int skin = 0xCC8156;
+            // A point on the egg: round it (0 faces the viewer, 90 is right), and up from its lowest point (90 is the middle).
+            Vector3 Skin(float round, float up, float thick)
+            {
+                float a = round * Mathf.Deg2Rad, b = up * Mathf.Deg2Rad;
+                var way = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
+                var normal = (way * (Mathf.Sin(b) / EggWide) + Vector3.down * (Mathf.Cos(b) / EggTall)).normalized;
+                return way * (EggWide * Mathf.Sin(b)) + Vector3.down * (EggTall * Mathf.Cos(b)) + normal * thick;
+            }
+            void Digit(float round, float from, float to, float thick, float turn = 0)
+            {
+                const int steps = 10;
+                var path = new Vector3[steps + 1];
+                for (int i = 0; i <= steps; i++)
+                {
+                    float k = i / (float)steps;
+                    path[i] = Skin(round + turn * k, Mathf.Lerp(from, to, k), thick * .93f);
+                }
+                m.Tube(skin, thick, path);
+            }
+            // The palm, a little hollow, with the ball of the thumb and the heel.
+            m.Oval(new(-.6f, -9.9f, -.6f), new(6.3f, 2.9f, 7), skin, 32, new(0, 45, 0));
+            m.Oval(new(-5.2f, -8.9f, -.6f), new(3, 2.9f, 5.2f), skin, 24, new(0, 20, 24));
+            m.Oval(new(-1.6f, -9.1f, -5.6f), new(3, 2.7f, 5), skin, 24, new(0, 65, 0));
+            m.Tube(skin, 5, k_Heel + new Vector3(-1, -.4f, -1.1f), k_Heel, new(-6.2f, -10.6f, -5.6f), new(-3.4f, -10.3f, -3));
+            float[] round = { 8, 33, 58, 82 }, reach = { 76, 82, 80, 72 }, thick = { 1.9f, 2, 1.9f, 1.65f };
+            for (int i = 0; i < 4; i++) Digit(round[i], 24, reach[i], thick[i]);
+            Digit(-82, 34, 84, 2.15f, 16);
+            return m.Batch("Open hand", Root).Show(false);
+        }
+
+        /// <summary>His right hand holds an egg up in its palm. The middle of the egg is in the world; <paramref name="face"/> looks at the viewer.</summary>
+        public Ron Hold(Vector3 egg, Quaternion face, Vector3 pole)
+        {
+            float cm = m_Elbows[1].lossyScale.y;
+            m_Forearm.sharedMesh = m_WithoutFist;
+            m_Stump.Show(true);
+            m_OpenHand.Show(true).SetPositionAndRotation(egg, face);
+            m_OpenHand.localScale = Vector3.one * (cm / Root.lossyScale.y);
+            Solve(m_Shoulders[1], m_Elbows[1], k_Elbow, k_Wrist, egg + face * (Sculptor.Flip(k_Heel) * cm), Root.rotation * pole);
+            return this;
         }
 
         // Switching the component off would throw the model away.
@@ -358,6 +473,9 @@ namespace ProteinUnderground.Editor.Intro
         public Ron Stand(Vector3 at, float yaw, float scale, float t, float mouth = 0, float lean = 0, float roll = 0)
         {
             Place(at, yaw, scale);
+            m_Forearm.sharedMesh = m_WithFist;
+            m_OpenHand.Show(false);
+            m_Stump.Show(false);
             float breath = Mathf.Sin(t * 1.84f);
             var waist = Vector3.up * 106;
             var q = Quaternion.Euler(lean, 0, roll);

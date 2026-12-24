@@ -264,10 +264,10 @@ namespace ProteinUnderground.Editor.Intro
             return outline;
         }
 
-        void DoorLeaf(int colour)
+        void DoorLeaf(int colour, float width = 1.2f, float height = 2.28f)
         {
             // Hinge at x = 0.
-            m.Box(new(.62f, 0, 0), new(1.2f, 2.28f, .09f), colour, .03f).Box(new(.62f, .52f, .05f), new(.84f, .86f, .03f), 0x79B1BE, .02f)
+            m.Box(new(.62f, 0, 0), new(width, height, .09f), colour, .03f).Box(new(.62f, .52f, .05f), new(.84f, .86f, .03f), 0x79B1BE, .02f)
                 .Box(new(.62f, .52f, .07f), new(.05f, .88f, .03f), 0xFFF1C7, 0).Box(new(.62f, .52f, .07f), new(.86f, .05f, .03f), 0xFFF1C7, 0)
                 .Box(new(.62f, -.6f, .05f), new(.84f, .75f, .03f), 0x5795C8, .02f).Oval(new(1.08f, -.08f, .1f), Vector3.one * .055f, 0xFFC354, 14);
         }

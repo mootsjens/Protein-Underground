@@ -49,9 +49,9 @@ namespace ProteinUnderground.Editor.Intro
                 m_LampJoints[i].localRotation = Quaternion.Euler(0, 0, i is > 1 and < 9 ? bend * 62 / 7 : 0);
             m_DairyDoor.Show(year < Eggs);
             m_NewDairyDoor.Show(year >= Eggs);
-            m_NewDairyDoor.localRotation = Quaternion.identity;
-            m_DairyDoor.localRotation = Quaternion.identity;
-            m_DairyFrame.Show(true);
+            m_NewDairyDoor.Put(1.9f, 0, 0);
+            m_DairyDoor.Put(1.9f, 0, 0);
+            m_DairyFrame.Put(0, 0, 0).Show(true);
             m_DairyHole.Show(false);
             float box = Ease.Pop(Box, year, .02f), gate = Ease.Pop(Gate, year, .025f);
             m_SnitchBox.Show(box > .01f);
@@ -309,15 +309,14 @@ namespace ProteinUnderground.Editor.Intro
                 bool pulling = t < 2.9f;
                 float heave = pulling ? Mathf.Max(0, Mathf.Sin(t * 3.1f + .4f)) : 0, tremble = heave * Mathf.Sin(t * 42);
                 float drop = Mathf.Max(0, t - 2.9f);
-                m_NewDairyDoor.localPosition += new Vector3(0, 0, .012f * heave * (1 + tremble));
                 float slide = Ss(0, .35f, drop);
-                m_Kevin.Size(-.65f).Stand(m_Street.At(at + .3f, .04f, Mix(.72f, .95f, slide)), m_Street.Yaw(pulling ? 180 : 180), .76f, t);
+                m_Kevin.Size(-.65f).Stand(m_Street.At(at + .32f, .02f, Mix(.33f, .95f, slide)), m_Street.Yaw(180), .76f, t);
                 if (pulling)
                 {
                     // Everything he has. It isn't much.
-                    var knob = m_Street.At(at + .46f, 1.12f, .14f);
-                    m_Kevin.Root.rotation = m_Kevin.Root.rotation * Quaternion.Euler(-17 * heave, 0, 0);
-                    foreach (int side in new[] { -1, 1 }) m_Kevin.Reach(side, knob + m_Street.Way(-side * .035f, 0, 0), new Vector3(side, -.7f, 0));
+                    var knob = m_Street.At(at + .46f, 1.1f, .11f);
+                    m_Kevin.Root.rotation = m_Kevin.Root.rotation * Quaternion.Euler(-12 * heave, 0, 0);
+                    foreach (int side in new[] { -1, 1 }) m_Kevin.Reach(side, knob + m_Street.Way(-side * .05f, 0, 0), new Vector3(side, -.7f, 0));
                     m_Kevin.Look(-10 + 18 * heave, 34 * Mathf.Sin(t * 1.3f), 4 * tremble).Face(.3f * heave, 1);
                 }
                 m_Kevin.Fall(m_Street.Way(-.35f, 0, 1), drop);
@@ -351,14 +350,15 @@ namespace ProteinUnderground.Editor.Intro
                 m_Ron.Stand(m_Lockup.At(0, .08f, Mix(-1, -.62f, offer)), m_Lockup.Yaw(0), 1.04f, t, Talk("ron", t), 7 * offer);
                 m_Ron.Look(4 + 5 * Talk("ron", t), -4 * offer, -4 + 2 * Mathf.Sin(t * 1.4f));
                 m_Ron.Reach(-1, m_Ron.Root.TransformPoint(-.62f, .98f, .12f), new Vector3(-1, .1f, -.4f));
-                // His right hand, on the left of the picture, comes out with the egg.
-                var rest = m_Ron.Root.TransformPoint(.56f, .92f, .1f);
-                var give = m_Lockup.At(-.2f, 1.42f + .012f * Mathf.Sin(t * 2.2f), .7f);
-                m_Ron.Reach(1, Vector3.Lerp(rest, give, offer), new Vector3(.8f, -1, 0));
+                // His right hand, on the left of the picture, comes out with the egg in its palm, and is still when the egg cracks.
                 bool cracked = t > title - .28f;
-                float size = 1.45f + (cracked ? .06f : 0);
-                Lay(m_Egg, m_Ron.Fist(1) + m_Lockup.Way(0, .145f, .05f), m_Lockup.Facing(0) * Quaternion.Euler(0, 0, cracked ? 6 * Mathf.Sin(t * 60) : 3 * Mathf.Sin(t * 2)), size);
-                m_Egg.Show(offer > .02f || open > 1.2f);
+                float still = Ss(title - 1.6f, title - .6f, t);
+                var rest = m_Lockup.At(-.38f, 1.27f, -.5f);
+                var give = m_Lockup.At(-.31f, 1.46f + .01f * Mathf.Sin(t * 2.2f) * (1 - still), .02f);
+                var egg = Vector3.Lerp(rest, give, offer);
+                m_Ron.Hold(egg, m_Lockup.Facing(0), new Vector3(.8f, -1, -.2f));
+                Lay(m_Egg, egg, m_Lockup.Facing(0) * Quaternion.Euler(0, 0, cracked ? 1.6f * Mathf.Sin(t * 60) : 0), Ron.EggWide * .0104f / .062f);
+                m_Egg.Show(true);
                 m_Crack.Show(cracked);
                 Aim(m_Lockup, V(Mix(.5f, -.12f, closer), Mix(1.35f, 1.64f, closer), Mix(5.2f, 1.34f, closer)), V(Mix(0, -.1f, closer), Mix(1.5f, 1.68f, closer), -1), Mix(38, 40, closer));
                 Fade(1 - u / .35f, Color.black);

@@ -249,10 +249,10 @@ namespace ProteinUnderground.Editor.Intro
             m.Box(new(1.9f - .79f, 1.22f, .03f), new(.14f, 2.44f, .18f), 0xFFF1C7, .02f).Box(new(1.9f + .79f, 1.22f, .03f), new(.14f, 2.44f, .18f), 0xFFF1C7, .02f).Box(new(1.9f, 2.44f, .03f), new(1.72f, .14f, .18f), 0xFFF1C7, .02f);
             m_DairyFrame = m.Batch("Dairy door frame", dairy);
             m.Space(new(-.62f, 1.18f, 0));
-            DoorLeaf(0x3E7CB1);
+            DoorLeaf(0x3E7CB1, 1.46f, 2.36f);
             m_DairyDoor = m.Batch("Dairy door", dairy).Put(1.9f, 0, 0);
             m.Space(new(-.62f, 1.18f, 0));
-            DoorLeaf(0x24654D);
+            DoorLeaf(0x24654D, 1.46f, 2.36f);
             m_NewDairyDoor = m.Batch("New door", dairy).Put(1.9f, 0, 0);
             m.Box(new(0, 0, 0), new(.62f, .26f, .03f), 0xFFF6E0, .01f);
             m_Paint.Text(m.Batch("Pull", m_NewDairyDoor).Put(0, 1.02f, .1f), "PULL", new(0, 0, .03f), .15f, 0x1E1929, .5f);
