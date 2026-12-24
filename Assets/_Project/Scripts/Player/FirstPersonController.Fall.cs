@@ -64,7 +64,12 @@ namespace ProteinUnderground.Player
             if (!m_CameraRoot) return;
             float weight = FallWeight(remaining);
             float side = Vector3.Dot(transform.right, m_Shove.normalized);
-            m_CameraRoot.localPosition = Vector3.up * Mathf.Lerp(m_CurrentHeight - m_EyeBelowTop, .32f, weight);
+            // The eyes end up where the head lies, not over the hips. Never inside a wall.
+            var way = m_Shove.normalized;
+            float back = Physics.Raycast(transform.position + Vector3.up * .32f, way, out var wall, .85f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? Mathf.Max(0, wall.distance - .25f) : .6f;
+            m_CameraRoot.localPosition = Vector3.up * Mathf.Lerp(m_CurrentHeight - m_EyeBelowTop, .32f, weight)
+                + transform.InverseTransformDirection(way) * (back * weight);
             m_CameraRoot.localRotation = Quaternion.Euler(Mathf.Lerp(m_Pitch, -8, weight), 0, -side * 43 * weight);
         }
     }

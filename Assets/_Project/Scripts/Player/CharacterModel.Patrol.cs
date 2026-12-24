@@ -1,13 +1,17 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ProteinUnderground.Player
 {
     public sealed partial class CharacterModel
     {
         float m_PushUntil, m_FallUntil;
-        Vector3 m_FallAxis, m_FallTowards;
+        Vector3 m_FallTowards;
         float m_FallHop;
-        Quaternion m_FallTurn;
+        Quaternion m_FallFrom, m_FallTurn;
+        bool m_FaceDown, m_OutOfOwnSight;
+        readonly List<Renderer> m_InTheWay = new();
 
         bool m_HeavyPush, m_Rebuffed;
         readonly Transform[] m_Brows = new Transform[2];
@@ -94,16 +98,39 @@ namespace ProteinUnderground.Player
             FindParts();
             m_FallTowards = direction;
             m_FallHop = tackled ? .16f : 0;
-            var local = transform.InverseTransformDirection(direction);
-            m_FallAxis = Vector3.Cross(Vector3.up, local).normalized;
-            // Turn onto the nearer hip even if the player was looking along the shove.
-            m_FallTurn = Quaternion.FromToRotation(local.x >= 0 ? Vector3.right : Vector3.left, local);
+            // In the world, not relative to the player: a search turns them round to the officer while they fall.
+            m_FallFrom = transform.rotation;
+            // Flat on the back, or on the stomach when it came from behind. On their side, big arms would prop them up.
+            m_FaceDown = Vector3.Dot(transform.forward, direction) > .5f;
+            m_FallTurn = Quaternion.LookRotation(m_FaceDown ? direction : -direction);
             m_FallUntil = until;
+            if (!Wearer || !Wearer.IsOwner) return;
+            // The eyes pass through the chest on the way down, and look back over it when lying face down.
+            ClearOwnView(false);
+            m_InTheWay.Clear();
+            foreach (var part in m_Parts)
+                if (part.shadowCastingMode == ShadowCastingMode.On && (m_FaceDown || part.transform.IsChildOf(m_UpperBody)))
+                    m_InTheWay.Add(part);
+        }
+
+        /// <summary>Only for the player who fell: leaves nothing but the shadow of what blocks their view.</summary>
+        void ClearOwnView(bool clear)
+        {
+            if (m_OutOfOwnSight == clear) return;
+            m_OutOfOwnSight = clear;
+            DrawInTheWay(!clear);
+        }
+
+        void DrawInTheWay(bool visible)
+        {
+            foreach (var part in m_InTheWay)
+                if (part) part.shadowCastingMode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
         }
 
         internal void CancelFall()
         {
             if (m_FallUntil <= 0) return;
+            ClearOwnView(false);
             m_Rig.localRotation = Quaternion.identity;
             m_Rig.localPosition = Vector3.zero;
             m_FallUntil = 0;
@@ -139,24 +166,49 @@ namespace ProteinUnderground.Player
                 CancelFall();
                 return;
             }
-            float weight = FirstPersonController.FallWeight(m_FallUntil - Time.time);
-            // Rotate about the hips and lower them as the legs buckle.
+            float remaining = m_FallUntil - Time.time, fallen = FirstPersonController.FallDuration - remaining;
+            float weight = FirstPersonController.FallWeight(remaining);
+            ClearOwnView(m_FaceDown || weight < .97f);
+            // Folded over the shoulder that hit them on the way down, and up again through a crouch.
+            float fold = Mathf.Sin(Mathf.PI * Mathf.Clamp01(fallen / .43f)) * (m_FallHop > 0 ? 1 : .5f);
+            float crouch = Mathf.Sin(Mathf.PI * Mathf.SmoothStep(0, 1, 1 - remaining / .75f));
             var hips = Vector3.up * .84f;
-            m_Rig.localRotation = Quaternion.AngleAxis(86 * weight, m_FallAxis)
-                * Quaternion.Slerp(Quaternion.identity, m_FallTurn, weight);
+            m_Rig.localRotation = Quaternion.Inverse(transform.rotation)
+                * Quaternion.AngleAxis(88 * weight, Vector3.Cross(Vector3.up, m_FallTowards))
+                * Quaternion.Slerp(fallen < .6f ? m_FallFrom : transform.rotation, m_FallTurn, weight);
             m_Rig.localPosition = hips - m_Rig.localRotation * hips - Vector3.up * (.61f * weight * weight);
+
+            float pose = Mathf.Max(weight, Mathf.Max(fold, crouch));
+            var torso = Quaternion.Slerp(m_UpperBody.localRotation,
+                Quaternion.Euler(34 * fold + (m_FaceDown ? 22 : 50) * crouch, 0, 0), pose);
+            m_UpperBody.localRotation = torso;
+            m_UpperBody.localPosition = Vector3.up * .89f - torso * (Vector3.up * .89f);
+            m_Head.localRotation = Quaternion.Slerp(m_Head.localRotation,
+                Quaternion.Euler((m_FaceDown ? -30 : 3) * weight + 16 * fold + 10 * crouch, m_FaceDown ? 0 : 16 * weight, 0), pose);
             for (int i = 0; i < 2; i++)
             {
                 int side = 2 * i - 1;
-                m_Arms[i].localRotation = Quaternion.Slerp(m_Arms[i].localRotation, Quaternion.Euler(-47,0,side*9), weight);
-                m_Elbows[i].localRotation = Quaternion.Slerp(m_Elbows[i].localRotation, Quaternion.Euler(-62,0,0), weight);
-                m_Legs[i].localRotation = Quaternion.Slerp(m_Legs[i].localRotation, Quaternion.Euler(-26-side*8,0,0), weight);
-                m_Knees[i].localRotation = Quaternion.Slerp(m_Knees[i].localRotation, Quaternion.Euler(46+side*11,0,0), weight);
-                m_Ankles[i].localRotation = Quaternion.Slerp(m_Ankles[i].localRotation, Quaternion.identity, weight);
+                var arm = m_FaceDown ? Quaternion.Euler(-150 * weight + 40 * crouch, 0, side * (30 * weight + 8))
+                    : Quaternion.Euler(-75 * fold + 30 * crouch, 0, side * (58 * weight + 8 + side * 9 * weight));
+                m_Arms[i].localRotation = Quaternion.Slerp(m_Arms[i].localRotation, arm, pose);
+                m_Elbows[i].localRotation = Quaternion.Slerp(m_Elbows[i].localRotation,
+                    Quaternion.Euler(-14 - 24 * fold - 22 * crouch, 0, 0), pose);
+                // One knee stays up. The other leg lies along the road.
+                float thigh = m_FaceDown ? -1 : i == 0 ? -46 : Mathf.Lerp(-6, -2, m_Physique), knee = m_FaceDown ? 9 : i == 0 ? 80 : 4;
+                m_Legs[i].localRotation = Quaternion.Slerp(m_Legs[i].localRotation,
+                    Quaternion.Euler(Mathf.Lerp(thigh * weight - 40 * fold, -84 - side * 7, crouch), 0, side * 5), pose);
+                m_Knees[i].localRotation = Quaternion.Slerp(m_Knees[i].localRotation,
+                    Quaternion.Euler(Mathf.Lerp(knee * weight + 30 * fold, 112 + side * 6, crouch), 0, 0), pose);
+                m_Ankles[i].localRotation = Quaternion.Slerp(m_Ankles[i].localRotation,
+                    Quaternion.Euler((m_FaceDown ? 50 : i == 0 ? -30 : 12) * weight * (1 - crouch) - 24 * crouch, 0, 0), pose);
             }
+            // Against a wall there is no room to lie down that way. Slide out from it.
+            const float length = .95f;
+            if (Physics.Raycast(transform.position + Vector3.up * .3f, m_FallTowards, out var wall, length,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                m_Rig.position -= m_FallTowards * ((length - wall.distance) * weight);
             RestOnRoad(1, m_FallTowards);
             // A tackle takes the feet off the ground for a moment.
-            float fallen = FirstPersonController.FallDuration - (m_FallUntil - Time.time);
             m_Rig.position += Vector3.up * (m_FallHop * Mathf.Sin(Mathf.PI * Mathf.Clamp01(fallen / .36f)));
         }
     }

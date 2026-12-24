@@ -4,7 +4,7 @@ namespace ProteinUnderground.Player
 {
     public sealed partial class CharacterModel
     {
-        bool m_OfficerDown;
+        bool m_OfficerDown, m_DownFromDive;
         float m_DownElapsed, m_DownRemaining, m_RoadOffset;
         Vector3 m_Away;
 
@@ -13,6 +13,7 @@ namespace ProteinUnderground.Player
             if (!m_OfficerDown)
             {
                 m_PushUntil = 0;
+                m_DownFromDive = m_DivePhase == Law.TacklePhase.Lunge;
                 EndReaction();
                 // Baked navigation can be several centimetres above the rendered pavement.
                 var origin = transform.position;
@@ -44,7 +45,7 @@ namespace ProteinUnderground.Player
             float t = Mathf.Clamp01(m_DownElapsed / landing);
             float up = Mathf.Clamp01(1 - m_DownRemaining / recovery);
             float Ease(float a,float b,float x) => Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,x));
-            float weight = Ease(0,.25f,t) * (1 - Ease(.78f,1,up));
+            float weight = Ease(0,m_DownFromDive ? .55f : .25f,t) * (1 - Ease(.78f,1,up));
             float kick = Mathf.Sin(Mathf.PI*t);
             float bounce = Mathf.Sin(Mathf.PI* Mathf.InverseLerp(.76f,1,t));
             float recline = Ease(.05f,.78f,t) * (1 - Ease(.02f,.51f,up));
@@ -60,6 +61,8 @@ namespace ProteinUnderground.Player
             float shift = -.32f * Ease(0,.79f,t) * (1 - Ease(.38f,.93f,up));
             m_Rig.localPosition = Vector3.Lerp(m_Rig.localPosition,
                 Vector3.up*(pelvis-.847f + down*m_RoadOffset) + m_Rig.localRotation*Vector3.forward*shift, weight);
+            // Out of a leap he is thrown back, clear of the chest he ran into.
+            if (m_DownFromDive) m_Rig.position += m_Away * (.42f * Ease(0,.3f,t) * (1 - Ease(.38f,.93f,up)));
 
             var hip = Vector3.up*.847f;
             var torso = Quaternion.Euler(-88*recline + 28*seated + 5*bounce + breath,

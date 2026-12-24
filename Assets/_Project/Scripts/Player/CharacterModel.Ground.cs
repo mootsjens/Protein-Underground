@@ -9,6 +9,7 @@ namespace ProteinUnderground.Player
         // Measure what is drawn instead of guessing a height.
         readonly List<Renderer> m_Parts = new();
         readonly List<Vector3> m_PartVertices = new();
+        readonly List<(float floor, Renderer part)> m_PartFloors = new();
         Mesh m_PartPose;
 
         /// <summary>Call as somebody goes down. Clothes and arms can be rebuilt between falls.</summary>
@@ -23,9 +24,15 @@ namespace ProteinUnderground.Player
         internal float LowestPoint()
         {
             float lowest = float.PositiveInfinity;
+            // Lowest box first. Then most parts can be skipped: their whole box is higher than a vertex already found.
+            m_PartFloors.Clear();
             foreach (var part in m_Parts)
+                if (part && part.enabled && part.gameObject.activeInHierarchy)
+                    m_PartFloors.Add((part.bounds.min.y, part));
+            m_PartFloors.Sort((a, b) => a.floor.CompareTo(b.floor));
+            foreach (var (floor, part) in m_PartFloors)
             {
-                if (!part || !part.enabled || !part.gameObject.activeInHierarchy) continue;
+                if (floor >= lowest) break;
                 Mesh mesh;
                 if (part is SkinnedMeshRenderer skin)
                 {
@@ -38,8 +45,13 @@ namespace ProteinUnderground.Player
                 mesh.GetVertices(m_PartVertices);
                 // Only the height matters: one row of the matrix.
                 var row = part.transform.localToWorldMatrix.GetRow(1);
-                foreach (var vertex in m_PartVertices)
+                // The biggest arms have thousands of vertices, millimetres apart. A sample is close enough.
+                int stride = 1 + m_PartVertices.Count / 900;
+                for (int i = 0; i < m_PartVertices.Count; i += stride)
+                {
+                    var vertex = m_PartVertices[i];
                     lowest = Mathf.Min(lowest, row.x * vertex.x + row.y * vertex.y + row.z * vertex.z + row.w);
+                }
             }
             return lowest;
         }

@@ -5,7 +5,8 @@ namespace ProteinUnderground.Player
 {
     public sealed partial class CharacterModel
     {
-        const float DiveFade = .16f;
+        // Settle: from the air to the road with somebody in his arms, or back onto his feet.
+        const float DiveFade = .16f, Settle = .3f, FlippedOver = .5f;
 
         // Angles are in degrees. Hips is the height of the hips above the road, until Rest puts the body on it.
         struct Dive
@@ -55,9 +56,9 @@ namespace ProteinUnderground.Player
         }
 
         // Flat on his stomach, then up over one knee.
-        static Dive Floored(float t, float lie, float end)
+        static Dive Floored(float t, float drop, float lie, float end)
         {
-            float land = Rise(0, .13f, t), up = Mathf.Clamp01((t - lie) / (end - lie));
+            float land = Rise(0, drop, t), up = Mathf.Clamp01((t - lie) / (end - lie));
             float stand = Rise(.12f, .92f, up), kneel = Mathf.Sin(Mathf.PI * Rise(0, 1, up));
             float kick = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .42f));
             return new Dive
@@ -75,11 +76,11 @@ namespace ProteinUnderground.Player
         // Like jumping into a wall: straight back up and reeling.
         static Dive BouncedOff(float t)
         {
-            float reel = 1 - Rise(.5f, 1.25f, t), step = Mathf.Sin(t * 10) * reel;
+            float reel = Rise(0, .3f, t) * (1 - Rise(.5f, 1.25f, t)), step = Mathf.Sin(t * 10) * reel;
             return new Dive
             {
                 Weight = 1 - Rise(1.05f, TackleRules.Recovery, t),
-                Pitch = -15 * reel, Roll = 8 * Mathf.Sin(t * 8) * reel, Hips = .8f, Rest = Rise(0, .18f, t),
+                Pitch = -15 * reel, Roll = 8 * Mathf.Sin(t * 8) * reel, Hips = .8f, Rest = Rise(0, Settle, t),
                 Arms = -48 * reel + 26 * Mathf.Sin(t * 13) * reel, Spread = 10 + 56 * reel, Elbows = -34 * reel - 8,
                 Head = 12 * reel, LeftThigh = 24 * step, RightThigh = -24 * step,
                 LeftKnee = 14 * reel + 22 * Mathf.Max(0, -step), RightKnee = 14 * reel + 22 * Mathf.Max(0, step),
@@ -105,15 +106,16 @@ namespace ProteinUnderground.Player
                 var pose = phase switch
                 {
                     TacklePhase.Lunge => Leaping(time),
-                    TacklePhase.Stumble => Floored(time, .72f, TackleRules.Recovery),
-                    TacklePhase.Landed => Floored(time, .32f, TackleRules.LandedSeconds),
+                    TacklePhase.Stumble => Floored(time, .13f, .72f, TackleRules.Recovery),
+                    TacklePhase.Landed => Floored(time, Settle, .42f, TackleRules.LandedSeconds),
                     _ => BouncedOff(time)
                 };
                 // A leap can end at any point in the air. Carry on from there.
-                m_Dive = phase == TacklePhase.Lunge ? pose : Dive.Mix(m_DiveFrom, pose, Rise(0, .13f, time));
+                m_Dive = phase == TacklePhase.Lunge ? pose : Dive.Mix(m_DiveFrom, pose,
+                    Rise(0, phase == TacklePhase.Stumble ? .13f : Settle, time));
                 m_DiveEnded = Time.time;
             }
-            float weight = m_Dive.Weight * (1 - Mathf.Clamp01((Time.time - m_DiveEnded) / DiveFade));
+            float weight = m_Dive.Weight * (1 - Mathf.Clamp01((Time.time - m_DiveEnded) / (m_OfficerDown ? FlippedOver : DiveFade)));
             if (weight <= 0)
             {
                 m_Rig.localRotation = Quaternion.identity;

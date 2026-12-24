@@ -10,7 +10,9 @@ namespace ProteinUnderground.Law
     {
         // He leaps at a full run, a little faster than he chases. Nobody is caught before his feet leave the ground.
         public const float Leap = .5f, LeapSpeed = 7.2f, Takeoff = .1f, Grip = .6f;
-        public const float SkidSeconds = .3f, Recovery = 1.65f, LandedSeconds = 1.15f;
+        public const float SkidSeconds = .3f, Recovery = 1.65f, LandedSeconds = 1.25f, Breather = .5f;
+        // How far his head and shoulders are ahead of his feet when he is flat out.
+        public const float Reach = .85f;
 
         /// <summary>Seconds until a leap from here gets to them if they keep going the way they're going, or -1 when it can't.</summary>
         public static float SecondsToReach(Vector3 offset, Vector3 velocity)
@@ -59,7 +61,7 @@ namespace ProteinUnderground.Law
         readonly NetworkVariable<TacklePhase> m_Tackle = new();
         readonly NetworkVariable<double> m_PhaseStart = new();
         Vector3 m_LungeDirection, m_TargetWas, m_TargetVelocity;
-        float m_Travelled;
+        float m_Travelled, m_LeapAgainAt;
         bool m_SeesTarget; // as of the last time he thought about it
         CharacterModel m_TackleModel;
 
@@ -89,7 +91,7 @@ namespace ProteinUnderground.Law
             }
             m_TargetWas = position;
             var settings = Settings;
-            if (!m_SeesTarget || !settings || m_Lure != 0 || m_WritingUp.Value || m_Target.IsHidden || m_Target.IsBusy
+            if (!m_SeesTarget || Time.time < m_LeapAgainAt || !settings || m_Lure != 0 || m_WritingUp.Value || m_Target.IsHidden || m_Target.IsBusy
                 || !m_Agent.isOnNavMesh) return;
             var offset = position - transform.position;
             if (!PursuitRules.CanStartTackle(Time.time - m_ChaseStartedAt, offset.magnitude, true, settings)) return;
@@ -117,7 +119,10 @@ namespace ProteinUnderground.Law
                 if (phase == TacklePhase.Stumble) Glide(TackleRules.Skid(elapsed));
                 else if (phase == TacklePhase.Rebuffed) Glide(-.45f * TackleRules.Skid(elapsed));
                 if (elapsed >= (phase == TacklePhase.Landed ? TackleRules.LandedSeconds : TackleRules.Recovery))
+                {
                     SetTackle(TacklePhase.None);
+                    m_LeapAgainAt = Time.time + TackleRules.Breather; // a few steps first
+                }
             }
         }
 
@@ -129,13 +134,20 @@ namespace ProteinUnderground.Law
             if (Mathf.Abs(step) < .0001f || !m_Agent.isOnNavMesh) return;
             var way = m_LungeDirection * Mathf.Sign(step);
             step = Mathf.Abs(step);
-            if (Obstacle(way, step, out var hit)) step = Mathf.Max(0, hit.distance - .03f);
+            step = Mathf.Min(step, Room(way, step, m_Tackle.Value == TacklePhase.Stumble ? TackleRules.Reach : 0, out _));
             m_Agent.Move(way * step);
         }
 
-        bool Obstacle(Vector3 way, float step, out RaycastHit hit) =>
-            Physics.SphereCast(transform.position + Vector3.up * .92f, .31f, way, out hit, step + .03f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        /// <summary>How far he can go before he hits something. A stretched-out body stops short by its own length,
+        /// except for the person he is after: that is where his arms go.</summary>
+        float Room(Vector3 way, float step, float reach, out bool target)
+        {
+            target = false;
+            if (!Physics.SphereCast(transform.position + Vector3.up * .92f, .31f, way, out var hit, step + reach + .03f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return float.PositiveInfinity;
+            target = m_Target && hit.transform.IsChildOf(m_Target.transform);
+            return Mathf.Max(0, hit.distance - .03f - (target ? 0 : reach));
+        }
 
         void Leap(float elapsed)
         {
@@ -148,8 +160,9 @@ namespace ProteinUnderground.Law
             float step = travel - m_Travelled;
             m_Travelled = travel;
             // Test the entire frame's reach, including on a slow host. Don't pass through a wall or another body.
-            bool blocked = Obstacle(m_LungeDirection, step, out var hit);
-            if (blocked) step = Mathf.Max(0, hit.distance - .03f);
+            float room = Room(m_LungeDirection, step, TackleRules.Reach, out bool brushing);
+            bool blocked = room < step;
+            if (blocked) step = room;
             if (reachable)
             {
                 var offset = m_Target.transform.position - transform.position;
@@ -163,9 +176,9 @@ namespace ProteinUnderground.Law
                 }
             }
             if (step > 0) m_Agent.Move(m_LungeDirection * step);
-            // Brushing past the person he's after isn't hitting a wall.
-            bool wall = blocked && !(m_Target && hit.transform.IsChildOf(m_Target.transform));
-            if (wall || elapsed >= TackleRules.Leap) SetTackle(TacklePhase.Stumble);
+            // Head first into a wall: he bounces off. Brushing past the person he's after doesn't count.
+            if (blocked && !brushing) SetTackle(TacklePhase.Rebuffed);
+            else if (elapsed >= TackleRules.Leap) SetTackle(TacklePhase.Stumble);
         }
 
         void ResolveTackle()

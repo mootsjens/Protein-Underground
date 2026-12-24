@@ -59,8 +59,9 @@ namespace ProteinUnderground.Player
                 if (m_Prop) m_Prop.gameObject.SetActive(visible && !Bicycle && !m_Lifting);
                 if (!m_Lifting && !Bicycle) PositionLocalBody(visible);
             }
+            if (m_OutOfOwnSight) DrawInTheWay(visible);
             foreach (var (part, arm) in m_FirstPersonParts)
-                part.shadowCastingMode = visible || (arm != 0 && (arm & m_RaisedArms) == 0)
+                part.shadowCastingMode = visible || (arm != 0 && !(m_OutOfOwnSight && m_FaceDown) && (arm & m_RaisedArms) == 0)
                     ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
         }
         readonly List<System.Action<float>> m_Growth = new List<System.Action<float>>();
