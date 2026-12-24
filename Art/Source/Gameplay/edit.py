@@ -4,33 +4,34 @@ import json, os, subprocess, sys, wave, numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC,OUT=sys.argv[1:3]; TMP='/tmp/gameplay-edit'; os.makedirs(TMP,exist_ok=True); FPS=30
 # id, clip (or card), in, out, gain in dB, extra video filter
 EDL=[
- ('flip','shot01-take1',0,3.1,0,''),('fall','shot01c_take1',3.2,4.7,0,''),('search','shot01-take1',3.6,5.6,0,''),
+ ('flip','v2_01',0,2.47,0,''),('fall','v2_01c',2.4,4.1,0,''),('search','v2_01',3.4,5.5,0,''),
  ('title','#title',0,2.4,0,''),
  ('gary','shot02_take3',2.0,5.2,11,''),
- ('sale','shot03_take1',.4,6.1,2,''),('flex','shot03_take2',3.6,5.8,2,''),
- ('vegan','shot04_take2',.4,4.6,2,''),
- ('cop1','shot05_take1',2.9,5.1,2,''),('cop2','shot05_take1',6.2,9.9,0,''),
- ('run','shot06e_take2',.2,3.4,0,''),('eggs','shot06a_take1',.3,3.4,0,''),('bin','shot06b_take3',2.4,6.7,0,''),('duck','shot06c_take3',.9,4.6,0,''),('yoga','shot06d_take6',.4,3.4,4,''),
- ('raid','shot07_take3',.2,5.0,0,'eq=gamma=1.12'),
- ('heist','shot08_take3',.4,5.6,9,'eq=gamma=1.3:saturation=1.1'),
- ('m0','shot09c_m0',.75,1.95,0,''),('m50','shot09c_m50',.75,1.85,0,''),('m100','shot09c_m100',.75,1.85,0,''),('m150','shot09c_m150',.75,2.25,0,''),
- ('flip2','shot10-take3',0,5.0,0,''),('down','shot10c_take1',5.0,6.8,0,''),
- ('poster','shot11_take4',1.2,4.4,6,''),('end','#end',0,3.8,0,'')]
-if not os.path.exists(f'{SRC}/shot09c_m0.mp4'): EDL=[(a,b.replace('shot09c_','shot09_')+'_take1' if b.startswith('shot09c') else b,*r) for a,b,*r in EDL]
+ ('sale','v2_03a',.4,6.6,2,''),('flex','v2_03b',4.2,6.6,2,''),
+ ('vegan','v2_04',.4,4.6,2,''),
+ ('cop1','v2_05',2.9,5.2,2,''),('cop2','v2_05',6.3,8.0,0,''),('cop3','v2_05',8.65,10.9,0,''),
+ ('run','v2_06e',0,2.4,0,''),('dodge','v2_06f',.9,2.6,0,''),('flop','v2_06g',1.87,4.1,0,''),
+ ('eggs','v2_06a',.3,3.4,0,''),('bin','shot06b_take3',2.4,6.7,0,''),('duck','v2_06c',.7,4.4,0,''),('yoga','v2_06d',.3,3.3,4,''),
+ ('raid','v2_07',.2,5.0,0,'eq=gamma=1.12'),
+ ('heist','v2_08',.4,5.8,9,'eq=gamma=1.3:saturation=1.1'),
+ ('m0','v2_09_m0',.45,1.65,0,''),('m50','v2_09_m50',.45,1.55,0,''),('m100','v2_09_m100',.45,1.55,0,''),('m150','v2_09_m150',.45,2.05,0,''),
+ ('flip2','v2_10',0,5.0,0,''),('down','v2_10c',4.6,6.6,0,''),
+ ('poster','v2_11',1.8,5.2,6,''),('end','#end',0,3.8,0,'')]
+SOUND={'flop':('v2_06f',2.6)}  # picture from the side, sound from the player's own view of the same moment
 T={}; t=0
 for a,b,i,o,*_ in EDL: n=round((o-i)*FPS); T[a]=(t,t+n/FPS); t+=n/FPS
 TOTAL=t; s=lambda k,d=0:T[k][0]+d
 # text, start, end, who
-CAPS=[('"Is that a bicep? Those are restricted."',s('search',.1),T['search'][1],'law'),
+CAPS=[('"Slowly. No sudden gains."',s('search',.1),T['search'][1],'law'),
  ('They banned protein. So now we deal eggs.',s('sale',.15),s('sale',3.7),'ron'),
- ('"I\'d forgotten that smell."',s('sale',3.9),T['sale'][1],'town'),('"Feel that. Go on."',s('flex'),T['flex'][1]-.1,'town'),
- ('"EXPLAIN THIS TO A CHICKPEA!"',s('vegan',1.6),T['vegan'][1],'town'),
- ('"I am a normal citizen. I would like to do a crime with you."',s('cop1',.1),T['cop1'][1],'town'),('"GOTCHA! Undercover!"',s('cop2',.4),s('cop2',2.5),'law'),
- ('Rule one. Never run in a straight line.',s('run',.3),s('run',3.1),'ron'),
+ ('"I\'d forgotten that smell."',s('sale',4.3),T['sale'][1],'town'),('"Tell nobody. Tell everybody."',s('flex'),T['flex'][1]-.1,'town'),
+ ('"EXPLAIN THIS TO A CHICKPEA!"',s('vegan',1.55),T['vegan'][1],'town'),
+ ('"I am a normal citizen. I would like to do a crime with you."',s('cop1',.1),T['cop1'][1],'town'),('"GOTCHA! Undercover!"',s('cop2',.3),T['cop2'][1],'law'),
+ ('Rule one. Never run in a straight line.',s('run',.1),s('run',2.9),'ron'),
  ('"Compost doesn\'t sneeze, citizen."',s('bin',2.7),T['bin'][1],'law'),
  ('Do not eat the evidence. This means you, Gary.',s('heist',.5),s('heist',3.6),'law'),
  ('Rule two. Eat your own product.',s('m0',.25),s('m0',3.0),'ron')]
-VOICE=[('ron-1-eggs',s('sale',.2)),('ron-2-rule-one',s('run',.35)),('ron-3-rule-two',s('m0',.3))]
+VOICE=[('ron-1-eggs',s('sale',.2)),('ron-2-rule-one',s('run',.15)),('ron-3-rule-two',s('m0',.3))]
 # ---------------------------------------------------------------- sound
 os.chdir(HERE+'/../Intro'); exec(open('mix.py').read().split('# 1 town')[0]); os.chdir(os.getcwd())
 os.chdir(HERE); N=int(TOTAL*SR)+1; mus,fx,vo=(np.zeros(N) for _ in range(3)); game=np.zeros((N,2)); f5=int(.012*SR)
@@ -39,7 +40,7 @@ def load(path,ch,ss=0,d=None):
     return np.frombuffer(subprocess.run(c,capture_output=True,check=True).stdout,'<f4').reshape(-1,ch).astype(float)
 for a,b,i,o,g,_ in EDL:
     if b[0]=='#': continue
-    x=load(f'{SRC}/{b}.mp4',2,i,o-i)*10**(g/20); r=np.linspace(0,1,f5)[:,None]; x[:f5]*=r; x[-f5:]*=r[::-1]; j=int(T[a][0]*SR); x=x[:N-j]; game[j:j+len(x)]+=x
+    c,ss=SOUND.get(a,(b,i)); x=load(f'{SRC}/{c}.mp4',2,ss,o-i)*10**(g/20); r=np.linspace(0,1,f5)[:,None]; x[:f5]*=r; x[-f5:]*=r[::-1]; j=int(T[a][0]*SR); x=x[:N-j]; game[j:j+len(x)]+=x
 def chase(a,z):
     beat=.158; bas=[45,45,57,45,43,45,57,52]; mel=[69,72,76,75,76,72,69,None,69,72,77,76,77,74,71,None]; t=a;i=0
     while t<z-.05:
@@ -51,7 +52,7 @@ def chase(a,z):
         i+=1;t+=beat
 q=s('title'); thud(q+.02,1.3); add(fx,tone(36,2,'brass',1.6),q+.02,.2); add(fx,tone(43,2,'brass',1.6),q+.02,.14)
 sneak(q+.9,s('vegan',1.35)); add(fx,sweep(700,160,.3,6),s('vegan',1.35),.13)             # the music trips over
-sneak(s('vegan',2.9),s('cop2',.2)); chase(s('cop2',2.3),s('bin',.1)); chase(s('duck'),s('duck',1.0)); chase(s('yoga',2.6),T['yoga'][1])
+sneak(s('vegan',2.9),s('cop2',.2)); chase(s('run'),s('dodge',1.45)); chase(s('flop',1.0),s('bin',.1)); chase(s('duck'),s('duck',.8)); chase(s('yoga',2.6),T['yoga'][1])
 sneak(s('raid',.5),s('raid',2.9)); sneak(s('heist'),T['heist'][1])
 for n,k in enumerate(('m0','m50','m100','m150')): thud(s(k),.5+.2*n); [add(mus,tone(p+n*2,.9,'brass',2.4),s(k),.1+.02*n) for p in (48,55,60,64)]
 march(s('down',.35),T['end'][1]-1.0,1.25); q=T['end'][1]-1.0; [add(mus,tone(p,1,'brass',2.6),q,.12) for p in (36,48,55,60,64,72)]; thud(q,1); thud(s('end'),.8)
