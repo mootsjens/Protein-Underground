@@ -38,8 +38,14 @@ The townspeople's mumbling has no files. `MumbleSynth.cs` makes it from the text
 
 The thirteen films in `Assets/_Project/Resources/Propaganda/*.mp4` were drawn, scored and mixed by the scripts in `Art/Source/Propaganda`. Music and effects are synthesised by `mix.py` (project-owned). They follow the Voices slider directly, not through the mixer: in Unity 6000.6 a VideoPlayer's sound goes silent on a source with a mixer group.
 
-- **Narration:** synthetic speech from [CMU Flite](http://www.festvox.org/flite/) 2.2, voices `rms` (Minister Thyme) and `slt` (the announcer). Flite has a permissive, BSD-style licence that allows commercial use. No real person was recorded for this project.
+- **Narration:** synthetic speech from [Kokoro](https://github.com/hexgrad/kokoro) 82M, voice `bm_fable` (Minister Thyme, who reads every film). The model and its voices have the Apache 2.0 licence, which allows commercial use. No real person was recorded for this project.
 - **Lettering in the pictures:** Bowlby One and Barlow Condensed, both SIL Open Font License 1.1.
+
+## Intro film
+
+`Assets/_Project/Resources/Intro/intro.mp4` was filmed in Unity with the game's own characters and mixed by the scripts in `Art/Source/Intro`. Music and effects are synthesised by `mix.py` (project-owned). It follows the Voices slider directly, like the Ministry films, and the menu music waits while it plays.
+
+- **Voices:** synthetic speech from [Kokoro](https://github.com/hexgrad/kokoro) 82M (Apache 2.0): `bm_fable` (Minister Thyme), `am_michael` (Big Ron), `am_puck` (River) and `bf_emma` (the newsreader). No real person was recorded for this project.
 
 ## Mixer
 

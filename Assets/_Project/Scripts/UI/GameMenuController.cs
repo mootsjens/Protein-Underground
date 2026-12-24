@@ -24,6 +24,9 @@ namespace ProteinUnderground.UI
         bool m_ShowingControls;
         VisualElement m_CreatorPanel;
         CharacterCreator m_Creator;
+        VisualElement m_IntroScreen;
+        Button m_WatchIntroButton;
+        IntroPlayer m_Intro;
         Label m_ContinueInfo;
         Days.SaveData m_SavedGame;
         bool m_SaveChecked;
@@ -63,6 +66,8 @@ namespace ProteinUnderground.UI
             m_PauseControlsButton = root.Q<Button>("pauseControlsButton");
             m_ControlsBackButton = root.Q<Button>("controlsBackButton");
             m_SnitchButton = root.Q<Button>("friendSnitchButton");
+            m_IntroScreen = root.Q("introFilm");
+            m_WatchIntroButton = root.Q<Button>("watchIntroButton");
             var version = root.Q<Label>("versionLabel");
             if (version != null)
                 version.text = BuildInfo.Label;
@@ -78,6 +83,7 @@ namespace ProteinUnderground.UI
             m_LeaveButton.clicked += OnLeaveClicked;
             if (m_SnitchButton != null) m_SnitchButton.clicked += ToggleSnitching;
             if (m_ControlsButton != null) m_ControlsButton.clicked += ShowControls;
+            if (m_WatchIntroButton != null) m_WatchIntroButton.clicked += PlayIntro;
             if (m_PauseControlsButton != null) m_PauseControlsButton.clicked += ShowControls;
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
 
@@ -122,11 +128,25 @@ namespace ProteinUnderground.UI
                 m_JoinCodeField.value = options.JoinCode;
                 OnJoinClicked();
             }
+            else if (IntroPlayer.PlaysAtLaunch(IntroPlayer.Seen, options))
+                PlayIntro();
+        }
+
+        void PlayIntro()
+        {
+            if (m_Intro != null || SessionService.Instance == null || SessionService.Instance.Phase != SessionPhase.Idle)
+                return;
+            m_Intro = IntroPlayer.TryPlay(m_IntroScreen, () => m_Intro = null);
+            if (m_Intro != null)
+                IntroPlayer.Seen = true; // before it plays: a PC that crashes on the film gets the menu next time
+            Refresh();
         }
 
         void OnDisable()
         {
             CloseCreator();
+            m_Intro?.Dispose();
+            m_Intro = null;
             m_HostButton.clicked -= OpenCreator;
             GetComponent<UIDocument>().rootVisualElement?.UnregisterCallback<NavigationCancelEvent>(OnNavigationCancel);
             if (m_ContinueButton != null)
@@ -136,6 +156,7 @@ namespace ProteinUnderground.UI
             m_LeaveButton.clicked -= OnLeaveClicked;
             if (m_SnitchButton != null) m_SnitchButton.clicked -= ToggleSnitching;
             if (m_ControlsButton != null) m_ControlsButton.clicked -= ShowControls;
+            if (m_WatchIntroButton != null) m_WatchIntroButton.clicked -= PlayIntro;
             if (m_PauseControlsButton != null) m_PauseControlsButton.clicked -= ShowControls;
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked -= HideControls;
 
@@ -150,6 +171,7 @@ namespace ProteinUnderground.UI
 
         void Update()
         {
+            m_Intro?.Tick();
             Refresh();
 
             // Re-capture the mouse after a click when playing (for example after alt-tabbing).
@@ -175,7 +197,8 @@ namespace ProteinUnderground.UI
             if (inSession && !m_Paused)
                 m_ShowingControls = false;
             SetVisible(m_ControlsPanel, m_ShowingControls);
-            SetVisible(m_MainMenu, !inSession && !m_ShowingControls && m_Creator == null);
+            SetVisible(m_IntroScreen, m_Intro != null);
+            SetVisible(m_MainMenu, !inSession && !m_ShowingControls && m_Creator == null && m_Intro == null);
             SetVisible(m_CreatorPanel, m_Creator != null);
             SetVisible(m_Hud, inSession);
             SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen &&
@@ -183,13 +206,15 @@ namespace ProteinUnderground.UI
             SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
             RefreshSnitching(inSession && m_Paused);
             RefreshContinue(idle && !inSession);
-            FocusForGamepad(m_Creator != null ? m_CreatorPanel
+            FocusForGamepad(m_Intro != null ? null
+                : m_Creator != null ? m_CreatorPanel
                 : m_ShowingControls ? m_ControlsPanel
                 : !inSession ? m_MainMenu
                 : m_Paused ? m_PauseMenu
                 : null);
             m_HostButton.SetEnabled(idle);
             m_JoinButton.SetEnabled(idle);
+            m_WatchIntroButton?.SetEnabled(idle);
             m_NameField.SetEnabled(idle);
             m_JoinCodeField.SetEnabled(idle);
             m_LeaveButton.SetEnabled(inSession);
@@ -310,6 +335,8 @@ namespace ProteinUnderground.UI
 
         void OnPausePerformed(InputAction.CallbackContext context)
         {
+            if (m_Intro != null)
+                return; // held down, it skips the film
             if (m_Creator != null)
             {
                 CloseCreator();

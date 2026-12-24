@@ -855,6 +855,17 @@ The Ministry TV on the square and the four billboards now show short films, with
 
 **Please tell us:** which film made you stop and watch? After an hour, were they still funny, or did you want them quieter or less often?
 
+## New: an intro film
+
+The first time you open the game, a film of about a minute and a half shows how the Burrows ended up under Minister Thyme. It plays once per PC. Hold **Space**, **Esc**, the left mouse button, or **A** or **Start** on a gamepad to skip it. To see it again, press **Watch intro** in the main menu. It follows the **Voices** slider.
+
+The Ministry's films also have a new voice: Minister Thyme, the same as in the intro, now reads all thirteen.
+
+![The intro film](images/intro-playing.png)
+![Watch intro in the main menu](images/intro-menu.png)
+
+**Please tell us:** did you watch it to the end? Was it clear who cheated, and what happened to the town afterwards?
+
 ## Questions for playtesters
 
 Answer as many as you like. Short answers are fine.
