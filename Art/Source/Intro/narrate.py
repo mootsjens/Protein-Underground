@@ -5,7 +5,7 @@ import json, os, sys, wave, numpy as np
 from kokoro_onnx import Kokoro
 FPS=24; D=os.environ.get('KOKORO','kokoro'); K=Kokoro(D+'/kokoro-v1.0.onnx',D+'/voices-v1.0.bin')
 # who: (voice, language, playback speed: below 1 = deeper, a bigger person)
-WHO=dict(ron=(os.environ.get('RON','am_fenrir'),'en-us',.92),thyme=(os.environ.get('THYME','bm_fable'),'en-gb',1),river=('am_puck','en-us',1.04),tv=('bf_emma','en-gb',1))
+WHO=dict(ron=(os.environ.get('RON','am_michael'),'en-us',.92),thyme=(os.environ.get('THYME','bm_fable'),'en-gb',1),river=('am_puck','en-us',1.04),tv=('bf_emma','en-gb',1))
 # scene: (length, [(who, start, about how long, spoken, caption or None when it is the same)]). The film is cut to these times.
 SCENES={
  'town':(12,[('ron',1.6,2.64,'This was the Burrows. Best town in the world.',None),('ron',5.038,2.45,'We had two gyms. And four butchers.',None),('ron',8.584,1.5,'And no working doors.',None)]),
