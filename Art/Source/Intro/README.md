@@ -2,7 +2,7 @@
 
 A 99-second drawn version of the intro, made to judge the story, jokes and timing. The game does not play it yet.
 
-- `narrate.py`: the script. Every line, its voice and its timing. Needs `flite`.
+- `narrate.py`: the script. Every line, its voice and its timing. Needs `kokoro-onnx` and its model files (see the top of the script).
 - `mix.py`: music and effects, all synthesised.
 - `scenes.js`: the pictures, one function per scene. Reuses the helpers and Minister Thyme in `../Propaganda/draw.js`.
 - `storyboard.jpg`: stills with their times, for filming it in 3D.

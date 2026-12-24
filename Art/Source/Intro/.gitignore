@@ -1,4 +1,5 @@
 voice/
 seg/
 out/
+kokoro/
 *.wav
