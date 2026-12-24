@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using ProteinUnderground.Law;
+using ProteinUnderground.Player;
 using UnityEngine;
 
 namespace ProteinUnderground.Tests
@@ -37,9 +38,10 @@ namespace ProteinUnderground.Tests
             if (seconds < 0) return false;
             var way = TackleRules.Aim(target, running, seconds, Vector3.forward);
             var officer = Vector3.zero;
+            var body = new Momentum { Velocity = running };
             for (float t = 0; t < TackleRules.Leap; t += frame)
             {
-                target += (t >= reaction ? dodge : running) * frame;
+                target += body.Step(t >= reaction ? dodge : running, 4.5f, true, frame);
                 float step = TackleRules.LeapSpeed * frame;
                 if (t >= TackleRules.Takeoff && TackleRules.Contact(target - officer, way, step)) return true;
                 officer += way * step;
@@ -57,7 +59,9 @@ namespace ProteinUnderground.Tests
             Assert.True(Caught(1.8f, Vector3.forward * 4.5f, Vector3.forward * 4.5f, 0), "walking straight away");
             Assert.False(Caught(far, Vector3.zero, walk, .2f), "sidestepped in time");
             Assert.False(Caught(far, Vector3.zero, -walk, .2f), "the other way works too");
+            Assert.False(Caught(far, Vector3.zero, walk, .25f), "just in time");
             Assert.True(Caught(far, Vector3.zero, walk, .35f), "too late");
+            Assert.False(Caught(far, Vector3.back * 4.5f, walk, .1f), "sidestepped while walking up to him");
         }
 
         [Test]

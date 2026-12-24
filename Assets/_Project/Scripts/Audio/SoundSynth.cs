@@ -9,7 +9,7 @@ namespace ProteinUnderground.Audio
     /// setup writes the results to .wav files, and Edit Mode tests check them. Deterministic: the same id
     /// always gives the same samples.
     /// </summary>
-    public static class SoundSynth
+    public static partial class SoundSynth
     {
         public const int SampleRate = 44100;
 
@@ -439,54 +439,67 @@ namespace ProteinUnderground.Audio
             // Groove, melody, chords, a breakdown without drums, the second melody, and a turnaround back to the start.
             var s = Buffer(MusicSeconds);
             var bass = Buffer(MusicSeconds);
-            const float beat = 60f / 96f, swing = 0.58f;
-            var rng = new Random(21);
+            Tune(s, s, bass);
+            for (var i = 0; i < s.Length; i++)
+                s[i] += bass[i];
+            return s;
+        }
 
-            // Roots in semitones from A, one per bar; major bars get a major third.
-            int[] roots = { 0, 0, 5, 0,   0, 0, 5, 7,   -4, -2, 0, 0,   5, 5, 0, 0,   0, 0, -4, -2,   5, 0, 7, 7 };
-            bool[] major = { false, false, false, false,   false, false, false, true,   true, true, false, false,
-                             false, false, false, false,   false, false, true, true,   false, false, true, true };
+        const float k_Beat = 60f / 96f, k_Swing = 0.58f;
+
+        // Roots in semitones from A, one per bar; major bars get a major third.
+        static readonly int[] s_Roots = { 0, 0, 5, 0,   0, 0, 5, 7,   -4, -2, 0, 0,   5, 5, 0, 0,   0, 0, -4, -2,   5, 0, 7, 7 };
+        static readonly bool[] s_Major = { false, false, false, false,   false, false, false, true,   true, true, false, false,
+                                         false, false, false, false,   false, false, true, true,   false, false, true, true };
+
+        // A root in the bass octave: E2 (82 Hz) to D3 (147 Hz).
+        static int Low(int fromA) => (fromA > 5 ? fromA - 12 : fromA) - 24;
+
+        /// <summary>The tune in three parts, so <see cref="ReactiveMusic"/> can fade them. MusicLoop is their sum.</summary>
+        static void Tune(float[] drums, float[] s, float[] bass)
+        {
+            var rng = new Random(21);
             // Bass, per beat: the root and its fifth only, so it never argues with the chords or the melody.
             int[] walk = { 0, 0, 7, 0 }, walkBack = { 0, 7, 0, 7 };
 
-            for (var bar = 0; bar < roots.Length; bar++)
+            for (var bar = 0; bar < s_Roots.Length; bar++)
             {
                 var section = bar / 4;
                 var breakdown = section == 3;
                 var fill = bar % 4 == 3;
                 for (var b = 0; b < 4; b++)
                 {
-                    var t0 = (bar * 4 + b) * beat;
-                    var off = t0 + swing * beat;
+                    var t0 = (bar * 4 + b) * k_Beat;
+                    var off = t0 + k_Swing * k_Beat;
                     if (!breakdown)
                     {
                         if (b % 2 == 0 || fill)
-                            AddKick(s, t0, b == 0 ? 0.85f : 0.6f);
-                        AddHat(s, off, 0.16f, rng);
+                            AddKick(drums, t0, b == 0 ? 0.85f : 0.6f);
+                        AddHat(drums, off, 0.16f, rng);
                         if (b % 2 == 1)
-                            AddHat(s, t0, 0.22f, rng);
+                            AddHat(drums, t0, 0.22f, rng);
                     }
                     if (b % 2 == 1)
-                        AddTone(s, t0, 0.03f, 1500f, breakdown ? 0.07f : 0.11f, Wave.Sine, 0.02f);
+                        AddTone(drums, t0, 0.03f, 1500f, breakdown ? 0.07f : 0.11f, Wave.Sine, 0.02f);
 
                     // Bass: one round plucked note per beat and a soft pickup into the next bar; long notes in the breakdown.
-                    var root = Low(roots[bar]);
+                    var root = Low(s_Roots[bar]);
                     if (breakdown)
                     {
                         if (b % 2 == 0)
-                            AddBass(bass, t0, beat * 1.9f, Note(root + (b == 0 ? 0 : 7)), 0.42f, 1.2f);
+                            AddBass(bass, t0, k_Beat * 1.9f, Note(root + (b == 0 ? 0 : 7)), 0.42f, 1.2f);
                     }
                     else
                     {
-                        AddBass(bass, t0, beat * (b == 3 ? swing : 0.95f), Note(root + (fill ? walkBack : walk)[b]), b == 0 ? 0.5f : 0.42f, 3.2f);
+                        AddBass(bass, t0, k_Beat * (b == 3 ? k_Swing : 0.95f), Note(root + (fill ? walkBack : walk)[b]), b == 0 ? 0.5f : 0.42f, 3.2f);
                         if (b == 3)
-                            AddBass(bass, off, beat * (1f - swing) * 0.95f, Note(root), 0.28f, 3.2f);
+                            AddBass(bass, off, k_Beat * (1f - k_Swing) * 0.95f, Note(root), 0.28f, 3.2f);
                     }
 
                     // Short chords off the beat, from the third section on.
                     if (section >= 2 && b % 2 == 1)
-                        foreach (var n in new[] { 0, major[bar] ? 4 : 3, 7 })
-                            AddTone(s, off, breakdown ? 0.3f : 0.14f, Note(Low(roots[bar]) + 24 + n), 0.04f, Wave.Triangle, 0.1f);
+                        foreach (var n in new[] { 0, s_Major[bar] ? 4 : 3, 7 })
+                            AddTone(s, off, breakdown ? 0.3f : 0.14f, Note(Low(s_Roots[bar]) + 24 + n), 0.04f, Wave.Triangle, 0.1f);
                 }
             }
             // The melodies: beat within the section, semitones from A4, length in beats.
@@ -500,12 +513,6 @@ namespace ProteinUnderground.Audio
             AddMelody(s, sparse, 48, 0.1f, true);
             AddMelody(s, second, 64, 0.11f, false);
             AddMelody(s, home, 80, 0.11f, false);
-            for (var i = 0; i < s.Length; i++)
-                s[i] += bass[i];
-            return s;
-
-            // A root in the bass octave: E2 (82 Hz) to D3 (147 Hz).
-            static int Low(int fromA) => (fromA > 5 ? fromA - 12 : fromA) - 24;
 
             // An upright-ish pluck: a sine that dies away, with two quiet overtones that die sooner and let small speakers follow it.
             static void AddBass(float[] s, float start, float length, float hz, float amp, float decay)
@@ -523,7 +530,7 @@ namespace ProteinUnderground.Audio
             {
                 for (var k = 0; k < notes.GetLength(0); k++)
                 {
-                    float at = (startBeat + notes[k, 0]) * beat, length = notes[k, 2] * beat, hz = Note((int)notes[k, 1]);
+                    float at = (startBeat + notes[k, 0]) * k_Beat, length = notes[k, 2] * k_Beat, hz = Note((int)notes[k, 1]);
                     if (bells)
                         AddBell(s, at, length, hz, amp * 1.4f);
                     else

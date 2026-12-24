@@ -84,12 +84,21 @@ namespace ProteinUnderground.World
             audience = source;
             reply = pose;
             replyUntil = Time.time + ReplyDuration;
-            if (host && TryGetComponent<NavMeshAgent>(out var agent) &&
-                agent.isActiveAndEnabled && agent.isOnNavMesh && !agent.isStopped)
-            {
-                pausedAgent = agent;
-                agent.isStopped = true;
-            }
+            if (host) StandStill();
+        }
+
+        void StandStill()
+        {
+            if (!TryGetComponent<NavMeshAgent>(out var agent) || !agent.isActiveAndEnabled || !agent.isOnNavMesh || agent.isStopped) return;
+            pausedAgent = agent;
+            agent.isStopped = true;
+        }
+
+        void WalkOn()
+        {
+            if (pausedAgent && pausedAgent.isActiveAndEnabled && pausedAgent.isOnNavMesh)
+                pausedAgent.isStopped = false;
+            pausedAgent = null;
         }
 
         void UpdateReply()
@@ -108,10 +117,8 @@ namespace ProteinUnderground.World
         void FinishReply()
         {
             if (!replying) return;
-            if (pausedAgent && pausedAgent.isActiveAndEnabled && pausedAgent.isOnNavMesh)
-                pausedAgent.isStopped = false;
+            WalkOn();
             replying = false;
-            pausedAgent = null;
             audience = null;
             reply = FlexPose.Relaxed;
             if (!rig) return;

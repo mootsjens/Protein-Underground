@@ -146,6 +146,9 @@ namespace ProteinUnderground.UI
                 if (GUILayout.Button("Next deal reaction"))
                     sales.ServerTestReaction();
             }
+            var progress = Progress.ProgressDirector.Instance;
+            if (progress != null && progress.IsSpawned && progress.IsServer && GUILayout.Button("Rank-up moment (close this menu)"))
+                progress.ServerTestRankUp();
             var law = Law.HeatDirector.Instance;
             if (law != null && law.IsSpawned && law.IsServer)
             {

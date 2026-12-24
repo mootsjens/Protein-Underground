@@ -100,6 +100,23 @@ namespace ProteinUnderground.UI
                     ShowVolume(value,e.newValue);
                 });
             }
+            BindSetting(root, "mouseSensitivity", FirstPersonController.MouseSensitivity,
+                v => FirstPersonController.MouseSensitivity = v, v => $"{v:0.00}x");
+            BindSetting(root, "fieldOfView", FirstPersonController.FieldOfView,
+                v => FirstPersonController.FieldOfView = v, v => $"{Mathf.RoundToInt(v)}\u00b0");
+            var rumble = root.Q<Slider>("rumble");
+            if (rumble != null)
+            {
+                var value = root.Q<Label>("rumbleValue");
+                rumble.SetValueWithoutNotify(Rumble.Strength);
+                ShowVolume(value, rumble.value);
+                rumble.RegisterValueChangedCallback(e =>
+                {
+                    Rumble.Strength = e.newValue;
+                    ShowVolume(value, e.newValue);
+                    Rumble.Play(RumbleKind.Shrug); // so they can feel what they picked
+                });
+            }
             root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
 
             m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
@@ -201,7 +218,7 @@ namespace ProteinUnderground.UI
             SetVisible(m_MainMenu, !inSession && !m_ShowingControls && m_Creator == null && m_Intro == null);
             SetVisible(m_CreatorPanel, m_Creator != null);
             SetVisible(m_Hud, inSession);
-            SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen &&
+            SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen && !Player.FirstPersonController.OnFilm &&
                 !(Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
             RefreshSnitching(inSession && m_Paused);
@@ -393,6 +410,23 @@ namespace ProteinUnderground.UI
                     ShowVolume(value, e.newValue);
                 });
             }
+        }
+
+        static void BindSetting(VisualElement root, string name, float current, System.Action<float> set, System.Func<float, string> show)
+        {
+            var slider = root.Q<Slider>(name);
+            var label = root.Q<Label>(name + "Value");
+            if (slider == null)
+                return;
+            slider.SetValueWithoutNotify(current);
+            if (label != null)
+                label.text = show(current);
+            slider.RegisterValueChangedCallback(e =>
+            {
+                set(e.newValue);
+                if (label != null)
+                    label.text = show(e.newValue);
+            });
         }
 
         static void ShowVolume(Label label, float value)

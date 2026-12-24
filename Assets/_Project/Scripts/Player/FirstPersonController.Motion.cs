@@ -18,6 +18,40 @@ namespace ProteinUnderground.Player
             }
         }
 
+        const string SensitivityKey = "ProteinUnderground.MouseSensitivity", ViewKey = "ProteinUnderground.FieldOfView";
+        public const float MinSensitivity = .2f, MaxSensitivity = 3, MinView = 60, MaxView = 95, DefaultView = 70;
+        // How much wider the view gets at a normal sprint. Stronger or angrier players run faster and see a little more of it.
+        const float SprintView = 8, MostSprintView = 11;
+        static float? sensitivitySetting, viewSetting;
+
+        /// <summary>Times the normal mouse speed.</summary>
+        public static float MouseSensitivity
+        {
+            get => sensitivitySetting ??= Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey,1),MinSensitivity,MaxSensitivity);
+            set
+            {
+                sensitivitySetting = Mathf.Clamp(value,MinSensitivity,MaxSensitivity);
+                PlayerPrefs.SetFloat(SensitivityKey,sensitivitySetting.Value);
+            }
+        }
+
+        /// <summary>The player's own choice, in degrees from top to bottom.</summary>
+        public static float FieldOfView
+        {
+            get => viewSetting ??= Mathf.Clamp(PlayerPrefs.GetFloat(ViewKey,DefaultView),MinView,MaxView);
+            set
+            {
+                viewSetting = Mathf.Clamp(value,MinView,MaxView);
+                PlayerPrefs.SetFloat(ViewKey,viewSetting.Value);
+            }
+        }
+
+        /// <summary>Degrees to add to the view for the speed above a walk that they really have, so not against a wall.</summary>
+        internal float SpeedView => SpeedViewAt(m_Momentum.Velocity.magnitude,m_WalkSpeed,m_SprintSpeed);
+
+        public static float SpeedViewAt(float speed, float walk, float sprint) =>
+            Mathf.Clamp(SprintView*(speed-walk)/(sprint-walk),0,MostSprintView);
+
         DayNightLighting motionSky;
         bool strideReady, rightSupport, leftGround;
         float airTime, impact, settle, exertion, nextBreath, lastFoot, flight;
@@ -117,6 +151,7 @@ namespace ProteinUnderground.Player
             {
                 audio.Motion(surface,gain,pitch,source);
                 if (landing>0) audio.Motion(MotionSound.Landing,.62f*landing,pitch,source);
+                if (IsOwner && landing>.55f) Rumble.Play(RumbleKind.Landing,landing);
                 if (IsOwner) audio.Motion(MotionSound.Cloth,gain*.19f,.92f+.21f*pace);
             }
             if (!motionSky) motionSky = FindAnyObjectByType<DayNightLighting>();

@@ -108,7 +108,7 @@ namespace ProteinUnderground.World
                 }
             }
             if (!free || partner || Time.time >= lookUntil) rig.Glance = null;
-            rig.Umbrella = (free || Reacting && mood != DealMood.Flex) && !officer && !bench && !sheltered && !member && Raining;
+            rig.Umbrella = (free || Reacting && mood is not (DealMood.Flex or DealMood.Clap or DealMood.Gawp)) && !officer && !bench && !sheltered && !member && Raining;
         }
     }
 }

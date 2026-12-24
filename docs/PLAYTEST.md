@@ -54,9 +54,17 @@ The full list is under **Controls** in the main menu and the pause menu. The ess
 
 With a gamepad you can use every menu, the phone, the shop and the summary: the d-pad or left stick moves between buttons, A presses, B backs out (out of a conversation first, then out of the phone), and d-pad left/right moves a volume slider.
 
+## Movement, camera and mouse
+
+- Sprinting takes half a second to reach full speed, and you take a step or two to stop. First steps, turns and sidesteps stay quick, so you can still dodge a tackle.
+- The view gets a little wider while you sprint.
+- The pause menu has sliders for **Field of view** (60 to 95 degrees, measured top to bottom) and **Mouse speed** (0.2 to 3 times normal). They work straight away and are saved on your PC.
+
+**Please try:** dodging an officer's leap, and stopping next to a door or a customer. Does it feel heavy in a good way, or sluggish?
+
 ## Sound
 
-The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
 ## Autosave
 
@@ -100,6 +108,8 @@ Townspeople no longer wander at random. Every citizen has a timetable and keeps 
 **Mumbling voices:** everyone who gets a speech bubble now mumbles along in gibberish, in the rhythm of the line. Big people sound deep and slow, the vegans who always snitch sound thin and hurried, and customers get deeper as your protein makes them grow. The **Voices** slider sets how loud it is.
 
 **Customers react to a deal:** after a sale the buyer sniffs the goods, flexes, hides them inside their jacket or looks around for witnesses. With an officer nearby nobody flexes. Late or poor goods get a shake of the head, and somebody who says no waves you off. It's only for show: prices, loyalty and heat are the same as before.
+
+**Rank-ups are a moment:** when the crew goes up a rank, everybody flexes. The camera shows you from outside while people nearby clap or stare, and the true believers beg you to cover yourself. With an officer nearby nobody dares to clap. It waits until you stand still and nobody is chasing you, and walking off ends it straight away. Press F9 and choose **Rank-up moment**, then close the menu to see it again.
 
 To test in a development build, press F9 and choose **Street chatter** or **...about muscle**. Press the second one again to see the next size. **Next deal reaction** has somebody act out each reaction in turn.
 
@@ -342,6 +352,15 @@ Saves are version 28. Older saves still load.
 - In Unity Play Mode, select DayNightLighting, enable Preview and change Preview Weather and Preview Hour. Turn Preview off to return to the shared clock. The phone always reports the game forecast.
 - In co-op, compare conditions and the phone forecast after joining in the middle of a shower. Save and continue to check the same time and weather.
 
+## Music that follows the action
+
+- **Day and night.** By day you hear the usual tune. Around sunset it changes to finger snaps, plucked notes and a lonely vibraphone, and back again after sunrise. To hear it quickly: **F9**, then **Skip to curfew**.
+- **Drums mean trouble.** Soft drums start when an officer near you gets suspicious. In a chase the tune gives way to drums and strings, and the closer he gets the louder and busier they are. They ease off when he loses sight of you.
+- **Hiding.** In a bin, on a yoga mat or under water only a heartbeat is left. It beats twice as fast while an officer is close.
+- **Getting away.** Lose them, or make it home, and you hear a short victory tune. Then the music starts from the top. No victory tune if you're searched or arrested, or if the chase lasted less than two seconds.
+- An undercover officer gives himself away by his clues, never by the music. The drums start when the moustache comes off.
+- In co-op everyone hears their own chase. The Music slider controls all of it.
+
 ## Neighbourhood audio
 
 - In the pause menu, turn Music down and listen near Willow Green and Edda's farm. Listen for occasional birds in daylight and crickets after dark. Step inside the farmhouse and back out to check the fade.
@@ -353,6 +372,7 @@ Saves are version 28. Older saves still load.
 - Walk, sprint and look down. Check the arm swing, shirt, trousers and shoes. Compare a starter character with a muscular one and try long sleeves.
 - Use the wheel to cycle occupied backpack slots and empty hands. Keys 1–9 toggle slots and 0 clears the selection. The highlight controls the held visual only. F still uses the game's automatic food selection.
 - Hold C and release over a wave, middle finger or flex. The item should disappear, the gesture should play in first person and the item should return without moving the camera.
+- Eat with F or D-pad up. Eggs, bars and powder crunch as they reach your mouth, milk, shakes and vials go down with a gulp, and a controller gives a light tap for every bite. It should stay pleasant when you eat ten in a row.
 - Complete a handover. Check that the product goes out before cash comes back. A rejected sale should never show payment.
 - Look down with empty hands and compare the relaxed arms with the garage mirror. Looking forward should leave the view clear, including during a standing search or ordinary interaction.
 - Select an item in front of the mirror. Only the carrying arm should rise. Check that another player sees the same item, including the outer packaging of disguised items. Press 0 and check that both hands return to the sides.
@@ -368,6 +388,8 @@ Get a patrolling officer's attention with the middle finger emote, a witnessed s
 - Officers don't stop to wind up. From about 3.5 metres they leap at a full run, and **DODGE!** appears as they take off. Step sideways within about a quarter of a second and they fly past, land on their stomach and need 1.65 seconds to get up. They can't steer in the air, but they do aim a little ahead of someone who is already moving. Other officers can still pursue you. If they fly into a wall they bounce off it instead of sliding. After getting up, an officer waits half a second before leaping again.
 - Let a tackle connect. Strength gives you a chance to shrug it off, up to 75% at maximum regular strength. Otherwise you fall and the normal search and contraband rules apply. In co-op, check that only the pursued player's HUD shows the warning. A player who joined should have as much time to sidestep as the host.
 - Look at a tackled player from outside, scrawny and at full muscle, on the road and next to a kerb. The body should lie on the ground, without floating or sinking in: on the back when hit from the front, on the stomach when hit from behind, and clear of a wall behind them. In first person you should see the officer climb off you, without your own shirt filling the view.
+
+- Listen to a tackle: a dull blow when he hits you, and a heavier thud about a third of a second later when you hit the road. A controller shakes on both. A shove sounds softer, and a tackle you shrug off is one blow without the thud.
 
 ![An officer leaping at a player](images/tackle-leap.png)
 ![The player on their back, the officer getting up](images/tackle-down.png)
