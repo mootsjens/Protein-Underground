@@ -201,7 +201,7 @@ namespace ProteinUnderground.UI
             SetVisible(m_MainMenu, !inSession && !m_ShowingControls && m_Creator == null && m_Intro == null);
             SetVisible(m_CreatorPanel, m_Creator != null);
             SetVisible(m_Hud, inSession);
-            SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen &&
+            SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen && !Player.FirstPersonController.OnFilm &&
                 !(Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
             RefreshSnitching(inSession && m_Paused);

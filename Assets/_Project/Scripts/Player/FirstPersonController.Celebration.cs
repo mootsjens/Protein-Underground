@@ -18,6 +18,8 @@ namespace ProteinUnderground.Player
         /// <summary>A rank-up moment is still to come.</summary>
         internal bool MomentWaiting => Time.time < m_MomentUntil;
         internal bool Celebrating => Emoting && emoteUntil == m_FilmUntil;
+        /// <summary>The local player is looking at themselves from outside.</summary>
+        internal static bool OnFilm => Local && Local.Celebrating && Time.time - Local.m_FilmFrom >= CelebrationRules.FrontAt;
 
         internal void AwaitMoment()
         {
@@ -82,7 +84,8 @@ namespace ProteinUnderground.Player
             // Creep in a little and drift round.
             float along = shot == 1 ? Mathf.InverseLerp(CelebrationRules.FrontAt,CelebrationRules.CrowdAt,t)
                 : Mathf.InverseLerp(CelebrationRules.CrowdAt,CelebrationRules.Seconds,t);
-            WatchSet(m_ShotPivot + Quaternion.Euler(0,Mathf.Lerp(-3,3,along),0)*m_ShotArm*Mathf.Lerp(1,.88f,along),m_ShotPivot);
+            WatchSet(m_ShotPivot + Quaternion.Euler(0,Mathf.Lerp(-3,3,along),0)*m_ShotArm*Mathf.Lerp(1,.88f,along),
+                m_ShotPivot + Vector3.up*(shot == 2 ? CelebrationRules.BannerRoom : 0));
         }
 
         /// <summary>Tries the directions round the player, counted in degrees from their nose, and keeps the best one with room for a camera.</summary>

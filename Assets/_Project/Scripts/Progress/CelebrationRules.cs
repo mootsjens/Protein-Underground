@@ -17,6 +17,9 @@ namespace ProteinUnderground.Progress
         /// <summary>Any closer and the picture is all shirt.</summary>
         public const float NearestCamera = 1.4f;
 
+        /// <summary>Aim this far above the player for the crowd shot, or the banner covers the faces behind them.</summary>
+        public const float BannerRoom = .55f;
+
         /// <summary>True believers are appalled. With an officer about, nobody dares to clap.</summary>
         public static DealMood Reaction(bool believer, bool officerNear, float roll) =>
             believer ? DealMood.Appalled : officerNear || roll > .68f ? DealMood.Gawp : DealMood.Clap;
