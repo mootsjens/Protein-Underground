@@ -861,6 +861,9 @@ The first time you open the game, a film of about a minute and a half shows how 
 
 The Ministry's films also have a new voice: Minister Thyme, the same as in the intro, now reads all thirteen.
 
+![The intro film](images/intro-playing.png)
+![Watch intro in the main menu](images/intro-menu.png)
+
 **Please tell us:** did you watch it to the end? Was it clear who cheated, and what happened to the town afterwards?
 
 ## Questions for playtesters
