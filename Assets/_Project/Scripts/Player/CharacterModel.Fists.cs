@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ProteinUnderground.Player
@@ -13,6 +14,7 @@ namespace ProteinUnderground.Player
         }
 
         static readonly Knuckles[] s_Knuckles = new Knuckles[2];
+        static Task<(Skin fist, Skin finger, Skin nail)> s_ModellingFists;
         // Where the middle finger bends: knuckle, middle joint and last joint.
         static readonly Vector3[] k_MiddleJoints = { new(.0085f,-.075f,-.002f), new(.0088f,-.119f,-.002f), new(.0086f,-.147f,-.0005f) };
         static readonly Vector3 k_MiddleTip = new(.0082f,-.167f,.002f);
@@ -25,12 +27,43 @@ namespace ProteinUnderground.Player
         enum HandShape : byte { Open, Fist, Rude }
         readonly HandShape[] m_Grip = new HandShape[2];
 
-        void PrepareFists()
+        // This is a few seconds of work for one core. Start while the menu is up, so nobody waits for it when they join.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void StartFists()
         {
+            if (s_Knuckles[1] is { } ready && ready.Fist || s_ModellingFists != null) return;
+            s_ModellingFists = Task.Run(() =>
+            {
+                var fist = Task.Run(() => HandSkin(ModelHand(false), null));
+                var finger = Task.Run(() => HandSkin(ModelHand(true), StraightFinger()));
+                return (fist.Result, finger.Result, NailSkin());
+            });
+        }
+
+        static void FinishFists()
+        {
+            if (s_Knuckles[1] is { } ready && ready.Fist) return;
+            StartFists();
+            var (fist, finger, nail) = s_ModellingFists.Result;
+            s_ModellingFists = null;
+            for (int i = 0; i < 2; i++)
+                s_Knuckles[i] = new Knuckles
+                {
+                    Fist = fist.ToMesh("Fist", i == 0), Nail = nail.ToMesh("Thumbnail", i == 0),
+                    Finger = i == 0 ? null : finger.ToMesh("Middle finger", false)
+                };
+        }
+
+        /// <summary>Unless somebody is already making a fist, only take them when they're done.</summary>
+        void PrepareFists(bool now)
+        {
+            if (m_Fists[1]) return;
+            if (!now && Application.isPlaying && s_ModellingFists is { IsCompleted: false }) return;
+            FinishFists();
             for (int i = 0; i < 2; i++)
             {
                 m_OpenHand[i] = new List<Renderer>(m_Hands[i].GetComponentsInChildren<Renderer>());
-                var shapes = s_Knuckles[i] is { } ready && ready.Fist ? ready : s_Knuckles[i] = ModelKnuckles(i * 2 - 1);
+                var shapes = s_Knuckles[i];
                 var fist = Pivot(m_Hands[i], "Fist", Vector3.zero);
                 Clad(fist.gameObject, shapes.Fist, m_HandColour);
                 Clad(Pivot(fist, "Thumbnail", Vector3.zero).gameObject, shapes.Nail, NailColour);
@@ -63,6 +96,7 @@ namespace ProteinUnderground.Player
         void SetGrip(int i, HandShape shape)
         {
             if (m_Grip[i] == shape) return;
+            PrepareFists(true);
             m_Grip[i] = shape;
             foreach (var part in m_OpenHand[i]) part.enabled = shape == HandShape.Open;
             m_Fists[i].SetActive(shape == HandShape.Fist);
@@ -80,15 +114,34 @@ namespace ProteinUnderground.Player
 
         // ------------------------------------------------------------------ modelling
 
-        static Knuckles ModelKnuckles(int side)
+        // Modelled for the right hand, and mirrored for the left.
+        sealed class Skin
         {
-            var result = new Knuckles
+            public Vector3[] Vertices, Normals;
+            public Vector2[] Shading;
+            public int[] Triangles;
+            public BoneWeight[] Weights;
+
+            public Mesh ToMesh(string label, bool mirrored)
             {
-                Fist = HandMesh(ModelHand(false), side, null),
-                Nail = NailMesh(side)
-            };
-            if (side > 0) result.Finger = HandMesh(ModelHand(true), side, StraightFinger());
-            return result;
+                var (vertices, normals, triangles) = (Vertices, Normals, Triangles);
+                if (mirrored)
+                {
+                    vertices = System.Array.ConvertAll(vertices, v => new Vector3(-v.x, v.y, v.z));
+                    normals = System.Array.ConvertAll(normals, v => new Vector3(-v.x, v.y, v.z));
+                    triangles = (int[])triangles.Clone();
+                    System.Array.Reverse(triangles);
+                }
+                var mesh = new Mesh { name = label, hideFlags = HideFlags.HideAndDontSave, vertices = vertices, normals = normals, uv = Shading, triangles = triangles };
+                if (Weights == null) return mesh;
+                mesh.boneWeights = Weights;
+                mesh.bindposes = new[]
+                {
+                    Matrix4x4.identity, Matrix4x4.Translate(-k_MiddleJoints[0]),
+                    Matrix4x4.Translate(-k_MiddleJoints[1]), Matrix4x4.Translate(-k_MiddleJoints[2])
+                };
+                return mesh;
+            }
         }
 
         static Sculpt FoldedFinger(float x, float knuckle, float size)
@@ -129,14 +182,16 @@ namespace ProteinUnderground.Player
                 float x = (1.5f - j) * .0172f;
                 hand.Limb(new(x * .45f,-.008f,0), new(x,-.071f + .0022f * Mathf.Abs(j - 1),-.004f), .0165f, .0128f, .008f);
             }
+            // Narrow smoothly down to the wrist instead of ending in a knob.
+            for (int side = -1; side <= 1; side += 2)
+                hand.Limb(new(.003f * side,.002f,0), new(.0185f * side,-.036f,.002f), .0145f, .015f, .010f);
             // The ball of the thumb and the heel of the hand, with the palm hollow between them.
             hand.Belly(new(.021f,-.031f,.013f), new(.0155f,.027f,.0165f), .010f, Quaternion.Euler(0, 0, 16))
                 .Belly(new(-.019f,-.031f,.009f), new(.0135f,.027f,.014f), .010f, Quaternion.Euler(0, 0, -7))
                 // Tendons of the wrist.
                 .Limb(new(.003f,-.004f,.0135f), new(.003f,-.014f,.0155f), .0042f, .004f, .006f)
                 .Limb(new(-.006f,-.004f,.0125f), new(-.005f,-.014f,.015f), .0038f, .0035f, .006f)
-                .Crease(new(-.02f,.0005f,.0205f), new(.02f,-.002f,.0205f), .0006f, .003f)
-                .Crease(new(-.02f,.0055f,.0205f), new(.02f,.0035f,.0205f), .0005f, .003f);
+                .Crease(new(-.014f,-.0098f,.0225f), new(.007f,-.0112f,.0225f), .0006f, .003f);
             for (int j = 0; j < 4; j++)
             {
                 if (rude && j == 1) continue;
@@ -153,20 +208,15 @@ namespace ProteinUnderground.Player
             return hand.Join(thumb, .0035f);
         }
 
-        // Points are modelled for the right hand and mirrored for the left.
-        static Mesh HandMesh(Sculpt hand, int side, Sculpt middle)
+        static Skin HandSkin(Sculpt hand, Sculpt middle)
         {
-            var vertices = new List<Vector3>();
-            var triangles = new List<int>();
-            hand.Wrap(new(-.05f,middle != null ? -.186f : -.1f,-.03f), new(.058f,.036f,.076f), .0017f, vertices, triangles);
-            var mesh = new Mesh { name = middle != null ? "Middle finger" : "Fist", hideFlags = HideFlags.HideAndDontSave };
-            Finish(mesh, hand, vertices, triangles, side);
-            if (middle == null) return mesh;
+            var skin = Wrapped(hand, new(-.05f,middle != null ? -.186f : -.1f,-.03f), new(.058f,.036f,.076f), .0017f);
+            if (middle == null) return skin;
 
-            var weights = new BoneWeight[vertices.Count];
+            var weights = skin.Weights = new BoneWeight[skin.Vertices.Length];
             for (int i = 0; i < weights.Length; i++)
             {
-                var p = vertices[i];
+                var p = skin.Vertices[i];
                 // How far along the finger, counted in joints.
                 float along = middle.Distance(p) > .0035f || p.y > k_MiddleJoints[0].y + .004f ? 0
                     : Mathf.InverseLerp(k_MiddleJoints[0].y + .004f, k_MiddleJoints[0].y - .008f, p.y)
@@ -175,51 +225,31 @@ namespace ProteinUnderground.Player
                 int bone = Mathf.Min(2, Mathf.FloorToInt(along));
                 weights[i] = new BoneWeight { boneIndex0 = bone, weight0 = 1 - (along - bone), boneIndex1 = bone + 1, weight1 = along - bone };
             }
-            mesh.boneWeights = weights;
-            mesh.bindposes = new[]
-            {
-                Matrix4x4.identity, Matrix4x4.Translate(-k_MiddleJoints[0]),
-                Matrix4x4.Translate(-k_MiddleJoints[1]), Matrix4x4.Translate(-k_MiddleJoints[2])
-            };
-            return mesh;
+            return skin;
         }
 
-        static void Finish(Mesh mesh, Sculpt body, List<Vector3> vertices, List<int> triangles, int side)
+        static Skin Wrapped(Sculpt body, Vector3 min, Vector3 max, float cell)
         {
-            var normals = new Vector3[vertices.Count];
-            var shade = new Vector2[vertices.Count];
-            for (int i = 0; i < normals.Length; i++)
+            var points = new List<Vector3>();
+            var triangles = new List<int>();
+            body.Wrap(min, max, cell, points, triangles);
+            var vertices = points.ToArray();
+            var normals = new Vector3[vertices.Length];
+            var shade = new Vector2[vertices.Length];
+            Parallel.For(0, normals.Length, i =>
             {
                 normals[i] = body.Normal(vertices[i]);
                 shade[i] = Sculpt.Shade(body.Openness(vertices[i], normals[i], .009f), Sculpt.Paint.Skin);
-            }
-            if (side < 0)
-            {
-                for (int i = 0; i < normals.Length; i++)
-                {
-                    vertices[i] = Vector3.Scale(vertices[i], new Vector3(-1,1,1));
-                    normals[i].x *= -1;
-                }
-                triangles.Reverse();
-            }
-            mesh.SetVertices(vertices);
-            mesh.SetTriangles(triangles, 0);
-            mesh.normals = normals;
-            mesh.uv = shade;
-            mesh.RecalculateBounds();
+            });
+            return new Skin { Vertices = vertices, Normals = normals, Shading = shade, Triangles = triangles.ToArray() };
         }
 
-        static Mesh NailMesh(int side)
+        static Skin NailSkin()
         {
             var turn = Quaternion.Euler(-13, 4, 8);
             var nail = new Sculpt().Belly(Vector3.Lerp(k_ThumbJoint, k_ThumbTip, .84f) + new Vector3(0,-.0022f,.0082f),
                 new(.0072f,.0058f,.0021f), 0, turn);
-            var vertices = new List<Vector3>();
-            var triangles = new List<int>();
-            nail.Wrap(new(-.014f,-.07f,.055f), new(.016f,-.044f,.074f), .0011f, vertices, triangles);
-            var mesh = new Mesh { name = "Thumbnail", hideFlags = HideFlags.HideAndDontSave };
-            Finish(mesh, nail, vertices, triangles, side);
-            return mesh;
+            return Wrapped(nail, new(-.014f,-.07f,.055f), new(.016f,-.044f,.074f), .0011f);
         }
     }
 }

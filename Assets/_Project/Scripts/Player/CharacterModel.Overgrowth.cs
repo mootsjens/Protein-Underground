@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ProteinUnderground.Player
@@ -8,27 +9,29 @@ namespace ProteinUnderground.Player
     // Everybody shares the same few meshes. Only the weights differ: how far they've grown, how juiced and how flexed they are.
     public sealed partial class CharacterModel
     {
-        const float SculptFrom = .5f;
+        const float SculptFrom = .5f, PrepareFrom = .3f;
         const int FlexShape = 0, OvergrowthShape = 1, GrowShape = 2;
         static readonly Dictionary<string, Mesh> s_SculptedMeshes = new();
+        static readonly Dictionary<string, Task<Muscled>> s_Sculpting = new();
+        bool m_AwaitingSculpt;
 
         bool Sculpted => m_Physique - m_Thinness >= SculptFrom;
 
         /// <summary>Swap <paramref name="simple"/> for a sculpted version once this character is strong enough.</summary>
-        void RegisterSculpt(Renderer simple, string label, Color colour, Transform[] bones, Func<Mesh> build, Action<SkinnedMeshRenderer> changed = null)
+        void RegisterSculpt(Renderer simple, string label, Color colour, Transform[] bones, Func<Muscled> build, Action<SkinnedMeshRenderer> changed = null)
         {
             SkinnedMeshRenderer detail = null;
             bool firstPerson = m_ConstructingBody;
             m_Growth.Add(_ =>
             {
-                if (Sculpted && !detail)
+                if (!detail && m_Physique - m_Thinness >= PrepareFrom && !FindSculpt(label, build, out Mesh _)) m_AwaitingSculpt |= Sculpted;
+                if (Sculpted && !detail && FindSculpt(label, build, out var mesh))
                 {
                     var part = Pivot(simple.transform.parent, label, Vector3.zero);
                     part.gameObject.layer = simple.gameObject.layer;
                     detail = part.gameObject.AddComponent<SkinnedMeshRenderer>();
                     detail.rootBone = bones[0];
                     detail.bones = bones;
-                    if (!s_SculptedMeshes.TryGetValue(label, out var mesh) || !mesh) s_SculptedMeshes[label] = mesh = build();
                     detail.sharedMesh = mesh;
                     detail.localBounds = new Bounds(bones.Length > 1 ? bones[1].localPosition :
                         bones[0] == m_UpperBody ? Vector3.up * 1.12f : Vector3.zero, Vector3.one * .96f);
@@ -45,9 +48,35 @@ namespace ProteinUnderground.Player
                     simple.enabled = !Sculpted;
                     changed?.Invoke(Sculpted ? detail : null);
                 }
+                // The first definition is faint, so nobody turns into a statue the moment they reach Toned.
+                DeepenShade(detail, colour, Mathf.Lerp(.3f, 1, Mathf.InverseLerp(SculptFrom, .85f, m_Physique - m_Thinness)));
                 detail.SetBlendShapeWeight(GrowShape, 100 * Mathf.Clamp01(m_Physique - m_Thinness));
                 detail.SetBlendShapeWeight(OvergrowthShape, 100 * m_Overgrowth);
             });
+        }
+
+        // The modelling happens on another thread, from well before somebody is strong enough. If it isn't done in time they
+        // keep the simple shape a moment longer, because a pause would be more noticeable.
+        static bool FindSculpt(string label, Func<Muscled> build, out Mesh mesh)
+        {
+            if (s_SculptedMeshes.TryGetValue(label, out mesh) && mesh) return true;
+            if (!Application.isPlaying)
+            {
+                s_SculptedMeshes[label] = mesh = SculptMesh(build());
+                return true;
+            }
+            if (!s_Sculpting.TryGetValue(label, out var work)) s_Sculpting[label] = work = Task.Run(build);
+            if (!work.IsCompleted) return false;
+            s_Sculpting.Remove(label);
+            s_SculptedMeshes[label] = mesh = SculptMesh(work.Result);
+            return true;
+        }
+
+        void FinishSculpting()
+        {
+            if (!m_AwaitingSculpt) return;
+            m_AwaitingSculpt = false;
+            ApplyGrowth();
         }
 
         void SculptArm(int index, int side, Ring[] contour, bool sleeveless, Color? cloth)
@@ -55,7 +84,7 @@ namespace ProteinUnderground.Player
             float soft = cloth.HasValue ? HeavyCloth : 0;
             var simple = m_Biceps[index];
             RegisterSculpt(simple, $"Sculpted arm {side} {sleeveless} {m_ViewOnly} {cloth.HasValue}", cloth ?? m_Skin, simple.bones,
-                () => SculptMesh(contour, Muscles(side, 0, 0, soft), Muscles(side, 1, 0, soft), Muscles(side, 0, 1, soft),
+                () => ModelMuscles(contour, Muscles(side, 0, 0, soft), Muscles(side, 1, 0, soft), Muscles(side, 0, 1, soft),
                     Limb(side, sleeveless, cloth.HasValue)),
                 detail =>
                 {
@@ -77,7 +106,7 @@ namespace ProteinUnderground.Player
         {
             const float soft = .008f;
             RegisterSculpt(sleeve.GetComponent<Renderer>(), $"Sculpted sleeve {side}", m_SleeveColor, new[] { arm },
-                () => SculptMesh(contour, Muscles(side, 0, 0, soft), Muscles(side, 1, 0, soft), Muscles(side, 0, 1, soft),
+                () => ModelMuscles(contour, Muscles(side, 0, 0, soft), Muscles(side, 1, 0, soft), Muscles(side, 0, 1, soft),
                     new SculptPlan { Top = -.02f, Reach = .18f, Side = side, Skin = .005f, Cloth = true, Hem = .018f }),
                 detail => trim.enabled = !detail);
         }
@@ -85,7 +114,7 @@ namespace ProteinUnderground.Player
         void SculptShirt(Transform shirt, Color colour, List<Renderer> stripes, bool heavy)
         {
             RegisterSculpt(shirt.GetComponent<Renderer>(), $"Sculpted shirt {stripes.Count > 0} {heavy}", colour, new[] { m_UpperBody },
-                () => SculptMesh(Torso, TorsoMuscles(0, heavy), TorsoMuscles(1, heavy), null,
+                () => ModelMuscles(Torso, TorsoMuscles(0, heavy), TorsoMuscles(1, heavy), null,
                     new SculptPlan { Top = 1.25f, Reach = .36f, Side = 1, Skin = heavy ? .006f : .003f, Cloth = true, Collar = 1.325f, Striped = stripes.Count > 0 }),
                 detail => { foreach (var stripe in stripes) stripe.enabled = !detail; });
         }
@@ -133,7 +162,7 @@ namespace ProteinUnderground.Player
             return new Sculpt()
                 .Limb(At(0, -.03f, 0), elbow, .05f * bone, .036f * bone, 0)
                 .Limb(elbow, At(.012f, -.4f, .003f), .036f * bone, .033f * bone, .02f)
-                .Limb(At(.012f, -.4f, .003f), At(.022f, -.512f, .02f), .033f * bone, .0215f, .02f)
+                .Limb(At(.012f, -.4f, .003f), At(.022f, -.512f, .02f), .033f * bone, .0248f, .02f)
                 // Triceps: the long head behind and the lateral head outside, over one flat tendon.
                 .Belly(At(-.014f, -.135f, -.038f), Size(.040f, .098f, .040f), .014f + soft, Lean(4, 0, 0))
                 .Belly(At(.030f, -.128f, -.034f), Size(.034f, .078f, .038f), .009f + soft, Lean(4, 0, 6))
@@ -200,9 +229,9 @@ namespace ProteinUnderground.Player
         /// Every point of the simple shape finds the sculpted skin straight out from the middle of the limb, so thin and strong
         /// bodies are the same mesh and can grow into each other.
         /// </summary>
-        static Mesh SculptMesh(Ring[] contour, Sculpt strong, Sculpt juiced, Sculpt flexed, SculptPlan plan)
+        static Muscled ModelMuscles(Ring[] contour, Sculpt strong, Sculpt juiced, Sculpt flexed, SculptPlan plan)
         {
-            const int sides = 72;
+            const int sides = Muscled.Sides;
             var rows = new List<(int segment, float blend)>();
             for (int r = 0; r < contour.Length - 1; r++)
             {
@@ -218,8 +247,7 @@ namespace ProteinUnderground.Player
             var shade = new Vector2[count];
             var weights = new BoneWeight[count];
             var indices = new List<int>(count * 6);
-            var vessels = new List<Vessel>(VeinPaths.Length);
-            for (int r = 0; r < rows.Count; r++)
+            Parallel.For(0, rows.Count, r =>
             {
                 var (segment, t) = rows[r];
                 Ring a = contour[segment], b = contour[segment + 1];
@@ -231,6 +259,7 @@ namespace ProteinUnderground.Player
                 float collar = plan.Collar > 0 ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(plan.Collar, contour[^2].Height + contour[^2].Rise, full)) : 0;
                 float hem = plan.Hem > 0 ? Mathf.InverseLerp(plan.Hem, 0, y - contour[0].Height) : 0;
                 float skin = plan.Skin + .0022f * Mathf.Clamp01(hem * 4);
+                var vessels = new List<Vessel>(VeinPaths.Length);
                 if (plan.Veins) SampleVessels(-y, plan.Side, plan.Sleeveless, vessels);
                 for (int j = 0; j < sides; j++)
                 {
@@ -253,11 +282,13 @@ namespace ProteinUnderground.Player
                         over[i] = Vector3.Lerp(over[i], ring + .48f * (ring - thin[i]), collar);
                     }
                     weights[i] = new BoneWeight { boneIndex0 = 0, weight0 = 1 - lower, boneIndex1 = plan.Joint.HasValue ? 1 : 0, weight1 = lower };
-                    if (r == 0) continue;
-                    int next = r * sides + (j + 1) % sides;
-                    indices.Add(i - sides); indices.Add(i); indices.Add(next);
-                    indices.Add(i - sides); indices.Add(next); indices.Add(next - sides);
                 }
+            });
+            for (int i = sides; i < count; i++)
+            {
+                int next = i - i % sides + (i + 1) % sides;
+                indices.Add(i - sides); indices.Add(i); indices.Add(next);
+                indices.Add(i - sides); indices.Add(next); indices.Add(next - sides);
             }
             int top = count - sides;
             for (int i = 1; i < sides - 1; i++)
@@ -266,9 +297,26 @@ namespace ProteinUnderground.Player
                 indices.Add(top); indices.Add(top + i + 1); indices.Add(top + i);
             }
 
-            var mesh = new Mesh { name = "Sculpted muscles", hideFlags = HideFlags.HideAndDontSave, vertices = thin, triangles = indices.ToArray(),
-                uv = shade, boneWeights = weights };
-            mesh.bindposes = plan.Joint is { } hinge
+            return new Muscled { Thin = thin, Grown = grown, Over = over, Flex = flex, Shading = shade, Weights = weights, Triangles = indices.ToArray(), Joint = plan.Joint };
+        }
+
+        sealed class Muscled
+        {
+            public const int Sides = 72;
+            public Vector3[] Thin, Grown, Over, Flex;
+            public Vector2[] Shading;
+            public BoneWeight[] Weights;
+            public int[] Triangles;
+            public Vector3? Joint;
+        }
+
+        static Mesh SculptMesh(Muscled body)
+        {
+            var (thin, grown, over, flex) = (body.Thin, body.Grown, body.Over, body.Flex);
+            int count = thin.Length;
+            var mesh = new Mesh { name = "Sculpted muscles", hideFlags = HideFlags.HideAndDontSave, vertices = thin, triangles = body.Triangles,
+                uv = body.Shading, boneWeights = body.Weights };
+            mesh.bindposes = body.Joint is { } hinge
                 ? new[] { Matrix4x4.identity, Matrix4x4.Translate(-hinge) } : new[] { Matrix4x4.identity };
             Vector3[] NormalsOf(Vector3[] shape)
             {

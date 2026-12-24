@@ -36,7 +36,7 @@ namespace ProteinUnderground.Player
             view.m_HandColour = m_HandColour;
             view.m_Rig = view.m_UpperBody = root;
             for (int i = 0; i < 2; i++) view.BuildArm(i, 2*i-1, look[Feature.Clothes], m_ShirtColor);
-            view.PrepareFists();
+            view.PrepareFists(false);
             view.m_Prop = Pivot(root, "Held product", Vector3.zero).gameObject.AddComponent<HandProp>();
             view.gameObject.SetActive(false);
             ShowInMirror(false);
@@ -155,6 +155,7 @@ namespace ProteinUnderground.Player
             float Jab(float at) => Mathf.Sin(Mathf.PI*Mathf.InverseLerp(at,at+.2f,time));
             float jab = Jab(1.02f) + Jab(1.25f) + .8f*Jab(2.02f);
             float drift = Mathf.Sin(time*2.3f);
+            PrepareFists(true);
             RaiseMiddleFinger(up);
             wrist = Vector3.Lerp(new Vector3(.16f,-.36f,.22f),new Vector3(.104f,-.098f,.236f),rise)
                 + new Vector3(.003f*drift,-.022f*dip + .02f*punch + .014f*jab,.03f*punch + .012f*jab);
@@ -165,6 +166,7 @@ namespace ProteinUnderground.Player
         {
             SetPhysique(source.m_Physique);
             SetOvergrowth(source.m_Overgrowth);
+            FinishSculpting();
             float breath = Mathf.Sin(Time.time * 1.7f) * .004f;
             float swing = Mathf.Sin(source.m_Stride) * source.m_Swing;
             var pose = source.Pose;

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ProteinUnderground.Player
@@ -6,71 +8,112 @@ namespace ProteinUnderground.Player
     /// <summary>
     /// Bodies modelled as muscles instead of stacked rings: rounded solids that melt together where they touch.
     /// The skin is wherever <see cref="Distance"/> is zero, so the creases between two muscles come for free.
+    /// Nothing here touches the scene, so bodies can be modelled on other threads.
     /// </summary>
     public sealed class Sculpt
     {
         readonly struct Solid
         {
-            public readonly bool Round;
-            public readonly Vector3 A, B;
-            public readonly float Start, End, Blend;
-            public readonly Quaternion Turn;
+            readonly bool m_Round;
+            readonly Vector3 m_A, m_B;
+            readonly float m_Start, m_Slope;
+            // The turned axes of an ellipsoid, each divided by its radius.
+            readonly Vector3 m_X, m_Y, m_Z;
+            /// <summary>Everything lies within <see cref="Bound"/> of the middle.</summary>
+            public readonly Vector3 Middle;
+            public readonly float Bound, Blend;
 
             public Solid(Vector3 a, Vector3 b, float start, float end, float blend)
             {
-                (Round, A, B, Start, End, Blend, Turn) = (false, a, b - a, start, end, blend, Quaternion.identity);
+                (m_Round, m_A, m_Start, m_Slope, Blend) = (false, a, start, end - start, blend);
+                m_X = b - a;
+                m_B = m_X / Mathf.Max(1e-9f, m_X.sqrMagnitude);
+                m_Y = m_Z = default;
+                Middle = (a + b) * .5f;
+                Bound = m_X.magnitude * .5f + Mathf.Max(start, end);
             }
 
             public Solid(Vector3 centre, Vector3 radii, Quaternion turn, float blend)
             {
-                (Round, A, B, Start, End, Blend, Turn) = (true, centre, radii, 0, 0, blend, Quaternion.Inverse(turn));
+                (m_Round, m_A, m_B, m_Start, m_Slope, Blend) = (true, centre, new(1 / radii.x, 1 / radii.y, 1 / radii.z), 0, 0, blend);
+                (m_X, m_Y, m_Z) = (turn * Vector3.right * m_B.x, turn * Vector3.up * m_B.y, turn * Vector3.forward * m_B.z);
+                Middle = centre;
+                Bound = Mathf.Max(radii.x, Mathf.Max(radii.y, radii.z));
             }
 
             public float Distance(Vector3 p)
             {
-                p -= A;
-                if (!Round)
+                float px = p.x - m_A.x, py = p.y - m_A.y, pz = p.z - m_A.z;
+                if (!m_Round)
                 {
-                    float t = Mathf.Clamp01(Vector3.Dot(p, B) / Mathf.Max(1e-9f, B.sqrMagnitude));
-                    return (p - B * t).magnitude - Mathf.Lerp(Start, End, t);
+                    float t = Mathf.Clamp01(px * m_B.x + py * m_B.y + pz * m_B.z);
+                    px -= m_X.x * t; py -= m_X.y * t; pz -= m_X.z * t;
+                    return Mathf.Sqrt(px * px + py * py + pz * pz) - m_Start - m_Slope * t;
                 }
-                p = Turn * p;
-                var q = new Vector3(p.x / B.x, p.y / B.y, p.z / B.z);
-                float near = q.magnitude;
-                float slope = new Vector3(q.x / B.x, q.y / B.y, q.z / B.z).magnitude;
-                return slope < 1e-6f ? -Mathf.Min(B.x, Mathf.Min(B.y, B.z)) : near * (near - 1) / slope;
+                float x = px * m_X.x + py * m_X.y + pz * m_X.z, y = px * m_Y.x + py * m_Y.y + pz * m_Y.z, z = px * m_Z.x + py * m_Z.y + pz * m_Z.z;
+                float near = Mathf.Sqrt(x * x + y * y + z * z);
+                x *= m_B.x; y *= m_B.y; z *= m_B.z;
+                float slope = Mathf.Sqrt(x * x + y * y + z * z);
+                return slope < 1e-6f ? -1 / Mathf.Max(m_B.x, Mathf.Max(m_B.y, m_B.z)) : near * (near - 1) / slope;
             }
+
+            /// <summary>Too far away to change a distance of <paramref name="d"/>.</summary>
+            public bool Beyond(Vector3 p, float d) => Outside(p, Middle, d + 1.1f * Blend + Bound);
         }
 
-        readonly List<Solid> m_Solids = new();
-        readonly List<Solid> m_Creases = new();
+        static bool Outside(Vector3 p, Vector3 middle, float reach)
+        {
+            float x = p.x - middle.x, y = p.y - middle.y, z = p.z - middle.z;
+            return reach <= 0 || x * x + y * y + z * z > reach * reach;
+        }
+
+        Solid[] m_Solids = new Solid[8], m_Creases = new Solid[4];
+        int m_SolidCount, m_CreaseCount;
         readonly List<Sculpt> m_Parts = new();
         readonly List<float> m_PartBlend = new();
+        Vector3 m_Middle;
+        float m_Bound;
+
+        static void Add(ref Solid[] list, ref int count, in Solid solid)
+        {
+            if (count == list.Length) Array.Resize(ref list, 2 * count);
+            list[count++] = solid;
+        }
+
+        void Measure()
+        {
+            m_Middle = Vector3.zero;
+            for (int i = 0; i < m_SolidCount; i++) m_Middle += m_Solids[i].Middle / m_SolidCount;
+            m_Bound = 0;
+            for (int i = 0; i < m_SolidCount; i++)
+                m_Bound = Mathf.Max(m_Bound, (m_Solids[i].Middle - m_Middle).magnitude + m_Solids[i].Bound + m_Solids[i].Blend);
+        }
 
         /// <summary>A limb or tendon between two points.</summary>
         public Sculpt Limb(Vector3 a, Vector3 b, float start, float end, float blend)
         {
-            m_Solids.Add(new Solid(a, b, start, end, blend));
+            Add(ref m_Solids, ref m_SolidCount, new Solid(a, b, start, end, blend));
             return this;
         }
 
         /// <summary>A muscle belly. <paramref name="blend"/> is how softly it runs into the ones before it.</summary>
         public Sculpt Belly(Vector3 centre, Vector3 radii, float blend, Quaternion? turn = null)
         {
-            m_Solids.Add(new Solid(centre, radii, turn ?? Quaternion.identity, blend));
+            Add(ref m_Solids, ref m_SolidCount, new Solid(centre, radii, turn ?? Quaternion.identity, blend));
             return this;
         }
 
         /// <summary>Press a line into the finished surface.</summary>
         public Sculpt Crease(Vector3 a, Vector3 b, float radius, float blend = .002f)
         {
-            m_Creases.Add(new Solid(a, b, radius, radius, blend));
+            Add(ref m_Creases, ref m_CreaseCount, new Solid(a, b, radius, radius, blend));
             return this;
         }
 
         /// <summary>Something modelled on its own, such as a finger, that only just touches the rest.</summary>
         public Sculpt Join(Sculpt part, float blend)
         {
+            part.Measure();
             m_Parts.Add(part);
             m_PartBlend.Add(blend);
             return this;
@@ -85,10 +128,23 @@ namespace ProteinUnderground.Player
 
         public float Distance(Vector3 p)
         {
+            // Most muscles are nowhere near any given point, so look at their distance to it first.
             float d = 1;
-            foreach (var solid in m_Solids) d = Melt(d, solid.Distance(p), solid.Blend);
-            for (int i = 0; i < m_Parts.Count; i++) d = Melt(d, m_Parts[i].Distance(p), m_PartBlend[i]);
-            foreach (var crease in m_Creases) d = -Melt(-d, crease.Distance(p), crease.Blend);
+            for (int i = 0; i < m_SolidCount; i++)
+            {
+                ref readonly var solid = ref m_Solids[i];
+                if (!solid.Beyond(p, d)) d = Melt(d, solid.Distance(p), solid.Blend);
+            }
+            for (int i = 0; i < m_Parts.Count; i++)
+            {
+                var part = m_Parts[i];
+                if (!Outside(p, part.m_Middle, d + 1.1f * m_PartBlend[i] + part.m_Bound)) d = Melt(d, part.Distance(p), m_PartBlend[i]);
+            }
+            for (int i = 0; i < m_CreaseCount; i++)
+            {
+                ref readonly var crease = ref m_Creases[i];
+                if (!crease.Beyond(p, -d)) d = -Melt(-d, crease.Distance(p), crease.Blend);
+            }
             return d;
         }
 
@@ -140,19 +196,23 @@ namespace ProteinUnderground.Player
             // Most of the box is empty. Look at each block once and only fill in the ones near the skin.
             const int block = 6;
             float reach = block * cell * 1.05f;
-            for (int z = 0; z < nz; z += block)
-            for (int y = 0; y < ny; y += block)
-            for (int x = 0; x < nx; x += block)
+            Parallel.For(0, (nz + block - 1) / block, slab =>
             {
-                float middle = Distance(Point(x, y, z) + Vector3.one * ((block - 1) * .5f * cell));
-                bool near = Mathf.Abs(middle) < reach;
-                for (int k = z; k < Mathf.Min(z + block, nz); k++)
-                for (int j = y; j < Mathf.Min(y + block, ny); j++)
-                for (int i = x; i < Mathf.Min(x + block, nx); i++)
-                    field[At(i, j, k)] = near ? Distance(Point(i, j, k)) : middle;
-            }
+                int z = slab * block;
+                for (int y = 0; y < ny; y += block)
+                for (int x = 0; x < nx; x += block)
+                {
+                    float middle = Distance(Point(x, y, z) + Vector3.one * ((block - 1) * .5f * cell));
+                    bool near = Mathf.Abs(middle) < reach;
+                    for (int k = z; k < Mathf.Min(z + block, nz); k++)
+                    for (int j = y; j < Mathf.Min(y + block, ny); j++)
+                    for (int i = x; i < Mathf.Min(x + block, nx); i++)
+                        field[At(i, j, k)] = near ? Distance(Point(i, j, k)) : middle;
+                }
+            });
 
             var index = new int[field.Length];
+            var points = new List<Vector3>();
             for (int z = 0; z < nz - 1; z++)
             for (int y = 0; y < ny - 1; y++)
             for (int x = 0; x < nx - 1; x++)
@@ -162,11 +222,15 @@ namespace ProteinUnderground.Player
                     if (field[At(x + (c & 1), y + (c >> 1 & 1), z + (c >> 2))] < 0) inside++;
                 index[At(x, y, z)] = -1;
                 if (inside is 0 or 8) continue;
-                var p = Point(x, y, z) + Vector3.one * (.5f * cell);
-                for (int i = 0; i < 4; i++) p -= Normal(p) * Distance(p);
-                index[At(x, y, z)] = vertices.Count;
-                vertices.Add(p);
+                index[At(x, y, z)] = points.Count;
+                points.Add(Point(x, y, z) + Vector3.one * (.5f * cell));
             }
+            var skin = points.ToArray();
+            Parallel.For(0, skin.Length, v =>
+            {
+                for (int i = 0; i < 4; i++) skin[v] -= Normal(skin[v]) * Distance(skin[v]);
+            });
+            vertices.AddRange(skin);
 
             void Quad(int a, int b, int c, int d, bool flip)
             {

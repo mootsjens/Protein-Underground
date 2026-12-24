@@ -45,7 +45,8 @@ namespace ProteinUnderground.Player
         static readonly Color Ink = new Color(.082f, .07f, .10f);
         static readonly Color Cream = new Color(.98f, .94f, .79f);
         static readonly Color Denim = new Color(.16f, .23f, .32f);
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), BaseMap = Shader.PropertyToID("_BaseMap");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), BaseMap = Shader.PropertyToID("_BaseMap"),
+            BaseMapScale = Shader.PropertyToID("_BaseMap_ST");
 
         readonly List<Mesh> m_Meshes = new List<Mesh>();
         readonly List<(Renderer part, int arm)> m_FirstPersonParts = new();
@@ -198,9 +199,23 @@ namespace ProteinUnderground.Player
         // Sculpted parts carry their own shading: their texture coordinates say how deep in a crease they are.
         void Shade(Renderer renderer, Color color)
         {
+            PrepareShading(1);
+            Paint(renderer, color, m_Shaded);
+        }
+
+        /// <summary>How dark the creases are: 0 as if everything lay in the open, 1 as painted.</summary>
+        void DeepenShade(Renderer renderer, Color color, float depth)
+        {
+            PrepareShading(depth);
+            m_Shaded.SetColor(BaseColor, color);
+            renderer.SetPropertyBlock(m_Shaded);
+        }
+
+        void PrepareShading(float depth)
+        {
             m_Shaded ??= new MaterialPropertyBlock();
             m_Shaded.SetTexture(BaseMap, Sculpt.Shading);
-            Paint(renderer, color, m_Shaded);
+            m_Shaded.SetVector(BaseMapScale, new Vector4(depth, 1, .99f * (1 - depth), 0));
         }
 
         void Paint(Renderer renderer, Color color, MaterialPropertyBlock tint)
@@ -389,11 +404,15 @@ namespace ProteinUnderground.Player
             var stripes = new List<Renderer>();
             var ribbing = outfit == 3 ? Denim : shirt * .84f;
             if (npc.HasValue && npc.Value.clothes > NpcAppearance.Outfit.Stripes) ribbing = shirt * .96f;
-            Shape(m_UpperBody, "Crew neck", ribbing, new(.078f, 1.343f, .062f, maxW: 0.112f, maxD: 0.091f, rise: 0.026f),
+            Shape(m_UpperBody, "Crew neck", ribbing, new(.072f, 1.322f, .056f, maxW: 0.1f, maxD: 0.078f, rise: 0.02f),
+                new(.078f, 1.343f, .062f, maxW: 0.112f, maxD: 0.091f, rise: 0.026f),
                 new(.076f, 1.35f, .061f, maxW: 0.103f, maxD: 0.087f, rise: 0.026f),
                 new(.055f, 1.36f, .053f, maxW: 0.078f, maxD: 0.075f, rise: 0.024f));
-            Shape(m_UpperBody, "Shirt hem", ribbing, new(.137f, .876f, .094f, maxW: 0.166f, maxD: 0.113f),
+            var waistband = Shape(m_UpperBody, "Shirt hem", ribbing, new(.12f, .873f, .08f, maxW: 0.146f, maxD: 0.096f),
+                new(.135f, .875f, .092f, maxW: 0.164f, maxD: 0.111f), new(.137f, .879f, .094f, maxW: 0.166f, maxD: 0.113f),
                 new(.136f, .897f, .094f, maxW: 0.162f, maxD: 0.113f));
+            // A thick hoodie would otherwise run in and out of its own waistband.
+            if (outfit == 2) waistband.localScale = new Vector3(1.045f, 1, 1.06f);
             Shape(m_Rig, "Hips", skirted ? sleeve : pants, new(.018f, .774f, .012f, maxW: 0.019f, maxD: 0.017f),
                 new(.088f, .798f, .036f, maxW: 0.109f, maxD: 0.055f),
                 new(.118f, .83f, .068f, maxW: 0.151f, maxD: 0.092f),
@@ -796,10 +815,17 @@ namespace ProteinUnderground.Player
                 digit.localRotation = Quaternion.Euler(-92 * curl, 0, 0);
                 digit.localScale = new(1, 1 - .42f * curl, 1);
             }
+            // The thumb closes over the fist as well.
+            float fold = flex - (extended ? archer : 0);
+            var thumb = m_Thumbs[i];
+            thumb.localRotation = Quaternion.Euler(-16 * fold, 0, -side * 38 * fold);
+            var joint = new Vector3(side * .014f, -.022f, .007f);
+            thumb.localPosition = joint - thumb.localRotation * joint;
         }
 
         void LateUpdate()
         {
+            FinishSculpting();
             var position = transform.parent.position;
             var delta = position - m_LastPosition;
             delta.y = 0;
