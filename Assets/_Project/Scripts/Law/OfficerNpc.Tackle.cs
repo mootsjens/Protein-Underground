@@ -210,6 +210,7 @@ namespace ProteinUnderground.Law
             if (!target.TryGet(out var player)) return;
             if (resisted)
             {
+                if (player.TryGetComponent<FirstPersonController>(out var strong)) strong.ShrugOff();
                 if (player.IsOwner) UI.PhoneController.Toast("Tackle resisted", "He's off balance. Run!", false);
             }
             else if (player.TryGetComponent<FirstPersonController>(out var controller))

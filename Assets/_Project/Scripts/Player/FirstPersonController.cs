@@ -155,6 +155,7 @@ namespace ProteinUnderground.Player
             if (!IsSpawned) return;
             CheckBike();
             ShowHiding();
+            UpdateImpacts();
             if (IsServer && Riding && ((riderHeat && riderHeat.IsBusy) || (riderMuscle && riderMuscle.IsTraining))) Park();
             if (!IsOwner) { DrawBike(); return; }
 

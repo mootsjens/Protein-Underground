@@ -24,6 +24,7 @@ namespace ProteinUnderground.Player
             if (answer is not (Gains.MuscleAnswer.Ate or Gains.MuscleAnswer.BecameJuiced) || !GameState.Instance) return;
             m_ConsumedItem = product + 1;
             EatUntil = Time.time + .85f;
+            if (m_BiteAt <= 0) m_BiteAt = Time.time + BiteDelay; // hammering the key must not keep pushing the bite back
         }
 
         void BindHandActions()
