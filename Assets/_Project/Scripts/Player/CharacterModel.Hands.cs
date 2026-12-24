@@ -8,7 +8,7 @@ namespace ProteinUnderground.Player
         // This small camera-space rig uses the very same arm meshes, joints and growth curves.
         CharacterModel m_ViewHands;
         bool m_ViewOnly, m_ConstructingBody;
-        Color m_ShirtColor;
+        Color m_ShirtColor, m_SleeveColor;
         readonly Transform[] m_Thumbs = new Transform[2];
         internal FirstPersonController Wearer;
         const int RightArm = 2, BothArms = 3;
@@ -36,7 +36,7 @@ namespace ProteinUnderground.Player
             view.m_HandColour = m_HandColour;
             view.m_Rig = view.m_UpperBody = root;
             for (int i = 0; i < 2; i++) view.BuildArm(i, 2*i-1, look[Feature.Clothes], m_ShirtColor);
-            view.PrepareFist();
+            view.PrepareFists(false);
             view.m_Prop = Pivot(root, "Held product", Vector3.zero).gameObject.AddComponent<HandProp>();
             view.gameObject.SetActive(false);
             ShowInMirror(false);
@@ -51,67 +51,6 @@ namespace ProteinUnderground.Player
             var down = -m_ViewHands.transform.forward.y;
             p.z = mirror ? 0 : -.27f * Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.9f,down));
             m_Rig.localPosition = p;
-        }
-
-        // The player sees the palm side of the right hand up close. Bend each
-        // cross-section around the knuckles instead of shortening whole fingers.
-        System.Action<float> m_FoldDigits;
-        float m_Fist;
-
-        void PrepareFist()
-        {
-            for (int j = 0; j < 4; j++)
-            {
-                var finger = m_Fingers[1,j];
-                if (j == 1) continue;
-                float size = j == 3 ? .81f : 1;
-                // From fingertip back to the palm, in the plane of the curl.
-                BendDigit(finger, new[]
-                {
-                    new Vector3(0,.022f,.021f)*size,
-                    new Vector3(0,.021f,.027f)*size,
-                    new Vector3(0,.011f,.034f)*size,
-                    new Vector3(0,-.003f,.035f)*size,
-                    new Vector3(0,-.012f,.030f)*size,
-                    new Vector3(0,-.015f,.022f)*size,
-                    new Vector3(0,-.012f,.011f)*size,
-                    Vector3.zero
-                });
-            }
-            // The thumb wraps around the outside of the index finger.
-            BendDigit(m_Thumbs[1], new Vector3[]
-            {
-                new(.008f,-.051f,.045f), new(.014f,-.051f,.046f),
-                new(.029f,-.048f,.041f), new(.038f,-.042f,.029f),
-                new(.037f,-.036f,.020f), new(.027f,-.029f,.012f),
-                new(.014f,-.022f,.007f)
-            });
-        }
-
-        void BendDigit(Transform digit, Vector3[] path)
-        {
-            var mesh = digit.GetComponent<MeshFilter>().sharedMesh;
-            var rest = mesh.vertices;
-            var bent = new Vector3[rest.Length];
-            var buffer = new Vector3[rest.Length];
-            int sides = rest.Length / path.Length;
-            for (int row = 0; row < path.Length; row++)
-            {
-                var centre = (rest[row*sides] + rest[row*sides+sides/2]) * .5f;
-                var tangent = path[Mathf.Min(row+1,path.Length-1)] - path[Mathf.Max(row-1,0)];
-                var turn = Quaternion.FromToRotation(Vector3.up,tangent);
-                float width = digit == m_Thumbs[1] ? .87f : 1;
-                for (int k = row*sides; k < (row+1)*sides; k++)
-                    bent[k] = path[row] + turn*(rest[k]-centre)*width;
-            }
-            m_FoldDigits += weight =>
-            {
-                for (int k = 0; k < buffer.Length; k++)
-                    buffer[k] = Vector3.Lerp(rest[k], bent[k], weight);
-                mesh.vertices = buffer;
-                mesh.RecalculateNormals();
-                mesh.RecalculateBounds();
-            };
         }
 
         // Use the world arms for all locomotion. The camera only replaces arms that
@@ -205,10 +144,30 @@ namespace ProteinUnderground.Player
             m_Prop.transform.localScale = Vector3.one*(m_Carry*(1-.98f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,m_ItemTuck))));
         }
 
+        // A fist comes up from below, dips for a moment, and then the finger springs out. A few smug jabs keep it alive.
+        void FlipOffPose(float time,out Vector3 wrist,out Quaternion palm)
+        {
+            const float snap = .27f;
+            float rise = 1 - Mathf.Pow(1 - Mathf.Clamp01(time/.19f),3);
+            float dip = Mathf.Sin(Mathf.PI*Mathf.InverseLerp(.15f,snap+.05f,time));
+            float since = Mathf.Max(0,time-snap);
+            float up = since > 0 ? 1 - Mathf.Exp(-17*since)*Mathf.Cos(31*since) : 0;
+            float punch = since > 0 ? Mathf.Exp(-9*since)*Mathf.Sin(Mathf.Min(1,since/.05f)*Mathf.PI*.5f) : 0;
+            float Jab(float at) => Mathf.Sin(Mathf.PI*Mathf.InverseLerp(at,at+.2f,time));
+            float jab = Jab(1.02f) + Jab(1.25f) + .8f*Jab(2.02f);
+            float drift = Mathf.Sin(time*2.3f);
+            PrepareFists(true);
+            RaiseMiddleFinger(up);
+            wrist = Vector3.Lerp(new Vector3(.16f,-.36f,.22f),new Vector3(.104f,-.098f,.236f),rise)
+                + new Vector3(.003f*drift,-.022f*dip + .02f*punch + .014f*jab,.03f*punch + .012f*jab);
+            palm = Quaternion.Euler(184 - 16*dip + 9*punch + 5*jab,17 - 34*(1-rise),-7 + 2*drift);
+        }
+
         void DrawHands(CharacterModel source,string item)
         {
             SetPhysique(source.m_Physique);
             SetOvergrowth(source.m_Overgrowth);
+            FinishSculpting();
             float breath = Mathf.Sin(Time.time * 1.7f) * .004f;
             float swing = Mathf.Sin(source.m_Stride) * source.m_Swing;
             var pose = source.Pose;
@@ -231,11 +190,16 @@ namespace ProteinUnderground.Player
                 bool wave = right && pose == FlexPose.Wave;
                 bool rude = right && pose == FlexPose.FlipOff;
                 bool holding = right && item != null;
-                if (wave || rude)
+                if (wave)
                 {
                     float sway = Mathf.Sin(source.gestureTime*12);
-                    wrist = wave ? new Vector3(.207f+sway*.044f,-.031f,.386f) : new Vector3(.132f,-.068f,.315f);
-                    palm = wave ? Quaternion.Euler(-8,0,177-30*sway) : Quaternion.Euler(182,29,-12);
+                    wrist = new Vector3(.207f+sway*.044f,-.031f,.386f);
+                    palm = Quaternion.Euler(-8,0,177-30*sway);
+                    curl = 0;
+                }
+                else if (rude)
+                {
+                    FlipOffPose(source.gestureTime,out wrist,out palm);
                     curl = 0;
                 }
                 else if (pose is FlexPose.DoubleBiceps or FlexPose.LatSpread or FlexPose.Archer)
@@ -256,7 +220,9 @@ namespace ProteinUnderground.Player
                     wrist = Vector3.Lerp(wrist, new Vector3(.094f,-.19f,.235f),sip*sip);
                     curl = .24f;
                 }
-                float smooth = m_HandsReady ? 1-Mathf.Exp(-Time.deltaTime*22) : 1;
+                SetGrip(i, rude ? HandShape.Rude : curl == 1 ? HandShape.Fist : HandShape.Open);
+                // The middle finger has its own timing and shouldn't lag behind it.
+                float smooth = m_HandsReady && !rude ? 1-Mathf.Exp(-Time.deltaTime*22) : 1;
                 m_WristGoal[i] = Vector3.Lerp(m_WristGoal[i],wrist,smooth);
                 m_Palm[i] = Quaternion.Slerp(m_Palm[i],palm,smooth);
                 var arm = m_Arms[i];
@@ -269,15 +235,6 @@ namespace ProteinUnderground.Player
                 hand.rotation = transform.rotation * m_Palm[i];
                 m_Biceps[i].SetBlendShapeWeight(0, source.m_Biceps[i].GetBlendShapeWeight(0));
                 var thumb = m_Thumbs[i];
-                if (right)
-                {
-                    float next = Mathf.MoveTowards(m_Fist, rude ? 1 : 0, m_HandsReady ? Time.deltaTime*7 : 1);
-                    if (next != m_Fist)
-                    {
-                        m_Fist = next;
-                        m_FoldDigits(next);
-                    }
-                }
                 var fold = holding || wave ? 0 : curl;
                 thumb.localRotation = Quaternion.Slerp(thumb.localRotation, Quaternion.Euler(-16*fold,0,-side*38*fold),smooth);
                 var baseJoint = new Vector3(side*.014f,-.022f,.007f);
@@ -285,10 +242,10 @@ namespace ProteinUnderground.Player
                 for (int j=0; j<4; j++)
                 {
                     var finger = m_Fingers[i,j];
-                    float bend = rude && j == 1 ? 16 : -84*curl;
+                    float bend = -84*curl;
                     finger.localRotation = Quaternion.Slerp(finger.localRotation,
                         Quaternion.Euler(bend,0,wave ? (1.5f-j)*side*12 : 0), smooth);
-                    float length = rude ? 1 : 1 - .36f*curl;
+                    float length = 1 - .36f*curl;
                     finger.localScale = Vector3.Lerp(finger.localScale,new Vector3(1,length,1),smooth);
                 }
                 if (holding)

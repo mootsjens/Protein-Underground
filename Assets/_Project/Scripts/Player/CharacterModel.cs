@@ -45,7 +45,8 @@ namespace ProteinUnderground.Player
         static readonly Color Ink = new Color(.082f, .07f, .10f);
         static readonly Color Cream = new Color(.98f, .94f, .79f);
         static readonly Color Denim = new Color(.16f, .23f, .32f);
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), BaseMap = Shader.PropertyToID("_BaseMap"),
+            BaseMapScale = Shader.PropertyToID("_BaseMap_ST");
 
         readonly List<Mesh> m_Meshes = new List<Mesh>();
         readonly List<(Renderer part, int arm)> m_FirstPersonParts = new();
@@ -115,7 +116,7 @@ namespace ProteinUnderground.Player
                 part.localScale = Vector3.LerpUnclamped(scale, end, t);
             });
         }
-        MaterialPropertyBlock m_Tint;
+        MaterialPropertyBlock m_Tint, m_Shaded;
         readonly Transform[] m_Eyes = new Transform[2];
         readonly Transform[] m_Arms = new Transform[2];
         readonly Transform[] m_Legs = new Transform[2];
@@ -194,11 +195,35 @@ namespace ProteinUnderground.Player
             return part;
         }
 
-        void Paint(Renderer renderer, Color color)
+        void Paint(Renderer renderer, Color color) => Paint(renderer, color, m_Tint);
+
+        // Sculpted parts carry their own shading: their texture coordinates say how deep in a crease they are.
+        void Shade(Renderer renderer, Color color)
+        {
+            PrepareShading(1);
+            Paint(renderer, color, m_Shaded);
+        }
+
+        /// <summary>How dark the creases are: 0 as if everything lay in the open, 1 as painted.</summary>
+        void DeepenShade(Renderer renderer, Color color, float depth)
+        {
+            PrepareShading(depth);
+            m_Shaded.SetColor(BaseColor, color);
+            renderer.SetPropertyBlock(m_Shaded);
+        }
+
+        void PrepareShading(float depth)
+        {
+            m_Shaded ??= new MaterialPropertyBlock();
+            m_Shaded.SetTexture(BaseMap, Sculpt.Shading);
+            m_Shaded.SetVector(BaseMapScale, new Vector4(depth, 1, .99f * (1 - depth), 0));
+        }
+
+        void Paint(Renderer renderer, Color color, MaterialPropertyBlock tint)
         {
             renderer.sharedMaterial = m_Material;
-            m_Tint.SetColor(BaseColor, color);
-            renderer.SetPropertyBlock(m_Tint);
+            tint.SetColor(BaseColor, color);
+            renderer.SetPropertyBlock(tint);
             if (m_ViewOnly) renderer.shadowCastingMode = ShadowCastingMode.Off;
             if (m_ShadowOnly && !m_ConstructingBody)
             {
@@ -372,18 +397,23 @@ namespace ProteinUnderground.Player
                 shirt = Undershirt(npc.Value);
             }
             Shape(m_UpperBody, "Neck", m_Skin, new(.075f, 1.292f, .065f, maxW: 0.102f, maxD: 0.087f),
-                new(.049f, 1.343f, .046f, maxW: 0.083f, maxD: 0.076f),
-                new(.04f, 1.394f, .041f, maxW: 0.062f, maxD: 0.06f), new(.047f, 1.492f, .048f, maxW: 0.047f, maxD: 0.048f));
+                new(.049f, 1.343f, .046f, maxW: 0.088f, maxD: 0.08f),
+                new(.04f, 1.394f, .041f, maxW: 0.072f, maxD: 0.068f), new(.047f, 1.492f, .048f, maxW: 0.06f, maxD: 0.061f));
             m_ConstructingBody = true;
             m_ShirtColor = shirt;
             var torso = Shape(m_UpperBody, "Shirt", shirt, Torso);
+            var stripes = new List<Renderer>();
             var ribbing = outfit == 3 ? Denim : shirt * .84f;
             if (npc.HasValue && npc.Value.clothes > NpcAppearance.Outfit.Stripes) ribbing = shirt * .96f;
-            Shape(m_UpperBody, "Crew neck", ribbing, new(.078f, 1.343f, .062f, maxW: 0.112f, maxD: 0.091f, rise: 0.026f),
+            Shape(m_UpperBody, "Crew neck", ribbing, new(.072f, 1.322f, .056f, maxW: 0.1f, maxD: 0.078f, rise: 0.02f),
+                new(.078f, 1.343f, .062f, maxW: 0.112f, maxD: 0.091f, rise: 0.026f),
                 new(.076f, 1.35f, .061f, maxW: 0.103f, maxD: 0.087f, rise: 0.026f),
                 new(.055f, 1.36f, .053f, maxW: 0.078f, maxD: 0.075f, rise: 0.024f));
-            Shape(m_UpperBody, "Shirt hem", ribbing, new(.137f, .876f, .094f, maxW: 0.166f, maxD: 0.113f),
+            var waistband = Shape(m_UpperBody, "Shirt hem", ribbing, new(.12f, .873f, .08f, maxW: 0.146f, maxD: 0.096f),
+                new(.135f, .875f, .092f, maxW: 0.164f, maxD: 0.111f), new(.137f, .879f, .094f, maxW: 0.166f, maxD: 0.113f),
                 new(.136f, .897f, .094f, maxW: 0.162f, maxD: 0.113f));
+            // A thick hoodie would otherwise run in and out of its own waistband.
+            if (outfit == 2) waistband.localScale = new Vector3(1.045f, 1, 1.06f);
             Shape(m_Rig, "Hips", skirted ? sleeve : pants, new(.018f, .774f, .012f, maxW: 0.019f, maxD: 0.017f),
                 new(.088f, .798f, .036f, maxW: 0.109f, maxD: 0.055f),
                 new(.118f, .83f, .068f, maxW: 0.151f, maxD: 0.092f),
@@ -398,7 +428,7 @@ namespace ProteinUnderground.Player
             }
             if (outfit == 3)
             {
-                foreach (var height in new[] { .95f, 1.05f, 1.15f, 1.25f })
+                foreach (var height in k_Stripes)
                 {
                     var width = height < 1 ? .132f : height < 1.1f ? .118f : height < 1.2f ? .128f : .151f;
                     var max = height < 1 ? .155f : height < 1.1f ? .15f : height < 1.2f ? .19f : .242f;
@@ -408,8 +438,12 @@ namespace ProteinUnderground.Player
                         new(width, height, .098f, maxW: max, maxD: depth, chest: pec),
                         new(width + .006f, height + .032f, .098f, maxW: max + .018f, maxD: depth, chest: pec));
                     FitStripe(torso, stripe);
+                    stripes.Add(stripe.GetComponent<Renderer>());
                 }
             }
+            // Badges, chains and jackets are fitted to the simple shape.
+            if (!npc.HasValue || (npc.Value.clothes <= NpcAppearance.Outfit.Stripes && npc.Value.neck == NpcAppearance.Neckwear.None
+                && npc.Value.badge == NpcAppearance.Badge.None)) SculptShirt(torso, shirt, stripes, outfit == 2);
             for (var i = 0; i < 2; i++)
             {
                 var side = i * 2 - 1;
@@ -458,18 +492,30 @@ namespace ProteinUnderground.Player
                 peak[i] = Vector3.forward * (.022f * bulge * Mathf.InverseLerp(-.012f, .028f, v.z));
             }
             mesh.AddBlendShapeFrame("Flex", 100, peak, null, null);
-            if (!longSleeve) RegisterArmDetail(index,side,contour,outfit==1);
+            // Jackets and evening gloves are fitted to the simple arm.
+            if (!tailored && (outfit != 1 || m_HandColour == m_Skin)) SculptArm(index, side, contour, outfit == 1, longSleeve ? fabric : null);
             if (outfit != 1)
             {
-                Shape(arm, "Set-in sleeve", shirt, new(.055f, -.136f, .059f, maxW: 0.081f, maxD: 0.094f),
+                var cut = new Ring[] { new(.055f, -.136f, .059f, maxW: 0.081f, maxD: 0.094f),
                 new(.054f, -.105f, .06f, maxW: 0.082f, maxD: 0.092f),
                     new(.058f, -.039f, .071f, maxW: 0.1f, maxD: 0.103f),
                 new(.056f, .004f, .068f, maxW: 0.098f, maxD: 0.101f),
                 new(.046f, .032f, .057f, maxW: 0.081f, maxD: 0.089f, rise: 0.013f),
                     new(.028f, .048f, .036f, maxW: 0.052f, maxD: 0.064f, rise: 0.02f),
-                new(.004f, .055f, .008f, maxW: 0.008f, maxD: 0.018f, rise: 0.027f));
-                if (!tailored) Shape(arm, "Sleeve hem", shirt * .87f, new(.056f, -.14f, .061f, maxW: 0.084f, maxD: 0.096f),
+                new(.004f, .055f, .008f, maxW: 0.008f, maxD: 0.018f, rise: 0.027f) };
+                var set = Shape(arm, "Set-in sleeve", shirt, cut);
+                var trim = tailored ? null : Shape(arm, "Sleeve hem", shirt * .87f, new(.056f, -.14f, .061f, maxW: 0.084f, maxD: 0.096f),
                 new(.056f, -.121f, .061f, maxW: 0.084f, maxD: 0.096f));
+                if (trim && longSleeve)
+                {
+                    // The sculpted sleeve runs over the shoulder in one piece.
+                    m_Growth.Add(_ => set.GetComponent<Renderer>().enabled = trim.GetComponent<Renderer>().enabled = !Sculpted);
+                }
+                else if (trim)
+                {
+                    m_SleeveColor = shirt;
+                    SculptSleeve(arm, side, set, trim.GetComponent<Renderer>(), cut);
+                }
             }
             if (hood && !m_ViewOnly)
                 Fit(Oval(m_UpperBody, "Drawstring", Cream, new(side * .03f, 1.271f, .086f), new(.008f, .134f, .01f), side * 6),
@@ -483,19 +529,12 @@ namespace ProteinUnderground.Player
             if (m_ViewOnly && !longSleeve)
                 Fit(Oval(hand, "Wrist", m_Skin, Vector3.zero, Vector3.one*.046f), Vector3.zero, 1.1f, 1.1f);
             m_RestHands[index] = hand.localRotation;
+            // Strong arms on child-sized hands look silly.
+            m_Growth.Add(t => hand.localScale = Vector3.one * (1 + .17f * Mathf.Clamp(t, 0, 1.2f)));
             Shape(hand, "Palm", m_HandColour, new(.03f, -.076f, .014f, 0, .004f),
                 new(.036f, -.062f, .019f), new(.033f, -.036f, .021f),
                 new(.024f, -.012f, .021f), new(m_ViewOnly ? .016f : .021f, .01f, m_ViewOnly ? .016f : .021f));
-            bool closeUp = m_ViewOnly && index == 1;
-            m_Thumbs[index] = closeUp ? Shape(hand, "Thumb", m_HandColour,
-                new(.004f, -.095f, .005f, .038f, .036f),
-                new(.011f, -.089f, .011f, .039f, .034f),
-                new(.012f, -.074f, .012f, .039f, .029f),
-                new(.013f, -.064f, .014f, .037f, .025f),
-                new(.015f, -.054f, .015f, .031f, .019f),
-                new(.017f, -.045f, .016f, .025f, .014f),
-                new(.011f, -.022f, .01f, .014f, .007f))
-                : Shape(hand, "Thumb", m_HandColour, new(.004f, -.095f, .005f, side * .038f, .036f),
+            m_Thumbs[index] = Shape(hand, "Thumb", m_HandColour, new(.004f, -.095f, .005f, side * .038f, .036f),
                 new(.011f, -.089f, .011f, side * .039f, .034f),
                 new(.012f, -.067f, .013f, side * .039f, .026f),
                 new(.017f, -.045f, .016f, side * .025f, .014f),
@@ -504,16 +543,7 @@ namespace ProteinUnderground.Player
             {
                 var length = finger switch { 0 => .068f, 1 => .075f, 2 => .066f, _ => .051f };
                 var curl = .022f + finger * .003f;
-                var digit = closeUp && finger != 1 ? Shape(hand, "Finger", m_HandColour,
-                    new(.004f, -length, .004f, 0, curl),
-                    new(.0078f, -length+.005f, .008f, 0, curl-.004f),
-                    new(.008f, -length*.8f, .0085f, 0, curl*.6f),
-                    new(.0083f, -length*.64f, .009f, 0, .009f),
-                    new(.0085f, -length*.53f, .0095f, 0, .007f),
-                    new(.0086f, -length*.41f, .01f, 0, .004f),
-                    new(.0087f, -length*.22f, .01f, 0, .002f),
-                    new(.009f, 0, .012f))
-                    : Shape(hand, "Finger", m_HandColour,
+                var digit = Shape(hand, "Finger", m_HandColour,
                     new(.004f, -length, .004f, 0, curl),
                     new(.008f, -length + .005f, .009f, 0, curl - .004f),
                     new(.009f, -length * .55f, .01f, 0, .007f),
@@ -786,10 +816,17 @@ namespace ProteinUnderground.Player
                 digit.localRotation = Quaternion.Euler(-92 * curl, 0, 0);
                 digit.localScale = new(1, 1 - .42f * curl, 1);
             }
+            // The thumb closes over the fist as well.
+            float fold = flex - (extended ? archer : 0);
+            var thumb = m_Thumbs[i];
+            thumb.localRotation = Quaternion.Euler(-16 * fold, 0, -side * 38 * fold);
+            var joint = new Vector3(side * .014f, -.022f, .007f);
+            thumb.localPosition = joint - thumb.localRotation * joint;
         }
 
         void LateUpdate()
         {
+            FinishSculpting();
             var position = transform.parent.position;
             var delta = position - m_LastPosition;
             delta.y = 0;
