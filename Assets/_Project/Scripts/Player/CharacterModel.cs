@@ -53,7 +53,7 @@ namespace ProteinUnderground.Player
 
         internal void ShowInMirror(bool visible)
         {
-            visible |= m_Lifting || Bicycle;
+            visible |= m_Lifting || Bicycle || m_OnFilm;
             if (m_ViewHands)
             {
                 m_ViewHands.gameObject.SetActive(!visible && m_RaisedArms != 0 && !Wearer.KnockedDown);
@@ -918,7 +918,11 @@ namespace ProteinUnderground.Player
             if (m_Npc) ApplyMood();
             if (m_TacklePhase != Law.TacklePhase.None || m_DivePhase != Law.TacklePhase.None) ApplyTackle();
             if (m_OfficerDown) PoseDownedOfficer();
-            if (Wearer) DrawPlayerHands();
+            if (Wearer)
+            {
+                DrawPlayerHands();
+                Wearer.FilmMoment();
+            }
             else if (m_Npc && (NpcItem != null || m_Carry > 0)) CarryInWorld(NpcItem);
         }
     }

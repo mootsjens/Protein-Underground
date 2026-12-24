@@ -71,6 +71,26 @@ namespace ProteinUnderground.Player
                     lean = -5*never;
                     WaveOff(never,t);
                     break;
+                case DealMood.Clap:
+                    float cheer = Between(t,.05f,.35f,4.4f,4.9f);
+                    pitch = cheer*(-5 + 4*Mathf.Sin(t*9));
+                    tilt = 5*cheer*Mathf.Sin(t*4.5f);
+                    lean = -3*cheer;
+                    Clap(cheer,t);
+                    break;
+                case DealMood.Gawp:
+                    // Look them up and down with both hands on the cheeks.
+                    float gasp = Between(t,.1f,.4f,4.4f,4.9f);
+                    pitch = 7*Between(t,.7f,1.1f,1.3f,1.8f) - 4*gasp;
+                    lean = 6*gasp;
+                    HoldFace(gasp);
+                    break;
+                case DealMood.Appalled:
+                    float outrage = Between(t,.1f,.35f,4.2f,4.7f);
+                    yaw = 26*outrage*Mathf.Sin((t-.1f)*9);
+                    lean = -8*outrage;
+                    WaveOff(outrage,t);
+                    break;
             }
             // Around the waist, like the walking lean.
             var waist = Vector3.up*.89f;
@@ -83,25 +103,10 @@ namespace ProteinUnderground.Player
         // One flat palm: keep that away from me.
         void WaveOff(float weight,float t)
         {
-            var arm = m_Arms[1];
-            var elbow = m_Elbows[1];
-            var hand = m_Hands[1];
-            var upper = arm.localRotation;
-            var lower = elbow.localRotation;
-            var frame = m_Rig.rotation;
-            var goal = m_UpperBody.TransformPoint(new Vector3(.17f+.05f*Mathf.Sin(t*12),1.2f,.36f+.05f*m_Physique));
-            goal = arm.position + (goal-arm.position)/m_Rig.lossyScale.y; // Reach solves in unscaled bone lengths
-            Reach(arm,elbow,hand,goal,frame*new Vector3(.7f,-1,-.3f));
-            // Fingers up, palm to whoever is asking. The same palm as the wave. Turned with the forearm: hanging and raised are half a turn apart.
-            var palm = Quaternion.Inverse(elbow.rotation)*frame*Quaternion.Euler(0,0,180);
-            arm.localRotation = Quaternion.Slerp(upper,arm.localRotation,weight);
-            elbow.localRotation = Quaternion.Slerp(lower,elbow.localRotation,weight);
-            hand.localRotation = Quaternion.Slerp(hand.localRotation,palm,weight);
+            // Fingers up, palm to whoever is asking. The same palm as the wave.
+            PlaceHand(1,new Vector3(.17f+.05f*Mathf.Sin(t*12),1.2f,.36f+.05f*m_Physique),new Vector3(.7f,-1,-.3f),Quaternion.Euler(0,0,180),weight);
             for (int j=0;j<4;j++)
-            {
                 m_Fingers[1,j].localRotation = Quaternion.Slerp(m_Fingers[1,j].localRotation,Quaternion.Euler(0,0,(1.5f-j)*7),weight);
-                m_Fingers[1,j].localScale = Vector3.Lerp(m_Fingers[1,j].localScale,Vector3.one,weight);
-            }
         }
 
         /// <summary>Where the wrist goes with the goods, in the upper body's space.</summary>

@@ -49,6 +49,8 @@ namespace ProteinUnderground.Player
             // Skip the surprised beat and shove pose when the officer sees an insult.
             m_GestureScowlWeight = Mathf.MoveTowards(m_GestureScowlWeight, GestureScowl ? 1 : 0, Time.deltaTime * 6);
             bool gesture = m_GestureScowlWeight > 0;
+            float awe = Awe;
+            m_WasAwed = awe > 0;
             if (!m_OpenMouth)
             {
                 m_OpenMouth = Pivot(m_Head, "Shout", new Vector3(0, -.078f, .115f));
@@ -58,8 +60,9 @@ namespace ProteinUnderground.Player
             }
             float elapsed = Time.time - m_ReactionStart;
             float fade = m_Reacting ? Mathf.SmoothStep(0, 1, (m_CalmAt - Time.time) / .22f) : 0;
-            float anger = gesture ? 1 : Mathf.SmoothStep(0, 1, (elapsed - 1.24f) / .3f);
+            float anger = awe > 0 ? 0 : gesture ? 1 : Mathf.SmoothStep(0, 1, (elapsed - 1.24f) / .3f);
             float weight = Mathf.Max(m_GestureScowlWeight, Mathf.SmoothStep(0, 1, (elapsed - .19f) / .14f) * fade);
+            weight = Mathf.Max(weight, awe);
             float surprise = (1 - anger) * weight;
             float scowl = anger * weight;
             // Match the three stressed vowels of the second call, then hold a clenched jaw.
@@ -144,7 +147,7 @@ namespace ProteinUnderground.Player
 
         void ApplyPatrolPose()
         {
-            if (m_Reacting || GestureScowl || m_GestureScowlWeight > 0) ApplyOfficerReaction();
+            if (m_Reacting || GestureScowl || m_GestureScowlWeight > 0 || m_WasAwed || Awe > 0) ApplyOfficerReaction();
             if (m_PushUntil > Time.time)
             {
                 float duration = m_Rebuffed ? .87f : .48f;

@@ -92,6 +92,7 @@ namespace ProteinUnderground.Audio
             ReleaseMotion();
             ReleaseDoorSounds();
             ReleaseMumbles();
+            ReleaseCelebration();
             foreach (var clip in m_Synthesised.Values) if (clip) Destroy(clip);
             m_Synthesised.Clear();
             if (m_AmbientClip) Destroy(m_AmbientClip);

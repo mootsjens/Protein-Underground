@@ -68,7 +68,7 @@ namespace ProteinUnderground.Player
             if (item != null || m_Carry > 0) CarryInWorld(item);
             if (Wearer.HandsFull && !Wearer.KnockedDown) HoldCrate();
             if (!m_ViewHands) return;
-            PositionLocalBody(false);
+            PositionLocalBody(m_OnFilm);
             int raised = Wearer.KnockedDown ? 0 : RaisedArms(item);
             // Slide the last pose below the frame before handing back to the world arms.
             m_ArmLift = Wearer.KnockedDown ? 0 :
