@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace ProteinUnderground.UI
 {
     /// <summary>
-    /// Chancellor Verdana Kale on air: a full-screen TV panel announcing a new decree. It waits for any other
+    /// Minister Basil Thyme on air: a full-screen TV panel announcing a new decree. It waits for any other
     /// panel (the end-of-day summary) to close first. Display only.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
@@ -23,8 +23,8 @@ namespace ProteinUnderground.UI
         Button m_Button;
         InputAction m_CloseAction;
         readonly Queue<int> m_Pending = new Queue<int>();
-        // Minister Thyme at the end of a story chapter (0.1.32): local, not a decree.
-        static readonly Queue<(string name, string title, string text, string slogan)> s_Specials = new Queue<(string, string, string, string)>();
+        // At the end of a story chapter (0.1.32): local, not a decree.
+        static readonly Queue<(string title, string text, string slogan)> s_Specials = new Queue<(string, string, string)>();
         bool m_Showing;
         float m_OpenedAt;
 
@@ -32,6 +32,9 @@ namespace ProteinUnderground.UI
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_Panel = root.Q("broadcastPanel");
+            var portrait = root.Q("broadcastPortrait");
+            portrait.Clear();
+            portrait.Add(ShopArt.ForKeeper("thyme"));
             m_Header = root.Q<Label>("broadcastHeader");
             m_Name = root.Q<Label>("broadcastName");
             m_Title = root.Q<Label>("broadcastTitle");
@@ -66,8 +69,8 @@ namespace ProteinUnderground.UI
         void OnBroadcast(int decree) => m_Pending.Enqueue(decree);
 
         /// <summary>A Ministry broadcast that isn't a decree: Minister Thyme reacting to the story. Shown to this player only.</summary>
-        public static void ShowSpecial(string name, string title, string text, string slogan) =>
-            s_Specials.Enqueue((name, title, text, slogan));
+        public static void ShowSpecial(string title, string text, string slogan) =>
+            s_Specials.Enqueue((title, text, slogan));
 
         void OnClosePerformed(InputAction.CallbackContext context)
         {
@@ -113,7 +116,7 @@ namespace ProteinUnderground.UI
             var opening = s.Openings.Length > 0 ? s.Openings[pick % s.Openings.Length] : string.Empty;
             var closing = s.Closings.Length > 0 ? s.Closings[pick % s.Closings.Length] : string.Empty;
             m_Header.text = s.BroadcastHeader;
-            m_Name.text = s.ChancellorName;
+            m_Name.text = s.MinisterName;
             m_Title.text = decree.DisplayName.ToUpperInvariant();
             var reason = director.ReasonFor(index);
             m_Text.text = string.IsNullOrWhiteSpace(reason)
@@ -129,11 +132,11 @@ namespace ProteinUnderground.UI
             FirstPersonController.SetCursorLocked(false);
         }
 
-        void ShowSpecial((string name, string title, string text, string slogan) special)
+        void ShowSpecial((string title, string text, string slogan) special)
         {
             var s = RegimeDirector.Instance != null ? RegimeDirector.Instance.Settings : null;
             m_Header.text = s != null ? s.BroadcastHeader : string.Empty;
-            m_Name.text = special.name;
+            m_Name.text = s != null ? s.MinisterName : string.Empty;
             m_Title.text = special.title.ToUpperInvariant();
             m_Text.text = $"“{special.text}”";
             m_Effects.text = string.Empty;

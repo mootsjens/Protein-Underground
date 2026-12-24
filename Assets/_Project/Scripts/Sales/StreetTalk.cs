@@ -92,7 +92,7 @@ namespace ProteinUnderground.Sales
         {
             T("Did you see the new poster?", "Which one?", "The one that watches you back."),
             T("'Stay weak, stay compliant.' It's catchy.", "I can't open jars any more, {you}.", "Then it's working."),
-            T("They say Chancellor Kale irons her salad.", "I heard she has it read to her."),
+            T("They say Minister Thyme irons his salad.", "I heard he has it read to him."),
             T("I put a tomato on my toast and somebody clapped.", "Was it an officer?", "It was a mirror. I'm so tired."),
             T("I saw a gym in an old film once.", "What was it like?", "Loud. Beautiful. Everybody had a neck."),
             T("My tofu came with a warning.", "Saying what?", "'Do not enjoy.'"),

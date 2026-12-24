@@ -25,7 +25,7 @@ MonoBehaviour:
   - Your heat's climbing. Lie low, and try the fence gap on the east side.
   - Curfew's at 21:00. Be home in bed, or explain yourself to the Ministry.
   - They got you. Sit tight.
-  - That's the whole business, partner. You don't need me holding your hand. I'll text when the Chancellor gets creative.
+  - That's the whole business, partner. You don't need me holding your hand. I'll text when the Minister gets creative.
   - First sale! Keep it up and Dmitri the trucker will text you.
   - You're a Hustler now. Your best customers will offer to run deliveries.
   - Quiet afternoon? Hit the crate gym at home.
@@ -76,7 +76,6 @@ MonoBehaviour:
   NigelLine: Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel.
     He writes things down.
   ChapterGapMinutes: 20
-  ThymeName: "MINISTER BASIL THYME \xB7 NUTRITION ENFORCEMENT"
   StorySoFarDone: 'Protein Liberation Day is coming. Stay strong.'
   Chapters:
   - Title: 'THE LOCK-UP'
@@ -148,8 +147,8 @@ MonoBehaviour:
     BroadcastText: 'The Ministry is aware of rumours about a so-called Protein Liberation Day. There is no such day. Please stop flexing at the cameras.'
     BroadcastSlogan: 'REAL CITIZENS EAT THEIR GREENS!'
   DecreeLines:
-  - 'New decree: {decree}. Kale''s scared of you. Take it as a compliment.'
-  - '{decree}? She''s making it up as she goes. So are we. Adapt.'
+  - 'New decree: {decree}. Thyme''s scared of you. Take it as a compliment.'
+  - '{decree}? He''s making it up as he goes. So are we. Adapt.'
   - Saw the TV. {decree}. Prices move, the business doesn't.
   RankLines:
   - '{rank}! I always said you had the shoulders for this.'

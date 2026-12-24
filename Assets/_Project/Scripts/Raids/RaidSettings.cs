@@ -72,7 +72,7 @@ namespace ProteinUnderground.Raids
         [Tooltip("Halfway to a raid.")]
         [TextArea] public string[] HintTexts =
         {
-            "Citizens of the Burrows. I have a very sensitive nose, and I smell WHEY. I'm narrowing it down. Minister Basil Thyme, Nutrition Enforcement",
+            "Citizens of the Burrows. I have a very sensitive nose, and I smell WHEY. I'm narrowing it down. Minister Basil Thyme, Ministry of Nutrition",
             "A concerned resident reports 'grunting' near the lock-ups. I do not tolerate grunting. My clipboard is ready. Minister Basil Thyme",
         };
         public string TipSender = "Big Ron";

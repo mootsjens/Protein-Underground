@@ -418,7 +418,7 @@ namespace ProteinUnderground.Days
                 player.TeleportRpc(position, yaw);
             }
             m_InBed.Clear();
-            // Every few days the Chancellor reacts to what the team did, on air, the morning after.
+            // Every few days Minister Thyme reacts to what the team did, on air, the morning after.
             if (Regime.RegimeDirector.Instance != null)
                 Regime.RegimeDirector.Instance.ServerOnDayEnded(m_Ledger.Day);
             // Morning wages for the runners, from the garage wage tin.
