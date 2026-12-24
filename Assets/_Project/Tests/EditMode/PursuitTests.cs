@@ -61,6 +61,17 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void OnlyTheLeapItselfCatchesAPlayerWhoJoined()
+        {
+            float end = TackleRules.LeapSpeed * TackleRules.Leap;
+            Assert.True(TackleRules.InLeap(Vector3.right, Vector3.right + Vector3.forward * (end - .1f), Vector3.forward));
+            Assert.False(TackleRules.InLeap(Vector3.right, Vector3.right + Vector3.forward * (end + .1f), Vector3.forward), "sliding on his stomach");
+            Assert.True(TackleRules.Believable(TackleRules.Leap + .3, Vector3.forward * 2), "slow internet");
+            Assert.False(TackleRules.Believable(TackleRules.Leap + TackleRules.ClaimSeconds + .1, Vector3.forward * 2), "long over");
+            Assert.False(TackleRules.Believable(.3, Vector3.forward * 5), "nowhere near");
+        }
+
+        [Test]
         public void NobodyLeapsAfterSomebodyOutOfReach()
         {
             Assert.Less(TackleRules.SecondsToReach(Vector3.forward * 2, Vector3.forward * 7.5f), 0);

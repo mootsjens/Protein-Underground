@@ -682,3 +682,10 @@ the view waits for the change before showing the next carton.
 
 - The host keeps a customer in place while they react (`CustomerNpc.ServerHoldFor`). The gestures themselves are local.
 - `ReactRpc` is a new message, so everyone needs the same build.
+
+## Police tackles
+
+- The host starts every leap and moves the officer. For the host's own player it also decides whether he catches them.
+- A player who joined sees the leap late, and their sidestep reaches the host later still, so the host used to catch them every time. Their own game now judges the leap against what is on their screen (`OfficerNpc.JudgeLeap`) and sends `CaughtRpc` when he has them. Hearing nothing means they stepped aside.
+- The host only checks that the call is about the latest leap, in time and not from too far away (`TackleRules.Believable`). Strength, rage, the search and everything after it are still the host's.
+- `CaughtRpc`, `m_LungeDirection` and `m_LeapFrom` are new, so everyone needs the same build.
