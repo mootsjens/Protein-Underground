@@ -160,9 +160,16 @@ namespace ProteinUnderground.Networking
                    && Time.realtimeSinceStartup < giveUpAt)
                 await Task.Yield();
 
+            // It outlives scene loads, and there may be only one. It has to be gone before the scene loads: the new one doesn't
+            // register itself while the old one is still there, and without a NetworkManager no game can start.
+            if (networkManager != null)
+                Destroy(networkManager.gameObject);
+            while (networkManager != null)
+                await Task.Yield();
+
             if (this == null)
                 return; // the application (or play mode) ended meanwhile
-            ReloadScene(networkManager, reason);
+            ReloadScene(reason);
         }
 
         /// <summary>
@@ -170,12 +177,10 @@ namespace ProteinUnderground.Networking
         /// runners, decrees. Loading the scene again is what resets them. The phase stays Busy until then, so the menu can't
         /// start a game in the old scene; the new scene brings its own SessionService and NetworkManager.
         /// </summary>
-        static void ReloadScene(NetworkManager networkManager, string reason)
+        static void ReloadScene(string reason)
         {
             s_LeaveReason = reason ?? string.Empty;
             UI.PanelState.Forget();
-            if (networkManager != null)
-                Destroy(networkManager.gameObject); // it outlives scene loads, and there may be only one
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
