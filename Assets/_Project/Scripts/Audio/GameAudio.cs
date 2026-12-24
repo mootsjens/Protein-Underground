@@ -222,7 +222,31 @@ namespace ProteinUnderground.Audio
             return stolen;
         }
 
-        void StartMusic() => StartLoop(m_Music, SoundId.MusicLoop);
+        void StartMusic()
+        {
+            if (!s_MusicHushed)
+                StartLoop(m_Music, SoundId.MusicLoop);
+        }
+
+        static bool s_MusicHushed;
+
+        /// <summary>Holds the music while the intro film plays, which has its own.</summary>
+        public static bool MusicHushed
+        {
+            get => s_MusicHushed;
+            set
+            {
+                if (s_MusicHushed == value)
+                    return;
+                s_MusicHushed = value;
+                if (Instance == null || Instance.m_Music == null)
+                    return;
+                if (value)
+                    Instance.m_Music.Pause();
+                else
+                    Instance.StartMusic();
+            }
+        }
 
         void StartDrumroll() => StartLoop(m_Drumroll, SoundId.SearchDrumroll);
 

@@ -270,6 +270,53 @@
     font-size: 18px;
 }
 
+.menu-panel .menu-half-button {
+    flex-basis: 0;
+    margin-top: 0;
+}
+
+.menu-panel .menu-half-button--right {
+    margin-left: 10px;
+}
+
+/* ---------- intro film ---------- */
+.intro-film {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+}
+
+.intro-picture {
+    flex-grow: 1;
+}
+
+.intro-skip {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    padding: 6px 14px;
+    background-color: rgba(20, 24, 18, 0.6);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.intro-skip-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background-color: rgba(140, 200, 70, 0.7);
+}
+
+.intro-skip-label {
+    font-size: 16px;
+    color: rgb(245, 240, 225);
+}
+
 .version-label {
     margin-top: 10px;
     font-size: 13px;

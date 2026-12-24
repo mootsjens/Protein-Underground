@@ -1,6 +1,6 @@
 # First-launch intro, rough version
 
-A 99-second drawn version of the intro, made to judge the story, jokes and timing. The game does not play it yet.
+A 99-second drawn version of the intro, made to judge the story, jokes and timing..
 
 - `narrate.py`: the script. Every line, its voice and its timing. Needs `kokoro-onnx` and its model files (see the top of the script).
 - `mix.py`: music and effects, all synthesised.
@@ -14,4 +14,4 @@ A 99-second drawn version of the intro, made to judge the story, jokes and timin
 `film3d/intro-3d-silent.mp4` is the same film with the game's own characters: silent, no captions, 1920x1080, 24 fps, 2379 frames, on the timing in `timeline.json`. `film3d/sheet.jpg` has a still every two seconds.
 
 It is made in the Unity editor by `Assets/_Project/Scripts/Editor/Intro`. Menu **Protein Underground > Intro**, or in batch mode with graphics: `-executeMethod ProteinUnderground.Editor.Intro.IntroFilm.RenderBatch`. It opens Burrows in memory only and never saves it.
-- `captions.js` and `build3d.sh`: put the captions and soundtrack on the film shot in Unity, into `out/intro-3d.mp4`.
+- `captions.js` and `build3d.sh`: put the captions and soundtrack on the film shot in Unity, into `out/intro-3d.mp4`, and make the smaller copy that the game plays (`Assets/_Project/Resources/Intro/intro.mp4`, shown by `IntroPlayer.cs`).

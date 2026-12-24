@@ -41,6 +41,12 @@ The thirteen films in `Assets/_Project/Resources/Propaganda/*.mp4` were drawn, s
 - **Narration:** synthetic speech from [Kokoro](https://github.com/hexgrad/kokoro) 82M, voice `bm_fable` (Minister Thyme, who reads every film). The model and its voices have the Apache 2.0 licence, which allows commercial use. No real person was recorded for this project.
 - **Lettering in the pictures:** Bowlby One and Barlow Condensed, both SIL Open Font License 1.1.
 
+## Intro film
+
+`Assets/_Project/Resources/Intro/intro.mp4` was filmed in Unity with the game's own characters and mixed by the scripts in `Art/Source/Intro`. Music and effects are synthesised by `mix.py` (project-owned). It follows the Voices slider directly, like the Ministry films, and the menu music waits while it plays.
+
+- **Voices:** synthetic speech from [Kokoro](https://github.com/hexgrad/kokoro) 82M (Apache 2.0): `bm_fable` (Minister Thyme), `am_michael` (Big Ron), `am_puck` (River) and `bf_emma` (the newsreader). No real person was recorded for this project.
+
 ## Mixer
 
 `Assets/_Project/Audio/GameMixer.mixer` has **Master**, with **Music**, **SFX**, **UI** and **Voice** as its children. Each group's volume is exposed as **MasterVolume**, **MusicVolume**, **SfxVolume**, **UiVolume** and **VoiceVolume**. The pause-menu sliders set these values; they are stored per PC in PlayerPrefs and never synced.

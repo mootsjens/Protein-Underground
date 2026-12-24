@@ -23,7 +23,10 @@
                     <ui:Button name="joinButton" text="JOIN" class="game-button join-button" />
                 </ui:VisualElement>
                 <ui:Label name="statusLabel" text="" class="status-label" />
-                <ui:Button name="controlsButton" text="CONTROLS" class="game-button game-button--secondary menu-small-button" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button name="controlsButton" text="CONTROLS" class="game-button game-button--secondary menu-small-button menu-half-button" />
+                    <ui:Button name="watchIntroButton" text="WATCH INTRO" class="game-button game-button--secondary menu-small-button menu-half-button menu-half-button--right" />
+                </ui:VisualElement>
                 <ui:Label name="versionLabel" text="v0.1.0-greybox" class="version-label" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -88,6 +91,13 @@
                 <ui:Button name="controlsBackButton" text="BACK" class="game-button game-button--host" />
             </ui:VisualElement>
         </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="introFilm" class="intro-film hidden">
+            <ui:Image name="introPicture" class="intro-picture" picking-mode="Ignore" />
+            <ui:VisualElement class="intro-skip" picking-mode="Ignore">
+                <ui:VisualElement name="introSkipFill" class="intro-skip-fill" picking-mode="Ignore" />
+                <ui:Label text="Hold Space to skip" class="intro-skip-label" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
