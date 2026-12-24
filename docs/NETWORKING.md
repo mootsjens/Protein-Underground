@@ -82,7 +82,7 @@ number: `FromJson` turns down saves from a newer or unknown version, and the men
 |---|---|---|---|
 | Active decrees (indices into `RegimeSettings.Decrees`, oldest first), the last decree picked, recent arrests | `RegimeDirector` (scene) | host | — |
 | What the team did since the last decree (units sold, covers packed, curfew breaks, deals, arrests) | `RegimeDirector` (host memory and the save) | host | — |
-| The Chancellor's broadcast | `RegimeDirector` | host | — (one-shot `BroadcastRpc` to everyone; each client shows it once no other panel is open) |
+| Minister Thyme's broadcast | `RegimeDirector` | host | — (one-shot `BroadcastRpc` to everyone; each client shows it once no other panel is open) |
 | Muscle, Noodle or Toned, training and when the set ends | `PlayerMuscle` (player prefab) | host | `TrainRpc` (within reach of the crate bench; pressing again stops the set), `EatRpc` (F: one unit from your own backpack), answered by `AnswerRpc` to that player only |
 | Usable backpack slots (6, or 8 when Toned) | `InventoryContainer` on the player | host | — |
 | Decree effects, slogans on the billboards and the Ministry TV, the sun and street lamps | every peer | worked out locally from synced state (active decrees, district heat, the shared clock) | — |

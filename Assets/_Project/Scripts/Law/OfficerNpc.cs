@@ -357,7 +357,7 @@ namespace ProteinUnderground.Law
         {
             var director = HeatDirector.Instance;
             var settings = Settings;
-            if (director == null || settings == null || !m_Agent.isOnNavMesh)
+            if (director == null || settings == null || !m_Agent.isOnNavMesh || OffHisFeet)
                 return;
 
             if (PartTime)
@@ -446,7 +446,7 @@ namespace ProteinUnderground.Law
         // ---------------------------------------------------------------- breaking up fights (steroids)
 
         /// <summary>Free to go: patrolling, or chasing a player (who gets away for now). Not searching, not on a post.</summary>
-        public bool CanRespondToBrawl => IsServer && IsSpawned && !m_Post && (m_Mode.Value == OfficerMode.Patrol
+        public bool CanRespondToBrawl => IsServer && IsSpawned && !m_Post && !OffHisFeet && (m_Mode.Value == OfficerMode.Patrol
                                          || (m_Mode.Value == OfficerMode.Chase && m_RunnerTarget < 0));
 
         /// <summary>Host: drop everything and go and break up this customer's outburst.</summary>

@@ -28,6 +28,46 @@ namespace ProteinUnderground.Tests
             Assert.False(TackleRules.Contact(Vector3.forward + Vector3.up, Vector3.forward, 2));
         }
 
+        // What the host does during a leap, for somebody who starts moving this many seconds after it.
+        static bool Caught(float distance, Vector3 running, Vector3 dodge, float reaction)
+        {
+            const float frame = 1 / 60f;
+            var target = Vector3.forward * distance;
+            float seconds = TackleRules.SecondsToReach(target, running);
+            if (seconds < 0) return false;
+            var way = TackleRules.Aim(target, running, seconds, Vector3.forward);
+            var officer = Vector3.zero;
+            for (float t = 0; t < TackleRules.Leap; t += frame)
+            {
+                target += (t >= reaction ? dodge : running) * frame;
+                float step = TackleRules.LeapSpeed * frame;
+                if (t >= TackleRules.Takeoff && TackleRules.Contact(target - officer, way, step)) return true;
+                officer += way * step;
+            }
+            return false;
+        }
+
+        [Test]
+        public void SidesteppingInTimeDodgesTheLeap()
+        {
+            float far = settings.CatchDistance;
+            var walk = Vector3.right * 4.5f;
+            Assert.True(Caught(far, Vector3.zero, Vector3.zero, 0), "standing still");
+            Assert.True(Caught(1, Vector3.zero, Vector3.zero, 0), "right in front of him");
+            Assert.True(Caught(1.8f, Vector3.forward * 4.5f, Vector3.forward * 4.5f, 0), "walking straight away");
+            Assert.False(Caught(far, Vector3.zero, walk, .2f), "sidestepped in time");
+            Assert.False(Caught(far, Vector3.zero, -walk, .2f), "the other way works too");
+            Assert.True(Caught(far, Vector3.zero, walk, .35f), "too late");
+        }
+
+        [Test]
+        public void NobodyLeapsAfterSomebodyOutOfReach()
+        {
+            Assert.Less(TackleRules.SecondsToReach(Vector3.forward * 2, Vector3.forward * 7.5f), 0);
+            Assert.Less(TackleRules.SecondsToReach(Vector3.forward * 3.4f, Vector3.forward * 4.5f), 0);
+            Assert.Greater(TackleRules.SecondsToReach(Vector3.forward * settings.CatchDistance, Vector3.zero), 0);
+        }
+
         [Test]
         public void StrengthImprovesResistanceWithoutGuaranteeingIt()
         {
@@ -50,7 +90,7 @@ namespace ProteinUnderground.Tests
         {
             Assert.False(PursuitRules.CanStartTackle(0, 1, true, settings));
             Assert.False(PursuitRules.CanStartTackle(2, 1, false, settings));
-            Assert.False(PursuitRules.CanStartTackle(30, 3, true, settings));
+            Assert.False(PursuitRules.CanStartTackle(30, 4, true, settings));
             Assert.True(PursuitRules.CanStartTackle(settings.ReactionSeconds, settings.CatchDistance, true, settings));
         }
     }

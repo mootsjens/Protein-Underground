@@ -201,7 +201,7 @@
     border-radius: 8px;
 }
 
-/* ---------- Chancellor's broadcast ---------- */
+/* ---------- Minister Thyme's broadcast ---------- */
 .broadcast-backdrop {
     position: absolute;
     left: 0;
@@ -259,67 +259,9 @@
     overflow: hidden;
 }
 
-.portrait-crown {
-    flex-direction: row;
-    margin-top: 18px;
-    height: 40px;
-    justify-content: center;
-}
-
-.leaf {
-    width: 44px;
-    height: 54px;
-    margin: 0 -6px;
-    background-color: rgb(40, 110, 50);
-    border-radius: 22px;
-    border-width: 3px;
-    border-color: rgb(25, 80, 35);
-}
-
-.leaf--2 {
-    margin-top: -14px;
-    background-color: rgb(55, 130, 60);
-}
-
-.portrait-face {
-    width: 124px;
-    height: 140px;
-    margin-top: -6px;
-    background-color: rgb(240, 205, 175);
-    border-radius: 62px;
-    align-items: center;
-}
-
-.portrait-glasses {
-    flex-direction: row;
-    margin-top: 48px;
-}
-
-.lens {
-    width: 36px;
-    height: 24px;
-    margin: 0 4px;
-    border-width: 4px;
-    border-color: rgb(40, 40, 40);
-    border-radius: 6px;
-    background-color: rgba(200, 230, 255, 0.4);
-}
-
-.portrait-mouth {
-    width: 44px;
-    height: 8px;
-    margin-top: 28px;
-    background-color: rgb(170, 60, 70);
-    border-radius: 4px;
-}
-
-.portrait-collar {
-    width: 200px;
-    height: 80px;
-    margin-top: 2px;
-    background-color: rgb(60, 95, 60);
-    border-top-left-radius: 90px;
-    border-top-right-radius: 90px;
+.portrait > * {
+    flex-grow: 1;
+    align-self: stretch;
 }
 
 .tv-text {

@@ -135,13 +135,14 @@ MonoBehaviour:
   ClerkName: Clerk Parsnip
   RepealText: 'Envelope received. The {decree} paperwork has been... misplaced. Don''t
     write again until the next decree.'
-  ChancellorName: Chancellor Verdana Kale
+  MinisterName: Minister Basil Thyme
   BroadcastHeader: "MINISTRY OF NUTRITION \xB7 EMERGENCY BROADCAST"
-  DismissText: UNDERSTOOD, CHANCELLOR
+  DismissText: UNDERSTOOD, MINISTER
   Openings:
   - Good morning, citizens. Please put down your eggs.
   - Citizens! I come to you from my lettuce-lined office.
   - Attention, Burrows. This broadcast is gluten-free and mandatory.
+  - Citizens! I speak to you today from a proper chair.
   Closings:
   - Stay weak. Stay compliant. Kale be with you.
   - 'Remember: a hungry citizen is a peaceful citizen.'

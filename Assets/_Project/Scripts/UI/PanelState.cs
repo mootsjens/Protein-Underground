@@ -40,5 +40,12 @@ namespace ProteinUnderground.UI
             if (FirstPersonController.Local != null)
                 FirstPersonController.SetCursorLocked(true);
         }
+
+        /// <summary>The scene is being loaded again, so whatever panel was open goes with it.</summary>
+        public static void Forget()
+        {
+            s_Owner = null;
+            FirstPersonController.InputBlocked = false;
+        }
     }
 }

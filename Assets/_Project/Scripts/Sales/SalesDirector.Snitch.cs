@@ -455,6 +455,7 @@ namespace ProteinUnderground.Sales
             m_LoadedBribes = null;
             ServerResetFriendTips();
             ServerResetPhotos();
+            s_HandingOver.Clear();
             if (m_Boxes == null)
                 return;
             for (var i = 0; i < m_Boxes.Count; i++)

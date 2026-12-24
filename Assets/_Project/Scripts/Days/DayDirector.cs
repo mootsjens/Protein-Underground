@@ -139,8 +139,9 @@ namespace ProteinUnderground.Days
         }
 
         /// <summary>
-        /// Leaving to the main menu keeps the scene, and this object with it. Without this, the next game counts as already
-        /// started: the save is never loaded, and the next autosave writes an empty day 1 over it.
+        /// Leaving loads the scene again (see SessionService), but hosting a second time in the same scene is still possible after
+        /// a failed attempt. Without this, that game counts as already started: the save is never loaded, and the next autosave
+        /// writes an empty day 1 over it.
         /// </summary>
         void ForgetLastGame()
         {
@@ -418,7 +419,7 @@ namespace ProteinUnderground.Days
                 player.TeleportRpc(position, yaw);
             }
             m_InBed.Clear();
-            // Every few days the Chancellor reacts to what the team did, on air, the morning after.
+            // Every few days Minister Thyme reacts to what the team did, on air, the morning after.
             if (Regime.RegimeDirector.Instance != null)
                 Regime.RegimeDirector.Instance.ServerOnDayEnded(m_Ledger.Day);
             // Morning wages for the runners, from the garage wage tin.

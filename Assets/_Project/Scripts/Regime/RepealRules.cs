@@ -72,9 +72,9 @@ namespace ProteinUnderground.Regime
             ["powder_registry"] = new RepealPlan(RepealTask.Posters, 3, 0, null,
                 "The Powder Registry is closed. Officers will no longer taste suspicious bags. Three of them have asked for the bags back."),
             ["walk_dont_run"] = new RepealPlan(RepealTask.WinOver, 4, 0, null,
-                "Citizens may run again. The Ministry tried walking everywhere and it took far too long."),
+                "You may run again. The Ministry tried walking everywhere and it took far too long."),
             ["assembly_limit"] = new RepealPlan(RepealTask.Posters, 2, 0, null,
-                "Citizens may gather in groups of any size. Please gather near a Ministry poster, if you can find one that hasn't been pasted over."),
+                "You may gather in groups of any size again. Please gather near a Ministry poster, if you can find one that hasn't been pasted over."),
         };
 
         const string k_GenericBroadcast = "After much reflection, the Ministry has decided to repeal the {decree}. This was the Ministry's idea. Nobody forced anything.";
