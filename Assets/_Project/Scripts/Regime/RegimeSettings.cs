@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ProteinUnderground.Regime
 {
-    /// <summary>The decree list and timing, the Chancellor's broadcast and the propaganda slogans.</summary>
+    /// <summary>The decree list and timing, Minister Thyme's broadcast and the propaganda slogans.</summary>
     [CreateAssetMenu(menuName = "Protein Underground/Regime Settings", fileName = "RegimeSettings")]
     public class RegimeSettings : ScriptableObject
     {
@@ -34,15 +34,17 @@ namespace ProteinUnderground.Regime
         [TextArea(2, 4)] public string RepealText = "Envelope received. The {decree} paperwork has been... misplaced. Don't write again until the next decree.";
 
         [Header("Broadcast")]
-        public string ChancellorName = "Chancellor Verdana Kale";
+        [Tooltip("The one in charge. The same name as in the raid settings, so his texts share one chat.")]
+        public string MinisterName = "Minister Basil Thyme";
         public string BroadcastHeader = "MINISTRY OF NUTRITION · EMERGENCY BROADCAST";
-        public string DismissText = "UNDERSTOOD, CHANCELLOR";
+        public string DismissText = "UNDERSTOOD, MINISTER";
         [Tooltip("Said before every decree.")]
         public string[] Openings =
         {
             "Good morning, citizens. Please put down your eggs.",
             "Citizens! I come to you from my lettuce-lined office.",
             "Attention, Burrows. This broadcast is gluten-free and mandatory.",
+            "Citizens! I speak to you today from a proper chair.",
         };
         [Tooltip("Said after every decree.")]
         public string[] Closings =
@@ -104,7 +106,7 @@ namespace ProteinUnderground.Regime
             "PROTEIN BUILDS\nREBELLION!",
             "EAT THE EGG.\nBE THE EGG.",
             "THEY CAN'T BAN\nBICEPS",
-            "DO YOU EVEN LIFT,\nCHANCELLOR?",
+            "DO YOU EVEN LIFT,\nMINISTER?",
             "GAINS ARE A\nHUMAN RIGHT",
         };
         public string[] PaintedOverTexts =

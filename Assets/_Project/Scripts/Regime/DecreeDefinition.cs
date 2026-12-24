@@ -40,7 +40,7 @@ namespace ProteinUnderground.Regime
     }
 
     /// <summary>
-    /// One of Chancellor Verdana Kale's decrees: what she says, the poster that goes up, what the team did to
+    /// One of Minister Basil Thyme's decrees: what he says, the poster that goes up, what the team did to
     /// deserve it, and what it changes (all as data).
     /// </summary>
     [CreateAssetMenu(menuName = "Protein Underground/Decree", fileName = "Decree")]

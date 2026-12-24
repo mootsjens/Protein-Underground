@@ -21,7 +21,7 @@ Every sound in Protein Underground 0.1.23-greybox was **synthesised by the proje
 | Whistle.wav | Officer's whistle when a deal or a curfew break is seen | SFX | SoundSynth (procedural) | Project-owned |
 | CurfewSiren.wav | Air-raid siren when curfew starts | SFX | SoundSynth (procedural) | Project-owned |
 | DayEnd.wav | Music-box arpeggio for the end-of-day summary | SFX | SoundSynth (procedural) | Project-owned |
-| Broadcast.wav | Ministry fanfare for the Chancellor's broadcast | SFX | SoundSynth (procedural) | Project-owned |
+| Broadcast.wav | Ministry fanfare for Minister Thyme's broadcast | SFX | SoundSynth (procedural) | Project-owned |
 | PackTape.wav | Parcel tape and cling film while goods are packed at the workbench | SFX | SoundSynth (procedural) | Project-owned |
 | TvJingle.wav | State TV ident from the Ministry TV in the square (3D) | SFX | SoundSynth (procedural) | Project-owned |
 | Glug.wav | Oat milk and kale smoothies poured out at a sink, milk into the blender | SFX | SoundSynth (procedural) | Project-owned |

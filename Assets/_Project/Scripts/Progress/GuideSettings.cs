@@ -29,7 +29,7 @@ namespace ProteinUnderground.Progress
             "Your heat's climbing. Lie low, and try the fence gap on the east side.",
             "Curfew's at 21:00. Be home in bed, or explain yourself to the Ministry.",
             "They got you. Sit tight.",
-            "That's the whole business, partner. You don't need me holding your hand. I'll text when the Chancellor gets creative.",
+            "That's the whole business, partner. You don't need me holding your hand. I'll text when the Minister gets creative.",
             "First sale! Keep it up and Dmitri the trucker will text you.",
             "You're a Hustler now. Your best customers will offer to run deliveries.",
             "Quiet afternoon? Hit the crate gym at home.",
@@ -94,8 +94,6 @@ namespace ProteinUnderground.Progress
         [Header("Story chapters (0.1.32), after the first sale")]
         [Tooltip("Game minutes between Ron's end-of-chapter text and his start-of-chapter text.")]
         [Min(0f)] public float ChapterGapMinutes = 20f;
-        [Tooltip("The name on Ministry TV when a chapter ends.")]
-        public string ThymeName = "MINISTER BASIL THYME · NUTRITION ENFORCEMENT";
         [Tooltip("Ron's chat once every chapter is done.")]
         [TextArea(1, 3)] public string StorySoFarDone = "Protein Liberation Day is coming. Stay strong.";
         public ChapterDefinition[] Chapters =
@@ -162,8 +160,8 @@ namespace ProteinUnderground.Progress
         [Header("Comments, once the plan is done")]
         [TextArea(1, 3)] public string[] DecreeLines =
         {
-            "New decree: {decree}. Kale's scared of you. Take it as a compliment.",
-            "{decree}? She's making it up as she goes. So are we. Adapt.",
+            "New decree: {decree}. Thyme's scared of you. Take it as a compliment.",
+            "{decree}? He's making it up as he goes. So are we. Adapt.",
             "Saw the TV. {decree}. Prices move, the business doesn't.",
         };
         [TextArea(1, 3)] public string[] RankLines =

@@ -44,7 +44,7 @@ MonoBehaviour:
   CleanPlayerRelief: 20
   MinisterName: Minister Basil Thyme
   HintTexts:
-  - Citizens of the Burrows. I have a very sensitive nose, and I smell WHEY. I'm narrowing it down. Minister Basil Thyme, Nutrition Enforcement
+  - Citizens of the Burrows. I have a very sensitive nose, and I smell WHEY. I'm narrowing it down. Minister Basil Thyme, Ministry of Nutrition
   - A concerned resident reports 'grunting' near the lock-ups. I do not tolerate grunting. My clipboard is ready. Minister Basil Thyme
   TipSender: Big Ron
   WarningTexts:

@@ -11,7 +11,7 @@ using UnityEngine;
 namespace ProteinUnderground.Regime
 {
     /// <summary>
-    /// Chancellor Verdana Kale's regime. The host keeps the active decrees (synced as indices into the settings'
+    /// Minister Basil Thyme's regime. The host keeps the active decrees (synced as indices into the settings'
     /// list), watches what the team does, and at the end of every few days enacts a decree that reacts to it.
     /// Every peer works out the decrees' combined effect (<see cref="Modifiers"/>) and the propaganda slogans
     /// from the synced state.
@@ -59,7 +59,7 @@ namespace ProteinUnderground.Regime
         /// <summary>Raised on every peer when the active decrees change.</summary>
         public static event Action Changed;
 
-        /// <summary>Raised on every peer when the Chancellor goes on air with a new decree (its index).</summary>
+        /// <summary>Raised on every peer when Minister Thyme goes on air with a new decree (its index).</summary>
         public static event Action<int> BroadcastReceived;
 
         void Awake()
@@ -188,7 +188,7 @@ namespace ProteinUnderground.Regime
 
         /// <summary>
         /// Host, at the end of a day (after the clock moved to the next morning): on a decree day the Ministry picks
-        /// a decree that reacts to what the team did, and the Chancellor announces it. Returns the decree index or -1.
+        /// a decree that reacts to what the team did, and Minister Thyme announces it. Returns the decree index or -1.
         /// </summary>
         public int ServerOnDayEnded(int endedDay)
         {
@@ -256,7 +256,7 @@ namespace ProteinUnderground.Regime
         {
             var d = GetDecree(decree);
             if (d != null && m_Settings != null && GameState.Instance != null)
-                UI.PhoneController.PushLocalText(m_Settings.ChancellorName, $"The {d.DisplayName} has ended. Citizens behaved adequately. Do not get used to it.", GameState.Instance.Now);
+                UI.PhoneController.PushLocalText(m_Settings.MinisterName, $"The {d.DisplayName} has ended. Citizens behaved adequately. Do not get used to it.", GameState.Instance.Now);
         }
 
         /// <summary>Asks Clerk Parsnip to lose an active decree's paperwork, for an envelope of crew cash.</summary>

@@ -281,7 +281,7 @@ namespace ProteinUnderground.UI
                 var brand = Powder.BlendDirector.Instance != null ? Powder.BlendDirector.Instance.Brand : string.Empty;
                 Send(ChapterRules.Fill(ended.Outro, brand), now);
                 if (!string.IsNullOrEmpty(ended.BroadcastTitle))
-                    BroadcastController.ShowSpecial(m_Guide.ThymeName, ended.BroadcastTitle, ChapterRules.Fill(ended.BroadcastText, brand), ended.BroadcastSlogan);
+                    BroadcastController.ShowSpecial(ended.BroadcastTitle, ChapterRules.Fill(ended.BroadcastText, brand), ended.BroadcastSlogan);
                 m_ChapterIntro = m_LastChapter < chapters.Length ? chapters[m_LastChapter].Intro : null;
                 m_ChapterIntroAt = now + m_Guide.ChapterGapMinutes / 1440.0;
                 return true;
