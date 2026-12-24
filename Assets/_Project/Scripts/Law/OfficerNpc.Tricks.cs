@@ -279,7 +279,7 @@ namespace ProteinUnderground.Law
                     closest = false;
             // A jump that big is a teleport, not running.
             if (closest || velocity.sqrMagnitude > 400f)
-                return position;
+                return Expected(position);
             var ahead = HideRules.CutOff(position, velocity, distance, speed);
             return NavMesh.SamplePosition(ahead, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : position;
         }

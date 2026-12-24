@@ -72,6 +72,15 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void HeAimsAheadOfAPlayerWhoJoinedAndKeepsWalking()
+        {
+            Assert.AreEqual(Vector3.zero, TackleRules.Lead(Vector3.zero, .2f), "standing still");
+            Assert.AreEqual(2.07f, TackleRules.Lead(new Vector3(4.5f, 3, 0), .1f).x, .01f);
+            Assert.AreEqual(0, TackleRules.Lead(new Vector3(4.5f, 3, 0), .1f).y, "a jump doesn't count");
+            Assert.AreEqual(3.87f, TackleRules.Lead(Vector3.right * 4.5f, 9).x, .01f, "a hopeless connection");
+        }
+
+        [Test]
         public void NobodyLeapsAfterSomebodyOutOfReach()
         {
             Assert.Less(TackleRules.SecondsToReach(Vector3.forward * 2, Vector3.forward * 7.5f), 0);
