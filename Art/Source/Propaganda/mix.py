@@ -124,8 +124,8 @@ for cid,c in tl.items():
         w=wave.open(l['wav']); r=w.getframerate(); x=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; m=int(len(x)*SR/r); x=np.interp(np.arange(m)*r/SR,np.arange(len(x)),x)
         x=x/np.sqrt(np.mean(x[abs(x)>.02]**2))*.17; add(vo,x,l['s'],1); a,z=int((l['s']-.12)*SR),int((l['e']+.15)*SR); duck[a:z]=.42
     k=int(.12*SR); duck=np.convolve(duck,np.ones(k)/k,'same')
-    v=bp(vo,170,5200); v=np.tanh(v*1.6)/1.25     # a street loudspeaker...
-    for d,gn in((.085,.16),(.17,.07)): i=int(d*SR); v[i:]+=v[:-i]*gn   # ...with a slap off the buildings
+    v=bp(vo,130,7500); v=np.tanh(v*1.3)/1.1     # a street loudspeaker...
+    for d,gn in((.085,.1),(.17,.04)): i=int(d*SR); v[i:]+=v[:-i]*gn   # ...with a slap off the buildings
     mix=v+mus*duck*.62+fx*.7*(.5+.5*duck); mix=np.tanh(mix*1.25); mix*=.8/abs(mix).max(); f=int(.2*SR); mix[-f:]*=np.linspace(1,0,f)
     w=wave.open(cid+'.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes()); w.close()
     a=slice(int(L[0]['s']*SR),int(L[0]['e']*SR)); print(cid,'voice/bed dB in line 1: %.1f'%(20*np.log10(np.std(v[a])/np.std((mus*duck*.62+fx*.7)[a]))), 'rms %.3f'%np.std(mix))
