@@ -42,7 +42,9 @@ namespace ProteinUnderground.Law
             m_Target = player;
             m_RunnerTarget = -1;
             m_ChaseStartedAt = Time.time;
-            m_LastSeen = m_PreviousPosition = player.transform.position;
+            m_SeesTarget = false;
+            m_TargetVelocity = Vector3.zero;
+            m_LastSeen = m_PreviousPosition = m_TargetWas = player.transform.position;
             m_Sweeping = false;
             m_LostAt = Time.time;
             ResetHideSearch();
@@ -55,6 +57,7 @@ namespace ProteinUnderground.Law
 
         void Chase(HeatDirector director, HeatSettings settings)
         {
+            m_SeesTarget = false;
             if (m_RunnerTarget >= 0)
             {
                 ChaseRunner(settings);
@@ -77,16 +80,14 @@ namespace ProteinUnderground.Law
                 return;
             }
 
-            if (m_Tackle.Value != TacklePhase.None) return;
             if (WriteUpLure()) return;
             if (!m_Target.IsHidden) m_SawHide = false;
             else if (ChaseHidden(director, settings)) return;
-            var elapsed = Time.time - m_ChaseStartedAt;
-            var distance = Vector3.Distance(transform.position, position);
             float speed = PursuitRules.Speed(m_Target.Heat, settings) * World.WillowPond.Pace(transform.position);
             // Already alerted: track a wider arc than a patrolling officer. Never see through cover.
             bool visible = !m_Target.IsHidden && Tracks(m_Target, settings);
             var goal = m_LastSeen;
+            m_SeesTarget = visible;
             if (visible)
             {
                 m_LastSeen = position;
@@ -94,11 +95,6 @@ namespace ProteinUnderground.Law
                 m_Sweeping = m_LookedInBin = false;
                 m_CheckBin = HideRules.Nowhere;
                 goal = ChaseGoal(director, speed);
-                if (PursuitRules.CanStartTackle(elapsed, distance, visible, settings))
-                {
-                    BeginTackle(position);
-                    return;
-                }
             }
             else
             {

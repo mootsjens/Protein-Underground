@@ -60,8 +60,9 @@ namespace ProteinUnderground.Player
                 if (m_Prop) m_Prop.gameObject.SetActive(visible && !Bicycle && !m_Lifting);
                 if (!m_Lifting && !Bicycle) PositionLocalBody(visible);
             }
+            if (m_OutOfOwnSight) DrawInTheWay(visible);
             foreach (var (part, arm) in m_FirstPersonParts)
-                part.shadowCastingMode = visible || (arm != 0 && (arm & m_RaisedArms) == 0)
+                part.shadowCastingMode = visible || (arm != 0 && !(m_OutOfOwnSight && m_FaceDown) && (arm & m_RaisedArms) == 0)
                     ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
         }
         readonly List<System.Action<float>> m_Growth = new List<System.Action<float>>();
@@ -915,7 +916,7 @@ namespace ProteinUnderground.Player
             ApplyPatrolPose();
             ApplyYoga(dt);
             if (m_Npc) ApplyMood();
-            if (m_TacklePhase != Law.TacklePhase.None) ApplyTackle();
+            if (m_TacklePhase != Law.TacklePhase.None || m_DivePhase != Law.TacklePhase.None) ApplyTackle();
             if (m_OfficerDown) PoseDownedOfficer();
             if (Wearer) DrawPlayerHands();
             else if (m_Npc && (NpcItem != null || m_Carry > 0)) CarryInWorld(NpcItem);

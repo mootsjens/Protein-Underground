@@ -40,6 +40,9 @@ namespace ProteinUnderground.Player
                     Shade(detail, colour);
                     m_ConstructingBody = constructing;
                     detail.shadowCastingMode = simple.shadowCastingMode;
+                    // Grown while lying on the road: it belongs to the fall as much as the part it replaces.
+                    if (m_Parts.Contains(simple)) m_Parts.Add(detail);
+                    if (m_InTheWay.Contains(simple)) m_InTheWay.Add(detail);
                 }
                 if (!detail) return;
                 if (detail.enabled != Sculpted || simple.enabled == Sculpted)

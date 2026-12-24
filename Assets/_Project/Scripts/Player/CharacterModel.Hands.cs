@@ -46,6 +46,7 @@ namespace ProteinUnderground.Player
         // Only the owner's visual rig moves. The mirror still uses the world pose.
         void PositionLocalBody(bool mirror)
         {
+            if (Wearer.KnockedDown) return; // the fall decides where the body lies
             var p = m_Rig.localPosition;
             var down = -m_ViewHands.transform.forward.y;
             p.z = mirror ? 0 : -.27f * Mathf.SmoothStep(0,1,Mathf.InverseLerp(.36f,.9f,down));
