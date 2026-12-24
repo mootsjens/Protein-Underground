@@ -15,6 +15,8 @@ Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Unde
 
 To check that Continue works without a restart: play past day 1, choose **Leave** in the pause menu, then press **Continue**. Your day, money and backpack should be back. Then leave and continue once more.
 
+To check that a new game really starts from nothing: choose **Leave**, then start a new game without restarting. It should be day 1 with the starting money, no reputation or upgrades, and an empty fridge and stashes. This replaces your save at the first autosave, so do it with a save you don't need.
+
 **Please send us your playtest log with your answers.** It's `playtest_log.txt` in the same folder; paste `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground` into the File Explorer address bar to open it. Every player gets one, host or not. It records each session, day summary, search, deal, missed order, decree and cash change with the time, which helps us match your answers to what happened. If something went wrong, also send `Player.log` from the same folder.
 
 ## Host and join

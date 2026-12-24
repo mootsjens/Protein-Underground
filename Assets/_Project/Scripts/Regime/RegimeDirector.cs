@@ -76,6 +76,7 @@ namespace ProteinUnderground.Regime
             m_Active.OnListChanged += OnActiveChanged;
             m_Event.OnValueChanged += OnEventChanged;
             SubscribeFightBack();
+            s_BroadcastReasons.Clear(); // static, so the last game's would still be here
             RebuildModifiers();
             if (IsServer)
             {
