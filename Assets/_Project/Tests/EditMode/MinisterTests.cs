@@ -33,6 +33,14 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void ARepealText_DoesNotSayCitizensTwice()
+        {
+            // The text on the phone starts with "Citizens." (RegimeDirector.RepealBroadcastRpc).
+            foreach (var decree in Load<RegimeSettings>("Data/Regime/RegimeSettings.asset").Decrees)
+                Assert.That(RepealRules.PlanFor(decree).Broadcast, Does.Not.StartWith("Citizens"), decree.DisplayName);
+        }
+
+        [Test]
         public void NobodyMentionsTheChancellor()
         {
             var files = new[] { "Data", "Scripts", "UI" }

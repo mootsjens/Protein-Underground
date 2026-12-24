@@ -124,6 +124,7 @@ namespace ProteinUnderground.UI
                 : $"“{opening} {reason} {decree.BroadcastText} {closing}”";
             var normalCurfew = DayDirector.Instance != null && DayDirector.Instance.Settings != null ? DayDirector.Instance.Settings.CurfewHour : 21f;
             m_Effects.text = "IN FORCE NOW:  " + string.Join("   ·   ", RegimeModifiers.Describe(decree, normalCurfew));
+            SetVisible(m_Effects, true);
             m_Slogan.text = decree.PosterSlogan.Replace('\n', ' ');
             m_Button.text = s.DismissText;
             SetVisible(m_Panel, true);
@@ -140,6 +141,7 @@ namespace ProteinUnderground.UI
             m_Title.text = special.title.ToUpperInvariant();
             m_Text.text = $"“{special.text}”";
             m_Effects.text = string.Empty;
+            SetVisible(m_Effects, false);
             m_Slogan.text = special.slogan;
             m_Button.text = s != null ? s.DismissText : "OK";
             SetVisible(m_Panel, true);
