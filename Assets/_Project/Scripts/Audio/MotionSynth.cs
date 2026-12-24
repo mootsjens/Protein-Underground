@@ -2,16 +2,17 @@ using System;
 
 namespace ProteinUnderground.Audio
 {
-    public enum MotionSound { Asphalt, Grass, Gravel, Wood, Concrete, Splash, Cloth, Breath, Landing, Quack, Cluck, Crow }
+    public enum MotionSound { Asphalt, Grass, Gravel, Wood, Concrete, Splash, Cloth, Breath, Landing, Quack, Cluck, Crow, Blow, Slam, Crunch, Gulp }
 
     // Short original mono samples. Bake once per variation, never synthesize on the mixer thread.
-    public static class MotionSynth
+    public static partial class MotionSynth
     {
         public const int Rate = 24000;
         const float Tau = MathF.PI*2;
 
         public static float[] Bake(MotionSound sound, int variant)
         {
+            if (sound >= MotionSound.Blow) return BakeImpact(sound, variant);
             var random = new Random(701 + (int)sound*37 + variant);
             float Rand() => (float)random.NextDouble();
             float length = sound == MotionSound.Breath ? 1.18f : sound == MotionSound.Landing ? .46f :

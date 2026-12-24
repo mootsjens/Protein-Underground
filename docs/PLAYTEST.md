@@ -56,7 +56,7 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 ## Sound
 
-The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
 ## Autosave
 
@@ -362,6 +362,7 @@ Saves are version 28. Older saves still load.
 - Walk, sprint and look down. Check the arm swing, shirt, trousers and shoes. Compare a starter character with a muscular one and try long sleeves.
 - Use the wheel to cycle occupied backpack slots and empty hands. Keys 1–9 toggle slots and 0 clears the selection. The highlight controls the held visual only. F still uses the game's automatic food selection.
 - Hold C and release over a wave, middle finger or flex. The item should disappear, the gesture should play in first person and the item should return without moving the camera.
+- Eat with F or D-pad up. Eggs, bars and powder crunch as they reach your mouth, milk, shakes and vials go down with a gulp, and a controller gives a light tap for every bite. It should stay pleasant when you eat ten in a row.
 - Complete a handover. Check that the product goes out before cash comes back. A rejected sale should never show payment.
 - Look down with empty hands and compare the relaxed arms with the garage mirror. Looking forward should leave the view clear, including during a standing search or ordinary interaction.
 - Select an item in front of the mirror. Only the carrying arm should rise. Check that another player sees the same item, including the outer packaging of disguised items. Press 0 and check that both hands return to the sides.
@@ -377,6 +378,8 @@ Get a patrolling officer's attention with the middle finger emote, a witnessed s
 - Officers don't stop to wind up. From about 3.5 metres they leap at a full run, and **DODGE!** appears as they take off. Step sideways within about a quarter of a second and they fly past, land on their stomach and need 1.65 seconds to get up. They can't steer in the air, but they do aim a little ahead of someone who is already moving. Other officers can still pursue you. If they fly into a wall they bounce off it instead of sliding. After getting up, an officer waits half a second before leaping again.
 - Let a tackle connect. Strength gives you a chance to shrug it off, up to 75% at maximum regular strength. Otherwise you fall and the normal search and contraband rules apply. In co-op, check that only the pursued player's HUD shows the warning.
 - Look at a tackled player from outside, scrawny and at full muscle, on the road and next to a kerb. The body should lie on the ground, without floating or sinking in: on the back when hit from the front, on the stomach when hit from behind, and clear of a wall behind them. In first person you should see the officer climb off you, without your own shirt filling the view.
+
+- Listen to a tackle: a dull blow when he hits you, and a heavier thud about a third of a second later when you hit the road. A controller shakes on both. A shove sounds softer, and a tackle you shrug off is one blow without the thud.
 
 ![An officer leaping at a player](images/tackle-leap.png)
 ![The player on their back, the officer getting up](images/tackle-down.png)
