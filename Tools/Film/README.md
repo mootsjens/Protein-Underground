@@ -33,3 +33,6 @@ Each take writes `name.mp4`, a contact sheet `name.jpg` and `name.txt` with the 
 - `Outside` is an extra camera in the host's own game. It hides the HUD and draws the player's own body, as others see it.
 - `Settle` runs before and after every take: ends chases, searches, jail and hiding, and clears crates.
 - Officers who would notice the player are moved out of earshot. `Heist` also holds their suspicion at zero for the whole take.
+- `Grow` the double biceps close up in the street, same frame at any muscle size.
+
+`Clip.ps1` makes the full HD editing copies in `Art/Source/Gameplay/clips`; `Timing.ps1` and `Sync.ps1` check them against the originals.

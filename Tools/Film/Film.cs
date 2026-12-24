@@ -1056,4 +1056,30 @@ public static class Film
         }
         finally { Keys(); rig?.Dispose(); }
     }
+
+    /// Shot 9 again: the double biceps emote from the front, close. Everything the same but the muscle: spot, camera, clock, passers-by sent off.
+    public static async Task<string> Grow(string file, float muscle, float px, float pz, float yaw, float dist, float eye, float look, float fov, float poseAt, float seconds)
+    {
+        Calm(11, muscle);
+        var stand = new Vector3(px, .1f, pz);
+        NoSnitches(px, pz);
+        Me.TeleportTo(stand, yaw);
+        Bag();
+        typeof(FirstPersonController).GetProperty("HeldSlot", All).SetValue(Me, -1);
+        OfficersAway(stand);
+        Call(Me.GetComponent<PlayerIdentity>(), "SetPose", Enum.ToObject(Game("Player.FlexPose"), 0));
+        var ahead = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+        await Wait(3, () => Turn(Me.transform.position + ahead * 8 + Vector3.up * 1.6f, 20));
+        GameState.Instance.ServerLoad(11 / 24.0, 100, 0); // the same light in every size
+        using var rig = new Outside(fov);
+        var from = new Vector3(px, Me.transform.position.y, pz);
+        rig.Look(from + ahead * dist + Vector3.up * eye, from + Vector3.up * look);
+        await Wait(.5f);
+        bool posed = false;
+        return await Roll(file, seconds, (t, Note) =>
+        {
+            if (!posed && t >= poseAt) { posed = true; Emote(1); Note($"pose at muscle {muscle}, stands {Me.transform.position}"); }
+            return true;
+        });
+    }
 }
