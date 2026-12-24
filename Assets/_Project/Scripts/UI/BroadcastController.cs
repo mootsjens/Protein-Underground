@@ -112,13 +112,13 @@ namespace ProteinUnderground.UI
                 PanelState.Close(this);
                 return;
             }
-            var pick = Random.Range(0, 1000);
+            var reason = director.ReasonFor(index);
+            var pick = index + reason.Length; // the same words on every player's screen
             var opening = s.Openings.Length > 0 ? s.Openings[pick % s.Openings.Length] : string.Empty;
             var closing = s.Closings.Length > 0 ? s.Closings[pick % s.Closings.Length] : string.Empty;
             m_Header.text = s.BroadcastHeader;
             m_Name.text = s.MinisterName;
             m_Title.text = decree.DisplayName.ToUpperInvariant();
-            var reason = director.ReasonFor(index);
             m_Text.text = string.IsNullOrWhiteSpace(reason)
                 ? $"“{opening} {decree.BroadcastText} {closing}”"
                 : $"“{opening} {reason} {decree.BroadcastText} {closing}”";

@@ -95,9 +95,13 @@ namespace ProteinUnderground.Law
         Transform m_Icon;
         Renderer[] m_IconParts;
         MaterialPropertyBlock m_IconBlock;
+        // Unity's own material for new shapes is only there in the editor: in a build the mark would be bright pink.
+        static Material s_IconMaterial;
 
         void BuildAlertIcon()
         {
+            if (!s_IconMaterial)
+                s_IconMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.DontSave };
             m_Icon = new GameObject("AlertIcon").transform;
             m_Icon.SetParent(transform, false);
             m_Icon.localPosition = m_Indicator != null ? transform.InverseTransformPoint(m_Indicator.transform.position) : new Vector3(0f, 2.5f, 0f);
@@ -113,7 +117,10 @@ namespace ProteinUnderground.Law
             Destroy(dot.GetComponent<Collider>());
             m_IconParts = new[] { bar.GetComponent<Renderer>(), dot.GetComponent<Renderer>() };
             foreach (var part in m_IconParts)
+            {
+                part.sharedMaterial = s_IconMaterial;
                 part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             m_IconBlock = new MaterialPropertyBlock();
             m_Icon.gameObject.SetActive(false);
         }
