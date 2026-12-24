@@ -358,13 +358,14 @@ Saves are version 28. Older saves still load.
 
 ## Police chases
 
-Get a patrolling officer's attention with the middle finger emote, a witnessed sale, or a curfew violation. The red **POLICE CHASE** panel shows the number of officers after you and the distance to the nearest one who can see you. You have a brief head start. Stand still to risk a tackle or sprint away. Other patrols who spot you can join in.
+Get a patrolling officer's attention with the middle finger emote, a witnessed sale, or a curfew violation. The red **POLICE CHASE** panel shows the number of officers after you and the distance to the nearest one who can see you. They run straight at you and leap as soon as they are close enough. Keep sprinting or change direction. Other patrols who spot you can join in.
 
 - Round a corner and keep moving away from the last place they saw you. Officers check that spot and look around. The amber **OUT OF SIGHT** bar fills only while all pursuers have lost sight of you.
 - Step back into view. The officer should give chase again. Staying visible for 25 seconds no longer ends a player chase.
 - Hide for 7 seconds at zero heat or up to 12 seconds at maximum heat. A successful escape adds 10 heat once, even with several officers. Reaching a safe zone still ends pursuit without a fleeing penalty.
-- When **DODGE!** appears, sidestep with your usual movement controls. The officer commits to the direction they were facing. A miss leaves them stumbling for 1.65 seconds. Other officers can still pursue you.
+- Officers don't stop to wind up. From about 3.5 metres they leap at a full run, and **DODGE!** appears as they take off. Step sideways within about a quarter of a second and they fly past, land on their stomach and need 1.65 seconds to get up. They can't steer in the air, but they do aim a little ahead of someone who is already moving. Other officers can still pursue you.
 - Let a tackle connect. Strength gives you a chance to shrug it off, up to 75% at maximum regular strength. Otherwise you fall and the normal search and contraband rules apply. In co-op, check that only the pursued player's HUD shows the warning.
+- Look at a tackled player from outside, scrawny and at full muscle, on the road and next to a kerb. The body should lie on the ground, without floating or sinking in.
 
 ## Relationships and memory
 

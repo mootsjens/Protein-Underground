@@ -5,7 +5,8 @@ namespace ProteinUnderground.Player
     public sealed partial class CharacterModel
     {
         float m_PushUntil, m_FallUntil;
-        Vector3 m_FallAxis;
+        Vector3 m_FallAxis, m_FallTowards;
+        float m_FallHop;
         Quaternion m_FallTurn;
 
         bool m_HeavyPush, m_Rebuffed;
@@ -88,8 +89,11 @@ namespace ProteinUnderground.Player
             if (fade <= 0) m_Reacting = false;
         }
 
-        internal void BeginFall(Vector3 direction, float until)
+        internal void BeginFall(Vector3 direction, float until, bool tackled = false)
         {
+            FindParts();
+            m_FallTowards = direction;
+            m_FallHop = tackled ? .16f : 0;
             var local = transform.InverseTransformDirection(direction);
             m_FallAxis = Vector3.Cross(Vector3.up, local).normalized;
             // Turn onto the nearer hip even if the player was looking along the shove.
@@ -150,6 +154,10 @@ namespace ProteinUnderground.Player
                 m_Knees[i].localRotation = Quaternion.Slerp(m_Knees[i].localRotation, Quaternion.Euler(46+side*11,0,0), weight);
                 m_Ankles[i].localRotation = Quaternion.Slerp(m_Ankles[i].localRotation, Quaternion.identity, weight);
             }
+            RestOnRoad(1, m_FallTowards);
+            // A tackle takes the feet off the ground for a moment.
+            float fallen = FirstPersonController.FallDuration - (m_FallUntil - Time.time);
+            m_Rig.position += Vector3.up * (m_FallHop * Mathf.Sin(Mathf.PI * Mathf.Clamp01(fallen / .36f)));
         }
     }
 }

@@ -41,7 +41,7 @@ namespace ProteinUnderground.Player
             m_Shove = motion;
             m_SlideFraction = 0;
             m_FallEnd = Time.time + FallDuration;
-            if (m_Identity && m_Identity.Model) m_Identity.Model.BeginFall(motion.normalized, m_FallEnd);
+            if (m_Identity && m_Identity.Model) m_Identity.Model.BeginFall(motion.normalized, m_FallEnd, tackled);
         }
 
         void EndFall()

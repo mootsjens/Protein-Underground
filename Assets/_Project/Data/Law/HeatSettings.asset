@@ -46,8 +46,8 @@ MonoBehaviour:
   SearchDistance: 2.6
   PursuitSpeed: 6.25
   HotPursuitSpeed: 7.1
-  ReactionSeconds: 1.25
-  CatchDistance: 1.65
+  ReactionSeconds: 0.6
+  CatchDistance: 3.5
   LoseSightSeconds: 7
   ExtraSearchSeconds: 5
   SearchSeconds: 3.5
