@@ -217,6 +217,12 @@ namespace ProteinUnderground.Law
                     room = Mathf.Min(room, Mathf.Max(0, s_Hits[i].distance - .03f - reach));
             var offset = Expected(m_Target.transform.position) - transform.position;
             offset.y = 0;
+            // Already on top of them: he does not fly on past them while the answer is on its way.
+            if (offset.sqrMagnitude < .66f * .66f && m_Tackle.Value != TacklePhase.Rebuffed)
+            {
+                target = true;
+                return 0;
+            }
             float ahead = Vector3.Dot(offset, way), body = Mathf.Max(0, ahead - .66f);
             if (ahead <= 0 || body > room || (offset - way * ahead).sqrMagnitude > TackleRules.Grip * TackleRules.Grip) return room;
             target = true;
