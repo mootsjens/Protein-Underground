@@ -48,7 +48,7 @@ namespace ProteinUnderground.Sales
         {
             DealMood.Sniff => 2.8f, DealMood.Flex => 2.9f, DealMood.Stash => 2.5f, DealMood.LookAround => 2.9f,
             DealMood.Unimpressed => 2.7f, DealMood.Refuse => 1.7f,
-            DealMood.Clap => 3.6f, DealMood.Gawp => 3.4f, DealMood.Appalled => 3f, _ => 0f
+            DealMood.Clap => 5f, DealMood.Gawp => 5f, DealMood.Appalled => 4.9f, _ => 0f
         };
 
         /// <summary>When they open their mouth, in seconds from the start.</summary>

@@ -64,7 +64,7 @@ namespace ProteinUnderground.World
             rig.MoodTime = t;
             rig.NpcItem = t < DealReactions.HoldsUntil(mood) ? moodItem : null;
             rig.Pose = mood == DealMood.Flex && t > .55f && t < 2.45f ? FlexPose.DoubleBiceps : FlexPose.Relaxed;
-            rig.GestureScowl = mood == DealMood.Appalled && t < 2.6f;
+            rig.GestureScowl = mood == DealMood.Appalled && t < 4.5f;
             if (moodSpoken || t < DealReactions.SpeaksAt(mood)) return;
             moodSpoken = true;
             if (mood == DealMood.Refuse) GameAudio.Mumble(this, moodLine);

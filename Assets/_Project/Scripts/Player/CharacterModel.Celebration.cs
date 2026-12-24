@@ -17,7 +17,7 @@ namespace ProteinUnderground.Player
         }
 
         /// <summary>Eyes wide, brows up, mouth open: 0 to 1.</summary>
-        float Awe => Mood == DealMood.Gawp ? Between(MoodTime,.02f,.25f,2.8f,3.3f) : 0;
+        float Awe => Mood == DealMood.Gawp ? Between(MoodTime,.02f,.25f,4.4f,4.9f) : 0;
 
         void Clap(float weight, float t)
         {
@@ -28,7 +28,7 @@ namespace ProteinUnderground.Player
             for (int i = 0; i < 2; i++)
             {
                 float side = i*2-1;
-                var at = high ? new Vector3(side*(.032f+.13f*open),1.6f,.3f)
+                var at = high ? new Vector3(side*(.032f+.13f*open),1.67f,.3f)
                     : new Vector3(side*(.032f+.11f*open),1.19f,.31f+.06f*m_Physique);
                 PlaceHand(i,at,new Vector3(side*.95f,high ? -.4f : -1,-.15f),
                     Quaternion.LookRotation(new Vector3(-side,0,.35f*open),new Vector3(0,-.85f,-.5f)),weight);
@@ -46,21 +46,31 @@ namespace ProteinUnderground.Player
             }
         }
 
+        // Reach solves in unscaled bone lengths.
+        Vector3 Unscaled(Transform arm, Vector3 goal) => arm.position + (goal-arm.position)/m_Rig.lossyScale.y;
+
         // In the upper body's space, with the palm along +Z and the fingers along -Y of its turn.
         void PlaceHand(int i, Vector3 at, Vector3 pole, Quaternion palm, float weight)
         {
             var arm = m_Arms[i];
             var elbow = m_Elbows[i];
             var hand = m_Hands[i];
-            var upper = arm.localRotation;
-            var lower = elbow.localRotation;
             var frame = m_UpperBody.rotation;
-            var goal = m_UpperBody.TransformPoint(at);
-            goal = arm.position + (goal-arm.position)/m_Rig.lossyScale.y; // Reach solves in unscaled bone lengths
-            Reach(arm,elbow,hand,goal,frame*pole);
+            // Move the hand, not the joints: hanging and raised arms are half a turn apart, and the joints would take the long way round.
+            var start = hand.position;
+            var bend = elbow.position - (arm.position+start)*.5f;
+            var upper = arm.rotation;
+            var lower = elbow.rotation;
+            Reach(arm,elbow,hand,Unscaled(arm,start),bend);
+            upper = Quaternion.Inverse(arm.rotation)*upper;
+            lower = Quaternion.Inverse(elbow.rotation)*lower;
+            // In front of the body on the way.
+            var path = Vector3.Lerp(m_UpperBody.InverseTransformPoint(start),at,weight) + Vector3.forward*(.6f*weight*(1-weight));
+            Reach(arm,elbow,hand,Unscaled(arm,m_UpperBody.TransformPoint(path)),Vector3.Slerp(bend.normalized,frame*pole.normalized,weight));
+            var forearm = elbow.rotation; // turning the upper arm takes it along
+            arm.rotation *= Quaternion.Slerp(upper,Quaternion.identity,weight);
+            elbow.rotation = forearm * Quaternion.Slerp(lower,Quaternion.identity,weight);
             var wrist = Quaternion.Inverse(elbow.rotation)*frame*palm;
-            arm.localRotation = Quaternion.Slerp(upper,arm.localRotation,weight);
-            elbow.localRotation = Quaternion.Slerp(lower,elbow.localRotation,weight);
             hand.localRotation = Quaternion.Slerp(hand.localRotation,wrist,weight);
             for (int j = 0; j < 4; j++)
             {

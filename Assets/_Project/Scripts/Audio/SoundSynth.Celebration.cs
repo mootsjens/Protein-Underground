@@ -36,14 +36,14 @@ namespace ProteinUnderground.Audio
         /// <summary>Seven people clapping, each in their own time. They join in one by one and trail off.</summary>
         public static float[] Applause()
         {
-            const float length = 4.2f;
+            const float length = 5f;
             var s = Buffer(length);
             var rng = new Random(11);
             for (var person = 0; person < 7; person++)
             {
                 var pace = 1f / (3.3f + 1.2f * (float)rng.NextDouble());
                 var pitch = 850f + 900f * (float)rng.NextDouble();
-                var stop = 3.1f + 0.8f * (float)rng.NextDouble();
+                var stop = 3.9f + 0.8f * (float)rng.NextDouble();
                 for (var at = 0.1f + 0.1f * person; at < stop; at += pace * (0.93f + 0.14f * (float)rng.NextDouble()))
                 {
                     var clap = Buffer(0.07f);
