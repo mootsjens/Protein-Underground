@@ -36,3 +36,23 @@ Each take writes `name.mp4`, a contact sheet `name.jpg` and `name.txt` with the 
 - `Grow` the double biceps close up in the street, same frame at any muscle size.
 
 `Clip.ps1` makes the full HD editing copies in `Art/Source/Gameplay/clips`; `Timing.ps1` and `Sync.ps1` check them against the originals.
+`clips.sh take=clip take=clip ...` makes those copies two at a time and prints their timing.
+
+## After the new tackle, finger and muscles (the `v2_` clips)
+- `Take` holds suspicion at zero until the finger goes up, at least 1 s into the clip, with an empty bag, and first waits until text messages have gone.
+  The officer starts about 9.5 m away: he leaps from 3.4 m, half a second before he lands. The eyes follow him down.
+- `Dodge` films the sidestep, seen by the player or from outside (`seen`).
+- `Quiet(seconds)` picks a programme without a Ministry film, so the billboards keep their slogans. Films already on are waited for.
+- `Undercover` gives the visitor a seed with the wanted lines, a moustache and round glasses. Do not redraw visits in a loop until
+  one fits: thousands of visits hang the editor. He tackles after GOTCHA, so give it 5 s after the line.
+- `Run` starts two officers side by side. The player outruns them.
+- In the first minutes after the editor starts, Big Ron sends messages that cover the picture. Film those takes again.
+
+Arguments of the takes used:
+- `Undercover [4.6,-6,0,"I would like to do a crime","WHOLE TIME",2.6,5]`
+- `Eggs [4.5,-22,0,14,9.5,6.0,7]`, `Bin [2,28,-14,7]`
+- `Yoga [42,1,-78.5,7,-82.1,4.6,1.5,-85.8,1.45,1.6,-81.8,1.05,3.4,44,6]`
+- `Raid [false,12.2,-15.2,0,0,0,0,0,0,60,100,1.5,8.5]`
+- `Heist [true,-54,40.6,-50.4,38,-46,38,-51.9,1.5,36.2,-52.9,2.0,40.5,58,60,0.95,8]`
+- `Poster [true,-4.4,-11.4,-1.9,1.5,-8.6,56]`
+- `Television ["1_gary",6.9,13.2,-1.8,1.9,13,-0.4,3.6,18.6,44]`

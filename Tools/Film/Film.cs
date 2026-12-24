@@ -569,6 +569,7 @@ public static class Film
         var board = ProteinUnderground.World.PropagandaDisplay.Billboards[1];
         var posters = Get(regime, "m_CrewPosters");
         posters.GetType().GetProperty("Value").SetValue(posters, Convert.ChangeType(0, posters.GetType().GetProperty("Value").PropertyType));
+        await Quiet(11.5);
         double hour = 10.5;
         string Slogan(double h) { GameState.Instance.ServerLoad(h / 24, 200, 0); return regime.SloganFor(board.Slot); }
         while (hour < 13 && Slogan(hour).StartsWith("STAY WEAK")) hour += 1 / 60.0;
@@ -578,7 +579,6 @@ public static class Film
         PlayerMuscle.Local.ServerLoad(0, false);
         var stand = new Vector3(px, .1f, pz);
         OfficersAway(stand);
-        NothingOnTelevision(11);
         var high = board.transform.position + Vector3.up * 3.7f;
         Me.TeleportTo(stand, Quaternion.LookRotation(Vector3.ProjectOnPlane(high - stand, Vector3.up)).eulerAngles.y);
         CleanHud();
@@ -688,7 +688,9 @@ public static class Film
         await Wait(.5f);
         var npc = Citizen(citizen);
         var spot = stand + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 1.9f;
-        if (!(bool)Call(npc, "ServerDebugBring", spot, stand)) return "not free: " + npc.OfferName;
+        // They may be indoors. They come out again by themselves.
+        float patience = Time.time + 40;
+        while (!(bool)Call(npc, "ServerDebugBring", spot, stand)) { if (Time.time > patience) return "not free: " + npc.OfferName; await Wait(.5f); }
         CleanHud();
         var body = npc.GetComponent<ProteinUnderground.World.ModularNpc>();
         var sales = ProteinUnderground.Sales.SalesDirector.Instance;
@@ -780,12 +782,29 @@ public static class Film
         home.GetComponent<NavMeshAgent>().Warp((Vector3)Get(home, "m_Station"));
         await Wait(1);
         bool found = false;
-        for (int i = 0; i < 3000 && !found; i++)
+        for (int i = 0; i < 400 && !found; i++)
         {
             if (!(bool)Call(s, "ServerVisit", PlayerHeat.Local, true)) return $"no visit: {s.Phase} undercover {OfficerNpc.All.Count(o => (bool)Get(o, "m_Undercover"))}";
-            var v = s.Visit;
-            found = v.Clues.HasFlag(Clue.Moustache) && UndercoverLines.Opening(v.Seed, v.Clues).Contains(line) && UndercoverLines.Gotcha(v.Seed).Contains(gotcha);
+            // With a moustache, out of a door up the street, so that he walks straight at the camera.
+            found = s.Visit.Clues.HasFlag(Clue.Moustache)
+                && Vector3.Angle((Vector3)Get(s, "m_StepFrom") - stand, Quaternion.Euler(0, yaw, 0) * Vector3.forward) < 25;
             if (!found) Call(s, "ServerGone");
+            if (i % 10 == 9) await Task.Yield();
+        }
+        // The face and the lines follow from one drawn number. Draw on until they are the wanted ones: grey hair, no hat and
+        // round glasses, because the black false moustache shows best on him.
+        if (found)
+        {
+            var visit = s.Visit; found = false;
+            for (int seed = UnityEngine.Random.Range(1, 1000000), i = 0; i < 400000 && !found; i++, seed++)
+            {
+                if (!UndercoverLines.Opening(seed, visit.Clues).Contains(line) || !UndercoverLines.Gotcha(seed).Contains(gotcha)) continue;
+                var look = ProteinUnderground.Sales.StrangerNpc.Look(seed, visit.Clues, out _);
+                if (look.hat.ToString() != "None" || look.glasses.ToString() != "RoundGlasses" || look.hairColour.b < .6f || look.hair.ToString() == "Bald" || look.skin.ToString() == "Espresso") continue;
+                visit.Seed = seed; found = true;
+            }
+            var net = Get(s, "m_Visit");
+            net.GetType().GetProperty("Value").SetValue(net, visit);
         }
         if (!found) return "line not drawn";
         for (float t = Time.time + 60; Time.time < t && Flat(s.transform.position, Me.transform.position) > 6.5f;) { Turn(s.transform.position + Vector3.up * 1.3f, 4); await Task.Yield(); }
@@ -983,8 +1002,8 @@ public static class Film
         foreach (var o in new[] { a, b }) { Set(o, "m_WiseUntil", Time.time + 60); PlaceCop(o, stand - ahead * 30); }
         await Wait(3.5f, () => { Forget(a); Forget(b); });
         CleanHud();
-        Chase(a, stand - ahead * gap - right * .9f);
-        Chase(b, stand - ahead * (gap + .8f) + right * .9f);
+        Chase(a, stand - ahead * gap - right * 1.6f);
+        Chase(b, stand - ahead * (gap + .3f) + right * 1.6f);
         var w1 = Watch(a); var w2 = Watch(b);
         var go = UnityEngine.InputSystem.Key.W; var fast = UnityEngine.InputSystem.Key.LeftShift; var s = UnityEngine.InputSystem.Key.S;
         try
