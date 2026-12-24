@@ -15,7 +15,8 @@ namespace ProteinUnderground.Audio
         static Task<short[][]> s_MusicLayers;
 
         ReactiveMusic m_Reactive;
-        AudioClip m_ReactiveClip;
+        AudioClip m_ReactiveClip; // a constant 1, shaped into music by m_Stream
+        MusicStream m_Stream;
         readonly EscapeWatch m_EscapeWatch = new();
         bool m_MusicFailed, m_GotAway;
 
@@ -24,7 +25,10 @@ namespace ProteinUnderground.Audio
             if (s_MusicHushed)
                 return;
             if (m_ReactiveClip != null)
+            {
+                m_Stream.Follow(m_Reactive);
                 StartLoop(m_Music, SoundId.MusicLoop, m_ReactiveClip);
+            }
             else if (m_MusicFailed)
                 StartLoop(m_Music, SoundId.MusicLoop);
             // Otherwise UpdateMusic starts it as soon as the layers are ready.
@@ -45,8 +49,11 @@ namespace ProteinUnderground.Audio
             else
             {
                 m_Reactive = new ReactiveMusic(s_MusicLayers.Result);
-                // The clip wraps, but the stream behind it just carries on.
-                m_ReactiveClip = AudioClip.Create("Reactive music", ReactiveMusic.Rate * 60, 1, ReactiveMusic.Rate, true, m_Reactive.Render);
+                m_Stream = m_Music.gameObject.AddComponent<MusicStream>();
+                var ones = new float[ReactiveMusic.Rate];
+                System.Array.Fill(ones, 1f);
+                m_ReactiveClip = AudioClip.Create("Reactive music", ones.Length, 1, ReactiveMusic.Rate, false);
+                m_ReactiveClip.SetData(ones, 0);
             }
             StartMusic();
         }
@@ -62,6 +69,9 @@ namespace ProteinUnderground.Audio
             PrepareMusic();
             if (m_Reactive == null)
                 return;
+            // Plugging in headphones stops every source.
+            if (!m_Music.isPlaying && !AudioListener.pause)
+                StartMusic();
             var local = PlayerHeat.Local;
             var player = FirstPersonController.Local;
             if (m_State == null || local == null || player == null)

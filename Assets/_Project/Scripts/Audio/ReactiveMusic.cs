@@ -31,6 +31,7 @@ namespace ProteinUnderground.Audio
         int m_Position, m_EscapeAt = k_NoEscape, m_UntilControl;
         bool m_CutOff;
         float m_Night = -1f, m_Threat, m_Level = 1f;
+        float m_A, m_B, m_C, m_D, m_Between; // the last four samples, and how far the sound card is between the middle two
 
         /// <param name="layers">From <see cref="SoundSynth.MusicLayers"/>.</param>
         public ReactiveMusic(short[][] layers)
@@ -115,39 +116,65 @@ namespace ProteinUnderground.Audio
             }
         }
 
-        /// <summary>Fills a mono buffer of any length.</summary>
+        /// <summary>Fills a mono buffer of any length, at <see cref="Rate"/>.</summary>
         public void Render(float[] samples)
         {
             for (var i = 0; i < samples.Length; i++)
-            {
-                if (m_UntilControl-- == 0)
-                {
-                    Control();
-                    m_UntilControl = k_Control - 1;
-                }
-                var sum = 0f;
-                for (var k = 0; k < m_Layers.Length; k++)
-                {
-                    var gain = m_Gain[k] += m_Step[k];
-                    if (gain < 0.0001f)
-                        continue;
-                    var layer = m_Layers[k];
-                    if (k != (int)MusicLayer.Escape)
-                        sum += gain * layer[m_Position % layer.Length];
-                    else if (m_EscapeAt >= 0 && m_EscapeAt < layer.Length)
-                        sum += gain * layer[m_EscapeAt];
-                }
-                samples[i] = Limit(sum / short.MaxValue);
+                samples[i] = Next();
+        }
 
-                if (++m_Position == m_Layers[0].Length)
-                    m_Position = 0;
-                if (m_EscapeAt == k_NoEscape)
+        /// <summary>Multiplies interleaved samples by the music, at the sound card's own rate. The source underneath plays a constant 1,
+        /// so whatever volume Unity has already applied to it is kept.</summary>
+        public void Shape(float[] samples, int channels, int outputRate)
+        {
+            var step = Rate / (float)outputRate;
+            for (var i = 0; i + channels <= samples.Length; i += channels)
+            {
+                for (m_Between += step; m_Between >= 1f; m_Between -= 1f)
+                {
+                    m_A = m_B;
+                    m_B = m_C;
+                    m_C = m_D;
+                    m_D = Next();
+                }
+                // A smooth curve through four samples (Catmull-Rom): keeps the hats crisp at 48 kHz.
+                var t = m_Between;
+                var v = m_B + 0.5f * t * (m_C - m_A + t * (2f * m_A - 5f * m_B + 4f * m_C - m_D + t * (3f * (m_B - m_C) + m_D - m_A)));
+                for (var c = 0; c < channels; c++)
+                    samples[i + c] *= v;
+            }
+        }
+
+        float Next()
+        {
+            if (m_UntilControl-- == 0)
+            {
+                Control();
+                m_UntilControl = k_Control - 1;
+            }
+            var sum = 0f;
+            for (var k = 0; k < m_Layers.Length; k++)
+            {
+                var gain = m_Gain[k] += m_Step[k];
+                if (gain < 0.0001f)
                     continue;
+                var layer = m_Layers[k];
+                if (k != (int)MusicLayer.Escape)
+                    sum += gain * layer[m_Position % layer.Length];
+                else if (m_EscapeAt >= 0 && m_EscapeAt < layer.Length)
+                    sum += gain * layer[m_EscapeAt];
+            }
+
+            if (++m_Position == m_Layers[0].Length)
+                m_Position = 0;
+            if (m_EscapeAt != k_NoEscape)
+            {
                 if (++m_EscapeAt == s_TakeOver && !m_CutOff)
                     FromTheTop();
                 if (m_EscapeAt >= m_Layers[(int)MusicLayer.Escape].Length)
                     m_EscapeAt = k_NoEscape;
             }
+            return Limit(sum / short.MaxValue);
         }
 
         // The first bar starts at full strength: everything was silent, so nothing can click.

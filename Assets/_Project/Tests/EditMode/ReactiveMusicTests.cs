@@ -133,6 +133,28 @@ namespace ProteinUnderground.Tests
             }
         }
 
+        [TestCase(44100, 2)]
+        [TestCase(48000, 2)]
+        [TestCase(48000, 6)]
+        public void OnAnySoundCard_ItKeepsTimeAndTheSourcesVolume(int rate, int channels)
+        {
+            var plain = Play(new ReactiveMusic(s_Layers), 4f);
+            var shaped = new float[rate * 4 * channels];
+            Array.Fill(shaped, 0.5f);
+            new ReactiveMusic(s_Layers).Shape(shaped, channels, rate);
+            double difference = 0, total = 0;
+            for (var i = rate; i < rate * 4 - 8; i++)
+            {
+                var at = (i + 1) * (double)ReactiveMusic.Rate / rate - 3; // three samples of delay
+                var k = (int)at;
+                var expected = 0.5 * (plain[k] + (at - k) * (plain[k + 1] - plain[k]));
+                difference += Math.Pow(shaped[i * channels] - expected, 2);
+                total += expected * expected;
+                Assert.AreEqual(shaped[i * channels], shaped[i * channels + channels - 1]);
+            }
+            Assert.Less(Math.Sqrt(difference / total), 0.05);
+        }
+
         static bool Run(EscapeWatch watch, float seconds, bool chased, bool caught)
         {
             var won = false;
