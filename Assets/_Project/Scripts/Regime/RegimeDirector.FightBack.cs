@@ -136,7 +136,7 @@ namespace ProteinUnderground.Regime
             if (d == null || m_Settings == null || GameState.Instance == null)
                 return;
             var plan = RepealRules.PlanFor(d);
-            UI.PhoneController.PushLocalText(m_Settings.ChancellorName, $"Citizens. {plan.Broadcast}", GameState.Instance.Now);
+            UI.PhoneController.PushLocalText(m_Settings.MinisterName, $"Citizens. {plan.Broadcast}", GameState.Instance.Now);
             UI.PhoneController.Toast("Decree repealed!", $"The crew forced out the {d.DisplayName}. The regime's grip is weakening.", false);
         }
 
@@ -154,7 +154,7 @@ namespace ProteinUnderground.Regime
         void StalledRpc()
         {
             if (m_Settings != null && GameState.Instance != null)
-                UI.PhoneController.PushLocalText(m_Settings.ChancellorName,
+                UI.PhoneController.PushLocalText(m_Settings.MinisterName,
                     "Citizens. There is no new decree today. The Ministry is busy repainting its billboards and counting its snitch boxes. This is not a sign of weakness.",
                     GameState.Instance.Now);
         }

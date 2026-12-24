@@ -590,7 +590,7 @@ namespace ProteinUnderground.UI
             BlendAnswer.NeedMilk => m_Recipe != null ? $"{m_Recipe.Name} takes {BlendRules.Describe(m_Recipe)}."
                 : "Bring fresh milk, eggs or whey for a batch.",
             BlendAnswer.NeedDust => "Not enough of that additive.",
-            BlendAnswer.NoCash => "The crew can't pay the blender licence. Very funny, Chancellor.",
+            BlendAnswer.NoCash => "The crew can't pay the blender licence. Very funny, Minister.",
             BlendAnswer.NoRoom => "No room in your backpack for the batch.",
             _ => "That didn't work.",
         };

@@ -93,8 +93,9 @@ namespace ProteinUnderground.Law
         [Header("Player pursuit")]
         [Min(1f)] public float PursuitSpeed = 6.25f;
         [Min(1f)] public float HotPursuitSpeed = 7.1f;
-        [Min(0f)] public float ReactionSeconds = 1.25f;
-        [Min(.5f)] public float CatchDistance = 1.65f;
+        [Min(0f)] public float ReactionSeconds = .6f;
+        [Tooltip("Metres from which he leaps. Further away leaves more time to sidestep.")]
+        [Min(.5f)] public float CatchDistance = 3.5f;
         [Min(1f)] public float LoseSightSeconds = 7f;
         [Min(0f)] public float ExtraSearchSeconds = 5f;
         [Tooltip("Real seconds a search takes.")]

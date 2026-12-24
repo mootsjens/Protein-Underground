@@ -19,7 +19,7 @@ namespace ProteinUnderground.Editor
     /// Milestone 7 setup: the regime settings and six decrees, muscle settings (all created once, then left to
     /// the designer), the RegimeDirector, a decree-only officer, the crate-bench gym in the garage, reactive
     /// billboards and the Ministry TV in the square, street lamps, day-night lighting and the regime UI
-    /// (muscle HUD and the Chancellor's broadcast). Runs the milestone 6 setup first. Safe to run again.
+    /// (muscle HUD and Minister Thyme's broadcast). Runs the milestone 6 setup first. Safe to run again.
     /// </summary>
     public static class RegimeSetupBuilder
     {

@@ -68,7 +68,7 @@ Quitting doesn't get you out of trouble. No autosave happens while anyone is bei
 
 ## Decrees come with reasons
 
-The Chancellor now tells you why she enacted each decree, and the reason is about what you did since the last decree: "Since my last address, 14 dozen eggs have been sold in the Burrows. Ministry experts have traced the yolk to Gainz & Co." Once you've named your brand on Flexlist, she uses it. Before that you're "a certain protein hooligan". If you did nothing to cause it, she gives an official reason instead. The reason also shows in the phone's Decrees app.
+Minister Thyme now tells you why he enacted each decree, and the reason is about what you did since the last decree: "Since my last address, 14 dozen eggs have been sold in the Burrows. Ministry experts have traced the yolk to Gainz & Co." Once you've named your brand on Flexlist, he uses it. Before that you're "a certain protein hooligan". If you did nothing to cause it, he gives an official reason instead. The reason also shows in the phone's Decrees app.
 
 **Please tell us:** did a reason ever make you laugh, or make you feel the Ministry was watching you? Did one not match what you did?
 
@@ -147,7 +147,7 @@ Every decree can now be forced out early. In the phone's Decrees app, each decre
 - **Pay off an official:** one envelope from the phone (Dairy Danger, Blender Licensing, Sleeve Mandate).
 - **Smash snitch boxes** (Informant Bounty).
 
-When you finish a task, the Chancellor repeals the decree and everyone gets a text. Repeals, posters and smashed boxes build up resistance, and the regime's grip (shown in the Decrees app) loosens. A weak Ministry sometimes can't agree on a new decree at all. Clerk Parsnip's envelope still works for decrees that aren't a bribe.
+When you finish a task, Minister Thyme repeals the decree and everyone gets a text. Repeals, posters and smashed boxes build up resistance, and the regime's grip (shown in the Decrees app) loosens. A weak Ministry sometimes can't agree on a new decree at all. Clerk Parsnip's envelope still works for decrees that aren't a bribe.
 
 **Please test:** did you go out of your way to fight a decree? Which task felt best? Did forcing one out feel like a win?
 
@@ -175,7 +175,7 @@ Buy from Edda and finish three customer orders as a crew. Each player gets a bic
 
 ## What to try
 
-In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day the Chancellor issues a new decree, so if you're having fun, keep going to day 3 or 4.
+In a new game, the first day is Big Ron's first job for you, **The Kevin Job** (see below). After that, Ron texts tips when they're useful. Please play at least **two in-game days** (about 25 to 35 minutes). Every third day Minister Thyme issues a new decree, so if you're having fun, keep going to day 3 or 4.
 
 ## New: undercover officers
 
@@ -360,13 +360,17 @@ Saves are version 28. Older saves still load.
 
 ## Police chases
 
-Get a patrolling officer's attention with the middle finger emote, a witnessed sale, or a curfew violation. The red **POLICE CHASE** panel shows the number of officers after you and the distance to the nearest one who can see you. You have a brief head start. Stand still to risk a tackle or sprint away. Other patrols who spot you can join in.
+Get a patrolling officer's attention with the middle finger emote, a witnessed sale, or a curfew violation. The red **POLICE CHASE** panel shows the number of officers after you and the distance to the nearest one who can see you. They run straight at you and leap as soon as they are close enough. Keep sprinting or change direction. Other patrols who spot you can join in.
 
 - Round a corner and keep moving away from the last place they saw you. Officers check that spot and look around. The amber **OUT OF SIGHT** bar fills only while all pursuers have lost sight of you.
 - Step back into view. The officer should give chase again. Staying visible for 25 seconds no longer ends a player chase.
 - Hide for 7 seconds at zero heat or up to 12 seconds at maximum heat. A successful escape adds 10 heat once, even with several officers. Reaching a safe zone still ends pursuit without a fleeing penalty.
-- When **DODGE!** appears, sidestep with your usual movement controls. The officer commits to the direction they were facing. A miss leaves them stumbling for 1.65 seconds. Other officers can still pursue you.
+- Officers don't stop to wind up. From about 3.5 metres they leap at a full run, and **DODGE!** appears as they take off. Step sideways within about a quarter of a second and they fly past, land on their stomach and need 1.65 seconds to get up. They can't steer in the air, but they do aim a little ahead of someone who is already moving. Other officers can still pursue you. If they fly into a wall they bounce off it instead of sliding. After getting up, an officer waits half a second before leaping again.
 - Let a tackle connect. Strength gives you a chance to shrug it off, up to 75% at maximum regular strength. Otherwise you fall and the normal search and contraband rules apply. In co-op, check that only the pursued player's HUD shows the warning.
+- Look at a tackled player from outside, scrawny and at full muscle, on the road and next to a kerb. The body should lie on the ground, without floating or sinking in: on the back when hit from the front, on the stomach when hit from behind, and clear of a wall behind them. In first person you should see the officer climb off you, without your own shirt filling the view.
+
+![An officer leaping at a player](images/tackle-leap.png)
+![The player on their back, the officer getting up](images/tackle-down.png)
 
 ## Relationships and memory
 
@@ -405,7 +409,7 @@ On-time deliveries add 10% on Willow Lane, 15% in Maple Heights and 25% in Crown
 
 **Size texts.** As a regular grows on your product (20, 45 and 75 muscle), they text you about how life is reacting: Brock can't fit through his door, Mildred puts an officer on a bus shelter, Gary's uniform comes in size HONESTLY. Saves keep how many they've sent.
 
-**Crew posters.** Walk up to one of the regime's street billboards and press E: **$10** from the crew pot pastes a crew slogan over it, in orange ("PROTEIN BUILDS REBELLION!", "DO YOU EVEN LIFT, CHANCELLOR?").
+**Crew posters.** Walk up to one of the regime's street billboards and press E: **$10** from the crew pot pastes a crew slogan over it, in orange ("PROTEIN BUILDS REBELLION!", "DO YOU EVEN LIFT, MINISTER?").
 - Each poster up makes people on the street less loyal to the regime, so they report you less (12% per poster, down to 40% of normal).
 - Each one also warms the district by 0.4 heat per game hour, and pasting one costs 8 heat. An officer who sees you do it comes straight over. You get +3 rep per poster.
 - The Ministry's painters cover each poster after 10 to 30 game hours (sooner when the district is hot), and text the crew about it.
@@ -452,7 +456,7 @@ Each of the eight regulars now has a story, told in three texts as they come to 
 | Power Cut | The blender is much harder to hear, and officers are a bit friendlier (their radios are down) |
 | Rival Crew | A van sells "Muscle Milk" by the school: 40% fewer orders today |
 
-**New decrees** the Chancellor can pick:
+**New decrees** Minister Thyme can pick:
 
 | Decree | Effect | More likely after |
 |---|---|---|
@@ -462,7 +466,7 @@ Each of the eight regulars now has a story, told in three texts as they come to 
 | Sleeve Mandate | Fines +50% | Arrests |
 | Powder Registry | Officers search harder for whey | Selling whey |
 
-**Fight a decree.** From Supplier, the Decrees app has an **Envelope for Clerk Parsnip** button on every active decree: $300 of crew cash and he "misplaces" its paperwork, so the decree is gone. He takes one envelope per decree: after that, not until the Chancellor issues the next one.
+**Fight a decree.** From Supplier, the Decrees app has an **Envelope for Clerk Parsnip** button on every active decree: $300 of crew cash and he "misplaces" its paperwork, so the decree is gone. He takes one envelope per decree: after that, not until Minister Thyme issues the next one.
 
 Saves don't change. A loaded game gets the same event for that day.
 
@@ -512,7 +516,7 @@ Saves don't change. A save from before your first sale picks the job up where yo
 
 ## New in 0.1.30: raids
 
-Minister Basil Thyme of Nutrition Enforcement now comes to your home. He has a tall hat, two officers and no sense of humour.
+Minister Basil Thyme, who runs the town, now comes to your home in person. He has a tall hat, two officers and no sense of humour.
 
 **When he comes.** From day 3, between 8:00 and 20:00. While the heat of anyone in the crew, or of the Burrows, is 45 or more, the Ministry builds a case. After about three hours of that, a raid follows. The case shrinks slowly when you keep quiet, and after a raid you get at least a day off.
 
@@ -696,7 +700,7 @@ Once the plan is done, Ron stops teaching and starts commenting: new decrees, ra
 
 ## New in 0.1.12: the crates are gone
 
-The crates of empty wrappers (in the garage, in Edda's kitchen and at Dmitri's truck) have been removed. All packaging now comes from the **Green Leaf Co-op**: silken tofu for eggs, oat milk (poured out) for milk, kale smoothies (poured out) for whey. Empty tofu boxes, cartons or bags you had in an older save turn into silken tofu, rinsed cartons and rinsed kale bags when it loads, one for one. Chancellor decrees that raised wrapper prices now raise the co-op's prices.
+The crates of empty wrappers (in the garage, in Edda's kitchen and at Dmitri's truck) have been removed. All packaging now comes from the **Green Leaf Co-op**: silken tofu for eggs, oat milk (poured out) for milk, kale smoothies (poured out) for whey. Empty tofu boxes, cartons or bags you had in an older save turn into silken tofu, rinsed cartons and rinsed kale bags when it loads, one for one. Decrees that raised wrapper prices now raise the co-op's prices.
 
 ## New in 0.1.11: real groceries as packaging
 
@@ -856,6 +860,22 @@ The Ministry TV on the square and the four billboards now show short films, with
 ![The porridge film on Ministry TV](images/propaganda-porridge.png)
 
 **Please tell us:** which film made you stop and watch? After an hour, were they still funny, or did you want them quieter or less often?
+
+## New: an intro film
+
+The first time you open the game, a film of about a minute and a half shows how the Burrows ended up under Minister Thyme. It plays once per PC. Hold **Space**, **Esc**, the left mouse button, or **A** or **Start** on a gamepad to skip it. To see it again, press **Watch intro** in the main menu. It follows the **Voices** slider.
+
+The Ministry's films also have a new voice: Minister Thyme, the same as in the intro, now reads all thirteen.
+
+Thyme is also in charge in the game itself now, as at the end of the intro. He replaces Chancellor Kale: he announces, explains and withdraws the decrees on TV and by text, with his own portrait, and still leads the raids.
+
+![Minister Thyme announces a decree](images/thyme-decree.png)
+![His texts on the phone](images/thyme-texts.png)
+
+![The intro film](images/intro-playing.png)
+![Watch intro in the main menu](images/intro-menu.png)
+
+**Please tell us:** did you watch it to the end? Was it clear who cheated, and what happened to the town afterwards?
 
 ## Questions for playtesters
 
