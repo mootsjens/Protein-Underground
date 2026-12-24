@@ -61,6 +61,7 @@
                     <ui:VisualElement class="volume-row"><ui:Label text="Camera bob" class="volume-name" /><ui:Slider name="cameraBob" low-value="0" high-value="1" value="0.45" class="volume-slider" /><ui:Label name="cameraBobValue" text="45%" class="volume-value" /></ui:VisualElement>
                     <ui:VisualElement class="volume-row"><ui:Label text="Field of view" class="volume-name" /><ui:Slider name="fieldOfView" low-value="60" high-value="95" value="70" class="volume-slider" /><ui:Label name="fieldOfViewValue" text="70°" class="volume-value" /></ui:VisualElement>
                     <ui:VisualElement class="volume-row"><ui:Label text="Mouse speed" class="volume-name" /><ui:Slider name="mouseSensitivity" low-value="0.2" high-value="3" value="1" class="volume-slider" /><ui:Label name="mouseSensitivityValue" text="1.00x" class="volume-value" /></ui:VisualElement>
+                    <ui:VisualElement class="volume-row"><ui:Label text="Vibration" class="volume-name" /><ui:Slider name="rumble" low-value="0" high-value="1" value="1" class="volume-slider" /><ui:Label name="rumbleValue" text="100%" class="volume-value" /></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         <ui:VisualElement name="controlsPanel" class="menu-backdrop controls-backdrop hidden">

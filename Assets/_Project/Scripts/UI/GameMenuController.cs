@@ -104,6 +104,19 @@ namespace ProteinUnderground.UI
                 v => FirstPersonController.MouseSensitivity = v, v => $"{v:0.00}x");
             BindSetting(root, "fieldOfView", FirstPersonController.FieldOfView,
                 v => FirstPersonController.FieldOfView = v, v => $"{Mathf.RoundToInt(v)}\u00b0");
+            var rumble = root.Q<Slider>("rumble");
+            if (rumble != null)
+            {
+                var value = root.Q<Label>("rumbleValue");
+                rumble.SetValueWithoutNotify(Rumble.Strength);
+                ShowVolume(value, rumble.value);
+                rumble.RegisterValueChangedCallback(e =>
+                {
+                    Rumble.Strength = e.newValue;
+                    ShowVolume(value, e.newValue);
+                    Rumble.Play(RumbleKind.Shrug); // so they can feel what they picked
+                });
+            }
             root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
 
             m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");

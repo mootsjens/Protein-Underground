@@ -151,6 +151,7 @@ namespace ProteinUnderground.Player
             {
                 audio.Motion(surface,gain,pitch,source);
                 if (landing>0) audio.Motion(MotionSound.Landing,.62f*landing,pitch,source);
+                if (IsOwner && landing>.55f) Rumble.Play(RumbleKind.Landing,landing);
                 if (IsOwner) audio.Motion(MotionSound.Cloth,gain*.19f,.92f+.21f*pace);
             }
             if (!motionSky) motionSky = FindAnyObjectByType<DayNightLighting>();
