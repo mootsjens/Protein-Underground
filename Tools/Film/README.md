@@ -23,3 +23,13 @@ Each take writes `name.mp4`, a contact sheet `name.jpg` and `name.txt` with the 
 - The officer's suspicion is held at zero until the finger goes up, so that he does not charge early.
 - For a raging player he is kept far away until the rage message has gone, and is then placed near.
 - Look at the first line of the log: if the officer is not on `Patrol` at 0 s, the finger came too early. Film it again.
+
+## The other shots (no second player needed)
+`shot.sh Method name '[arguments]'` films one take with any method in `Film.cs` and makes its sheet. `pics.sh` gives larger stills,
+`tile.sh` puts pictures side by side, `Review.ps1` makes the small copies in `Art/Source/Gameplay/review`.
+- `Side` tackle and knockdown from the side, `Television` the Ministry TV, `Poster` the billboard, `Sale` an egg deal (`find.sh` looks
+  for a seed that gives the wanted reaction), `Snitch`, `Undercover`.
+- `Eggs`, `Bin`, `BecomeDuck`, `Yoga`, `Run`: all during a real chase. `Raid`, `Heist`, `Mirror`.
+- `Outside` is an extra camera in the host's own game. It hides the HUD and draws the player's own body, as others see it.
+- `Settle` runs before and after every take: ends chases, searches, jail and hiding, and clears crates.
+- Officers who would notice the player are moved out of earshot. `Heist` also holds their suspicion at zero for the whole take.
