@@ -1076,6 +1076,7 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 ![The key settings](images/settings-keys.png)
 ![The sound settings](images/settings-sound.png)
 ![Leaving the game](images/pause-leave.png)
+![When the game can't be saved](images/pause-unsaved.png)
 
 **Please test:** change a few keys halfway through a game and play on. Does every hint show the right key? If you use a gamepad, can you reach everything? LB and RB turn the pages.
 

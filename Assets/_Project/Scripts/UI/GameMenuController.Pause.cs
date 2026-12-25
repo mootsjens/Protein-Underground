@@ -170,7 +170,18 @@ namespace ProteinUnderground.UI
             Refresh();
         }
 
-        void Stay() => m_Leaving = m_Unsaved = false;
+        void Stay()
+        {
+            if (!m_Unsaved)
+            {
+                m_Leaving = false;
+                return;
+            }
+            // KEEP PLAYING: back to the game. Closing the window later asks again.
+            if (Days.DayDirector.Instance != null)
+                Days.DayDirector.Instance.AllowUnsavedQuit(false);
+            SetPaused(false);
+        }
 
         /// <summary>Saves first, and only leaves without a save when the player says so.</summary>
         async void Go(bool anyway)
@@ -181,10 +192,10 @@ namespace ProteinUnderground.UI
                 ShowLeave(true);
                 return;
             }
+            if (days != null)
+                days.AllowUnsavedQuit(true);
             if (m_ToDesktop)
             {
-                if (days != null)
-                    days.AllowUnsavedQuit();
                 Quit();
                 return;
             }

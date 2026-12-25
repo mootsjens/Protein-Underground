@@ -321,7 +321,7 @@ namespace ProteinUnderground.Days
             if ((m_SaveAfterLeave || (m_SaveFailed && Time.unscaledTime >= m_SaveAgainAt)) && !SaveRules.AutosaveBlocked(PlayerHeat.All.Any(p => p != null && p.IsSearched), AnyoneChased(), Raids.RaidDirector.IsActive))
             {
                 m_SaveAfterLeave = false;
-                ServerSave();
+                ServerSave(patience: m_SaveFailed ? 0 : SaveFile.PlayingPatience); // no hitch every ten seconds
             }
             // The summary takes the controls away, so it waits until nobody is running from the police.
             var searched = PlayerHeat.All.Any(p => p != null && p.IsSearched);
@@ -713,8 +713,8 @@ namespace ProteinUnderground.Days
             return false;
         }
 
-        /// <summary>Host: the player knows that the game isn't saved and quits anyway.</summary>
-        public void AllowUnsavedQuit() => m_QuitWarned = true;
+        /// <summary>Host: whether the window may close without a save. The player said so, or went back to the game.</summary>
+        public void AllowUnsavedQuit(bool allow) => m_QuitWarned = allow;
 
 #if UNITY_EDITOR
         void OnPlayModeChanged(UnityEditor.PlayModeStateChange change)
