@@ -19,7 +19,7 @@ namespace ProteinUnderground.Law
         bool m_RunningWarned;
 
         bool InPublic(PlayerHeat player) =>
-            player != null && !player.IsBusy
+            player != null && !player.IsBusy && !World.SewerRules.Below(player.transform.position)
             && PublicOrderRules.InTown(player.transform.position, CheckpointBounds)
             && (Days.DayDirector.Instance == null || !Days.DayDirector.Instance.IsSafe(player.transform.position));
 

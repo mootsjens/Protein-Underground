@@ -54,7 +54,9 @@ namespace ProteinUnderground.Days
         // the crew. Older saves have none of it, so Ron's first text about it is still to come.
         // Version 36: the Harbour: whether the tunnel is open, when the night boat comes, and which crates came off it and what is still
         // owed for them. Older saves have none; a crew that is already Distributor finds the tunnel open.
-        public const int CurrentVersion = 36;
+        // Version 37: the Sewers: whether the crew knows about them, which grates are open (a bit each) and the day the strainer was last
+        // emptied. Older saves have none; a crew that is already Hustler gets Ron's text right after loading.
+        public const int CurrentVersion = 37;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -117,6 +119,10 @@ namespace ProteinUnderground.Days
         public bool CrownParkUnlocked;
         /// <summary>Version 36.</summary>
         public bool HarbourUnlocked;
+        /// <summary>Version 37 (<see cref="World.SewerDirector"/>).</summary>
+        public bool SewersKnown;
+        public int SewerGrates;
+        public int StrainerDay;
         public int LoanOwed;
         public int LoanDueDay;
         public bool LoanPaidOff;

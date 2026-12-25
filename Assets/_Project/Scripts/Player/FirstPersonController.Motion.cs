@@ -136,7 +136,7 @@ namespace ProteinUnderground.Player
             {
                 float splash = (.45f+.3f*pace+.12f*Mathf.Clamp01(physique)+.4f*landing)*(m_Crouching.Value ? .5f : 1);
                 WillowPond.Ripple(point,.7f+.6f*landing);
-                GameAudio.Instance?.Motion(MotionSound.Splash,splash,1.08f-.2f*depth/WillowPond.Level,IsOwner ? (Vector3?)null : point);
+                GameAudio.Instance?.Motion(MotionSound.Splash,splash,1.08f-.2f*Mathf.Min(1,depth/WillowPond.Level),IsOwner ? (Vector3?)null : point);
                 return;
             }
             var renderer = hit.collider.GetComponent<Renderer>();

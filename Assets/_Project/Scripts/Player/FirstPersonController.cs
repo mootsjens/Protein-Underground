@@ -291,9 +291,9 @@ namespace ProteinUnderground.Player
                 m_VerticalVelocity = -2f;
 
             var crouched = m_Crouching.Value;
-            // Nobody sprints up to their knees in a duck pond.
+            // Nobody sprints through a duck pond, or through a sewer.
             var wading = World.WillowPond.Depth(transform.position);
-            var sprinting = wading < .1f && !blocked && !crouched && !HandsFull && input.y > 0.1f && m_Sprint.IsPressed();
+            var sprinting = wading < World.WillowPond.NoSprint && !blocked && !crouched && !HandsFull && input.y > 0.1f && m_Sprint.IsPressed();
             var pace = World.WillowPond.PaceFor(wading);
             if (HandsFull)
                 pace *= Heist.HeistDirector.PaceOf(OwnerClientId);

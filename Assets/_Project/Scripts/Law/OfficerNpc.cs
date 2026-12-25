@@ -377,7 +377,8 @@ namespace ProteinUnderground.Law
                 var onDuty = (m_Reserve && HeatRules.ReserveOfficerOnDuty(director.DistrictHeat, settings))
                              || (m_DecreeSlot > 0 && Regime.RegimeDirector.Modifiers.ExtraOfficers >= m_DecreeSlot)
                              || (m_NightGuard && Heist.HeistDirector.GuardOnDuty)
-                             || (m_Customs && Progress.ProgressDirector.HarbourOpen);
+                             || (m_Customs && Progress.ProgressDirector.HarbourOpen)
+                             || (m_SewerInspector && World.SewerDirector.InspectorOnDuty);
                 if (!onDuty && m_Mode.Value == OfficerMode.Patrol)
                     m_Mode.Value = OfficerMode.OffDuty;
                 else if (onDuty && m_Mode.Value == OfficerMode.OffDuty)
@@ -546,6 +547,7 @@ namespace ProteinUnderground.Law
             var muscleSettings = Gains.MuscleConfig.Settings;
             var highest = 0f;
             PlayerHeat suspect = null;
+            m_Eyeing = null;
             foreach (var player in PlayerHeat.All)
             {
                 if (player == null)
@@ -579,7 +581,9 @@ namespace ProteinUnderground.Law
                 // Shaking with rage (steroids): suspicious even empty-handed, and noticed faster.
                 var rageMuscle = player.GetComponent<Gains.PlayerMuscle>();
                 var shaking = rageMuscle != null && rageMuscle.IsShaking;
-                var sees = seesPlayer && (carrying || dust > 1f || shaking);
+                var sees = seesPlayer && (carrying || dust > 1f || shaking || Trespassing(id));
+                if (m_SewerInspector && sees)
+                    m_Eyeing = player;
                 var multiplier = baseMultiplier * dust * Sales.SalesDirector.ServerWatchMultiplier(player) * (rageMuscle != null ? rageMuscle.AngerSuspicionMultiplier : 1f);
                 if (wrapping)
                     multiplier *= settings.WrapSeenSuspicionMultiplier;
@@ -778,6 +782,8 @@ namespace ProteinUnderground.Law
             {
                 m_Suspicion[m_Target.OwnerClientId] = 0f;
                 m_Witnessed.Remove(m_Target.OwnerClientId);
+                if (m_SewerInspector)
+                    m_Papers[m_Target.OwnerClientId] = Time.time + World.SewerRules.PapersSeconds;
             }
             m_Target = null;
             if (m_RunnerTarget >= 0)

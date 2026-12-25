@@ -67,6 +67,7 @@ namespace ProteinUnderground.World
         Color m_FogColor, m_SkyColor, m_Equator, m_Ground;
         UnityEngine.Rendering.AmbientMode m_AmbientMode;
         int m_LampState = -1;
+        float m_Reflections;
 
         public float Hour { get; private set; }
         public float DaylightLevel { get; private set; }
@@ -77,6 +78,7 @@ namespace ProteinUnderground.World
             if (!m_Sun) m_Sun = RenderSettings.sun;
             m_AmbientMode = RenderSettings.ambientMode;
             m_SkyColor = RenderSettings.ambientSkyColor;
+            m_Reflections = RenderSettings.reflectionIntensity;
             m_Equator = RenderSettings.ambientEquatorColor;
             m_Ground = RenderSettings.ambientGroundColor;
             m_WasFoggy = RenderSettings.fog;
@@ -106,6 +108,7 @@ namespace ProteinUnderground.World
             RenderSettings.ambientSkyColor = m_SkyColor;
             RenderSettings.ambientEquatorColor = m_Equator;
             RenderSettings.ambientGroundColor = m_Ground;
+            RenderSettings.reflectionIntensity = m_Reflections;
             RenderSettings.fog = m_WasFoggy;
             RenderSettings.fogMode = m_FogMode;
             RenderSettings.fogDensity = m_FogDensity;
@@ -130,12 +133,33 @@ namespace ProteinUnderground.World
             Thunder = rumble*Conditions.Storm;
             Apply(m_Preview ? Mathf.Repeat(m_PreviewHour,24) :
                 playing ? (float)DayRules.HourOfDay(days) : 10.5f);
+            bool below = Application.isPlaying && Sewers.LocalBelow;
+            RenderSettings.reflectionIntensity = below ? .06f : m_Reflections;
+            if (below) Underground();
+        }
+
+        /// <summary>No sun and no sky in the sewers: only lamps, torches and what falls through the grates.</summary>
+        void Underground()
+        {
+            if (m_Sun) m_Sun.intensity = 0;
+            RenderSettings.ambientSkyColor = new Color(.085f,.1f,.09f);
+            RenderSettings.ambientEquatorColor = new Color(.068f,.08f,.07f);
+            RenderSettings.ambientGroundColor = new Color(.045f,.055f,.046f);
+            RenderSettings.fogColor = new Color(.012f,.018f,.014f);
+            RenderSettings.fogDensity = .034f;
+        }
+
+        /// <summary>Light the town for a moment, for the picture on the phone's map. The next frame puts the dark back.</summary>
+        internal void ShowTown()
+        {
+            Apply(Hour);
+            RenderSettings.reflectionIntensity = m_Reflections;
         }
 
         void LateUpdate()
         {
             var player = Player.FirstPersonController.Local;
-            if (!player || (Conditions.Rain <= 0 && Conditions.Wet <= 0))
+            if (!player || SewerRules.Below(player.transform.position) || (Conditions.Rain <= 0 && Conditions.Wet <= 0))
             {
                 m_Field?.Hide();
                 return;

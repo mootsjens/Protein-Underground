@@ -56,6 +56,13 @@ namespace ProteinUnderground.Audio
                     m_Soundscape.Wind = m_Lighting.Conditions.Wind;
                     m_Soundscape.Thunder = m_Lighting.Thunder;
                 }
+                if (SewerRules.Below(p)) // running water, and the town far away
+                {
+                    m_Soundscape.Green = m_Soundscape.Yard = m_Soundscape.Pan = m_Soundscape.Wind = 0;
+                    m_Soundscape.Rain *= .15f;
+                    m_Soundscape.Thunder *= .4f;
+                    m_Soundscape.Water = Mathf.Lerp(.35f, 1f, SewerDirector.Water);
+                }
             }
 
             var heat = PlayerHeat.Local;

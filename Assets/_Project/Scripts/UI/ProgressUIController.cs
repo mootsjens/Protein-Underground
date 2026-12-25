@@ -545,6 +545,8 @@ namespace ProteinUnderground.UI
                 text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
             if (director.Rank >= s.WheyRank)
                 text.Append("• Dmitri sells whey at the old rail yard\n");
+            if (World.SewerDirector.Known)
+                text.Append("• The sewers go under the wall, past the checkpoint. Open the grates from below, stay out of the water, and get out when it pours\n");
             if (s.Fish != null && ProgressDirector.HarbourOpen)
                 text.Append("• Captain Brine sells fish at the Harbour, through the tunnel at the rail yard. Some nights he has a boat to unload\n");
             if (s.Peptides != null && director.Rank >= s.PeptidesRank)

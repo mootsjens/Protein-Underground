@@ -128,6 +128,10 @@ namespace ProteinUnderground.Editor
                     Style(36,Skin.Chestnut,Hair.SideSweep,Black,Eyes.Suspicious,Outfit.Tee,0x24425C,Beard.Handlebar,Hat.Officer);
                     npc.appearance.badge=A.Badge.Star;
                     break;
+                case "Inspector_Drayne":
+                    Style(58,Skin.Peach,Hair.SideSweep,Silver,Eyes.Suspicious,Outfit.Tee,0x4B6B3A,Beard.Imperial,Hat.Officer,height:1.05f);
+                    npc.appearance.badge=A.Badge.Star;
+                    break;
                 case "CashierFern":
                     Style(24,Skin.Tan,Hair.Curls,Auburn,Eyes.Bright,Outfit.Tee,0x34725B);
                     npc.appearance.badge=A.Badge.NameTag;

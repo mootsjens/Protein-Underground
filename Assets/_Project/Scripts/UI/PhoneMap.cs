@@ -51,6 +51,10 @@ namespace ProteinUnderground.UI
                 Hide(agent.gameObject, hidden);
             foreach (var controller in Object.FindObjectsByType<CharacterController>())
                 Hide(controller.gameObject, hidden);
+            // The picture is taken once: not in the dark of the sewers.
+            var lighting = Object.FindAnyObjectByType<World.DayNightLighting>();
+            if (World.Sewers.LocalBelow && lighting != null)
+                lighting.ShowTown();
             var fog = RenderSettings.fog;
             RenderSettings.fog = false;
             try

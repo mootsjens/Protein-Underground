@@ -256,6 +256,28 @@ To try it straight away in the editor or a development build: carry something pa
 
 **Please test:** do you see the dog in time to turn around? Does packing still feel worth it? In co-op, does everybody see the dog go for the same person?
 
+## New: the Sewers, a way past the checkpoint
+
+At **Hustler** Big Ron texts you about a loose grate in the alley behind the lock-up. Under it are tunnels that run below the Burrows, the wall and the rail yard. Nobody in the street can see you down there, and there's no checkpoint.
+
+- **Five grates:** the alley behind the lock-up, Bin Alley, the old rail yard, outside the wall by the road to Edda's, and behind the Detention Wing. Only the first is open. Push the others open **from below**, one by one. An open grate stays open for the whole crew and shows on the phone's map. The signs over the tunnels say where they lead.
+- **It's dark, and wading is slow.** Everybody carries a torch. Walk on the dry sides: you can't sprint in the water, and splashing brings the inspector. Crouching makes no noise. If he still sees you when he gets there, he won't look away again.
+- **Inspector Drayne** walks the tunnels from 08:00 to 22:00. To him, everybody down there is suspicious. His green torch gives him away before he sees you. After a search he leaves you alone for a while.
+- **It floods.** Rain makes the water knee-deep. A thunderstorm fills the tunnels: it flushes you out by the road to Edda's and takes a quarter of your backpack. You get a warning when the water rises. Climb out, or wait in the pump room, where the floor is higher.
+- **The pump room** is in the middle. Every day there's flushed whey in the strainer, and the Great Ratsby knows when the next flood is.
+- You can't climb a ladder with a crate in your arms.
+
+To test it quickly: F9, then **Go down**, **Open every grate** or **Flood now** under SEWERS.
+
+![The open grate in the alley behind the lock-up](images/sewers-grate.png)
+![A tunnel, with the dry sides and the channel in the middle](images/sewers-tunnel.png)
+![Signs over the tunnels, and daylight at a ladder](images/sewers-junction.png)
+![Inspector Drayne and his green torch](images/sewers-inspector.png)
+![The pump room: the strainer, the Great Ratsby and the pumps](images/sewers-pump-room.png)
+![The same tunnel just before a flood takes you](images/sewers-flood.png)
+
+**Please tell us:** did you use the sewers to get eggs past the checkpoint, or was the checkpoint easier? Could you find your way with the signs? Was the inspector scary or annoying? Did a flood ever catch you, and did it feel fair?
+
 ## New: the Harbour, and a boat that comes at night
 
 At **Distributor** (500 rep) Dmitri clears the bricked-up 1908 tunnel at the north end of the old rail yard. Walk through it and you come out by the sea.

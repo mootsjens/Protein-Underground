@@ -13,6 +13,8 @@ namespace ProteinUnderground.World
         public const float Level = .44f, Radius = 3.54f;
         /// <summary>The slowest you go, up to the knees in it.</summary>
         public const float SlowestPace = .5f;
+        /// <summary>No sprinting in water deeper than this. Dry weather leaves .08 in the sewers, around feet that float a little.</summary>
+        public const float NoSprint = .05f;
         const int MaxRipples = 16;
 
         static readonly int k_Ripples = Shader.PropertyToID("_Ripples"), k_Look = Shader.PropertyToID("_Look");
@@ -59,8 +61,8 @@ namespace ProteinUnderground.World
             return local.x * local.x + local.z * local.z < reach * reach ? Mathf.Clamp(Level - local.y, 0, Level) : 0;
         }
 
-        /// <summary>How deep feet at this world position stand in the pond (metres).</summary>
-        public static float Depth(Vector3 feet) => s_Pond ? DepthAt(s_Pond.transform.InverseTransformPoint(feet)) : 0;
+        /// <summary>How deep feet at this world position stand in the pond, or in the sewer (metres).</summary>
+        public static float Depth(Vector3 feet) => SewerRules.Below(feet) ? Sewers.Depth(feet) : s_Pond ? DepthAt(s_Pond.transform.InverseTransformPoint(feet)) : 0;
 
         public static float PaceFor(float depth) => Mathf.Lerp(1, SlowestPace, depth / (Level * .8f));
 
@@ -71,7 +73,7 @@ namespace ProteinUnderground.World
         public static void Ripple(Vector3 at, float strength)
         {
             var pond = s_Pond;
-            if (!pond || !pond.water) return;
+            if (!pond || !pond.water || SewerRules.Below(at)) return;
             pond.ripples[pond.next] = new Vector4(at.x, at.z, Time.time, strength);
             pond.next = (pond.next + 1) % MaxRipples;
             pond.water.SetVectorArray(k_Ripples, pond.ripples);

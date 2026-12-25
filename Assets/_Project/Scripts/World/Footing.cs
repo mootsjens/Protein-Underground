@@ -9,6 +9,7 @@ namespace ProteinUnderground.World
         // footprints from WillowGreen, MapleHeights and CrownPark for those strips.
         public static MotionSound Surface(Vector3 point, string floor, string material)
         {
+            if (SewerRules.Below(point)) return MotionSound.Concrete;
             float x = point.x, z = point.z;
             if (material.Contains("Wood") || floor.Contains("Plank") || floor.Contains("Floorboard")
                 || (x > 15 && x < 25 && z > -146 && z < -138)) return MotionSound.Wood;
