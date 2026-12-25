@@ -247,9 +247,9 @@ namespace ProteinUnderground.UI
             if (inSession)
             {
                 var code = service.JoinCode;
-                m_HudCodeLabel.text = $"CODE: {code}";
-                m_HudPlayersLabel.text = $"Players: {service.PlayerCount}/{SessionService.MaxPlayers}";
-                m_PauseCodeLabel.text = service.IsHost ? $"Your join code: {code}" : $"Join code: {code}";
+                m_HudCodeLabel.text = HostRules.HudCode(service.IsOffline, code);
+                m_HudPlayersLabel.text = HostRules.HudPlayers(service.IsOffline, service.PlayerCount, SessionService.MaxPlayers);
+                m_PauseCodeLabel.text = HostRules.PauseCode(service.IsOffline, service.IsHost, code);
             }
         }
 

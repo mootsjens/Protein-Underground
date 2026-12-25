@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace ProteinUnderground.Networking
 {
@@ -6,6 +7,8 @@ namespace ProteinUnderground.Networking
     /// Command-line options for testing a build without clicking through the menu:
     /// <c>-name Ron</c> sets the player name, <c>-host</c> starts a new game, <c>-join ABC123</c> joins one, and
     /// <c>-profile two</c> signs in as a different anonymous player, so two copies on one PC can join each other.
+    /// Development builds also take <c>-services fail</c> or <c>-services hang</c> (no internet) and <c>-patience 2</c> (seconds before a
+    /// new game goes ahead offline).
     /// </summary>
     public readonly struct LaunchOptions
     {
@@ -13,9 +16,14 @@ namespace ProteinUnderground.Networking
         public readonly string JoinCode;
         public readonly string Name;
         public readonly string Profile;
+        public readonly TestServices Services;
+        public readonly float Patience;
 
-        public LaunchOptions(bool host, string joinCode, string name, string profile)
+        public LaunchOptions(bool host, string joinCode, string name, string profile,
+            TestServices services = TestServices.Normal, float patience = HostRules.PatienceSeconds)
         {
+            Services = services;
+            Patience = patience;
             Host = host;
             JoinCode = joinCode ?? string.Empty;
             Name = name ?? string.Empty;
@@ -33,6 +41,8 @@ namespace ProteinUnderground.Networking
         {
             var host = false;
             string join = null, name = null, profile = null;
+            var services = TestServices.Normal;
+            var patience = HostRules.PatienceSeconds;
             if (args != null)
             {
                 for (var i = 0; i < args.Length; i++)
@@ -56,10 +66,20 @@ namespace ProteinUnderground.Networking
                             profile = SanitizeProfile(next);
                             i++;
                             break;
+                        case "-services" when next != null:
+                            if (!Enum.TryParse(next.Trim(), true, out services) || !Enum.IsDefined(typeof(TestServices), services))
+                                services = TestServices.Normal;
+                            i++;
+                            break;
+                        case "-patience" when next != null:
+                            if (!float.TryParse(next, NumberStyles.Float, CultureInfo.InvariantCulture, out patience) || !(patience > 0f))
+                                patience = HostRules.PatienceSeconds;
+                            i++;
+                            break;
                     }
                 }
             }
-            return new LaunchOptions(host, join, name, profile);
+            return new LaunchOptions(host, join, name, profile, services, patience);
         }
 
         /// <summary>Authentication profiles allow letters, digits, '-' and '_', up to 30 characters.</summary>
