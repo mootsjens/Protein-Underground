@@ -163,7 +163,7 @@ namespace ProteinUnderground.UI
             m_RankValue.text = next >= 0 ? $"{rep}/{next} rep" : $"{rep} rep  ·  top rank";
             m_Fill.style.width = Length.Percent(ProgressRules.RankProgress(rep, s.Ranks) * 100f);
 
-            m_LoanLine.text = LoanText(director, state.Day);
+            m_LoanLine.text = LoanText(director, state);
             var daysLeft = ProgressRules.DaysLeft(state.Day, director.LoanDueDay);
             m_LoanLine.EnableInClassList("loan-line--late", !director.LoanPaidOff && director.LoanOwed > 0 && daysLeft <= 1);
             m_LoanLine.EnableInClassList("loan-line--paid", director.LoanPaidOff);
@@ -176,13 +176,13 @@ namespace ProteinUnderground.UI
         }
 
         /// <summary>One line about Big Ron's loan (HUD, phone goals).</summary>
-        public static string LoanText(ProgressDirector director, int today)
+        public static string LoanText(ProgressDirector director, GameState state)
         {
             if (!director.LoanTaken)
-                return "No money. See Big Ron for a loan.";
+                return ProgressRules.NoLoanText(state.Total);
             if (director.LoanPaidOff || director.LoanOwed <= 0)
                 return "Big Ron's loan: paid off. Respect.";
-            var daysLeft = ProgressRules.DaysLeft(today, director.LoanDueDay);
+            var daysLeft = ProgressRules.DaysLeft(state.Day, director.LoanDueDay);
             var when = daysLeft <= 1 ? "TODAY" : $"{daysLeft} days left";
             return $"Big Ron: ${director.LoanOwed} by end of day {director.LoanDueDay} ({when})";
         }
@@ -340,13 +340,18 @@ namespace ProteinUnderground.UI
         void BuildLoan(ProgressDirector director, GameState state)
         {
             m_PanelTitle.text = "BIG RON'S ENVELOPE";
+            if (!director.LoanTaken)
+            {
+                m_PanelSubtitle.text = LoanText(director, state); // nothing borrowed, so nothing paid back either
+                return;
+            }
             if (director.LoanPaidOff || director.LoanOwed <= 0)
             {
                 m_PanelSubtitle.text = "\"Paid in full. I always knew you had it in you. Mostly.\"";
                 return;
             }
             m_PanelSubtitle.text = "\"Bits at a time is fine. Never is not.\"\n\n" +
-                                   $"{LoanText(director, state.Day)}  ·  crew cash: ${state.Cash}";
+                                   $"{LoanText(director, state)}  ·  crew cash: ${state.Cash}";
             foreach (var amount in new[] { 50, 100, 250 })
             {
                 if (amount < director.LoanOwed)
@@ -540,7 +545,7 @@ namespace ProteinUnderground.UI
             text.Append(next >= 0 ? $"  ·  {next - rep} to {ProgressRules.RankName(director.Rank + 1, s.Ranks)}\n" : "  ·  top rank\n");
             text.Append('\n');
             text.Append("<b>GOALS</b>\n");
-            text.Append(director.LoanPaidOff ? "✓ " : "• ").Append(LoanText(director, state.Day)).Append('\n');
+            text.Append(director.LoanPaidOff ? "✓ " : "• ").Append(LoanText(director, state)).Append('\n');
             if (next >= 0)
                 text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
             if (director.Rank >= s.WheyRank)

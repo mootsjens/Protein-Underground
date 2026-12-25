@@ -152,6 +152,10 @@ namespace ProteinUnderground.Progress
         }
 
         /// <summary>The loan taken on <paramref name="today"/>: due at the end of the LoanDueDay-th day, counting today.</summary>
+        /// <summary>Before the crew has borrowed anything: only call them broke when they are (cash and NutriPay together).</summary>
+        public static string NoLoanText(int money) =>
+            money > 0 ? "Big Ron offers a loan." : "No money. See Big Ron for a loan.";
+
         public static LoanTerms TakeLoan(int today, ProgressSettings s) => new LoanTerms
         {
             Cash = Math.Max(0, s.LoanCash),
