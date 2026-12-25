@@ -123,6 +123,9 @@ namespace ProteinUnderground.Editor
                 // The Harbour: jumpers that have seen weather.
                 case "Citizen_20": Style(66,Skin.Tan,Hair.Mohawk,Auburn,Eyes.RaisedBrow,Outfit.Stripes,0x2F5878,Beard.CleanShaven,Hat.Headband,height:1.06f); Finery(0x2B3640,0xE07A34,Neck.None,Shoes.Trainers,gloves:true); break;
                 case "Citizen_21": Style(28,Skin.Chestnut,Hair.Waves,Silver,Eyes.Suspicious,Outfit.Cardigan,0x3E6B63,Beard.FullBeard,Hat.Bucket,height:.96f); Finery(0x5B6B3A,0xF2B632,Neck.None,Shoes.Trainers); break;
+                // The Ministry Quarter: people who own a stamp.
+                case "Citizen_22": Style(9,Skin.Peach,Hair.Updo,Silver,Eyes.Suspicious,Outfit.Waistcoat,0x2F6A4B,glasses:Glasses.Monocle,height:1.08f); Finery(0x26303A,0xF0B23E,Neck.BowTie,Shoes.Polished,gloves:true,cane:true); break;
+                case "Citizen_23": Style(6,Skin.Espresso,Hair.Bob,Black,Eyes.WideBlue,Outfit.Cardigan,0x9BC46A,glasses:Glasses.RoundGlasses,height:.93f); Finery(0x4C5560,0xC8392B,Neck.Tie,Shoes.Loafers); npc.appearance.scrawny=true; break;
                 case "WharfCaptain": Style(55,Skin.Peach,Hair.Curls,Silver,Eyes.RaisedBrow,Outfit.Blazer,0x24425C,Beard.FullBeard,Hat.Cap,height:1.04f); Finery(0x26303A,0xF2EDE0,Neck.Cravat,Shoes.Polished); break;
                 case "Officer_Anchovy":
                     Style(36,Skin.Chestnut,Hair.SideSweep,Black,Eyes.Suspicious,Outfit.Tee,0x24425C,Beard.Handlebar,Hat.Officer);
@@ -130,6 +133,19 @@ namespace ProteinUnderground.Editor
                     break;
                 case "Inspector_Drayne":
                     Style(58,Skin.Peach,Hair.SideSweep,Silver,Eyes.Suspicious,Outfit.Tee,0x4B6B3A,Beard.Imperial,Hat.Officer,height:1.05f);
+                    npc.appearance.badge=A.Badge.Star;
+                    break;
+                case "Captain_Chicory":
+                    Style(64,Skin.Espresso,Hair.SlickBack,Silver,Eyes.RaisedBrow,Outfit.Blazer,0x1F4F3F,Beard.Imperial,Hat.Officer,height:1.1f);
+                    Finery(0x20302B,0xF0B23E,Neck.Cravat,Shoes.Polished,gloves:true);
+                    npc.appearance.badge=A.Badge.Star;
+                    break;
+                case "Guard_Rutabaga":
+                    Style(48,Skin.Tan,Hair.Bald,Brown,Eyes.Suspicious,Outfit.Polo,0x6E3F6B,Beard.Handlebar,Hat.Officer,height:.97f);
+                    npc.appearance.badge=A.Badge.Star;
+                    break;
+                case "Guard_Celery":
+                    Style(18,Skin.Peach,Hair.Curtains,Auburn,Eyes.WideBlue,Outfit.Polo,0x7FA24A,hat:Hat.Officer,height:1.13f);
                     npc.appearance.badge=A.Badge.Star;
                     break;
                 case "CashierFern":

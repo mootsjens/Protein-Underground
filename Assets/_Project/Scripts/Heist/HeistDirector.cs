@@ -296,7 +296,7 @@ namespace ProteinUnderground.Heist
                 goods.Add(new HeistRules.Goods
                 {
                     Product = i, UnitKg = UnitKg(product), Price = product.BaseSellPrice,
-                    Common = product.Id != "homemade_powder" && ProgressDirector.IsProductAvailable(product),
+                    Common = product.Id != "homemade_powder" && !MinistryDirector.IsSteak(product) && ProgressDirector.IsProductAvailable(product),
                 });
             }
             var crew = Mathf.Max(1, PlayerHeat.All.Count);
@@ -475,6 +475,13 @@ namespace ProteinUnderground.Heist
             m_PutDown[crate.Id] = (player.OwnerClientId, Time.time);
             if (!first)
                 return;
+            if (MinistryDirector.IsSteak(Product(crate.Product)))
+            {
+                HeatDirector.Instance.ServerAddDistrictHeat(MinistryRules.SteakHomeHeat);
+                MinistryDirector.ServerSteakHome();
+                SteakHomeRpc(player.DisplayName, crate.Units);
+                return;
+            }
             if (crate.FromBoat)
             {
                 HeatDirector.Instance.ServerAddDistrictHeat(HarbourRules.CrateHomeHeat);

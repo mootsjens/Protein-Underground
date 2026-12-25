@@ -128,6 +128,8 @@ namespace ProteinUnderground.Regime
             var decrees = ActiveDecrees();
             if (Event != null)
                 decrees.Add(Event.AsDecree());
+            if (World.MinistryDirector.OnScreens == World.CrewMessage.Advert)
+                decrees.Add(s_CrewAdvert.AsDecree());
             s_Modifiers = new RegimeModifiers(decrees);
             m_SlogansBuiltAt = -10f;
         }
@@ -165,6 +167,8 @@ namespace ProteinUnderground.Regime
             var state = GameState.Instance;
             if (m_Settings == null || state == null || !state.IsSpawned)
                 return string.Empty;
+            if (World.MinistryDirector.ScreensTaken)
+                return World.MinistryDirector.Slogan(displaySlot);
             if (Time.unscaledTime - m_SlogansBuiltAt > 1f)
             {
                 var heat = HeatDirector.Instance != null && HeatDirector.Instance.IsSpawned ? HeatDirector.Instance.DistrictHeat : 0f;

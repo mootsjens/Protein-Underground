@@ -56,7 +56,9 @@ namespace ProteinUnderground.Days
         // owed for them. Older saves have none; a crew that is already Distributor finds the tunnel open.
         // Version 37: the Sewers: whether the crew knows about them, which grates are open (a bit each) and the day the strainer was last
         // emptied. Older saves have none; a crew that is already Hustler gets Ron's text right after loading.
-        public const int CurrentVersion = 37;
+        // Version 38: the Ministry Quarter: whether its gate is open, tonight's locks and key, when each job there can be done again, and the
+        // crew's message on the screens. Older saves have none; a crew that is already Liberator finds the gate open.
+        public const int CurrentVersion = 38;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -119,6 +121,9 @@ namespace ProteinUnderground.Days
         public bool CrownParkUnlocked;
         /// <summary>Version 36.</summary>
         public bool HarbourUnlocked;
+        /// <summary>Version 38 (<see cref="World.MinistryDirector"/>).</summary>
+        public bool MinistryUnlocked;
+        public World.MinistrySave Ministry = new World.MinistrySave();
         /// <summary>Version 37 (<see cref="World.SewerDirector"/>).</summary>
         public bool SewersKnown;
         public int SewerGrates;

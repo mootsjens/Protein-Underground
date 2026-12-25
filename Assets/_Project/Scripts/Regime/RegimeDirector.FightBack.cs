@@ -93,6 +93,47 @@ namespace ProteinUnderground.Regime
             RepealBroadcastRpc(decree);
         }
 
+        // ---------------------------------------------------------------- from inside the Ministry
+
+        /// <summary>The crew's advert on television: more orders for as long as it's on the screens.</summary>
+        static readonly StreetEvent s_CrewAdvert = new StreetEvent { Id = "crew_advert", Title = "The crew's advert", OrderChanceMultiplier = World.MinistryRules.AdvertOrders };
+
+        /// <summary>Every machine: the crew's message on the screens started or ended.</summary>
+        internal void CountAgain()
+        {
+            RebuildModifiers();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Host: somebody stamped REPEALED on the newest decree, at the Minister's own desk. False when there is none.</summary>
+        internal bool ServerRepealNewest()
+        {
+            if (!IsServer || m_Active.Count == 0)
+                return false;
+            var decree = m_Active[m_Active.Count - 1];
+            ServerForceRepeal(decree, RepealRules.PlanFor(GetDecree(decree)));
+            return true;
+        }
+
+        /// <summary>Host: the whole town heard the crew on television. Every decree that can be fought is halfway out of the door.</summary>
+        internal void ServerHeardOnAir(int resistance)
+        {
+            if (!IsServer || m_Settings == null)
+                return;
+            m_Resistance.Value += resistance;
+            for (var i = m_Reasons.Count - 1; i >= 0; i--)
+            {
+                var entry = m_Reasons[i];
+                var plan = RepealRules.PlanFor(GetDecree(entry.Decree));
+                if (!plan.Fightable)
+                    continue;
+                entry.Repeal = RepealRules.Advance(entry.Repeal, plan, plan.Task, World.MinistryRules.RepealSteps(plan.Goal));
+                m_Reasons[i] = entry;
+                if (RepealRules.Done(entry.Repeal, plan))
+                    ServerForceRepeal(entry.Decree, plan);
+            }
+        }
+
         /// <summary>Pays off the official behind a decree whose repeal task is a bribe.</summary>
         public void RequestPayOff(int decree) => PayOffRpc(decree);
 

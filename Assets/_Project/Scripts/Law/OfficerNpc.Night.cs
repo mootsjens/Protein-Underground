@@ -22,6 +22,17 @@ namespace ProteinUnderground.Law
 
         public bool IsSewerInspector => m_SewerInspector;
 
+        /// <summary>A guard at the Ministry Quarter: none, on the square day and night, or only after curfew.</summary>
+        public enum MinistryPost { None, Square, Night }
+
+        [Tooltip("Guards the Ministry Quarter once its gate is open.")]
+        [SerializeField] MinistryPost m_Ministry;
+
+        public bool GuardsMinistry => m_Ministry != MinistryPost.None;
+        public bool WorksNights => m_Ministry == MinistryPost.Night;
+        bool OnMinistryShift => m_Ministry == MinistryPost.Square ? Progress.ProgressDirector.MinistryOpen
+            : m_Ministry == MinistryPost.Night && World.MinistryDirector.NightShift;
+
         // Everyone down there is suspicious to him, but he has just looked at these people's papers.
         readonly System.Collections.Generic.Dictionary<ulong, float> m_Papers = new();
         bool Trespassing(ulong id) => m_SewerInspector && !(m_Papers.TryGetValue(id, out var until) && Time.time < until);
@@ -32,7 +43,7 @@ namespace ProteinUnderground.Law
         float m_NoiseUntil, m_LookUntil, m_LookYaw;
 
         /// <summary>Not on the street by default: waits at the station until called on duty.</summary>
-        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard || m_Customs || m_SewerInspector || m_Undercover;
+        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard || m_Customs || m_SewerInspector || GuardsMinistry || m_Undercover;
 
         /// <summary>Host: they heard something. A patrolling officer runs over, looks around and goes back to the round.</summary>
         public void ServerInvestigate(Vector3 noise)

@@ -215,6 +215,19 @@ namespace ProteinUnderground.UI
                         sewers.ServerDebugFlood();
                     GUILayout.EndHorizontal();
                 }
+                var ministry = World.MinistryDirector.Instance;
+                if (ministry != null && ministry.IsSpawned)
+                {
+                    GUILayout.Label("MINISTRY (host)", m_Title);
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Open, all jobs ready"))
+                        ministry.ServerDebugReset();
+                    if (GUILayout.Button("Have the key"))
+                        ministry.ServerDebugKey();
+                    if (GUILayout.Button("Go there"))
+                        ministry.ServerDebugGo(Law.PlayerHeat.Local, World.Ministry.GatePoint, -90f);
+                    GUILayout.EndHorizontal();
+                }
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("My muscle:");
                 foreach (var size in new[] { 0f, 50f, 100f, 150f })

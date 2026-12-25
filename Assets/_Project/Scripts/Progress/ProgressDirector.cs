@@ -79,6 +79,8 @@ namespace ProteinUnderground.Progress
         readonly NetworkVariable<bool> m_CrownPark = new NetworkVariable<bool>();
         readonly NetworkVariable<bool> m_Harbour = new NetworkVariable<bool>();
         public static bool HarbourOpen => Ready && Instance.m_Harbour.Value;
+        readonly NetworkVariable<bool> m_Ministry = new NetworkVariable<bool>();
+        public static bool MinistryOpen => Ready && Instance.m_Ministry.Value;
         public static bool CrownParkOpen => Ready && Instance.m_CrownPark.Value;
         public static bool MapleHeightsOpen => Ready && Instance.m_MapleHeights.Value;
         readonly NetworkVariable<int> m_LoanOwed = new NetworkVariable<int>();
@@ -155,6 +157,7 @@ namespace ProteinUnderground.Progress
             || (NeedsBlender(product) ? Has(UpgradeEffect.Blender)
                 : product == Instance.m_Settings.Peptides ? Instance.Rank >= Instance.m_Settings.PeptidesRank
                 : NeedsHarbour(product) ? HarbourOpen
+                : World.MinistryDirector.IsSteak(product) ? World.MinistryDirector.SteakInTown
                 : product == Instance.m_Settings.Steroids ? Has(UpgradeEffect.Lab)
                 : product != Instance.m_Settings.Whey || Instance.Rank >= Instance.m_Settings.WheyRank);
 
@@ -476,6 +479,12 @@ namespace ProteinUnderground.Progress
                 m_CrownPark.Value = true;
                 CrewTextRpc("Big Ron", "Kingpin! Crown Park just opened up. Take the east path by the Maple Heights fountain. Meet your new customers by the golden broccoli statue.");
             }
+            if (!m_Ministry.Value && ProgressRules.OpensMinistry(after, false))
+            {
+                m_Ministry.Value = true;
+                CrewTextRpc("Big Ron", "LIBERATOR. My mother cried. Listen: the gate to the Ministry Quarter is open, west of the Maple Square fountain. "
+                    + "By day you're a visitor. After curfew you're a burglar. He has a TV studio in there. And I've always wondered what that man eats.");
+            }
             if (after > before)
                 ServerRankUp(after);
             if (m_Settings.Peptides != null && before < m_Settings.PeptidesRank && after >= m_Settings.PeptidesRank)
@@ -605,6 +614,13 @@ namespace ProteinUnderground.Progress
             }
         }
 
+        /// <summary>Host, development menu: the way to the Ministry Quarter, whatever the rank.</summary>
+        public void ServerDebugOpenMinistry()
+        {
+            if (IsServer)
+                m_MapleHeights.Value = m_Ministry.Value = true;
+        }
+
         // ================================================================ saving (host)
 
         public void ServerCapture(SaveData data)
@@ -613,6 +629,7 @@ namespace ProteinUnderground.Progress
             data.MapleHeightsUnlocked = m_MapleHeights.Value;
             data.CrownParkUnlocked = m_CrownPark.Value;
             data.HarbourUnlocked = m_Harbour.Value;
+            data.MinistryUnlocked = m_Ministry.Value;
             data.LoanOwed = m_LoanOwed.Value;
             data.LoanDueDay = m_LoanDueDay.Value;
             data.LoanPaidOff = m_LoanPaidOff.Value;
@@ -635,7 +652,8 @@ namespace ProteinUnderground.Progress
             m_Reputation.Value = Math.Max(0, data.Reputation);
             m_CrownPark.Value = ProgressRules.OpensCrownPark(Rank, data.CrownParkUnlocked);
             m_Harbour.Value = ProgressRules.OpensHarbour(Rank, data.HarbourUnlocked);
-            m_MapleHeights.Value = m_CrownPark.Value || ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
+            m_Ministry.Value = ProgressRules.OpensMinistry(Rank, data.MinistryUnlocked);
+            m_MapleHeights.Value = m_CrownPark.Value || m_Ministry.Value || ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
             m_ReputationAtDayStart = m_Reputation.Value;
             m_LoanOwed.Value = Math.Max(0, owed);
             m_LoanDueDay.Value = due;

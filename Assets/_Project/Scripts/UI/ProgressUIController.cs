@@ -549,6 +549,9 @@ namespace ProteinUnderground.UI
                 text.Append("• The sewers go under the wall, past the checkpoint. Open the grates from below, stay out of the water, and get out when it pours\n");
             if (s.Fish != null && ProgressDirector.HarbourOpen)
                 text.Append("• Captain Brine sells fish at the Harbour, through the tunnel at the rail yard. Some nights he has a boat to unload\n");
+            if (ProgressDirector.MinistryOpen)
+                text.Append("• The Ministry Quarter, west of Maple Square. Buy Clerk Parsnip's key by day; after curfew, try the TV studio, the Minister's office"
+                    + (World.MinistryDirector.SawTheSteak ? " and the freezer behind his bookcase\n" : ", and find out what he eats\n"));
             if (s.Peptides != null && director.Rank >= s.PeptidesRank)
                 text.Append("• Peptides from Dmitri's cold box: list them on Flexlist, customers add vials to protein orders\n");
             if (s.Steroids != null)

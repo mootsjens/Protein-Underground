@@ -25,14 +25,14 @@ namespace ProteinUnderground.World
             {
                 var at = new Vector3(bins[i].x, 0f, bins[i].y);
                 m.Space(at, bins[i].z);
-                Tub();
+                Tub(m);
                 var spot = HidingSpot.Add(model, i, at, bins[i].z, new Vector3(0f, Size.y * 0.5f, 0f), Size, true);
-                spot.SetLid(Lid(spot.transform));
+                spot.SetLid(Lid(spot.transform, MeshAt));
             }
             m.Batch("Compost bins");
         }
 
-        void Tub()
+        internal static void Tub(FarmMesh m)
         {
             float w = Size.x, h = Size.y - 0.14f, d = Size.z;
             m.Box(new(0f, 0.1f + h * 0.5f, 0f), new(w - 0.06f, h, d - 0.06f), Green, 0.05f);
@@ -56,12 +56,12 @@ namespace ProteinUnderground.World
             m.Oval(new(-0.4f, 0.015f, 0.68f), new(0.08f, 0.012f, 0.05f), Leaf, 10, new(0f, -25f, 0f));
         }
 
-        Transform Lid(Transform spot)
+        internal static Transform Lid(Transform spot, System.Func<Transform, FarmMesh> mesh)
         {
             var hinge = new GameObject("Lid") { hideFlags = HideFlags.DontSave }.transform;
             hinge.SetParent(spot, false);
             hinge.localPosition = new Vector3(0f, Size.y - 0.05f, -Size.z * 0.5f);
-            var lid = MeshAt(hinge);
+            var lid = mesh(hinge);
             lid.Box(new(0f, 0.03f, Size.z * 0.5f), new(Size.x + 0.04f, 0.07f, Size.z + 0.05f), Dark, 0.03f);
             lid.Box(new(0f, 0.08f, Size.z * 0.5f), new(Size.x - 0.25f, 0.05f, Size.z - 0.25f), Green, 0.02f);
             lid.Box(new(0f, 0.05f, Size.z + 0.04f), new(0.34f, 0.04f, 0.05f), Honey, 0.015f);

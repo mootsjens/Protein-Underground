@@ -372,6 +372,15 @@ namespace ProteinUnderground.Raids
             ShowCase();
         }
 
+        /// <summary>Host: the crew's file at the Ministry went through the shredder.</summary>
+        public void ServerLoseCase()
+        {
+            if (!IsServer || m_Phase.Value != RaidPhase.None)
+                return;
+            m_Case = 0f;
+            ShowCase();
+        }
+
         void SearchRoom(bool boards)
         {
             // Crates with the Ministry's own stamp on them: they don't need to search for those.

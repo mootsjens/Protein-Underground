@@ -26,10 +26,18 @@ namespace ProteinUnderground.World
         Color[] m_Colours;
         MeshRenderer[] m_Lettering;
         GameObject[] m_Screens;
-        bool m_ShowsFilm;
+        bool m_ShowsFilm, m_Ours;
 
         public int Slot => m_Slot;
         public string Shown => m_Shown;
+
+        /// <summary>For a generated model: a screen of the Ministry's own, with one slogan.</summary>
+        internal static void Add(GameObject on, TextMesh text, int slot)
+        {
+            var display = on.AddComponent<PropagandaDisplay>();
+            display.m_Texts = new[] { text };
+            display.m_Slot = slot;
+        }
 
         void OnEnable()
         {
@@ -211,13 +219,15 @@ namespace ProteinUnderground.World
             m_NextUpdate = Time.unscaledTime + 1f;
             var regime = RegimeDirector.Instance;
             var crew = IsCrew;
+            var ours = crew || MinistryDirector.ScreensTaken;
             var text = crew ? PosterRules.CrewSlogan(BillboardIndex, regime.Settings)
                 : regime != null && regime.IsSpawned ? regime.SloganFor(m_Slot) : string.Empty;
             if (string.IsNullOrEmpty(text))
                 text = m_Fallback;
-            if (text == m_Shown)
+            if (text == m_Shown && ours == m_Ours)
                 return;
             m_Shown = text;
+            m_Ours = ours;
             if (m_Texts == null)
                 return;
             if (m_Colours == null)
@@ -231,7 +241,7 @@ namespace ProteinUnderground.World
                 if (m_Texts[i] == null)
                     continue;
                 m_Texts[i].text = text;
-                m_Texts[i].color = crew ? k_CrewColour : m_Colours[i];
+                m_Texts[i].color = ours ? k_CrewColour : m_Colours[i];
             }
         }
     }
