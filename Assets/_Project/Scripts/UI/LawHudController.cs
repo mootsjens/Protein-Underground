@@ -360,6 +360,21 @@ namespace ProteinUnderground.UI
                 m_Notices.Enqueue((text, bad));
         }
 
+        static string DogSmells(ulong dog) => $"{DogRules.Name((int)dog)} smells your backpack, packaging and all. Get away from that dog!";
+
+        /// <summary>For what can't wait until the message on screen has gone. The others still get their turn, except the one this
+        /// makes old news.</summary>
+        void PushNow(string text, bool bad, string outdated)
+        {
+            var later = m_Notices.ToArray();
+            m_Notices.Clear();
+            m_Notices.Enqueue((text, bad));
+            foreach (var notice in later)
+                if (notice.text != outdated)
+                    m_Notices.Enqueue(notice);
+            m_NoticeUntil = 0f;
+        }
+
         // ---------------------------------------------------------------- events
 
         void OnSearchResolved(ulong clientId, SearchVerdict verdict, int units, int fine, int line)
@@ -459,10 +474,10 @@ namespace ProteinUnderground.UI
                     Push("An officer stopped to write up your food. Go!", false);
                     break;
                 case LawNotice.DogScent when local:
-                    Push($"{DogRules.Name((int)other)} smells your backpack, packaging and all. Get away from that dog!", true);
+                    Push(DogSmells(other), true);
                     break;
                 case LawNotice.DogFound when local:
-                    Push($"WOOF! {DogRules.Name((int)other)} found your protein. Run!", true);
+                    PushNow($"WOOF! {DogRules.Name((int)other)} found your protein. Run!", true, DogSmells(other));
                     break;
                 case LawNotice.DogsOut:
                     Push("The Ministry has let the dogs out. They smell protein through any packaging.", true);

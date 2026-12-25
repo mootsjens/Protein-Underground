@@ -146,7 +146,8 @@ namespace ProteinUnderground.Law
             var moved = at - before;
             moved.y = 0f;
             float metres = moved.magnitude < 3f ? moved.magnitude : 0f, speed = dt > 0f ? metres / dt : 0f;
-            var facing = suspect && (mood == DogMood.Bark || speed < .5f) ? suspect.position - at
+            // Its nose stays on them, also when the officer walks on and drags it along backwards.
+            var facing = suspect && (mood is DogMood.Bark or DogMood.Scent || speed < .5f) ? suspect.position - at
                 : mood == DogMood.Eat || speed < .35f ? handler.forward : moved;
             facing.y = 0f;
             var turn = facing.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(facing) : transform.rotation;
@@ -166,7 +167,7 @@ namespace ProteinUnderground.Law
             Sounds(mood, nose);
             float bark = (Time.time - m_BarkAt) / .22f;
             m_Pose.Bark = bark is >= 0f and < 1f ? Mathf.Sin(bark * Mathf.PI) : 0f;
-            m_Model.Apply(m_Pose, metres, dt);
+            m_Model.Apply(m_Pose, Vector3.Dot(moved, transform.forward) < 0f ? -metres : metres, dt);
             DrawLead(grounded || m_Officer.Tackling);
 
             void Ease(ref float value, float target, float rate) => value = Mathf.MoveTowards(value, target, rate * dt);

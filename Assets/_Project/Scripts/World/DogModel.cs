@@ -13,7 +13,7 @@ namespace ProteinUnderground.World
 
         readonly List<Object> owned = new();
         // Front left, front right, back left, back right.
-        readonly Transform[] legs = new Transform[4], shins = new Transform[4];
+        readonly Transform[] legs = new Transform[4], shins = new Transform[4], paws = new Transform[4];
         Transform body, head, jaw, tail;
         float stride, breath;
 
@@ -58,8 +58,9 @@ namespace ProteinUnderground.World
             m.Oval(new(0, -.015f, .43f), new(.132f, .172f, .175f), Light, 18);
             m.Oval(new(0, .045f, .17f), new(.118f, .115f, .33f), Dark, 18);
             m.Oval(new(0, .012f, .31f), new(.147f, .172f, .135f), Vest, 20);
-            foreach (float z in new[] { .205f, .415f })
-                m.Oval(new(0, .012f, z), new(.137f, .16f, .014f), Trim, 20);
+            // Over the seams where the vest goes into the coat.
+            m.Oval(new(0, .008f, .232f), new(.128f, .153f, .013f), Trim, 20);
+            m.Oval(new(0, -.006f, .372f), new(.135f, .174f, .013f), Trim, 20);
             foreach (int s in new[] { -1, 1 })
             {
                 m.Oval(new(.143f * s, .035f, .31f), new(.008f, .052f, .052f), Cream, 14);
@@ -108,36 +109,42 @@ namespace ProteinUnderground.World
                     front ? new(.088f * s, -.02f, Shoulder - .04f) : new(.092f * s, HipHeight - .02f, HipBack));
                 float length = front ? .26f : .27f;
                 m.Oval(new(0, -length * .47f, 0), new(.031f, length * .55f, .035f), Light, 10);
-                m.Oval(new(0, .022f - length, .028f), new(.041f, .024f, .061f), Light, 12);
                 shins[i] = Part(m, "Shin", legs[i], new(0, front ? -.24f : -.25f, 0));
+                m.Oval(new(0, 0, .028f), new(.041f, .024f, .061f), Light, 12);
+                paws[i] = Part(m, "Paw", shins[i], new(0, .022f - length, 0));
             }
             m.Finish();
             Apply(default, 0, 0);
         }
 
-        /// <summary>One frame. <paramref name="metres"/> moved since the last one.</summary>
+        /// <summary>One frame. <paramref name="metres"/> moved since the last one, below zero when it walks backwards.</summary>
         internal void Apply(in Pose pose, float metres, float seconds)
         {
-            float speed = seconds > 0 ? metres / seconds : 0;
+            float speed = seconds > 0 ? Mathf.Abs(metres) / seconds : 0;
             float run = Mathf.InverseLerp(2.6f, 5.5f, speed), going = Mathf.Clamp01(speed / .8f) * (1 - pose.Sit);
             stride = Mathf.Repeat(stride + metres / Mathf.Lerp(.115f, .3f, run), Mathf.PI * 2);
             breath += seconds;
             float down = pose.NoseDown * (1 - pose.Sit);
-            float pitch = 10 * down - 33 * pose.Sit + run * 7 * Mathf.Sin(stride) - 5 * pose.Bark;
-            float bounce = going * Mathf.Lerp(.008f, .045f, run) * Mathf.Abs(Mathf.Sin(stride)) + .018f * pose.Bark;
-            body.localPosition = new Vector3(0, HipHeight - .25f * pose.Sit + bounce, HipBack);
+            float pitch = 16 * down - 49.5f * pose.Sit + run * 7 * Mathf.Sin(stride) - 5 * pose.Bark;
+            // Walking, the body is lowest when the legs are furthest apart; at a run it takes off.
+            float spread = Mathf.Abs(Mathf.Sin(stride));
+            float bounce = going * Mathf.Lerp(-.038f * spread, .045f, run) * spread + .018f * pose.Bark;
+            body.localPosition = new Vector3(0, HipHeight - .36f * pose.Sit + bounce, HipBack);
             body.localRotation = Quaternion.Euler(pitch, 0, 0);
 
             // Nose to the ground, swinging from side to side; otherwise the head stays level whatever the body does.
             float sweep = down * 16 * Mathf.Sin(breath * 5);
             float nibble = pose.Chew * 6 * Mathf.Sin(breath * 17);
-            head.localRotation = Quaternion.Euler(-pitch + 88 * down - 14 * pose.Bark + nibble, 0, 0)
+            head.localRotation = Quaternion.Euler(-pitch + 106 * down - 14 * pose.Bark + nibble, 0, 0)
                 * Quaternion.Euler(0, pose.Turn * (1 - down) + sweep, 0);
             float pant = (1 - down) * (.35f + .3f * Mathf.Sin(breath * 11));
             jaw.localRotation = Quaternion.Euler(Mathf.Max(30 * pose.Bark, Mathf.Max(9 * pant, 13 * pose.Chew * (1 + Mathf.Sin(breath * 17)))), 0, 0);
-            tail.localRotation = Quaternion.Euler(Mathf.Lerp(-8, 38, Mathf.Max(pose.Wag, run)) - pitch * .6f,
+            tail.localRotation = Quaternion.Euler(Mathf.Lerp(-8, 38, Mathf.Max(pose.Wag, run)) - pitch * .6f + 38 * pose.Sit,
                 (5 + 34 * pose.Wag) * Mathf.Sin(breath * Mathf.Lerp(3, 17, pose.Wag)), 0);
 
+            // However low the chest is, the elbows bend back until the front paws are on the ground.
+            float shoulder = HipHeight - .36f * pose.Sit - (Shoulder - .04f) * Mathf.Sin(pitch * Mathf.Deg2Rad) - .02f;
+            float fold = Mathf.Acos(Mathf.Clamp((shoulder - .024f) / .478f, .5f, 1)) * Mathf.Rad2Deg * (1 - run);
             for (int i = 0; i < 4; i++)
             {
                 bool front = i < 2;
@@ -145,18 +152,23 @@ namespace ProteinUnderground.World
                 float trot = i is 0 or 3 ? 0 : Mathf.PI, gallop = front ? i * .5f : Mathf.PI + (i - 2) * .5f;
                 float swing = Mathf.Sin(stride + Mathf.Lerp(trot, gallop, run)) * going * Mathf.Lerp(24, 44, run);
                 float lift = Mathf.Max(0, Mathf.Cos(stride + Mathf.Lerp(trot, gallop, run))) * going * Mathf.Lerp(28, 60, run);
+                float thigh, shin;
                 if (front)
                 {
-                    float fold = 30 * down;
-                    legs[i].localRotation = Quaternion.Euler(-pitch - swing - fold, 0, 0);
-                    shins[i].localRotation = Quaternion.Euler(lift + 2 * fold, 0, 0);
+                    thigh = fold - swing;
+                    shin = Mathf.Lerp(lift, -lift, fold / 20) - 2 * fold; // a bent leg comes up by bending further
+                    legs[i].localRotation = Quaternion.Euler(thigh - pitch, 0, 0);
                 }
                 else
                 {
-                    legs[i].localPosition = new Vector3(legs[i].localPosition.x, HipHeight - .02f - .23f * pose.Sit + bounce, HipBack);
-                    legs[i].localRotation = Quaternion.Euler(Mathf.Lerp(-18 - swing, -88, pose.Sit), pose.Sit * (i == 2 ? -12 : 12), 0);
-                    shins[i].localRotation = Quaternion.Euler(Mathf.Lerp(34 + lift, 104, pose.Sit), 0, 0);
+                    legs[i].localPosition = new Vector3(legs[i].localPosition.x, HipHeight - .02f - .36f * pose.Sit + bounce, HipBack);
+                    thigh = Mathf.Lerp(-18 - swing, -122, pose.Sit);
+                    shin = Mathf.Lerp(34 + lift, 122, pose.Sit);
+                    legs[i].localRotation = Quaternion.Euler(thigh, pose.Sit * (i == 2 ? -18 : 18), 0);
                 }
+                shins[i].localRotation = Quaternion.Euler(shin, 0, 0);
+                // Flat on the ground; the toes hang when the leg is up.
+                paws[i].localRotation = Quaternion.Euler(-thigh - shin + .6f * lift, 0, 0);
             }
         }
     }
