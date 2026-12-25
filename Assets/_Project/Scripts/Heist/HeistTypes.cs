@@ -50,6 +50,12 @@ namespace ProteinUnderground.Heist
         public int Units;
         /// <summary>It got home once, so it has been counted.</summary>
         public bool Delivered;
+        /// <summary>Off the night boat at the Harbour, not out of the Evidence Room.</summary>
+        public bool FromBoat;
+        /// <summary>From the boat: what the captain still wants for it. Paid when someone first picks it up.</summary>
+        public int Price;
+        /// <summary>From the boat: the one product in it (catalog index).</summary>
+        public int Product;
 
         public bool IsHeld => Holder != Nobody;
 
@@ -63,10 +69,24 @@ namespace ProteinUnderground.Heist
             serializer.SerializeValue(ref Kg);
             serializer.SerializeValue(ref Units);
             serializer.SerializeValue(ref Delivered);
+            serializer.SerializeValue(ref FromBoat);
+            serializer.SerializeValue(ref Price);
+            serializer.SerializeValue(ref Product);
         }
 
         public bool Equals(CrateState other) => Id == other.Id && Holder == other.Holder && Stacked == other.Stacked
-            && Position == other.Position && Yaw.Equals(other.Yaw) && Kg.Equals(other.Kg) && Units == other.Units && Delivered == other.Delivered;
+            && Position == other.Position && Yaw.Equals(other.Yaw) && Kg.Equals(other.Kg) && Units == other.Units && Delivered == other.Delivered
+            && FromBoat == other.FromBoat && Price == other.Price && Product == other.Product;
+    }
+
+    /// <summary>The night boat at the Harbour, on the day it comes.</summary>
+    public enum BoatStage
+    {
+        None,
+        /// <summary>The captain has texted; it comes in this evening.</summary>
+        Expected,
+        /// <summary>At the quay, with its crates on the stones, until the day ends.</summary>
+        Moored,
     }
 
     public enum HeistDoorKind
@@ -91,6 +111,9 @@ namespace ProteinUnderground.Heist
         public Vector3 Position;
         public float Yaw;
         public bool Delivered;
+        /// <summary>Version 36: came off the night boat, and what is still owed for it.</summary>
+        public bool FromBoat;
+        public int Price;
         public List<StackSave> Contents = new List<StackSave>();
     }
 
@@ -109,6 +132,10 @@ namespace ProteinUnderground.Heist
         public List<EvidenceLot> Lots = new List<EvidenceLot>();
         public List<CrateSave> Crates = new List<CrateSave>();
         public List<SeizedGoods> Seized = new List<SeizedGoods>();
+        /// <summary>Version 36: the night boat (<see cref="BoatStage"/>), and the first day it can come again (0: not planned yet).</summary>
+        public int Boat;
+        public int NextBoatDay;
+        public int BoatSold, BoatTaken;
     }
 
     public enum HeistAnswer : byte
@@ -128,6 +155,7 @@ namespace ProteinUnderground.Heist
         VentUsed,
         NobodyInside,
         NotAtHome,
+        CantAfford,
         Invalid,
     }
 }

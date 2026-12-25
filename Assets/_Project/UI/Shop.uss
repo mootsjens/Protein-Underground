@@ -63,6 +63,19 @@
     --tint: rgb(70, 100, 84);
 }
 
+/* Captain Brine's stall: sea, rope and brass. */
+.shop--boat {
+    --paper: rgb(226, 238, 242);
+    --card: rgb(247, 251, 252);
+    --line: rgb(176, 200, 210);
+    --ink: rgb(26, 46, 66);
+    --soft: rgb(92, 118, 136);
+    --accent: rgb(206, 64, 49);
+    --accent-hover: rgb(226, 88, 72);
+    --accent-ink: rgb(255, 248, 240);
+    --tint: rgb(190, 216, 226);
+}
+
 .shop {
     background-color: var(--paper);
     border-radius: 24px;

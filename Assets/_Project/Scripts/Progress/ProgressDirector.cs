@@ -77,6 +77,8 @@ namespace ProteinUnderground.Progress
         readonly NetworkVariable<int> m_Reputation = new NetworkVariable<int>();
         readonly NetworkVariable<bool> m_MapleHeights = new NetworkVariable<bool>();
         readonly NetworkVariable<bool> m_CrownPark = new NetworkVariable<bool>();
+        readonly NetworkVariable<bool> m_Harbour = new NetworkVariable<bool>();
+        public static bool HarbourOpen => Ready && Instance.m_Harbour.Value;
         public static bool CrownParkOpen => Ready && Instance.m_CrownPark.Value;
         public static bool MapleHeightsOpen => Ready && Instance.m_MapleHeights.Value;
         readonly NetworkVariable<int> m_LoanOwed = new NetworkVariable<int>();
@@ -152,6 +154,7 @@ namespace ProteinUnderground.Progress
             !Ready || product == null
             || (NeedsBlender(product) ? Has(UpgradeEffect.Blender)
                 : product == Instance.m_Settings.Peptides ? Instance.Rank >= Instance.m_Settings.PeptidesRank
+                : NeedsHarbour(product) ? HarbourOpen
                 : product == Instance.m_Settings.Steroids ? Has(UpgradeEffect.Lab)
                 : product != Instance.m_Settings.Whey || Instance.Rank >= Instance.m_Settings.WheyRank);
 
@@ -159,6 +162,10 @@ namespace ProteinUnderground.Progress
         public static string PeptidesRankName => Ready ? RankNameOf(Instance.m_Settings.PeptidesRank) : string.Empty;
 
         public static string RankNameOf(int rank) => Ready ? ProgressRules.RankName(rank, Instance.m_Settings.Ranks) : $"{rank}";
+
+        /// <summary>Only comes in by boat: locked until the old tunnel is open.</summary>
+        public static bool NeedsHarbour(ProductDefinition product) =>
+            Ready && product != null && product == Instance.m_Settings.Fish;
 
         /// <summary>Made at the blender: locked until the crew owns one.</summary>
         public static bool NeedsBlender(ProductDefinition product) =>
@@ -459,6 +466,11 @@ namespace ProteinUnderground.Progress
                 m_MapleHeights.Value = true;
                 CrewTextRpc("Big Ron", "Supplier! They opened the north gate for us. Follow Main Street up to Maple Heights. Look for the fountain.");
             }
+            if (!m_Harbour.Value && ProgressRules.OpensHarbour(after, false))
+            {
+                m_Harbour.Value = true;
+                CrewTextRpc("Dmitri", "Friend. The old tunnel at the rail yard, by my truck. I moved the bricks. With the truck. Other side is the Harbour. Ask for Captain Brine. He has fish. Bring a peg for the nose.");
+            }
             if (!m_CrownPark.Value && ProgressRules.OpensCrownPark(after, false))
             {
                 m_CrownPark.Value = true;
@@ -600,6 +612,7 @@ namespace ProteinUnderground.Progress
             data.Reputation = m_Reputation.Value;
             data.MapleHeightsUnlocked = m_MapleHeights.Value;
             data.CrownParkUnlocked = m_CrownPark.Value;
+            data.HarbourUnlocked = m_Harbour.Value;
             data.LoanOwed = m_LoanOwed.Value;
             data.LoanDueDay = m_LoanDueDay.Value;
             data.LoanPaidOff = m_LoanPaidOff.Value;
@@ -621,6 +634,7 @@ namespace ProteinUnderground.Progress
             ProgressRules.MigrateLoan(data.Version, GameClock.DayNumber(data.Time), m_Settings, ref owed, ref due);
             m_Reputation.Value = Math.Max(0, data.Reputation);
             m_CrownPark.Value = ProgressRules.OpensCrownPark(Rank, data.CrownParkUnlocked);
+            m_Harbour.Value = ProgressRules.OpensHarbour(Rank, data.HarbourUnlocked);
             m_MapleHeights.Value = m_CrownPark.Value || ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
             m_ReputationAtDayStart = m_Reputation.Value;
             m_LoanOwed.Value = Math.Max(0, owed);

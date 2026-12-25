@@ -197,6 +197,11 @@ namespace ProteinUnderground.UI
                 if (GUILayout.Button("Skip to curfew") && !days.IsCurfewNow)
                     state.AdvanceTime((days.CurfewHour - Days.DayRules.HourOfDay(state.Now)) / 24.0);
                 GUILayout.EndHorizontal();
+                GUILayout.Label("HARBOUR (host)", m_Title);
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Captain texts, or boat docks"))
+                    heist.ServerDebugBoat();
+                GUILayout.EndHorizontal();
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("My muscle:");
                 foreach (var size in new[] { 0f, 50f, 100f, 150f })

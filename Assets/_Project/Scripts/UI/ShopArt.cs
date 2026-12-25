@@ -91,6 +91,19 @@ namespace ProteinUnderground.UI
                     foreach (var x in new[] { 26f, 70f })
                         Box(x, 53, 5, 13, 2, k_Dark);
                     break;
+                case "fish":
+                    Ellipse(50, 88, 36, 5, k_Shade);
+                    Box(12, 66, 76, 20, 5, new Color(0.86f, 0.94f, 0.98f));
+                    foreach (var x in new[] { 20f, 38f, 56f, 74f })
+                        Box(x, 62, 12, 10, 3, new Color(0.95f, 0.98f, 1f));
+                    Poly(new Color(0.24f, 0.45f, 0.58f), 70, 46, 92, 26, 87, 46, 92, 66);
+                    Ellipse(43, 46, 32, 18, new Color(0.36f, 0.6f, 0.74f));
+                    Ellipse(43, 52, 27, 11, new Color(0.8f, 0.89f, 0.92f));
+                    Poly(new Color(0.24f, 0.45f, 0.58f), 34, 31, 52, 20, 60, 33);
+                    Arc(28, 46, 13, -60, 60, 2f, new Color(0.24f, 0.45f, 0.58f));
+                    Ellipse(23, 41, 4.5f, 4.5f, k_White);
+                    Ellipse(22, 41, 2.2f, 2.2f, k_Dark);
+                    break;
                 case "pump_dust":
                     Ellipse(50, 90, 30, 4, k_Shade);
                     Box(26, 18, 48, 71, 8, new Color(1f, 0.9f, 0.96f));
@@ -250,6 +263,23 @@ namespace ProteinUnderground.UI
                     Ellipse(59, 31, 6, 5, new Color(0.55f, 0.85f, 0.45f));
                     Eyes(46, 7.5f, 2.6f);
                     Arc(50, 56, 7, 20, 160, 2f, new Color(0.7f, 0.35f, 0.3f));
+                    break;
+                case "boat": // Captain Brine: a cap with an anchor, a white beard and a pipe
+                    var beard = new Color(0.93f, 0.92f, 0.88f);
+                    var cap = new Color(0.14f, 0.24f, 0.36f);
+                    Ellipse(50, 112, 44, 38, new Color(0.2f, 0.33f, 0.47f));
+                    Box(36, 72, 28, 14, 6, new Color(0.17f, 0.28f, 0.4f));
+                    Ellipse(50, 60, 25, 22, beard);
+                    Ellipse(50, 46, 20, 20, new Color(0.9f, 0.66f, 0.54f));
+                    Box(27, 8, 46, 20, 10, k_White);
+                    Box(27, 21, 46, 9, 2, cap);
+                    Box(24, 29, 52, 5, 2.5f, k_Dark);
+                    Star(50, 25, 4.5f, new Color(0.95f, 0.76f, 0.25f));
+                    Eyes(44, 8f, 2.2f);
+                    Ellipse(50, 51, 4.5f, 4.5f, new Color(0.84f, 0.5f, 0.42f));
+                    Poly(beard, 50, 55, 62, 54, 70, 62, 58, 63, 50, 60, 42, 63, 30, 62, 38, 54);
+                    Line(58, 66, 76, 70, 3f, new Color(0.35f, 0.2f, 0.12f));
+                    Box(73, 60, 9, 13, 2.5f, new Color(0.42f, 0.24f, 0.14f));
                     break;
                 case "truck": // Dmitri: ushanka, eyebrows, moustache
                     var fur = new Color(0.42f, 0.31f, 0.23f);

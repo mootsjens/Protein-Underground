@@ -52,7 +52,9 @@ namespace ProteinUnderground.Days
         // Version 34: eggs in the henhouse and the ducks' nest: the first day each has eggs again. In older saves both are full.
         // Version 35: the Evidence Room: whether the job is on, what's on its shelves, crates at home, and what the law has taken from
         // the crew. Older saves have none of it, so Ron's first text about it is still to come.
-        public const int CurrentVersion = 35;
+        // Version 36: the Harbour: whether the tunnel is open, when the night boat comes, and which crates came off it and what is still
+        // owed for them. Older saves have none; a crew that is already Distributor finds the tunnel open.
+        public const int CurrentVersion = 36;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -113,6 +115,8 @@ namespace ProteinUnderground.Days
         public int Reputation;
         public bool MapleHeightsUnlocked;
         public bool CrownParkUnlocked;
+        /// <summary>Version 36.</summary>
+        public bool HarbourUnlocked;
         public int LoanOwed;
         public int LoanDueDay;
         public bool LoanPaidOff;
