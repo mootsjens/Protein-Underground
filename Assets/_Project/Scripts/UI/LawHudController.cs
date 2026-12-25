@@ -225,9 +225,10 @@ namespace ProteinUnderground.UI
                 }
                 var officer = NearestOfficer(local.SearcherPosition);
                 m_SearchTitle.text = local.SearchKind == SearchKind.Checkpoint ? "CHECKPOINT INSPECTION"
-                    : local.SearchKind == SearchKind.Witnessed ? "CAUGHT IN THE ACT" : "NUTRITION ENFORCEMENT";
+                    : local.SearchKind == SearchKind.Witnessed ? "CAUGHT IN THE ACT"
+                    : local.SearchKind == SearchKind.Sniffed ? "THE DOG KNOWS" : "NUTRITION ENFORCEMENT";
                 m_SearchOfficer.text = officer != null ? officer.DisplayName : "Officer";
-                m_SearchLine.text = $"\"{SearchRules.Pick(settings.SearchLines, local.SearchLine)}\"";
+                m_SearchLine.text = $"\"{SearchRules.Pick(local.SearchKind == SearchKind.Sniffed ? settings.DogSearchLines : settings.SearchLines, local.SearchLine)}\"";
                 var elapsed = NetworkManager.Singleton != null ? NetworkManager.Singleton.ServerTime.Time - local.SearchStartedAt : 0;
                 m_SearchFill.style.width = Length.Percent(Mathf.Clamp01((float)(elapsed / Mathf.Max(0.1f, settings.SearchSeconds))) * 100f);
             }
@@ -359,6 +360,21 @@ namespace ProteinUnderground.UI
                 m_Notices.Enqueue((text, bad));
         }
 
+        static string DogSmells(ulong dog) => $"{DogRules.Name((int)dog)} smells your backpack, packaging and all. Get away from that dog!";
+
+        /// <summary>For what can't wait until the message on screen has gone. The others still get their turn, except the one this
+        /// makes old news.</summary>
+        void PushNow(string text, bool bad, string outdated)
+        {
+            var later = m_Notices.ToArray();
+            m_Notices.Clear();
+            m_Notices.Enqueue((text, bad));
+            foreach (var notice in later)
+                if (notice.text != outdated)
+                    m_Notices.Enqueue(notice);
+            m_NoticeUntil = 0f;
+        }
+
         // ---------------------------------------------------------------- events
 
         void OnSearchResolved(ulong clientId, SearchVerdict verdict, int units, int fine, int line)
@@ -456,6 +472,15 @@ namespace ProteinUnderground.UI
                     break;
                 case LawNotice.LureTaken when local:
                     Push("An officer stopped to write up your food. Go!", false);
+                    break;
+                case LawNotice.DogScent when local:
+                    Push(DogSmells(other), true);
+                    break;
+                case LawNotice.DogFound when local:
+                    PushNow($"WOOF! {DogRules.Name((int)other)} found your protein. Run!", true, DogSmells(other));
+                    break;
+                case LawNotice.DogsOut:
+                    Push("The Ministry has let the dogs out. They smell protein through any packaging.", true);
                     break;
                 case LawNotice.CurfewSeen when local:
                     Push($"Out after curfew! An officer spotted you. Heat +{Mathf.RoundToInt(settings != null ? settings.CurfewHeat : 0)}.", true);

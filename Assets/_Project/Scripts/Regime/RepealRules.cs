@@ -75,6 +75,8 @@ namespace ProteinUnderground.Regime
                 "You may run again. The Ministry tried walking everywhere and it took far too long."),
             ["assembly_limit"] = new RepealPlan(RepealTask.Posters, 2, 0, null,
                 "You may gather in groups of any size again. Please gather near a Ministry poster, if you can find one that hasn't been pasted over."),
+            ["sniffer_dogs"] = new RepealPlan(RepealTask.Bribe, 1, 275, "Kennel Master Fennel",
+                "The Canine Nutrition Unit has been retired. The dogs were found to have opinions about lentils, and the Ministry does not employ opinions."),
         };
 
         const string k_GenericBroadcast = "After much reflection, the Ministry has decided to repeal the {decree}. This was the Ministry's idea. Nobody forced anything.";

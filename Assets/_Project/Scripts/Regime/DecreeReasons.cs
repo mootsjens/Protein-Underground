@@ -56,6 +56,9 @@ namespace ProteinUnderground.Regime
             ["assembly_limit"] = (
                 "{count} deals were done in the Burrows since my last address, and none of them were done alone. Somebody is organising. Somebody called {brand}.",
                 "Three citizens were seen laughing together outside the bakery. Nobody laughs that hard about bread."),
+            ["sniffer_dogs"] = (
+                "{count} packs of vegan groceries were found to contain no vegan groceries. Our officers could not tell the difference. We have hired somebody who can.",
+                "A tofu box was seen in the Burrows looking unusually delicious."),
         };
 
         static readonly string[] s_GenericBlame =

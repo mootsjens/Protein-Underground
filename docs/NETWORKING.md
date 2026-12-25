@@ -691,3 +691,14 @@ the view waits for the change before showing the next carton.
 - The call says where they were caught, and the host brings the officer there.
 - The host only checks that the call is about the latest leap, in time and not from too far away (`TackleRules.Believable`). Strength, rage, the search and everything after it are still the host's.
 - `CaughtRpc`, `m_LungeDirection` and `m_LeapFrom` are new, so everyone needs the same build.
+
+## Police dogs
+
+| What | Who writes it | Client requests |
+|---|---|---|
+| Which officers have a dog (`OfficerNpc.m_Dog`), who it smells and how sure it is (`m_ScentOf`, `m_Scent`), when it last ate (`m_DogAteAt`) | Host | Never |
+
+- The dog isn't a network object. Every PC draws its own next to the officer (`PoliceDog`) from those values, so no rule may depend on where the dog stands. The host measures the smell from the officer.
+- `HeatDirector.ServerTickDogs` hands dogs out and takes them back only where no player can see it.
+- `SearchKind.Sniffed` is a search that ignores packaging. Dogs aren't saved: after loading, heat and decrees bring them back.
+- The synced fields, the notices and the decree (added at the end of the list) are new, so everyone needs the same build.

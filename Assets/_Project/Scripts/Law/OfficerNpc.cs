@@ -154,6 +154,7 @@ namespace ProteinUnderground.Law
             m_Agent.enabled = IsServer;
             if (IsServer)
             {
+                ServerSetDog(-1);
                 var start = PartTime ? m_Station : m_Post || m_Route.Length == 0 ? transform.position : m_Route[0];
                 if (NavMesh.SamplePosition(start, out var hit, 4f, NavMesh.AllAreas))
                     m_Agent.Warp(hit.position);
@@ -166,6 +167,7 @@ namespace ProteinUnderground.Law
         {
             s_All.Remove(this);
             SetScowl(false);
+            RemoveDogModel();
             ReleasePatrol();
             m_Mode.OnValueChanged -= OnModeChanged;
         }
@@ -182,6 +184,8 @@ namespace ProteinUnderground.Law
                 EndHideSearch();
             if (IsServer && current is not (OfficerMode.Chase or OfficerMode.Search))
                 m_Provoked.Value = false;
+            if (IsServer && current is not (OfficerMode.Chase or OfficerMode.Search))
+                m_Sniffed.Clear();
             ApplyTag();
         }
 
@@ -287,6 +291,7 @@ namespace ProteinUnderground.Law
         {
             if (IsSpawned) UpdateTackle();
             if (IsSpawned) ShowWriteUp();
+            if (IsSpawned) ShowDog();
             SetScowl(IsSpawned && (m_Provoked.Value || Tackling));
             if (IsSpawned && Mode == OfficerMode.Down)
             {
@@ -398,7 +403,10 @@ namespace ProteinUnderground.Law
                 case OfficerMode.Patrol:
                     m_Agent.speed = settings.PatrolSpeed;
                     Patrol();
-                    Watch(dt, director, settings);
+                    if (DogScent >= DogRules.Noticed)
+                        m_Agent.speed = DogScent < DogRules.Halt ? settings.PatrolSpeed * 0.4f : 0f; // the dog isn't coming along until it knows
+                    if (!Sniff(dt, director, settings))
+                        Watch(dt, director, settings);
                     break;
                 case OfficerMode.Chase:
                     m_Agent.speed = settings.ChaseSpeed;
@@ -620,7 +628,7 @@ namespace ProteinUnderground.Law
                 }
             }
 
-            SetAlert(Mathf.Max(highest, runnerHighest));
+            SetAlert(Mathf.Max(DogScent, Mathf.Max(highest, runnerHighest)));
             if (suspect != null && highest >= 1f)
             {
                 StartPlayerChase(suspect);
@@ -698,6 +706,7 @@ namespace ProteinUnderground.Law
         {
             m_Suspicion.Clear();
             m_Witnessed.Clear();
+            ForgetScents();
             m_Target = null;
             m_RunnerTarget = -1;
             SetAlert(0f);

@@ -13,7 +13,7 @@ namespace ProteinUnderground.Tests
         {
             "hen_registration", "dairy_danger", "early_curfew", "kale_watch", "blender_licensing", "smile_mondays",
             "egg_shape_ordinance", "lentil_levy", "informant_bounty", "sleeve_mandate", "powder_registry",
-            "walk_dont_run", "assembly_limit",
+            "walk_dont_run", "assembly_limit", "sniffer_dogs",
         };
 
         readonly List<DecreeDefinition> m_Made = new List<DecreeDefinition>();

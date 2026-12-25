@@ -73,6 +73,8 @@ namespace ProteinUnderground.Regime
         [Range(-1f, 23.5f)] public float CurfewHour = -1f;
         [Tooltip("Extra officers on patrol.")]
         [Min(0)] public int ExtraOfficers;
+        [Tooltip("Officers who walk a sniffer dog, on top of any the heat brings out.")]
+        [Min(0)] public int PoliceDogs;
         [Tooltip("How fast officers get suspicious (below 1: friendlier).")]
         [Min(0f)] public float SuspicionMultiplier = 1f;
         [Tooltip("Fines are multiplied by this.")]

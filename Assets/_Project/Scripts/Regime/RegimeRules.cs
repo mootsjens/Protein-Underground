@@ -346,6 +346,18 @@ namespace ProteinUnderground.Regime
             }
         }
 
+        /// <summary>Officers with a sniffer dog because of decrees.</summary>
+        public int PoliceDogs
+        {
+            get
+            {
+                var n = 0;
+                foreach (var d in m_Decrees)
+                    n += d.PoliceDogs;
+                return n;
+            }
+        }
+
         public float SuspicionMultiplier
         {
             get
@@ -459,6 +471,8 @@ namespace ProteinUnderground.Regime
                 lines.Add($"Curfew at {Mathf.FloorToInt(d.CurfewHour):00}:{Mathf.RoundToInt((d.CurfewHour % 1f) * 60):00}");
             if (d.ExtraOfficers > 0)
                 lines.Add($"+{d.ExtraOfficers} officer{(d.ExtraOfficers > 1 ? "s" : "")} on patrol");
+            if (d.PoliceDogs > 0)
+                lines.Add($"{d.PoliceDogs} sniffer dog{(d.PoliceDogs > 1 ? "s" : "")} on patrol: packaging doesn't fool them");
             if (!Mathf.Approximately(d.SuspicionMultiplier, 1f))
                 lines.Add(d.SuspicionMultiplier < 1f ? "Officers are friendlier (slower to suspect)" : "Officers are jumpier");
             if (!Mathf.Approximately(d.FineMultiplier, 1f))
