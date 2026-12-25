@@ -100,24 +100,8 @@ namespace ProteinUnderground.World
         // One continuous body, sculpted outside Unity (Tools/ArtPipeline/statue): bronze skin, green trunks, dark hair and waistband.
         void Body()
         {
-            var mesh = Resources.Load<Mesh>("CrewStatue");
-            if (!mesh)
-                return;
-            var go = new GameObject("Bodybuilder") { hideFlags = HideFlags.DontSave };
-            go.transform.SetParent(model, false);
-            go.transform.localPosition = new(0f, Top, 0f);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { Metal("Bronze", Bronze), Metal("Patina", Trunks), Metal("Dark bronze", Shade) };
-        }
-
-        Material Metal(string label, int rgb)
-        {
-            var material = Keep(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = label, hideFlags = HideFlags.DontSave });
-            material.SetColor("_BaseColor", new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255));
             // Any less metallic and it looks like caramel by day.
-            material.SetFloat("_Metallic", .85f);
-            material.SetFloat("_Smoothness", .62f);
-            return material;
+            Cast("CrewStatue", new(0f, Top, 0f), 0f, (Bronze, .85f), (Trunks, .85f), (Shade, .85f));
         }
 
         // TextMesh reads from its -Z side, and the front of the plinth is +Z.

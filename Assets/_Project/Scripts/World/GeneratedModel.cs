@@ -14,6 +14,27 @@ namespace ProteinUnderground.World
         private protected FarmMesh MeshAt(Transform parent) => new FarmMesh(parent, assets);
         /// <summary>Released together with the model.</summary>
         protected T Keep<T>(T asset) where T : Object { assets.Add(asset); return asset; }
+        /// <summary>A statue sculpted outside Unity (Tools/ArtPipeline/statue, a mesh in Resources), with a metal for each of its parts.</summary>
+        protected void Cast(string sculpture, Vector3 at, float yaw, params (int rgb, float metallic)[] metals)
+        {
+            var mesh = Resources.Load<Mesh>(sculpture);
+            if (!mesh) return;
+            var go = new GameObject(sculpture) { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(model, false);
+            go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var materials = new Material[metals.Length];
+            for (int i = 0; i < metals.Length; i++)
+            {
+                var (rgb, metallic) = metals[i];
+                var material = Keep(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = sculpture + " metal", hideFlags = HideFlags.DontSave });
+                material.SetColor("_BaseColor", new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255));
+                material.SetFloat("_Metallic", metallic);
+                material.SetFloat("_Smoothness", .62f);
+                materials[i] = material;
+            }
+            go.AddComponent<MeshRenderer>().sharedMaterials = materials;
+        }
         protected abstract string[] PlaceholderNames { get; }
         protected virtual float ModelScale => 1;
         protected abstract void Sculpt();

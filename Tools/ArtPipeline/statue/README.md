@@ -11,3 +11,13 @@ Run it outside `Assets`, with Python 3.13: `pip install bpy numpy scipy pillow`,
     MPFB=<folder with 3dobjs, rigs and targets> python export.py
 
 The folder is `data/mpfb2` from the MPFB2 add-on. The PyPI package `anny` 0.6.2 carries the same files. They are CC0 1.0.
+
+# Minister Thyme's statue
+
+Makes `Assets/_Project/Resources/ThymeStatue.obj`, about 61,000 triangles, in the order bronze, dark bronze, gold, green.
+
+- `sdf.py`: clay as signed distances, which can be melted together and cut.
+- `thyme.py`: Minister Thyme in centimetres, with the head, hat and tailcoat of the walking Minister, holding an inspection glass and a sprig of thyme.
+- `thyme_export.py`: evens out the surface, thins it and writes the OBJ in metres. It takes about two minutes, and also needs `scikit-image`.
+
+    MPFB=<the same folder> python thyme_export.py

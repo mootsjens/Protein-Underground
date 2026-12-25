@@ -25,12 +25,12 @@ def shots(views,out,size=640,samples=10,sun=(50,35)):
     s.render.resolution_y=size
     w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background']; b.inputs[0].default_value=(.55,.68,.85,1); b.inputs[1].default_value=.45
     l=bpy.data.lights.new('sun','SUN'); l.energy=3.2; l.angle=.05; lo=bpy.data.objects.new('sun',l); s.collection.objects.link(lo)
-    cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.clip_end=500; cam.clip_start=CLIP[0]; co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co
+    cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; cam.clip_end=900; cam.clip_start=max(1,CLIP[0]); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co
     fs=[]
     for name,(yaw,pitch,c,h,asp) in views.items():
         s.render.resolution_x=int(size*asp); cam.ortho_scale=h*max(1,asp)
         a=math.radians(yaw); p=math.radians(pitch); t=Vector((c[0],-c[2],c[1])); d=Vector((math.sin(a)*math.cos(p),-math.cos(a)*math.cos(p),math.sin(p)))
-        co.location=t+d*60; co.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
+        co.location=t+d*300 if CLIP[0]<0 else t+d*60; co.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
         lo.rotation_euler=(math.radians(sun[0]),0,a+math.radians(sun[1]))
         s.render.filepath=f'{out}_{name}.png'; bpy.ops.render.render(write_still=True); fs.append(s.render.filepath)
     from PIL import Image
