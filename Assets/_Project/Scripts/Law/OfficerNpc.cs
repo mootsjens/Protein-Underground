@@ -397,7 +397,7 @@ namespace ProteinUnderground.Law
                     m_Agent.speed = settings.PatrolSpeed;
                     Patrol();
                     if (DogScent >= DogRules.Noticed)
-                        m_Agent.speed = settings.PatrolSpeed * 0.4f; // the dog has stopped to think about it
+                        m_Agent.speed = DogScent < DogRules.Halt ? settings.PatrolSpeed * 0.4f : 0f; // the dog isn't coming along until it knows
                     if (!Sniff(dt, director, settings))
                         Watch(dt, director, settings);
                     break;

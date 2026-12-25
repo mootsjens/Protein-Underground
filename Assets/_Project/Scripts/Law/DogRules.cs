@@ -8,6 +8,8 @@ namespace ProteinUnderground.Law
         public const int MaxDogs = 3;
         /// <summary>From this much scent (0-1) the dog pulls towards you, and you hear about it.</summary>
         public const float Noticed = 0.15f;
+        /// <summary>From here the officer stops walking and waits for his dog. Standing still near it is no way out.</summary>
+        public const float Halt = 0.4f;
         /// <summary>Seconds a dog spends eating.</summary>
         public const float EatSeconds = 4f;
 
