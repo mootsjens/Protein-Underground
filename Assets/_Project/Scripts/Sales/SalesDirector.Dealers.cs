@@ -44,7 +44,8 @@ namespace ProteinUnderground.Sales
                 }
                 // The crew's prices, the mood on the street and rival crews count for the dealer too.
                 var hook = GetCustomerState(c).Hook;
-                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings);
+                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings)
+                    / Progress.ProgressDirector.Factor(Progress.UpgradeEffect.PirateRadio);
                 if (UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings)
                         * Regime.RegimeDirector.Modifiers.OrderChanceMultiplier)
                 {

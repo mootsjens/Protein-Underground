@@ -147,6 +147,10 @@ namespace ProteinUnderground.Progress
         public static bool Has(UpgradeEffect effect) =>
             Ready && ProgressRules.Has(Instance.m_Upgrades.Value, Instance.m_Settings.Upgrades, effect);
 
+        /// <summary>What an owned upgrade multiplies by, 1 without it.</summary>
+        public static float Factor(UpgradeEffect effect) =>
+            Ready ? ProgressRules.Factor(Instance.m_Upgrades.Value, Instance.m_Settings.Upgrades, effect) : 1f;
+
         /// <summary>True when the crew has reached this rank (always true for rank 0, or before the director spawns).</summary>
         public static bool HasRank(int rank) => rank <= 0 || (Ready && Instance.Rank >= rank);
 
@@ -430,6 +434,7 @@ namespace ProteinUnderground.Progress
             ServerSetUpgrades(ProgressRules.WithUpgrade(m_Upgrades.Value, index));
             var buyer = HeatDirector.FindPlayer(sender);
             UpgradeBoughtRpc(index, buyer != null ? buyer.DisplayName : "Someone");
+            ServerAnnounce(upgrade.Effect);
             return ProgressAnswer.UpgradeBought;
         }
 
@@ -601,6 +606,7 @@ namespace ProteinUnderground.Progress
             if (!IsServer || !IsSpawned || m_Settings == null || Time.time < m_NextLookout)
                 return;
             m_NextLookout = Time.time + k_LookoutTick;
+            ServerAdmireStatue();
             if (!Has(UpgradeEffect.Lookout))
                 return;
             foreach (var officer in OfficerNpc.All)

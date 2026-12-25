@@ -38,6 +38,9 @@ namespace ProteinUnderground.Regime
         public static float PosterLoyaltyFactor =>
             Instance != null ? PosterRules.LoyaltyFactor(CrewPosterCount, Instance.m_Settings) : 1f;
 
+        /// <summary>The same with everything that softens the street up: crew posters, and strawberry shake from the fountain.</summary>
+        public static float StreetLoyaltyFactor => PosterLoyaltyFactor * Progress.ProgressDirector.Factor(Progress.UpgradeEffect.ShakeFountain);
+
         public void RequestPaste(int billboard) => PasteRpc(billboard);
 
         [Rpc(SendTo.Server)]

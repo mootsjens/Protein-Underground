@@ -10,7 +10,7 @@ namespace ProteinUnderground.World
         public Material lettering;
         const int Pine = 0x235050, Sage = 0x509282, Ivory = 0xFFF1C7, Gold = 0xFFB536;
         const int Brick = 0xB5533B, Clay = 0xDB6947, Stone = 0xAD9983, Wood = 0x915437;
-        const int Iron = 0x354453, Leaf = 0x66934D, Moss = 0x376848, Water = 0x52BABA;
+        const int Iron = 0x354453, Leaf = 0x66934D, Moss = 0x376848, Water = 0x52BABA, Shake = 0xF29BB2, Foam = 0xFFEDE6;
         static readonly int[] Sides = { -1, 1 };
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
         protected override bool HidesPeople => true;
@@ -18,6 +18,7 @@ namespace ProteinUnderground.World
         BoxCollider barrier;
         NavMeshObstacle obstacle;
         TextMesh status;
+        Transform water, shake;
         float raise;
         bool wasOpen;
         public void Rebuild() => RebuildModel();
@@ -28,6 +29,12 @@ namespace ProteinUnderground.World
             Street();
             Plaza();
             m.Batch("Main Street and Maple Square");
+            Pour(Water);
+            water=m.Batch("Fountain water");
+            Pour(Shake);
+            Straws();
+            shake=m.Batch("Fountain shake");
+            shake.gameObject.SetActive(false);
             Garden();
             m.Batch("Maples and park furniture");
             Entrance();
@@ -41,6 +48,12 @@ namespace ProteinUnderground.World
         void Update()
         {
             if (!Application.isPlaying || !gate) return;
+            bool served = ProgressDirector.Has(UpgradeEffect.ShakeFountain);
+            if (served != shake.gameObject.activeSelf)
+            {
+                shake.gameObject.SetActive(served);
+                water.gameObject.SetActive(!served);
+            }
             bool open = ProgressDirector.MapleHeightsOpen;
             if (open != wasOpen) SetOpen(open);
             if (raise == (open ? 1 : 0)) return;
@@ -171,20 +184,47 @@ namespace ProteinUnderground.World
             m.Space(p);
             m.Profile(Stone,180,(.02f,2.84f,2.84f,0),(.19f,2.84f,2.84f,0),(.27f,2.53f,2.53f,0),
                 (.69f,2.53f,2.53f,0),(.77f,2.67f,2.67f,0),(.84f,2.67f,2.67f,0),(.84f,2.28f,2.28f,0),(.52f,2.28f,2.28f,0));
-            m.Oval(new(0,.63f,0),new(2.41f,.07f,2.41f),Water,32);
             m.Profile(Ivory,180,(.63f,.61f,.61f,0),(1.36f,.29f,.29f,0),(1.69f,1.1f,1.1f,0),
                 (1.87f,1.21f,1.21f,0),(1.89f,.1f,.1f,0));
             m.Oval(new(0,2.05f,0),Vector3.one*.35f,Gold,16);
-            for(int i=0;i<8;i++)
-            {
-                var r=Quaternion.Euler(0,i*45,0);
-                m.Tube(Water,.056f,r*new Vector3(0,1.88f,1),r*new Vector3(0,1.89f,1.37f),
-                    r*new Vector3(0,1.6f,1.61f),r*new Vector3(0,.65f,1.85f));
-            }
             Block(p+Vector3.up*.5f,new(5.37f,1,5.37f));
             // The rim can be jumped onto, so the centrepiece needs its own volume.
             Block(p+Vector3.up*1.7f,new(1.7f,1.4f,1.7f));
             m.Space(Vector3.zero);
+        }
+
+        /// <summary>What's in the fountain: water, or strawberry shake once the crew has bought it.</summary>
+        void Pour(int colour)
+        {
+            m.Space(new(0,0,58));
+            m.Oval(new(0,.63f,0),new(2.41f,.07f,2.41f),colour,32);
+            for(int i=0;i<8;i++)
+            {
+                var r=Quaternion.Euler(0,i*45,0);
+                m.Tube(colour,colour==Shake?.085f:.056f,r*new Vector3(0,1.88f,1),r*new Vector3(0,1.89f,1.37f),
+                    r*new Vector3(0,1.6f,1.61f),r*new Vector3(0,.65f,1.85f));
+            }
+        }
+
+        // Foam where the jets land, a scoop of something on top and three very long straws.
+        void Straws()
+        {
+            for(int i=0;i<16;i++)
+            {
+                var p=Quaternion.Euler(0,i*22.5f+9*(i%3),0)*new Vector3(0,.69f,1.35f+.27f*(i*5%4));
+                m.Oval(p,new(.17f+.05f*(i%3),.045f,.15f+.04f*(i%2)),Foam,10);
+            }
+            m.Oval(new(0,2.05f,0),new(.52f,.42f,.52f),Shake,16);
+            m.Oval(new(0,2.4f,0),new(.3f,.22f,.3f),Foam,12);
+            m.Oval(new(.03f,2.65f,0),Vector3.one*.11f,0xC8283C,10);
+            foreach(float yaw in new[]{25f,150f,265f})
+            {
+                var r=Quaternion.Euler(0,yaw,0);
+                Vector3 foot=r*new Vector3(0,.55f,1.75f), bend=r*new Vector3(0,2.25f,2.05f), tip=r*new Vector3(0,2.5f,2.6f);
+                for(int i=0;i<8;i++)
+                    m.Tube(i%2==0?0xD8344A:Ivory,.062f,Vector3.Lerp(foot,bend,i/8f),Vector3.Lerp(foot,bend,(i+1)/8f));
+                m.Tube(0xD8344A,.062f,bend,tip);
+            }
         }
 
         void Garden()

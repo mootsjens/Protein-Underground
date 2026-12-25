@@ -570,7 +570,8 @@ namespace ProteinUnderground.Sales
             var knownCustomers = 0;
             foreach (var state in m_CustomerStates)
                 if (state.Known) knownCustomers++;
-            var maxOpen = SalesRules.MaxOpenOrders(m_Settings, knownCustomers);
+            var radio = Progress.ProgressDirector.Factor(Progress.UpgradeEffect.PirateRadio);
+            var maxOpen = Progress.LateGameRules.OpenOrders(SalesRules.MaxOpenOrders(m_Settings, knownCustomers), radio);
             // Whoever has waited longest texts first, so a full order book never shuts out the end of the roster.
             foreach (var c in SalesRules.LongestWaitingFirst(m_NextOrderAt))
             {
@@ -594,7 +595,7 @@ namespace ProteinUnderground.Sales
                     continue;
                 }
                 var hook = GetCustomerState(c).Hook;
-                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings);
+                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings) / radio;
                 // 0.1.33: a rival crew on the street (a street event) takes some of the orders.
                 if (!story && UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings)
                         * Regime.RegimeDirector.Modifiers.OrderChanceMultiplier)
@@ -841,7 +842,7 @@ namespace ProteinUnderground.Sales
             var buyerKey = BuyerKey(target);
             if (buyerKey.HasValue) facts.Relationship = MemoryOf(buyerKey.Value).TradeModifier(now);
             if (!facts.IsOfficer)
-                facts.RegimeLoyalty *= Regime.RegimeDirector.PosterLoyaltyFactor; // crew posters make the street think twice
+                facts.RegimeLoyalty *= Regime.RegimeDirector.StreetLoyaltyFactor; // crew posters (and a better fountain) make the street think twice
             liked = facts.Likes;
             if (targetObject.TryGetComponent<CitizenNpc>(out var citizen))
                 citizen.ServerPause(playerPosition, 4f);

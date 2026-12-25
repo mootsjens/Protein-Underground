@@ -399,6 +399,9 @@ namespace ProteinUnderground.UI
         {
             CatalogueKind.Furniture => $"{buyer} ordered a {entry.DisplayName.ToLowerInvariant()}. It's outside the lock-up door.",
             CatalogueKind.Property => $"{buyer} bought {entry.DisplayName.ToLowerInvariant()}!",
+            // "The shake fountain" and "A friend at the Ministry", in the middle of a sentence.
+            _ when entry.DisplayName.StartsWith("The ") || entry.DisplayName.StartsWith("A ") =>
+                $"{buyer} bought {char.ToLowerInvariant(entry.DisplayName[0])}{entry.DisplayName.Substring(1)}.",
             _ => $"{buyer} bought {entry.DisplayName}.",
         };
 
@@ -413,7 +416,8 @@ namespace ProteinUnderground.UI
                 var item = s.Upgrades[i];
                 if (!item) return 4;
                 if (item.Effect is UpgradeEffect.WallDecor or UpgradeEffect.FloorDecor) return 3;
-                if (item.Kind == CatalogueKind.Property || item.Effect == UpgradeEffect.WestGym || item.Effect == UpgradeEffect.EastGym)
+                if (item.Kind == CatalogueKind.Property || item.Effect is UpgradeEffect.WestGym or UpgradeEffect.EastGym
+                    || item.RequiredRank >= ProgressRules.CrownParkRank)
                     return 1;
                 return i >= Base.HideoutRules.BenchUpgrade ? 0 : 2;
             }

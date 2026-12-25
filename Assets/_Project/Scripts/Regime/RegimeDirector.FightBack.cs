@@ -82,6 +82,13 @@ namespace ProteinUnderground.Regime
             }
         }
 
+        /// <summary>Host: the town grumbles a little more (Radio Gains).</summary>
+        internal void ServerAddResistance(int points)
+        {
+            if (IsServer && points > 0)
+                m_Resistance.Value += points;
+        }
+
         void ServerForceRepeal(int decree, RepealPlan plan)
         {
             var active = ActiveIndices();

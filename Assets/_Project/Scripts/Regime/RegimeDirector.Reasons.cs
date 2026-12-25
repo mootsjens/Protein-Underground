@@ -55,10 +55,10 @@ namespace ProteinUnderground.Regime
             decree != null && m_Settings != null ? ReasonFor(m_Settings.Decrees.IndexOf(decree)) : string.Empty;
 
         /// <summary>The crew's brand on Flexlist, or empty before they name one.</summary>
-        static string CrewBrand()
+        internal static string CrewBrand()
         {
             var blend = Powder.BlendDirector.Instance;
-            return blend != null && blend.IsSpawned && blend.HasBrand ? blend.Brand : string.Empty;
+            return blend != null && blend.IsSpawned && blend.HasBrand && blend.Brand != blend.Settings.DefaultBrand ? blend.Brand : string.Empty;
         }
 
         /// <summary>Host: the reason for a decree, from what the crew did since the last one.</summary>

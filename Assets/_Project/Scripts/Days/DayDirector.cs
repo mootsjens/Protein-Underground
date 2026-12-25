@@ -446,6 +446,8 @@ namespace ProteinUnderground.Days
             }
             m_InBed.Clear();
             m_LetGo.Clear();
+            if (Progress.ProgressDirector.Instance != null)
+                Progress.ProgressDirector.Instance.ServerOnDayEnded(m_Ledger.Day);
             // Every few days Minister Thyme reacts to what the team did, on air, the morning after.
             if (Regime.RegimeDirector.Instance != null)
                 Regime.RegimeDirector.Instance.ServerOnDayEnded(m_Ledger.Day);

@@ -29,6 +29,7 @@ namespace ProteinUnderground.World
             m.Batch("West street and garden paths");
             Pavilion();
             m.Batch("Bandstand");
+            if(Application.isPlaying) CrewStatue.Add(model,lettering);
             Pond();
             foreach(int s in Sides)
             {

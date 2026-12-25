@@ -265,6 +265,10 @@ namespace ProteinUnderground.Progress
             return (int)Math.Round(value);
         }
 
+        /// <summary>What an effect multiplies by: the Value of the owned upgrade, or 1 without it.</summary>
+        public static float Factor(int mask, IReadOnlyList<UpgradeDefinition> upgrades, UpgradeEffect effect) =>
+            Total(mask, upgrades, effect, out var value) > 0 ? value : 1f;
+
         static int Total(int mask, IReadOnlyList<UpgradeDefinition> upgrades, UpgradeEffect effect, out float value)
         {
             var count = 0;
