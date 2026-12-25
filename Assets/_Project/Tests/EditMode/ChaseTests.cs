@@ -193,5 +193,13 @@ namespace ProteinUnderground.Tests
                 for (var j = i + 1; j < mats.Length; j++)
                     Assert.IsTrue(Mathf.Abs(mats[i].x - mats[j].x) > 1.85f || Mathf.Abs(mats[i].z - mats[j].z) > 0.8f, $"mats {i} and {j}");
         }
+
+        [TestCase(false)]
+        [TestCase(false, LureSight.Missed, LureSight.Missed)]
+        [TestCase(true, LureSight.Missed, LureSight.Wise, LureSight.Wise)]
+        [TestCase(false, LureSight.Wise, LureSight.Fooled)]
+        [TestCase(false, LureSight.Fooled, LureSight.Wise)]
+        public void ThrownFood_IsSeenThrough_OnlyWhenNobodyFallsForIt(bool expected, params LureSight[] officers) =>
+            Assert.That(HideRules.SawThrough(officers), Is.EqualTo(expected));
     }
 }

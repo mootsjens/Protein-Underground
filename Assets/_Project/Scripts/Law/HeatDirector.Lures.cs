@@ -22,6 +22,7 @@ namespace ProteinUnderground.Law
         }
 
         readonly List<Lure> m_Lures = new();
+        readonly List<LureSight> m_Sights = new();
         readonly Dictionary<ulong, float> m_NextThrow = new();
         int m_LastLure;
 
@@ -96,9 +97,13 @@ namespace ProteinUnderground.Law
                 if (!lure.Landed && Time.time >= lure.LandsAt)
                 {
                     lure.Landed = true;
+                    m_Sights.Clear();
                     foreach (var officer in OfficerNpc.All)
                         if (officer != null && officer.IsSpawned)
-                            officer.ServerSeeLure(lure.Id, lure.At);
+                            m_Sights.Add(officer.ServerSeeLure(lure.Id, lure.At));
+                    // Whoever threw it may have left the game while it was in the air.
+                    if (HideRules.SawThrough(m_Sights) && FindPlayer(lure.By) != null)
+                        SawThroughRpc(RpcTarget.Single(lure.By, RpcTargetUse.Temp));
                 }
                 if (Time.time < lure.GoneAt)
                     continue;
@@ -129,6 +134,11 @@ namespace ProteinUnderground.Law
             if (goods != null)
                 Player.ThrownFood.Create(id, goods.Id, from, to, seconds);
         }
+
+        /// <summary>Only for whoever threw it.</summary>
+        [Rpc(SendTo.SpecifiedInParams)]
+        void SawThroughRpc(RpcParams rpcParams) =>
+            NoticeReceived?.Invoke(NetworkManager.LocalClientId, LawNotice.LureIgnored, 0);
 
         [Rpc(SendTo.Everyone)]
         void LureGoneRpc(int id, bool taken) => Player.ThrownFood.Remove(id, taken);

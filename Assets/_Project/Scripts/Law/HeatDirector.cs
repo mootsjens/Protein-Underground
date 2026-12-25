@@ -42,6 +42,8 @@ namespace ProteinUnderground.Law
         DogFound,
         /// <summary>The first police dogs are out on the street (for everybody).</summary>
         DogsOut,
+        /// <summary>An officer who has only just written up thrown food saw another piece land, and let it lie.</summary>
+        LureIgnored,
     }
 
     /// <summary>

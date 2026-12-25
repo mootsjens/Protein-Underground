@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ProteinUnderground.Law
@@ -7,6 +8,9 @@ namespace ProteinUnderground.Law
 
     /// <summary>Why the host said no to a hiding place. Sent as a number: only add to the end.</summary>
     public enum HideRefusal : byte { Taken, TooFar, HandsFull, TooClose, ClassOver, OnBike }
+
+    /// <summary>What an officer makes of food that lands on the ground: didn't notice, isn't falling for it again, or goes to write it up.</summary>
+    public enum LureSight : byte { Missed, Wise, Fooled }
 
     /// <summary>
     /// Hiding from officers (pure). A hiding place is one number: a compost bin, a free mat in the yoga class, or under water in the
@@ -61,6 +65,19 @@ namespace ProteinUnderground.Law
         public const float LureRange = 14f, LurePickUp = 1.5f, LureSeconds = 9f, WriteUpSeconds = 3.5f;
         /// <summary>After writing up one item, an officer isn't fooled again for this long.</summary>
         public const float WiseSeconds = 20f, LureLiesSeconds = 25f;
+
+        /// <summary>Tell the thrower why nothing happened: somebody saw through it, and nobody else went for it.</summary>
+        public static bool SawThrough(IEnumerable<LureSight> officers)
+        {
+            var wise = false;
+            foreach (var sight in officers)
+            {
+                if (sight == LureSight.Fooled)
+                    return false;
+                wise |= sight == LureSight.Wise;
+            }
+            return wise;
+        }
 
         // ---------------------------------------------------------------- working together
 

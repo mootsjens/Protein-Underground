@@ -175,21 +175,23 @@ namespace ProteinUnderground.Law
 
         // ---------------------------------------------------------------- food on the ground
 
-        /// <summary>Host: food landed. Whoever sees or hears it has to go and write it up.</summary>
-        internal void ServerSeeLure(int id, Vector3 at)
+        /// <summary>Host: food landed. Whoever sees or hears it has to go and write it up, unless he just did.</summary>
+        internal LureSight ServerSeeLure(int id, Vector3 at)
         {
             if (Mode is not (OfficerMode.Patrol or OfficerMode.Chase) || m_RunnerTarget >= 0 || m_Tackle.Value != TacklePhase.None
-                || m_Lure != 0 || Time.time < m_WiseUntil || !m_Agent.isOnNavMesh || Vector3.Distance(transform.position, at) > HideRules.LureRange)
-                return;
+                || m_Lure != 0 || !m_Agent.isOnNavMesh || Vector3.Distance(transform.position, at) > HideRules.LureRange)
+                return LureSight.Missed;
             var eye = transform.position + Vector3.up * k_EyeHeight;
             var target = at + Vector3.up * .25f;
             if (Physics.Linecast(eye, target, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 && !hit.transform.IsChildOf(transform) && !hit.transform.GetComponentInParent<PlayerHeat>()
                 && !hit.transform.GetComponentInParent<OfficerNpc>())
-                return;
+                return LureSight.Missed;
             // On a roof or behind a fence: he can't get to it.
             if (!NavMesh.SamplePosition(at, out var ground, 1.2f, NavMesh.AllAreas))
-                return;
+                return LureSight.Missed;
+            if (Time.time < m_WiseUntil)
+                return LureSight.Wise;
             ReleasePatrol();
             if (Mode == OfficerMode.Patrol)
                 m_CoffeeUntil.Value = 0;
@@ -203,6 +205,7 @@ namespace ProteinUnderground.Law
                 m_LostAt = Time.time; // he took his eyes off you
                 m_Escape.Value = 1;
             }
+            return LureSight.Fooled;
         }
 
         /// <summary>Host: on his way to the evidence, or writing it up.</summary>
