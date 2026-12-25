@@ -79,8 +79,7 @@ namespace ProteinUnderground.Progress
             for (var i = 0; i < 3; i++)
                 Part(crate.transform, PrimitiveType.Cylinder, "Beaker", new Vector3(-0.28f + i * 0.28f, 0.75f, 0f), new Vector3(0.18f, 0.25f, 0.18f),
                     i == 1 ? new Color(0.55f, 0.95f, 0.45f) : new Color(0.8f, 0.92f, 0.95f), false);
-            var sign = Label(crate.transform, "FERNS\n(ask for the other ferns)", new Vector3(0f, 0.1f, -0.52f), 0.012f, new Color(0.2f, 0.12f, 0.06f));
-            sign.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            Label(crate.transform, "FERNS\n(ask for the other ferns)", new Vector3(0f, 0.1f, 0.52f), 0.012f, new Color(0.2f, 0.12f, 0.06f));
             go.SetActive(true);
         }
 
@@ -109,8 +108,7 @@ namespace ProteinUnderground.Progress
             Part(t, PrimitiveType.Cylinder, "Hood", new Vector3(0f, 1.75f, 0f), new Vector3(0.5f, 0.06f, 0.5f), steel, false);
             Part(t, PrimitiveType.Cylinder, "Pipe", new Vector3(0f, 2.1f, 0f), new Vector3(0.12f, 0.35f, 0.12f), steel, false);
             Part(t, PrimitiveType.Cube, "HoodPole", new Vector3(0.62f, 1.33f, 0.25f), new Vector3(0.04f, 0.85f, 0.04f), steel, false);
-            var sign = Label(t, "DEFINITELY NOT A LAB", new Vector3(0f, 0.6f, -0.36f), 0.014f, new Color(0.95f, 0.85f, 0.2f));
-            sign.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            Label(t, "DEFINITELY NOT A LAB", new Vector3(0f, 0.6f, 0.36f), 0.014f, new Color(0.95f, 0.85f, 0.2f));
 
             var furniture = go.AddComponent<Base.Furniture>();
             furniture.Configure(ProgressDirector.LabFurnitureId, s.Lab != null ? s.Lab.DisplayName : "Lab table",
@@ -156,11 +154,12 @@ namespace ProteinUnderground.Progress
             return material;
         }
 
+        // On the front (+Z) of what it belongs to. TextMesh reads from its -Z side, so it has to turn round.
         static TextMesh Label(Transform parent, string text, Vector3 localPosition, float size, Color color)
         {
             var go = new GameObject("Label");
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
+            go.transform.SetLocalPositionAndRotation(localPosition, Quaternion.Euler(0f, 180f, 0f));
             var mesh = go.AddComponent<TextMesh>();
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             mesh.font = font;
@@ -169,9 +168,10 @@ namespace ProteinUnderground.Progress
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
             mesh.fontStyle = FontStyle.Bold;
-            mesh.color = color;
+            // The lettering takes its colour as light: dark paint has to be converted or it comes out pale.
+            mesh.color = color.grayscale < .5f ? color.linear : color;
             mesh.text = text;
-            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = World.ModularBuilding.SolidText(font);
             return mesh;
         }
     }
