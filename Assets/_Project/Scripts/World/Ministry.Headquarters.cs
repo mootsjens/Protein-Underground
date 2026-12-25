@@ -271,6 +271,8 @@ namespace ProteinUnderground.World
 
             CeilingLamp(new(-75.7f, 0f, 118.5f));
             CeilingLamp(new(-75.7f, 0f, 131.5f));
+            foreach (int s in Sides) // the paintings get better light than the visitors
+                Lamp(new(west + 2.2f, 3f, Axis + s * 5.7f), 5f, 5f, k_Warm);
         }
 
         void CeilingLamp(Vector3 at)
@@ -342,7 +344,7 @@ namespace ProteinUnderground.World
             m.Box(new(-91.9f, 1.5f, Axis), new(.16f, 1.8f, 1f), 0x9c2f35, .06f);
             foreach (int s in Sides) m.Oval(new(-91.9f, 2.45f, Axis + s * .4f), Vector3.one * .09f, Gold, 10);
             m.Tube(Iron, .07f, new Vector3(-91.5f, .05f, Axis), new Vector3(-91.5f, .55f, Axis));
-            Portrait(new(west + .06f, 2.95f, Axis), 90f, 3, 1.35f);
+            Portrait(new(west + .06f, 3.17f, Axis), 90f, 3, 1.1f); // high enough to see the plate over his chair
             // The crew's file has its own cabinet.
             var file = new Vector3(FilePoint.x, 0f, OfficeSouth + .36f);
             Block(file + Vector3.up * .75f, new(1.3f, 1.5f, .6f));
@@ -361,7 +363,7 @@ namespace ProteinUnderground.World
             Block(new(-92.3f, .6f, 120f), new(.6f, 1.2f, .6f));
             m.Batch("The Minister's office");
             Sign("SUSPICIOUSLY STRONG PEOPLE", new(file.x, 2f, OfficeSouth), 180f, .02f, Ink, Cream, Gold);
-            Sign("NO MEAT.\nNOT EVEN ONCE.", new(-86.6f, 1.9f, OfficeNorth - Inner / 2f), 0f, .024f, Red, Cream, Gold);
+            Sign("NO MEAT.\nNOT EVEN ONCE.", new(-85.6f, 1.9f, OfficeNorth - Inner / 2f), 0f, .024f, 0x8a1c1a, Cream, Gold);
             MinistryDoor.Add(model, MinistryDoorKind.Bookcase, 0f, 1.66f, 2.5f, MeshAt);
 
             SewerFind.Add(model, "The Minister's desk", DeskPoint + new Vector3(-.4f, .1f, 0f), new(1.5f, .9f, 2.6f), () => MinistryDirector.AfterHours,

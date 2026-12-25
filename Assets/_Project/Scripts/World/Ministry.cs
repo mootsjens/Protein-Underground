@@ -348,10 +348,10 @@ namespace ProteinUnderground.World
             var box = new Vector3(-37.5f, 0f, 139.3f);
             Block(box + Vector3.up * .8f, new(1.2f, 1.6f, .8f));
             m.Box(box + Vector3.up * .75f, new(1.1f, 1.5f, .7f), Red, .06f);
-            m.Box(box + new Vector3(0f, 1.2f, -.36f), new(.7f, .07f, .04f), Ink, 0f);
+            m.Box(box + new Vector3(0f, 1.15f, -.36f), new(.7f, .07f, .04f), Ink, 0f);
             m.Tube(Iron, .16f, box + new Vector3(.3f, .5f, .2f), box + new Vector3(1f, .5f, .2f), box + new Vector3(1.4f, .9f, .2f));
             m.Batch("Broccoli hedges and the complaints box");
-            Sign("COMPLAINTS", box + new Vector3(0f, 1.38f, -.35f), 0f, .012f, Ink, Cream, Gold);
+            Sign("COMPLAINTS", box + new Vector3(0f, 1.325f, -.35f), 0f, .012f, Ink, Cream, Gold);
             Sign("(STRAIGHT TO COMPOST)", box + new Vector3(0f, .95f, -.35f), 0f, .0065f, Ink, Cream, Gold);
         }
 

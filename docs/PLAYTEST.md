@@ -279,7 +279,8 @@ To test it quickly: F9, then **Open, all jobs ready**, **Have the key** and **Go
 
 ![The gate in Maple Square, open for Liberators](images/ministry-gate.png)
 ![The square: the very modest statue and the headquarters](images/ministry-square.png)
-![The lobby, with Clerk Parsnip behind the blind](images/ministry-lobby.png)
+![The lobby, with Clerk Parsnip behind the blind and the paintings of the Minister](images/ministry-lobby.png)
+![The Minister, painted doing things he has never done](images/ministry-paintings.png)
 ![The Minister's office: the desk with the stamps, and the bookcase slid open](images/ministry-office.png)
 ![What "1001 Salads" was hiding](images/ministry-freezer.png)
 ![The studio while you are on air](images/ministry-studio.png)

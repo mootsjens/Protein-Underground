@@ -117,7 +117,7 @@ namespace ProteinUnderground.World
             m.Oval(new(StudioDoorX - 3f, 3f, back + .12f), new(1f, 1f, .03f), 0xffe08a, 24);
             for (int i = 0; i < 9; i++)
                 m.Box(new Vector3(StudioDoorX - 3f, 3f, back + .115f) + Quaternion.Euler(0f, 0f, i * 40f) * Vector3.up * 1.4f, new(.08f, .5f, .02f), 0xffe08a, 0f, new(0f, 0f, i * 40f));
-            Portrait(new(StudioDoorX + 3f, 2.75f, back + .16f), 0f, 0, 1.45f);
+            Portrait(new(StudioDoorX + 3f, 2.5f, back + .16f), 0f, 0, 1.45f);
             m.Batch("Studio set");
             Sign("GOOD MORNING, CITIZENS", new(StudioDoorX, 4.42f, back + .14f), 180f, .055f, Cream, Pine, Gold);
 
@@ -145,7 +145,7 @@ namespace ProteinUnderground.World
                 m.Box(map + new Vector3(s * 1.1f, .3f, 0f), new(.1f, .7f, .4f), Iron, .01f);
             }
             m.Batch("Weather map");
-            Sign("DRY SPELLS OF LETTUCE", map + new Vector3(0f, .7f, .05f), 180f, .019f, Ink, Cream, Iron);
+            Sign("DRY SPELLS OF LETTUCE", map + new Vector3(0f, .86f, .07f), 180f, .019f, Ink, Cream, Iron);
         }
 
         void Cameras()
