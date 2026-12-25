@@ -101,6 +101,31 @@ namespace ProteinUnderground.Law
         [Tooltip("Real seconds a search takes.")]
         public float SearchSeconds = 3.5f;
 
+        [Header("Police dogs")]
+        [Tooltip("District heat that puts a sniffer dog on the street.")]
+        [Range(0f, 100f)] public float DogDistrictHeat = 45f;
+        [Tooltip("Personal heat of the hottest player that does the same.")]
+        [Range(0f, 100f)] public float DogPlayerHeat = 60f;
+        [Tooltip("This much more heat brings a second dog.")]
+        [Min(0f)] public float SecondDogHeat = 25f;
+        [Tooltip("Dogs stay out until the heat is this far below the level that brought them.")]
+        [Min(0f)] public float DogHeatMargin = 10f;
+        [Tooltip("Metres from which a dog smells banned goods, packed or not. Also behind it and round corners, but not through walls.")]
+        [Min(0f)] public float SmellRange = 7f;
+        [Tooltip("Seconds next to the dog before it is sure. Further away takes longer, a full backpack is quicker.")]
+        [Min(0.1f)] public float ScentSeconds = 2.2f;
+        [Tooltip("Seconds until a dog that was almost sure has lost interest again.")]
+        [Min(0.1f)] public float ScentFadeSeconds = 5f;
+        [Tooltip("Seconds a dog smells nothing after eating food you threw.")]
+        [Min(0f)] public float DogFullSeconds = 30f;
+        public string[] DogSearchLines =
+        {
+            "The dog is sitting down. The dog only sits down for protein.",
+            "Funny. Tofu has never made anybody drool before.",
+            "Open the box, citizen. The dog has a diploma in cheese.",
+            "Two years on lentils, this dog. You can't fool a nose like that.",
+        };
+
         [Header("Handing goods over")]
         [Tooltip("An officer who sees you handing goods over gets suspicious this many times faster than for carrying.")]
         [Min(0f)] public float HandoverSeenSuspicionMultiplier = 4f;

@@ -36,6 +36,12 @@ namespace ProteinUnderground.Law
         LureTaken,
         /// <summary>Lost the officers while hidden (other = <see cref="HideKind"/>).</summary>
         SlippedAway,
+        /// <summary>A police dog is getting interested in them (other = which dog).</summary>
+        DogScent,
+        /// <summary>A police dog found what they're carrying (other = which dog).</summary>
+        DogFound,
+        /// <summary>The first police dogs are out on the street (for everybody).</summary>
+        DogsOut,
     }
 
     /// <summary>
@@ -97,6 +103,7 @@ namespace ProteinUnderground.Law
             Instance = this;
             m_DistrictHeat.OnValueChanged += OnDistrictChanged;
             m_StoryChecked.Clear();
+            m_HeatDogs = m_DogsWanted = DebugDogs = 0;
         }
 
         public override void OnNetworkDespawn() => m_DistrictHeat.OnValueChanged -= OnDistrictChanged;
@@ -338,7 +345,9 @@ namespace ProteinUnderground.Law
             // The Kevin Job (0.1.31): on day one's story, packed goods always get through, and anything in the open is taken
             // without a fine, heat or a cell.
             var story = Progress.StoryMission.Active;
-            var outcome = SearchRules.Search(slots, CurrentProtections(), story ? (Func<float>)(() => 0f) : () => UnityEngine.Random.value,
+            var outcome = SearchRules.Search(slots, CurrentProtections(), story ? (Func<float>)(() => 0f)
+                : search.Kind == SearchKind.Sniffed ? () => 1f // no packaging fools a dog
+                : () => UnityEngine.Random.value,
                 contraband, m_Settings, Powder.BlendDirector.SearchFactors);
             var verdict = SearchVerdict.Clean;
             var fine = 0;
@@ -479,6 +488,7 @@ namespace ProteinUnderground.Law
             ServerCheckPublicOrder();
             ServerTickHideouts();
             ServerTickLures();
+            ServerTickDogs();
 
             foreach (var player in PlayerHeat.All)
             {

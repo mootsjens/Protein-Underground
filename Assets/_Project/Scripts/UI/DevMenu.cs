@@ -160,6 +160,8 @@ namespace ProteinUnderground.UI
                 if (GUILayout.Button("Heat 60"))
                     law.ServerDebugSetHeat(Law.HeatDirector.Instance.NetworkManager.LocalClientId, 60f);
                 GUILayout.EndHorizontal();
+                if (GUILayout.Button(law.DebugDogs > 0 ? "Police dogs: on" : "Police dogs: off"))
+                    law.DebugDogs = law.DebugDogs > 0 ? 0 : Law.DogRules.MaxDogs;
                 var clock = Economy.GameState.Instance;
                 if (GUILayout.Button("Next yoga class") && clock != null)
                 {

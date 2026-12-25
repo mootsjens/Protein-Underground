@@ -181,6 +181,8 @@ namespace ProteinUnderground.Law
         Checkpoint,
         /// <summary>The officer watched you hand goods over: anything illegal on you, packed or not, and you go to jail.</summary>
         Witnessed,
+        /// <summary>A sniffer dog is involved: every box gets opened, whatever it says on the outside.</summary>
+        Sniffed,
     }
 
     public enum SearchVerdict : byte

@@ -78,6 +78,7 @@ namespace ProteinUnderground.Player
                 Grip(0,new(-.27f,1.17f,.18f),canopy,0);
             }
             CarryCane();
+            HoldLead();
             if (drinking)
             {
                 if (!cup) cup = BuildProp(false);

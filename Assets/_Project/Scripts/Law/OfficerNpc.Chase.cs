@@ -39,6 +39,7 @@ namespace ProteinUnderground.Law
         void StartPlayerChase(PlayerHeat player)
         {
             ReleasePatrol();
+            ForgetScents();
             m_Target = player;
             m_RunnerTarget = -1;
             m_ChaseStartedAt = Time.time;
@@ -95,6 +96,15 @@ namespace ProteinUnderground.Law
                 m_Sweeping = m_LookedInBin = false;
                 m_CheckBin = HideRules.Nowhere;
                 goal = ChaseGoal(director, speed);
+            }
+            else if (Smells(m_Target, settings) > 0f)
+            {
+                // Round the corner isn't out of reach of the dog.
+                m_SawHide = m_Target.IsTuckedAway;
+                goal = m_LastSeen = position;
+                m_Escape.Value = 0;
+                m_Sweeping = m_LookedInBin = false;
+                m_CheckBin = HideRules.Nowhere;
             }
             else
             {

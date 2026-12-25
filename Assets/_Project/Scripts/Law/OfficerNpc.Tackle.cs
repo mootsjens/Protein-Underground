@@ -202,7 +202,7 @@ namespace ProteinUnderground.Law
             }
 
             // The regular search handles berserk knockdowns and witnessed deals.
-            var kind = m_Witnessed.Contains(target.OwnerClientId) ? SearchKind.Witnessed : SearchKind.Patrol;
+            var kind = KindOfSearch(target);
             if (HeatDirector.Instance.ServerStartSearch(target, this, kind))
             {
                 SetTackle(TacklePhase.Landed);

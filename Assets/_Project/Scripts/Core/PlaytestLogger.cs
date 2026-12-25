@@ -145,7 +145,7 @@ namespace ProteinUnderground
         {
             var player = HeatDirector.FindPlayer(clientId);
             var who = player != null ? player.DisplayName : $"player {clientId}";
-            Write($"Law: {who} {notice}");
+            Write(notice == LawNotice.DogsOut ? "Law: police dogs are out" : $"Law: {who} {notice}");
         }
 
         void OnSummary(DaySummary s) =>

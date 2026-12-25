@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Regime.DecreeDefinition
   Id: powder_registry
   DisplayName: 'Powder Registry'
-  BroadcastText: 'All powders must now be registered: flour, chalk, talc and anything that makes a man''s shirt tight. Officers will test suspicious bags with their tongues.'
+  BroadcastText: 'All powders must now be registered: flour, chalk, talc and anything that makes a man''s shirt tight. Officers will test suspicious bags with their tongues. The dog goes first.'
   PosterSlogan: 'UNREGISTERED POWDER
 
     IS UNREGISTERED DANGER.'
@@ -30,6 +30,7 @@ MonoBehaviour:
   CoverEffects: []
   CurfewHour: -1
   ExtraOfficers: 0
+  PoliceDogs: 1
   SuspicionMultiplier: 1
   FineMultiplier: 1
   PackFeePerStack: 0

@@ -115,7 +115,7 @@ namespace ProteinUnderground.Law
             var target = m_Target;
             var kind = target.Hiding;
             m_SawHide = false;
-            var search = m_Witnessed.Contains(target.OwnerClientId) ? SearchKind.Witnessed : SearchKind.Patrol;
+            var search = KindOfSearch(target);
             if (director.ServerStartSearch(target, this, search))
                 director.ServerFoundHiding(target, kind);
             else
@@ -228,6 +228,7 @@ namespace ProteinUnderground.Law
                     return true;
                 }
                 director.ServerTakeLure(m_Lure);
+                ServerFeedDog();
                 m_Agent.ResetPath();
                 Face(m_LureAt);
                 m_WriteUntil = Time.time + HideRules.WriteUpSeconds;
