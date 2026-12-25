@@ -550,11 +550,16 @@ namespace ProteinUnderground.Law
                 if (player == null)
                     continue;
                 var id = player.OwnerClientId;
+                var days = Days.DayDirector.Instance;
+                if (days != null && days.ServerLetGo(id))
+                {
+                    m_Suspicion[id] = 0f;
+                    continue;
+                }
                 m_Suspicion.TryGetValue(id, out var suspicion);
                 var before = suspicion;
                 var seesPlayer = !player.IsBusy && CanSeePlayer(player);
                 // Out after curfew and not somewhere safe: reported, and the officer comes over at once.
-                var days = Days.DayDirector.Instance;
                 if (seesPlayer && days != null && days.IsCurfewNow && !days.IsSafe(player.transform.position))
                 {
                     director.ServerReportCurfewBreak(id, days.Settings.CurfewReportCooldownSeconds);

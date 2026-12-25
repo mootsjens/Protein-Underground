@@ -42,6 +42,7 @@ namespace ProteinUnderground.Days
         bool m_Started;
         bool m_Applying;
         float m_NextTick, m_CalmFrom;
+        readonly HashSet<ulong> m_LetGo = new HashSet<ulong>();
         SaveData m_Loaded;
         readonly HashSet<string> m_ClaimedNames = new HashSet<string>();
         readonly HashSet<ulong> m_PlayersHandled = new HashSet<ulong>();
@@ -151,6 +152,7 @@ namespace ProteinUnderground.Days
             m_SavedOnLeave = false;
             m_SaveAfterLeave = false;
             m_NextTick = m_CalmFrom = 0f;
+            m_LetGo.Clear();
             m_NextAutosaveAt = double.PositiveInfinity;
             m_Loaded = null;
             m_ClaimedNames.Clear();
@@ -314,6 +316,14 @@ namespace ProteinUnderground.Days
             var chased = PlayerHeat.All.Any(p => p != null && IsChased(p.OwnerClientId));
             if (searched || chased)
                 m_CalmFrom = Time.time + k_CatchBreathSeconds;
+            if (searched && now >= DayRules.EndOfDay(m_Ledger.Day, m_Settings))
+            {
+                foreach (var player in PlayerHeat.All)
+                {
+                    if (player != null && player.IsSearched)
+                        m_LetGo.Add(player.OwnerClientId);
+                }
+            }
             if (DayRules.TimeIsUp(now, m_Ledger.Day, searched, chased || Time.time < m_CalmFrom, m_Settings))
             {
                 ServerEndDay(false);
@@ -328,6 +338,10 @@ namespace ProteinUnderground.Days
                     m_InBed.RemoveAt(i);
             }
         }
+
+        /// <summary>Host: searched after the day was due to end. The officers leave them alone until morning: they are still out after
+        /// curfew, so the next chase would start at once, and the day would go on until the last of the extra hours.</summary>
+        public bool ServerLetGo(ulong clientId) => m_LetGo.Contains(clientId);
 
         static bool AllSpawned() =>
             SalesDirector.Instance != null && SalesDirector.Instance.IsSpawned
@@ -427,6 +441,7 @@ namespace ProteinUnderground.Days
                 player.TeleportRpc(position, yaw);
             }
             m_InBed.Clear();
+            m_LetGo.Clear();
             // Every few days Minister Thyme reacts to what the team did, on air, the morning after.
             if (Regime.RegimeDirector.Instance != null)
                 Regime.RegimeDirector.Instance.ServerOnDayEnded(m_Ledger.Day);

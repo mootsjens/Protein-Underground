@@ -96,6 +96,9 @@ namespace ProteinUnderground.UI
                     Close();
                 return;
             }
+            // It takes the controls away, so not while an officer is after them.
+            if (FirstPersonController.Local.Hunted || FirstPersonController.SearchLocked)
+                return;
             if (m_Pending.Count > 0 && !PanelState.IsOpen && PanelState.TryOpen(this))
                 Show(m_Pending.Dequeue());
             else if (s_Specials.Count > 0 && !PanelState.IsOpen && PanelState.TryOpen(this))

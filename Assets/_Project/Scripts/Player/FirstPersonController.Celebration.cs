@@ -27,7 +27,8 @@ namespace ProteinUnderground.Player
             m_MomentUntil = Time.time + CelebrationRules.Patience;
         }
 
-        bool Hunted
+        /// <summary>An officer is chasing this player.</summary>
+        internal bool Hunted
         {
             get
             {
