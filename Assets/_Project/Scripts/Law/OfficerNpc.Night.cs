@@ -17,11 +17,20 @@ namespace ProteinUnderground.Law
         /// <summary>Customs officers take crates that are still on the quay after curfew.</summary>
         internal bool IsCustoms => m_Customs;
 
+        [Tooltip("Walks the tunnels under the town and never comes up.")]
+        [SerializeField] bool m_SewerInspector;
+
+        internal bool IsSewerInspector => m_SewerInspector;
+
+        // Everyone down there is suspicious to him, but he has just looked at these people's papers.
+        readonly System.Collections.Generic.Dictionary<ulong, float> m_Papers = new();
+        bool Trespassing(ulong id) => m_SewerInspector && !(m_Papers.TryGetValue(id, out var until) && Time.time < until);
+
         Vector3 m_Noise;
         float m_NoiseUntil, m_LookUntil, m_LookYaw;
 
         /// <summary>Not on the street by default: waits at the station until called on duty.</summary>
-        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard || m_Customs || m_Undercover;
+        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard || m_Customs || m_SewerInspector || m_Undercover;
 
         /// <summary>Host: they heard something. A patrolling officer runs over, looks around and goes back to the round.</summary>
         public void ServerInvestigate(Vector3 noise)

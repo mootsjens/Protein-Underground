@@ -49,7 +49,7 @@ namespace ProteinUnderground.Law
         // ---------------------------------------------------------------- who has a dog (host, called by the HeatDirector)
 
         /// <summary>Walks the streets, so a dog can walk along. Not the checkpoint, the night guard or the man with the moustache.</summary>
-        internal bool WalksDogs => IsServer && IsSpawned && !m_Post && !m_Undercover && !m_NightGuard && !m_Customs;
+        internal bool WalksDogs => IsServer && IsSpawned && !m_Post && !m_Undercover && !m_NightGuard && !m_Customs && !m_SewerInspector;
         internal bool CanTakeDog => WalksDogs && !HasDog && Mode == OfficerMode.Patrol;
         internal bool CanReturnDog => HasDog && Mode is OfficerMode.Patrol or OfficerMode.OffDuty && m_Scent.Value == 0;
 

@@ -202,6 +202,19 @@ namespace ProteinUnderground.UI
                 if (GUILayout.Button("Captain texts, or boat docks"))
                     heist.ServerDebugBoat();
                 GUILayout.EndHorizontal();
+                var sewers = World.SewerDirector.Instance;
+                if (sewers != null && sewers.IsSpawned)
+                {
+                    GUILayout.Label("SEWERS (host)", m_Title);
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Go down"))
+                        sewers.ServerDebugGoDown(Law.PlayerHeat.Local);
+                    if (GUILayout.Button("Open every grate"))
+                        sewers.ServerDebugOpenAll();
+                    if (GUILayout.Button("Flood now"))
+                        sewers.ServerDebugFlood();
+                    GUILayout.EndHorizontal();
+                }
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("My muscle:");
                 foreach (var size in new[] { 0f, 50f, 100f, 150f })

@@ -564,6 +564,8 @@ namespace ProteinUnderground.Days
                 LaundryDirector.Instance.ServerCapture(data);
             if (NestDirector.Instance != null)
                 NestDirector.Instance.ServerCapture(data);
+            if (World.SewerDirector.Instance != null)
+                World.SewerDirector.Instance.ServerCapture(data);
             if (Heist.HeistDirector.Instance != null)
                 Heist.HeistDirector.Instance.ServerCapture(data);
             data.DemandSeed = m_DemandSeed;
@@ -759,6 +761,8 @@ namespace ProteinUnderground.Days
                     LaundryDirector.Instance.ServerLoad(data);
                 if (NestDirector.Instance != null)
                     NestDirector.Instance.ServerLoad(data);
+                if (World.SewerDirector.Instance != null)
+                    World.SewerDirector.Instance.ServerLoad(data);
                 if (Heist.HeistDirector.Instance != null)
                     Heist.HeistDirector.Instance.ServerLoad(data);
                 m_DemandSeed = data.DemandSeed; // 0 in older saves: a new one is drawn

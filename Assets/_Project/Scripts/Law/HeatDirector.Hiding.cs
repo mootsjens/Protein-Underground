@@ -187,6 +187,8 @@ namespace ProteinUnderground.Law
             var days = Days.DayDirector.Instance;
             if (target.Heat < HideRules.BackupHeat && !(days != null && days.IsCurfewNow))
                 return;
+            if (World.SewerRules.Below(target.transform.position))
+                return; // nobody in the street hears a whistle down there
             if (m_NextBackup.TryGetValue(id, out var next) && Time.time < next)
                 return;
             m_NextBackup[id] = Time.time + HideRules.BackupEvery;
