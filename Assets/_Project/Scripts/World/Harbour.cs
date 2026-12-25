@@ -420,7 +420,7 @@ namespace ProteinUnderground.World
             for (int i = 0; i < 4; i++)
                 m.Oval(new(2.7f + i * .45f, 2.5f, (i % 2 - .5f) * .7f), Vector3.one * .17f, 0xe07a34, 10);
             var boat = m.Batch("The Codfather");
-            Letter("THE CODFATHER", boat, new(2.4f, 1.45f, -2.24f), 0f, .03f, Cream);
+            Letter("THE CODFATHER", boat, new(-3.6f, 1.45f, -2.24f), 0f, .03f, Cream);
             return boat;
         }
 
@@ -451,7 +451,7 @@ namespace ProteinUnderground.World
             // The gangplank, over the rail and down to the quay.
             m.Box(new(1.5f, 1.85f, -3.85f), new(1.2f, .1f, 3.4f), Wood, .02f, new(-29.6f, 0f, 0f));
             var boat = m.Batch("Night boat");
-            Letter("COD ALMIGHTY", boat, new(4.2f, 1.65f, -2.62f), 0f, .036f, Cream);
+            Letter("COD ALMIGHTY", boat, new(-4.4f, 1.65f, -2.88f), 0f, .036f, Cream);
             return boat;
         }
     }

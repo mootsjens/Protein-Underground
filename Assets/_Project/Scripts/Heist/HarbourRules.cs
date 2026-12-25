@@ -21,7 +21,7 @@ namespace ProteinUnderground.Heist
         public const float LightKg = 21f, HeavyKg = 34f;
 
         /// <summary>Real seconds a customs officer needs beside a crate, and between two crates. How close is beside.</summary>
-        public const float SeizeSeconds = 4f, RestSeconds = 9f, SeizeReach = 3.2f;
+        public const float SeizeSeconds = 7f, RestSeconds = 15f, SeizeReach = 3.2f;
 
         public static int FirstDay(int today) => today + 1;
 

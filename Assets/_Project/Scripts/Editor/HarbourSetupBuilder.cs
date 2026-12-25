@@ -96,6 +96,10 @@ namespace ProteinUnderground.Editor
             harbour.lettering = AssetDatabase.LoadAssetAtPath<Material>(k_WorldText);
             harbour.Rebuild();
 
+            // The bricks in the tunnel mouth carve the navmesh, and here everything has to be reached through them.
+            foreach (var obstacle in Object.FindObjectsByType<NavMeshObstacle>())
+                if (obstacle.transform.parent != null && obstacle.transform.parent.name == "Tunnel seal")
+                    obstacle.enabled = false; // generated again with the scene, so this isn't saved
             Physics.SyncTransforms();
             surface.BuildNavMesh();
             if (surface.navMeshData == null)
