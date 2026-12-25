@@ -69,7 +69,7 @@ networked components only gather inputs, run a rule on a copy of the slots and w
 
 The day runs from 07:00 to 02:00 on the shared `GameState` clock; curfew starts at 21:00. The garage and the jail
 are safe places. The hours, the safe areas and how often an officer can report the same player live in
-`Data/DaySettings.asset`. The day ends at 02:00, or earlier when every free player is in bed and the host presses the
+`Data/DaySettings.asset`. The day ends at 02:00 (later while a player is chased or searched, up to `ChaseOvertimeHours`), or earlier when every free player is in bed and the host presses the
 bed once more. Jailed players don't hold the night up, and they stay in their cell until their timer runs out.
 
 The host keeps a `DayLedger` (cash in and out, deals, missed orders, arrests) and closes it into a `DaySummary`.

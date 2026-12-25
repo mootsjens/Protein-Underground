@@ -702,6 +702,17 @@ namespace ProteinUnderground.Law
             m_Mode.Value = m_Post ? OfficerMode.Post : OfficerMode.Patrol;
         }
 
+        /// <summary>Host: the night is over, and so is every chase.</summary>
+        public static void ServerCallOffChases()
+        {
+            foreach (var officer in s_All)
+            {
+                if (!officer || !officer.IsServer || officer.Mode != OfficerMode.Chase) continue;
+                officer.ForgetAll();
+                officer.StopChase();
+            }
+        }
+
         void ForgetAll()
         {
             m_Suspicion.Clear();

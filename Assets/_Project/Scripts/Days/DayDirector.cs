@@ -28,6 +28,7 @@ namespace ProteinUnderground.Days
     {
         const float k_TickSeconds = 0.25f;
         const float k_NameWaitSeconds = 3f;
+        const float k_CatchBreathSeconds = 3f; // between a chase or search and the end-of-day summary
 
         [SerializeField] DaySettings m_Settings;
 
@@ -40,7 +41,7 @@ namespace ProteinUnderground.Days
         readonly DayLedger m_Ledger = new DayLedger();
         bool m_Started;
         bool m_Applying;
-        float m_NextTick;
+        float m_NextTick, m_CalmFrom;
         SaveData m_Loaded;
         readonly HashSet<string> m_ClaimedNames = new HashSet<string>();
         readonly HashSet<ulong> m_PlayersHandled = new HashSet<ulong>();
@@ -149,7 +150,7 @@ namespace ProteinUnderground.Days
             m_Applying = false;
             m_SavedOnLeave = false;
             m_SaveAfterLeave = false;
-            m_NextTick = 0f;
+            m_NextTick = m_CalmFrom = 0f;
             m_NextAutosaveAt = double.PositiveInfinity;
             m_Loaded = null;
             m_ClaimedNames.Clear();
@@ -308,7 +309,12 @@ namespace ProteinUnderground.Days
                 m_SaveAfterLeave = false;
                 ServerSave();
             }
-            if (now >= DayRules.EndOfDay(m_Ledger.Day, m_Settings))
+            // The summary takes the controls away, so it waits until nobody is running from the police.
+            var searched = PlayerHeat.All.Any(p => p != null && p.IsSearched);
+            var chased = PlayerHeat.All.Any(p => p != null && IsChased(p.OwnerClientId));
+            if (searched || chased)
+                m_CalmFrom = Time.time + k_CatchBreathSeconds;
+            if (DayRules.TimeIsUp(now, m_Ledger.Day, searched, chased || Time.time < m_CalmFrom, m_Settings))
             {
                 ServerEndDay(false);
                 return;
@@ -389,6 +395,8 @@ namespace ProteinUnderground.Days
             // Big Ron's deadline is checked as the day closes, so the summary shows what is owed now.
             if (Progress.ProgressDirector.Instance != null)
                 Progress.ProgressDirector.Instance.ServerOnDayEnded(summary.Day, ref summary);
+            // Everyone wakes up at home, so whoever is still after them has lost them.
+            OfficerNpc.ServerCallOffChases();
             SummaryRpc(summary);
             // A set of reps counts up to bedtime.
             foreach (var muscle in Gains.PlayerMuscle.All)
@@ -473,7 +481,7 @@ namespace ProteinUnderground.Days
             var state = GameState.Instance;
             var data = new SaveData
             {
-                Time = state.Now,
+                Time = DayRules.SaveTime(state.Now, m_Ledger.Day, m_Settings),
                 Cash = state.Cash,
                 CleanCash = state.Clean,
                 DistrictHeat = HeatDirector.Instance.DistrictHeat,
