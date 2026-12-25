@@ -51,6 +51,7 @@ namespace ProteinUnderground.World
         }
 
         protected override string[] PlaceholderNames => Array.Empty<string>();
+        protected override bool HidesPeople => true;
         float Height => twoStoreys ? 6 : 3.25f;
         int Side => garageOnLeft ? -1 : 1;
         bool Has(Detail item) => (decorations & item) != 0;

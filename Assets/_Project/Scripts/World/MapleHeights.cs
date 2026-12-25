@@ -13,6 +13,7 @@ namespace ProteinUnderground.World
         const int Iron = 0x354453, Leaf = 0x66934D, Moss = 0x376848, Water = 0x52BABA;
         static readonly int[] Sides = { -1, 1 };
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
+        protected override bool HidesPeople => true;
         Transform gate;
         BoxCollider barrier;
         NavMeshObstacle obstacle;

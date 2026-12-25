@@ -33,6 +33,7 @@ namespace ProteinUnderground.World
         public static Vector3[] HallRound => new Vector3[] { new(-82f, 0f, 139f), new(-82f, 0f, 125f), new(-75.8f, 0f, 125f), new(-75.8f, 0f, 116.5f), new(-75.8f, 0f, 133f), new(-75.8f, 0f, 125f), new(-82f, 0f, 125f), new(-82f, 0f, 110f) };
 
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
+        protected override bool HidesPeople => true;
         public void Rebuild() => RebuildModel();
 
         public static bool Covers(Vector3 p) => p.x > West && p.x < East + 1f && p.z > South && p.z < North;

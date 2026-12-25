@@ -11,6 +11,7 @@ namespace ProteinUnderground.World
         const int Pine=0x164D4A, Gold=0xFFB938, Cream=0xFFF0C8, Hedge=0x316747,
             Ink=0x243345, Stone=0xBEA588;
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
+        protected override bool HidesPeople => true;
         Transform gate;
         BoxCollider barrier;
         NavMeshObstacle obstacle;

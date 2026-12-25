@@ -53,6 +53,7 @@ namespace ProteinUnderground.World
             return (Channel(16)<<16) | (Channel(8)<<8) | Channel(0);
         }
         protected override string[] PlaceholderNames => Array.Empty<string>();
+        protected override bool HidesPeople => true;
         public void Rebuild() => RebuildModel();
 #if UNITY_EDITOR
         bool dirty;
