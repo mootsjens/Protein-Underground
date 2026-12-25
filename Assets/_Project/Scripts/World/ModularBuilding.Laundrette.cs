@@ -18,13 +18,13 @@ namespace ProteinUnderground.World
 
         static Material solidText;
         /// <summary>The font's own material draws through walls; this one, as on the town's other signs, doesn't.</summary>
-        static Material SolidText(Font font)
+        internal static Material SolidText(Font font)
         {
             if (solidText) return solidText;
             var shader = Shader.Find("ProteinUnderground/WorldText");
             if (!shader) return font.material;
             return solidText = new Material(shader)
-                { name = "Laundrette lettering", mainTexture = font.material.mainTexture, hideFlags = HideFlags.HideAndDontSave };
+                { name = "Solid lettering", mainTexture = font.material.mainTexture, hideFlags = HideFlags.HideAndDontSave };
         }
 
         void BuildLaundrette()

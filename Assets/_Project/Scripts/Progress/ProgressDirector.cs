@@ -137,6 +137,7 @@ namespace ProteinUnderground.Progress
             RankReached = null;
             Answered = null;
             UpgradeBought = null;
+            StatueMoved = null;
             ResetSteroidStatics();
         }
 
@@ -146,6 +147,10 @@ namespace ProteinUnderground.Progress
 
         public static bool Has(UpgradeEffect effect) =>
             Ready && ProgressRules.Has(Instance.m_Upgrades.Value, Instance.m_Settings.Upgrades, effect);
+
+        /// <summary>What an owned upgrade multiplies by, 1 without it.</summary>
+        public static float Factor(UpgradeEffect effect) =>
+            Ready ? ProgressRules.Factor(Instance.m_Upgrades.Value, Instance.m_Settings.Upgrades, effect) : 1f;
 
         /// <summary>True when the crew has reached this rank (always true for rank 0, or before the director spawns).</summary>
         public static bool HasRank(int rank) => rank <= 0 || (Ready && Instance.Rank >= rank);
@@ -209,6 +214,7 @@ namespace ProteinUnderground.Progress
             m_LoanOwed.OnValueChanged += OnIntChanged;
             m_LoanDueDay.OnValueChanged += OnIntChanged;
             m_Upgrades.OnValueChanged += OnIntChanged;
+            m_StatueSpot.OnValueChanged += OnIntChanged;
             m_Plan.OnValueChanged += OnIntChanged;
             m_SteroidStep.OnValueChanged += OnIntChanged;
             m_LoanPaidOff.OnValueChanged += OnBoolChanged;
@@ -236,6 +242,7 @@ namespace ProteinUnderground.Progress
             m_LoanOwed.OnValueChanged -= OnIntChanged;
             m_LoanDueDay.OnValueChanged -= OnIntChanged;
             m_Upgrades.OnValueChanged -= OnIntChanged;
+            m_StatueSpot.OnValueChanged -= OnIntChanged;
             m_Plan.OnValueChanged -= OnIntChanged;
             m_SteroidStep.OnValueChanged -= OnIntChanged;
             m_LoanPaidOff.OnValueChanged -= OnBoolChanged;
@@ -430,6 +437,7 @@ namespace ProteinUnderground.Progress
             ServerSetUpgrades(ProgressRules.WithUpgrade(m_Upgrades.Value, index));
             var buyer = HeatDirector.FindPlayer(sender);
             UpgradeBoughtRpc(index, buyer != null ? buyer.DisplayName : "Someone");
+            ServerAnnounce(upgrade.Effect);
             return ProgressAnswer.UpgradeBought;
         }
 
@@ -500,16 +508,25 @@ namespace ProteinUnderground.Progress
             CrewTextRpc("Dmitri", m_Settings.DmitriIntroText);
         }
 
-        public void ServerOnDeal(bool late, int packedQuality, int loyaltyDelta)
+        public void ServerOnDeal(bool late, int packedQuality, int loyaltyDelta, int paid)
         {
             if (IsServer && m_Settings != null)
-                ServerAddReputation(ProgressRules.DealReputation(late, packedQuality, loyaltyDelta, m_Settings));
+                ServerAddReputation(ProgressRules.DealReputation(late, packedQuality, loyaltyDelta, paid, Rank, m_Settings));
         }
 
-        public void ServerOnStreetSale()
+        public void ServerOnStreetSale(int paid)
         {
             if (IsServer && m_Settings != null)
-                ServerAddReputation(m_Settings.StreetSaleReputation);
+                ServerAddReputation(ProgressRules.StreetReputation(paid, m_Settings));
+        }
+
+        /// <summary>Host: a crate reached home for the first time. Returns what the street thinks of that.</summary>
+        public int ServerOnCrateHome()
+        {
+            if (!IsServer || m_Settings == null)
+                return 0;
+            ServerAddReputation(m_Settings.CrateHomeReputation);
+            return m_Settings.CrateHomeReputation;
         }
 
         void OnServerArrested(ulong clientId)
@@ -592,6 +609,7 @@ namespace ProteinUnderground.Progress
             if (!IsServer || !IsSpawned || m_Settings == null || Time.time < m_NextLookout)
                 return;
             m_NextLookout = Time.time + k_LookoutTick;
+            ServerAdmireStatue();
             if (!Has(UpgradeEffect.Lookout))
                 return;
             foreach (var officer in OfficerNpc.All)
@@ -636,6 +654,7 @@ namespace ProteinUnderground.Progress
             data.LoanTaken = m_LoanTaken.Value;
             data.LoanMissed = m_LoanMissed.Value;
             data.Upgrades = m_Upgrades.Value;
+            data.StatueSpot = m_StatueSpot.Value;
             data.PermitUsedDay = m_PermitUsedDay.Value;
             data.PlanSteps = m_Plan.Value;
             data.DmitriTexted = m_DmitriTexted;
@@ -666,6 +685,7 @@ namespace ProteinUnderground.Progress
             m_Plan.Value = (int)GuideRules.Migrate(data.Version, data.PlanSteps, data.Reputation, m_LoanPaidOff.Value) & ~(int)PlanStep.PayRon;
             m_Dust.Clear();
             ServerSetUpgrades(data.Upgrades);
+            m_StatueSpot.Value = StatueSpots.Clean(data.StatueSpot, World.TownAreas.IsOpen);
             m_SteroidStep.Value = data.Version >= 20 ? (int)SteroidRules.Clean(data.SteroidStep) : 0;
             ServerCheckDmitri();
         }

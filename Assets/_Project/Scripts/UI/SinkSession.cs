@@ -5,6 +5,7 @@ using ProteinUnderground.Law;
 using ProteinUnderground.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 
 namespace ProteinUnderground.UI
@@ -111,6 +112,7 @@ namespace ProteinUnderground.UI
             m_Camera.fieldOfView = 55f;
             m_Camera.nearClipPlane = 0.03f;
             m_Camera.depth = 5f;
+            m_Camera.GetUniversalAdditionalCameraData().renderPostProcessing = true; // the same colours as the player's own view
             camGo.transform.position = sink.TransformPoint(new Vector3(0f, 1.62f, 0.62f));
             camGo.transform.LookAt(sink.TransformPoint(new Vector3(0f, 1.0f, -0.05f)));
 

@@ -35,8 +35,18 @@ namespace ProteinUnderground.Progress
         [Range(0, 100)] public int WellPackedQuality = 85;
         [Tooltip("Extra when the customer ends up happier (loyalty went up).")]
         public int HappyCustomerReputation = 2;
+        [Tooltip("One extra for every full this many dollars paid for the order.")]
+        [Min(1)] public int DollarsPerReputation = 20;
+        [Tooltip("The most an order's size can add.")]
+        [Min(0)] public int MostSizeReputation = 8;
+        [Tooltip("From this rank the size of an order counts double: the whole town is watching what you move.")]
+        [Min(0)] public int DoubleSizeRank = 4;
         [Tooltip("For a sale to a passer-by on the street.")]
         public int StreetSaleReputation = 2;
+        [Tooltip("The most a street sale's size can add.")]
+        [Min(0)] public int MostStreetSizeReputation = 3;
+        [Tooltip("The first time a crate from a heist, the night boat or the Minister's freezer reaches home.")]
+        [Min(0)] public int CrateHomeReputation = 10;
         [Tooltip("Lost when a crew member is arrested (never below 0).")]
         [Min(0)] public int ArrestReputationLoss = 8;
 

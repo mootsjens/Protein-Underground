@@ -32,6 +32,16 @@ namespace ProteinUnderground.Progress
         EastGym,
         WallDecor,
         FloorDecor,
+        /// <summary>Runners and dealers move Value times as fast.</summary>
+        CargoBikes,
+        /// <summary>Raid warnings last Value times as long, and deals warm up the district less.</summary>
+        MinistryFriend,
+        /// <summary>Radio Gains: Value times as many orders, and some resistance every day.</summary>
+        PirateRadio,
+        /// <summary>The crew in bronze on Willow Green.</summary>
+        CrewStatue,
+        /// <summary>The Maple Heights fountain runs with protein shake; people's loyalty to the regime is multiplied by Value.</summary>
+        ShakeFountain,
     }
 
     /// <summary>What a catalogue entry is (0.1.17): gear works at once, furniture comes as a flat-pack box, a property opens up.</summary>
@@ -63,7 +73,7 @@ namespace ProteinUnderground.Progress
         public UpgradeEffect Effect;
         [Tooltip("Gear works at once; furniture is delivered as a flat-pack box; a property opens up.")]
         public CatalogueKind Kind;
-        [Tooltip("Fridge: spoil rate multiplier. Backpack: extra slots. Others: unused.")]
+        [Tooltip("Fridge: spoil rate multiplier. Backpack: extra slots. Bikes, Ministry friend, radio, fountain: what they multiply. Others: unused.")]
         public float Value = 1f;
         [Tooltip("Not in the Bolt & Brick catalogue: someone else sells it (the chemist's lab). Saved like any other upgrade.")]
         public bool SoldElsewhere;

@@ -6,7 +6,7 @@ namespace ProteinUnderground.UI
 {
     /// <summary>
     /// Renders the town once from straight above into a texture (players and NPCs hidden) and converts world positions to
-    /// map positions. Local only.
+    /// map positions. Local only. It takes tens of milliseconds, so the phone asks for it while the main menu is up.
     /// </summary>
     public static class PhoneMap
     {
@@ -51,14 +51,14 @@ namespace ProteinUnderground.UI
                 Hide(agent.gameObject, hidden);
             foreach (var controller in Object.FindObjectsByType<CharacterController>())
                 Hide(controller.gameObject, hidden);
-            // The picture is taken once: not in the dark of the sewers.
             var lighting = Object.FindAnyObjectByType<World.DayNightLighting>();
-            if (World.Sewers.LocalBelow && lighting != null)
-                lighting.ShowTown();
             var fog = RenderSettings.fog;
-            RenderSettings.fog = false;
             try
             {
+                // The picture is taken once: not at night, in the rain or in the dark of the sewers.
+                if (lighting != null)
+                    lighting.ShowTown();
+                RenderSettings.fog = false;
                 // URP ignores Camera.Render(); a render request draws this one camera into the texture right now.
                 var request = new UnityEngine.Rendering.RenderPipeline.StandardRequest { destination = target };
                 if (UnityEngine.Rendering.RenderPipeline.SupportsRenderRequest(camera, request))
@@ -75,6 +75,8 @@ namespace ProteinUnderground.UI
             finally
             {
                 RenderSettings.fog = fog;
+                if (lighting != null)
+                    lighting.ShowNow();
                 camera.targetTexture = null;
                 RenderTexture.ReleaseTemporary(target);
                 foreach (var r in hidden)

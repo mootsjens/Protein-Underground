@@ -75,6 +75,7 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached += OnRankReached;
             ProgressDirector.Answered += OnAnswered;
             ProgressDirector.UpgradeBought += OnUpgradeBought;
+            ProgressDirector.StatueMoved += OnStatueMoved;
             Runners.RunnerDirector.Changed += OnChanged;
             Runners.RunnerDirector.Answered += OnRunnerAnswered;
         }
@@ -87,6 +88,7 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached -= OnRankReached;
             ProgressDirector.Answered -= OnAnswered;
             ProgressDirector.UpgradeBought -= OnUpgradeBought;
+            ProgressDirector.StatueMoved -= OnStatueMoved;
             Runners.RunnerDirector.Changed -= OnChanged;
             Runners.RunnerDirector.Answered -= OnRunnerAnswered;
             if (m_Mode != Mode.None)
@@ -163,7 +165,7 @@ namespace ProteinUnderground.UI
             m_RankValue.text = next >= 0 ? $"{rep}/{next} rep" : $"{rep} rep  ·  top rank";
             m_Fill.style.width = Length.Percent(ProgressRules.RankProgress(rep, s.Ranks) * 100f);
 
-            m_LoanLine.text = LoanText(director, state.Day);
+            m_LoanLine.text = LoanText(director, state);
             var daysLeft = ProgressRules.DaysLeft(state.Day, director.LoanDueDay);
             m_LoanLine.EnableInClassList("loan-line--late", !director.LoanPaidOff && director.LoanOwed > 0 && daysLeft <= 1);
             m_LoanLine.EnableInClassList("loan-line--paid", director.LoanPaidOff);
@@ -176,13 +178,13 @@ namespace ProteinUnderground.UI
         }
 
         /// <summary>One line about Big Ron's loan (HUD, phone goals).</summary>
-        public static string LoanText(ProgressDirector director, int today)
+        public static string LoanText(ProgressDirector director, GameState state)
         {
             if (!director.LoanTaken)
-                return "No money. See Big Ron for a loan.";
+                return ProgressRules.NoLoanText(state.Total);
             if (director.LoanPaidOff || director.LoanOwed <= 0)
                 return "Big Ron's loan: paid off. Respect.";
-            var daysLeft = ProgressRules.DaysLeft(today, director.LoanDueDay);
+            var daysLeft = ProgressRules.DaysLeft(state.Day, director.LoanDueDay);
             var when = daysLeft <= 1 ? "TODAY" : $"{daysLeft} days left";
             return $"Big Ron: ${director.LoanOwed} by end of day {director.LoanDueDay} ({when})";
         }
@@ -297,6 +299,22 @@ namespace ProteinUnderground.UI
             m_Dirty = true;
         }
 
+        /// <summary>After the next rebuild, scroll the focused row back into view.</summary>
+        bool m_ShowFocus;
+
+        void OnStatueMoved(int spot, string mover)
+        {
+            var text = StatueSpots.MovedLine(spot, mover);
+            if (m_Mode == Mode.Board)
+            {
+                m_PanelStatus.text = text;
+                m_ShowFocus = true;
+            }
+            else
+                PhoneController.Toast("Parks Department", text, false);
+            m_Dirty = true;
+        }
+
         // ================================================================ panels
 
         void Open(Mode mode)
@@ -327,6 +345,7 @@ namespace ProteinUnderground.UI
             m_PanelClean = state.Clean;
             var focused = m_Rows.focusController?.focusedElement as Button;
             var focusedText = focused != null ? focused.text : null;
+            var focusedRow = focused != null ? focused.userData as string : null;
             m_Rows.Clear();
             if (m_Mode == Mode.Loan)
                 BuildLoan(director, state);
@@ -334,19 +353,24 @@ namespace ProteinUnderground.UI
                 BuildTin(state);
             else
                 BuildBoard(director, state);
-            m_Rows.schedule.Execute(() => RestoreFocus(focusedText));
+            m_Rows.schedule.Execute(() => RestoreFocus(focusedText, focusedRow));
         }
 
         void BuildLoan(ProgressDirector director, GameState state)
         {
             m_PanelTitle.text = "BIG RON'S ENVELOPE";
+            if (!director.LoanTaken)
+            {
+                m_PanelSubtitle.text = LoanText(director, state); // nothing borrowed, so nothing paid back either
+                return;
+            }
             if (director.LoanPaidOff || director.LoanOwed <= 0)
             {
                 m_PanelSubtitle.text = "\"Paid in full. I always knew you had it in you. Mostly.\"";
                 return;
             }
             m_PanelSubtitle.text = "\"Bits at a time is fine. Never is not.\"\n\n" +
-                                   $"{LoanText(director, state.Day)}  ·  crew cash: ${state.Cash}";
+                                   $"{LoanText(director, state)}  ·  crew cash: ${state.Cash}";
             foreach (var amount in new[] { 50, 100, 250 })
             {
                 if (amount < director.LoanOwed)
@@ -394,6 +418,9 @@ namespace ProteinUnderground.UI
         {
             CatalogueKind.Furniture => $"{buyer} ordered a {entry.DisplayName.ToLowerInvariant()}. It's outside the lock-up door.",
             CatalogueKind.Property => $"{buyer} bought {entry.DisplayName.ToLowerInvariant()}!",
+            // "The shake fountain" and "A friend at the Ministry", in the middle of a sentence.
+            _ when entry.DisplayName.StartsWith("The ") || entry.DisplayName.StartsWith("A ") =>
+                $"{buyer} bought {char.ToLowerInvariant(entry.DisplayName[0])}{entry.DisplayName.Substring(1)}.",
             _ => $"{buyer} bought {entry.DisplayName}.",
         };
 
@@ -408,7 +435,8 @@ namespace ProteinUnderground.UI
                 var item = s.Upgrades[i];
                 if (!item) return 4;
                 if (item.Effect is UpgradeEffect.WallDecor or UpgradeEffect.FloorDecor) return 3;
-                if (item.Kind == CatalogueKind.Property || item.Effect == UpgradeEffect.WestGym || item.Effect == UpgradeEffect.EastGym)
+                if (item.Kind == CatalogueKind.Property || item.Effect is UpgradeEffect.WestGym or UpgradeEffect.EastGym
+                    || item.RequiredRank >= ProgressRules.CrownParkRank)
                     return 1;
                 return i >= Base.HideoutRules.BenchUpgrade ? 0 : 2;
             }
@@ -448,6 +476,16 @@ namespace ProteinUnderground.UI
                             int club = upgrade.Effect == UpgradeEffect.WestGym ? Sales.MembershipRules.West : Sales.MembershipRules.East;
                             Sales.SalesDirector.Instance.NextApplicant(club, out int members);
                             detail = $"{members}/{Sales.MembershipRules.Capacity(club)} members · ${members * Sales.MembershipRules.Rate(club)}/day. Sign up buyers at reception. Members leave at zero loyalty.";
+                        }
+                        if (upgrade.Effect == UpgradeEffect.CrewStatue)
+                        {
+                            int next = StatueSpots.Next(ProgressDirector.StatueSpot, World.TownAreas.IsOpen);
+                            detail = StatueSpots.StandsLine(ProgressDirector.StatueSpot, next);
+                            if (next >= 0)
+                            {
+                                AddRow(upgrade.DisplayName, detail, "MOVE IT", true, () => director.RequestMoveStatue(next), owned: true);
+                                break;
+                            }
                         }
                         bool boxed = false;
                         var home = Base.FurnitureDirector.Instance;
@@ -492,7 +530,7 @@ namespace ProteinUnderground.UI
             row.Add(text);
             if (onClick != null)
             {
-                var button = new Button(onClick) { text = action };
+                var button = new Button(onClick) { text = action, userData = name };
                 button.AddToClassList("game-button");
                 button.AddToClassList("progress-row-button");
                 button.SetEnabled(enabled);
@@ -507,10 +545,10 @@ namespace ProteinUnderground.UI
             m_Rows.Add(row);
         }
 
-        void RestoreFocus(string focusedText)
+        void RestoreFocus(string focusedText, string focusedRow)
         {
             Button first = null;
-            Button match = null;
+            Button match = null, row = null;
             m_Rows.Query<Button>().ForEach(b =>
             {
                 if (!b.enabledSelf)
@@ -518,9 +556,16 @@ namespace ProteinUnderground.UI
                 first ??= b;
                 if (focusedText != null && b.text == focusedText)
                     match = b;
+                // Several rows can have the same words on their button.
+                if (focusedRow != null && focusedRow.Equals(b.userData))
+                    row = b;
             });
-            var target = match ?? first ?? m_Close;
+            var target = row ?? match ?? first ?? m_Close;
             target?.Focus();
+            // The answer below the list makes the list shorter, so the row that was pressed may have slipped out of sight.
+            if (row != null && m_ShowFocus)
+                m_Rows.schedule.Execute(() => { if (row.panel != null) m_Rows.ScrollTo(row.parent); });
+            m_ShowFocus = false;
         }
 
         static void SetVisible(VisualElement element, bool visible)
@@ -540,7 +585,7 @@ namespace ProteinUnderground.UI
             text.Append(next >= 0 ? $"  ·  {next - rep} to {ProgressRules.RankName(director.Rank + 1, s.Ranks)}\n" : "  ·  top rank\n");
             text.Append('\n');
             text.Append("<b>GOALS</b>\n");
-            text.Append(director.LoanPaidOff ? "✓ " : "• ").Append(LoanText(director, state.Day)).Append('\n');
+            text.Append(director.LoanPaidOff ? "✓ " : "• ").Append(LoanText(director, state)).Append('\n');
             if (next >= 0)
                 text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
             if (director.Rank >= s.WheyRank)

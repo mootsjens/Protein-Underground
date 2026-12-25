@@ -282,7 +282,7 @@ namespace ProteinUnderground.Raids
             m_Seized.Value = 0;
             m_BoardFound.Value = false;
             m_Pattern.Value = UnityEngine.Random.Range(0,24);
-            SetPhase(RaidPhase.Warning, Settings.WarningSeconds);
+            SetPhase(RaidPhase.Warning, Settings.WarningSeconds * Progress.ProgressDirector.Factor(Progress.UpgradeEffect.MinistryFriend));
             TextRpc(true, UnityEngine.Random.Range(0, 1000), m_Place.Value);
         }
 

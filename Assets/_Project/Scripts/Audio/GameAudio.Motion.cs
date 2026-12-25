@@ -4,7 +4,7 @@ namespace ProteinUnderground.Audio
 {
     public partial class GameAudio
     {
-        const int Variants = 3;
+        const int Variants = BakedSounds.Takes;
         readonly SoundBank.Entry[,] m_Motion = new SoundBank.Entry[System.Enum.GetValues(typeof(MotionSound)).Length,Variants];
         readonly System.Random m_Takes = new System.Random();
 
@@ -15,7 +15,7 @@ namespace ProteinUnderground.Audio
             var entry = m_Motion[(int)sound,take];
             if (entry == null)
             {
-                var samples = MotionSynth.Bake(sound,take);
+                if (!BakedSounds.TryGet((sound,take),out var samples)) return;
                 var clip = AudioClip.Create(sound.ToString(),samples.Length,1,MotionSynth.Rate,false);
                 clip.SetData(samples,0);
                 m_Motion[(int)sound,take] = entry = new SoundBank.Entry

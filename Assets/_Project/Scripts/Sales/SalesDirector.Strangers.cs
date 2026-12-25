@@ -69,7 +69,7 @@ namespace ProteinUnderground.Sales
             ServerSold?.Invoke(visit.Product, visit.Quantity, id);
             ServerMarkSale(id, null);
             law?.ServerReportDeal(id, seller.transform.position, Powder.BlendDirector.HeatWeight(product));
-            Progress.ProgressDirector.Instance?.ServerOnStreetSale();
+            Progress.ProgressDirector.Instance?.ServerOnStreetSale(paid);
             Regime.RegimeDirector.Instance?.ServerResistanceAct(Regime.RepealTask.WinOver);
             if (UnityEngine.Random.value < UndercoverRules.ContactChance)
                 ServerPassNumberOn(-1);

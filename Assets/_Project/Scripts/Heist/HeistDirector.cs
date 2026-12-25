@@ -475,24 +475,25 @@ namespace ProteinUnderground.Heist
             m_PutDown[crate.Id] = (player.OwnerClientId, Time.time);
             if (!first)
                 return;
+            var rep = ProgressDirector.Instance != null ? ProgressDirector.Instance.ServerOnCrateHome() : 0;
             if (MinistryDirector.IsSteak(Product(crate.Product)))
             {
                 HeatDirector.Instance.ServerAddDistrictHeat(MinistryRules.SteakHomeHeat);
                 MinistryDirector.ServerSteakHome();
-                SteakHomeRpc(player.DisplayName, crate.Units);
+                SteakHomeRpc(player.DisplayName, crate.Units, rep);
                 return;
             }
             if (crate.FromBoat)
             {
                 HeatDirector.Instance.ServerAddDistrictHeat(HarbourRules.CrateHomeHeat);
-                LandedRpc(player.DisplayName, crate.Product, crate.Units);
+                LandedRpc(player.DisplayName, crate.Product, crate.Units, rep);
                 return;
             }
             m_GotHome++;
             HeatDirector.Instance.ServerAddDistrictHeat(k_CrateHomeHeat);
             if (RaidDirector.Instance != null)
                 RaidDirector.Instance.ServerAddToCase(k_CrateHomeCase);
-            HomeRpc(player.DisplayName, crate.Units, Worth(crate.Id));
+            HomeRpc(player.DisplayName, crate.Units, Worth(crate.Id), rep);
         }
 
         int Worth(int crateId)
@@ -506,10 +507,10 @@ namespace ProteinUnderground.Heist
         }
 
         [Rpc(SendTo.Everyone)]
-        void HomeRpc(Unity.Collections.FixedString64Bytes who, int units, int worth)
+        void HomeRpc(Unity.Collections.FixedString64Bytes who, int units, int worth, int rep)
         {
             GameAudio.PlayLocal(SoundId.CashIn);
-            UI.PhoneController.Toast("Evidence tampered with", $"{who} got a crate home: {units} units, worth about ${worth}. The Ministry is furious.", false);
+            UI.PhoneController.Toast("Evidence tampered with", $"{who} got a crate home: {units} units, worth about ${worth} (+{rep} rep). The Ministry is furious.", false);
         }
 
         /// <summary>Host: everything in their arms falls. Returns how many crates.</summary>

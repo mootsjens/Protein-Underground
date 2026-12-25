@@ -89,7 +89,8 @@ namespace ProteinUnderground.Progress
 
         /// <summary>Reputation for a completed order.</summary>
         /// <param name="packedQuality">The worst packing quality among the units handed over; 0 when any was unpacked.</param>
-        public static int DealReputation(bool late, int packedQuality, int loyaltyDelta, ProgressSettings s)
+        /// <param name="paid">Dollars paid for all of it: a bigger order gets talked about more, and twice as much once you're a Kingpin.</param>
+        public static int DealReputation(bool late, int packedQuality, int loyaltyDelta, int paid, int rank, ProgressSettings s)
         {
             var gain = s.DealReputation;
             if (!late)
@@ -98,8 +99,15 @@ namespace ProteinUnderground.Progress
                 gain += s.WellPackedReputation;
             if (loyaltyDelta > 0)
                 gain += s.HappyCustomerReputation;
-            return gain;
+            return gain + SizeReputation(paid, s.MostSizeReputation, s) * (rank >= s.DoubleSizeRank ? 2 : 1);
         }
+
+        /// <summary>Reputation for a sale to somebody on the street.</summary>
+        public static int StreetReputation(int paid, ProgressSettings s) => s.StreetSaleReputation + SizeReputation(paid, s.MostStreetSizeReputation, s);
+
+        /// <summary>The part that follows the money: one for every full so many dollars, up to a limit.</summary>
+        static int SizeReputation(int paid, int most, ProgressSettings s) =>
+            Math.Min(Math.Max(0, most), Math.Max(0, paid) / Math.Max(1, s.DollarsPerReputation));
 
         /// <summary>Reputation after a change; never below 0.</summary>
         public static int AddReputation(int reputation, int delta)
@@ -150,6 +158,10 @@ namespace ProteinUnderground.Progress
             public int Owed;
             public int DueDay;
         }
+
+        /// <summary>Before the crew has borrowed anything: only call them broke when they are (cash and NutriPay together).</summary>
+        public static string NoLoanText(int money) =>
+            money > 0 ? "Big Ron offers a loan." : "No money. See Big Ron for a loan.";
 
         /// <summary>The loan taken on <paramref name="today"/>: due at the end of the LoanDueDay-th day, counting today.</summary>
         public static LoanTerms TakeLoan(int today, ProgressSettings s) => new LoanTerms
@@ -252,6 +264,10 @@ namespace ProteinUnderground.Progress
             Total(mask, upgrades, UpgradeEffect.Backpack, out var value);
             return (int)Math.Round(value);
         }
+
+        /// <summary>What an effect multiplies by: the Value of the owned upgrade, or 1 without it.</summary>
+        public static float Factor(int mask, IReadOnlyList<UpgradeDefinition> upgrades, UpgradeEffect effect) =>
+            Total(mask, upgrades, effect, out var value) > 0 ? value : 1f;
 
         static int Total(int mask, IReadOnlyList<UpgradeDefinition> upgrades, UpgradeEffect effect, out float value)
         {

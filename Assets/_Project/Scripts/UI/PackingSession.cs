@@ -6,6 +6,7 @@ using ProteinUnderground.Player;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 
 namespace ProteinUnderground.UI
@@ -239,6 +240,7 @@ namespace ProteinUnderground.UI
             m_Camera.fieldOfView = 50f;
             m_Camera.nearClipPlane = 0.03f;
             m_Camera.depth = 5f;
+            m_Camera.GetUniversalAdditionalCameraData().renderPostProcessing = true; // the same colours as the player's own view
             camGo.transform.position = spot.TransformPoint(new Vector3(0f, 0.6f, 0.36f));
             camGo.transform.LookAt(spot.TransformPoint(new Vector3(0f, 0f, -0.02f)));
 
@@ -350,7 +352,7 @@ namespace ProteinUnderground.UI
                 _ => new Vector3(0,.09f,-.05f)
             };
             m_Camera.transform.LookAt(spot.TransformPoint(focus));
-            m_Footer.style.bottom = m_Cover.Style == PackStyle.Powder ? 118 : 12;
+            m_Footer.style.bottom = 118; // above the backpack
             m_Camera.fieldOfView = m_Cover.Style == PackStyle.Powder ? 50f :
                 Mathf.Max(m_Cover.Style == PackStyle.Box ? 37f : 46f, 2*Mathf.Rad2Deg*Mathf.Atan(.56f/m_Camera.aspect));
             if (m_Cover.Style == PackStyle.Carton)

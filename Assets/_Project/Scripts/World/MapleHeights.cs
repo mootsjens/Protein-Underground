@@ -1,5 +1,6 @@
 using ProteinUnderground.Progress;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.AI;
 
 namespace ProteinUnderground.World
@@ -18,6 +19,9 @@ namespace ProteinUnderground.World
         BoxCollider barrier;
         NavMeshObstacle obstacle;
         TextMesh status;
+        Transform water, shake;
+        Material shakePaint;
+        DayNightLighting sky;
         float raise;
         bool wasOpen;
         public void Rebuild() => RebuildModel();
@@ -28,6 +32,9 @@ namespace ProteinUnderground.World
             Street();
             Plaza();
             m.Batch("Main Street and Maple Square");
+            Pour();
+            water=m.Batch("Fountain water");
+            Shake();
             Garden();
             m.Batch("Maples and park furniture");
             Entrance();
@@ -41,6 +48,13 @@ namespace ProteinUnderground.World
         void Update()
         {
             if (!Application.isPlaying || !gate) return;
+            bool served = ProgressDirector.Has(UpgradeEffect.ShakeFountain);
+            if (served != shake.gameObject.activeSelf)
+            {
+                shake.gameObject.SetActive(served);
+                water.gameObject.SetActive(!served);
+            }
+            if (served && shakePaint && (sky || (sky = FindAnyObjectByType<DayNightLighting>()))) ShakeFountain.Rain(shakePaint, sky.Conditions.Rain);
             bool open = ProgressDirector.MapleHeightsOpen;
             if (open != wasOpen) SetOpen(open);
             if (raise == (open ? 1 : 0)) return;
@@ -171,20 +185,49 @@ namespace ProteinUnderground.World
             m.Space(p);
             m.Profile(Stone,180,(.02f,2.84f,2.84f,0),(.19f,2.84f,2.84f,0),(.27f,2.53f,2.53f,0),
                 (.69f,2.53f,2.53f,0),(.77f,2.67f,2.67f,0),(.84f,2.67f,2.67f,0),(.84f,2.28f,2.28f,0),(.52f,2.28f,2.28f,0));
-            m.Oval(new(0,.63f,0),new(2.41f,.07f,2.41f),Water,32);
             m.Profile(Ivory,180,(.63f,.61f,.61f,0),(1.36f,.29f,.29f,0),(1.69f,1.1f,1.1f,0),
                 (1.87f,1.21f,1.21f,0),(1.89f,.1f,.1f,0));
             m.Oval(new(0,2.05f,0),Vector3.one*.35f,Gold,16);
+            Block(p+Vector3.up*.5f,new(5.37f,1,5.37f));
+            // The rim can be jumped onto, so the centrepiece needs its own volume.
+            Block(p+Vector3.up*1.7f,new(1.7f,1.4f,1.7f));
+            m.Space(Vector3.zero);
+        }
+
+        void Pour()
+        {
+            m.Space(new(0,0,58));
+            m.Oval(new(0,.63f,0),new(2.41f,.07f,2.41f),Water,32);
             for(int i=0;i<8;i++)
             {
                 var r=Quaternion.Euler(0,i*45,0);
                 m.Tube(Water,.056f,r*new Vector3(0,1.88f,1),r*new Vector3(0,1.89f,1.37f),
                     r*new Vector3(0,1.6f,1.61f),r*new Vector3(0,.65f,1.85f));
             }
-            Block(p+Vector3.up*.5f,new(5.37f,1,5.37f));
-            // The rim can be jumped onto, so the centrepiece needs its own volume.
-            Block(p+Vector3.up*1.7f,new(1.7f,1.4f,1.7f));
-            m.Space(Vector3.zero);
+        }
+
+        /// <summary>What's in the fountain instead of water once the crew has bought it.</summary>
+        void Shake()
+        {
+            shakePaint = ShakeFountain.Paint();
+            if (shakePaint) Keep(shakePaint);
+            shake = Part("Fountain shake", model, false, ShadowCastingMode.Off);
+            shake.localPosition = new Vector3(0, 0, 58);
+            // Its shadow falls from a much coarser copy: it's drawn again for every shadow map, and nobody can tell.
+            Part("Shadow", shake, true, ShadowCastingMode.ShadowsOnly);
+            shake.gameObject.SetActive(false);
+
+            Transform Part(string name, Transform parent, bool rough, ShadowCastingMode shadow)
+            {
+                var part = new GameObject(name) { hideFlags = HideFlags.DontSave };
+                part.transform.SetParent(parent, false);
+                part.AddComponent<MeshFilter>().sharedMesh = Keep(ShakeFountain.Build(rough));
+                var renderer = part.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = shakePaint;
+                renderer.shadowCastingMode = shadow;
+                renderer.enabled = shakePaint;
+                return part.transform;
+            }
         }
 
         void Garden()

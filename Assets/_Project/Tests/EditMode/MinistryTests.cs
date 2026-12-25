@@ -251,6 +251,22 @@ namespace ProteinUnderground.Tests
             Load<ProgressSettings>("Progress/ProgressSettings").Ranks[ProgressRules.MinistryRank].Unlocks);
 
         [Test]
+        public void Statue_HasItsFourMetals_StandsOnItsSoles_AndFitsItsPlinth()
+        {
+            var mesh = Resources.Load<Mesh>("ThymeStatue");
+            Assert.That(mesh, Is.Not.Null);
+            Assert.That(mesh.subMeshCount, Is.EqualTo(4), "bronze, dark, gold, patina: needs ThymeStatue.mtl next to the OBJ");
+            var parts = Enumerable.Range(0, 4).Select(i => mesh.GetSubMesh(i).bounds).ToArray();
+            Assert.That(parts[0].min.y, Is.EqualTo(0f).Within(.03f), "bronze has the shoes");
+            Assert.That(parts[1].max.y, Is.GreaterThan(6.5f), "dark bronze has the hat");
+            Assert.That(parts[2].min.y, Is.LessThan(.6f), "gold has the shoe buckles");
+            Assert.That(mesh.GetSubMesh(3).indexCount, Is.LessThan(mesh.GetSubMesh(0).indexCount / 2), "the greenery is the small one");
+            Assert.That(mesh.bounds.min.y, Is.EqualTo(0f).Within(.03f));
+            Assert.That(mesh.bounds.size.y, Is.EqualTo(7.3f).Within(.2f));
+            Assert.That(parts[0].max.z, Is.GreaterThan(0f));
+        }
+
+        [Test]
         public void GuardsAndPlayersCanWalkEverywhere()
         {
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/Burrows.unity", OpenSceneMode.Single);

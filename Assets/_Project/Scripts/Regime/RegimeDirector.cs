@@ -173,6 +173,8 @@ namespace ProteinUnderground.Regime
             {
                 var heat = HeatDirector.Instance != null && HeatDirector.Instance.IsSpawned ? HeatDirector.Instance.DistrictHeat : 0f;
                 m_Slogans = RegimeRules.Slogans(m_Settings, ActiveDecrees(), m_RecentArrests.Value, heat);
+                Progress.LateGameRules.AddSlogans(m_Slogans, Progress.ProgressDirector.Has(Progress.UpgradeEffect.PirateRadio),
+                    Progress.ProgressDirector.Has(Progress.UpgradeEffect.CrewStatue), Progress.ProgressDirector.Has(Progress.UpgradeEffect.ShakeFountain));
                 m_SlogansBuiltAt = Time.unscaledTime;
             }
             return RegimeRules.SloganFor(m_Slogans, displaySlot, state.Now, m_Settings.SloganGameMinutes);

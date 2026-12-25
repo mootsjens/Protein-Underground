@@ -137,6 +137,9 @@ namespace ProteinUnderground.Days
         public int ListedProducts;
         public int LoanMissed;
         public int Upgrades;
+        /// <summary>Where the crew's statue stands (<see cref="Progress.StatueSpots"/>). Older saves have none, and 0 is Willow Green, where it
+        /// stood in them.</summary>
+        public int StatueSpot;
         public int OpenDoors;
         public int PermitUsedDay;
         public bool DmitriTexted;

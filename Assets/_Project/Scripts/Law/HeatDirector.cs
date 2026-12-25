@@ -42,6 +42,8 @@ namespace ProteinUnderground.Law
         DogFound,
         /// <summary>The first police dogs are out on the street (for everybody).</summary>
         DogsOut,
+        /// <summary>An officer who has only just written up thrown food saw another piece land, and let it lie.</summary>
+        LureIgnored,
     }
 
     /// <summary>
@@ -155,13 +157,19 @@ namespace ProteinUnderground.Law
 
         // ================================================================ heat (host)
 
-        public void ServerAddHeat(PlayerHeat player, float amount)
+        public void ServerAddHeat(PlayerHeat player, float amount) => ServerAddHeat(player, amount, 1f);
+
+        /// <param name="districtShare">How much of the district's part counts: a friend at the Ministry loses some of it.</param>
+        void ServerAddHeat(PlayerHeat player, float amount, float districtShare)
         {
             if (!IsServer || player == null || amount <= 0f)
                 return;
             player.ServerSetHeat(HeatRules.Add(player.Heat, amount));
-            m_DistrictHeat.Value = HeatRules.Add(m_DistrictHeat.Value, HeatRules.DistrictGain(amount, m_Settings));
+            m_DistrictHeat.Value = HeatRules.Add(m_DistrictHeat.Value, HeatRules.DistrictGain(amount, m_Settings) * districtShare);
         }
+
+        /// <summary>The district's part of the heat of a deal.</summary>
+        static float DealShare => Progress.ProgressDirector.Has(Progress.UpgradeEffect.MinistryFriend) ? Progress.LateGameRules.FriendDistrictHeat : 1f;
 
         /// <summary>Host: a player finished a deal at a position. Officers who see it get very suspicious.</summary>
         public void ServerReportDeal(ulong clientId, Vector3 position, float heatScale = 1f)
@@ -178,7 +186,7 @@ namespace ProteinUnderground.Law
                 officer.ServerAddSuspicion(clientId, m_Settings.DealSeenSuspicion);
                 officer.ServerWitnessed(clientId);
             }
-            ServerAddHeat(player, m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f));
+            ServerAddHeat(player, m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f), DealShare);
             if (seen)
                 NoticeRpc(clientId, LawNotice.DealSeen, clientId);
         }
@@ -203,7 +211,7 @@ namespace ProteinUnderground.Law
                 seen = true;
                 officer.ServerAddSuspicion(suspicionKey, m_Settings.DealSeenSuspicion);
             }
-            ServerAddDistrictHeat(HeatRules.DistrictGain(m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f), m_Settings));
+            ServerAddDistrictHeat(HeatRules.DistrictGain(m_Settings.DealHeat * Mathf.Max(0f, heatScale) + (seen ? m_Settings.DealSeenHeat : 0f), m_Settings) * DealShare);
         }
 
         /// <summary>Host (0.1.30): a raid found nothing, and the district relaxes.</summary>

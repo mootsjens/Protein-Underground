@@ -60,5 +60,10 @@ namespace ProteinUnderground.Tests
         {
             Assert.That(GuideRules.Migrate(9, 0, 50, true) & PlanStep.MeetRon, Is.EqualTo(PlanStep.MeetRon));
         }
+
+        [TestCase(0, "No money. See Big Ron for a loan.")]
+        [TestCase(5, "Big Ron offers a loan.")]
+        public void BeforeAnyLoan_OnlyAnEmptyPot_IsCalledBroke(int money, string text) =>
+            Assert.That(ProgressRules.NoLoanText(money), Is.EqualTo(text));
     }
 }

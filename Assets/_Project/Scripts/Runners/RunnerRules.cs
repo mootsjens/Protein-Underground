@@ -139,8 +139,9 @@ namespace ProteinUnderground.Runners
 
         // ---------------------------------------------------------------- moving
 
-        public static float WalkSpeed(float speedTrait, RunnerSettings s) =>
-            s.BaseWalkSpeed + Mathf.Clamp01(speedTrait) * s.SpeedPerTrait;
+        /// <param name="wheels">What the cargo bikes make of it, 1 without them.</param>
+        public static float WalkSpeed(float speedTrait, RunnerSettings s, float wheels = 1f) =>
+            (s.BaseWalkSpeed + Mathf.Clamp01(speedTrait) * s.SpeedPerTrait) * wheels;
 
         /// <summary>An order a runner on auto picks up: accepted, not someone else's job, and its window opens soon (or is open).</summary>
         public static bool AutoTakes(in Order order, double now, bool claimed, RunnerSettings s) =>

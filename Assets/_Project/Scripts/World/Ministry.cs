@@ -14,7 +14,7 @@ namespace ProteinUnderground.World
         public Material lettering;
 
         const int Pale = 0xe9e2cc, Stone = 0xcfc5a9, Pine = 0x1f4f3f, Moss = 0x2f6a4b, Gold = 0xf0b23e, Ink = 0x222b30, Cream = 0xfff1c7;
-        const int Red = 0xc8392b, Glass = 0xffdf8f, Lawn = 0x7da24c, Leaf = 0x4e8a42, Iron = 0x35434b, Wood = 0x7d4a2e, Bronze = 0xb98237;
+        const int Red = 0xc8392b, Glass = 0xffdf8f, Lawn = 0x7da24c, Leaf = 0x4e8a42, Iron = 0x35434b, Wood = 0x7d4a2e;
         static readonly int[] Sides = { -1, 1 };
 
         public const float West = -94f, East = -28f, South = 68f, North = 148.5f;
@@ -367,38 +367,9 @@ namespace ProteinUnderground.World
             m.Batch("Statue plinth");
             Sign("HE WATCHES\nWHAT YOU EAT", StatuePoint + new Vector3(1.8f, 1.45f, 0f), -90f, .042f, Gold, Pine, Gold);
 
-            m.Space(StatuePoint + Vector3.up * 2.66f, 90f);
-            foreach (int s in Sides)
-            {
-                m.Oval(new(s * .42f, .14f, .16f), new(.28f, .16f, .52f), Bronze, 14);
-                m.Tube(Bronze, .27f, new Vector3(s * .42f, .1f, 0f), new Vector3(s * .4f, 1.2f, .02f), new Vector3(s * .33f, 2.4f, 0f));
-            }
-            m.Profile(Bronze, 180f, (2f, .1f, .1f, 0f), (2.02f, .86f, .66f, 0f), (2.7f, .74f, .54f, 0f), (3.5f, .82f, .56f, 0f), (4.1f, .98f, .56f, 0f), (4.4f, .72f, .44f, 0f), (4.56f, .28f, .28f, 0f), (4.7f, .26f, .26f, 0f));
-            for (int i = 0; i < 3; i++)
-                m.Oval(new(0f, 3.8f - i * .42f, .54f), Vector3.one * .07f, Gold, 10);
-            m.Tube(Gold, .08f, new Vector3(-.72f, 4.2f, .3f), new Vector3(0f, 3.5f, .62f), new Vector3(.66f, 2.8f, .36f));
-            // One hand on his heart, the other holding up a sprig.
-            m.Tube(Bronze, .2f, new Vector3(-.9f, 4.1f, 0f), new Vector3(-1.2f, 3.3f, .2f), new Vector3(-.3f, 3.5f, .66f));
-            m.Tube(Bronze, .2f, new Vector3(.9f, 4.1f, 0f), new Vector3(1.4f, 4.4f, .3f), new Vector3(1.5f, 5.5f, .5f));
-            m.Oval(new(1.5f, 5.62f, .5f), new(.22f, .26f, .22f), Bronze, 12);
-            m.Tube(Leaf, .05f, new Vector3(1.5f, 5.6f, .5f), new Vector3(1.52f, 7f, .52f));
-            for (int i = 0; i < 6; i++)
-                m.Oval(new(1.51f + (i % 2 == 0 ? .2f : -.2f), 6f + i * .17f, .52f), new(.24f, .1f, .12f), i % 2 == 0 ? Leaf : 0x79ad4a, 10, new(0f, 0f, i % 2 == 0 ? 30f : -30f));
-            m.Oval(new(0f, 5.22f, .02f), new(.5f, .6f, .52f), Bronze, 20);
-            m.Oval(new(0f, 5.18f, .55f), new(.1f, .18f, .14f), Bronze, 12);
-            foreach (int s in Sides)
-            {
-                m.Tube(0x7d5420, .045f, new Vector3(0f, 4.98f, .54f), new Vector3(s * .26f, 4.96f, .5f), new Vector3(s * .42f, 5.08f, .38f));
-                m.Oval(new(s * .19f, 5.33f, .47f), new(.09f, .05f, .05f), 0x7d5420, 10);
-                m.Oval(new(s * .5f, 5.2f, 0f), new(.08f, .16f, .11f), Bronze, 10);
-            }
-            m.Profile(Bronze, 180f, (5.55f, .1f, .1f, 0f), (5.55f, .86f, .82f, 0f), (5.63f, .86f, .82f, 0f), (5.65f, .54f, .54f, 0f), (6.7f, .6f, .6f, 0f), (6.72f, .1f, .1f, 0f));
-            m.Profile(Gold, 180f, (5.68f, .57f, .57f, 0f), (5.84f, .57f, .57f, 0f));
-            var statue = m.Batch("Statue of Minister Thyme").GetComponent<MeshRenderer>();
-            var polish = new MaterialPropertyBlock();
-            polish.SetFloat("_Metallic", .5f);
-            polish.SetFloat("_Smoothness", .55f);
-            statue.SetPropertyBlock(polish);
+            // An inspection glass in one hand and a sprig of thyme in the other: bronze like the crew's statue, dark bronze, gold, and
+            // green enamel. The gold is pale here: any darker and the sash disappears into the coat.
+            Cast("ThymeStatue", StatuePoint + Vector3.up * 2.67f, 90f, (0xC77C3A, .85f), (0x623A20, .85f), (0xFFD46C, .85f), (0x4A965A, .45f));
         }
 
         void Yard()

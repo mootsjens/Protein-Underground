@@ -12,7 +12,7 @@ namespace ProteinUnderground.UI
     /// Escape menu (resume, leave). Reads its state from <see cref="SessionService"/>.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class GameMenuController : MonoBehaviour
+    public partial class GameMenuController : MonoBehaviour
     {
         const string k_Hidden = "hidden";
 
@@ -88,6 +88,7 @@ namespace ProteinUnderground.UI
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
 
             BindVolumeSliders(root);
+            BindVideo(root);
             var bob = root.Q<Slider>("cameraBob");
             if (bob != null)
             {
@@ -246,9 +247,9 @@ namespace ProteinUnderground.UI
             if (inSession)
             {
                 var code = service.JoinCode;
-                m_HudCodeLabel.text = $"CODE: {code}";
-                m_HudPlayersLabel.text = $"Players: {service.PlayerCount}/{SessionService.MaxPlayers}";
-                m_PauseCodeLabel.text = service.IsHost ? $"Your join code: {code}" : $"Join code: {code}";
+                m_HudCodeLabel.text = HostRules.HudCode(service.IsOffline, code);
+                m_HudPlayersLabel.text = HostRules.HudPlayers(service.IsOffline, service.PlayerCount, SessionService.MaxPlayers);
+                m_PauseCodeLabel.text = HostRules.PauseCode(service.IsOffline, service.IsHost, code);
             }
         }
 
@@ -382,6 +383,8 @@ namespace ProteinUnderground.UI
         void SetPaused(bool paused)
         {
             m_Paused = paused;
+            if (paused)
+                ReadScreen();
             FirstPersonController.InputBlocked = paused;
             if (FirstPersonController.Local != null)
                 FirstPersonController.SetCursorLocked(!paused);

@@ -473,6 +473,9 @@ namespace ProteinUnderground.UI
                 case LawNotice.LureTaken when local:
                     Push("An officer stopped to write up your food. Go!", false);
                     break;
+                case LawNotice.LureIgnored when local:
+                    Push("\"Not falling for that again, citizen.\" Give the officer a moment to forget.", true);
+                    break;
                 case LawNotice.DogScent when local:
                     Push(DogSmells(other), true);
                     break;

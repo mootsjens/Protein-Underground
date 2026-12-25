@@ -1,0 +1,5 @@
+# Only the names count: without this file Unity makes one submesh of the four. The game has its own materials (Ministry.cs).
+newmtl bronze
+newmtl dark
+newmtl gold
+newmtl patina

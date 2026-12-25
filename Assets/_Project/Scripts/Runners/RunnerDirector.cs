@@ -596,7 +596,8 @@ namespace ProteinUnderground.Runners
             var brain = BrainOf(r.CustomerIndex);
             var now = state.Now;
             var position = npc.transform.position;
-            agent.speed = RunnerRules.WalkSpeed(customer != null ? customer.RunnerSpeed : 0.5f, m_Settings);
+            agent.speed = RunnerRules.WalkSpeed(customer != null ? customer.RunnerSpeed : 0.5f, m_Settings,
+                Progress.ProgressDirector.Factor(Progress.UpgradeEffect.CargoBikes));
             if (r.Status != RunnerStatus.Jailed)
                 brain.WarpedToCell = false;
             if (agent.isStopped && r.Status != RunnerStatus.Searched)

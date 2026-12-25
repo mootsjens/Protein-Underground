@@ -116,5 +116,18 @@ namespace ProteinUnderground.Tests
             Assert.That(progress.Lab.Kind, Is.EqualTo(CatalogueKind.Furniture));
             Assert.That(progress.Lab.SoldElsewhere, Is.True);
         }
+
+        [Test]
+        public void Signs_DontShowThroughWalls()
+        {
+            var parent = new GameObject("Sign test");
+            try
+            {
+                var label = typeof(SteroidWorld).GetMethod("Label", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                var sign = (TextMesh)label.Invoke(null, new object[] { parent.transform, "FREE BOOKS", Vector3.zero, .02f, Color.white });
+                Assert.That(sign.GetComponent<MeshRenderer>().sharedMaterial.shader.name, Is.EqualTo("ProteinUnderground/WorldText"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(parent); }
+        }
     }
 }

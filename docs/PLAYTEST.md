@@ -5,9 +5,9 @@ This is an early greybox build: there's no art yet, just blocks, signs and place
 ## Install and run
 
 1. Unzip `ProteinUnderground-0.1.34-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
-2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
+2. Run `ProteinUnderground.exe`. It fills the screen. You can switch to a window under **Picture** in the pause menu (Esc).
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
-4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
+4. You need Windows 10 or 11 (64-bit). Playing with friends needs an internet connection on every PC. Playing alone doesn't.
 
 The version shows at the bottom of the main menu, for example `v0.1.34-greybox (abc1234)`. Please include it in your feedback.
 
@@ -29,11 +29,11 @@ To check that a new game really starts from nothing: choose **Leave**, then star
 **Two copies on one PC (for testing):** each copy needs its own sign-in profile, or the second one can't join the first. Start them from a command prompt in the game folder:
 
 ```
-ProteinUnderground.exe -name Host -host
-ProteinUnderground.exe -name Guest -profile guest -join ABC123
+ProteinUnderground.exe -name Host -host -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+ProteinUnderground.exe -name Guest -profile guest -join ABC123 -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 ```
 
-`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
+`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. The `-screen` options keep both copies in a window, whatever the pause menu says. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
 
 ## Controls
 
@@ -65,6 +65,77 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 ## Sound
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+
+## New: play alone without internet
+
+![An offline game says so where the join code would be](images/late-offline.png)
+
+- **New Game** and **Continue** still open a game friends can join. When the online services refuse, or don't answer within about 8 seconds, the game starts anyway, on your PC only. The corner then says **OFFLINE** instead of a join code.
+- It's the same save. Play a day offline, continue online the next, and go back: your money, backpack and spot come along. Friends can only join a game that started online, so leave and press **Continue** when your internet is back.
+- Joining a friend still needs internet, and the menu now says so.
+
+**Please try:** pull the network cable or switch Wi-Fi off, press **Continue**, sell something and leave. Then switch it back on and continue.
+
+## New: something to spend a Kingpin's money on
+
+![The crew's statue on Willow Green](images/late-statue.png)
+![Up close](images/late-statue-close.png)
+![On Willow Green at night](images/late-statue-night.png)
+![Behind the fountain in Maple Square](images/late-statue-maple.png)
+![Outside the Ministry, in front of the Minister's own statue](images/late-statue-ministry.png)
+![Minister Thyme's own statue, sculpted anew](images/late-thyme.png)
+![Up close: the inspection glass, the moustache and the sprig](images/late-thyme-close.png)
+![At night](images/late-thyme-night.png)
+![The Maple Heights fountain, with strawberry shake](images/late-fountain.png)
+![Up close](images/late-fountain-close.png)
+![At night](images/late-fountain-night.png)
+
+[Watch it pour (5 seconds)](images/late-fountain.mp4)
+
+**Bigger sales make a bigger name.** An order still earns 4 to 12 reputation for being there, on time, neatly packed and with a happy customer. On top of that comes 1 for every full $20 they pay, up to 8, and from **Kingpin** on twice that. Street sales get up to 3 extra. A crate from the Evidence Room, the boat or the Minister's freezer is worth 10, once, when it first gets home. Every rank starts at the same number as before, so your save keeps its rank. Liberator should now take about 5 days from Kingpin instead of 9.
+
+**Five new things in the Bolt & Brick catalogue.** Everybody in the crew shares them, and they're saved.
+
+| What | Price | From | What it does |
+|---|---|---|---|
+| **Cargo bikes** | $3,000 | Kingpin | runners and dealers move 35% faster |
+| **A friend at the Ministry** | $4,500, cash only | Kingpin | raid warnings last twice as long, and deals warm up the district 25% less |
+| **Radio Gains** | $6,000, cash only | Kingpin | about 25% more orders, and 1 resistance at the end of every day |
+| **The crew's statue** | $8,000 | Liberator | a bodybuilder in polished bronze, on Willow Green to begin with, with your brand on it (name one on Flexlist first). People stop to look, clap, flex back or complain |
+| **The shake fountain** | $12,000 | Liberator | the Maple Heights fountain runs with thick strawberry shake, with whipped cream, a cherry and three giant straws, and people are 10% less loyal to the regime |
+
+**The statue has a new body, and it can move.** It's one smooth sculpture now instead of loose shapes. Once you own it, its row in the catalogue has a **MOVE IT** button. That's free, as often as you like, and anybody in the crew can press it. It goes round three spots: **Willow Green**, **Maple Square** (behind the fountain, looking down Main Street) and **outside the Ministry** (in front of the Minister's own statue). Everybody gets a message, and the spot is saved. It won't land on top of you: if you're standing there, it waits until you step aside.
+
+**Minister Thyme has a proper statue too.** The tubes outside the Ministry are gone. He's one smooth casting now, more than 7 metres tall without the plinth, in a bronze tailcoat with dark trousers, a gold sash, an inspection glass in one hand and a sprig of thyme in the other. He still watches what you eat.
+
+**Three signs were wrong.** "FREE BOOKS (APPROVED)" on the little library in Maple Heights, the Professor's "FERNS" and the lab table's "DEFINITELY NOT A LAB" showed through walls, and you could only read them from behind. Now they're on the front, the right way round, and nothing shines through.
+
+**The shake is a real liquid now.** It rolls over the rim in one thick sheet, tears into strands and melts together in the basin, with slow ripples, bubbles and foam. It even sounds thicker than water.
+
+**The white flashes are gone.** Whenever somebody gaped in surprise, their hidden teeth were still being drawn with no width at all, and the glow effect turned that into a white ball. People gape at the statue, so you saw it most there.
+
+**Please try:** buy the statue with a friend in the game and stand next to it for a minute. Walk around it and tell me if any part still looks strange. Then let your friend move it to the Ministry, and look at the Ministry's screens. Then buy the shake fountain, stand by the basin and tell me if it looks like something you'd drink. And walk all the way round Minister Thyme's statue, by day and by night: does anything on it still look strange?
+
+## New: picture settings, and fewer hiccups
+
+![The pause menu with the picture settings](images/video-settings.png)
+
+- The pause menu has a **Picture** part: full screen or a window, resolution, V-Sync, frame limit (60, 120, 144 or unlimited) and graphics (Low, Medium, High). Your choice stays on this PC. The first time you get full screen, V-Sync on and High. With V-Sync on, your monitor sets the pace, so the frame limit is greyed out.
+- Medium drops the soft shading in corners and the shadows of lamps, and draws sun shadows less far. Low also has hard, shorter shadows and a slightly less sharp picture.
+- Bloom, a light vignette and softer highlights, which only the main menu had, now show while you play too. Please tell us about any place that is too dark, too bright or hard to read.
+
+![Maple Square before and after](images/video-maple-square.png)
+
+![Ministry Square before and after](images/video-ministry-square.png)
+
+![The lock-up at night before and after](images/video-lockup-night.png)
+
+![The sewers before and after](images/video-sewers.png)
+
+- The game no longer hiccups at the rooster's first crow, and less when you first open the map. The map also always shows the town by day; opened first at night, it used to stay dark.
+- **Controls** opens properly again. It used to show an empty screen.
+- An officer who has just written up thrown food says so when you try it again: "Not falling for that again, citizen."
+- Big Ron's line only says "No money" when you really have none.
 
 ## Autosave
 

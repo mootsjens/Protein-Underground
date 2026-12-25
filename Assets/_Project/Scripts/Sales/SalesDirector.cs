@@ -442,7 +442,7 @@ namespace ProteinUnderground.Sales
             ServerRemember(order.CustomerIndex, outcome.Late ? Encounter.Late : order.IsDelivery ? Encounter.Delivery : Encounter.OnTime, order.ProductIndex);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
-            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
+            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta, outcome.Payment);
 
             // Anyone who sees it now has a few seconds to get it on camera.
             ServerMarkSale(sender, order.CustomerIndex);
@@ -570,7 +570,8 @@ namespace ProteinUnderground.Sales
             var knownCustomers = 0;
             foreach (var state in m_CustomerStates)
                 if (state.Known) knownCustomers++;
-            var maxOpen = SalesRules.MaxOpenOrders(m_Settings, knownCustomers);
+            var radio = Progress.ProgressDirector.Factor(Progress.UpgradeEffect.PirateRadio);
+            var maxOpen = Progress.LateGameRules.OpenOrders(SalesRules.MaxOpenOrders(m_Settings, knownCustomers), radio);
             // Whoever has waited longest texts first, so a full order book never shuts out the end of the roster.
             foreach (var c in SalesRules.LongestWaitingFirst(m_NextOrderAt))
             {
@@ -594,7 +595,7 @@ namespace ProteinUnderground.Sales
                     continue;
                 }
                 var hook = GetCustomerState(c).Hook;
-                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings);
+                var delay = SalesRules.NextOrderDelay(GetCustomerState(c).Loyalty, m_Settings, UnityEngine.Random.value) / DustRules.OrderRate(hook, m_Settings) / radio;
                 // 0.1.33: a rival crew on the street (a street event) takes some of the orders.
                 if (!story && UnityEngine.Random.value >= DustRules.Eager(ListBuyChance(order.ProductIndex), hook, m_Settings)
                         * Regime.RegimeDirector.Modifiers.OrderChanceMultiplier)
@@ -841,7 +842,7 @@ namespace ProteinUnderground.Sales
             var buyerKey = BuyerKey(target);
             if (buyerKey.HasValue) facts.Relationship = MemoryOf(buyerKey.Value).TradeModifier(now);
             if (!facts.IsOfficer)
-                facts.RegimeLoyalty *= Regime.RegimeDirector.PosterLoyaltyFactor; // crew posters make the street think twice
+                facts.RegimeLoyalty *= Regime.RegimeDirector.StreetLoyaltyFactor; // crew posters (and a better fountain) make the street think twice
             liked = facts.Likes;
             if (targetObject.TryGetComponent<CitizenNpc>(out var citizen))
                 citizen.ServerPause(playerPosition, 4f);
@@ -891,7 +892,7 @@ namespace ProteinUnderground.Sales
                     if (GetCustomerState(customerIndex).Known)
                         ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
                     ServerDeliverDust(customerIndex, dose, 0);
-                    Progress.ProgressDirector.Instance?.ServerOnStreetSale();
+                    Progress.ProgressDirector.Instance?.ServerOnStreetSale(total);
                     break;
                 case OfferOutcome.DeclinedPolitely:
                     ServerReactToRefusal(targetObject, client.PlayerObject);
@@ -1084,7 +1085,7 @@ namespace ProteinUnderground.Sales
             ServerRemember(order.CustomerIndex, outcome.Late ? Encounter.Late : order.IsDelivery ? Encounter.Delivery : Encounter.OnTime, order.ProductIndex);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
-            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
+            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta, outcome.Payment);
             if (Law.HeatDirector.Instance != null)
                 Law.HeatDirector.Instance.ServerReportRunnerDeal(suspicionKey, runnerPosition,
                     WithPeptideHeat(Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat, order.Peptides));

@@ -58,7 +58,9 @@ MonoBehaviour:
 
       Crown Park estates and Golden Broccoli deliveries east of Maple Square
 
-      Minister Thyme''s personal attention'
+      Minister Thyme''s personal attention
+
+      Cargo bikes, a friend at the Ministry and a pirate radio station in the catalogue'
   - Name: Liberator
     Threshold: 2000
     Slogan: 'THERE IS NO RESISTANCE!
@@ -66,13 +68,20 @@ MonoBehaviour:
       (Please ignore the resistance.)'
     Unlocks: 'The town is ready to listen
 
-      The Ministry Quarter, through the gate in Maple Square: a television studio, and whatever Minister Thyme keeps behind his bookcase'
+      The Ministry Quarter, through the gate in Maple Square: a television studio, and whatever Minister Thyme keeps behind his bookcase
+
+      The crew''s statue and the shake fountain in the catalogue'
   DealReputation: 4
   OnTimeReputation: 3
   WellPackedReputation: 3
   WellPackedQuality: 85
   HappyCustomerReputation: 2
+  DollarsPerReputation: 20
+  MostSizeReputation: 8
+  DoubleSizeRank: 4
   StreetSaleReputation: 2
+  MostStreetSizeReputation: 3
+  CrateHomeReputation: 10
   ArrestReputationLoss: 8
   LoanAmount: 500
   LoanCash: 200
@@ -114,6 +123,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 76eaf2b1f9685578fe033b83abf19886, type: 2}
   - {fileID: 11400000, guid: 3b5e8429646dbe04d6e47f5084d0d52d, type: 2}
   - {fileID: 11400000, guid: 72f8e891e0b0e7ba6ebb306c5407e11b, type: 2}
+  - {fileID: 11400000, guid: 814c8bccefe44cf0b7043e2b0c2c6187, type: 2}
+  - {fileID: 11400000, guid: d34e651a71da43b799c6bccbe8ef5119, type: 2}
+  - {fileID: 11400000, guid: 685e17cdf5b245419652d6c4eb6613f4, type: 2}
+  - {fileID: 11400000, guid: 7105b43d590d49c8a7b92cb56012bfed, type: 2}
+  - {fileID: 11400000, guid: 68ddde9e699b4e97b978efc2edf4416b, type: 2}
   Homemade: {fileID: 11400000, guid: 93c6133475ba7b34cb3a2457e6dcbb61, type: 2}
   MadeAtBlender:
   - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
