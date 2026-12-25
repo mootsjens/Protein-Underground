@@ -106,7 +106,8 @@ namespace ProteinUnderground.Law
         float Smells(PlayerHeat player, HeatSettings settings)
         {
             if (!HasDog || DogFull || m_Lure != 0 || !player || !player.IsSpawned || player.IsBusy || DogRules.Masks(player.Hiding)
-                || (Days.DayDirector.Instance && Days.DayDirector.Instance.IsSafe(player.transform.position))
+                || (Days.DayDirector.Instance && (Days.DayDirector.Instance.IsSafe(player.transform.position)
+                    || Days.DayDirector.Instance.ServerLetGo(player.OwnerClientId)))
                 || FlatDistance(transform.position, player.transform.position) > settings.SmellRange)
                 return 0f;
             var units = BannedUnits(player);

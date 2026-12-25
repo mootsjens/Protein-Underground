@@ -110,9 +110,9 @@ namespace ProteinUnderground.UI
             else if (DayRules.IsCurfew(now, s, director.CurfewHour))
             {
                 var safe = local != null && director.IsSafe(local.transform.position);
-                var end = (DayRules.EndOfDay(DayRules.GameDay(now, s), s) - now) * 24.0;
+                var end = DayRules.EndOfDay(director.Day, s) - now;
                 text = safe
-                    ? $"Curfew. Safe inside. Day ends in {JailRules.FormatTimeLeft(end / 24.0)}."
+                    ? end > 0 ? $"Curfew. Safe inside. Day ends in {JailRules.FormatTimeLeft(end)}." : "Curfew. Safe inside. Day ends when nobody is being chased."
                     : "CURFEW. Get home!";
                 curfewClass = !safe;
                 safeClass = safe;
@@ -157,7 +157,7 @@ namespace ProteinUnderground.UI
             m_SummaryTitle.text = $"END OF DAY {summary.Day}";
             m_SummaryFlavour.text = summary.EndedBySleep
                 ? "Everyone hit the sack. The Ministry's night shift found the streets empty and suspiciously quiet."
-                : "02:00. You blacked out mid-thought and woke up in the lock-up, smelling faintly of protein.";
+                : "Long past midnight. You blacked out mid-thought and woke up in the lock-up, smelling faintly of protein.";
             m_SummaryRows.Clear();
             AddRow(summary.GymDues > 0 ? $"Earned (incl. ${summary.GymDues} gym dues)" : "Money earned", $"${summary.Earned}", summary.Earned > 0 ? 1 : 0);
             AddRow("Money spent", $"${summary.Spent}", summary.Spent > 0 ? -1 : 0);

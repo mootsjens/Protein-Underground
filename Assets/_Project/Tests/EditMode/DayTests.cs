@@ -62,6 +62,25 @@ namespace ProteinUnderground.Tests
             Assert.AreEqual(7.0, DayRules.HourOfDay(next), 1e-6);
         }
 
+        [Test]
+        public void TheDayWaitsForAChaseButNotForEver()
+        {
+            Assert.IsFalse(DayRules.TimeIsUp(At(2, 1.9), 1, false, false, m_Settings), "too early");
+            Assert.IsTrue(DayRules.TimeIsUp(At(2, 2.1), 1, false, false, m_Settings));
+            Assert.IsFalse(DayRules.TimeIsUp(At(2, 2.1), 1, false, true, m_Settings), "running from the police");
+            Assert.IsTrue(DayRules.TimeIsUp(At(2, 5.1), 1, false, true, m_Settings), "long enough");
+            Assert.IsFalse(DayRules.TimeIsUp(At(2, 5.1), 1, true, true, m_Settings), "a search is always finished");
+            Assert.Less(DayRules.EndOfDay(1, m_Settings) + m_Settings.ChaseOvertimeHours / 24.0, DayRules.NextWake(1, m_Settings), "over before breakfast");
+        }
+
+        [Test]
+        public void AGameSavedAfterTwoStillBelongsToThatDay()
+        {
+            Assert.AreEqual(1, DayRules.GameDay(DayRules.SaveTime(At(2, 3.5), 1, m_Settings), m_Settings));
+            Assert.AreEqual(At(1, 15), DayRules.SaveTime(At(1, 15), 1, m_Settings), 1e-9, "any other time is kept");
+            Assert.AreEqual(At(2, 7), DayRules.SaveTime(At(2, 7), 2, m_Settings), 1e-9, "the next morning");
+        }
+
         [TestCase(17.9, false)]
         [TestCase(18.0, true)]
         [TestCase(1.5, true)]

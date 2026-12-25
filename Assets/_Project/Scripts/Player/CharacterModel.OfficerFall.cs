@@ -13,7 +13,7 @@ namespace ProteinUnderground.Player
             if (!m_OfficerDown)
             {
                 m_PushUntil = 0;
-                m_DownFromDive = m_DivePhase == Law.TacklePhase.Lunge;
+                m_DownFromDive = m_DivePhase is Law.TacklePhase.Lunge or Law.TacklePhase.Stumble;
                 EndReaction();
                 // Baked navigation can be several centimetres above the rendered pavement.
                 var origin = transform.position;
