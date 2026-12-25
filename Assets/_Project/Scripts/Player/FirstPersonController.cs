@@ -78,6 +78,7 @@ namespace ProteinUnderground.Player
         const float k_FallRescueHeight = -50f;
         float m_Yaw, m_Pitch, m_VerticalVelocity, m_CurrentHeight, m_LastGrounded;
         Momentum m_Momentum;
+        Latch m_SprintLatch, m_CrouchLatch;
         bool m_SpawnApplied;
 
         void Awake()
@@ -184,7 +185,11 @@ namespace ProteinUnderground.Player
             UpdateLook(blocked || Celebrating || (Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
             var rooted = blocked || TrainingLocked || TuckedAway;
             BikeInput(rooted || Emoting);
-            UpdateCrouch(!Riding && !rooted && m_Crouch.IsPressed());
+            if (Riding || TuckedAway || KnockedDown) m_CrouchLatch.Clear();
+            // A menu doesn't make you stand up when one press keeps you down: an officer could be looking.
+            var inMenu = InputBlocked && !SearchLocked && !TrainingLocked;
+            UpdateCrouch(!Riding && (rooted ? inMenu && ControlSettings.ToggleCrouch && m_CrouchLatch.On
+                : m_CrouchLatch.Read(m_Crouch, ControlSettings.ToggleCrouch)));
             HidingView();
             if (Riding) Ride(rooted);
             else if (TuckedAway) StayPut();
@@ -241,8 +246,9 @@ namespace ProteinUnderground.Player
             if (!blocked)
             {
                 var mouse = m_LookMouse.ReadValue<Vector2>() * (m_MouseSensitivity * MouseSensitivity);
-                var stick = m_LookStick.ReadValue<Vector2>() * (m_StickDegreesPerSecond * Time.deltaTime);
+                var stick = m_LookStick.ReadValue<Vector2>() * (m_StickDegreesPerSecond * ControlSettings.StickSpeed * Time.deltaTime);
                 var delta = mouse + stick;
+                if (ControlSettings.InvertLook) delta.y = -delta.y;
                 if (!Riding) m_Yaw += delta.x;
                 m_Pitch = Mathf.Clamp(m_Pitch - delta.y, -m_MaxPitch, m_MaxPitch);
             }
@@ -293,7 +299,10 @@ namespace ProteinUnderground.Player
             var crouched = m_Crouching.Value;
             // Nobody sprints through a duck pond, or through a sewer.
             var wading = World.WillowPond.Depth(transform.position);
-            var sprinting = wading < World.WillowPond.NoSprint && !blocked && !crouched && !HandsFull && input.y > 0.1f && m_Sprint.IsPressed();
+            var wantsSprint = !blocked && m_SprintLatch.Read(m_Sprint, ControlSettings.ToggleSprint);
+            if (crouched || input.sqrMagnitude < 0.01f)
+                m_SprintLatch.Clear();
+            var sprinting = wading < World.WillowPond.NoSprint && wantsSprint && !crouched && !HandsFull && input.y > 0.1f;
             var pace = World.WillowPond.PaceFor(wading);
             if (HandsFull)
                 pace *= Heist.HeistDirector.PaceOf(OwnerClientId);
@@ -302,6 +311,8 @@ namespace ProteinUnderground.Player
             if (m_Hurrying.Value != hurrying)
                 m_Hurrying.Value = hurrying;
 
+            if (!blocked && m_Jump.WasPressedThisFrame())
+                m_CrouchLatch.Clear();
             if (!blocked && grounded && !crouched && !HandsFull && m_Jump.WasPressedThisFrame())
                 m_VerticalVelocity = Mathf.Sqrt(m_JumpHeight * -2f * m_Gravity);
             m_VerticalVelocity += m_Gravity * Time.deltaTime;
@@ -340,8 +351,13 @@ namespace ProteinUnderground.Player
         {
             m_Move = new InputAction("Move", InputActionType.Value);
             m_Move.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+                .With("Up", KeyBinds.Path(KeyBinds.Get(GameKey.Forward))).With("Down", KeyBinds.Path(KeyBinds.Get(GameKey.Back)))
+                .With("Left", KeyBinds.Path(KeyBinds.Get(GameKey.Left))).With("Right", KeyBinds.Path(KeyBinds.Get(GameKey.Right)));
+            // Binding 0 is the composite itself, its four parts come after it.
+            KeyBinds.Track(m_Move, 1, GameKey.Forward);
+            KeyBinds.Track(m_Move, 2, GameKey.Back);
+            KeyBinds.Track(m_Move, 3, GameKey.Left);
+            KeyBinds.Track(m_Move, 4, GameKey.Right);
             m_Move.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
                 .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
@@ -350,13 +366,13 @@ namespace ProteinUnderground.Player
             m_LookMouse = new InputAction("LookMouse", InputActionType.Value, "<Mouse>/delta");
             m_LookStick = new InputAction("LookStick", InputActionType.Value, "<Gamepad>/rightStick");
 
-            m_Jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
+            m_Jump = KeyBinds.Button("Jump", GameKey.Jump);
             m_Jump.AddBinding("<Gamepad>/buttonSouth");
 
-            m_Sprint = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
+            m_Sprint = KeyBinds.Button("Sprint", GameKey.Sprint);
             m_Sprint.AddBinding("<Gamepad>/leftStickPress");
 
-            m_Crouch = new InputAction("Crouch", InputActionType.Button, "<Keyboard>/leftCtrl");
+            m_Crouch = KeyBinds.Button("Crouch", GameKey.Crouch);
             m_Crouch.AddBinding("<Gamepad>/buttonEast");
 
             foreach (var action in AllActions())
@@ -369,6 +385,7 @@ namespace ProteinUnderground.Player
             {
                 if (action == null)
                     continue;
+                KeyBinds.Forget(action);
                 action.Disable();
                 action.Dispose();
             }

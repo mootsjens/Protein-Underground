@@ -42,7 +42,7 @@ namespace ProteinUnderground.UI
             generateVisualContent += Draw;
             for (int i=0; i<Choices.Length; i++) labels[i] = AddText(Choices[i].title, Paper);
             title = AddText("EMOTES", Gold);
-            action = AddText("Release C to cancel", Paper);
+            action = AddText("", Paper);
             RegisterCallback<GeometryChangedEvent>(_ => LayoutText());
         }
 
@@ -95,7 +95,7 @@ namespace ProteinUnderground.UI
             if (selected == index) return;
             selected = index;
             for(int i=0;i<labels.Length;i++) labels[i].style.color = i==index ? Ink : Paper;
-            action.text = index<0 ? "Release C to cancel" : "Release C to play";
+            action.text = $"Release {KeyBinds.Label(GameKey.Emotes)} to {(index<0 ? "cancel" : "play")}";
             MarkDirtyRepaint();
         }
 
@@ -109,10 +109,11 @@ namespace ProteinUnderground.UI
             }
             if (!PanelState.IsOpenBy(this))
             {
-                if (!keys.cKey.wasPressedThisFrame || FirstPersonController.InputBlocked || PanelState.BlocksPause
+                if (!KeyBinds.Pressed(GameKey.Emotes) || FirstPersonController.InputBlocked || PanelState.BlocksPause
                     || !PanelState.TryOpen(this)) return;
                 player = local;
                 player.EndEmote();
+                selected = -2; // writes the label again: the key may have changed
                 Select(-1);
                 style.display = DisplayStyle.Flex;
                 return;
@@ -131,10 +132,10 @@ namespace ProteinUnderground.UI
             mouse.y = Screen.height-mouse.y;
             var point = this.WorldToLocal(RuntimePanelUtils.ScreenToPanel(panel,mouse));
             Select(Radius>0 ? Hit((point-contentRect.center)/Radius) : -1);
-            if (keys.cKey.isPressed) return;
+            if (KeyBinds.Held(GameKey.Emotes)) return;
             int choice = selected;
             Close();
-            if (choice>=0 && keys.cKey.wasReleasedThisFrame) local.PlayEmote(Choices[choice].pose);
+            if (choice>=0 && KeyBinds.Released(GameKey.Emotes)) local.PlayEmote(Choices[choice].pose);
         }
 
         public void Close()

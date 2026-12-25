@@ -101,11 +101,11 @@ namespace ProteinUnderground.UI
             SalesDirector.MessageReceived += OnMessageReceived;
             SalesDirector.DealResolved += OnDealResolved;
 
-            m_ToggleAction = new InputAction("Phone", InputActionType.Button, "<Keyboard>/tab");
+            m_ToggleAction = KeyBinds.Button("Phone", GameKey.Phone);
             m_ToggleAction.AddBinding("<Gamepad>/select");
             m_ToggleAction.performed += OnTogglePerformed;
             m_ToggleAction.Enable();
-            m_MapAction = new InputAction("PhoneMap", InputActionType.Button, "<Keyboard>/m");
+            m_MapAction = KeyBinds.Button("PhoneMap", GameKey.Map);
             m_MapAction.performed += OnMapPerformed;
             m_MapAction.Enable();
             m_CloseAction = new InputAction("ClosePhone", InputActionType.Button, "<Keyboard>/escape");
@@ -150,6 +150,7 @@ namespace ProteinUnderground.UI
             if (action == null)
                 return;
             action.performed -= handler;
+            KeyBinds.Forget(action);
             action.Disable();
             action.Dispose();
             action = null;
@@ -326,6 +327,7 @@ namespace ProteinUnderground.UI
             CloseCamera();
             if (m_Director == null || PanelState.IsOpen || !PanelState.TryOpen(this))
                 return;
+            m_CloseButton.text = $"PUT AWAY ({KeyBinds.Label(GameKey.Phone)} / Esc)";
             SetVisible(m_Panel, true);
             m_Tab = tab;
             m_OpenThread = null;

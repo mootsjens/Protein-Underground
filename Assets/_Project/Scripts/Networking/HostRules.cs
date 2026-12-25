@@ -34,6 +34,16 @@ namespace ProteinUnderground.Networking
         public const string OfflineLine = "Friends can't join this game.";
         public const string JoinNeedsInternet = "Could not join: the online services don't answer. Joining a friend needs internet. You can still play alone.";
 
+        /// <summary>After a crash the host types their own old code: that world stopped with their game.</summary>
+        public const string YouHosted = "you hosted this game, so it stopped with yours. Press CONTINUE to play on from your last save.";
+
+        /// <summary>
+        /// Whether the host may let go of another player because this one is the same person, back after a crash. Never by name:
+        /// two friends can share one. The host itself always stays, and offline nobody has an account.
+        /// </summary>
+        public static bool IsOldSelf(string account, string otherAccount, bool otherIsHost) =>
+            !otherIsHost && !string.IsNullOrEmpty(account) && account == otherAccount;
+
         public static HostStep Next(bool answered, bool hasSession, bool worldStarted, float waited, float patience = PatienceSeconds)
         {
             if (answered && hasSession)

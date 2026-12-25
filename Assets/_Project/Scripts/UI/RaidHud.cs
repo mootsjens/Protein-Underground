@@ -84,7 +84,7 @@ namespace ProteinUnderground.UI
             m_NextRefresh = Time.unscaledTime + k_RefreshSeconds;
             bool home = RaidDirector.InPlace(FirstPersonController.Local.transform.position, director.Place);
             m_Sub.text = $"Thyme is coming to {director.PlaceName}. " + (home
-                ? "Leave now or stay for the pose test (hold C)."
+                ? $"Leave now or stay for the pose test (hold {KeyBinds.Label(GameKey.Emotes)})."
                 : "Hide your stock before the squad arrives.");
             RefreshChips(director, state, home);
         }
@@ -113,7 +113,7 @@ namespace ProteinUnderground.UI
             m_Sub.text = result == InspectionRules.Passed ? $"{who} distracted Thyme!  ·  {Rewards[stage]}"
                 : result == InspectionRules.Missed ? "Wrong pose! Thyme orders a full check."
                 : !home ? $"Searching {raid.PlaceName}. Anyone inside can distract Thyme."
-                : $"Hold C and release on {cue.ToUpperInvariant()}  ·  One crew attempt  ·  {Rewards[stage]}";
+                : $"Hold {KeyBinds.Label(GameKey.Emotes)} and release on {cue.ToUpperInvariant()}  ·  One crew attempt  ·  {Rewards[stage]}";
             if (m_LastStage == stage && m_LastResult == result && Time.unscaledTime < m_NextRefresh) return;
             if (home && (stage != m_LastStage || result != m_LastResult))
             {

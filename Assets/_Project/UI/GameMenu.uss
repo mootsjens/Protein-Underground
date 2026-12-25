@@ -132,7 +132,10 @@
     font-size: 22px;
     color: rgb(25, 30, 20);
     background-color: rgb(140, 200, 70);
-    border-width: 0;
+    padding: 0 12px;
+    /* Always there, so nothing moves when it lights up for the focus. */
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
     border-radius: 8px;
 }
 
@@ -235,7 +238,7 @@
 
 /* ---------- pause menu ---------- */
 .pause-panel {
-    width: 1080px;
+    width: 1000px;
 }
 
 .pause-columns {
@@ -248,36 +251,116 @@
 }
 
 .pause-column--right {
-    margin-left: 40px;
-}
-
-/* Pause menu: a value with a button either side. */
-.menu-panel .video-button {
-    flex-grow: 0;
-    width: 44px;
-    height: 28px;
-    font-size: 16px;
-}
-
-.video-value {
-    flex-grow: 1;
-    font-size: 16px;
-    -unity-text-align: middle-center;
-}
-
-#videoBox > .volume-row {
-    height: 34px;
-}
-
-.pause-code {
-    font-size: 20px;
-    margin-bottom: 18px;
-    -unity-text-align: middle-center;
+    margin-left: 32px;
 }
 
 .pause-button {
     flex-grow: 0;
     margin-top: 10px;
+}
+
+.menu-panel .pause-button--first {
+    height: 64px;
+    margin-top: 0;
+    font-size: 26px;
+}
+
+.pause-gap {
+    flex-grow: 1;
+    min-height: 26px;
+}
+
+.pause-card {
+    min-height: 370px;
+    padding: 16px 20px;
+    background-color: rgb(28, 33, 25);
+    border-radius: 10px;
+}
+
+.pause-day {
+    font-size: 28px;
+    color: rgb(250, 215, 70);
+}
+
+.pause-money {
+    font-size: 17px;
+    margin-bottom: 14px;
+    color: rgb(190, 205, 175);
+}
+
+.pause-code-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.pause-code {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 20px;
+    white-space: normal;
+}
+
+.menu-panel .pause-copy {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 110px;
+    height: 36px;
+    font-size: 16px;
+    margin-top: 0;
+}
+
+.pause-crew {
+    flex-grow: 1;
+    margin-top: 8px;
+}
+
+.crew-row {
+    flex-direction: row;
+    align-items: center;
+    height: 32px;
+}
+
+.crew-dot {
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 8px;
+}
+
+.crew-name {
+    flex-grow: 1;
+    padding: 0;
+    font-size: 19px;
+}
+
+.crew-note {
+    font-size: 15px;
+    color: rgb(170, 190, 160);
+    -unity-font-style: normal;
+}
+
+.pause-snitch {
+    flex-grow: 0;
+}
+
+.pause-slogan {
+    margin: 22px 0 0 0;
+    padding: 8px 12px;
+    font-size: 17px;
+    background-color: rgb(140, 200, 70);
+    color: rgb(25, 30, 20);
+    border-radius: 6px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.leave-text {
+    font-size: 19px;
+    margin-top: 14px;
+    margin-bottom: 18px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
 }
 
 .continue-info {
@@ -355,97 +438,280 @@
     -unity-text-align: middle-right;
 }
 
-.controls-backdrop {
-    background-color: rgba(8, 10, 8, 0.94);
+/* ---------- settings ---------- */
+.settings-backdrop {
+    background-color: rgba(8, 10, 8, 0.8);
 }
 
-.controls-panel {
+/* The same size on every page, so nothing jumps when you change tabs. */
+.settings-panel {
     width: 1040px;
-    padding: 20px 40px;
+    height: 860px;
+    max-height: 96%;
+    padding: 24px 36px;
 }
 
-.controls-table {
-    margin: 8px 0 12px 0;
-}
-
-.controls-row {
+.settings-tabs {
     flex-direction: row;
-    padding: 1px 8px;
-    border-bottom-width: 1px;
-    border-color: rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+    margin-top: 14px;
+    border-bottom-width: 4px;
+    border-color: rgb(140, 200, 70);
 }
 
-.controls-head > Label {
-    color: rgb(140, 200, 70);
-    font-size: 14px;
+.menu-panel .settings-tab {
+    flex-basis: 0;
+    height: 46px;
+    margin: 0 3px;
+    font-size: 19px;
+    color: rgb(210, 220, 200);
+    background-color: rgb(58, 68, 51);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
 }
 
-.controls-action {
-    width: 44%;
+.menu-panel .settings-tab:hover {
+    background-color: rgb(78, 92, 68);
+}
+
+.menu-panel .settings-tab--on,
+.menu-panel .settings-tab--on:hover {
+    color: rgb(25, 30, 20);
+    background-color: rgb(140, 200, 70);
+}
+
+.settings-page {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-top: 10px;
+}
+
+/* The bar on the Keys page. */
+.settings-page .unity-scroller--vertical {
+    width: 14px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.settings-page .unity-scroller__low-button,
+.settings-page .unity-scroller__high-button {
+    display: none;
+}
+
+.settings-page .unity-scroller--vertical .unity-scroller__slider {
+    width: 14px;
+    min-width: 0;
+    margin: 0;
+}
+
+.settings-page .unity-scroller--vertical .unity-base-slider__tracker {
+    left: 0;
+    width: 14px;
+    border-width: 0;
+    border-radius: 7px;
+    background-color: rgb(28, 33, 25);
+}
+
+.settings-page .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 0;
+    width: 14px;
+    border-width: 0;
+    border-radius: 7px;
+    background-color: rgb(100, 130, 65);
+}
+
+.settings-page .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgb(140, 200, 70);
+}
+
+.settings-title {
     font-size: 16px;
-    white-space: normal;
-}
-
-.controls-key {
-    width: 28%;
-    font-size: 16px;
-    color: rgb(250, 215, 120);
-    white-space: normal;
-}
-
-.controls-tip {
-    font-size: 15px;
-    margin-bottom: 12px;
-    white-space: normal;
-    color: rgb(190, 200, 180);
-}
-
-/* Milestone 9: volume sliders in the pause menu. */
-.volume-box {
-    margin-top: 8px;
-    padding-top: 6px;
-    border-top-width: 1px;
-    border-top-color: rgba(255, 255, 255, 0.15);
-}
-
-.volume-title {
-    font-size: 16px;
-    color: rgb(250, 215, 70);
+    margin-top: 12px;
     margin-bottom: 4px;
+    color: rgb(250, 215, 70);
 }
 
-.volume-row {
+.settings-row {
     flex-direction: row;
     align-items: center;
-    height: 25px;
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
 }
 
-.volume-name {
-    width: 110px;
-    font-size: 16px;
+.settings-row:hover {
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
-.volume-slider {
+.settings-row--focus,
+.settings-row--focus:hover {
+    background-color: rgba(255, 235, 120, 0.14);
+}
+
+.settings-name {
+    width: 350px;
+    font-size: 19px;
+}
+
+.settings-slider {
     flex-grow: 1;
-    margin: 0 8px;
+    margin: 0;
 }
 
-.volume-value {
-    width: 48px;
-    font-size: 15px;
+.settings-slider .unity-base-slider__tracker,
+.settings-slider .unity-base-slider__fill {
+    top: 50%;
+    height: 8px;
+    margin-top: -4px;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgb(70, 82, 62);
+}
+
+/* This one is inside the tracker. */
+.settings-slider .unity-base-slider__fill {
+    top: 0;
+    margin-top: 0;
+    background-color: rgb(140, 200, 70);
+}
+
+.settings-slider .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.settings-slider .unity-base-slider__dragger {
+    top: 50%;
+    width: 16px;
+    height: 26px;
+    margin-top: -13px;
+    border-width: 2px;
+    border-color: rgb(38, 44, 34);
+    border-radius: 6px;
+    background-color: rgb(245, 240, 225);
+}
+
+.settings-slider:hover .unity-base-slider__dragger {
+    background-color: rgb(255, 220, 110);
+}
+
+.settings-value {
+    width: 76px;
+    margin-right: 0;
+    padding-right: 0;
+    font-size: 18px;
     -unity-text-align: middle-right;
+}
+
+.menu-panel .settings-arrow {
+    flex-grow: 0;
+    width: 48px;
+    height: 32px;
+    font-size: 18px;
+}
+
+.settings-choice {
+    flex-grow: 1;
+    font-size: 19px;
+    -unity-text-align: middle-center;
+}
+
+.settings-head {
+    flex-direction: row;
+    flex-shrink: 0;
+    padding: 0 12px 0 0;
+}
+
+.settings-head > .settings-title {
+    flex-grow: 1;
+}
+
+.settings-head > .settings-pad {
+    font-size: 14px;
+    margin-top: 12px;
+    color: rgb(140, 200, 70);
+}
+
+.menu-panel .settings-key {
+    flex-grow: 1;
+    height: 34px;
+    font-size: 17px;
+    color: rgb(250, 235, 190);
+    background-color: rgb(58, 68, 51);
+    border-width: 2px;
+    border-color: rgb(90, 110, 80);
+}
+
+.menu-panel .settings-key:hover {
+    background-color: rgb(78, 92, 68);
+}
+
+.menu-panel .settings-row--focus .settings-key {
+    border-color: rgb(255, 235, 120);
+}
+
+/* Not the standard key. */
+.menu-panel .settings-key--changed {
+    border-color: rgb(140, 200, 70);
+}
+
+.menu-panel .settings-key--listening,
+.menu-panel .settings-key--listening:hover {
+    color: rgb(25, 30, 20);
+    background-color: rgb(250, 200, 60);
+}
+
+.settings-fixed {
+    flex-grow: 1;
+    font-size: 17px;
+    color: rgb(250, 215, 120);
+    -unity-text-align: middle-center;
+}
+
+.settings-pad {
+    width: 190px;
+    margin-left: 14px;
+    font-size: 16px;
+    color: rgb(190, 205, 175);
+    -unity-font-style: normal;
+}
+
+.settings-help {
+    flex-shrink: 0;
+    height: 52px;
+    margin-top: 8px;
+    font-size: 17px;
+    white-space: normal;
+    color: rgb(190, 205, 175);
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+.settings-footer {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-top: 8px;
+}
+
+.menu-panel .settings-foot {
+    flex-basis: 0;
+    margin-top: 0;
+    font-size: 19px;
+}
+
+.menu-panel .settings-foot--right {
+    margin-left: 12px;
 }
 
 /* Gamepad and keyboard navigation: show which control has focus. */
 .game-button:focus {
-    border-width: 3px;
     border-color: rgb(255, 235, 120);
 }
 
-.volume-slider:focus .unity-base-slider__dragger,
-.volume-slider:focus #unity-dragger {
-    border-width: 2px;
+.settings-slider:focus .unity-base-slider__dragger {
     border-color: rgb(255, 235, 120);
+    background-color: rgb(250, 200, 60);
 }
 
 .text-input:focus {

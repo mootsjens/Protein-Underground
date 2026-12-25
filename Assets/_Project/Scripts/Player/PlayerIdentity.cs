@@ -124,7 +124,8 @@ namespace ProteinUnderground.Player
                 // The owner never sees its own floating tag.
                 if (m_NameTag != null)
                     m_NameTag.gameObject.SetActive(false);
-                RequestProfileRpc(new FixedString64Bytes(PlayerProfile.LocalName), PlayerProfile.Look);
+                RequestProfileRpc(new FixedString64Bytes(PlayerProfile.LocalName), PlayerProfile.Look,
+                    new FixedString64Bytes(Networking.SessionService.AccountId));
             }
         }
 
@@ -174,17 +175,41 @@ namespace ProteinUnderground.Player
 
         /// <summary>Owner asks for a name; the host sanitizes it and confirms it through <see cref="DisplayName"/>.</summary>
         [Rpc(SendTo.Server)]
-        void RequestProfileRpc(FixedString64Bytes requested, ushort look, RpcParams rpcParams = default)
+        void RequestProfileRpc(FixedString64Bytes requested, ushort look, FixedString64Bytes account, RpcParams rpcParams = default)
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId)
                 return;
 
             var name = PlayerProfile.Sanitize(requested.ToString());
-            if (string.IsNullOrEmpty(name))
-                name = $"Player {Slot.Value + 1}";
             if (!m_RestoredLook)
                 m_Look.Value = look;
-            DisplayName.Value = new FixedString64Bytes(name);
+            m_Account = account;
+            StartCoroutine(TakeName(name));
+        }
+
+        /// <summary>Host only: the player's anonymous account with the online services. Empty offline.</summary>
+        FixedString64Bytes m_Account;
+
+        /// <summary>
+        /// Host: somebody whose game crashed can be back before we notice that they were gone (up to 30 seconds). Their old self
+        /// leaves first. That keeps their backpack, which goes to whoever has the name next, and frees their colour.
+        /// </summary>
+        System.Collections.IEnumerator TakeName(string name)
+        {
+            var old = System.Array.Find(FindObjectsByType<PlayerIdentity>(), p => p != this && p.IsSpawned
+                && Networking.HostRules.IsOldSelf(m_Account.ToString(), p.m_Account.ToString(), p.OwnerClientId == NetworkManager.ServerClientId));
+            if (old != null)
+            {
+                var slot = old.Slot.Value;
+                NetworkManager.DisconnectClient(old.OwnerClientId);
+                var giveUpAt = Time.unscaledTime + 2f; // DayDirector stops waiting for the name after three
+                while (old != null && old.IsSpawned && Time.unscaledTime < giveUpAt)
+                    yield return null;
+                if (IsSpawned && slot >= 0 && (old == null || !old.IsSpawned))
+                    Slot.Value = slot;
+            }
+            if (IsSpawned)
+                DisplayName.Value = new FixedString64Bytes(string.IsNullOrEmpty(name) ? $"Player {Slot.Value + 1}" : name);
         }
 
         int FindFreeSlot()

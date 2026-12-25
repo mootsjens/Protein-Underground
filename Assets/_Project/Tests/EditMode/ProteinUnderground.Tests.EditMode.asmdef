@@ -3,6 +3,7 @@
     "rootNamespace": "ProteinUnderground.Tests",
     "references": [
         "ProteinUnderground.Runtime",
+        "Unity.InputSystem",
         "Unity.Netcode.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

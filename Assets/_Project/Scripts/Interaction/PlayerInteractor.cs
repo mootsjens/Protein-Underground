@@ -45,10 +45,10 @@ namespace ProteinUnderground.Interaction
                 enabled = false;
                 return;
             }
-            m_InteractAction = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            m_InteractAction = KeyBinds.Button("Interact", GameKey.Use);
             m_InteractAction.AddBinding("<Gamepad>/buttonWest");
             m_InteractAction.Enable();
-            m_SecondAction = new InputAction("InteractSecond", InputActionType.Button, "<Keyboard>/q");
+            m_SecondAction = KeyBinds.Button("InteractSecond", GameKey.Second);
             m_SecondAction.AddBinding("<Gamepad>/buttonNorth");
             m_SecondAction.Enable();
         }
@@ -57,12 +57,14 @@ namespace ProteinUnderground.Interaction
         {
             if (m_InteractAction != null)
             {
+                KeyBinds.Forget(m_InteractAction);
                 m_InteractAction.Disable();
                 m_InteractAction.Dispose();
                 m_InteractAction = null;
             }
             if (m_SecondAction != null)
             {
+                KeyBinds.Forget(m_SecondAction);
                 m_SecondAction.Disable();
                 m_SecondAction.Dispose();
                 m_SecondAction = null;
@@ -109,7 +111,7 @@ namespace ProteinUnderground.Interaction
                 if (!blocked && m_InteractAction != null && m_InteractAction.WasPressedThisFrame())
                     muscle.RequestTrain(Gains.Exercise.Rest);
                 else if (!blocked && !UI.PanelState.IsOpen &&
-                    (Keyboard.current?.spaceKey.wasPressedThisFrame == true ||
+                    (KeyBinds.Pressed(GameKey.Jump) ||
                      Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
                     muscle.TryRep();
                 return;
@@ -126,7 +128,7 @@ namespace ProteinUnderground.Interaction
             var prompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}" : string.Empty;
             var second = m_Target is ISecondInteractable choice && choice.CanInteractSecond ? choice : null;
             if (second != null)
-                prompt += $"\n[{(UsingGamepad() ? "Y" : "Q")}] {second.SecondInteractionText}";
+                prompt += $"\n[{(UsingGamepad() ? "Y" : KeyBinds.Label(GameKey.Second))}] {second.SecondInteractionText}";
             if (m_Furniture != null)
                 prompt = Combine(prompt, $"[hold {KeyLabel()}] Move the {m_Furniture.DisplayName.ToLowerInvariant()}");
             var title = blocked || m_Hit == null ? string.Empty : LabelFor(m_Hit, m_HitPoint);
@@ -197,8 +199,8 @@ namespace ProteinUnderground.Interaction
                     m_PosedBeat = beat; // the class is already in this one
                 }
                 var due = m_PosedBeat != beat && Law.HeatDirector.SinceYogaPose <= Law.HideRules.PoseWindow;
-                CurrentPrompt = (due ? $"[{(UsingGamepad() ? "A" : "Space")}] NEW POSE: {pose}!" : (Law.HeatDirector.YogaClassEnding ? $"Hold it... {pose}\nThe class is almost over" : $"Hold it... {pose}")) + $"\n[{KeyLabel()}] Leave the class";
-                if (open && (Keyboard.current?.spaceKey.wasPressedThisFrame == true || Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
+                CurrentPrompt = (due ? $"[{(UsingGamepad() ? "A" : KeyBinds.Label(GameKey.Jump))}] NEW POSE: {pose}!" : (Law.HeatDirector.YogaClassEnding ? $"Hold it... {pose}\nThe class is almost over" : $"Hold it... {pose}")) + $"\n[{KeyLabel()}] Leave the class";
+                if (open && (KeyBinds.Pressed(GameKey.Jump) || Gamepad.current?.buttonSouth.wasPressedThisFrame == true))
                 {
                     if (due) m_PosedBeat = beat;
                     director.RequestPose();
@@ -224,7 +226,7 @@ namespace ProteinUnderground.Interaction
                 CurrentPrompt = string.Empty;
                 return;
             }
-            var prompt = $"{Heist.HeistDirector.CarryStatus()}\n[{(UsingGamepad() ? "Y" : "Q")}] Put down the crate";
+            var prompt = $"{Heist.HeistDirector.CarryStatus()}\n[{(UsingGamepad() ? "Y" : KeyBinds.Label(GameKey.Second))}] Put down the crate";
             CurrentPrompt = m_Target != null ? $"[{KeyLabel()}] {m_Target.InteractionText}\n{prompt}" : prompt;
             if (UI.PanelState.IsOpen || m_InteractAction == null)
                 return;
@@ -288,7 +290,7 @@ namespace ProteinUnderground.Interaction
             return prompt.IndexOf(first, System.StringComparison.OrdinalIgnoreCase) >= 0 ? prompt : $"{title}\n{prompt}";
         }
 
-        static string KeyLabel() => UsingGamepad() ? "X" : "E";
+        static string KeyLabel() => UsingGamepad() ? "X" : KeyBinds.Label(GameKey.Use);
 
         static bool UsingGamepad()
         {

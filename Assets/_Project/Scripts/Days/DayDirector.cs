@@ -49,6 +49,16 @@ namespace ProteinUnderground.Days
         readonly Dictionary<ulong, float> m_FirstSeen = new Dictionary<ulong, float>();
         double m_NextAutosaveAt = double.PositiveInfinity;
         bool m_SavedOnLeave;
+        const float k_SaveAgainSeconds = 10f;
+        bool m_SaveFailed, m_QuitWarned;
+        float m_SaveAgainAt;
+        double? m_LastSaved;
+
+        /// <summary>Host: the window is closing, but the game couldn't be saved. The menu asks what to do; closing it again goes through.</summary>
+        public static event Action QuitUnsaved;
+
+        /// <summary>Host: the moment the last save is from, or null when this game was never saved.</summary>
+        public double? LastSaved => m_LastSaved;
 
         public static DayDirector Instance { get; private set; }
 
@@ -126,6 +136,7 @@ namespace ProteinUnderground.Days
                 m_InBed.Clear();
                 m_Loaded = SaveFile.PendingLoad;
                 SaveFile.PendingLoad = null;
+                m_LastSaved = m_Loaded?.Time;
                 GameState.Instance.CashChanged += OnServerCashChanged;
                 GameState.Instance.CleanChanged += OnServerCashChanged; // the day's money counts both balances
                 SalesDirector.ServerDealDone += OnServerDeal;
@@ -133,7 +144,6 @@ namespace ProteinUnderground.Days
                 HeatDirector.ServerArrested += OnServerArrested;
                 SalesDirector.ServerModelCitizen += OnServerModelCitizen;
                 PlayerHeat.ServerDespawning += OnServerPlayerLeaving;
-                Application.wantsToQuit += OnWantsToQuit;
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
 #endif
@@ -150,7 +160,8 @@ namespace ProteinUnderground.Days
             m_Started = false;
             m_Applying = false;
             m_SavedOnLeave = false;
-            m_SaveAfterLeave = false;
+            m_SaveAfterLeave = m_SaveFailed = m_QuitWarned = false;
+            m_LastSaved = null;
             m_NextTick = m_CalmFrom = 0f;
             m_LetGo.Clear();
             m_NextAutosaveAt = double.PositiveInfinity;
@@ -177,7 +188,6 @@ namespace ProteinUnderground.Days
                 HeatDirector.ServerArrested -= OnServerArrested;
                 SalesDirector.ServerModelCitizen -= OnServerModelCitizen;
                 PlayerHeat.ServerDespawning -= OnServerPlayerLeaving;
-                Application.wantsToQuit -= OnWantsToQuit;
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
 #endif
@@ -299,17 +309,17 @@ namespace ProteinUnderground.Days
                 m_Started = true;
                 m_NextAutosaveAt = SaveRules.NextAutosave(state.Now, AutosaveHours);
             }
-            if (m_Loaded != null)
-                ServerClaimPlayers();
+            // Also without a save: whoever is here already must not get the things of a namesake who leaves later.
+            ServerClaimPlayers();
             ServerUpdateDemand();
 
             var now = state.Now;
             if (now >= m_NextAutosaveAt)
                 ServerTryAutosave(now);
-            if (m_SaveAfterLeave && !SaveRules.AutosaveBlocked(PlayerHeat.All.Any(p => p != null && p.IsSearched), AnyoneChased(), Raids.RaidDirector.IsActive))
+            if ((m_SaveAfterLeave || (m_SaveFailed && Time.unscaledTime >= m_SaveAgainAt)) && !SaveRules.AutosaveBlocked(PlayerHeat.All.Any(p => p != null && p.IsSearched), AnyoneChased(), Raids.RaidDirector.IsActive))
             {
                 m_SaveAfterLeave = false;
-                ServerSave();
+                ServerSave(patience: m_SaveFailed ? 0 : SaveFile.PlayingPatience); // no hitch every ten seconds
             }
             // The summary takes the controls away, so it waits until nobody is running from the police.
             var searched = PlayerHeat.All.Any(p => p != null && p.IsSearched);
@@ -472,14 +482,19 @@ namespace ProteinUnderground.Days
 
         /// <summary>Host: saves now. <paramref name="midDay"/>: an autosave or a save on leaving, so where everyone stands, what the
         /// runners carry and who is in the middle of a search or chase is kept too. The end-of-day save sends everyone home instead.</summary>
-        public string ServerSave(bool midDay = true)
+        public string ServerSave(bool midDay = true, int patience = SaveFile.PlayingPatience)
         {
             if (!IsServer)
                 return null;
             try
             {
                 var data = Capture(midDay);
-                SaveFile.Write(data);
+                SaveFile.Write(data, patience);
+                m_LastSaved = data.Time;
+                m_QuitWarned = false;
+                if (m_SaveFailed)
+                    UI.PhoneController.Toast("GAME SAVED", "It worked this time.", false);
+                m_SaveFailed = false;
                 m_Loaded = data; // absent players keep their backpacks in the next save too
                 m_ClaimedNames.Clear();
                 foreach (var player in PlayerHeat.All)
@@ -493,6 +508,11 @@ namespace ProteinUnderground.Days
             catch (Exception e)
             {
                 Debug.LogWarning($"Saving failed: {e.Message}");
+                // Tried again until it works, but said only once.
+                if (!m_SaveFailed)
+                    UI.PhoneController.Toast("COULDN'T SAVE", "The save file can't be written. The game keeps trying.", true);
+                m_SaveFailed = true;
+                m_SaveAgainAt = Time.unscaledTime + k_SaveAgainSeconds;
                 return null;
             }
         }
@@ -670,20 +690,30 @@ namespace ProteinUnderground.Days
         /// Host: the host is leaving (back to the menu or quitting), so save now. During a raid the last autosave stands, so the
         /// raid comes again. Anyone in the middle of a search or chase is saved as caught.
         /// </summary>
-        public void ServerSaveOnLeave()
+        /// <returns>False when the game should have been saved but couldn't be.</returns>
+        public bool ServerSaveOnLeave()
         {
             if (m_SavedOnLeave || !IsServer || !IsSpawned || !m_Started || Raids.RaidDirector.IsActive)
-                return;
-            m_SavedOnLeave = true;
-            if (ServerSave() != null)
+                return true;
+            m_SavedOnLeave = ServerSave(patience: SaveFile.LeavingPatience) != null;
+            if (m_SavedOnLeave)
                 Debug.Log("Saved the game on leaving.");
+            return m_SavedOnLeave;
         }
 
-        bool OnWantsToQuit()
+        /// <summary>The window is closing (see SessionService). False when the menu asks the player first.</summary>
+        public bool ServerMayQuit()
         {
-            ServerSaveOnLeave();
-            return true;
+            // Asked only once, so the window always closes the second time. Without a screen there is nobody to ask.
+            if (ServerSaveOnLeave() || m_QuitWarned || QuitUnsaved == null || Application.isBatchMode)
+                return true;
+            m_QuitWarned = true;
+            QuitUnsaved.Invoke();
+            return false;
         }
+
+        /// <summary>Host: whether the window may close without a save. The player said so, or went back to the game.</summary>
+        public void AllowUnsavedQuit(bool allow) => m_QuitWarned = allow;
 
 #if UNITY_EDITOR
         void OnPlayModeChanged(UnityEditor.PlayModeStateChange change)

@@ -130,6 +130,21 @@ The project must be linked to Unity Cloud (Edit > Project Settings > Services) s
 
 Up to 4 players fit in one game. Esc opens the menu with Resume and Leave Game.
 
+## Quitting, crashing and coming back
+
+The online service keeps a player in the session for about two and a half minutes after their program stops, and refuses to let them
+join again meanwhile (`SessionConflict`).
+
+- **Closing the game** (`SessionService.OnWantsToQuit`): the host saves or is asked first (`DayDirector.ServerMayQuit`). Then the window
+  stays open for up to 3 seconds until the service knows that we left. Closing it again doesn't wait.
+- **After a crash** (`ComeBackAsync`): on `SessionConflict` we look up the sessions that still count us as inside and reconnect to the
+  one with this code. The others are left. A host who crashed has no world to return to and reads `HostRules.YouHosted`.
+- **On the host** (`PlayerIdentity.TakeName`): the old connection can still be there for 30 seconds. The new one sends its anonymous
+  account id along with its name. If somebody with the same account is still in the game (`HostRules.IsOldSelf`), they are disconnected
+  first. `DayDirector` keeps their backpack, and the new one gets it with the name, together with their colour.
+- Things are still kept **by name**. Two friends with exactly the same name don't kick each other out, but one of them can lose their
+  backpack when they leave and come back.
+
 ## Playing offline
 
 `SessionService.HostAsync` races the online services against `HostRules.PatienceSeconds` (8). If they refuse or are too slow, it

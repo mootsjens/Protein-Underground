@@ -507,9 +507,18 @@ namespace ProteinUnderground.Days
 
         public static bool Exists => File.Exists(FilePath);
 
-        public static void Write(SaveData data) => Write(data, FilePath);
+        /// <summary>How long to keep trying while the game goes on: a short hitch at most.</summary>
+        public const int PlayingPatience = 200;
+        /// <summary>How long to keep trying when the player leaves: there is no later.</summary>
+        public const int LeavingPatience = 2000;
 
-        public static void Write(SaveData data, string path)
+        public static void Write(SaveData data, int patience = PlayingPatience) => Write(data, FilePath, patience);
+
+        /// <summary>
+        /// A virus scanner or a cloud backup can hold the file for a moment, so putting the new save in place is tried again
+        /// for <paramref name="patience"/> milliseconds. Throws when it still doesn't work, and then the old save is untouched.
+        /// </summary>
+        public static void Write(SaveData data, string path, int patience = PlayingPatience)
         {
             data.Version = SaveData.CurrentVersion;
             data.SavedAtUtc = DateTime.UtcNow.ToString("o");
@@ -523,15 +532,18 @@ namespace ProteinUnderground.Days
                     stream.Flush(flushToDisk: true);
                 }
 
-                if (File.Exists(path))
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                for (var wait = 20; ; wait = Math.Min(wait * 2, 160))
                 {
-                    // Preserve the last good backup when saving after recovery from a corrupt primary.
-                    var backup = SaveRules.FromJson(File.ReadAllText(path)) != null ? path + BackupSuffix : null;
-                    File.Replace(temp, path, backup);
-                }
-                else
-                {
-                    File.Move(temp, path);
+                    try
+                    {
+                        PutInPlace(temp, path);
+                        return;
+                    }
+                    catch (Exception e) when ((e is IOException || e is UnauthorizedAccessException) && clock.ElapsedMilliseconds + wait <= patience)
+                    {
+                        System.Threading.Thread.Sleep(wait);
+                    }
                 }
             }
             finally
@@ -541,6 +553,20 @@ namespace ProteinUnderground.Days
                 {
                     Debug.LogWarning($"Could not remove the temporary save: {e.Message}");
                 }
+            }
+        }
+
+        static void PutInPlace(string temp, string path)
+        {
+            if (File.Exists(path))
+            {
+                // Preserve the last good backup when saving after recovery from a corrupt primary.
+                var backup = SaveRules.FromJson(File.ReadAllText(path)) != null ? path + BackupSuffix : null;
+                File.Replace(temp, path, backup);
+            }
+            else
+            {
+                File.Move(temp, path);
             }
         }
 

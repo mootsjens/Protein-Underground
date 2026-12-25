@@ -64,7 +64,8 @@ namespace ProteinUnderground.UI
 
         void OnClosePerformed(InputAction.CallbackContext context)
         {
-            if (m_SummaryShown)
+            // Not when the same press only closes the pause menu or the phone in front of it.
+            if (m_SummaryShown && PanelState.IsOpenBy(this))
                 CloseSummary();
         }
 
@@ -87,6 +88,13 @@ namespace ProteinUnderground.UI
 
             if (m_SummaryShown)
             {
+                // It waits until the pause menu closes, or it would come and go unseen.
+                SetVisible(m_SummaryPanel, !PanelState.Paused);
+                if (PanelState.Paused)
+                {
+                    m_SummaryUntil += Time.unscaledDeltaTime;
+                    return;
+                }
                 // Another panel (the phone) may have been open when the night came; take over once it closes.
                 if (!PanelState.IsOpenBy(this))
                     PanelState.TryOpen(this);
@@ -200,7 +208,7 @@ namespace ProteinUnderground.UI
             }
             m_SummaryButton.text = $"START DAY {summary.Day + 1}";
 
-            SetVisible(m_SummaryPanel, true);
+            SetVisible(m_SummaryPanel, !PanelState.Paused);
             m_SummaryShown = true;
             m_SummaryUntil = Time.unscaledTime + (director != null ? director.Settings.SummarySeconds : 25f);
             PanelState.TryOpen(this);
