@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using ProteinUnderground.Days;
 using ProteinUnderground.Economy;
@@ -111,6 +112,15 @@ namespace ProteinUnderground.UI
             m_CloseAction.AddBinding("<Gamepad>/buttonEast");
             m_CloseAction.performed += OnClosePerformed;
             m_CloseAction.Enable();
+        }
+
+        /// <summary>Takes the map's picture while the main menu is up, so that opening the map later costs nothing.</summary>
+        IEnumerator Start()
+        {
+            yield return null; // the town builds itself in the first frame
+            yield return null;
+            if (m_MapSettings != null && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                PhoneMap.Get(m_MapSettings);
         }
 
         void OnDisable()

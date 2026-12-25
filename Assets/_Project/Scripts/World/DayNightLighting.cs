@@ -149,12 +149,20 @@ namespace ProteinUnderground.World
             RenderSettings.fogDensity = .034f;
         }
 
-        /// <summary>Light the town for a moment, for the picture on the phone's map. The next frame puts the dark back.</summary>
+        const float k_MapHour = 10.5f;
+
+        /// <summary>A clear morning for a moment, for the picture on the phone's map, whatever the time, the weather or the place.
+        /// Call <see cref="ShowNow"/> before the frame goes on.</summary>
         internal void ShowTown()
         {
-            Apply(Hour);
+            Conditions = Weather.For(WeatherKind.Clear);
+            m_Flash = 0;
+            Apply(k_MapHour);
             RenderSettings.reflectionIntensity = m_Reflections;
         }
+
+        /// <summary>Back to the real time and weather, or the dark of the sewers.</summary>
+        internal void ShowNow() => Update();
 
         void LateUpdate()
         {
