@@ -94,6 +94,19 @@ namespace ProteinUnderground.Player
                     }
                 return;
             }
+            if (id == "fish")
+            {
+                m.Oval(new(0,.045f,.01f),new(.04f,.05f,.13f),0x6E9BB5,16);
+                m.Oval(new(0,.033f,.012f),new(.035f,.037f,.119f),Cream,16);
+                foreach (int s in new[] { -1, 1 })
+                {
+                    m.Oval(new(s*.031f,.06f,.098f),new(.008f,.011f,.011f),Cream,10);
+                    m.Oval(new(s*.036f,.06f,.1f),Vector3.one*.006f,Ink,8);
+                    m.Box(new(0,.045f+s*.027f,-.14f),new(.01f,.05f,.055f),0x3D6E8A,.004f,new(s*38,0,0));
+                }
+                m.Box(new(0,.095f,0),new(.008f,.03f,.075f),0x3D6E8A,.003f);
+                return;
+            }
             if (id == "cash")
             {
                 for (int i=0;i<5;i++)

@@ -9,7 +9,7 @@ using UnityEngine;
 namespace ProteinUnderground.Heist
 {
     /// <summary>
-    /// A Ministry crate, drawn on every PC from the host's <see cref="CrateState"/>: in somebody's arms it follows them, on the ground
+    /// A Ministry crate (or one off the night boat), drawn on every PC from the host's <see cref="CrateState"/>: in somebody's arms it follows them, on the ground
     /// it can be picked up, and at home it can be unpacked.
     /// </summary>
     public sealed class HeistCrate : MonoBehaviour, ISecondInteractable, IUsableWithFullHands
@@ -23,12 +23,12 @@ namespace ProteinUnderground.Heist
         Transform m_Filling;
         CrateState m_State;
 
-        internal static HeistCrate Create(int id)
+        internal static HeistCrate Create(int id, bool fromBoat = false)
         {
-            var go = new GameObject($"Ministry crate {id}");
+            var go = new GameObject(fromBoat ? $"Boat crate {id}" : $"Ministry crate {id}");
             var crate = go.AddComponent<HeistCrate>();
             var m = new FarmMesh(go.transform, crate.m_Assets);
-            Sculpt(m);
+            Sculpt(m, fromBoat);
             m.Batch("Crate");
             for (var i = 0; i < 6; i++)
                 m.Box(new((i % 3 - 1) * 0.16f, 0.055f, i / 3 * 0.17f - 0.085f), new(0.14f, 0.11f, 0.14f), i % 2 == 0 ? 0xF5EDD6 : i % 3 == 0 ? 0x4C93B8 : 0xD9A441, 0.02f, new(0f, i * 31 % 24 - 12, 0f));
@@ -41,9 +41,10 @@ namespace ProteinUnderground.Heist
             return crate;
         }
 
-        internal static void Sculpt(FarmMesh m)
+        internal static void Sculpt(FarmMesh m, bool fromBoat = false)
         {
-            const int wood = 0xC79C63, dark = 0x9C7446, stamp = 0x3F6B4C;
+            const int wood = 0xC79C63, dark = 0x9C7446;
+            var stamp = fromBoat ? 0x24425C : 0x3F6B4C;
             m.Box(new(0f, 0.02f, 0f), new(Width, 0.04f, Deep), dark, 0.006f);
             foreach (var s in new[] { -1, 1 })
             {
@@ -86,7 +87,11 @@ namespace ProteinUnderground.Heist
         bool AtHome => DayDirector.Instance != null && DayDirector.Instance.IsInGarage(m_State.Position);
 
         public bool CanInteract => HeistDirector.Instance != null && !m_State.IsHeld;
-        public string InteractionText => $"Pick up the crate ({m_State.Kg:0.#} kg, {(m_State.Units == 0 ? "empty" : $"{m_State.Units} units")})";
+        string Goods => HeistDirector.Amount(m_State.Product, m_State.Units);
+
+        public string InteractionText => m_State.Price > 0 ? $"Buy for ${m_State.Price} and pick up: {Goods} ({m_State.Kg:0.#} kg)"
+            : m_State.FromBoat && m_State.Units > 0 ? $"Pick up the crate: {Goods} ({m_State.Kg:0.#} kg)"
+            : $"Pick up the crate ({m_State.Kg:0.#} kg, {(m_State.Units == 0 ? "empty" : $"{m_State.Units} units")})";
         public void Interact() => HeistDirector.Instance.RequestPickUp(m_State.Id);
         public bool CanInteractSecond => CanInteract && AtHome;
         public string SecondInteractionText => m_State.Units == 0 ? "Break up the empty crate" : "Unpack into your backpack";

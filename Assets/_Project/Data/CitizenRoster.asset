@@ -191,3 +191,21 @@ MonoBehaviour:
     Budget: 1
     RegimeLoyalty: 1
     AlwaysSnitches: 1
+  - DisplayName: Docker Doreen
+    Color: {r: 0.18431373, g: 0.34509805, b: 0.47058824, a: 1}
+    Area: 3
+    Likes:
+    - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
+    - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
+    Budget: 60
+    RegimeLoyalty: 0.15
+    AlwaysSnitches: 0
+  - DisplayName: Bosun Barry
+    Color: {r: 0.24313726, g: 0.41960785, b: 0.3882353, a: 1}
+    Area: 3
+    Likes:
+    - {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
+    - {fileID: 11400000, guid: b6b01eefc21c1ef48bde83764e75bf62, type: 2}
+    Budget: 45
+    RegimeLoyalty: 0.3
+    AlwaysSnitches: 0

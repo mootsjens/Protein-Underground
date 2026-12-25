@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f01b4fafc658b54baf48bad7868fbc4, type: 3}
+  m_Name: Fish
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Economy.ProductDefinition
+  Id: fish
+  DisplayName: Fish
+  UnitName: fillet
+  UnitNamePlural: fillets
+  UnitTakesOf: 1
+  BuyPrice: 10
+  BaseSellPrice: 28
+  ShelfLifeDays: 1.5
+  SlotSize: 1
+  MaxStack: 4
+  UiColor: {r: 0.36, g: 0.6, b: 0.74, a: 1}
+  IsContraband: 1
+  HeatWeight: 1.5
+  BuyerMuscle: 9
+  BuyerRetentionHours: 36
+  BuyerFadePerHour: 0.4
+  SoldWithProtein: 0
+  ProteinBoost: 0
+  BreaksMuscleCap: 0
+  AngerPerUnit: 0

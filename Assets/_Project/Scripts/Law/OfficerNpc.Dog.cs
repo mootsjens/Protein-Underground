@@ -49,7 +49,7 @@ namespace ProteinUnderground.Law
         // ---------------------------------------------------------------- who has a dog (host, called by the HeatDirector)
 
         /// <summary>Walks the streets, so a dog can walk along. Not the checkpoint, the night guard or the man with the moustache.</summary>
-        internal bool WalksDogs => IsServer && IsSpawned && !m_Post && !m_Undercover && !m_NightGuard;
+        internal bool WalksDogs => IsServer && IsSpawned && !m_Post && !m_Undercover && !m_NightGuard && !m_Customs;
         internal bool CanTakeDog => WalksDogs && !HasDog && Mode == OfficerMode.Patrol;
         internal bool CanReturnDog => HasDog && Mode is OfficerMode.Patrol or OfficerMode.OffDuty && m_Scent.Value == 0;
 
@@ -76,6 +76,11 @@ namespace ProteinUnderground.Law
         {
             var backpack = HeatDirector.FindBackpack(player.NetworkObject);
             var units = backpack != null ? SearchRules.ContrabandUnits(backpack.Snapshot(), HeatDirector.ContrabandMask()) : 0;
+            // Fish counts double. Everyone can smell it; the dog can also tell whose it is.
+            if (backpack != null && Economy.GameState.Instance != null && Economy.GameState.Instance.Catalog != null)
+                foreach (var stack in backpack.Snapshot())
+                    if (!stack.IsEmpty && Economy.GameState.Instance.Catalog.Get(stack.ProductIndex)?.Id == "fish")
+                        units += stack.Quantity;
             return Heist.HeistDirector.Carrying(player) ? units + 12 : units;
         }
 

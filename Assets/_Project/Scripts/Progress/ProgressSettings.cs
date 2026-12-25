@@ -76,6 +76,10 @@ namespace ProteinUnderground.Progress
         [Min(0)] public int WheyRank = 1;
         [TextArea] public string DmitriIntroText = "Friend. I hear your name around. I have truck, I have whey. Old rail yard, east of the wall. Come alone. Or with friends. I am not picky.";
 
+        [Header("The Harbour")]
+        [Tooltip("Fish, from the captain at the Harbour. Sells from the moment the tunnel is open.")]
+        public ProductDefinition Fish;
+
         [Header("Peptides")]
         public ProductDefinition Peptides;
         [Tooltip("Peptides on Flexlist and Dmitri's truck from this rank (index into Ranks).")]

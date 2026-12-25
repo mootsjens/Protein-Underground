@@ -11,11 +11,17 @@ namespace ProteinUnderground.Law
         [Tooltip("Guards the Detention Wing after curfew while there's an Evidence Room job.")]
         [SerializeField] bool m_NightGuard;
 
+        [Tooltip("Customs: stays at the Harbour, and only once the tunnel is open.")]
+        [SerializeField] bool m_Customs;
+
+        /// <summary>Customs officers take crates that are still on the quay after curfew.</summary>
+        internal bool IsCustoms => m_Customs;
+
         Vector3 m_Noise;
         float m_NoiseUntil, m_LookUntil, m_LookYaw;
 
         /// <summary>Not on the street by default: waits at the station until called on duty.</summary>
-        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard || m_Undercover;
+        bool PartTime => m_Reserve || m_DecreeSlot > 0 || m_NightGuard || m_Customs || m_Undercover;
 
         /// <summary>Host: they heard something. A patrolling officer runs over, looks around and goes back to the round.</summary>
         public void ServerInvestigate(Vector3 noise)
@@ -28,6 +34,9 @@ namespace ProteinUnderground.Law
             m_NoiseUntil = Time.time + k_NoiseForgottenAfter;
             m_LookUntil = 0f;
         }
+
+        /// <summary>Host: still on the way to something they heard, or having a look at it.</summary>
+        internal bool IsInvestigating => Time.time < m_NoiseUntil;
 
         /// <summary>Host: on the way to a noise, or looking around there.</summary>
         bool Investigate()

@@ -120,6 +120,14 @@ namespace ProteinUnderground.Editor
                 case "Citizen_17": Style(0,Skin.Tan,Hair.SpaceBuns,0xFF4FC0,Eyes.WideBlue,Outfit.MaxiDress,0x4FA36B,hat:Hat.FlowerCrown,height:1.03f); Finery(0xC98A6B,0xF2C230,Neck.PeaceBeads,Shoes.Sandals); npc.appearance.scrawny=true; break;
                 case "Citizen_18": Style(0,Skin.Chestnut,Hair.Curtains,0x18C9C4,Eyes.Suspicious,Outfit.TieDye,0xE8517A,hat:Hat.Headband,height:1.06f); Finery(0x4A3A6B,0x3D7BE0,Neck.None,Shoes.Sandals); npc.appearance.scrawny=true; break;
                 case "Citizen_19": Style(0,Skin.Espresso,Hair.Dreads,0x9A3FF0,Eyes.RaisedBrow,Outfit.MaxiDress,0xE9862E,glasses:Glasses.TeaShades,height:1.1f); Finery(0x5A3226,0x2FA8A0,Neck.PeaceBeads,Shoes.Sandals); npc.appearance.scrawny=true; break;
+                // The Harbour: jumpers that have seen weather.
+                case "Citizen_20": Style(66,Skin.Tan,Hair.Mohawk,Auburn,Eyes.RaisedBrow,Outfit.Stripes,0x2F5878,Beard.CleanShaven,Hat.Headband,height:1.06f); Finery(0x2B3640,0xE07A34,Neck.None,Shoes.Trainers,gloves:true); break;
+                case "Citizen_21": Style(28,Skin.Chestnut,Hair.Waves,Silver,Eyes.Suspicious,Outfit.Cardigan,0x3E6B63,Beard.FullBeard,Hat.Bucket,height:.96f); Finery(0x5B6B3A,0xF2B632,Neck.None,Shoes.Trainers); break;
+                case "WharfCaptain": Style(55,Skin.Peach,Hair.Curls,Silver,Eyes.RaisedBrow,Outfit.Blazer,0x24425C,Beard.FullBeard,Hat.Cap,height:1.04f); Finery(0x26303A,0xF2EDE0,Neck.Cravat,Shoes.Polished); break;
+                case "Officer_Anchovy":
+                    Style(36,Skin.Chestnut,Hair.SideSweep,Black,Eyes.Suspicious,Outfit.Tee,0x24425C,Beard.Handlebar,Hat.Officer);
+                    npc.appearance.badge=A.Badge.Star;
+                    break;
                 case "CashierFern":
                     Style(24,Skin.Tan,Hair.Curls,Auburn,Eyes.Bright,Outfit.Tee,0x34725B);
                     npc.appearance.badge=A.Badge.NameTag;

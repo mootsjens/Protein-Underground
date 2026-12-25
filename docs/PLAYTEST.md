@@ -256,6 +256,19 @@ To try it straight away in the editor or a development build: carry something pa
 
 **Please test:** do you see the dog in time to turn around? Does packing still feel worth it? In co-op, does everybody see the dog go for the same person?
 
+## New: the Harbour, and a boat that comes at night
+
+At **Distributor** (500 rep) Dmitri clears the bricked-up 1908 tunnel at the north end of the old rail yard. Walk through it and you come out by the sea.
+
+- **Captain Brine** has a stall on the quay and sells **fish**, the first in the game. A fillet costs $10 and sells for about $28, but it spoils in a day and a half outside a fridge. Dogs smell it twice as well as anything else. Otis, Bernard, Mildred and the Contessa will order it.
+- **The night boat.** Every three to five days the captain texts in the afternoon. At 19:00 his cousin's boat puts crates on the quay: fish, whey, eggs and milk at 30% off. There are three crates for one player and two more for every friend, up to eight. Press E to pay for a crate and pick it up.
+- **Every other crate is heavy.** With no muscle you can lift the light ones (about 21 kg). The heavy ones (about 34 kg) need some gym. Carry them home and unpack them there, like crates from the Evidence Room.
+- **Customs starts at curfew.** Officer Anchovy goes from crate to crate and takes whatever still stands on the quay, paid for or not. Crates you move to the tunnel mouth are safe from customs, but not from other officers.
+- The map now reaches the Harbour, and customers can ask to meet **under the harbour crane**. Two dockers work there.
+- Older saves work. If you're already Distributor, the tunnel is open when you load.
+
+To test it quickly, press F9 on the host: **Captain texts, or boat docks** sends the text on the first press and brings the boat in on the second. **Skip to curfew** wakes up customs.
+
 ## New: the Evidence Room, your first heist
 
 From the Supplier rank on, Big Ron texts every six to nine days that the Ministry's **Evidence Room** is full. It's the back room of the Detention Wing on the west side of town. The job stays open until you use it. You can only go in **after curfew**, and the job ends with the day you broke in.

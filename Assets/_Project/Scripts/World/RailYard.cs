@@ -1,3 +1,4 @@
+using ProteinUnderground.Progress;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -10,6 +11,15 @@ namespace ProteinUnderground.World
         const int Green = 0x245950, Teal = 0x34746b, Glass = 0x254052, Wood = 0x965536;
         static readonly int[] Sides = { -1, 1 };
         protected override string[] PlaceholderNames => new[] { "Gravel", "RailW", "RailE", "Wagon", "DmitriTruck", "Label" };
+
+        /// <summary>The bricks in the tunnel mouth, the rubble and the buffer stop, with what blocks the way. Gone once the Harbour is open.</summary>
+        GameObject seal;
+
+        void Update()
+        {
+            if (!Application.isPlaying || !seal) return;
+            if (seal.activeSelf == ProgressDirector.HarbourOpen) seal.SetActive(!ProgressDirector.HarbourOpen);
+        }
 
         protected override void Sculpt()
         {
@@ -41,7 +51,7 @@ namespace ProteinUnderground.World
             b.size = size;
         }
 
-        void Letter(string text, Vector3 at, float yaw, float size, int colour = Cream)
+        Transform Letter(string text, Vector3 at, float yaw, float size, int colour = Cream)
         {
             var go = new GameObject(text) { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(model,false);
@@ -56,6 +66,7 @@ namespace ProteinUnderground.World
             t.color = new Color32((byte)(colour>>16),(byte)(colour>>8),(byte)colour,255);
             t.text = text;
             go.GetComponent<MeshRenderer>().sharedMaterial = transform.Find("Label").GetComponent<MeshRenderer>().sharedMaterial;
+            return go.transform;
         }
 
         void Apron()
@@ -139,23 +150,18 @@ namespace ProteinUnderground.World
         {
             // Track meets the sloping northern bank just beyond z=80.
             m.Space(new(88,0,78));
-            m.Box(new(0,3.74f,2),new(10,7.52f,4),0x70564a,.14f);
-            Block(new(88,3.75f,80),new(10,7.5f,4.4f));
-            for (int row=0;row<14;row++)
-            for (int j=-4;j<=4;j++)
-            {
-                float x = (j+(row%2)*.5f)*1.08f, y = .27f+row*.53f;
-                bool sealedUp = new Vector2(x,Mathf.Max(0,y-3.6f)).magnitude<2.9f;
-                int tint = (row+j)%3==0 ? 0x575758 : 0x656667;
-                m.Box(new(x,y,-.05f),new(1.06f,.51f,.17f),sealedUp ? tint : (j%2==0 ? 0x995539 : 0xa46142),.038f);
-            }
+            // Room for the tunnel itself, which Harbour builds from here to the sea.
+            m.Box(new(0,6.95f,2.15f),new(5.9f,1.14f,4.3f),0x70564a,.14f); // reaches into the ridge, or the sun gets in between
+            Bricks(false);
             foreach (int s in Sides)
             {
+                m.Box(new(3.95f*s,3.74f,2.15f),new(2.1f,7.52f,4.3f),0x70564a,.14f);
+                Block(new(88+4*s,3.75f,80),new(2.2f,7.5f,4.4f));
                 m.Box(new(4.72f*s,3.79f,0),new(.92f,7.6f,1.48f),0x834837,.09f);
                 m.Box(new(4.72f*s,7.72f,0),new(1.19f,.44f,1.73f),0xd3b089);
                 for (int i=0;i<6;i++)
                     m.Box(new(2.87f*s,.3f+i*.6f,-.29f),new(.77f,.58f,.67f),0xc49568);
-                m.Oval(new(5.1f*s,2,4.25f),new(3,4.6f,4.1f),0x847666,9);
+                m.Oval(new(6.1f*s,2,4.25f),new(3,4.6f,4.1f),0x847666,9);
                 for (int j=0;j<8;j++)
                     m.Oval(new(s*(4.7f-j*.52f),7.5f,-.51f),new(.67f,.5f+.5f*Mathf.Sin(j*2+s)+.35f,.55f),
                         j%2==0 ? 0x507035 : 0x789644,8);
@@ -167,21 +173,59 @@ namespace ProteinUnderground.World
                 m.Box(new(2.87f*Mathf.Sin(a),3.6f+2.87f*Mathf.Cos(a),-.31f),
                     new(.475f,i==0 ? 1.13f : .8f,i==0 ? .91f : .68f),i==0 ? Cream : 0xd9b183,.05f,new(0,0,-a*Mathf.Rad2Deg));
             }
+            m.Batch("Burrows tunnel • north portal");
+            Seal();
+            Signal(85,68);
+            Signal(91,13);
+        }
+
+        void Bricks(bool inTheMouth)
+        {
+            for (int row=0;row<14;row++)
+            for (int j=-4;j<=4;j++)
+            {
+                float x = (j+(row%2)*.5f)*1.08f, y = .27f+row*.53f;
+                if (new Vector2(x,Mathf.Max(0,y-3.6f)).magnitude<2.9f != inTheMouth) continue;
+                int tint = (row+j)%3==0 ? 0x575758 : 0x656667;
+                m.Box(new(x,y,-.05f),new(1.06f,.51f,.17f),inTheMouth ? tint : (j%2==0 ? 0x995539 : 0xa46142),.038f);
+            }
+        }
+
+        void Seal()
+        {
+            seal = new GameObject("Tunnel seal") { hideFlags = HideFlags.DontSave };
+            seal.transform.SetParent(model,false);
+            void Shut(Vector3 center, Vector3 size)
+            {
+                var go = new GameObject("Yard obstacle") { hideFlags = HideFlags.DontSave };
+                go.transform.SetParent(seal.transform,false);
+                go.transform.localPosition = center;
+                go.AddComponent<BoxCollider>().size = size;
+                var obstacle = go.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Box;
+                obstacle.center = Vector3.zero;
+                obstacle.size = size;
+                obstacle.carving = true;
+            }
+
+            m.Space(new(88,0,78));
+            m.Box(new(0,3.2f,.12f),new(5.8f,6.4f,.12f),0x4a4a4c,0);
+            Bricks(true);
             m.Box(new(0,4.64f,-.24f),new(2.4f,.86f,.18f),Iron);
-            Letter("1908",new(88,4.64f,77.64f),0,.075f);
+            Letter("1908",new(88,4.64f,77.64f),0,.075f).SetParent(seal.transform,false);
+            Shut(new(88,3.75f,78.4f),new(5.8f,7.5f,1.2f));
             for(int j=0;j<23;j++)
                 m.Box(new(3.7f*Mathf.Sin(j*2),.16f+.22f*Mathf.Sin(j),-.62f-(j%5)*.38f),
                     new(.72f,.58f,.68f),j%2==0 ? 0x77706a : 0xa69885,.13f,new(j*7,j*31,17));
-            Block(new(88,.37f,76.65f),new(7.6f,.74f,2.1f));
+            Shut(new(88,.37f,76.65f),new(7.6f,.74f,2.1f));
             foreach(int s in Sides)
                 m.Box(new(s*.93f,.74f,-4),new(.2f,1.48f,.26f),Iron);
             m.Box(new(0,1.19f,-4),new(3.19f,.48f,.32f),Wine);
             for(int j=-2;j<=2;j++)
                 m.Box(new(j*.63f,1.19f,-4.18f),new(.31f,.46f,.035f),Cream,0,new(0,0,-20));
-            Block(new(88,.75f,74),new(3.2f,1.5f,.38f));
-            m.Batch("Burrows tunnel • sealed north portal");
-            Signal(85,68);
-            Signal(91,13);
+            Shut(new(88,.75f,74),new(3.2f,1.5f,.38f));
+            m.Batch("Burrows tunnel • bricked up").SetParent(seal.transform,false);
+            if (Application.isPlaying) seal.SetActive(!ProgressDirector.HarbourOpen);
         }
 
         void Signal(float x,float z)

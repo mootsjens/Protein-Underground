@@ -98,7 +98,7 @@ namespace ProteinUnderground.UI
             m_Shop = shop;
             m_Purse = purse;
             m_Pending = false;
-            foreach (var theme in new[] { "coop", "farm", "truck", "lab" })
+            foreach (var theme in new[] { "coop", "farm", "truck", "lab", "boat" })
                 m_Panel.EnableInClassList($"shop--{theme}", shop.Theme == theme);
             m_Name.text = shop.ShopName;
             m_Motto.text = shop.Motto;

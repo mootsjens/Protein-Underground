@@ -17,6 +17,7 @@ namespace ProteinUnderground.World
             new(79,-94), new(93,-74), new(97,-24), new(97,77), new(76,87),
             new(44,86), new(31,76), new(31,64)
         };
+        const int Tunnel = 14; // the segment that crosses the rail tunnel
 
         protected override string[] PlaceholderNames => Originals;
         public void Rebuild() => RebuildModel();
@@ -35,7 +36,13 @@ namespace ProteinUnderground.World
             Gatehouse();
             Shortcut();
             for (int i = 1; i < Edge.Length; i++)
+            {
+                if (i == Tunnel) continue;
                 Bank(Edge[i-1], Edge[i]);
+            }
+            // The bank stops at both sides of the old rail tunnel (RailYard.Portal fills the gap).
+            Bank(Edge[Tunnel-1], new(92.9f,78.95f));
+            Bank(new(83.1f,83.6f), Edge[Tunnel]);
             Bridleway();
         }
 

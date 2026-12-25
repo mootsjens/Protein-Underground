@@ -8,11 +8,14 @@ namespace ProteinUnderground.Sales
         [SerializeField] string m_DisplayName = "Meeting spot";
         public bool requiresMapleHeights;
         public bool requiresCrownPark;
+        public bool requiresHarbour;
         public bool Available => (!requiresMapleHeights || Progress.ProgressDirector.MapleHeightsOpen)
-            && (!requiresCrownPark || Progress.ProgressDirector.CrownParkOpen);
+            && (!requiresCrownPark || Progress.ProgressDirector.CrownParkOpen)
+            && (!requiresHarbour || Progress.ProgressDirector.HarbourOpen);
 
         public World.TownArea Area => requiresCrownPark ? World.TownArea.CrownPark
-            : requiresMapleHeights ? World.TownArea.MapleHeights : World.TownArea.Burrows;
+            : requiresMapleHeights ? World.TownArea.MapleHeights
+            : requiresHarbour ? World.TownArea.Harbour : World.TownArea.Burrows;
 
         public string DisplayName => m_DisplayName;
 

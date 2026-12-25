@@ -376,7 +376,8 @@ namespace ProteinUnderground.Law
             {
                 var onDuty = (m_Reserve && HeatRules.ReserveOfficerOnDuty(director.DistrictHeat, settings))
                              || (m_DecreeSlot > 0 && Regime.RegimeDirector.Modifiers.ExtraOfficers >= m_DecreeSlot)
-                             || (m_NightGuard && Heist.HeistDirector.GuardOnDuty);
+                             || (m_NightGuard && Heist.HeistDirector.GuardOnDuty)
+                             || (m_Customs && Progress.ProgressDirector.HarbourOpen);
                 if (!onDuty && m_Mode.Value == OfficerMode.Patrol)
                     m_Mode.Value = OfficerMode.OffDuty;
                 else if (onDuty && m_Mode.Value == OfficerMode.OffDuty)

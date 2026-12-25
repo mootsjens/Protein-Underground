@@ -36,6 +36,11 @@ namespace ProteinUnderground.Progress
         public static bool OpensCrownPark(int rank, bool previouslyUnlocked) =>
             previouslyUnlocked || rank >= CrownParkRank;
 
+        /// <summary>Distributor: Dmitri clears the old rail tunnel to the Harbour.</summary>
+        public const int HarbourRank = 3;
+        public static bool OpensHarbour(int rank, bool previouslyUnlocked) =>
+            previouslyUnlocked || rank >= HarbourRank;
+
         // ---------------------------------------------------------------- ranks
 
         /// <summary>Index of the highest rank whose threshold the reputation has reached (0 when there are no ranks).</summary>

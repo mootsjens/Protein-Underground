@@ -44,7 +44,9 @@ MonoBehaviour:
     Slogan: 'PROTEIN IS A GATEWAY NUTRIENT!
 
       (The gateway is now wide open.)'
-    Unlocks: 'A third runner and Eastside Depot'
+    Unlocks: 'A third runner and Eastside Depot
+
+      The Harbour, through the old tunnel at the rail yard: fish, and a boat that comes at night'
   - Name: Kingpin
     Threshold: 1000
     Slogan: 'A STRONG CITIZEN IS A SUSPICIOUS CITIZEN!
@@ -60,7 +62,7 @@ MonoBehaviour:
     Slogan: 'THERE IS NO RESISTANCE!
 
       (Please ignore the resistance.)'
-    Unlocks: 'The town is ready to listen'
+    Unlocks: The town is ready to listen
   DealReputation: 4
   OnTimeReputation: 3
   WellPackedReputation: 3
@@ -115,12 +117,37 @@ MonoBehaviour:
   Whey: {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
   WheyRank: 1
   DmitriIntroText: Friend. I hear your name around. I have truck, I have whey. Old rail yard, east of the wall. Come alone. Or with friends. I am not picky.
+  Fish: {fileID: 11400000, guid: f1c4408fa1195f343916a7ce86ea6eae, type: 2}
   Peptides: {fileID: 11400000, guid: eeb755f70c384886b1eb08db81fc9e63, type: 2}
   PeptidesRank: 2
   DmitriPeptidesText: Friend. You are big name now, so I show you the cold box. Peptides. Tiny vials, enormous arms. Nobody buys only peptides, they buy peptides AND protein. Is like wine and cheese. Old rail yard.
   Steroids: {fileID: 11400000, guid: a11cdae037c94d3ba2840fc9595da75f, type: 2}
   Syringes: {fileID: 11400000, guid: 186702e2c327489fbb8288aee4308568, type: 2}
   Lab: {fileID: 11400000, guid: f517e98865f147cea54b22a6479d8a53, type: 2}
+  BookPosition: {x: 5.5, y: 0, z: 113.5}
+  ChemistPosition: {x: 71, y: 0, z: 47}
+  ChemistYaw: 200
+  WheyPerBatch: 1
+  SyringesPerBatch: 2
+  DosesPerBatch: 3
+  CookHeat: 6
+  BookText: 'MIGHTY MEN OF THE OLD DAYS (1987, water-damaged)
+
+
+    "Before the Wellness Acts, a strongman named Big Sven pulled a city bus up Maple Hill with his teeth, then went back down for the bus driver. Gyms stood on every corner. Grandmothers deadlifted their grandsons for fun. Arms were the size of hams, and hams were legal.
+
+
+    The secret of the champions? Discipline, eggs, and something they called THE JUICE: steroids, cooked up in back rooms by men in lab coats. It made the strong stronger and the big enormous. Then the Ministry banned it, then banned the word, then banned the shelf it was written on."
+
+
+    Someone has underlined "steroids" three times. Big Ron would know about this.'
+  RonSteroidsText: 'Steroids? Kid, where did you dig that up. Back in the day the big lads had the juice: made-up hormones that made your muscles think they were being paid overtime. Made you huge. Made your heart work like a Ministry clerk on deadline. Banned twice, then the ban got banned. A smart guy like you could probably cook it. You need a proper lab table and clean syringes. There''s a fella behind the old rail yard, past Dmitri''s truck. Calls himself the Professor. Sells both. Tell him Ron sent you. Don''t touch his hair.'
+  ChemistName: The Professor
+  ChemistLockedLine: '"I''m a retired botanist. I sell... ferns. Who sent you? Nobody? Then ferns."'
+  ChemistGreetings:
+  - '"Ron sent you. Of course he did. Lab tables, syringes, no receipts. Mind the beakers, they''re older than you."'
+  - '"Science! Forbidden science! Also, cash only."'
+  ChemistThanksLine: '"Pleasure. If anything explodes, you never met me. If it works, tell everyone."'
   DustSpillGrams: 15
   DustHours: 4
   DustSuspicionMultiplier: 2.5
