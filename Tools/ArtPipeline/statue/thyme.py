@@ -111,10 +111,10 @@ H=lambda f:(lambda x,y,z:f(x-HC[0],y-HC[1],z-HC[2]));
 def head(f): return turned(H(f),HR,HC-np.array((0,14,0)))
 face0=loft([(-23,3.6,3.8,7.6),(-20.5,6.4,6.4,6.0),(-17,8.0,8.6,4.4),(-13,9.4,10.4,2.6),(-8,11.2,11.4,1),(-4,12.4,12.2,.4),(1,13.1,13,0),(7,13,13.4,0),(13,12.6,13,0),(18,9.6,10,0)],2.15,3)
 def face(x,y,z):
-    a=np.abs(x); f=face0(x,y,z)
-    f=f-1.9*np.exp(-((a-7.6)**2+(y+3.8)**2)/16)*(z>0)          # cheekbones
-    f=f+1.2*np.exp(-((a-8.4)**2+(y+11.5)**2)/16)*(z>0)         # hollow cheeks
-    f=f+1.8*np.exp(-((a-5.4)**2/13+(y-.9)**2/7))*(z>0)         # eye sockets
+    a=np.abs(x); f=face0(x,y,z); t=np.clip(z/6,0,1); t=t*t*(3-2*t)   # t fades in from the ears: a hard edge there tears the jaw
+    f=f-1.9*np.exp(-((a-7.6)**2+(y+3.8)**2)/16)*t          # cheekbones
+    f=f+1.2*np.exp(-((a-8.4)**2+(y+11.5)**2)/16)*t         # hollow cheeks
+    f=f+1.8*np.exp(-((a-5.4)**2/13+(y-.9)**2/7))*t         # eye sockets
     return f
 parts=[face,oval((0,-21,11.0),(4.4,2.9,3.2)),
   curve([(0,4.6,12.2,1.7),(0,0,14.6,1.9),(0,-3.6,17.2,2.3),(0,-5.3,18.2,2.5)]),oval((-2.2,-5.6,15.6),(1.7,1.5,2.0)),oval((2.2,-5.6,15.6),(1.7,1.5,2.0))]
@@ -150,7 +150,7 @@ top=oval((0,41.6,0),(13.4,1.6,13.2))
 hatf=union(.9,brim,crown); hatf=cut(hatf,top,.5)
 G['hat']=(head(hatf),(-25,190,-24),(25,234,30),.45,4200,'dark')
 stem=curve([(10.5,17.5,10.4,.55),(13.6,26,10.2,.5),(15.2,37,9.6,.4)])
-G['hatband']=(head(union(.3,loft([(16.8,14.5,14.6,0),(21.2,14.3,14.3,0)],2,.5),stem,cut(box((0,19,14.6),(3.2,2.7,.9),.5),box((0,19,14.6),(1.9,1.4,3),.3),.2))),(-20,194,-19),(22,228,24),.34,2200,'gold')
+G['hatband']=(head(union(.3,both(loft([(14.5,14.5,14.6,0),(21.2,14.3,14.3,0)],2,.5),lambda x,y,z:15.8+.0135*x*x-.004*z*z-y,.2),stem,cut(box((0,19,14.6),(3.2,2.7,.9),.5),box((0,19,14.6),(1.9,1.4,3),.3),.2))),(-20,194,-19),(22,228,24),.34,2200,'gold')
 def leaf(c,l,w,R):
     f=oval(c,(w,l,.85),R)
     def g(x,y,z):
@@ -209,5 +209,5 @@ G['sprig']=(sprig(gl),(20,160,-10),(62,252,34),.42,5000,'patina')
 gdir=ar if ar[1]>0 else -ar; gdir=S.norm(gdir*.5+np.array((-.12,1,.05))); ring=gr+gdir*24.5
 side_=S.norm(np.cross(gdir,(0,0,1.))); nrm=np.cross(side_,gdir); GR=np.stack([side_,gdir,nrm],1)
 rim=turned(torus(ring,9.4,1.05),GR,ring)
-G['glass_rim']=(union(.5,rim,limb([(*(gr+gdir*8.5),1.9),(*(gr+gdir*10),1.5),(*(gr+gdir*14.6),1.2)]),oval(gr-gdir*9.6,(2.1,2.1,2.1))),(-52,120,8),(-2,196,52),.36,3000,'gold')
+G['glass_rim']=(union(.5,rim,limb([(*(gr+gdir*8.5),2.3),(*(gr+gdir*10),1.6),(*(gr+gdir*14.6),1.2)]),oval(gr-gdir*9.6,(2.1,2.1,2.1))),(-52,120,8),(-2,196,52),.36,3000,'gold')
 G['glass_grip']=(limb([(*(gr-gdir*9),1.6),(*(gr+gdir*9),1.8)]),(-52,120,8),(-2,172,52),.36,700,'dark')

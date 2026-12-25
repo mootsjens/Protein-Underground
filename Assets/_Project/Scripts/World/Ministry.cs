@@ -14,7 +14,7 @@ namespace ProteinUnderground.World
         public Material lettering;
 
         const int Pale = 0xe9e2cc, Stone = 0xcfc5a9, Pine = 0x1f4f3f, Moss = 0x2f6a4b, Gold = 0xf0b23e, Ink = 0x222b30, Cream = 0xfff1c7;
-        const int Red = 0xc8392b, Glass = 0xffdf8f, Lawn = 0x7da24c, Leaf = 0x4e8a42, Iron = 0x35434b, Wood = 0x7d4a2e, Bronze = 0xb98237;
+        const int Red = 0xc8392b, Glass = 0xffdf8f, Lawn = 0x7da24c, Leaf = 0x4e8a42, Iron = 0x35434b, Wood = 0x7d4a2e;
         static readonly int[] Sides = { -1, 1 };
 
         public const float West = -94f, East = -28f, South = 68f, North = 148.5f;
@@ -367,8 +367,9 @@ namespace ProteinUnderground.World
             m.Batch("Statue plinth");
             Sign("HE WATCHES\nWHAT YOU EAT", StatuePoint + new Vector3(1.8f, 1.45f, 0f), -90f, .042f, Gold, Pine, Gold);
 
-            // An inspection glass in one hand and a sprig of thyme in the other: bronze, dark bronze, gold and green.
-            Cast("ThymeStatue", StatuePoint + Vector3.up * 2.67f, 90f, (Bronze, .85f), (0x7A4A22, .85f), (Gold, .85f), (0x3F8A4A, .4f));
+            // An inspection glass in one hand and a sprig of thyme in the other: bronze like the crew's statue, dark bronze, gold, and
+            // green enamel. The gold is pale here: any darker and the sash disappears into the coat.
+            Cast("ThymeStatue", StatuePoint + Vector3.up * 2.67f, 90f, (0xC77C3A, .85f), (0x623A20, .85f), (0xFFD46C, .85f), (0x4A965A, .45f));
         }
 
         void Yard()

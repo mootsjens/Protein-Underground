@@ -83,6 +83,9 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ![On Willow Green at night](images/late-statue-night.png)
 ![Behind the fountain in Maple Square](images/late-statue-maple.png)
 ![Outside the Ministry, in front of the Minister's own statue](images/late-statue-ministry.png)
+![Minister Thyme's own statue, sculpted anew](images/late-thyme.png)
+![Up close: the inspection glass, the moustache and the sprig](images/late-thyme-close.png)
+![At night](images/late-thyme-night.png)
 ![The Maple Heights fountain, with strawberry shake](images/late-fountain.png)
 ![Up close](images/late-fountain-close.png)
 ![At night](images/late-fountain-night.png)
@@ -103,11 +106,15 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 **The statue has a new body, and it can move.** It's one smooth sculpture now instead of loose shapes. Once you own it, its row in the catalogue has a **MOVE IT** button. That's free, as often as you like, and anybody in the crew can press it. It goes round three spots: **Willow Green**, **Maple Square** (behind the fountain, looking down Main Street) and **outside the Ministry** (in front of the Minister's own statue). Everybody gets a message, and the spot is saved. It won't land on top of you: if you're standing there, it waits until you step aside.
 
+**Minister Thyme has a proper statue too.** The tubes outside the Ministry are gone. He's one smooth casting now, more than 7 metres tall without the plinth, in a bronze tailcoat with dark trousers, a gold sash, an inspection glass in one hand and a sprig of thyme in the other. He still watches what you eat.
+
+**Three signs were wrong.** "FREE BOOKS (APPROVED)" on the little library in Maple Heights, the Professor's "FERNS" and the lab table's "DEFINITELY NOT A LAB" showed through walls, and you could only read them from behind. Now they're on the front, the right way round, and nothing shines through.
+
 **The shake is a real liquid now.** It rolls over the rim in one thick sheet, tears into strands and melts together in the basin, with slow ripples, bubbles and foam. It even sounds thicker than water.
 
 **The white flashes are gone.** Whenever somebody gaped in surprise, their hidden teeth were still being drawn with no width at all, and the glow effect turned that into a white ball. People gape at the statue, so you saw it most there.
 
-**Please try:** buy the statue with a friend in the game and stand next to it for a minute. Walk around it and tell me if any part still looks strange. Then let your friend move it to the Ministry, and look at the Ministry's screens. Then buy the shake fountain, stand by the basin and tell me if it looks like something you'd drink.
+**Please try:** buy the statue with a friend in the game and stand next to it for a minute. Walk around it and tell me if any part still looks strange. Then let your friend move it to the Ministry, and look at the Ministry's screens. Then buy the shake fountain, stand by the basin and tell me if it looks like something you'd drink. And walk all the way round Minister Thyme's statue, by day and by night: does anything on it still look strange?
 
 ## New: picture settings, and fewer hiccups
 

@@ -21,3 +21,5 @@ Makes `Assets/_Project/Resources/ThymeStatue.obj`, about 61,000 triangles, in th
 - `thyme_export.py`: evens out the surface, thins it and writes the OBJ in metres. It takes about two minutes, and also needs `scikit-image`.
 
     MPFB=<the same folder> python thyme_export.py
+
+The small `.mtl` has to come along, as for the crew's statue. Three spots were first smoothed in the finished OBJ itself, with the same formulas `thyme.py` has now: the jaw below the ears, the hat band under the brim and the gold collar on the inspection glass. A new run gives the same shape, but not the same points.

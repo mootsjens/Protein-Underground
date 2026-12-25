@@ -29,12 +29,13 @@ for nm,(Q,fs,_,_) in (('hand_l',PL),('hand_r',PR)):
     from scipy.spatial import cKDTree
     nr=hn[cKDTree(hv).query(v)[1]]; c=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); print(nm,len(t),'outwards',((c*nr[t].sum(1)).sum(1)>0).mean(),((v-v.mean(0))*nr).sum(1).mean()); out['bronze'].append((v,nr,t)); total+=len(t)
 print('triangles',total)
-L=["# Minister Thyme's statue. Made by Tools/ArtPipeline/statue. Hands: MakeHuman (CC0 1.0)."]; b=1
+L=["# Minister Thyme's statue. Made by Tools/ArtPipeline/statue. Hands: MakeHuman (CC0 1.0).",'mtllib ThymeStatue.mtl']; b=1
 for m in ORDER:
     L.append('usemtl '+m)
     for v,n,t in out[m]:
         L+=['v %.4f %.4f %.4f'%tuple(p) for p in v*SCALE]; L+=['vn %.3f %.3f %.3f'%tuple(p) for p in n]; L+=['f '+' '.join(f'{i+b}//{i+b}' for i in q) for q in t]; b+=len(v)
 open('ThymeStatue.obj','w').write('\n'.join(L)+'\n')
+open('ThymeStatue.mtl','w').write('# Only the names count: without this file Unity makes one submesh of the four. The game has its own materials (Ministry.cs).\n'+''.join(f'newmtl {m}\n' for m in ORDER))
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.wm.obj_import(filepath='ThymeStatue.obj')
 C={'bronze':(.50,.25,.07),'dark':(.22,.10,.04),'gold':(.85,.50,.08),'patina':(.12,.36,.14)}
 for o in bpy.context.scene.objects:
