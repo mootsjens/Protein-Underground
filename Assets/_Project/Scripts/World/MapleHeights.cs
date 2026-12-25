@@ -1,5 +1,6 @@
 using ProteinUnderground.Progress;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.AI;
 
 namespace ProteinUnderground.World
@@ -10,7 +11,7 @@ namespace ProteinUnderground.World
         public Material lettering;
         const int Pine = 0x235050, Sage = 0x509282, Ivory = 0xFFF1C7, Gold = 0xFFB536;
         const int Brick = 0xB5533B, Clay = 0xDB6947, Stone = 0xAD9983, Wood = 0x915437;
-        const int Iron = 0x354453, Leaf = 0x66934D, Moss = 0x376848, Water = 0x52BABA, Shake = 0xF29BB2, Foam = 0xFFEDE6;
+        const int Iron = 0x354453, Leaf = 0x66934D, Moss = 0x376848, Water = 0x52BABA;
         static readonly int[] Sides = { -1, 1 };
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
         protected override bool HidesPeople => true;
@@ -19,6 +20,8 @@ namespace ProteinUnderground.World
         NavMeshObstacle obstacle;
         TextMesh status;
         Transform water, shake;
+        Material shakePaint;
+        DayNightLighting sky;
         float raise;
         bool wasOpen;
         public void Rebuild() => RebuildModel();
@@ -29,12 +32,9 @@ namespace ProteinUnderground.World
             Street();
             Plaza();
             m.Batch("Main Street and Maple Square");
-            Pour(Water);
+            Pour();
             water=m.Batch("Fountain water");
-            Pour(Shake);
-            Straws();
-            shake=m.Batch("Fountain shake");
-            shake.gameObject.SetActive(false);
+            Shake();
             Garden();
             m.Batch("Maples and park furniture");
             Entrance();
@@ -54,6 +54,7 @@ namespace ProteinUnderground.World
                 shake.gameObject.SetActive(served);
                 water.gameObject.SetActive(!served);
             }
+            if (served && shakePaint && (sky || (sky = FindAnyObjectByType<DayNightLighting>()))) ShakeFountain.Rain(shakePaint, sky.Conditions.Rain);
             bool open = ProgressDirector.MapleHeightsOpen;
             if (open != wasOpen) SetOpen(open);
             if (raise == (open ? 1 : 0)) return;
@@ -193,37 +194,39 @@ namespace ProteinUnderground.World
             m.Space(Vector3.zero);
         }
 
-        /// <summary>What's in the fountain: water, or strawberry shake once the crew has bought it.</summary>
-        void Pour(int colour)
+        void Pour()
         {
             m.Space(new(0,0,58));
-            m.Oval(new(0,.63f,0),new(2.41f,.07f,2.41f),colour,32);
+            m.Oval(new(0,.63f,0),new(2.41f,.07f,2.41f),Water,32);
             for(int i=0;i<8;i++)
             {
                 var r=Quaternion.Euler(0,i*45,0);
-                m.Tube(colour,colour==Shake?.085f:.056f,r*new Vector3(0,1.88f,1),r*new Vector3(0,1.89f,1.37f),
+                m.Tube(Water,.056f,r*new Vector3(0,1.88f,1),r*new Vector3(0,1.89f,1.37f),
                     r*new Vector3(0,1.6f,1.61f),r*new Vector3(0,.65f,1.85f));
             }
         }
 
-        // Foam where the jets land, a scoop of something on top and three very long straws.
-        void Straws()
+        /// <summary>What's in the fountain instead of water once the crew has bought it.</summary>
+        void Shake()
         {
-            for(int i=0;i<16;i++)
+            shakePaint = ShakeFountain.Paint();
+            if (shakePaint) Keep(shakePaint);
+            shake = Part("Fountain shake", model, false, ShadowCastingMode.Off);
+            shake.localPosition = new Vector3(0, 0, 58);
+            // Its shadow falls from a much coarser copy: it's drawn again for every shadow map, and nobody can tell.
+            Part("Shadow", shake, true, ShadowCastingMode.ShadowsOnly);
+            shake.gameObject.SetActive(false);
+
+            Transform Part(string name, Transform parent, bool rough, ShadowCastingMode shadow)
             {
-                var p=Quaternion.Euler(0,i*22.5f+9*(i%3),0)*new Vector3(0,.69f,1.35f+.27f*(i*5%4));
-                m.Oval(p,new(.17f+.05f*(i%3),.045f,.15f+.04f*(i%2)),Foam,10);
-            }
-            m.Oval(new(0,2.05f,0),new(.52f,.42f,.52f),Shake,16);
-            m.Oval(new(0,2.4f,0),new(.3f,.22f,.3f),Foam,12);
-            m.Oval(new(.03f,2.65f,0),Vector3.one*.11f,0xC8283C,10);
-            foreach(float yaw in new[]{25f,150f,265f})
-            {
-                var r=Quaternion.Euler(0,yaw,0);
-                Vector3 foot=r*new Vector3(0,.55f,1.75f), bend=r*new Vector3(0,2.25f,2.05f), tip=r*new Vector3(0,2.5f,2.6f);
-                for(int i=0;i<8;i++)
-                    m.Tube(i%2==0?0xD8344A:Ivory,.062f,Vector3.Lerp(foot,bend,i/8f),Vector3.Lerp(foot,bend,(i+1)/8f));
-                m.Tube(0xD8344A,.062f,bend,tip);
+                var part = new GameObject(name) { hideFlags = HideFlags.DontSave };
+                part.transform.SetParent(parent, false);
+                part.AddComponent<MeshFilter>().sharedMesh = Keep(ShakeFountain.Build(rough));
+                var renderer = part.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = shakePaint;
+                renderer.shadowCastingMode = shadow;
+                renderer.enabled = shakePaint;
+                return part.transform;
             }
         }
 

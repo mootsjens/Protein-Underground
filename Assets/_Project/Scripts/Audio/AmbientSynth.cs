@@ -11,6 +11,8 @@ namespace ProteinUnderground.Audio
         const float Tau = 2 * MathF.PI;
         public volatile float Day, Green, Yard, Water, Pan, Shelter;
         public volatile float Rain, Wind, Thunder;
+        /// <summary>How thick the fountain is: 0 for water, 1 for milkshake.</summary>
+        public volatile float Thick;
         float rain, windLevel, thunder, rumble, bass;
         float day, green, yard, water, pan, shelter;
         readonly Random random;
@@ -22,7 +24,7 @@ namespace ProteinUnderground.Audio
         int notes;
         float cricketTime, cricketPitch, cricketPhase, cricketPan;
         int pulses;
-        float dropTime, dropPhase, dropPitch, dropGain;
+        float dropTime, dropPhase, dropPitch, dropGain, thick;
         Channel left, right;
 
         public AmbientSynth(int seed)
@@ -62,6 +64,7 @@ namespace ProteinUnderground.Audio
             yard += (Yard-yard)*.003f;
             water += (Water-water)*.004f;
             pan += (Pan-pan)*.024f;
+            thick += (Thick-thick)*.004f;
             shelter += (Shelter-shelter)*.006f;
             gustTime -= 64*Step;
             if (gustTime <= 0)
@@ -130,11 +133,11 @@ namespace ProteinUnderground.Audio
                 * (1-day)*(.005f+.007f*green);
         }
 
-        // Tiny bubbles ring briefly at different pitches under the continuous splash.
+        // Tiny bubbles ring briefly at different pitches under the continuous splash. In milkshake they are big, slow and low.
         float Fountain()
         {
             if (water < .001f) return 0;
-            dropTime += Step;
+            dropTime += Step*(1-.72f*thick);
             if (dropTime > .042f || dropPitch == 0)
             {
                 dropPitch = Range(480,1900);
@@ -144,7 +147,7 @@ namespace ProteinUnderground.Audio
             }
             if (dropTime < 0) return 0;
             float decay = 1-dropTime/.042f;
-            return water*dropGain*decay*decay*Tone(ref dropPhase,dropPitch*(1+dropTime*4));
+            return water*dropGain*decay*decay*(1+.6f*thick)*Tone(ref dropPhase,dropPitch*(1-.8f*thick)*(1+dropTime*(4+14*thick)));
         }
 
         struct Channel
@@ -202,7 +205,7 @@ namespace ProteinUnderground.Audio
                 float roll = bass*thunder*.69f*(1-.45f*shelter);
                 float rustle = (.009f+green*.043f)*breeze*(.44f+flutter);
                 float outside = 1-.85f*shelter;
-                float wash = water*(.023f+.011f*flutter);
+                float wash = water*(.023f+.011f*flutter)*(1-.7f*thick);
                 float l = left.Render(Noise(),Noise(),wind,rustle,.22f*pass*(1-position),wash*(1-pan),shelter);
                 float r = right.Render(Noise(),Noise(),wind,rustle,.22f*pass*(1+position),wash*(1+pan),shelter);
                 stereo[i] = left.Shower(Noise(),rain,shelter) + roll + outside*(l + bubbles*(1-pan) + bird*(1-birdPan) + insects*(1-cricketPan)) + (machinery+distant*(1-position))*(1-.65f*shelter);

@@ -84,6 +84,10 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 ![Behind the fountain in Maple Square](images/late-statue-maple.png)
 ![Outside the Ministry, in front of the Minister's own statue](images/late-statue-ministry.png)
 ![The Maple Heights fountain, with strawberry shake](images/late-fountain.png)
+![Up close](images/late-fountain-close.png)
+![At night](images/late-fountain-night.png)
+
+[Watch it pour (5 seconds)](images/late-fountain.mp4)
 
 **Bigger sales make a bigger name.** An order still earns 4 to 12 reputation for being there, on time, neatly packed and with a happy customer. On top of that comes 1 for every full $20 they pay, up to 8, and from **Kingpin** on twice that. Street sales get up to 3 extra. A crate from the Evidence Room, the boat or the Minister's freezer is worth 10, once, when it first gets home. Every rank starts at the same number as before, so your save keeps its rank. Liberator should now take about 5 days from Kingpin instead of 9.
 
@@ -95,11 +99,15 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 | **A friend at the Ministry** | $4,500, cash only | Kingpin | raid warnings last twice as long, and deals warm up the district 25% less |
 | **Radio Gains** | $6,000, cash only | Kingpin | about 25% more orders, and 1 resistance at the end of every day |
 | **The crew's statue** | $8,000 | Liberator | a bodybuilder in polished bronze, on Willow Green to begin with, with your brand on it (name one on Flexlist first). People stop to look, clap, flex back or complain |
-| **The shake fountain** | $12,000 | Liberator | the Maple Heights fountain runs with strawberry shake, and people are 10% less loyal to the regime |
+| **The shake fountain** | $12,000 | Liberator | the Maple Heights fountain runs with thick strawberry shake, with whipped cream, a cherry and three giant straws, and people are 10% less loyal to the regime |
 
 **The statue has a new body, and it can move.** It's one smooth sculpture now instead of loose shapes. Once you own it, its row in the catalogue has a **MOVE IT** button. That's free, as often as you like, and anybody in the crew can press it. It goes round three spots: **Willow Green**, **Maple Square** (behind the fountain, looking down Main Street) and **outside the Ministry** (in front of the Minister's own statue). Everybody gets a message, and the spot is saved. It won't land on top of you: if you're standing there, it waits until you step aside.
 
-**Please try:** buy the statue with a friend in the game and stand next to it for a minute. Walk around it and tell me if any part still looks strange. Then let your friend move it to the Ministry, and look at the Ministry's screens.
+**The shake is a real liquid now.** It rolls over the rim in one thick sheet, tears into strands and melts together in the basin, with slow ripples, bubbles and foam. It even sounds thicker than water.
+
+**The white flashes are gone.** Whenever somebody gaped in surprise, their hidden teeth were still being drawn with no width at all, and the glow effect turned that into a white ball. People gape at the statue, so you saw it most there.
+
+**Please try:** buy the statue with a friend in the game and stand next to it for a minute. Walk around it and tell me if any part still looks strange. Then let your friend move it to the Ministry, and look at the Ministry's screens. Then buy the shake fountain, stand by the basin and tell me if it looks like something you'd drink.
 
 ## New: picture settings, and fewer hiccups
 

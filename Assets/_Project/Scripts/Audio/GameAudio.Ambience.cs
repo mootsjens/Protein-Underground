@@ -85,8 +85,9 @@ namespace ProteinUnderground.Audio
             synth.Day = day;
             synth.Green = Mathf.Max(park, Mathf.Max(farm,gardens*.65f));
             synth.Yard = Near(72,34,10,34);
-            synth.Water = Near(0,117.6f,2,17);
-            var fountain = new Vector3(0,0,117.6f)-p;
+            synth.Water = Near(0,122,2,17);
+            synth.Thick = Progress.ProgressDirector.Has(Progress.UpgradeEffect.ShakeFountain) ? 1 : 0;
+            var fountain = new Vector3(0,0,122)-p;
             synth.Pan = .68f*Vector3.Dot(right,fountain)/Mathf.Max(2,fountain.magnitude);
             synth.Shelter = covered ? 1 : 0;
         }
