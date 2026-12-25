@@ -7,7 +7,7 @@ This is an early greybox build: there's no art yet, just blocks, signs and place
 1. Unzip `ProteinUnderground-0.1.34-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
 2. Run `ProteinUnderground.exe`. It fills the screen. You can switch to a window under **Picture** in the pause menu (Esc).
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
-4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
+4. You need Windows 10 or 11 (64-bit). Playing with friends needs an internet connection on every PC. Playing alone doesn't.
 
 The version shows at the bottom of the main menu, for example `v0.1.34-greybox (abc1234)`. Please include it in your feedback.
 
@@ -65,6 +65,16 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 ## Sound
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+
+## New: play alone without internet
+
+![An offline game says so where the join code would be](images/late-offline.png)
+
+- **New Game** and **Continue** still open a game friends can join. When the online services refuse, or don't answer within about 8 seconds, the game starts anyway, on your PC only. The corner then says **OFFLINE** instead of a join code.
+- It's the same save. Play a day offline, continue online the next, and go back: your money, backpack and spot come along. Friends can only join a game that started online, so leave and press **Continue** when your internet is back.
+- Joining a friend still needs internet, and the menu now says so.
+
+**Please try:** pull the network cable or switch Wi-Fi off, press **Continue**, sell something and leave. Then switch it back on and continue.
 
 ## New: picture settings, and fewer hiccups
 

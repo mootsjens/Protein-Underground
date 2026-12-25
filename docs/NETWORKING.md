@@ -21,6 +21,8 @@ If the game later adds competitive play, physics contact between players that mu
 4. Persistent or late-join data is synced state; one-shot effects are RPCs.
 5. Every feature is tested with 2 players using Multiplayer Play Mode before it is considered done.
 6. Solo play is a host with no clients, using the same code path.
+7. The Multiplayer Services handler starts and stops the `NetworkManager`; nothing else calls `StartHost`. The one exception is
+   `SessionService.StartOffline`: when the online services refuse or are too slow there is no session, so no handler owns it.
 
 Exception: player movement is owner-authoritative (trusted co-op); every gameplay value stays host-decided.
 
@@ -111,7 +113,7 @@ the activity and each player's muscle; version 1 saves still load.
 
 ## How to test co-op
 
-The project must be linked to Unity Cloud (Edit > Project Settings > Services) so the game can sign in and host through Relay. Until it is, pressing Host shows "online services are not set up".
+The project must be linked to Unity Cloud (Edit > Project Settings > Services) so the game can sign in and host through Relay. Until it is, games start offline (below) and joining fails.
 
 **On one PC (Multiplayer Play Mode):**
 
@@ -127,6 +129,18 @@ The project must be linked to Unity Cloud (Edit > Project Settings > Services) s
 3. The other player types the code and presses **Join**. Relay connects them across home networks; no port forwarding is needed.
 
 Up to 4 players fit in one game. Esc opens the menu with Resume and Leave Game.
+
+## Playing offline
+
+`SessionService.HostAsync` races the online services against `HostRules.PatienceSeconds` (8). If they refuse or are too slow, it
+cancels the attempt and hosts with `UnityTransport` on 127.0.0.1, on a free port, without Relay or a session (`IsOffline`).
+
+- A cancelled attempt never reaches the `NetworkManager`, and the services delete the session if it was made anyway. A sign-in that
+  is still going is left alone, and the next attempt waits for the same one.
+- If the world had already started over Relay when things broke down, it gets `StartedExtraSeconds` more. After that the network
+  stops, the scene loads again and hosts offline there with the same save.
+- Players are matched to the save by name, not by online identity, so a save goes back and forth between offline and online.
+- Development builds can pretend: `-services fail` (no internet), `-services hang` (no answer), `-patience 2` (seconds to wait).
 
 ## Sound, juice and the playtest log (milestone 9)
 
