@@ -1070,6 +1070,7 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 - **New settings:** sprint and crouch by pressing once instead of holding, inverted looking up and down, stick speed, and silence while you're in another window.
 - **The pause menu** shows the day, your money, who is in the crew and a button that copies the join code. The town keeps going while it's open, and it now says so.
 - **Leaving asks first,** and tells you whether the game gets saved. You can also quit straight to the desktop.
+- **Saving:** if Windows holds the save file for a moment, the game now tries again. If it still can't save, a message says so and it keeps trying. When you leave or close the window, it asks before you lose anything.
 - Fixed: the phone could open over the pause menu, and putting it away let you walk around behind the menu.
 
 ![The key settings](images/settings-keys.png)

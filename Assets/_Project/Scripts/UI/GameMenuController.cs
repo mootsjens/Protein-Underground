@@ -128,6 +128,7 @@ namespace ProteinUnderground.UI
         void OnDisable()
         {
             PanelState.Paused = false;
+            Days.DayDirector.QuitUnsaved -= OnQuitUnsaved;
             CloseCreator();
             m_Intro?.Dispose();
             m_Intro = null;
@@ -355,12 +356,14 @@ namespace ProteinUnderground.UI
         {
             m_Paused = paused;
             PanelState.Paused = paused;
-            m_Leaving = false;
+            m_Leaving = m_Unsaved = false;
             if (paused)
                 NextSlogan();
-            FirstPersonController.InputBlocked = paused;
+            // Closing the window can bring this menu up over an open panel, which then still needs the mouse afterwards.
+            var free = paused || PanelState.IsOpen;
+            FirstPersonController.InputBlocked = free;
             if (FirstPersonController.Local != null)
-                FirstPersonController.SetCursorLocked(!paused);
+                FirstPersonController.SetCursorLocked(!free);
             else
                 FirstPersonController.SetCursorLocked(false);
         }

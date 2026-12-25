@@ -17,8 +17,9 @@ namespace ProteinUnderground.UI
 
         VisualElement m_PausePanel, m_LeavePanel, m_CrewList;
         Label m_PauseDay, m_PauseMoney, m_PauseSlogan, m_LeaveTitle, m_LeaveText;
-        Button m_CopyButton, m_StayButton, m_GoButton;
-        bool m_Leaving, m_ToDesktop;
+        Button m_CopyButton, m_StayButton, m_GoButton, m_KeepButton;
+        /// <summary>m_Unsaved: they wanted to leave, but the game couldn't be saved.</summary>
+        bool m_Leaving, m_ToDesktop, m_Unsaved;
         float m_NextCrew;
         int m_Slogan;
 
@@ -40,8 +41,17 @@ namespace ProteinUnderground.UI
             root.Q<Button>("pauseControlsButton").clicked += ShowControls;
             root.Q<Button>("pauseQuitButton").clicked += () => AskToLeave(true);
             m_LeaveButton.clicked += () => AskToLeave(false);
-            m_StayButton.clicked += Stay;
-            m_GoButton.clicked += Go;
+            m_KeepButton = root.Q<Button>("leaveKeepButton");
+            m_StayButton.clicked += () =>
+            {
+                if (m_Unsaved)
+                    Go(false); // it says TRY AGAIN now
+                else
+                    Stay();
+            };
+            m_GoButton.clicked += () => Go(m_Unsaved);
+            m_KeepButton.clicked += Stay;
+            Days.DayDirector.QuitUnsaved += OnQuitUnsaved;
             m_CopyButton.clicked += CopyCode;
             m_Slogan = Random.Range(0, MenuRules.Slogans.Length);
         }
@@ -62,7 +72,7 @@ namespace ProteinUnderground.UI
             if (m_Leaving)
             {
                 // Read again every frame: a chase can start while they think about it.
-                m_LeaveText.text = LeaveText();
+                m_LeaveText.text = m_Unsaved ? UnsavedText() : LeaveText();
                 return;
             }
             RefreshSnitching(true);
@@ -125,20 +135,56 @@ namespace ProteinUnderground.UI
                 Raids.RaidDirector.IsActive, (law != null && law.IsSearched) || (me != null && me.Hunted));
         }
 
+        static string UnsavedText()
+        {
+            var last = Days.DayDirector.Instance != null ? Days.DayDirector.Instance.LastSaved : null;
+            return MenuRules.UnsavedText(last is double time ? GameClock.Format(time) : null);
+        }
+
         void AskToLeave(bool toDesktop)
         {
             m_Leaving = true;
             m_ToDesktop = toDesktop;
-            m_LeaveTitle.text = toDesktop ? "QUIT TO DESKTOP?" : "LEAVE THE GAME?";
-            m_GoButton.text = toDesktop ? "QUIT" : "LEAVE";
+            ShowLeave(false);
         }
 
-        void Stay() => m_Leaving = false;
-
-        async void Go()
+        void ShowLeave(bool unsaved)
         {
+            m_Unsaved = unsaved;
+            m_LeaveTitle.text = unsaved ? "THE GAME ISN'T SAVED" : m_ToDesktop ? "QUIT TO DESKTOP?" : "LEAVE THE GAME?";
+            m_StayButton.text = unsaved ? "TRY AGAIN" : "STAY";
+            m_GoButton.text = (m_ToDesktop ? "QUIT" : "LEAVE") + (unsaved ? " ANYWAY" : string.Empty);
+            SetVisible(m_KeepButton, unsaved);
+            if (unsaved)
+                m_StayButton.Focus(); // a second press on A must not land on LEAVE ANYWAY
+        }
+
+        /// <summary>The window was closed (Alt+F4, the cross) and the game couldn't be saved.</summary>
+        void OnQuitUnsaved()
+        {
+            m_Settings.Close();
+            if (!m_Paused)
+                SetPaused(true);
+            m_Leaving = m_ToDesktop = true;
+            ShowLeave(true);
+            Refresh();
+        }
+
+        void Stay() => m_Leaving = m_Unsaved = false;
+
+        /// <summary>Saves first, and only leaves without a save when the player says so.</summary>
+        async void Go(bool anyway)
+        {
+            var days = Days.DayDirector.Instance;
+            if (days != null && !anyway && !days.ServerSaveOnLeave())
+            {
+                ShowLeave(true);
+                return;
+            }
             if (m_ToDesktop)
             {
+                if (days != null)
+                    days.AllowUnsavedQuit();
                 Quit();
                 return;
             }

@@ -255,8 +255,8 @@ namespace ProteinUnderground.Networking
 
             Player.Rumble.Stop();
             // The host saves before the game shuts down (does nothing on a client).
-            if (Days.DayDirector.Instance != null)
-                Days.DayDirector.Instance.ServerSaveOnLeave();
+            if (Days.DayDirector.Instance != null && !Days.DayDirector.Instance.ServerSaveOnLeave())
+                reason = $"{reason} The last part of the game couldn't be saved.".TrimStart();
             var session = Session;
             Detach();
             SetPhase(SessionPhase.Busy, "Leaving...");

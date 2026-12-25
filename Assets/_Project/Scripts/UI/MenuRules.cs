@@ -28,5 +28,10 @@ namespace ProteinUnderground.UI
                 text += friends == 1 ? "\nIt also ends the game for your friend." : $"\nIt also ends the game for your {friends} friends.";
             return text;
         }
+
+        /// <summary>What you lose by leaving when the game can't be saved. <paramref name="lastSaved"/>: null when it never was.</summary>
+        public static string UnsavedText(string lastSaved) =>
+            "The save file can't be written. A virus scanner or cloud backup may be holding it, or the disk is full."
+            + (lastSaved != null ? $"\nIf you leave now, you lose everything since {lastSaved}." : "\nIf you leave now, you lose this whole game.");
     }
 }

@@ -179,6 +179,13 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void UnsavedText_SaysWhatYouLose()
+        {
+            StringAssert.Contains("since Day 2  14:00", MenuRules.UnsavedText("Day 2  14:00"));
+            StringAssert.Contains("this whole game", MenuRules.UnsavedText(null));
+        }
+
+        [Test]
         public void LeaveText_WarnsWhenYouAreChased_ExceptWhenTheOldSaveComesBack()
         {
             StringAssert.Contains("getting caught", MenuRules.LeaveText(true, 0, false, true));

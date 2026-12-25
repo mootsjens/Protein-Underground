@@ -353,6 +353,22 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void Write_WaitsForAFileThatIsHeldForAMoment()
+        {
+            SaveFile.Write(new SaveData { Cash = 100 }, m_Path);
+            var held = File.Open(m_Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var letGo = System.Threading.Tasks.Task.Run(async () =>
+            {
+                await System.Threading.Tasks.Task.Delay(150);
+                held.Dispose();
+            });
+            SaveFile.Write(new SaveData { Cash = 250 }, m_Path, 5000);
+            letGo.Wait();
+            Assert.AreEqual(250, SaveFile.Read(m_Path).Cash);
+            Assert.IsEmpty(Directory.GetFiles(m_Directory, "*.tmp"));
+        }
+
+        [Test]
         public void Write_LockedPrimaryKeepsOldSaveAndAllowsRetry()
         {
             SaveFile.Write(new SaveData { Cash = 50 }, m_Path);

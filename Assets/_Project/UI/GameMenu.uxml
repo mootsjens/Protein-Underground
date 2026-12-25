@@ -80,6 +80,7 @@
                     <ui:Button name="leaveStayButton" text="STAY" class="game-button menu-half-button" />
                     <ui:Button name="leaveGoButton" text="LEAVE" class="game-button game-button--danger menu-half-button menu-half-button--right" />
                 </ui:VisualElement>
+                <ui:Button name="leaveKeepButton" text="KEEP PLAYING" class="game-button game-button--secondary menu-small-button hidden" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="settings" class="menu-backdrop settings-backdrop hidden">

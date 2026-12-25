@@ -39,8 +39,8 @@ namespace ProteinUnderground.UI
                 return;
             s_Owner = null;
             s_ClosedFrame = Time.frameCount;
-            FirstPersonController.InputBlocked = false;
-            if (FirstPersonController.Local != null)
+            FirstPersonController.InputBlocked = Paused;
+            if (FirstPersonController.Local != null && !Paused)
                 FirstPersonController.SetCursorLocked(true);
         }
 
