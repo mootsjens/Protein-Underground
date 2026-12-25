@@ -5,7 +5,7 @@ This is an early greybox build: there's no art yet, just blocks, signs and place
 ## Install and run
 
 1. Unzip `ProteinUnderground-0.1.34-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
-2. Run `ProteinUnderground.exe`. It opens in a 1280×720 window that you can resize.
+2. Run `ProteinUnderground.exe`. It fills the screen. You can switch to a window under **Picture** in the pause menu (Esc).
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit) and an internet connection. Even a solo game signs in to Unity's online services so it can host.
 
@@ -29,11 +29,11 @@ To check that a new game really starts from nothing: choose **Leave**, then star
 **Two copies on one PC (for testing):** each copy needs its own sign-in profile, or the second one can't join the first. Start them from a command prompt in the game folder:
 
 ```
-ProteinUnderground.exe -name Host -host
-ProteinUnderground.exe -name Guest -profile guest -join ABC123
+ProteinUnderground.exe -name Host -host -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+ProteinUnderground.exe -name Guest -profile guest -join ABC123 -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 ```
 
-`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
+`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. The `-screen` options keep both copies in a window, whatever the pause menu says. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
 
 ## Controls
 
@@ -65,6 +65,27 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 ## Sound
 
 The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+
+## New: picture settings, and fewer hiccups
+
+![The pause menu with the picture settings](images/video-settings.png)
+
+- The pause menu has a **Picture** part: full screen or a window, resolution, V-Sync, frame limit (60, 120, 144 or unlimited) and graphics (Low, Medium, High). Your choice stays on this PC. The first time you get full screen, V-Sync on and High. With V-Sync on, your monitor sets the pace, so the frame limit is greyed out.
+- Medium drops the soft shading in corners and the shadows of lamps, and draws sun shadows less far. Low also has hard, shorter shadows and a slightly less sharp picture.
+- Bloom, a light vignette and softer highlights, which only the main menu had, now show while you play too. Please tell us about any place that is too dark, too bright or hard to read.
+
+![Maple Square before and after](images/video-maple-square.png)
+
+![Ministry Square before and after](images/video-ministry-square.png)
+
+![The lock-up at night before and after](images/video-lockup-night.png)
+
+![The sewers before and after](images/video-sewers.png)
+
+- The game no longer hiccups at the rooster's first crow, and less when you first open the map. The map also always shows the town by day; opened first at night, it used to stay dark.
+- **Controls** opens properly again. It used to show an empty screen.
+- An officer who has just written up thrown food says so when you try it again: "Not falling for that again, citizen."
+- Big Ron's line only says "No money" when you really have none.
 
 ## Autosave
 
