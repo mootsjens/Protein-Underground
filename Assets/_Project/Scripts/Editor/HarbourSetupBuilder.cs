@@ -97,7 +97,8 @@ namespace ProteinUnderground.Editor
             harbour.Rebuild();
 
             // The bricks in the tunnel mouth carve the navmesh, and here everything has to be reached through them.
-            foreach (var obstacle in Object.FindObjectsByType<NavMeshObstacle>())
+            // They are generated (DontSave), which FindObjectsByType skips.
+            foreach (var obstacle in Resources.FindObjectsOfTypeAll<NavMeshObstacle>())
                 if (obstacle.transform.parent != null && obstacle.transform.parent.name == "Tunnel seal")
                     obstacle.enabled = false; // generated again with the scene, so this isn't saved
             Physics.SyncTransforms();
