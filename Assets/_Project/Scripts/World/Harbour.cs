@@ -396,7 +396,10 @@ namespace ProteinUnderground.World
                     Face(P(i - 1, .97f, Top(i - 1) - .3f), P(i, .97f, Top(i) - .3f), P(i, .97f, Top(i)), P(i - 1, .97f, Top(i - 1)), -outward, colour);
                 }
                 m.Tube(Wood, .1f, rail);
-                Face(P(0, .62f, -.9f), new(Along(0), -.9f, 0f), new(Along(0), Top(0), 0f), P(0, 1f, Top(0)), Vector3.left, colour);
+                // The stern follows the bulge of the sides, or you see through its corners.
+                (float share, float y)[] stern = { (.62f, -.9f), (.9f, .55f), (.92f, .75f), (1f, Top(0)) };
+                for (int i = 1; i < stern.Length; i++)
+                    Face(P(0, stern[i - 1].share, stern[i - 1].y), new(Along(0), stern[i - 1].y, 0f), new(Along(0), stern[i].y, 0f), P(0, stern[i].share, stern[i].y), Vector3.left, colour);
             }
         }
 
@@ -445,8 +448,8 @@ namespace ProteinUnderground.World
                 m.Box(p, new(1f, .68f, .8f), i % 2 == 0 ? 0xC79C63 : 0xBF9259, .02f, new(0f, i * 17 % 15 - 7f, 0f));
                 m.Box(p + Vector3.back * .41f, new(.4f, .24f, .02f), Navy, 0f);
             }
-            // The gangplank, down to the quay.
-            m.Box(new(1.5f, 1.7f, -3.7f), new(1.2f, .1f, 3.6f), Wood, .02f, new(-20f, 0f, 0f));
+            // The gangplank, over the rail and down to the quay.
+            m.Box(new(1.5f, 1.85f, -3.85f), new(1.2f, .1f, 3.4f), Wood, .02f, new(-29.6f, 0f, 0f));
             var boat = m.Batch("Night boat");
             Letter("COD ALMIGHTY", boat, new(4.2f, 1.65f, -2.62f), 0f, .036f, Cream);
             return boat;

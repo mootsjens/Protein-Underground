@@ -151,11 +151,11 @@ namespace ProteinUnderground.World
             // Track meets the sloping northern bank just beyond z=80.
             m.Space(new(88,0,78));
             // Room for the tunnel itself, which Harbour builds from here to the sea.
-            m.Box(new(0,6.95f,2),new(5.9f,1.14f,4),0x70564a,.14f);
+            m.Box(new(0,6.95f,2.15f),new(5.9f,1.14f,4.3f),0x70564a,.14f); // reaches into the ridge, or the sun gets in between
             Bricks(false);
             foreach (int s in Sides)
             {
-                m.Box(new(3.95f*s,3.74f,2),new(2.1f,7.52f,4),0x70564a,.14f);
+                m.Box(new(3.95f*s,3.74f,2.15f),new(2.1f,7.52f,4.3f),0x70564a,.14f);
                 Block(new(88+4*s,3.75f,80),new(2.2f,7.5f,4.4f));
                 m.Box(new(4.72f*s,3.79f,0),new(.92f,7.6f,1.48f),0x834837,.09f);
                 m.Box(new(4.72f*s,7.72f,0),new(1.19f,.44f,1.73f),0xd3b089);

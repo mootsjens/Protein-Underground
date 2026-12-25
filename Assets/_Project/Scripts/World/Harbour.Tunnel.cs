@@ -9,7 +9,7 @@ namespace ProteinUnderground.World
         // The middle of the track. It starts inside RailYard's portal and stays clear of the hedge at Crown Park's corner (96, 101.5).
         public static readonly Vector2[] Track =
         {
-            new(88f, 78.1f), new(88f, 84f), new(89.5f, 87.6f), new(100.5f, 98.6f), new(103f, 102f), new(104f, 106f), new(104f, 151f),
+            new(88f, 78f), new(88f, 84f), new(89.5f, 87.6f), new(100.5f, 98.6f), new(103f, 102f), new(104f, 106f), new(104f, 151f),
         };
 
         public const float HalfWidth = 2.75f, Spring = 3.4f;
@@ -61,7 +61,7 @@ namespace ProteinUnderground.World
                 Face(At(i - 1, -HalfWidth, .015f), At(i - 1, HalfWidth, .015f), At(i, HalfWidth, .015f), At(i, -HalfWidth, .015f), Vector3.up, i % 2 == 0 ? 0x6b6257 : 0x72695c);
                 foreach (int s in Sides)
                     m.Tube(0xad8972, .055f, At(i - 1, s * .7f, .15f), At(i, s * .7f, .15f));
-                if (i % 3 == 0)
+                if (i % 3 == 0 || i == n - 1) // the last one also closes the seam with the portal
                 {
                     var rib = new Vector3[bore.Count];
                     for (int j = 0; j < rib.Length; j++) rib[j] = At(i, bore[j].x * .985f, bore[j].y);
@@ -78,7 +78,7 @@ namespace ProteinUnderground.World
                     m.Box(At(i, (i % 2 == 0 ? 1 : -1) * (HalfWidth - .16f), 3.2f), new(.34f, .1f, .34f), Iron, .02f);
                 // Short pieces, so only the lamps nearby light each of them.
                 if (i % 7 == 0 || i == n - 1)
-                    m.Batch("Rail tunnel");
+                    m.Batch("Rail tunnel").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided; // no sun through the seams
             }
 
             for (int i = 1; i < Track.Length; i++)
@@ -165,6 +165,14 @@ namespace ProteinUnderground.World
             }
             m.Box(new(0f, 7.15f, 0f), new(5.9f, 1.4f, 1.8f), 0x9d5b43, .1f);
             m.Box(new(0f, 7.95f, .1f), new(14.4f, .35f, 2.3f), 0xd1a979, .08f);
+            // The corners between the arch and the straight brickwork.
+            foreach (int s in Sides)
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 Arch(int k) => new(s * 3f * Mathf.Cos(k * Mathf.PI / 12f), Spring + 3f * Mathf.Sin(k * Mathf.PI / 12f), .89f);
+                Vector3 a = Arch(i), b = Arch(i + 1);
+                Face(a, b, new(b.x, 6.55f, .89f), new(a.x, 6.55f, .89f), Vector3.forward, 0x9d5b43);
+            }
             for (int i = -9; i <= 9; i++)
             {
                 float a = i * Mathf.PI / 19f;
