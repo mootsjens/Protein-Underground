@@ -95,9 +95,13 @@ namespace ProteinUnderground.Law
         Transform m_Icon;
         Renderer[] m_IconParts;
         MaterialPropertyBlock m_IconBlock;
+        // Unity's own material for new shapes is only there in the editor: in a build the mark would be bright pink.
+        static Material s_IconMaterial;
 
         void BuildAlertIcon()
         {
+            if (!s_IconMaterial)
+                s_IconMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.DontSave };
             m_Icon = new GameObject("AlertIcon").transform;
             m_Icon.SetParent(transform, false);
             m_Icon.localPosition = m_Indicator != null ? transform.InverseTransformPoint(m_Indicator.transform.position) : new Vector3(0f, 2.5f, 0f);
@@ -113,7 +117,10 @@ namespace ProteinUnderground.Law
             Destroy(dot.GetComponent<Collider>());
             m_IconParts = new[] { bar.GetComponent<Renderer>(), dot.GetComponent<Renderer>() };
             foreach (var part in m_IconParts)
+            {
+                part.sharedMaterial = s_IconMaterial;
                 part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             m_IconBlock = new MaterialPropertyBlock();
             m_Icon.gameObject.SetActive(false);
         }
@@ -543,11 +550,16 @@ namespace ProteinUnderground.Law
                 if (player == null)
                     continue;
                 var id = player.OwnerClientId;
+                var days = Days.DayDirector.Instance;
+                if (days != null && days.ServerLetGo(id))
+                {
+                    m_Suspicion[id] = 0f;
+                    continue;
+                }
                 m_Suspicion.TryGetValue(id, out var suspicion);
                 var before = suspicion;
                 var seesPlayer = !player.IsBusy && CanSeePlayer(player);
                 // Out after curfew and not somewhere safe: reported, and the officer comes over at once.
-                var days = Days.DayDirector.Instance;
                 if (seesPlayer && days != null && days.IsCurfewNow && !days.IsSafe(player.transform.position))
                 {
                     director.ServerReportCurfewBreak(id, days.Settings.CurfewReportCooldownSeconds);
@@ -693,6 +705,17 @@ namespace ProteinUnderground.Law
             m_Target = null;
             m_RunnerTarget = -1;
             m_Mode.Value = m_Post ? OfficerMode.Post : OfficerMode.Patrol;
+        }
+
+        /// <summary>Host: the night is over, and so is every chase.</summary>
+        public static void ServerCallOffChases()
+        {
+            foreach (var officer in s_All)
+            {
+                if (!officer || !officer.IsServer || officer.Mode != OfficerMode.Chase) continue;
+                officer.ForgetAll();
+                officer.StopChase();
+            }
         }
 
         void ForgetAll()

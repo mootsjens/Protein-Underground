@@ -27,6 +27,13 @@ namespace ProteinUnderground.Days
         /// <summary>When game day <paramref name="gameDay"/> ends (after midnight).</summary>
         public static double EndOfDay(int gameDay, DaySettings s) => gameDay + s.DayEndHour / 24.0;
 
+        /// <summary>Whether the clock ends the day now. A search is always finished first. So is a chase, but not for ever.</summary>
+        public static bool TimeIsUp(double now, int gameDay, bool searched, bool chased, DaySettings s) =>
+            now >= EndOfDay(gameDay, s) + (chased ? s.ChaseOvertimeHours / 24.0 : 0) && !searched;
+
+        /// <summary>The time to save. A chase can run past the end of the day, and loaded after that it would count as the next one.</summary>
+        public static double SaveTime(double now, int gameDay, DaySettings s) => Math.Min(now, EndOfDay(gameDay, s) - 1 / 1440.0);
+
         /// <summary>Wake-up on the morning after game day <paramref name="gameDay"/>.</summary>
         public static double NextWake(int gameDay, DaySettings s) => gameDay + s.WakeHour / 24.0;
 

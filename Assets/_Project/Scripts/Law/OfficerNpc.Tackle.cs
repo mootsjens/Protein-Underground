@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.AI;
 using ProteinUnderground.Player;
 
 namespace ProteinUnderground.Law
@@ -55,6 +56,30 @@ namespace ProteinUnderground.Law
             return (offset - closest).sqrMagnitude <= Hold * Hold;
         }
 
+        // A player who joined judges the leap on their own screen, and the host hears about it a little later.
+        public const float ClaimSeconds = .7f, ClaimDistance = 3.5f;
+
+        /// <summary>Whether he is still in the air here, on his way from where he took off. The slide after it catches nobody.</summary>
+        public static bool InLeap(Vector3 from, Vector3 at, Vector3 direction) =>
+            Vector3.Dot(at - from, direction) <= LeapSpeed * Leap;
+
+        /// <summary>Host: could a player who joined have been caught by this leap? They are trusted, so this only turns down leftovers.</summary>
+        public static bool Believable(double sinceTakeoff, Vector3 offset)
+        {
+            offset.y = 0;
+            return sinceTakeoff <= Leap + ClaimSeconds && offset.sqrMagnitude <= ClaimDistance * ClaimDistance;
+        }
+
+        // What smoothing adds to the round trip, there and back: .31 measured with 90 to 250 ms of it, a bit more on a slow PC.
+        const float Smoothing = .36f;
+
+        /// <summary>How much further a player who joined is than the host sees, by the time they see him do what he does now.</summary>
+        public static Vector3 Lead(Vector3 velocity, float roundTrip)
+        {
+            velocity.y = 0;
+            return velocity * (Smoothing + Mathf.Clamp(roundTrip, 0, .5f));
+        }
+
         public static bool Resists(float physique, float roll) => roll < Mathf.Clamp01(physique) * .75f;
     }
 
@@ -62,8 +87,14 @@ namespace ProteinUnderground.Law
     {
         readonly NetworkVariable<TacklePhase> m_Tackle = new();
         readonly NetworkVariable<double> m_PhaseStart = new();
-        Vector3 m_LungeDirection, m_TargetWas, m_TargetVelocity;
+        // The line of the leap, so the player he is after can judge it on their own screen.
+        readonly NetworkVariable<Vector3> m_LungeDirection = new();
+        readonly NetworkVariable<Vector3> m_LeapFrom = new();
+        Vector3 m_TargetWas, m_TargetVelocity;
         float m_Travelled, m_LeapAgainAt;
+        double m_LeapStart; // host: the latest leap. On the screen of a player who joined: the latest one judged there.
+        float m_LeapSeenAt;
+        bool m_CalledIt;
         bool m_SeesTarget; // as of the last time he thought about it
         CharacterModel m_TackleModel;
 
@@ -87,15 +118,32 @@ namespace ProteinUnderground.Law
             var settings = Settings;
             if (!m_SeesTarget || Time.time < m_LeapAgainAt || !settings || m_Lure != 0 || m_WritingUp.Value || m_Target.IsHidden || m_Target.IsBusy
                 || !m_Agent.isOnNavMesh) return;
-            var offset = position - transform.position;
+            var offset = Expected(position) - transform.position;
             if (!PursuitRules.CanStartTackle(Time.time - m_ChaseStartedAt, offset.magnitude, true, settings)) return;
             float seconds = TackleRules.SecondsToReach(offset, m_TargetVelocity);
             if (seconds < 0 || !ClearViewOf(m_Target)
                 || (Days.DayDirector.Instance && Days.DayDirector.Instance.IsSafe(position))) return;
-            m_LungeDirection = TackleRules.Aim(offset, m_TargetVelocity, seconds, transform.forward);
+            m_LungeDirection.Value = TackleRules.Aim(offset, m_TargetVelocity, seconds, transform.forward);
             m_Agent.ResetPath();
             m_Agent.velocity = Vector3.zero;
+            m_LeapFrom.Value = transform.position;
             SetTackle(TacklePhase.Lunge);
+            m_LeapStart = m_PhaseStart.Value;
+        }
+
+        float RoundTrip => NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(m_Target.OwnerClientId) / 1000f;
+
+        /// <summary>Host: where the player he is after will be on their own screen, once they see what he does now.
+        /// Without this, somebody who joined and keeps walking can never be caught.</summary>
+        Vector3 Expected(Vector3 seen)
+        {
+            if (m_Target.IsOwner) return seen;
+            var lead = TackleRules.Lead(m_TargetVelocity, RoundTrip);
+            if (lead.sqrMagnitude < .01f || !NavMesh.SamplePosition(seen, out var ground, 1, NavMesh.AllAreas)) return seen;
+            // Not through a wall.
+            if (NavMesh.Raycast(ground.position, ground.position + lead, out var edge, NavMesh.AllAreas))
+                lead = Vector3.ClampMagnitude(lead, edge.distance);
+            return seen + lead;
         }
 
         /// <summary>Host: how fast they are really going. After every player has moved, or one slow frame makes a runner
@@ -119,7 +167,11 @@ namespace ProteinUnderground.Law
             float elapsed = Mathf.Max(0, (float)(NetworkManager.ServerTime.Time - m_PhaseStart.Value));
             if (!m_TackleModel) m_TackleModel = GetComponentInChildren<CharacterModel>();
             if (m_TackleModel) m_TackleModel.TacklePose(phase, elapsed);
-            if (!IsServer) return;
+            if (!IsServer)
+            {
+                JudgeLeap(phase);
+                return;
+            }
             if (phase == TacklePhase.Lunge) Leap(elapsed);
             else
             {
@@ -139,7 +191,7 @@ namespace ProteinUnderground.Law
             float step = travel - m_Travelled;
             m_Travelled = travel;
             if (Mathf.Abs(step) < .0001f || !m_Agent.isOnNavMesh) return;
-            var way = m_LungeDirection * Mathf.Sign(step);
+            var way = m_LungeDirection.Value * Mathf.Sign(step);
             step = Mathf.Abs(step);
             step = Mathf.Min(step, Room(way, step, m_Tackle.Value == TacklePhase.Stumble ? TackleRules.Reach : 0, out _));
             m_Agent.Move(way * step);
@@ -150,42 +202,114 @@ namespace ProteinUnderground.Law
         float Room(Vector3 way, float step, float reach, out bool target)
         {
             target = false;
+            if (m_Target && !m_Target.IsOwner) return RoomToExpected(way, step, reach, out target);
             if (!Physics.SphereCast(transform.position + Vector3.up * .92f, .31f, way, out var hit, step + reach + .03f,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return float.PositiveInfinity;
             target = m_Target && hit.transform.IsChildOf(m_Target.transform);
             return Mathf.Max(0, hit.distance - .03f - (target ? 0 : reach));
         }
 
+        static readonly RaycastHit[] s_Hits = new RaycastHit[12];
+
+        /// <summary>The same for a player who joined. Their body here is where they were, so he stops at where they should be.</summary>
+        float RoomToExpected(Vector3 way, float step, float reach, out bool target)
+        {
+            target = false;
+            float room = float.PositiveInfinity;
+            int hits = Physics.SphereCastNonAlloc(transform.position + Vector3.up * .92f, .31f, way, s_Hits, step + reach + .03f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits; i++)
+                // Distance 0 is what he is already touching, himself included.
+                if (s_Hits[i].distance > 0 && !s_Hits[i].transform.IsChildOf(m_Target.transform))
+                    room = Mathf.Min(room, Mathf.Max(0, s_Hits[i].distance - .03f - reach));
+            var offset = Expected(m_Target.transform.position) - transform.position;
+            offset.y = 0;
+            // Already on top of them: he does not fly on past them while the answer is on its way.
+            if (offset.sqrMagnitude < .66f * .66f && m_Tackle.Value != TacklePhase.Rebuffed)
+            {
+                target = true;
+                return 0;
+            }
+            float ahead = Vector3.Dot(offset, way), body = Mathf.Max(0, ahead - .66f);
+            if (ahead <= 0 || body > room || (offset - way * ahead).sqrMagnitude > TackleRules.Grip * TackleRules.Grip) return room;
+            target = true;
+            return body;
+        }
+
         void Leap(float elapsed)
         {
             // Whatever happens to them now, he is already in the air.
-            bool reachable = m_Target && m_Target.IsSpawned && !m_Target.IsBusy && !m_Target.IsHidden &&
-                !(Days.DayDirector.Instance && Days.DayDirector.Instance.IsSafe(m_Target.transform.position));
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(m_LungeDirection),
+            // Somebody who joined is somewhere else by now, and sees him later than we do: they say themselves when he has them.
+            bool reachable = m_Target && m_Target.IsOwner && Reachable(m_Target);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(m_LungeDirection.Value),
                 900 * Time.deltaTime);
             float travel = TackleRules.LeapSpeed * Mathf.Min(elapsed, TackleRules.Leap);
             float step = travel - m_Travelled;
             m_Travelled = travel;
             // Test the entire frame's reach, including on a slow host. Don't pass through a wall or another body.
-            float room = Room(m_LungeDirection, step, TackleRules.Reach, out bool brushing);
+            float room = Room(m_LungeDirection.Value, step, TackleRules.Reach, out bool brushing);
             bool blocked = room < step;
             if (blocked) step = room;
             if (reachable)
             {
                 var offset = m_Target.transform.position - transform.position;
-                if (TackleRules.Contact(offset, m_LungeDirection, step) && ClearViewOf(m_Target))
+                if (TackleRules.Contact(offset, m_LungeDirection.Value, step) && ClearViewOf(m_Target))
                 {
-                    float close = Mathf.Clamp(Vector3.Dot(offset, m_LungeDirection) - .8f, 0, step);
-                    if (close > 0) m_Agent.Move(m_LungeDirection * close);
+                    float close = Mathf.Clamp(Vector3.Dot(offset, m_LungeDirection.Value) - .8f, 0, step);
+                    if (close > 0) m_Agent.Move(m_LungeDirection.Value * close);
                     // Right in front of him: he still has to jump first.
                     if (elapsed >= TackleRules.Takeoff) ResolveTackle();
                     return;
                 }
             }
-            if (step > 0) m_Agent.Move(m_LungeDirection * step);
+            if (step > 0) m_Agent.Move(m_LungeDirection.Value * step);
             // Head first into a wall: he bounces off. Brushing past the person he's after doesn't count.
             if (blocked && !brushing) SetTackle(TacklePhase.Rebuffed);
             else if (elapsed >= TackleRules.Leap) SetTackle(TacklePhase.Stumble);
+        }
+
+        static bool Reachable(PlayerHeat player) => player.IsSpawned && !player.IsBusy && !player.IsHidden &&
+            !(Days.DayDirector.Instance && Days.DayDirector.Instance.IsSafe(player.transform.position));
+
+        /// <summary>On the screen of a player who joined, every frame: does the officer they see get hold of them?
+        /// Judging it here gives them as long to step aside as the host has.</summary>
+        void JudgeLeap(TacklePhase phase)
+        {
+            var me = PlayerHeat.Local;
+            if (!me || !Pursuing(me.OwnerClientId)) return;
+            if (phase == TacklePhase.Lunge && m_LeapStart != m_PhaseStart.Value)
+            {
+                m_LeapStart = m_PhaseStart.Value;
+                m_LeapSeenAt = Time.time;
+                m_CalledIt = false;
+            }
+            // His position arrives a little after his pose, so he can still be flying here once he is said to have landed.
+            else if (phase is not (TacklePhase.Lunge or TacklePhase.Stumble)) m_CalledIt = true;
+            float seen = Time.time - m_LeapSeenAt;
+            if (m_CalledIt || seen < TackleRules.Takeoff || seen > TackleRules.Leap + .3f || !Reachable(me)) return;
+            var at = transform.position;
+            var direction = m_LungeDirection.Value;
+            if (!TackleRules.InLeap(m_LeapFrom.Value, at, direction)
+                || !TackleRules.Contact(me.transform.position - at, direction, TackleRules.LeapSpeed * Time.deltaTime)
+                || !ClearViewOf(me)) return;
+            m_CalledIt = true;
+            CaughtRpc(m_LeapStart, me.transform.position);
+        }
+
+        /// <summary>The player he leapt at saw him get hold of them. Hearing nothing means they stepped aside.</summary>
+        [Rpc(SendTo.Server)]
+        void CaughtRpc(double leap, Vector3 where, RpcParams rpc = default)
+        {
+            if (!m_Target || rpc.Receive.SenderClientId != m_Target.OwnerClientId || leap != m_LeapStart || Mode != OfficerMode.Chase
+                || m_Tackle.Value is not (TacklePhase.Lunge or TacklePhase.Stumble) || !Reachable(m_Target)) return;
+            var offset = where - transform.position;
+            double since = NetworkManager.ServerTime.Time - leap;
+            if (!TackleRules.Believable(since, offset) || !TackleRules.Believable(since, where - m_Target.transform.position)) return;
+            // Bring him to where they fall: they keep going until they hear they are down.
+            offset += m_TargetVelocity * Mathf.Min(RoundTrip, .5f);
+            offset.y = 0;
+            if (m_Agent.isOnNavMesh) m_Agent.Move(offset - m_LungeDirection.Value * .8f);
+            ResolveTackle();
         }
 
         void ResolveTackle()
@@ -197,7 +321,7 @@ namespace ProteinUnderground.Law
                 TackleRules.Resists(Gains.MuscleRules.Physique(muscle.Muscle, settings), Random.value))
             {
                 SetTackle(TacklePhase.Rebuffed);
-                TackleResultRpc(target.NetworkObject, true, m_LungeDirection);
+                TackleResultRpc(target.NetworkObject, true, m_LungeDirection.Value);
                 return;
             }
 
@@ -206,7 +330,7 @@ namespace ProteinUnderground.Law
             if (HeatDirector.Instance.ServerStartSearch(target, this, kind))
             {
                 SetTackle(TacklePhase.Landed);
-                TackleResultRpc(target.NetworkObject, false, m_LungeDirection);
+                TackleResultRpc(target.NetworkObject, false, m_LungeDirection.Value);
             }
             else if (Mode == OfficerMode.Chase) SetTackle(TacklePhase.Stumble);
         }

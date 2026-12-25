@@ -13,6 +13,8 @@ namespace ProteinUnderground.Days
         [Range(0f, 23.99f)] public float CurfewHour = 21f;
         [Tooltip("The day ends at this hour after midnight, even if nobody went to bed.")]
         [Range(0f, 12f)] public float DayEndHour = 2f;
+        [Tooltip("While a player is chased the day doesn't end, for at most this many hours longer.")]
+        [Range(0f, 4f)] public float ChaseOvertimeHours = 3f;
         [Tooltip("Players can go to bed from this hour on.")]
         [Range(0f, 23.99f)] public float SleepFromHour = 18f;
 

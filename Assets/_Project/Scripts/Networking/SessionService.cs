@@ -251,6 +251,8 @@ namespace ProteinUnderground.Networking
             var message = e switch
             {
                 ServicesInitializationException => $"{what}: online services are not set up. Link the project to Unity Cloud (see docs/NETWORKING.md).",
+                // After a crash the session keeps their place for a few minutes, and refuses them until it has let go.
+                SessionException { Error: SessionError.SessionConflict } => $"{what}: this game still counts you as inside. Try again in two or three minutes.",
                 SessionException sessionException => $"{what}: {sessionException.Error} {sessionException.Message}",
                 _ => $"{what}: {e.Message}",
             };
