@@ -113,6 +113,28 @@ namespace ProteinUnderground.World
             return lines[(slot % lines.Length + lines.Length) % lines.Length];
         }
 
+        // ---------------------------------------------------------------- signs
+
+        // Widths of the bold lettering's characters, in thousandths of its height. Everything else is about as wide as a digit.
+        const string k_Narrow = " ,.I", k_Slim = "!-():", k_Wide = "ABCDHKNRU", k_Round = "GOQ";
+
+        /// <summary>How much room lettering takes on a sign (in metres), for TextMesh at font size 80.</summary>
+        public static Vector2 TextSize(string text, float characterSize)
+        {
+            var em = characterSize * 8f;
+            var lines = text.Split('\n');
+            var widest = 0f;
+            foreach (var line in lines)
+            {
+                var width = 0;
+                foreach (var c in line)
+                    width += c == '\'' ? 238 : k_Narrow.IndexOf(c) >= 0 ? 278 : k_Slim.IndexOf(c) >= 0 ? 333 : k_Wide.IndexOf(c) >= 0 ? 722
+                        : k_Round.IndexOf(c) >= 0 ? 778 : c == 'M' ? 833 : c == 'W' ? 944 : c is 'F' or 'L' or 'T' or 'Z' or '?' ? 611 : c is >= '0' and <= '9' or 'J' ? 556 : 667;
+                widest = Mathf.Max(widest, width * .001f * em);
+            }
+            return new Vector2(widest, em * 1.15f * lines.Length);
+        }
+
         // ---------------------------------------------------------------- the freezer
 
         /// <summary>One for the way home, and more for a bigger crew.</summary>

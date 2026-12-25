@@ -217,6 +217,36 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void ThePaintingsStayInTheirFramesAndTheLetteringOnItsSigns()
+        {
+            var go = new GameObject("Ministry under test");
+            try
+            {
+                go.AddComponent<Ministry>().Rebuild();
+                var paintings = go.GetComponentsInChildren<Transform>().Where(t => t.name == "Portrait of Minister Thyme").ToList();
+                Assert.AreEqual(6, paintings.Count);
+                foreach (var painting in paintings)
+                {
+                    var frame = painting.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "Canvas and frame").bounds;
+                    frame.Expand(.01f);
+                    foreach (var paint in painting.Find("Oils").GetComponentsInChildren<MeshFilter>())
+                    foreach (var v in paint.sharedMesh.vertices)
+                    {
+                        var p = paint.transform.TransformPoint(v);
+                        Assert.IsTrue(p.y > frame.min.y && p.y < frame.max.y, $"{paint.name} at {p}");
+                        Assert.IsTrue(p.x > frame.min.x - .2f && p.x < frame.max.x + .2f && p.z > frame.min.z - .2f && p.z < frame.max.z + .2f, $"{paint.name} at {p}");
+                    }
+                }
+                Assert.Greater(go.GetComponentsInChildren<MeshRenderer>().Count(r => r.name == "Ministry sign"), 20);
+                var one = MinistryRules.TextSize("YARD", .02f);
+                var two = MinistryRules.TextSize("YARD\nBACK YARD", .02f);
+                Assert.Greater(two.x, one.x);
+                Assert.AreEqual(one.y * 2f, two.y, .001f);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
         public void TheRankListMentionsTheMinistry() => StringAssert.Contains("Ministry Quarter",
             Load<ProgressSettings>("Progress/ProgressSettings").Ranks[ProgressRules.MinistryRank].Unlocks);
 

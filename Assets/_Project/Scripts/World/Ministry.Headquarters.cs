@@ -179,8 +179,8 @@ namespace ProteinUnderground.World
             m.Tube(Gold, .07f, dome + Vector3.up * 6.8f, dome + Vector3.up * 9.4f);
             m.Box(dome + new Vector3(0f, 8.9f, .8f), new(.05f, .9f, 1.5f), Pine, 0f);
             m.Batch("Headquarters front and dome");
-            Letter("MINISTRY OF NUTRITION", new(porch - .18f, 7.35f, Axis), -90f, .115f, Pine);
-            Letter("STAFF ENTRANCE. WIPE YOUR FEET.\nEMPTY YOUR POCKETS.", new(BackX, 2.95f, HqSouth - .05f), 0f, .02f, Ink);
+            Sign("MINISTRY OF NUTRITION", new(porch - .2f, 7.3f, Axis), -90f, .115f, Gold, Pine, Gold);
+            Sign("STAFF ENTRANCE. WIPE YOUR FEET.\nEMPTY YOUR POCKETS.", new(BackX, 3.02f, HqSouth), 0f, .02f, Ink, Cream, Iron);
             m.StreetLight(new(porch + .6f, 4.6f, Axis - 5f));
             m.StreetLight(new(porch + .6f, 4.6f, Axis + 5f));
         }
@@ -203,7 +203,7 @@ namespace ProteinUnderground.World
             for (int j = 0; j < 16; j++)
                 m.Box(new(west + .72f + i * 1.43f, .03f, LobbySouth + .75f + j * 1.5f), new(1.43f, .04f, 1.5f), (i + j) % 2 == 0 ? 0xe6dfc6 : 0x3b6b55, 0f);
             m.Box(new((west + east) / 2f, .06f, Axis), new(east - west, .02f, 2.4f), 0x9c2f35, 0f);
-            // Panelling, and portraits of him doing things he has never done.
+            // Panelling, and paintings of him doing things he has never done.
             foreach (int s in Sides)
             {
                 float z = s < 0 ? LobbySouth + .03f : LobbyNorth - .03f;
@@ -211,16 +211,16 @@ namespace ProteinUnderground.World
                 foreach (var (a, b) in new[] { (LobbySouth, Axis - 1.1f), (Axis + 1.1f, LobbyNorth) })
                     if (s < 0) m.Box(new(west + .03f, .6f, (a + b) / 2f), new(.06f, 1.2f, b - a), Pine, 0f);
             }
-            Portrait(new(west + .05f, 2.4f, 117.6f), 90f, 0);
-            Portrait(new(west + .05f, 2.4f, 121f), 90f, 1);
-            Portrait(new(west + .05f, 2.4f, 129f), 90f, 2);
-            Portrait(new(west + .05f, 2.4f, 132.4f), 90f, 3);
+            Portrait(new(west + .05f, 2.5f, 117.6f), 90f, 0);
+            Portrait(new(west + .05f, 2.5f, 121f), 90f, 1);
+            Portrait(new(west + .05f, 2.5f, 129f), 90f, 2);
+            Portrait(new(west + .05f, 2.5f, 132.4f), 90f, 3);
             m.Batch("Lobby");
-            Letter("HARVESTING", new(west + .1f, 1.5f, 117.6f), -90f, .016f, Cream);
-            Letter("BOXING A HAM", new(west + .1f, 1.5f, 121f), -90f, .016f, Cream);
-            Letter("INVENTING WATER", new(west + .1f, 1.5f, 129f), -90f, .016f, Cream);
-            Letter("NOT HUNGRY", new(west + .1f, 1.5f, 132.4f), -90f, .016f, Cream);
-            Letter("STAFF ONLY", new(west + .04f, 3.2f, Axis), -90f, .035f, Ink);
+            Sign("HARVESTING", new(west, 1.45f, 117.6f), -90f, .012f, Ink, Gold, Wood);
+            Sign("BOXING A HAM", new(west, 1.45f, 121f), -90f, .012f, Ink, Gold, Wood);
+            Sign("INVENTING WATER", new(west, 1.45f, 129f), -90f, .012f, Ink, Gold, Wood);
+            Sign("NOT HUNGRY", new(west, 1.45f, 132.4f), -90f, .012f, Ink, Gold, Wood);
+            Sign("STAFF ONLY", new(west, 3.25f, Axis), -90f, .035f, Cream, Red, Gold);
 
             // Clerk Parsnip's window. The blind goes up as far as his conscience.
             var at = new Vector3(ParsnipPoint.x, 0f, LobbyNorth);
@@ -239,8 +239,8 @@ namespace ProteinUnderground.World
             m.Oval(new(0f, 1.36f, .0f), new(.22f, .07f, .12f), 0xd9d3c4, 12);
             m.Oval(new(1.2f, 1.17f, -.35f), new(.1f, .06f, .1f), Gold, 12);
             m.Batch("Clerk Parsnip's window");
-            Letter("FORMS, STAMPS, SIGHS", at + new Vector3(0f, 2.86f, -.05f), 0f, .024f, Pine);
-            Letter("BACK IN 5 YEARS", at + new Vector3(0f, .6f, -.6f), 0f, .02f, Cream);
+            Sign("FORMS, STAMPS, SIGHS", at + new Vector3(0f, 2.9f, 0f), 0f, .024f, Cream, Pine, Gold);
+            Sign("BACK IN 5 YEARS", at + new Vector3(0f, .6f, -.58f), 0f, .016f, Ink, Cream, Gold);
             SewerFind.Add(model, "Clerk Parsnip's window", ParsnipPoint, new(2.4f, 1.6f, 1f), () => Progress.ProgressDirector.MinistryOpen,
                 () => MinistryDirector.HasKey ? "Ring for Clerk Parsnip\nYou have his key already" : MinistryDirector.AfterHours ? "Ring for Clerk Parsnip\nGone home at curfew"
                     : $"Slide ${MinistryRules.KeyPrice} under the blind\nClerk Parsnip \"loses\" his key until tomorrow",
@@ -267,7 +267,7 @@ namespace ProteinUnderground.World
             m.Batch("Lobby compost bin");
             var bin = HidingSpot.Add(model, LobbyBin, BinPoint, 270f, new Vector3(0f, CompostBins.Size.y / 2f, 0f), CompostBins.Size, true);
             bin.SetLid(CompostBins.Lid(bin.transform, MeshAt));
-            Letter("BIN FOR OPINIONS", new(-71.5f, 1.75f, BinPoint.z), 90f, .018f, Ink);
+            Sign("BIN FOR OPINIONS", new(east, 1.8f, BinPoint.z), 90f, .018f, Cream, Pine, Gold);
 
             CeilingLamp(new(-75.7f, 0f, 118.5f));
             CeilingLamp(new(-75.7f, 0f, 131.5f));
@@ -280,42 +280,6 @@ namespace ProteinUnderground.World
             m.Oval(at + Vector3.up * 3.42f, new(.36f, .14f, .36f), Cream, 16);
             m.Batch("Ceiling lamp");
             Lamp(at + Vector3.up * 3.1f, 13f, 7f, k_Warm);
-        }
-
-        /// <summary>The Minister in oils. <paramref name="yaw"/>: which way he looks.</summary>
-        void Portrait(Vector3 at, float yaw, int what, float size = 1f)
-        {
-            m.Space(at, yaw);
-            Vector3 P(float x, float y, float z) => new(x * size, y * size, z * size);
-            m.Box(P(0f, 0f, 0f), P(1.3f, 1.6f, .08f), Gold, .02f);
-            m.Box(P(0f, 0f, .03f), P(1.1f, 1.4f, .06f), what % 2 == 0 ? 0x7f9d8a : 0xb58a68, 0f);
-            m.Oval(P(0f, -.52f, .07f), P(.42f, .3f, .03f), Pine, 18);
-            m.Oval(P(0f, .02f, .08f), P(.2f, .26f, .03f), 0xf1b98c, 18);
-            m.Box(P(0f, .27f, .09f), P(.62f, .05f, .04f), Ink, .01f);
-            m.Box(P(0f, .46f, .09f), P(.36f, .36f, .04f), Ink, .02f);
-            m.Oval(P(.14f, .5f, .115f), P(.05f, .13f, .01f), Leaf, 10, new(0f, 0f, -20f));
-            foreach (int s in Sides)
-            {
-                m.Oval(P(s * .08f, .08f, .11f), P(.028f, .02f, .01f), Ink, 8);
-                m.Oval(P(s * .08f, -.075f, .112f), P(.085f, .016f, .01f), 0x352530, 10, new(0f, 0f, s * 12f));
-            }
-            switch (what)
-            {
-                case 0: // a sheaf of something green
-                    for (int i = -2; i <= 2; i++) m.Oval(P(.34f + i * .05f, -.22f, .11f), P(.03f, .24f, .012f), Leaf, 8, new(0f, 0f, -i * 12f));
-                    break;
-                case 1: // gloves, and the ham
-                    m.Oval(P(-.3f, -.3f, .11f), P(.12f, .12f, .03f), Red, 12);
-                    m.Oval(P(.36f, -.12f, .11f), P(.15f, .2f, .03f), 0xe2998b, 14);
-                    break;
-                case 2: // the water
-                    m.Box(P(.34f, -.26f, .11f), P(.17f, .28f, .02f), 0xa9dbe6, .01f);
-                    break;
-                default: // an empty plate
-                    m.Oval(P(0f, -.4f, .11f), P(.26f, .09f, .02f), Cream, 16);
-                    break;
-            }
-            m.Space(Vector3.zero);
         }
 
         void Corridor()
@@ -339,10 +303,10 @@ namespace ProteinUnderground.World
                     m.Box(p + new Vector3(0f, 1.55f, .1f), new(.4f, .3f, .5f), 0xc9b98d, .02f, new(0f, 12f, 0f));
             }
             m.Batch("Corridor");
-            Letter("THE HENS, A TO D", new(LobbyWest - Inner - .03f, 2.1f, 112.9f), 90f, .022f, Ink);
-            Letter("THE HENS, E TO F", new(LobbyWest - Inner - .03f, 2.1f, 131.3f), 90f, .022f, Ink);
-            Letter("MINISTER B. THYME\nKNOCK. THEN DON'T.", new(CorridorWest + .04f, 2.95f, Axis), -90f, .024f, Ink);
-            Letter("YARD", new(BackX, 2.9f, HqSouth + Thick + .04f), 180f, .035f, Ink);
+            Sign("THE HENS, A TO D", new(LobbyWest - Inner, 2.1f, 112.9f), 90f, .022f, Ink, Cream, Wood);
+            Sign("THE HENS, E TO F", new(LobbyWest - Inner, 2.1f, 131.3f), 90f, .022f, Ink, Cream, Wood);
+            Sign("MINISTER B. THYME\nKNOCK. THEN DON'T.", new(CorridorWest, 3.02f, Axis), -90f, .024f, Ink, Gold, Wood);
+            Sign("YARD", new(BackX, 2.95f, HqSouth + Thick), 180f, .035f, Cream, Pine, Gold);
             CeilingLamp(new(x, 0f, 113f));
             CeilingLamp(new(x, 0f, 125f));
             CeilingLamp(new(x, 0f, 137f));
@@ -378,7 +342,7 @@ namespace ProteinUnderground.World
             m.Box(new(-91.9f, 1.5f, Axis), new(.16f, 1.8f, 1f), 0x9c2f35, .06f);
             foreach (int s in Sides) m.Oval(new(-91.9f, 2.45f, Axis + s * .4f), Vector3.one * .09f, Gold, 10);
             m.Tube(Iron, .07f, new Vector3(-91.5f, .05f, Axis), new Vector3(-91.5f, .55f, Axis));
-            Portrait(new(west + .06f, 2.95f, Axis), 90f, 3, 1.5f);
+            Portrait(new(west + .06f, 2.95f, Axis), 90f, 3, 1.35f);
             // The crew's file has its own cabinet.
             var file = new Vector3(FilePoint.x, 0f, OfficeSouth + .36f);
             Block(file + Vector3.up * .75f, new(1.3f, 1.5f, .6f));
@@ -396,8 +360,8 @@ namespace ProteinUnderground.World
                 m.Oval(new Vector3(-92.3f, .9f + i % 3 * .3f, 120f) + Quaternion.Euler(0f, i * 40f, 0f) * Vector3.forward * .32f, new(.1f, .36f, .2f), i % 2 == 0 ? Leaf : 0x5f9a4c, 10, new(24f, i * 40f, 0f));
             Block(new(-92.3f, .6f, 120f), new(.6f, 1.2f, .6f));
             m.Batch("The Minister's office");
-            Letter("SUSPICIOUSLY STRONG PEOPLE", file + new Vector3(0f, 1.95f, -.32f), 180f, .02f, Cream);
-            Letter("NO MEAT. NOT EVEN ONCE.", new(-87f, 2.9f, OfficeNorth - Inner / 2f - .03f), 0f, .024f, Cream);
+            Sign("SUSPICIOUSLY STRONG PEOPLE", new(file.x, 2f, OfficeSouth), 180f, .02f, Ink, Cream, Gold);
+            Sign("NO MEAT.\nNOT EVEN ONCE.", new(-86.6f, 1.9f, OfficeNorth - Inner / 2f), 0f, .024f, Red, Cream, Gold);
             MinistryDoor.Add(model, MinistryDoorKind.Bookcase, 0f, 1.66f, 2.5f, MeshAt);
 
             SewerFind.Add(model, "The Minister's desk", DeskPoint + new Vector3(-.4f, .1f, 0f), new(1.5f, .9f, 2.6f), () => MinistryDirector.AfterHours,
@@ -462,7 +426,7 @@ namespace ProteinUnderground.World
             foreach (var p in new[] { new Vector3(west, 0f, FreezerNorth), new Vector3(east - .7f, 0f, FreezerNorth), new Vector3(west, 0f, south + .6f) })
                 m.Oval(p, new(.8f, .3f, .7f), 0xf2f8fa, 14);
             m.Batch("The Minister's freezer");
-            Letter("EMERGENCY SALAD", new(-88.6f, 1.7f, FreezerNorth - .06f), 0f, .036f, 0x9c2f35);
+            Sign("EMERGENCY SALAD", new(-88.6f, 1.7f, FreezerNorth - .04f), 0f, .034f, 0x9c2f35, 0xf2f8fa, 0x8f9ba1);
             Lamp(new(-88.6f, 3f, 134.4f), 9f, 6f, k_Cold);
         }
     }

@@ -131,6 +131,24 @@ namespace ProteinUnderground.World
             return t;
         }
 
+        /// <summary>A painted board in a frame, as big as its text. <paramref name="at"/> is on the wall behind it, and
+        /// <paramref name="yaw"/> as for lettering: 0 is read by somebody who looks north.</summary>
+        void Sign(string text, Vector3 at, float yaw, float size, int ink, int board, int frame)
+        {
+            Vector2 words = MinistryRules.TextSize(text, size);
+            float line = size * 8f, w = words.x + line * 1.1f, h = words.y + line * .75f;
+            float rim = Mathf.Clamp(line * .22f, .018f, .14f), deep = rim * .8f + .012f;
+            m.Space(at, yaw);
+            m.Box(new(0f, 0f, -deep * .3f), new(w, h, deep * .6f), board, 0f);
+            foreach (int s in Sides)
+            {
+                m.Box(new(s * (w + rim) / 2f, 0f, -deep / 2f), new(rim, h + rim * 2f, deep), frame, rim * .25f);
+                m.Box(new(0f, s * (h + rim) / 2f, -deep / 2f), new(w, rim, deep), frame, rim * .25f);
+            }
+            m.Batch("Ministry sign");
+            Letter(text, at + Quaternion.Euler(0f, yaw, 0f) * Vector3.back * (deep * .6f + .006f), yaw, size, ink);
+        }
+
         /// <summary>A lamp indoors: always on, but only burning while somebody is near enough to see it.</summary>
         void Lamp(Vector3 at, float range, float strength, Color colour)
         {
@@ -256,7 +274,7 @@ namespace ProteinUnderground.World
             m.Box(new(0f, 1.65f, -1.12f), new(1.6f, .95f, .06f), Glass, .01f);
             m.Box(new(1.12f, 1.65f, 0f), new(.06f, .95f, 1.6f), Glass, .01f);
             m.Batch("Ministry booth");
-            Letter("NO BAGS. NO ARMS.", at + new Vector3(0f, 2.32f, -1.13f), 0f, .02f, Ink);
+            Sign("NO BAGS. NO ARMS.", at + new Vector3(0f, 2.36f, -1.1f), 0f, .018f, Ink, Cream, Gold);
         }
 
         void Broccoli(Vector3 foot, float size, int stalk, int top)
@@ -333,8 +351,8 @@ namespace ProteinUnderground.World
             m.Box(box + new Vector3(0f, 1.2f, -.36f), new(.7f, .07f, .04f), Ink, 0f);
             m.Tube(Iron, .16f, box + new Vector3(.3f, .5f, .2f), box + new Vector3(1f, .5f, .2f), box + new Vector3(1.4f, .9f, .2f));
             m.Batch("Broccoli hedges and the complaints box");
-            Letter("COMPLAINTS", box + new Vector3(0f, 1.38f, -.37f), 0f, .016f, Cream);
-            Letter("(STRAIGHT TO COMPOST)", box + new Vector3(0f, .95f, -.37f), 0f, .008f, Cream);
+            Sign("COMPLAINTS", box + new Vector3(0f, 1.38f, -.35f), 0f, .012f, Ink, Cream, Gold);
+            Sign("(STRAIGHT TO COMPOST)", box + new Vector3(0f, .95f, -.35f), 0f, .0065f, Ink, Cream, Gold);
         }
 
         void Statue()
@@ -345,9 +363,8 @@ namespace ProteinUnderground.World
             m.Box(new(0f, .2f, 0f), new(5f, .4f, 5f), Stone, .06f);
             m.Box(new(0f, 1.4f, 0f), new(3.6f, 2.2f, 3.6f), Pale, .08f);
             m.Box(new(0f, 2.55f, 0f), new(4f, .24f, 4f), Pine, .05f);
-            m.Box(new(0f, 1.45f, 1.83f), new(2.8f, 1.2f, .08f), Pine, .02f);
             m.Batch("Statue plinth");
-            Letter("HE WATCHES\nWHAT YOU EAT", StatuePoint + new Vector3(1.9f, 1.45f, 0f), -90f, .042f, Gold);
+            Sign("HE WATCHES\nWHAT YOU EAT", StatuePoint + new Vector3(1.8f, 1.45f, 0f), -90f, .042f, Gold, Pine, Gold);
 
             m.Space(StatuePoint + Vector3.up * 2.66f, 90f);
             foreach (int s in Sides)
@@ -420,7 +437,7 @@ namespace ProteinUnderground.World
                 m.Oval(p + new Vector3(0f, .82f, 0f), new(.5f, .16f, .4f), Leaf, 10);
             }
             m.Batch("Deliveries");
-            Letter("KALE. DEFINITELY KALE.", new(-89.8f, 1.2f, 103.05f), 0f, .0115f, Cream);
+            Sign("KALE.\nDEFINITELY KALE.", new(-89.8f, 1.2f, 103.08f), 0f, .0125f, Ink, Cream, Wood);
             m.StreetLight(new(-82f, 3.4f, 105.6f));
             m.StreetLight(new(-74.5f, 3.4f, 84f));
             m.StreetLight(new(-44f, 3.4f, 71f));
@@ -439,7 +456,7 @@ namespace ProteinUnderground.World
             foreach (int s in Sides) m.Box(new(s * .75f, .23f, 0f), new(.1f, .46f, .6f), Iron, .01f);
             m.Oval(new(.5f, .55f, 0f), new(.07f, .08f, .07f), Cream, 10);
             m.Batch("Guard's bench");
-            Letter("NIGHT GUARD\nON BREAK UNTIL CURFEW", new(at.x, 2f, 73.94f), 0f, .02f, Cream);
+            Sign("NIGHT GUARD\nON BREAK UNTIL CURFEW", new(at.x, 2f, StudioSouth), 0f, .02f, Ink, Cream, Wood);
         }
 
         void Garden()
@@ -458,9 +475,8 @@ namespace ProteinUnderground.World
                 }
             }
             m.Box(new(-33f, 1f, 99.2f), new(.1f, 2f, .1f), Iron, 0f);
-            m.Box(new(-33f, 1.75f, 99.25f), new(2.6f, .7f, .06f), Pine, .02f);
             m.Batch("The Ministry's lettuce");
-            Letter("LOOK, DON'T EAT", new(-33f, 1.75f, 99.29f), 180f, .026f, Cream);
+            Sign("LOOK, DON'T EAT", new(-33f, 1.75f, 99.25f), 180f, .026f, Cream, Pine, Gold);
         }
     }
 }

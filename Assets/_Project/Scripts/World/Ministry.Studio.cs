@@ -39,7 +39,7 @@ namespace ProteinUnderground.World
             m.Batch("Studio door frames");
             MinistryDoor.Add(model, MinistryDoorKind.Studio, 0f, 1.92f, 2.62f, MeshAt);
             MinistryDoor.Add(model, MinistryDoorKind.FireExit, 90f, 1.4f, 2.42f, MeshAt);
-            Letter("FIRE EXIT", new(w + .06f, 2.85f, FireExitZ), -90f, .03f, 0xff8a70);
+            Sign("FIRE EXIT", new(w + .04f, 2.88f, FireExitZ), -90f, .03f, Cream, Red, Cream);
 
             StudioFront();
             Set();
@@ -90,8 +90,8 @@ namespace ProteinUnderground.World
             m.Oval(new(0f, .7f, .2f), new(1.4f, 1.4f, .3f), Cream, 22, new(-30f, 0f, 0f));
             m.Tube(Iron, .04f, new Vector3(0f, .8f, .3f), new Vector3(0f, 1.4f, 1.3f));
             m.Batch("Studio front and mast");
-            Letter("MINISTRY  TELEVISION", new(StudioDoorX, 8.4f, StudioNorth + .4f), 180f, .07f, Cream);
-            Letter("ONE CHANNEL. NO OFF SWITCH.", new(StudioDoorX, 4.2f, StudioNorth + .4f), 180f, .032f, Cream);
+            Sign("MINISTRY  TELEVISION", new(StudioDoorX, 8.4f, StudioNorth + .37f), 180f, .068f, Cream, Pine, Gold);
+            Sign("ONE CHANNEL. NO OFF SWITCH.", new(StudioDoorX, 4.2f, StudioNorth + .37f), 180f, .032f, Cream, Pine, Gold);
 
             // It shows what every other screen in town shows (PropagandaDisplay looks for the slogan 6.1 m up).
             var screen = new GameObject("Studio screen") { hideFlags = HideFlags.DontSave };
@@ -117,9 +117,9 @@ namespace ProteinUnderground.World
             m.Oval(new(StudioDoorX - 3f, 3f, back + .12f), new(1f, 1f, .03f), 0xffe08a, 24);
             for (int i = 0; i < 9; i++)
                 m.Box(new Vector3(StudioDoorX - 3f, 3f, back + .115f) + Quaternion.Euler(0f, 0f, i * 40f) * Vector3.up * 1.4f, new(.08f, .5f, .02f), 0xffe08a, 0f, new(0f, 0f, i * 40f));
-            Portrait(new(StudioDoorX + 2.9f, 2.9f, back + .16f), 0f, 0, 1.5f);
+            Portrait(new(StudioDoorX + 3f, 2.75f, back + .16f), 0f, 0, 1.45f);
             m.Batch("Studio set");
-            Letter("GOOD MORNING, CITIZENS", new(StudioDoorX, 4.4f, back + .15f), 180f, .06f, Pine);
+            Sign("GOOD MORNING, CITIZENS", new(StudioDoorX, 4.42f, back + .14f), 180f, .055f, Cream, Pine, Gold);
 
             // The presenter's desk, a potted sprig and the microphone.
             var desk = new Vector3(StudioDoorX, .2f, 78.6f);
@@ -145,7 +145,7 @@ namespace ProteinUnderground.World
                 m.Box(map + new Vector3(s * 1.1f, .3f, 0f), new(.1f, .7f, .4f), Iron, .01f);
             }
             m.Batch("Weather map");
-            Letter("DRY SPELLS OF LETTUCE", map + new Vector3(0f, .76f, .07f), 180f, .021f, Ink);
+            Sign("DRY SPELLS OF LETTUCE", map + new Vector3(0f, .7f, .05f), 180f, .019f, Ink, Cream, Iron);
         }
 
         void Cameras()
@@ -210,7 +210,7 @@ namespace ProteinUnderground.World
                     m.Box(at + new Vector3(-2.2f + i * 1.1f, .52f, -.05f), new(.22f, .02f, .3f), Cream, 0f, new(0f, i * 13 % 9 - 4f, 0f));
             }
             m.Batch("Audience");
-            Letter("CLAP WHEN HE BREATHES IN", new(StudioDoorX, 3.5f, StudioNorth - Thick - .06f), 0f, .036f, Cream);
+            Sign("CLAP WHEN HE BREATHES IN", new(StudioDoorX, 3.5f, StudioNorth - Thick - .04f), 0f, .036f, Ink, Gold, Cream);
         }
 
         void AirLights()
