@@ -442,7 +442,7 @@ namespace ProteinUnderground.Sales
             ServerRemember(order.CustomerIndex, outcome.Late ? Encounter.Late : order.IsDelivery ? Encounter.Delivery : Encounter.OnTime, order.ProductIndex);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
-            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
+            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta, outcome.Payment);
 
             // Anyone who sees it now has a few seconds to get it on camera.
             ServerMarkSale(sender, order.CustomerIndex);
@@ -891,7 +891,7 @@ namespace ProteinUnderground.Sales
                     if (GetCustomerState(customerIndex).Known)
                         ServerChangeLoyalty(customerIndex, (int)Math.Round(extra.Loyalty));
                     ServerDeliverDust(customerIndex, dose, 0);
-                    Progress.ProgressDirector.Instance?.ServerOnStreetSale();
+                    Progress.ProgressDirector.Instance?.ServerOnStreetSale(total);
                     break;
                 case OfferOutcome.DeclinedPolitely:
                     ServerReactToRefusal(targetObject, client.PlayerObject);
@@ -1084,7 +1084,7 @@ namespace ProteinUnderground.Sales
             ServerRemember(order.CustomerIndex, outcome.Late ? Encounter.Late : order.IsDelivery ? Encounter.Delivery : Encounter.OnTime, order.ProductIndex);
             ServerChangeLoyalty(order.CustomerIndex, outcome.LoyaltyDelta);
             ServerDeliverDust(order.CustomerIndex, dose, order.Dust);
-            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta);
+            Progress.ProgressDirector.Instance?.ServerOnDeal(outcome.Late, packedQuality, outcome.LoyaltyDelta, outcome.Payment);
             if (Law.HeatDirector.Instance != null)
                 Law.HeatDirector.Instance.ServerReportRunnerDeal(suspicionKey, runnerPosition,
                     WithPeptideHeat(Powder.BlendDirector.HeatWeight(state.Catalog.Get(order.ProductIndex)) * extra.Heat, order.Peptides));

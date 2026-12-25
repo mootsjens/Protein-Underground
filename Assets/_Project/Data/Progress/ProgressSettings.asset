@@ -72,7 +72,12 @@ MonoBehaviour:
   WellPackedReputation: 3
   WellPackedQuality: 85
   HappyCustomerReputation: 2
+  DollarsPerReputation: 20
+  MostSizeReputation: 8
+  DoubleSizeRank: 4
   StreetSaleReputation: 2
+  MostStreetSizeReputation: 3
+  CrateHomeReputation: 10
   ArrestReputationLoss: 8
   LoanAmount: 500
   LoanCash: 200

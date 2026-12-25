@@ -500,16 +500,25 @@ namespace ProteinUnderground.Progress
             CrewTextRpc("Dmitri", m_Settings.DmitriIntroText);
         }
 
-        public void ServerOnDeal(bool late, int packedQuality, int loyaltyDelta)
+        public void ServerOnDeal(bool late, int packedQuality, int loyaltyDelta, int paid)
         {
             if (IsServer && m_Settings != null)
-                ServerAddReputation(ProgressRules.DealReputation(late, packedQuality, loyaltyDelta, m_Settings));
+                ServerAddReputation(ProgressRules.DealReputation(late, packedQuality, loyaltyDelta, paid, Rank, m_Settings));
         }
 
-        public void ServerOnStreetSale()
+        public void ServerOnStreetSale(int paid)
         {
             if (IsServer && m_Settings != null)
-                ServerAddReputation(m_Settings.StreetSaleReputation);
+                ServerAddReputation(ProgressRules.StreetReputation(paid, m_Settings));
+        }
+
+        /// <summary>Host: a crate reached home for the first time. Returns what the street thinks of that.</summary>
+        public int ServerOnCrateHome()
+        {
+            if (!IsServer || m_Settings == null)
+                return 0;
+            ServerAddReputation(m_Settings.CrateHomeReputation);
+            return m_Settings.CrateHomeReputation;
         }
 
         void OnServerArrested(ulong clientId)

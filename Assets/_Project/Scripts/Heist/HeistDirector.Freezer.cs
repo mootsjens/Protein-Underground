@@ -30,10 +30,10 @@ namespace ProteinUnderground.Heist
         }
 
         [Unity.Netcode.Rpc(Unity.Netcode.SendTo.Everyone)]
-        void SteakHomeRpc(Unity.Collections.FixedString64Bytes who, int units)
+        void SteakHomeRpc(Unity.Collections.FixedString64Bytes who, int units, int rep)
         {
             Audio.GameAudio.PlayLocal(Audio.SoundId.CashIn);
-            UI.PhoneController.Toast("Thyme's dinner is served", $"{who} got {units} steaks home. Word is going round: put them on Flexlist while people are asking.", false);
+            UI.PhoneController.Toast("Thyme's dinner is served", $"{who} got {units} steaks home (+{rep} rep). Word is going round: put them on Flexlist while people are asking.", false);
         }
     }
 }

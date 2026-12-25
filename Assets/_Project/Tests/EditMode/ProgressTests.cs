@@ -95,10 +95,26 @@ namespace ProteinUnderground.Tests
         public void DealReputation_RewardsOnTimeWellPackedHappyDeals()
         {
             var s = m_Settings;
-            Assert.AreEqual(s.DealReputation, ProgressRules.DealReputation(true, 0, -2, s));
-            Assert.AreEqual(s.DealReputation + s.OnTimeReputation, ProgressRules.DealReputation(false, 60, 0, s));
+            Assert.AreEqual(s.DealReputation, ProgressRules.DealReputation(true, 0, -2, 0, 0, s));
+            Assert.AreEqual(s.DealReputation + s.OnTimeReputation, ProgressRules.DealReputation(false, 60, 0, 0, 0, s));
             Assert.AreEqual(s.DealReputation + s.OnTimeReputation + s.WellPackedReputation + s.HappyCustomerReputation,
-                ProgressRules.DealReputation(false, s.WellPackedQuality, 3, s));
+                ProgressRules.DealReputation(false, s.WellPackedQuality, 3, 0, 0, s));
+        }
+
+        [TestCase(-50, 0, 0)]
+        [TestCase(19, 0, 0)]
+        [TestCase(20, 1, 1)]
+        [TestCase(79, 3, 3)]
+        [TestCase(80, 4, 3)]
+        [TestCase(160, 8, 3)]
+        [TestCase(5000, 8, 3)]
+        public void Reputation_FollowsTheSizeOfTheSale(int paid, int order, int street)
+        {
+            var s = m_Settings;
+            (s.DollarsPerReputation, s.MostSizeReputation, s.MostStreetSizeReputation, s.DoubleSizeRank) = (20, 8, 3, 4);
+            Assert.AreEqual(s.DealReputation + order, ProgressRules.DealReputation(true, 0, -2, paid, 3, s), "a late, loose order still counts for its size");
+            Assert.AreEqual(s.DealReputation + 2 * order, ProgressRules.DealReputation(true, 0, -2, paid, 4, s), "a Kingpin's orders count double");
+            Assert.AreEqual(s.StreetSaleReputation + street, ProgressRules.StreetReputation(paid, s));
         }
 
         [Test]

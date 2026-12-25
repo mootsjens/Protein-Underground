@@ -89,7 +89,8 @@ namespace ProteinUnderground.Progress
 
         /// <summary>Reputation for a completed order.</summary>
         /// <param name="packedQuality">The worst packing quality among the units handed over; 0 when any was unpacked.</param>
-        public static int DealReputation(bool late, int packedQuality, int loyaltyDelta, ProgressSettings s)
+        /// <param name="paid">Dollars paid for all of it: a bigger order gets talked about more, and twice as much once you're a Kingpin.</param>
+        public static int DealReputation(bool late, int packedQuality, int loyaltyDelta, int paid, int rank, ProgressSettings s)
         {
             var gain = s.DealReputation;
             if (!late)
@@ -98,8 +99,15 @@ namespace ProteinUnderground.Progress
                 gain += s.WellPackedReputation;
             if (loyaltyDelta > 0)
                 gain += s.HappyCustomerReputation;
-            return gain;
+            return gain + SizeReputation(paid, s.MostSizeReputation, s) * (rank >= s.DoubleSizeRank ? 2 : 1);
         }
+
+        /// <summary>Reputation for a sale to somebody on the street.</summary>
+        public static int StreetReputation(int paid, ProgressSettings s) => s.StreetSaleReputation + SizeReputation(paid, s.MostStreetSizeReputation, s);
+
+        /// <summary>The part that follows the money: one for every full so many dollars, up to a limit.</summary>
+        static int SizeReputation(int paid, int most, ProgressSettings s) =>
+            Math.Min(Math.Max(0, most), Math.Max(0, paid) / Math.Max(1, s.DollarsPerReputation));
 
         /// <summary>Reputation after a change; never below 0.</summary>
         public static int AddReputation(int reputation, int delta)

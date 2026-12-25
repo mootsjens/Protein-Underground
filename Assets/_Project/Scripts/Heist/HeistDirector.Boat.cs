@@ -214,10 +214,10 @@ namespace ProteinUnderground.Heist
         }
 
         [Rpc(SendTo.Everyone)]
-        void LandedRpc(Unity.Collections.FixedString64Bytes who, int product, int units)
+        void LandedRpc(Unity.Collections.FixedString64Bytes who, int product, int units, int rep)
         {
             GameAudio.PlayLocal(SoundId.CashIn);
-            UI.PhoneController.Toast("Landed", $"{who} got a crate home from the boat: {Amount(product, units)}.", false);
+            UI.PhoneController.Toast("Landed", $"{who} got a crate home from the boat: {Amount(product, units)} (+{rep} rep).", false);
         }
     }
 }
