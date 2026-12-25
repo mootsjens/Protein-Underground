@@ -14,7 +14,7 @@ namespace ProteinUnderground.Law
     internal sealed class PoliceDog : MonoBehaviour
     {
         const float k_Lead = 2.2f, k_Active = 70f;
-        const int k_Links = 9;
+        const int k_Links = 13;
 
         OfficerNpc m_Officer;
         CharacterModel m_Handler;
@@ -35,6 +35,7 @@ namespace ProteinUnderground.Law
             dog.transform.SetPositionAndRotation(dog.Reachable(officer.transform.TransformPoint(-.75f, 0, .2f)), officer.transform.rotation);
             dog.m_LeadMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.DontSave };
             dog.m_LeadMaterial.SetColor("_BaseColor", new Color(.32f, .12f, .1f));
+            dog.m_LeadMaterial.SetFloat("_Smoothness", 0f); // leather: it doesn't mirror the sky
             var lead = new GameObject("Lead") { hideFlags = HideFlags.DontSave };
             lead.transform.SetParent(dog.transform, false);
             dog.m_Lead = lead.AddComponent<LineRenderer>();
@@ -42,6 +43,7 @@ namespace ProteinUnderground.Law
             dog.m_Lead.widthMultiplier = .022f;
             dog.m_Lead.positionCount = k_Links;
             dog.m_Lead.numCapVertices = 2;
+            dog.m_Lead.generateLightingData = true;
             dog.m_Lead.shadowCastingMode = ShadowCastingMode.Off;
             return dog;
         }
@@ -200,12 +202,13 @@ namespace ProteinUnderground.Law
             if (!m_Lead.enabled) return;
             var hand = m_Handler.LeadHand;
             // The shorter the distance, the deeper it hangs, but not into the road.
-            float sag = Mathf.Clamp((k_Lead - Vector3.Distance(hand, collar)) * .4f, .03f, .45f);
+            float sag = Mathf.Clamp((k_Lead - Vector3.Distance(hand, collar)) * .4f, .03f, .32f);
             float floor = Mathf.Min(transform.position.y, m_Officer.transform.position.y) + .05f;
             for (int i = 0; i < k_Links; i++)
             {
                 float t = i / (k_Links - 1f);
                 var link = Vector3.Lerp(hand, collar, t) + Vector3.down * (sag * 4f * t * (1f - t));
+                if (i > 0 && i < k_Links - 1) link = m_Model.OverBody(link);
                 link.y = Mathf.Max(link.y, floor);
                 m_Lead.SetPosition(i, link);
             }

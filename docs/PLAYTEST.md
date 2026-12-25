@@ -247,6 +247,11 @@ The Ministry has sniffer dogs now: Sergeant Sprout, Corporal Courgette and Const
 - **What helps:** keep your distance, eat the evidence, or hide in a **compost bin** or under water in the **duck pond**, where a dog can't smell you. A yoga mat doesn't help. Or **throw some food (G)**: while the officer writes it up, the dog eats it, and smells nothing for 30 seconds.
 - The checkpoint has no dog, so packing still gets your goods into town.
 
+![An officer with his dog at heel](images/dog-heel.png)
+![The dog smells what is in the tofu box, and the officer waits](images/dog-sniff.png)
+![The search: the dog knows](images/dog-search.png)
+![Sergeant Sprout](images/dog-closeup.png)
+
 To try it straight away in the editor or a development build: carry something packed, press **F9** and choose **Police dogs**. It puts a dog next to every patrolling officer, up to three.
 
 **Please test:** do you see the dog in time to turn around? Does packing still feel worth it? In co-op, does everybody see the dog go for the same person?

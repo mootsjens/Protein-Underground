@@ -18,7 +18,19 @@ namespace ProteinUnderground.World
         float stride, breath;
 
         /// <summary>Where the lead is clipped on.</summary>
-        public Vector3 Collar => head.TransformPoint(0, .07f, -.07f);
+        public Vector3 Collar => head.TransformPoint(0, .118f, -.088f);
+
+        /// <summary>A slack lead lies over its back instead of hanging through it.</summary>
+        public Vector3 OverBody(Vector3 point)
+        {
+            const float radius = .185f;
+            Vector3 hips = body.position, chest = body.TransformPoint(0, 0, .45f), along = chest - hips, to = point - hips;
+            float flat = along.x * along.x + along.z * along.z;
+            var spine = hips + along * (flat > 1e-4f ? Mathf.Clamp01((to.x * along.x + to.z * along.z) / flat) : 1);
+            float x = point.x - spine.x, z = point.z - spine.z, high = radius * radius - x * x - z * z;
+            if (high > 0) point.y = Mathf.Max(point.y, spine.y + Mathf.Sqrt(high));
+            return point;
+        }
 
         /// <summary>One pose. All from 0 to 1 except <see cref="Turn"/> (degrees the head looks aside).</summary>
         public struct Pose
@@ -55,7 +67,12 @@ namespace ProteinUnderground.World
             // The body turns around the hips, so it can sit down.
             m.Oval(new(0, -.01f, .03f), new(.128f, .15f, .17f), Tan, 18);
             m.Oval(new(0, -.005f, .22f), new(.122f, .135f, .28f), Tan, 18);
-            m.Oval(new(0, -.015f, .43f), new(.132f, .172f, .175f), Light, 18);
+            m.Oval(new(0, -.01f, .42f), new(.124f, .162f, .165f), Tan, 20);
+            m.Oval(new(0, -.05f, .448f), new(.092f, .132f, .15f), Light, 18);
+            // The foot of the neck: a ball around its joint, so the two stay joined however the head is held.
+            m.Oval(new(0, .1f, .53f), new(.114f, .116f, .116f), Tan, 20);
+            m.Oval(new(0, .06f, .47f), new(.115f, .13f, .13f), Tan, 20);
+            m.Oval(new(0, .118f, .508f), new(.1f, .112f, .112f), Dark, 18);
             m.Oval(new(0, .045f, .17f), new(.118f, .115f, .33f), Dark, 18);
             m.Oval(new(0, .012f, .31f), new(.147f, .172f, .135f), Vest, 20);
             // Over the seams where the vest goes into the coat.
@@ -68,10 +85,13 @@ namespace ProteinUnderground.World
             }
             body = Part(m, "Body", transform, new(0, HipHeight, HipBack));
 
-            m.Oval(new(0, .09f, .03f), new(.083f, .16f, .092f), Tan, 14, new(24, 0, 0));
-            m.Oval(new(0, .1f, -.012f), new(.07f, .16f, .075f), Dark, 14, new(24, 0, 0));
-            m.Oval(new(0, .075f, .02f), new(.096f, .021f, .102f), 0xC23B32, 16, new(24, 0, 0));
-            m.Oval(new(0, .045f, .12f), new(.022f, .024f, .009f), Trim, 10);
+            // Wide at the shoulders, narrow under the ears.
+            m.Profile(Tan, 180, (-.05f, .1f, .104f, -.008f), (0, .113f, .116f, 0), (.06f, .1f, .108f, .018f), (.12f, .084f, .095f, .042f),
+                (.18f, .073f, .084f, .066f), (.24f, .067f, .076f, .088f));
+            m.Profile(Dark, 180, (-.05f, .088f, .1f, -.02f), (0, .1f, .112f, -.012f), (.06f, .087f, .103f, .004f), (.12f, .073f, .089f, .027f),
+                (.18f, .063f, .078f, .051f), (.24f, .058f, .07f, .073f));
+            m.Oval(new(0, .078f, .025f), new(.105f, .02f, .116f), 0xC23B32, 18, new(24, 0, 0));
+            m.Oval(new(0, .038f, .138f), new(.022f, .024f, .009f), Trim, 10);
             m.Oval(new(0, .245f, .1f), new(.092f, .085f, .102f), Tan, 16);
             m.Oval(new(0, .265f, .075f), new(.08f, .072f, .092f), Dark, 14);
             m.Oval(new(0, .217f, .225f), new(.047f, .037f, .105f), Dark, 14);
@@ -104,13 +124,13 @@ namespace ProteinUnderground.World
             {
                 int s = i % 2 * 2 - 1;
                 bool front = i < 2;
-                m.Oval(new(0, -.1f, 0), front ? new(.044f, .15f, .056f) : new(.052f, .165f, .085f), Tan, 12);
+                m.Oval(new(0, -.1f, 0), front ? new(.05f, .15f, .062f) : new(.056f, .165f, .088f), Tan, 12);
                 legs[i] = Part(m, "Leg", front ? body : transform,
                     front ? new(.088f * s, -.02f, Shoulder - .04f) : new(.092f * s, HipHeight - .02f, HipBack));
                 float length = front ? .26f : .27f;
-                m.Oval(new(0, -length * .47f, 0), new(.031f, length * .55f, .035f), Light, 10);
+                m.Oval(new(0, -length * .47f, 0), new(.039f, length * .55f, .044f), Light, 10);
                 shins[i] = Part(m, "Shin", legs[i], new(0, front ? -.24f : -.25f, 0));
-                m.Oval(new(0, 0, .028f), new(.041f, .024f, .061f), Light, 12);
+                m.Oval(new(0, 0, .028f), new(.048f, .024f, .066f), Light, 12);
                 paws[i] = Part(m, "Paw", shins[i], new(0, .022f - length, 0));
             }
             m.Finish();
