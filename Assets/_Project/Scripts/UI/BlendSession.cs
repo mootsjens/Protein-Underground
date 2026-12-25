@@ -5,6 +5,7 @@ using ProteinUnderground.Powder;
 using ProteinUnderground.Sales;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
 
 namespace ProteinUnderground.UI
@@ -114,6 +115,7 @@ namespace ProteinUnderground.UI
             m_Camera.fieldOfView = 50f;
             m_Camera.nearClipPlane = 0.03f;
             m_Camera.depth = 5f;
+            m_Camera.GetUniversalAdditionalCameraData().renderPostProcessing = true; // the same colours as the player's own view
             camGo.transform.localPosition = new Vector3(0.12f, 1.5f, 1.15f);
             camGo.transform.LookAt(m_Station.transform.TransformPoint(new Vector3(0.12f, 1.1f, 0f)));
             m_PlayerCamera = FirstPersonController.Local != null ? FirstPersonController.Local.GetComponentInChildren<Camera>() : null;
