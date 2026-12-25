@@ -15,6 +15,48 @@ namespace ProteinUnderground.Player
         internal string NpcItem { get; set; }
         internal Vector3 NpcFacing => m_Rig.forward;
 
+        Renderer[] m_BySize;
+        float[] m_Sizes;
+        int m_Undrawn, m_SortedAt;
+
+        internal Vector3 Feet => m_Rig.position;
+
+        /// <summary>Parts smaller than this (metres) aren't drawn, nor their shadows: 0 draws everything, infinity nothing.</summary>
+        internal float SmallestPart
+        {
+            set
+            {
+                if (value <= 0f && m_Undrawn == 0) return;
+                // People grow and pick things up, so look again if that happened while they were in full view.
+                if (m_Undrawn == 0 && (m_BySize == null || m_SortedAt != transform.hierarchyCount)) SortParts();
+                while (m_Undrawn < m_BySize.Length && m_Sizes[m_Undrawn] < value) Draw(m_Undrawn++, false);
+                while (m_Undrawn > 0 && m_Sizes[m_Undrawn - 1] >= value) Draw(--m_Undrawn, true);
+            }
+        }
+
+        void Draw(int part, bool drawn)
+        {
+            if (m_BySize[part]) m_BySize[part].forceRenderingOff = !drawn;
+        }
+
+        void SortParts()
+        {
+            m_SortedAt = transform.hierarchyCount;
+            m_BySize = System.Array.FindAll(GetComponentsInChildren<Renderer>(true), part => !part.forceRenderingOff);
+            // Not the world bounds: a part that isn't active yet, like a fist, has none.
+            m_Sizes = System.Array.ConvertAll(m_BySize, part => Vector3.Scale(part.localBounds.size, part.transform.lossyScale).magnitude);
+            // An eye goes as a whole: without the pupils they'd stare at you with blank white eyes.
+            foreach (var eye in m_Eyes)
+            {
+                var whole = 0f;
+                for (var i = 0; i < m_BySize.Length; i++)
+                    if (eye && m_BySize[i].transform.IsChildOf(eye)) whole = Mathf.Max(whole, m_Sizes[i]);
+                for (var i = 0; i < m_BySize.Length; i++)
+                    if (eye && m_BySize[i].transform.IsChildOf(eye)) m_Sizes[i] = whole;
+            }
+            System.Array.Sort(m_Sizes, m_BySize);
+        }
+
         void AdvanceNpc(Vector3 delta, float distance, float speed, float dt)
         {
             if (Bench || Chat || ReplyTo)

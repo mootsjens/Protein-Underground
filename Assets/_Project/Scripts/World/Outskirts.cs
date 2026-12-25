@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ProteinUnderground.World
@@ -7,7 +8,7 @@ namespace ProteinUnderground.World
         const int Pine = 0x315952, Sage = 0x527c68, Butter = 0xffda86, Cream = 0xffe7be;
         static readonly string[] Walls = { "Wall_W", "Wall_N_West", "Wall_N_East",
             "Wall_E_North", "Wall_E_South", "Wall_S_West", "Wall_S_East" };
-        static readonly string[] Originals = new System.Collections.Generic.List<string>(Walls) { "FenceSection" }.ToArray();
+        static readonly string[] Originals = new List<string>(Walls) { "FenceSection" }.ToArray();
 
         // Follow the country side of the wall from Willow Green to the east of Maple Heights.
         // Each segment faces into the playable area along its local +Z axis.
@@ -21,6 +22,12 @@ namespace ProteinUnderground.World
 
         protected override string[] PlaceholderNames => Originals;
         public void Rebuild() => RebuildModel();
+
+        internal override void AddWalls(List<BoxCollider> into)
+        {
+            foreach (var id in Walls)
+                if (transform.Find(id) is { } wall && wall.TryGetComponent<BoxCollider>(out var box)) into.Add(box);
+        }
 
         protected override void Sculpt()
         {

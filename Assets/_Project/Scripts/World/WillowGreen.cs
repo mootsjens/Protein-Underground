@@ -11,6 +11,7 @@ namespace ProteinUnderground.World
         static readonly int[] Sides={-1,1};
         public Material lettering;
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
+        protected override bool HidesPeople => true;
         public void Rebuild()=>RebuildModel();
 
         void Block(Vector3 center,Vector3 size)

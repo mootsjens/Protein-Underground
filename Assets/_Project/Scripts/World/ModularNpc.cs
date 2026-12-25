@@ -84,6 +84,13 @@ namespace ProteinUnderground.World
         int? buyer;
         float bonus, nextGrowthCheck;
 
+        /// <summary>Everybody in town, for <see cref="CrowdCulling"/>.</summary>
+        internal static readonly List<ModularNpc> Everyone = new();
+        /// <summary>The wall that hid them from the player the last time.</summary>
+        internal int HiddenBy = -1;
+        internal Vector3 Feet => rig ? rig.Feet : transform.position;
+        internal float SmallestPart { set { if (rig) rig.SmallestPart = value; } }
+
         /// <summary>The Mandatory Mindfulness pose, or -1 to stand normally.</summary>
         internal int YogaPose { set { if (rig) rig.YogaPose = value; } }
 
@@ -121,6 +128,7 @@ namespace ProteinUnderground.World
 #endif
             if (TryGetComponent<CustomerNpc>(out var customer)) buyer = customer.CustomerIndex;
             else if (TryGetComponent<CitizenNpc>(out var citizen)) buyer = BuyerGrowth.CitizenKey(citizen.CitizenIndex);
+            Everyone.Add(this);
             nextGrowthCheck = 0;
             Refresh();
         }
@@ -188,6 +196,7 @@ namespace ProteinUnderground.World
 
         void OnDisable()
         {
+            Everyone.Remove(this);
             FinishReply();
             FinishReaction();
             if (walker) walker.AlignSeat(false,default);

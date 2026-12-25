@@ -27,6 +27,7 @@ namespace ProteinUnderground.World
         int Body => villainResidence ? 0x235458 : Paint[(int)walls];
         int Tile => villainResidence ? 0x182D40 : Tiles[(int)roof];
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
+        protected override bool HidesPeople => true;
         public void Rebuild() => RebuildModel();
 #if UNITY_EDITOR
         bool dirty;

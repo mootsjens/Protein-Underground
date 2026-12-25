@@ -76,6 +76,12 @@ Big buyers are also evidence. Each buyer with more bonus muscle than **Conspicuo
 
 The scene builders use `NpcRosterBuilder` for initial appearances and placeholder renderer references. Edit those defaults when changing how a rebuilt scene should look. Big Ron and Edda keep their bespoke models.
 
+## Drawing a crowd
+
+Everybody is made of about a hundred small parts that are each drawn on their own. `CrowdCulling` therefore leaves out who the player can't see, just before the camera renders. Somebody is hidden when one solid box covers them and their shadow completely, or when the ground does (the sewers). In view, parts smaller than a pixel or so are skipped. It only touches `forceRenderingOff` on the parts: walking, thinking and colliders go on. Other cameras (mirror, photos, map) see everybody. The rules are in `Sightlines`.
+
+A new kind of building hides people once its `GeneratedModel` returns true for **HidesPeople**. Only do that when its tall colliders are really drawn as solid walls.
+
 ## Patrol reactions
 
 | Surprised | Scowling | Second warning |

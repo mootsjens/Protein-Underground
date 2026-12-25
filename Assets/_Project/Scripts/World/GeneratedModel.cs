@@ -18,6 +18,21 @@ namespace ProteinUnderground.World
         protected virtual float ModelScale => 1;
         protected abstract void Sculpt();
 
+        /// <summary>Every model standing right now, and a number that changes whenever one is built or taken down.</summary>
+        internal static readonly List<GeneratedModel> Built = new();
+        internal static int Version { get; private set; }
+
+        /// <summary>Its tall colliders are walls you can't see through, so <see cref="CrowdCulling"/> may leave out who is
+        /// behind them. Not for a model with see-through or invisible walls, like the ends of the quay.</summary>
+        protected virtual bool HidesPeople => false;
+
+        /// <summary>Doors and gates have an object of their own, so they are never in it.</summary>
+        internal virtual void AddWalls(List<BoxCollider> into)
+        {
+            if (!HidesPeople) return;
+            foreach (var box in model.GetComponents<BoxCollider>()) into.Add(box);
+        }
+
         protected void OnEnable()
         {
 #if UNITY_EDITOR
@@ -52,6 +67,8 @@ namespace ProteinUnderground.World
             Sculpt();
             m.Finish();
             m = null;
+            Built.Add(this);
+            Version++;
         }
 
         protected void HidePlaceholder(Renderer renderer)
@@ -77,6 +94,7 @@ namespace ProteinUnderground.World
 
         void ClearModel()
         {
+            if (Built.Remove(this)) Version++;
             foreach (var r in placeholders) if (r) r.forceRenderingOff = false;
             placeholders.Clear();
             if (model)

@@ -288,6 +288,10 @@ To test it quickly: F9, then **Open, all jobs ready**, **Have the key** and **Go
 
 **Please tell us:** which way in did you use, and did you find the freezer by yourself? Was 15 seconds on air exciting or too long? Did you get out through the fire exit? Is the square a good place for a big ending?
 
+**Looking across town is faster.** The game no longer draws people who are completely behind a wall or a house, or details on people far away that are too small to see. You shouldn't notice anything except a smoother picture.
+
+**Please tell us** if somebody pops in or out of view, misses a part, or has a shadow without a body, and where you stood and looked. Gates, street corners and roofs are the best places to try.
+
 ## New: the Sewers, a way past the checkpoint
 
 At **Hustler** Big Ron texts you about a loose grate in the alley behind the lock-up. Under it are tunnels that run below the Burrows, the wall and the rail yard. Nobody in the street can see you down there, and there's no checkpoint.

@@ -103,6 +103,7 @@ namespace ProteinUnderground.Player
             var t = m_Physique + .48f * m_Overgrowth - m_Thinness;
             foreach (var apply in m_Growth)
                 apply(t);
+            if (m_Undrawn == 0) m_BySize = null; // the sizes have changed
         }
 
         void Fit(Transform part, Vector3 offset, float width = 1, float depth = 1)
