@@ -12,7 +12,7 @@ namespace ProteinUnderground.UI
     /// Escape menu (resume, leave). Reads its state from <see cref="SessionService"/>.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class GameMenuController : MonoBehaviour
+    public partial class GameMenuController : MonoBehaviour
     {
         const string k_Hidden = "hidden";
 
@@ -88,6 +88,7 @@ namespace ProteinUnderground.UI
             if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
 
             BindVolumeSliders(root);
+            BindVideo(root);
             var bob = root.Q<Slider>("cameraBob");
             if (bob != null)
             {
@@ -382,6 +383,8 @@ namespace ProteinUnderground.UI
         void SetPaused(bool paused)
         {
             m_Paused = paused;
+            if (paused)
+                ReadScreen();
             FirstPersonController.InputBlocked = paused;
             if (FirstPersonController.Local != null)
                 FirstPersonController.SetCursorLocked(!paused);

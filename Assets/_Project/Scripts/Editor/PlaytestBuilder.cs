@@ -44,8 +44,9 @@ namespace ProteinUnderground.Editor
 
             PlayerSettings.bundleVersion = Version;
             PlayerSettings.productName = "Protein Underground";
-            // A playtest window, not exclusive full screen: easy to alt-tab and to run two copies side by side.
-            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            // A window that fills the screen, not exclusive full screen: easy to alt-tab. Players pick theirs in the pause
+            // menu (VideoSettings); the size below is for windowed copies side by side.
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.resizableWindow = true;

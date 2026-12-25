@@ -46,24 +46,39 @@
             <ui:VisualElement class="menu-panel pause-panel">
                 <ui:Label text="PAUSED" class="menu-title" />
                 <ui:Label name="pauseCodeLabel" text="Join code: ------" class="pause-code" />
-                <ui:Button name="resumeButton" text="RESUME" class="game-button pause-button" />
-                <ui:Button name="friendSnitchButton" text="FRIENDS CAN SNITCH: ON" class="game-button game-button--secondary pause-button" />
-                <ui:Button name="pauseControlsButton" text="CONTROLS" class="game-button game-button--secondary pause-button" />
-                <ui:Button name="leaveButton" text="LEAVE GAME" class="game-button game-button--danger pause-button" />
-                <ui:VisualElement name="volumeBox" class="volume-box">
-                    <ui:Label text="SOUND, CAMERA &amp; MOUSE" class="volume-title" />
-                    <ui:VisualElement class="volume-row"><ui:Label text="Master" class="volume-name" /><ui:Slider name="volumeMaster" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeMasterValue" text="80%" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Music" class="volume-name" /><ui:Slider name="volumeMusic" low-value="0" high-value="1" value="0.6" class="volume-slider" /><ui:Label name="volumeMusicValue" text="60%" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Ambience" class="volume-name" /><ui:Slider name="volumeAmbience" low-value="0" high-value="1" value="0.5" class="volume-slider" /><ui:Label name="volumeAmbienceValue" text="50%" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Effects" class="volume-name" /><ui:Slider name="volumeSfx" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeSfxValue" text="80%" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Phone + UI" class="volume-name" /><ui:Slider name="volumeUi" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeUiValue" text="80%" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Voices" class="volume-name" /><ui:Slider name="volumeVoice" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeVoiceValue" text="80%" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Camera bob" class="volume-name" /><ui:Slider name="cameraBob" low-value="0" high-value="1" value="0.45" class="volume-slider" /><ui:Label name="cameraBobValue" text="45%" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Field of view" class="volume-name" /><ui:Slider name="fieldOfView" low-value="60" high-value="95" value="70" class="volume-slider" /><ui:Label name="fieldOfViewValue" text="70°" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Mouse speed" class="volume-name" /><ui:Slider name="mouseSensitivity" low-value="0.2" high-value="3" value="1" class="volume-slider" /><ui:Label name="mouseSensitivityValue" text="1.00x" class="volume-value" /></ui:VisualElement>
-                    <ui:VisualElement class="volume-row"><ui:Label text="Vibration" class="volume-name" /><ui:Slider name="rumble" low-value="0" high-value="1" value="1" class="volume-slider" /><ui:Label name="rumbleValue" text="100%" class="volume-value" /></ui:VisualElement>
+                <ui:VisualElement class="pause-columns">
+                    <ui:VisualElement class="pause-column">
+                        <ui:Button name="resumeButton" text="RESUME" class="game-button pause-button" />
+                        <ui:Button name="friendSnitchButton" text="FRIENDS CAN SNITCH: ON" class="game-button game-button--secondary pause-button" />
+                        <ui:Button name="pauseControlsButton" text="CONTROLS" class="game-button game-button--secondary pause-button" />
+                        <ui:Button name="leaveButton" text="LEAVE GAME" class="game-button game-button--danger pause-button" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="pause-column pause-column--right">
+                        <ui:VisualElement name="videoBox">
+                            <ui:Label text="PICTURE" class="volume-title" />
+                            <ui:VisualElement name="videoMode" class="volume-row"><ui:Label text="Display" class="volume-name" /><ui:Button name="videoModeLess" text="&lt;" class="game-button video-button" /><ui:Label name="videoModeValue" class="video-value" /><ui:Button name="videoModeMore" text="&gt;" class="game-button video-button" /></ui:VisualElement>
+                            <ui:VisualElement name="videoSize" class="volume-row"><ui:Label text="Resolution" class="volume-name" /><ui:Button name="videoSizeLess" text="&lt;" class="game-button video-button" /><ui:Label name="videoSizeValue" class="video-value" /><ui:Button name="videoSizeMore" text="&gt;" class="game-button video-button" /></ui:VisualElement>
+                            <ui:VisualElement name="videoVSync" class="volume-row"><ui:Label text="V-Sync" class="volume-name" /><ui:Button name="videoVSyncLess" text="&lt;" class="game-button video-button" /><ui:Label name="videoVSyncValue" class="video-value" /><ui:Button name="videoVSyncMore" text="&gt;" class="game-button video-button" /></ui:VisualElement>
+                            <ui:VisualElement name="videoLimit" class="volume-row"><ui:Label text="Frame limit" class="volume-name" /><ui:Button name="videoLimitLess" text="&lt;" class="game-button video-button" /><ui:Label name="videoLimitValue" class="video-value" /><ui:Button name="videoLimitMore" text="&gt;" class="game-button video-button" /></ui:VisualElement>
+                            <ui:VisualElement name="videoQuality" class="volume-row"><ui:Label text="Graphics" class="volume-name" /><ui:Button name="videoQualityLess" text="&lt;" class="game-button video-button" /><ui:Label name="videoQualityValue" class="video-value" /><ui:Button name="videoQualityMore" text="&gt;" class="game-button video-button" /></ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="volumeBox" class="volume-box">
+                            <ui:Label text="SOUND, CAMERA &amp; MOUSE" class="volume-title" />
+                            <ui:VisualElement class="volume-row"><ui:Label text="Master" class="volume-name" /><ui:Slider name="volumeMaster" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeMasterValue" text="80%" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Music" class="volume-name" /><ui:Slider name="volumeMusic" low-value="0" high-value="1" value="0.6" class="volume-slider" /><ui:Label name="volumeMusicValue" text="60%" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Ambience" class="volume-name" /><ui:Slider name="volumeAmbience" low-value="0" high-value="1" value="0.5" class="volume-slider" /><ui:Label name="volumeAmbienceValue" text="50%" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Effects" class="volume-name" /><ui:Slider name="volumeSfx" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeSfxValue" text="80%" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Phone + UI" class="volume-name" /><ui:Slider name="volumeUi" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeUiValue" text="80%" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Voices" class="volume-name" /><ui:Slider name="volumeVoice" low-value="0" high-value="1" value="0.8" class="volume-slider" /><ui:Label name="volumeVoiceValue" text="80%" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Camera bob" class="volume-name" /><ui:Slider name="cameraBob" low-value="0" high-value="1" value="0.45" class="volume-slider" /><ui:Label name="cameraBobValue" text="45%" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Field of view" class="volume-name" /><ui:Slider name="fieldOfView" low-value="60" high-value="95" value="70" class="volume-slider" /><ui:Label name="fieldOfViewValue" text="70°" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Mouse speed" class="volume-name" /><ui:Slider name="mouseSensitivity" low-value="0.2" high-value="3" value="1" class="volume-slider" /><ui:Label name="mouseSensitivityValue" text="1.00x" class="volume-value" /></ui:VisualElement>
+                            <ui:VisualElement class="volume-row"><ui:Label text="Vibration" class="volume-name" /><ui:Slider name="rumble" low-value="0" high-value="1" value="1" class="volume-slider" /><ui:Label name="rumbleValue" text="100%" class="volume-value" /></ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="controlsPanel" class="menu-backdrop controls-backdrop hidden">
             <ui:VisualElement class="menu-panel controls-panel">
                 <ui:Label text="CONTROLS" class="menu-title" />
@@ -93,7 +108,6 @@
                 </ui:VisualElement>
                 <ui:Button name="controlsBackButton" text="BACK" class="game-button game-button--host" />
             </ui:VisualElement>
-        </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="introFilm" class="intro-film hidden">
             <ui:Image name="introPicture" class="intro-picture" picking-mode="Ignore" />
