@@ -33,7 +33,7 @@ namespace ProteinUnderground.Progress
             UpgradeEffect.PirateRadio => (RadioStation,
                 "This is RADIO GAINS, live from a shed we will not describe! All protein, no lentils. The first song goes out to a Mister Thyme. It's called 'Lift, You Coward'."),
             UpgradeEffect.CrewStatue => ("Parks Department",
-                $"Citizens. A bronze statue of {(string.IsNullOrWhiteSpace(brand) ? "an unknown person" : $"\"{brand}\"")} has appeared on Willow Green. Nobody saw it being delivered. It weighs four tonnes. Please stop saluting it."),
+                $"Citizens. A bronze statue of {(string.IsNullOrWhiteSpace(brand) ? "an unknown person" : $"\"{brand}\"")} has appeared on Willow Green. Nobody saw it being delivered. It weighs four tonnes, and its owners can have it moved with one phone call. Please stop saluting it."),
             UpgradeEffect.ShakeFountain => ("Minister Thyme",
                 "Citizens. The Maple Heights fountain has turned pink and tastes of strawberry. I am told. This is a plumbing matter. Do NOT bring a cup. Do NOT bring a bucket. Put the bucket down, Undersecretary."),
             _ => (null, null)

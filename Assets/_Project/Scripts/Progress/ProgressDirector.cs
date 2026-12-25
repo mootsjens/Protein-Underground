@@ -137,6 +137,7 @@ namespace ProteinUnderground.Progress
             RankReached = null;
             Answered = null;
             UpgradeBought = null;
+            StatueMoved = null;
             ResetSteroidStatics();
         }
 
@@ -213,6 +214,7 @@ namespace ProteinUnderground.Progress
             m_LoanOwed.OnValueChanged += OnIntChanged;
             m_LoanDueDay.OnValueChanged += OnIntChanged;
             m_Upgrades.OnValueChanged += OnIntChanged;
+            m_StatueSpot.OnValueChanged += OnIntChanged;
             m_Plan.OnValueChanged += OnIntChanged;
             m_SteroidStep.OnValueChanged += OnIntChanged;
             m_LoanPaidOff.OnValueChanged += OnBoolChanged;
@@ -240,6 +242,7 @@ namespace ProteinUnderground.Progress
             m_LoanOwed.OnValueChanged -= OnIntChanged;
             m_LoanDueDay.OnValueChanged -= OnIntChanged;
             m_Upgrades.OnValueChanged -= OnIntChanged;
+            m_StatueSpot.OnValueChanged -= OnIntChanged;
             m_Plan.OnValueChanged -= OnIntChanged;
             m_SteroidStep.OnValueChanged -= OnIntChanged;
             m_LoanPaidOff.OnValueChanged -= OnBoolChanged;
@@ -651,6 +654,7 @@ namespace ProteinUnderground.Progress
             data.LoanTaken = m_LoanTaken.Value;
             data.LoanMissed = m_LoanMissed.Value;
             data.Upgrades = m_Upgrades.Value;
+            data.StatueSpot = m_StatueSpot.Value;
             data.PermitUsedDay = m_PermitUsedDay.Value;
             data.PlanSteps = m_Plan.Value;
             data.DmitriTexted = m_DmitriTexted;
@@ -681,6 +685,7 @@ namespace ProteinUnderground.Progress
             m_Plan.Value = (int)GuideRules.Migrate(data.Version, data.PlanSteps, data.Reputation, m_LoanPaidOff.Value) & ~(int)PlanStep.PayRon;
             m_Dust.Clear();
             ServerSetUpgrades(data.Upgrades);
+            m_StatueSpot.Value = StatueSpots.Clean(data.StatueSpot, World.TownAreas.IsOpen);
             m_SteroidStep.Value = data.Version >= 20 ? (int)SteroidRules.Clean(data.SteroidStep) : 0;
             ServerCheckDmitri();
         }

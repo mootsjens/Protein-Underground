@@ -7,10 +7,35 @@ using UnityEngine;
 namespace ProteinUnderground.Progress
 {
     /// <summary>What the late upgrades do by themselves, on the host: the word when one is bought, Radio Gains, and people who notice the
-    /// statue. The numbers and the words are in <see cref="LateGameRules"/>.</summary>
+    /// statue. Also where the crew has put that statue. The numbers and the words are in <see cref="LateGameRules"/>, the places in
+    /// <see cref="StatueSpots"/>.</summary>
     public partial class ProgressDirector
     {
+        // An index into StatueSpots.All. Host writes, saved.
+        readonly NetworkVariable<int> m_StatueSpot = new NetworkVariable<int>();
         float m_NextAdmirer;
+
+        /// <summary>Somebody moved the statue (spot, who). Fires on every machine.</summary>
+        public static event System.Action<int, string> StatueMoved;
+
+        /// <summary>Where the crew's statue stands, or will once they buy it.</summary>
+        public static int StatueSpot => Ready ? Instance.m_StatueSpot.Value : 0;
+
+        /// <summary>Anybody in the crew can move it, for free, as often as they like.</summary>
+        public void RequestMoveStatue(int spot) => MoveStatueRpc(spot);
+
+        [Rpc(SendTo.Server)]
+        void MoveStatueRpc(int spot, RpcParams rpcParams = default)
+        {
+            var mover = Law.HeatDirector.FindPlayer(rpcParams.Receive.SenderClientId);
+            if (mover == null || !Has(UpgradeEffect.CrewStatue) || spot == m_StatueSpot.Value || !StatueSpots.Available(spot, TownAreas.IsOpen))
+                return;
+            m_StatueSpot.Value = spot;
+            StatueMovedRpc(spot, mover.DisplayName);
+        }
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        void StatueMovedRpc(int spot, string mover) => StatueMoved?.Invoke(spot, mover);
 
         void ServerAnnounce(UpgradeEffect effect)
         {

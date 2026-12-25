@@ -14,7 +14,7 @@ namespace ProteinUnderground.Editor
         {
             var green=new GameObject("Willow Green").transform;
             green.SetParent(town,false);
-            green.localPosition=new(-84,0,0);
+            green.localPosition=WillowGreen.Centre;
             var park=green.gameObject.AddComponent<WillowGreen>();
             park.lettering=lettering;
             park.Rebuild();

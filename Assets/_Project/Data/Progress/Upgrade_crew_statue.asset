@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Progress.UpgradeDefinition
   Id: crew_statue
   DisplayName: 'The crew''s statue'
-  Description: 'You, in bronze, on Willow Green. Twice life-size, if anybody asks. Carries the name of your brand. Does nothing useful, magnificently.'
+  Description: 'You, in bronze. Twice life-size, if anybody asks. Carries the name of your brand. Starts on Willow Green, and moving it around town is free. Does nothing useful, magnificently.'
   Cost: 8000
   Tier: 3
   RequiredRank: 5

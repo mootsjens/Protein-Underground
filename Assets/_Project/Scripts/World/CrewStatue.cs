@@ -7,20 +7,21 @@ using UnityEngine.AI;
 namespace ProteinUnderground.World
 {
     /// <summary>
-    /// The crew in bronze on Willow Green, showing both biceps. It stands on the grass between the bandstand, the garden path and the
-    /// north path, and only once the crew has bought it (<see cref="UpgradeEffect.CrewStatue"/>). The plinth carries the crew's brand.
+    /// The crew in bronze, showing both biceps, once they have bought it (<see cref="UpgradeEffect.CrewStatue"/>). It starts on the grass
+    /// of Willow Green and stands wherever the crew has moved it since (<see cref="StatueSpots"/>). The plinth carries the crew's brand.
     /// </summary>
     public sealed class CrewStatue : GeneratedModel
     {
-        const int Bronze = 0xC98A3A, Shade = 0x8F5B26, Shine = 0xE8B45E, Stone = 0xB9AE98, Base = 0x8D8578, Plate = 0x275451,
+        const int Bronze = 0xC9823A, Shade = 0x8F5B26, Shine = 0xE8B45E, Stone = 0xB9AE98, Base = 0x8D8578, Plate = 0x275451,
             Trunks = 0x2F7A63, Globe = 0xFFE3A0;
-        /// <summary>On the green (its origin is the middle), and which way it flexes: towards the gate.</summary>
+        /// <summary>On Willow Green (its origin is the middle), and which way it flexes there: towards the gate.</summary>
         public static readonly Vector3 Spot = new(3.72f, 0f, 15.42f);
         public const float Yaw = 152f, Half = .86f, Top = 1.16f;
 
         Material lettering;
         TextMesh title;
         float nextLook;
+        int spot;
 
         public static CrewStatue Instance { get; private set; }
         /// <summary>The crew has bought it and it's standing there.</summary>
@@ -64,10 +65,15 @@ namespace ProteinUnderground.World
                 return;
             nextLook = Time.time + .5f;
             var bought = ProgressDirector.Has(UpgradeEffect.CrewStatue);
-            // Not on top of the player who is buying it.
+            var wanted = ProgressDirector.StatueSpot;
+            // Not on top of a player: it waits until they step aside.
             var local = FirstPersonController.Local;
-            if (bought != IsUp && !(bought && local && Vector3.Distance(local.transform.position, transform.position) < 2f))
+            if ((bought != IsUp || wanted != spot) && !(bought && local && Vector3.Distance(local.transform.position, StatueSpots.All[wanted].Position) < 2f))
+            {
+                spot = wanted;
+                transform.SetPositionAndRotation(StatueSpots.All[spot].Position, Quaternion.Euler(0f, StatueSpots.All[spot].Yaw, 0f));
                 model.gameObject.SetActive(bought);
+            }
             if (!bought)
                 return;
             var name = LateGameRules.StatueName(RegimeDirector.CrewBrand());
@@ -108,8 +114,9 @@ namespace ProteinUnderground.World
         {
             var material = Keep(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = label, hideFlags = HideFlags.DontSave });
             material.SetColor("_BaseColor", new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255));
-            material.SetFloat("_Metallic", .3f);
-            material.SetFloat("_Smoothness", .5f);
+            // Any less metallic and it looks like caramel by day.
+            material.SetFloat("_Metallic", .85f);
+            material.SetFloat("_Smoothness", .62f);
             return material;
         }
 

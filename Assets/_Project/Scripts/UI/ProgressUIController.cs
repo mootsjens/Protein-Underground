@@ -75,6 +75,7 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached += OnRankReached;
             ProgressDirector.Answered += OnAnswered;
             ProgressDirector.UpgradeBought += OnUpgradeBought;
+            ProgressDirector.StatueMoved += OnStatueMoved;
             Runners.RunnerDirector.Changed += OnChanged;
             Runners.RunnerDirector.Answered += OnRunnerAnswered;
         }
@@ -87,6 +88,7 @@ namespace ProteinUnderground.UI
             ProgressDirector.RankReached -= OnRankReached;
             ProgressDirector.Answered -= OnAnswered;
             ProgressDirector.UpgradeBought -= OnUpgradeBought;
+            ProgressDirector.StatueMoved -= OnStatueMoved;
             Runners.RunnerDirector.Changed -= OnChanged;
             Runners.RunnerDirector.Answered -= OnRunnerAnswered;
             if (m_Mode != Mode.None)
@@ -297,6 +299,22 @@ namespace ProteinUnderground.UI
             m_Dirty = true;
         }
 
+        /// <summary>After the next rebuild, scroll the focused row back into view.</summary>
+        bool m_ShowFocus;
+
+        void OnStatueMoved(int spot, string mover)
+        {
+            var text = StatueSpots.MovedLine(spot, mover);
+            if (m_Mode == Mode.Board)
+            {
+                m_PanelStatus.text = text;
+                m_ShowFocus = true;
+            }
+            else
+                PhoneController.Toast("Parks Department", text, false);
+            m_Dirty = true;
+        }
+
         // ================================================================ panels
 
         void Open(Mode mode)
@@ -327,6 +345,7 @@ namespace ProteinUnderground.UI
             m_PanelClean = state.Clean;
             var focused = m_Rows.focusController?.focusedElement as Button;
             var focusedText = focused != null ? focused.text : null;
+            var focusedRow = focused != null ? focused.userData as string : null;
             m_Rows.Clear();
             if (m_Mode == Mode.Loan)
                 BuildLoan(director, state);
@@ -334,7 +353,7 @@ namespace ProteinUnderground.UI
                 BuildTin(state);
             else
                 BuildBoard(director, state);
-            m_Rows.schedule.Execute(() => RestoreFocus(focusedText));
+            m_Rows.schedule.Execute(() => RestoreFocus(focusedText, focusedRow));
         }
 
         void BuildLoan(ProgressDirector director, GameState state)
@@ -458,6 +477,16 @@ namespace ProteinUnderground.UI
                             Sales.SalesDirector.Instance.NextApplicant(club, out int members);
                             detail = $"{members}/{Sales.MembershipRules.Capacity(club)} members · ${members * Sales.MembershipRules.Rate(club)}/day. Sign up buyers at reception. Members leave at zero loyalty.";
                         }
+                        if (upgrade.Effect == UpgradeEffect.CrewStatue)
+                        {
+                            int next = StatueSpots.Next(ProgressDirector.StatueSpot, World.TownAreas.IsOpen);
+                            detail = StatueSpots.StandsLine(ProgressDirector.StatueSpot, next);
+                            if (next >= 0)
+                            {
+                                AddRow(upgrade.DisplayName, detail, "MOVE IT", true, () => director.RequestMoveStatue(next), owned: true);
+                                break;
+                            }
+                        }
                         bool boxed = false;
                         var home = Base.FurnitureDirector.Instance;
                         if (home && upgrade.Kind == CatalogueKind.Furniture)
@@ -501,7 +530,7 @@ namespace ProteinUnderground.UI
             row.Add(text);
             if (onClick != null)
             {
-                var button = new Button(onClick) { text = action };
+                var button = new Button(onClick) { text = action, userData = name };
                 button.AddToClassList("game-button");
                 button.AddToClassList("progress-row-button");
                 button.SetEnabled(enabled);
@@ -516,10 +545,10 @@ namespace ProteinUnderground.UI
             m_Rows.Add(row);
         }
 
-        void RestoreFocus(string focusedText)
+        void RestoreFocus(string focusedText, string focusedRow)
         {
             Button first = null;
-            Button match = null;
+            Button match = null, row = null;
             m_Rows.Query<Button>().ForEach(b =>
             {
                 if (!b.enabledSelf)
@@ -527,9 +556,16 @@ namespace ProteinUnderground.UI
                 first ??= b;
                 if (focusedText != null && b.text == focusedText)
                     match = b;
+                // Several rows can have the same words on their button.
+                if (focusedRow != null && focusedRow.Equals(b.userData))
+                    row = b;
             });
-            var target = match ?? first ?? m_Close;
+            var target = row ?? match ?? first ?? m_Close;
             target?.Focus();
+            // The answer below the list makes the list shorter, so the row that was pressed may have slipped out of sight.
+            if (row != null && m_ShowFocus)
+                m_Rows.schedule.Execute(() => { if (row.panel != null) m_Rows.ScrollTo(row.parent); });
+            m_ShowFocus = false;
         }
 
         static void SetVisible(VisualElement element, bool visible)

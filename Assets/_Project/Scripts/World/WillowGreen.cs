@@ -9,6 +9,8 @@ namespace ProteinUnderground.World
             Oak=0xAF6D3C, Bark=0x78452F, Cream=0xFFF0CA, Brick=0xC0573B, Iron=0x354350,
             Gravel=0xDFC095, Moss=0x396F47, Leaf=0x689840, Lake=0x439FAE;
         static readonly int[] Sides={-1,1};
+        /// <summary>Where the green is in town.</summary>
+        public static readonly Vector3 Centre=new(-84,0,0);
         public Material lettering;
         protected override string[] PlaceholderNames => System.Array.Empty<string>();
         protected override bool HidesPeople => true;
