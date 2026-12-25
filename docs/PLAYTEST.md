@@ -275,7 +275,7 @@ What there is to do:
 
 Captain Chicory walks the square day and night. Guard Rutabaga walks the headquarters after curfew and Guard Celery goes round the studio. Older saves work: if you're already Liberator, the gate is open when you load.
 
-To test it quickly: F9, then **Open, all jobs ready**, **Have the key** and **Go there** under MINISTRY. Set the clock past curfew for the jobs.
+To test it quickly: F9, then **Open, all jobs ready**, **Have the key** and **Go there** under MINISTRY. **Skip to curfew** for the jobs.
 
 **Please tell us:** which way in did you use, and did you find the freezer by yourself? Was 15 seconds on air exciting or too long? Did you get out through the fire exit? Is the square a good place for a big ending?
 
