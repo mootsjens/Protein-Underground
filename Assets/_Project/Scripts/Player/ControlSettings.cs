@@ -41,6 +41,9 @@ namespace ProteinUnderground.Player
     {
         bool m_On;
 
+        /// <summary>Pressed once and still on.</summary>
+        public bool On => m_On;
+
         public bool Read(InputAction button, bool toggle) => Read(button.IsPressed(), button.WasPressedThisFrame(), toggle);
 
         public bool Read(bool held, bool pressed, bool toggle)

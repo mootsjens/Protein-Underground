@@ -132,7 +132,10 @@
     font-size: 22px;
     color: rgb(25, 30, 20);
     background-color: rgb(140, 200, 70);
-    border-width: 0;
+    padding: 0 12px;
+    /* Always there, so nothing moves when it lights up for the focus. */
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
     border-radius: 8px;
 }
 
@@ -326,6 +329,7 @@
 
 .crew-name {
     flex-grow: 1;
+    padding: 0;
     font-size: 19px;
 }
 
@@ -340,7 +344,7 @@
 }
 
 .pause-slogan {
-    margin-top: 22px;
+    margin: 22px 0 0 0;
     padding: 8px 12px;
     font-size: 17px;
     background-color: rgb(140, 200, 70);
@@ -483,6 +487,44 @@
     margin-top: 10px;
 }
 
+/* The bar on the Keys page. */
+.settings-page .unity-scroller--vertical {
+    width: 14px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.settings-page .unity-scroller__low-button,
+.settings-page .unity-scroller__high-button {
+    display: none;
+}
+
+.settings-page .unity-scroller--vertical .unity-scroller__slider {
+    width: 14px;
+    min-width: 0;
+    margin: 0;
+}
+
+.settings-page .unity-scroller--vertical .unity-base-slider__tracker {
+    left: 0;
+    width: 14px;
+    border-width: 0;
+    border-radius: 7px;
+    background-color: rgb(28, 33, 25);
+}
+
+.settings-page .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 0;
+    width: 14px;
+    border-width: 0;
+    border-radius: 7px;
+    background-color: rgb(100, 130, 65);
+}
+
+.settings-page .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgb(140, 200, 70);
+}
+
 .settings-title {
     font-size: 16px;
     margin-top: 12px;
@@ -515,11 +557,49 @@
 
 .settings-slider {
     flex-grow: 1;
-    margin: 0 8px;
+    margin: 0;
+}
+
+.settings-slider .unity-base-slider__tracker,
+.settings-slider .unity-base-slider__fill {
+    top: 50%;
+    height: 8px;
+    margin-top: -4px;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgb(70, 82, 62);
+}
+
+/* This one is inside the tracker. */
+.settings-slider .unity-base-slider__fill {
+    top: 0;
+    margin-top: 0;
+    background-color: rgb(140, 200, 70);
+}
+
+.settings-slider .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.settings-slider .unity-base-slider__dragger {
+    top: 50%;
+    width: 16px;
+    height: 26px;
+    margin-top: -13px;
+    border-width: 2px;
+    border-color: rgb(38, 44, 34);
+    border-radius: 6px;
+    background-color: rgb(245, 240, 225);
+}
+
+.settings-slider:hover .unity-base-slider__dragger {
+    background-color: rgb(255, 220, 110);
 }
 
 .settings-value {
     width: 76px;
+    margin-right: 0;
+    padding-right: 0;
     font-size: 18px;
     -unity-text-align: middle-right;
 }
@@ -567,7 +647,7 @@
     background-color: rgb(78, 92, 68);
 }
 
-.menu-panel .settings-key:focus {
+.menu-panel .settings-row--focus .settings-key {
     border-color: rgb(255, 235, 120);
 }
 
@@ -626,14 +706,12 @@
 
 /* Gamepad and keyboard navigation: show which control has focus. */
 .game-button:focus {
-    border-width: 3px;
     border-color: rgb(255, 235, 120);
 }
 
-.settings-slider:focus .unity-base-slider__dragger,
-.settings-slider:focus #unity-dragger {
-    border-width: 2px;
+.settings-slider:focus .unity-base-slider__dragger {
     border-color: rgb(255, 235, 120);
+    background-color: rgb(250, 200, 60);
 }
 
 .text-input:focus {

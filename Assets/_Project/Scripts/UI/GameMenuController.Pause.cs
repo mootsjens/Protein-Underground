@@ -118,7 +118,10 @@ namespace ProteinUnderground.UI
             var service = SessionService.Instance;
             var me = FirstPersonController.Local;
             var law = PlayerHeat.Local;
-            return MenuRules.LeaveText(service != null && service.IsHost, service != null ? service.PlayerCount - 1 : 0,
+            // Who is really connected: the online service still counts a friend for minutes after they have quit.
+            var net = NetworkManager.Singleton;
+            var friends = net != null && net.IsServer ? net.ConnectedClientsIds.Count - 1 : 0;
+            return MenuRules.LeaveText(service != null && service.IsHost, friends,
                 Raids.RaidDirector.IsActive, (law != null && law.IsSearched) || (me != null && me.Hunted));
         }
 

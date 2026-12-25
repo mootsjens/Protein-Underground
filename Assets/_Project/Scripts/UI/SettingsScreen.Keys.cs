@@ -38,7 +38,7 @@ namespace ProteinUnderground.UI
             ("Take the photo", "Left click", "RT / R2"),
             ("Workbench: grab", "Left click", "A / Cross"),
             ("Workbench: pour milk", "Drag up", "RT / R2"),
-            ("Workbench: skip the stamp, done weighing", "Space", "Y / Triangle"),
+            ("Workbench: done, skip the stamp", "Space", "Y / Triangle"),
             ("Close a panel, stop packing", "Esc", "B / Circle"),
             ("Dismiss a summary or broadcast", "Enter / Esc", "A / Cross"),
             ("This menu", "Esc", "Start / Menu"),
@@ -57,15 +57,26 @@ namespace ProteinUnderground.UI
             page.verticalScroller.Query<VisualElement>().ForEach(e => e.focusable = false);
             page.RegisterCallback<FocusInEvent>(e =>
             {
-                if (e.target is VisualElement target && page.contentContainer.Contains(target))
-                    page.ScrollTo(target);
+                // A click is on something you can see already, and moving it away from under the mouse would lose the click.
+                if (Mouse.current?.leftButton.isPressed == true || e.target is not VisualElement row || row == page.contentContainer
+                    || !page.contentContainer.Contains(row))
+                    return;
+                while (row.hierarchy.parent != page.contentContainer)
+                    row = row.hierarchy.parent;
+                if (page.contentContainer.IndexOf(row) <= 1)
+                    page.scrollOffset = UnityEngine.Vector2.zero; // with the title above it
+                else
+                    page.ScrollTo(row);
             });
 
             KeysTitle(page, "YOUR KEYS");
             foreach (var (key, name, pad) in Keys)
             {
                 var row = Row(page, "key" + key + "Row", name, null);
-                var button = new Button { name = "key" + key };
+                // The whole row is the stop for a gamepad, as on the other pages. The mouse clicks the button.
+                row.focusable = true;
+                row.RegisterCallback<NavigationSubmitEvent>(_ => StartListening(key));
+                var button = new Button { name = "key" + key, focusable = false };
                 button.AddToClassList("game-button");
                 button.AddToClassList("settings-key");
                 button.clicked += () => StartListening(key);
@@ -85,6 +96,7 @@ namespace ProteinUnderground.UI
             foreach (var (name, keys, pad) in s_Fixed)
             {
                 var row = Row(page, null, name, null);
+                row.focusable = true; // or a gamepad could never scroll down to them
                 row.Add(Text(keys, "settings-fixed"));
                 row.Add(Text(pad, "settings-pad"));
             }
@@ -170,7 +182,7 @@ namespace ProteinUnderground.UI
             var swapped = KeyBinds.Set(action, key);
             StopListening();
             ShowAll();
-            m_KeyButtons[(int)action].Focus();
+            m_KeyButtons[(int)action].parent.Focus();
             Help(swapped is GameKey other
                 ? $"{KeyBinds.Label(key)} was taken, so they swapped: \"{NameOf(other)}\" is now {KeyBinds.Label(other)}."
                 : $"\"{NameOf(action)}\" is now {KeyBinds.Label(key)}.");

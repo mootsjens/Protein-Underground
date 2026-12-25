@@ -67,6 +67,9 @@ namespace ProteinUnderground
             Key.None or Key.Escape or Key.Enter or Key.NumpadEnter or Key.F9 => false,
             Key.UpArrow or Key.DownArrow or Key.LeftArrow or Key.RightArrow => false,
             Key.LeftMeta or Key.RightMeta or Key.ContextMenu or Key.PrintScreen => false,
+#pragma warning disable CS0618 // Not a key at all: the keyboard says with it that you are typing Chinese, Japanese or Korean.
+            Key.IMESelected => false,
+#pragma warning restore CS0618
             >= Key.Digit1 and <= Key.Digit0 => false,
             _ => Enum.IsDefined(typeof(Key), key)
         };

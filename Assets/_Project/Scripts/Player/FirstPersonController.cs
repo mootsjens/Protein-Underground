@@ -186,7 +186,10 @@ namespace ProteinUnderground.Player
             var rooted = blocked || TrainingLocked || TuckedAway;
             BikeInput(rooted || Emoting);
             if (Riding || TuckedAway || KnockedDown) m_CrouchLatch.Clear();
-            UpdateCrouch(!Riding && !rooted && m_CrouchLatch.Read(m_Crouch, ControlSettings.ToggleCrouch));
+            // A menu doesn't make you stand up when one press keeps you down: an officer could be looking.
+            var inMenu = InputBlocked && !SearchLocked && !TrainingLocked;
+            UpdateCrouch(!Riding && (rooted ? inMenu && ControlSettings.ToggleCrouch && m_CrouchLatch.On
+                : m_CrouchLatch.Read(m_Crouch, ControlSettings.ToggleCrouch)));
             HidingView();
             if (Riding) Ride(rooted);
             else if (TuckedAway) StayPut();

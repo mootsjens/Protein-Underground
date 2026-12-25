@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using ProteinUnderground.Audio;
 using ProteinUnderground.Player;
 using UnityEngine;
@@ -38,8 +39,8 @@ namespace ProteinUnderground.UI
         readonly List<Action> m_Show = new();
         readonly IVisualElementScheduledItem m_ScreenChange;
 
-        bool m_PickedWindowed;
-        Vector2Int m_PickedSize;
+        bool m_PickedWindowed, m_SeenWindowed;
+        Vector2Int m_PickedSize, m_SeenSize;
 
         public bool IsOpen { get; private set; }
         public SettingsPage Page { get; private set; }
@@ -60,13 +61,12 @@ namespace ProteinUnderground.UI
                 var page = (SettingsPage)i;
                 m_Tabs[i] = m_Panel.Q<Button>("settingsTab" + page);
                 m_Tabs[i].clicked += () => Turn(page);
+                m_Tabs[i].RegisterCallback<FocusInEvent>(e => EnterTabs(page, e.relatedTarget as VisualElement));
                 m_Pages[i] = m_Panel.Q("settingsPage" + page);
             }
 
             m_ScreenChange = root.schedule.Execute(() => VideoSettings.SetScreen(m_PickedWindowed, m_PickedSize));
             m_ScreenChange.Pause();
-            // Alt+Enter, or dragging the window's edge.
-            root.RegisterCallback<GeometryChangedEvent>(_ => ReadScreen());
 
             BuildPicture(m_Pages[(int)SettingsPage.Picture]);
             BuildSound(m_Pages[(int)SettingsPage.Sound]);
@@ -80,6 +80,7 @@ namespace ProteinUnderground.UI
         {
             IsOpen = true;
             ReadScreen();
+            ((ScrollView)m_Pages[(int)SettingsPage.Keys]).scrollOffset = Vector2.zero;
             Turn(page);
         }
 
@@ -103,7 +104,12 @@ namespace ProteinUnderground.UI
         /// <summary>Every frame while it is open.</summary>
         public void Tick()
         {
-            if (!IsOpen || Listen())
+            if (!IsOpen)
+                return;
+            // Alt+Enter, or dragging the window's edge. The menu itself may not change shape, so look at the screen.
+            if (m_SeenWindowed != VideoSettings.Windowed || m_SeenSize != VideoSettings.Size)
+                ReadScreen();
+            if (Listen())
                 return;
             var pad = Gamepad.current;
             if (pad == null)
@@ -127,6 +133,14 @@ namespace ProteinUnderground.UI
             m_Reset.text = $"RESET {page.ToString().ToUpperInvariant()}";
             Help(null);
             ShowAll();
+        }
+
+        /// <summary>Up from the rows goes to the nearest tab, which may be another page's. Start on the one that is open.</summary>
+        void EnterTabs(SettingsPage tab, VisualElement from)
+        {
+            if (tab == Page || from == null || Array.IndexOf(m_Tabs, from) >= 0 || Mouse.current is { leftButton: { isPressed: true } })
+                return;
+            m_Panel.schedule.Execute(() => FirstFocus.Focus());
         }
 
         void ShowAll()
@@ -250,8 +264,8 @@ namespace ProteinUnderground.UI
 
         void ReadScreen()
         {
-            m_PickedWindowed = VideoSettings.Windowed;
-            m_PickedSize = VideoSettings.Size;
+            m_PickedWindowed = m_SeenWindowed = VideoSettings.Windowed;
+            m_PickedSize = m_SeenSize = VideoSettings.Size;
             ShowAll();
         }
 
@@ -260,7 +274,7 @@ namespace ProteinUnderground.UI
         static string OnOff(bool on) => on ? "On" : "Off";
         static string HoldOrPress(bool press) => press ? "Press once" : "Hold";
         static string Percent(float value) => $"{Mathf.RoundToInt(value * 100f)}%";
-        static string Times(float value) => $"{value:0.00}x";
+        static string Times(float value) => value.ToString("0.00", CultureInfo.InvariantCulture) + "x";
 
         static void Title(VisualElement page, string text) => page.Add(Text(text, "settings-title"));
 
@@ -297,7 +311,7 @@ namespace ProteinUnderground.UI
             Func<float> get, Action<float> set, Func<float, string> show)
         {
             var row = Row(page, name + "Row", title, help);
-            var slider = new Slider(low, high) { name = name };
+            var slider = new Slider(low, high) { name = name, fill = true };
             slider.AddToClassList("settings-slider");
             var value = Text(string.Empty, "settings-value", name + "Value");
             row.Add(slider);
