@@ -84,7 +84,7 @@ namespace ProteinUnderground.Audio
             StopAmbience();
         }
 
-        // Sounds with no entry in the bank asset, made from code the first time they play.
+        // Sounds with no entry in the bank asset, made from code (see BakedSounds).
         readonly Dictionary<SoundId, AudioClip> m_Synthesised = new();
 
         void OnDestroy()
@@ -103,6 +103,7 @@ namespace ProteinUnderground.Audio
 
         void Start()
         {
+            BakedSounds.Prepare();
             ApplyVolumes();
             StartMusic();
         }
@@ -166,7 +167,8 @@ namespace ProteinUnderground.Audio
             {
                 if (!m_Synthesised.TryGetValue(id, out var clip) || !clip)
                 {
-                    var samples = SoundSynth.Generate(id);
+                    if (!BakedSounds.TryGet(id, out var samples))
+                        return;
                     m_Synthesised[id] = clip = AudioClip.Create(id.ToString(), samples.Length, 1, SoundSynth.SampleRate, false);
                     clip.SetData(samples, 0);
                 }

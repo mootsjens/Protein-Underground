@@ -15,7 +15,7 @@ namespace ProteinUnderground.Audio
             if (style == DoorStyle.Automatic) style = DoorStyle.Sliding;
             if (!m_DoorSounds.TryGetValue((style,opening),out var entry))
             {
-                var samples = DoorSound.Generate(style,opening);
+                if (!BakedSounds.TryGet((style,opening),out var samples)) return;
                 var clip = AudioClip.Create(style+" door",samples.Length,1,SoundSynth.SampleRate,false);
                 clip.SetData(samples,0);
                 entry = new SoundBank.Entry { Clip = clip, Volume = .48f, PitchJitter = .025f };
