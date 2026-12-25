@@ -82,7 +82,7 @@ namespace ProteinUnderground.Progress
 
         static readonly string[] s_StatueAppalled =
         {
-            "It's not even wearing a vest!", "Somebody knit it a jumper!", "That broccoli had a family!", "I'm writing to the Ministry. Again."
+            "It's not even wearing a vest!", "Somebody knit it a jumper!", "Think of the chickens!", "I'm writing to the Ministry. Again."
         };
         static readonly string[] s_StatueGawp =
         {

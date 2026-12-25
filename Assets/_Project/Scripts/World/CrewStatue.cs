@@ -7,13 +7,13 @@ using UnityEngine.AI;
 namespace ProteinUnderground.World
 {
     /// <summary>
-    /// The crew in bronze on Willow Green, one boot on a broccoli. It stands on the grass between the bandstand, the garden path and the
+    /// The crew in bronze on Willow Green, showing both biceps. It stands on the grass between the bandstand, the garden path and the
     /// north path, and only once the crew has bought it (<see cref="UpgradeEffect.CrewStatue"/>). The plinth carries the crew's brand.
     /// </summary>
     public sealed class CrewStatue : GeneratedModel
     {
         const int Bronze = 0xC98A3A, Shade = 0x8F5B26, Shine = 0xE8B45E, Stone = 0xB9AE98, Base = 0x8D8578, Plate = 0x275451,
-            Trunks = 0x2F7A63, Floret = 0x4F8F3A, Stem = 0x9CC46A, Globe = 0xFFE3A0;
+            Trunks = 0x2F7A63, Globe = 0xFFE3A0;
         /// <summary>On the green (its origin is the middle), and which way it flexes: towards the gate.</summary>
         public static readonly Vector3 Spot = new(3.72f, 0f, 15.42f);
         public const float Yaw = 152f, Half = .86f, Top = 1.16f;
@@ -44,7 +44,6 @@ namespace ProteinUnderground.World
             Plinth();
             m.Batch("Plinth");
             Body();
-            m.Batch("Bronze");
             title = Sign("Name", new(0f, .7f, .755f), .03f);
             Sign("Motto", new(0f, .47f, .755f), .0135f).text = "BUILT ON GAINS\nSTILL NOT SORRY";
 
@@ -92,70 +91,26 @@ namespace ProteinUnderground.World
             m.StreetLight(new(0f, 1.5f, 1.9f));
         }
 
-        // The left side is -x. Everything is in metres above the ground, on the plinth.
+        // One continuous body, sculpted outside Unity (Tools/ArtPipeline/statue): bronze skin, green trunks, dark hair and waistband.
         void Body()
         {
-            const float y = Top;
-            // The left boot on the ground, the right one on a broccoli.
-            Leg(new(-.36f, y + .12f, .05f), new(-.35f, y + .72f, .12f), new(-.2f, y + 1.32f, 0f));
-            Leg(new(.38f, y + .46f, .34f), new(.4f, y + 1.02f, .42f), new(.2f, y + 1.32f, .02f));
-            m.Tube(Stem, .09f, new(.38f, y, .3f), new(.38f, y + .2f, .32f));
-            for (var i = 0; i < 9; i++)
-            {
-                var a = i * 40f * Mathf.Deg2Rad;
-                m.Oval(new(.38f + Mathf.Sin(a) * .16f, y + .24f + .04f * (i % 2), .33f + Mathf.Cos(a) * .16f), Vector3.one * (.1f + .02f * (i % 3)), Floret, 10);
-            }
-
-            m.Oval(new(0f, y + 1.36f, 0f), new(.33f, .24f, .25f), Trunks, 16);
-            m.Profile(Bronze, 180f, (y + 1.38f, .3f, .22f, 0f), (y + 1.56f, .27f, .2f, .01f), (y + 1.8f, .36f, .25f, .01f), (y + 2.06f, .5f, .3f, 0f),
-                (y + 2.24f, .5f, .28f, -.01f), (y + 2.4f, .3f, .2f, -.02f), (y + 2.46f, .1f, .1f, -.02f));
-            m.Box(new(0f, y + 1.44f, .02f), new(.62f, .07f, .47f), Shine, .03f);
-            // A six-pack is six; this is art, so it has eight.
-            for (var row = 0; row < 4; row++)
-                foreach (var side in new[] { -1, 1 })
-                    m.Oval(new(.085f * side, y + 1.53f + .105f * row, .2f + .016f * row), new(.078f, .05f, .04f), row % 2 == 0 ? Bronze : Shine, 10);
-            foreach (var side in new[] { -1, 1 })
-            {
-                m.Oval(new(.21f * side, y + 2.1f, .215f), new(.235f, .165f, .13f), Bronze, 16, new(0f, 12f * side, -6f * side));
-                m.Oval(new(.3f * side, y + 2.05f, .32f), new(.026f, .026f, .02f), Shade, 8);
-                m.Oval(new(.2f * side, y + 2.4f, -.04f), new(.24f, .13f, .15f), Bronze, 12, new(0f, 0f, -24f * side));
-                m.Oval(new(.56f * side, y + 2.27f, -.01f), new(.215f, .2f, .2f), Shine, 14);
-                // Double biceps: out from the shoulder, up from the elbow, the fists by the ears.
-                Vector3 shoulder = new(.6f * side, y + 2.25f, 0f), elbow = new(1.06f * side, y + 2.36f, .02f), fist = new(.86f * side, y + 2.86f, .06f);
-                m.Tube(Bronze, .13f, shoulder, elbow);
-                m.Oval(new(.84f * side, y + 2.45f, .02f), new(.2f, .185f, .16f), Shine, 14, new(0f, 0f, 12f * side));
-                m.Oval(new(.83f * side, y + 2.21f, 0f), new(.2f, .12f, .14f), Bronze, 12, new(0f, 0f, 12f * side));
-                m.Oval(elbow, Vector3.one * .115f, Bronze, 12);
-                m.Tube(Bronze, .095f, elbow, fist);
-                m.Oval(Vector3.Lerp(elbow, fist, .35f), new(.13f, .2f, .13f), Bronze, 12, new(0f, 0f, 22f * side));
-                m.Box(fist + new Vector3(-.02f * side, .07f, .02f), new(.2f, .19f, .2f), Bronze, .06f);
-                for (var i = 0; i < 4; i++)
-                    m.Box(fist + new Vector3((-.095f + i * .05f) * side, .075f, .125f), new(.042f, .13f, .05f), Shade, .015f);
-            }
-
-            // A very small head, for a very good reason.
-            m.Tube(Bronze, .13f, new(0f, y + 2.4f, -.02f), new(0f, y + 2.6f, 0f));
-            m.Oval(new(0f, y + 2.76f, .02f), new(.145f, .18f, .16f), Bronze, 16);
-            m.Box(new(0f, y + 2.655f, .07f), new(.22f, .11f, .19f), Bronze, .045f);
-            m.Box(new(0f, y + 2.67f, .17f), new(.12f, .03f, .02f), Shine, .006f);
-            m.Oval(new(0f, y + 2.745f, .185f), new(.026f, .042f, .032f), Shine, 8);
-            m.Oval(new(0f, y + 2.86f, 0f), new(.152f, .1f, .165f), Shade, 14);
-            foreach (var side in new[] { -1, 1 })
-            {
-                m.Oval(new(.055f * side, y + 2.785f, .165f), new(.022f, .016f, .012f), Shade, 8);
-                m.Box(new(.055f * side, y + 2.82f, .172f), new(.075f, .02f, .02f), Shade, .006f, new(0f, 0f, -10f * side));
-                m.Oval(new(.147f * side, y + 2.755f, .01f), new(.022f, .04f, .03f), Bronze, 8);
-            }
+            var mesh = Resources.Load<Mesh>("CrewStatue");
+            if (!mesh)
+                return;
+            var go = new GameObject("Bodybuilder") { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(model, false);
+            go.transform.localPosition = new(0f, Top, 0f);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { Metal("Bronze", Bronze), Metal("Patina", Trunks), Metal("Dark bronze", Shade) };
         }
 
-        void Leg(Vector3 ankle, Vector3 knee, Vector3 hip)
+        Material Metal(string label, int rgb)
         {
-            m.Box(ankle + new Vector3(0f, -.045f, .08f), new(.2f, .15f, .4f), Shade, .05f);
-            m.Tube(Bronze, .085f, ankle, knee);
-            m.Oval(Vector3.Lerp(ankle, knee, .62f) + Vector3.back * .05f, new(.13f, .2f, .14f), Shine, 14);
-            m.Oval(knee, Vector3.one * .11f, Bronze, 12);
-            m.Tube(Bronze, .15f, knee, hip);
-            m.Oval(Vector3.Lerp(knee, hip, .5f) + Vector3.forward * .04f, new(.2f, .3f, .2f), Bronze, 16);
+            var material = Keep(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = label, hideFlags = HideFlags.DontSave });
+            material.SetColor("_BaseColor", new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255));
+            material.SetFloat("_Metallic", .3f);
+            material.SetFloat("_Smoothness", .5f);
+            return material;
         }
 
         // TextMesh reads from its -Z side, and the front of the plinth is +Z.
