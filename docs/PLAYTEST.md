@@ -256,6 +256,38 @@ To try it straight away in the editor or a development build: carry something pa
 
 **Please test:** do you see the dog in time to turn around? Does packing still feel worth it? In co-op, does everybody see the dog go for the same person?
 
+## New: the Ministry Quarter, Thyme's headquarters
+
+At **Liberator**, the last rank, the gate in Maple Square's west hedge opens. Behind it are a square with a very modest statue of Minister Thyme, his headquarters and Ministry Television.
+
+By day you can only look around. **After curfew** there are three jobs, and three ways in:
+
+- **Clerk Parsnip's key.** By day, slide $400 under the blind in the lobby. The key opens the back door in the yard, the studio and the Minister's office quietly, until the locks are changed in the morning. It works for the whole crew.
+- **A shoulder.** With 60 muscle you can break those doors open. Every guard nearby hears it.
+- **The compost bin in the lobby.** Climb in before curfew and let them lock up around you. The Minister's office still needs the key or a shoulder. Doors always open from the inside.
+
+What there is to do:
+
+- **Go on air.** Stand at the microphone in the studio for 15 seconds. **Tell the truth** (E) for reputation, resistance and a big step towards repealing the decrees, or **run an advert** (Q) for more orders for a day. Your message replaces the Ministry's on every screen in town. After 5 seconds the guards come to look, so know where the fire exit is. You can do it again after three days.
+- **The Minister's office.** Stamp REPEALED on his newest decree, and shred the crew's file: no more district heat, and no case for a raid.
+- **"1001 Salads".** It's the only book on his shelf that has been read. Take it out.
+- **Steak.** You can't buy it anywhere. It comes in crates, light and heavy ones, and sells for about $65 each. Once a crate gets home, Reginald, Viktor, the Contessa and Barnaby start asking for it. The truth on television is also worth more once you've seen where it comes from.
+
+Captain Chicory walks the square day and night. Guard Rutabaga walks the headquarters after curfew and Guard Celery goes round the studio. Older saves work: if you're already Liberator, the gate is open when you load.
+
+To test it quickly: F9, then **Open, all jobs ready**, **Have the key** and **Go there** under MINISTRY. **Skip to curfew** for the jobs.
+
+![The gate in Maple Square, open for Liberators](images/ministry-gate.png)
+![The square: the very modest statue and the headquarters](images/ministry-square.png)
+![The lobby, with Clerk Parsnip behind the blind and the paintings of the Minister](images/ministry-lobby.png)
+![The Minister, painted doing things he has never done](images/ministry-paintings.png)
+![The Minister's office: the desk with the stamps, and the bookcase slid open](images/ministry-office.png)
+![What "1001 Salads" was hiding](images/ministry-freezer.png)
+![The studio while you are on air](images/ministry-studio.png)
+![Your message on the front of Ministry Television](images/ministry-screen.png)
+
+**Please tell us:** which way in did you use, and did you find the freezer by yourself? Was 15 seconds on air exciting or too long? Did you get out through the fire exit? Is the square a good place for a big ending?
+
 ## New: the Sewers, a way past the checkpoint
 
 At **Hustler** Big Ron texts you about a loose grate in the alley behind the lock-up. Under it are tunnels that run below the Burrows, the wall and the rail yard. Nobody in the street can see you down there, and there's no checkpoint.

@@ -41,6 +41,11 @@ namespace ProteinUnderground.Progress
         public static bool OpensHarbour(int rank, bool previouslyUnlocked) =>
             previouslyUnlocked || rank >= HarbourRank;
 
+        /// <summary>Liberator: somebody at the Ministry leaves the gate open.</summary>
+        public const int MinistryRank = 5;
+        public static bool OpensMinistry(int rank, bool previouslyUnlocked) =>
+            previouslyUnlocked || rank >= MinistryRank;
+
         // ---------------------------------------------------------------- ranks
 
         /// <summary>Index of the highest rank whose threshold the reputation has reached (0 when there are no ranks).</summary>

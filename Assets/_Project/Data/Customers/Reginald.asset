@@ -20,6 +20,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
   - {fileID: 11400000, guid: a3460ca42c84e60498a34b91ca57d0db, type: 2}
   - {fileID: 11400000, guid: bf24318b018be2147b3aee86a4031482, type: 2}
+  - {fileID: 11400000, guid: 0bb2124b9608c0c47b089a430127cdbf, type: 2}
   MinQuantity: 2
   MaxQuantity: 4
   BudgetPerOrder: 130

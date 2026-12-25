@@ -134,11 +134,12 @@ namespace ProteinUnderground.Tests
                 var places = residents.ToDictionary(c => c.name, c => c.AreaHangout);
                 foreach (var citizen in Object.FindObjectsByType<CitizenNpc>().Where(c => c.CitizenIndex >= 10))
                     places.Add(citizen.name, citizen.transform.position);
-                Assert.AreEqual(24, places.Count);
+                Assert.AreEqual(26, places.Count);
                 var spots = Object.FindObjectsByType<MeetingSpot>();
                 Assert.AreEqual(3, spots.Count(s => s.Area == TownArea.MapleHeights));
                 Assert.AreEqual(3, spots.Count(s => s.Area == TownArea.CrownPark));
                 Assert.AreEqual(1, spots.Count(s => s.Area == TownArea.Harbour));
+                Assert.AreEqual(1, spots.Count(s => s.Area == TownArea.Ministry));
                 foreach (var spot in spots) places.Add(spot.DisplayName, spot.transform.position);
                 var doors = Doorway.All().ToList();
                 foreach (var (name, place) in places)
@@ -171,7 +172,7 @@ namespace ProteinUnderground.Tests
                 {
                     "Bin Alley", "The Broken Vending Machine", "Behind the Laundrette", "Maple Heights fountain", "Crown Park Golden Broccoli",
                     "Inside the Maple Heights arch", "Maple Square's west hedge", "Inside the Crown Park gates", "Behind the Minister's hedge",
-                    "Under the harbour crane",
+                    "Under the harbour crane", "Under Thyme's statue",
                 }, names);
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }

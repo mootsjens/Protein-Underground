@@ -107,6 +107,15 @@ namespace ProteinUnderground.Player
                 m.Box(new(0,.095f,0),new(.008f,.03f,.075f),0x3D6E8A,.003f);
                 return;
             }
+            if (id == "steak")
+            {
+                m.Oval(new(0,.02f,0),new(.1f,.022f,.07f),0xF2DCC2,20);
+                m.Oval(new(0,.024f,0),new(.09f,.021f,.061f),0xB8332F,20);
+                m.Oval(new(-.03f,.043f,.012f),new(.034f,.003f,.02f),0xD4574B,12);
+                m.Box(new(.03f,.04f,0),new(.018f,.012f,.075f),0xFBF2DC,.005f);
+                m.Box(new(.015f,.04f,.018f),new(.05f,.012f,.016f),0xFBF2DC,.005f);
+                return;
+            }
             if (id == "cash")
             {
                 for (int i=0;i<5;i++)

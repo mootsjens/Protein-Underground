@@ -1775,6 +1775,7 @@ namespace ProteinUnderground.UI
                 WebText(body, !available ? Progress.ProgressDirector.NeedsBlender(product) ? "<color=#A03030>Locked: needs the blender.</color>"
                     : addOn ? $"<color=#A03030>Locked: needs rank {Progress.ProgressDirector.PeptidesRankName}.</color>"
                     : Progress.ProgressDirector.NeedsHarbour(product) ? "<color=#A03030>Locked: only comes in at the Harbour. The way there is still bricked up.</color>"
+                    : World.MinistryDirector.IsSteak(product) ? "<color=#A03030>Nobody asks for it now. When steak turns up in town, they will.</color>"
                     : Progress.ProgressDirector.NeedsLab(product) ? "<color=#A03030>Locked: needs a lab table. Somebody must know about this stuff.</color>"
                     : "<color=#A03030>Locked</color>"
                     : listed ? "<color=#2E8B3E><b>LIVE</b></color>"

@@ -27,6 +27,7 @@ namespace ProteinUnderground.World
             }
             if (z >= 64 && z < 128 && Mathf.Abs(x)<8)
                 return Mathf.Abs(x)<5 && z<116 ? MotionSound.Asphalt : MotionSound.Concrete;
+            if (Ministry.Covers(point)) return Ministry.OnGrass(point) ? MotionSound.Grass : MotionSound.Concrete;
             if (x>=26 && x<77 && Mathf.Abs(z-125)<4) return MotionSound.Asphalt;
             if (x>65 && x<96 && z>5 && z<75) return MotionSound.Gravel;
             if (x > 84 && z >= 75 && z < 151 && (x > 97 || z < 99)) return MotionSound.Gravel; // the rail tunnel

@@ -69,6 +69,7 @@ namespace ProteinUnderground.Heist
             "whey" => 5f,
             "homemade_powder" => 4f,
             "fish" => 2f,
+            "steak" => 3f,
             "eggs" => 1.5f,
             "milk" => 1.5f,
             "protein_bars" => 2f,

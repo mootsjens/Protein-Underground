@@ -68,8 +68,8 @@ namespace ProteinUnderground.Economy
 
         public string FormatQuantity(int quantity) => $"{quantity} {(quantity == 1 ? UnitName : UnitNamePlural)}";
 
-        /// <summary>"2 dozen eggs", "3 litres of milk".</summary>
-        public string FormatAmount(int quantity) =>
-            $"{FormatQuantity(quantity)}{(UnitTakesOf ? " of " : " ")}{SaleNameInText}";
+        /// <summary>"2 dozen eggs", "3 litres of milk", and just "7 steaks".</summary>
+        public string FormatAmount(int quantity) => string.Equals(UnitName, SaleNameInText, System.StringComparison.OrdinalIgnoreCase) ? FormatQuantity(quantity)
+            : $"{FormatQuantity(quantity)}{(UnitTakesOf ? " of " : " ")}{SaleNameInText}";
     }
 }

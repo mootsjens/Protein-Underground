@@ -378,7 +378,8 @@ namespace ProteinUnderground.Law
                              || (m_DecreeSlot > 0 && Regime.RegimeDirector.Modifiers.ExtraOfficers >= m_DecreeSlot)
                              || (m_NightGuard && Heist.HeistDirector.GuardOnDuty)
                              || (m_Customs && Progress.ProgressDirector.HarbourOpen)
-                             || (m_SewerInspector && World.SewerDirector.InspectorOnDuty);
+                             || (m_SewerInspector && World.SewerDirector.InspectorOnDuty)
+                             || OnMinistryShift;
                 if (!onDuty && m_Mode.Value == OfficerMode.Patrol)
                     m_Mode.Value = OfficerMode.OffDuty;
                 else if (onDuty && m_Mode.Value == OfficerMode.OffDuty)

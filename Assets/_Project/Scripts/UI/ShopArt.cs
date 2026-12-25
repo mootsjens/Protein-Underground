@@ -104,6 +104,16 @@ namespace ProteinUnderground.UI
                     Ellipse(23, 41, 4.5f, 4.5f, k_White);
                     Ellipse(22, 41, 2.2f, 2.2f, k_Dark);
                     break;
+                case "steak":
+                    Ellipse(50, 88, 36, 5, k_Shade);
+                    Ellipse(50, 74, 42, 13, new Color(0.96f, 0.96f, 0.92f));
+                    Ellipse(48, 54, 35, 25, new Color(0.95f, 0.86f, 0.76f));
+                    Ellipse(47, 54, 30, 20, new Color(0.72f, 0.2f, 0.19f));
+                    Ellipse(40, 49, 15, 8, new Color(0.83f, 0.33f, 0.29f));
+                    Arc(50, 58, 14, 200, 320, 2f, new Color(0.95f, 0.86f, 0.76f));
+                    Box(56, 40, 9, 26, 4, new Color(0.98f, 0.95f, 0.86f));
+                    Leaf(76, 72, 8, new Color(0.45f, 0.67f, 0.32f));
+                    break;
                 case "pump_dust":
                     Ellipse(50, 90, 30, 4, k_Shade);
                     Box(26, 18, 48, 71, 8, new Color(1f, 0.9f, 0.96f));

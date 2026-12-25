@@ -197,14 +197,11 @@ namespace ProteinUnderground.World
                     m.Box(new(26*s,1.86f,mid),new(.53f,3.72f,end-start),Moss);
                     Block(new(26*s,2.6f,mid),new(.56f,5.2f,end-start));
                 }
-                if (s<0) Hedge(-.2f,79.2f);
-                else
-                {
-                    Hedge(-.2f,57.8f);
-                    Hedge(64.2f,79.2f);
-                }
+                // Crown Park's gate is in the east one, the Ministry Quarter's in the west one.
+                Hedge(-.2f,57.8f);
+                Hedge(64.2f,79.2f);
                 for(int i=0;i<16;i++)
-                    if (s<0 || i!=12) Tree(23.8f*s,2.7f+4.86f*i,i);
+                    if (i!=12) Tree(23.8f*s,2.7f+4.86f*i,i);
                 for(int i=0;i<3;i++) Tree(s*7.86f,18.9f+18*i,i);
                 for(int i=0;i<4;i++) Lamp(s*5.47f,10+16*i);
                 m.Space(new(s*5.15f,0,58),s*-90);

@@ -52,9 +52,14 @@ namespace ProteinUnderground.World
             swatches.Add(rgb, tint);
         }
 
+        /// <summary>Nothing reaches below this height: a bust instead of a whole man.</summary>
+        public float Floor = float.NegativeInfinity;
+
         void Vertex(Vector3 p, Vector3 n)
         {
-            points.Add(origin + rotation * p);
+            var at = origin + rotation * p;
+            if (at.y < Floor) at.y = Floor;
+            points.Add(at);
             normals.Add(rotation * n);
             uv.Add(new Vector2(tint, .5f));
         }

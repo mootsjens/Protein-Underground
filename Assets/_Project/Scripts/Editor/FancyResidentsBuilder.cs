@@ -53,7 +53,8 @@ namespace ProteinUnderground.Editor
 
         // Corners of the pavements each area's strollers keep to.
         internal static (Vector2 min, Vector2 max) Stroll(TownArea area) => area == TownArea.Harbour
-            ? (new Vector2(74, 168), new Vector2(129, 179)) : area == TownArea.CrownPark
+            ? (new Vector2(74, 168), new Vector2(129, 179)) : area == TownArea.Ministry
+            ? (new Vector2(-64, 112), new Vector2(-34, 138)) : area == TownArea.CrownPark
             ? (new Vector2(29, 119.5f), new Vector2(75, 130.5f)) : (new Vector2(-8, 67), new Vector2(8, 130));
 
         [MenuItem("Protein Underground/Characters/Add Residents of the Later Areas", priority = 42)]

@@ -9,13 +9,16 @@ namespace ProteinUnderground.Sales
         public bool requiresMapleHeights;
         public bool requiresCrownPark;
         public bool requiresHarbour;
+        public bool requiresMinistry;
         public bool Available => (!requiresMapleHeights || Progress.ProgressDirector.MapleHeightsOpen)
             && (!requiresCrownPark || Progress.ProgressDirector.CrownParkOpen)
-            && (!requiresHarbour || Progress.ProgressDirector.HarbourOpen);
+            && (!requiresHarbour || Progress.ProgressDirector.HarbourOpen)
+            && (!requiresMinistry || Progress.ProgressDirector.MinistryOpen);
 
         public World.TownArea Area => requiresCrownPark ? World.TownArea.CrownPark
             : requiresMapleHeights ? World.TownArea.MapleHeights
-            : requiresHarbour ? World.TownArea.Harbour : World.TownArea.Burrows;
+            : requiresHarbour ? World.TownArea.Harbour
+            : requiresMinistry ? World.TownArea.Ministry : World.TownArea.Burrows;
 
         public string DisplayName => m_DisplayName;
 

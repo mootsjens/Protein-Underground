@@ -395,6 +395,10 @@ namespace ProteinUnderground.Days
             if (Heist.HeistDirector.Instance != null)
                 Heist.HeistDirector.Instance.ServerOnDayEnding();
 
+            // New locks at the Ministry every morning.
+            if (World.MinistryDirector.Instance != null)
+                World.MinistryDirector.Instance.ServerOnDayEnding();
+
             // Nor does it stop a tip about a crew member.
             SalesDirector.Instance.ServerSettleFriendTips();
 
@@ -566,6 +570,8 @@ namespace ProteinUnderground.Days
                 NestDirector.Instance.ServerCapture(data);
             if (World.SewerDirector.Instance != null)
                 World.SewerDirector.Instance.ServerCapture(data);
+            if (World.MinistryDirector.Instance != null)
+                World.MinistryDirector.Instance.ServerCapture(data);
             if (Heist.HeistDirector.Instance != null)
                 Heist.HeistDirector.Instance.ServerCapture(data);
             data.DemandSeed = m_DemandSeed;
@@ -763,6 +769,8 @@ namespace ProteinUnderground.Days
                     NestDirector.Instance.ServerLoad(data);
                 if (World.SewerDirector.Instance != null)
                     World.SewerDirector.Instance.ServerLoad(data);
+                if (World.MinistryDirector.Instance != null)
+                    World.MinistryDirector.Instance.ServerLoad(data);
                 if (Heist.HeistDirector.Instance != null)
                     Heist.HeistDirector.Instance.ServerLoad(data);
                 m_DemandSeed = data.DemandSeed; // 0 in older saves: a new one is drawn

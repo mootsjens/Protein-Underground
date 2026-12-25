@@ -156,7 +156,7 @@ namespace ProteinUnderground.World
         BroadcastSchedule.Slot Programme()
         {
             var network = NetworkManager.Singleton;
-            if (m_Broken || m_Nearest == null || network == null || !network.IsListening ||
+            if (m_Broken || MinistryDirector.ScreensTaken || m_Nearest == null || network == null || !network.IsListening ||
                 GameState.Instance == null || !GameState.Instance.IsSpawned)
                 return BroadcastSchedule.Pause;
             var seed = GameState.Instance.ProgrammeSeed;
