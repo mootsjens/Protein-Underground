@@ -78,8 +78,11 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 ## New: something to spend a Kingpin's money on
 
-![The crew's statue on Willow Green, and somebody who thinks he can do that too](images/late-statue.png)
-![The statue at night](images/late-statue-night.png)
+![The crew's statue on Willow Green](images/late-statue.png)
+![Up close](images/late-statue-close.png)
+![On Willow Green at night](images/late-statue-night.png)
+![Behind the fountain in Maple Square](images/late-statue-maple.png)
+![Outside the Ministry, in front of the Minister's own statue](images/late-statue-ministry.png)
 ![The Maple Heights fountain, with strawberry shake](images/late-fountain.png)
 
 **Bigger sales make a bigger name.** An order still earns 4 to 12 reputation for being there, on time, neatly packed and with a happy customer. On top of that comes 1 for every full $20 they pay, up to 8, and from **Kingpin** on twice that. Street sales get up to 3 extra. A crate from the Evidence Room, the boat or the Minister's freezer is worth 10, once, when it first gets home. Every rank starts at the same number as before, so your save keeps its rank. Liberator should now take about 5 days from Kingpin instead of 9.
@@ -91,10 +94,12 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 | **Cargo bikes** | $3,000 | Kingpin | runners and dealers move 35% faster |
 | **A friend at the Ministry** | $4,500, cash only | Kingpin | raid warnings last twice as long, and deals warm up the district 25% less |
 | **Radio Gains** | $6,000, cash only | Kingpin | about 25% more orders, and 1 resistance at the end of every day |
-| **The crew's statue** | $8,000 | Liberator | you, in bronze, on Willow Green, with your brand on it (name one on Flexlist first). People stop to look, clap, flex back or complain |
+| **The crew's statue** | $8,000 | Liberator | a bodybuilder in polished bronze, on Willow Green to begin with, with your brand on it (name one on Flexlist first). People stop to look, clap, flex back or complain |
 | **The shake fountain** | $12,000 | Liberator | the Maple Heights fountain runs with strawberry shake, and people are 10% less loyal to the regime |
 
-**Please try:** buy the statue with a friend in the game and stand next to it for a minute. Then look at the Ministry's screens.
+**The statue has a new body, and it can move.** It's one smooth sculpture now instead of loose shapes. Once you own it, its row in the catalogue has a **MOVE IT** button. That's free, as often as you like, and anybody in the crew can press it. It goes round three spots: **Willow Green**, **Maple Square** (behind the fountain, looking down Main Street) and **outside the Ministry** (in front of the Minister's own statue). Everybody gets a message, and the spot is saved. It won't land on top of you: if you're standing there, it waits until you step aside.
+
+**Please try:** buy the statue with a friend in the game and stand next to it for a minute. Walk around it and tell me if any part still looks strange. Then let your friend move it to the Ministry, and look at the Ministry's screens.
 
 ## New: picture settings, and fewer hiccups
 
