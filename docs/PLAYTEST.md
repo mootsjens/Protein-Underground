@@ -277,6 +277,14 @@ Captain Chicory walks the square day and night. Guard Rutabaga walks the headqua
 
 To test it quickly: F9, then **Open, all jobs ready**, **Have the key** and **Go there** under MINISTRY. **Skip to curfew** for the jobs.
 
+![The gate in Maple Square, open for Liberators](images/ministry-gate.png)
+![The square: the very modest statue and the headquarters](images/ministry-square.png)
+![The lobby, with Clerk Parsnip behind the blind](images/ministry-lobby.png)
+![The Minister's office: the desk with the stamps, and the bookcase slid open](images/ministry-office.png)
+![What "1001 Salads" was hiding](images/ministry-freezer.png)
+![The studio while you are on air](images/ministry-studio.png)
+![Your message on the front of Ministry Television](images/ministry-screen.png)
+
 **Please tell us:** which way in did you use, and did you find the freezer by yourself? Was 15 seconds on air exciting or too long? Did you get out through the fire exit? Is the square a good place for a big ending?
 
 ## New: the Sewers, a way past the checkpoint

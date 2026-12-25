@@ -109,9 +109,10 @@ namespace ProteinUnderground.Editor
             ministry.lettering = AssetDatabase.LoadAssetAtPath<Material>(k_WorldText);
             ministry.Rebuild();
 
-            // The bricks in the Harbour's tunnel would cut the quay off (see HarbourSetupBuilder).
+            // The bricks in the Harbour's tunnel would cut the quay off (see HarbourSetupBuilder), and Maple Heights' own gate, shut
+            // again by the rebuild above, everything north of the old wall. Both are generated, so none of this is saved.
             foreach (var obstacle in Resources.FindObjectsOfTypeAll<NavMeshObstacle>())
-                if (obstacle.transform.parent != null && obstacle.transform.parent.name == "Tunnel seal")
+                if (obstacle.name == "Retracting gate" || (obstacle.transform.parent != null && obstacle.transform.parent.name == "Tunnel seal"))
                     obstacle.enabled = false;
             Physics.SyncTransforms();
             surface.BuildNavMesh();

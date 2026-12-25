@@ -35,7 +35,7 @@ namespace ProteinUnderground.World
                 door.leaves[i] = leaf;
                 var m = mesh(leaf);
                 if (shelf) Books(m, width, height);
-                else Leaf(m, kind, s, (pair ? width / 2f : width) - .02f, height);
+                else Leaf(m, kind, s, pair ? width / 2f - .004f : width - .02f, height);
                 m.Batch("Door leaf");
                 m.Finish();
             }

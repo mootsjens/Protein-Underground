@@ -15,7 +15,7 @@ namespace ProteinUnderground.World
 
         void Studio()
         {
-            const int brick = 0x3f6b7c, inside = 0x39454f;
+            const int brick = 0x3f6b7c, inside = 0x56636e;
             WithDoor(StudioWest, StudioEast, StudioNorth - Thick, StudioNorth, StudioRoof, StudioDoorX, 2f, 2.7f, brick);
             Solid(StudioWest, StudioEast, 0f, StudioRoof, StudioSouth, StudioSouth + Thick, brick);
             WithDoor(StudioWest, StudioWest + Thick, StudioSouth + Thick, StudioNorth - Thick, StudioRoof, FireExitZ, 1.5f, 2.5f, brick);
@@ -23,20 +23,23 @@ namespace ProteinUnderground.World
             Solid(StudioWest - .3f, StudioEast + .3f, StudioCeiling + .4f, StudioRoof + .4f, StudioSouth - .3f, StudioNorth + .3f, Iron, .05f);
             // Dark cloth on the inside, so nobody sees the bricks on television.
             float w = StudioWest + Thick, e = StudioEast - Thick, s0 = StudioSouth + Thick, n = StudioNorth - Thick;
-            m.Box(new((w + e) / 2f, .03f, (s0 + n) / 2f), new(e - w, .04f, n - s0), 0x4d5257, 0f);
-            m.Box(new((w + e) / 2f, 3f, s0 + .02f), new(e - w, 6f, .04f), inside, 0f);
-            m.Box(new(e - .02f, 3f, (s0 + n) / 2f), new(.04f, 6f, n - s0), inside, 0f);
+            m.Box(new((w + e) / 2f, .03f, (s0 + n) / 2f), new(e - w, .04f, n - s0), 0x6a6f74, 0f);
+            const float up = StudioRoof;
+            m.Box(new((w + e) / 2f, up / 2f, s0 + .02f), new(e - w, up, .04f), inside, 0f);
+            m.Box(new(e - .02f, up / 2f, (s0 + n) / 2f), new(.04f, up, n - s0), inside, 0f);
             foreach (var (a, b) in new[] { (s0, FireExitZ - .85f), (FireExitZ + .85f, n) })
-                m.Box(new(w + .02f, 3f, (a + b) / 2f), new(.04f, 6f, b - a), inside, 0f);
+                m.Box(new(w + .02f, up / 2f, (a + b) / 2f), new(.04f, up, b - a), inside, 0f);
+            m.Box(new(w + .02f, (2.6f + up) / 2f, FireExitZ), new(.04f, up - 2.6f, 1.7f), inside, 0f);
             foreach (var (a, b) in new[] { (w, StudioDoorX - 1.1f), (StudioDoorX + 1.1f, e) })
-                m.Box(new((a + b) / 2f, 3f, n - .02f), new(b - a, 6f, .04f), inside, 0f);
+                m.Box(new((a + b) / 2f, up / 2f, n - .02f), new(b - a, up, .04f), inside, 0f);
+            m.Box(new(StudioDoorX, (2.8f + up) / 2f, n - .02f), new(2.2f, up - 2.8f, .04f), inside, 0f);
             m.Batch("Studio walls");
             Frame(MinistryDoorKind.Studio, 0f, 2f, 2.7f, .52f, Gold);
             Frame(MinistryDoorKind.FireExit, 90f, 1.5f, 2.5f, .52f, Red);
             m.Batch("Studio door frames");
             MinistryDoor.Add(model, MinistryDoorKind.Studio, 0f, 1.92f, 2.62f, MeshAt);
             MinistryDoor.Add(model, MinistryDoorKind.FireExit, 90f, 1.4f, 2.42f, MeshAt);
-            Letter("FIRE EXIT", new(w + .06f, 2.85f, FireExitZ), -90f, .03f, Red);
+            Letter("FIRE EXIT", new(w + .06f, 2.85f, FireExitZ), -90f, .03f, 0xff8a70);
 
             StudioFront();
             Set();
@@ -44,8 +47,9 @@ namespace ProteinUnderground.World
             Audience();
             AirLights();
             MinistryMicrophone.Add(model);
-            foreach (var at in new[] { new Vector3(-55f, 4.6f, 80f), new Vector3(-62f, 4.6f, 91f), new Vector3(-48f, 4.6f, 91f) })
-                Lamp(at, 13f, 8f, k_Warm);
+            Lamp(new(-55f, 4.2f, 81.4f), 16f, 45f, k_Warm); // the stage is the brightest place in the building
+            foreach (float x in new[] { -62f, -48f })
+                Lamp(new(x, 4.2f, 90f), 15f, 28f, k_Warm);
         }
 
         void StudioFront()
@@ -134,14 +138,14 @@ namespace ProteinUnderground.World
             var map = new Vector3(StudioWest + 4.2f, 0f, 76.6f);
             Block(map + Vector3.up * 1.4f, new(3f, 2.8f, .5f));
             m.Box(map + Vector3.up * 1.5f, new(2.9f, 2.2f, .1f), 0x7fb7c4, .03f);
-            m.Oval(map + new Vector3(-.3f, 1.5f, .06f), new(.9f, .7f, .02f), 0x9ac95d, 18);
+            m.Oval(map + new Vector3(-.3f, 1.65f, .06f), new(.9f, .7f, .02f), 0x9ac95d, 18);
             foreach (int s in Sides)
             {
                 m.Oval(map + new Vector3(s * .5f, 1.8f, .1f), new(.3f, .16f, .03f), Cream, 14);
                 m.Box(map + new Vector3(s * 1.1f, .3f, 0f), new(.1f, .7f, .4f), Iron, .01f);
             }
             m.Batch("Weather map");
-            Letter("DRY SPELLS OF LETTUCE", map + new Vector3(0f, .75f, .07f), 180f, .022f, Pine);
+            Letter("DRY SPELLS OF LETTUCE", map + new Vector3(0f, .76f, .07f), 180f, .021f, Ink);
         }
 
         void Cameras()
@@ -162,7 +166,7 @@ namespace ProteinUnderground.World
             }
             // The countdown hangs over the middle camera, where the presenter looks.
             m.Box(new(-55f, 2.6f, 84f), new(1.7f, .8f, .12f), Ink, .03f);
-            m.Tube(Iron, .03f, new Vector3(-55f, 3f, 84f), new Vector3(-55f, StudioCeiling, 84f));
+            m.Tube(Iron, .03f, new Vector3(-55f, 3f, 84f), new Vector3(-55f, StudioRoof, 84f));
             // Lights on a rig, pointed at the stage.
             foreach (float z in new[] { 82f, 87f })
             {
@@ -218,14 +222,18 @@ namespace ProteinUnderground.World
             }
             Vector3 indoors = new(-51.8f, 3.4f, 84f), outdoors = new(StudioDoorX, 3.4f, StudioNorth + .5f);
             Box(indoors, -.07f);
+            m.Box(indoors + new Vector3(0f, 0f, .07f), new(1.7f, .4f, .06f), 0x5c2320, 0f); // the audience has to know when to behave
             Box(outdoors, .07f);
-            m.Tube(Iron, .03f, indoors + Vector3.up * .2f, new Vector3(indoors.x, StudioCeiling, indoors.z));
+            m.Tube(Iron, .03f, indoors + Vector3.up * .2f, new Vector3(indoors.x, StudioRoof, indoors.z));
             m.Batch("On-air boxes");
             Letter("ON AIR", indoors + new Vector3(0f, 0f, -.13f), 0f, .036f, Cream);
+            Letter("ON AIR", indoors + new Vector3(0f, 0f, .13f), 180f, .036f, Cream);
             Letter("ON AIR", outdoors + new Vector3(0f, 0f, .13f), 180f, .036f, Cream);
-            m.Box(indoors + new Vector3(0f, 0f, -.08f), new(1.72f, .42f, .06f), 0xff4a2a, 0f);
-            m.Box(outdoors + new Vector3(0f, 0f, .08f), new(1.72f, .42f, .06f), 0xff4a2a, 0f);
+            foreach (int s in Sides)
+                m.Box(indoors + new Vector3(0f, 0f, s * .08f), new(1.72f, .42f, .06f), 0xe01808, 0f);
+            m.Box(outdoors + new Vector3(0f, 0f, .08f), new(1.72f, .42f, .06f), 0xe01808, 0f);
             airLights = m.Batch("On air", true).gameObject;
+            airLights.GetComponent<MeshRenderer>().sharedMaterial.SetColor("_EmissionColor", new Color(1.3f, .06f, .02f)); // red, not lamp-yellow
             airLights.SetActive(false);
         }
     }

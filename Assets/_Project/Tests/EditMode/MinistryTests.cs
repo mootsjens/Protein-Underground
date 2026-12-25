@@ -138,7 +138,7 @@ namespace ProteinUnderground.Tests
         {
             for (var crew = 1; crew <= 4; crew++)
                 Assert.That(MinistryRules.Crates(crew), Is.InRange(crew + 1, MinistryRules.MostCrates));
-            var kg = HeistRules.UnitKg("steak");
+            var kg = HeistRules.UnitKg("steak", 65);
             Assert.AreEqual(HeistAnswer.Ok, HeistRules.CanLift(0, 0, 0, MinistryRules.Steaks(0, kg) * kg));
             Assert.AreEqual(HeistAnswer.TooHeavy, HeistRules.CanLift(0, 0, 0, MinistryRules.Steaks(1, kg) * kg));
         }
@@ -151,7 +151,10 @@ namespace ProteinUnderground.Tests
             Assert.AreEqual("steak", steak.Id, "saves store positions: the old products stay put");
             Assert.IsTrue(MinistryDirector.IsSteak(steak));
             Assert.IsTrue(steak.IsContraband);
-            Assert.AreEqual(steak.BaseSellPrice, catalog.Products.Take(26).Max(p => p.BaseSellPrice), "the best thing in town");
+            Assert.AreEqual("1 steak", steak.FormatAmount(1));
+            Assert.AreEqual("7 steaks", steak.FormatAmount(7), "not steaks of steak");
+            Assert.AreEqual(steak.BaseSellPrice, catalog.Products.Take(26).Where(p => p.Id is not ("steroids" or "peptides")).Max(p => p.BaseSellPrice),
+                "the best thing in town to eat; only what comes out of Dmitri's cold box and the lab is dearer");
             foreach (var guid in AssetDatabase.FindAssets("t:VendorDefinition"))
                 Assert.IsFalse(AssetDatabase.LoadAssetAtPath<VendorDefinition>(AssetDatabase.GUIDToAssetPath(guid)).Offers.Exists(o => o.Product == steak));
             Assert.AreEqual(4, Load<CustomerRoster>("CustomerRoster").Customers.Count(c => c.WantedProducts.Contains(steak)));

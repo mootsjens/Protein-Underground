@@ -123,7 +123,9 @@ namespace ProteinUnderground.World
             t.fontStyle = FontStyle.Bold;
             t.anchor = TextAnchor.MiddleCenter;
             t.alignment = TextAlignment.Center;
-            t.color = new Color32((byte)(colour >> 16), (byte)(colour >> 8), (byte)colour, 255);
+            // The lettering shader takes its colour as light: dark paint has to be converted or it comes out pale.
+            Color paint = new Color32((byte)(colour >> 16), (byte)(colour >> 8), (byte)colour, 255);
+            t.color = paint.grayscale < .5f ? paint.linear : paint;
             t.text = text;
             go.GetComponent<MeshRenderer>().sharedMaterial = lettering ? lettering : t.font.material;
             return t;
@@ -167,7 +169,7 @@ namespace ProteinUnderground.World
             m.Box(new(-33.2f, .034f, 84.5f), new(9.8f, .02f, 33f), Lawn, 0f);
             m.Box(new(-82f, .03f, 87.6f), new(23f, .02f, 38.8f), 0x4b4f55, 0f);
             for (int i = 0; i < 5; i++)
-                m.Box(new(-90.5f + i * 4.2f, .044f, 76.5f), new(.12f, .01f, 6f), Cream, 0f);
+                m.Box(new(-92.3f + i * 4.2f, .044f, 76.5f), new(.12f, .01f, 6f), Cream, 0f);
             m.Batch("Ministry paving");
         }
 
@@ -405,7 +407,7 @@ namespace ProteinUnderground.World
             m.Box(new(0f, .72f, 3.12f), new(.9f, .32f, .06f), 0xd9dfe2, .02f);
             m.Oval(new(0f, 1.16f, 2.9f), new(.09f, .16f, .09f), Gold, 10);
             m.Batch("The Minister's car");
-            Letter("THYME 1", at + new Vector3(0f, .56f, 3.17f), 180f, .02f, Ink);
+            Letter("THYME 1", at + new Vector3(0f, .72f, 3.17f), 180f, .022f, Ink);
 
             // Deliveries. Kale on the outside of the stack.
             foreach (var (x, y, z) in new[] { (-90.6f, 0f, 103.6f), (-89f, 0f, 103.8f), (-89.8f, .8f, 103.7f), (-75f, 0f, 104.6f), (-75f, .8f, 104.7f), (-91.4f, 0f, 90f), (-91.4f, 0f, 91.6f) })
@@ -418,7 +420,7 @@ namespace ProteinUnderground.World
                 m.Oval(p + new Vector3(0f, .82f, 0f), new(.5f, .16f, .4f), Leaf, 10);
             }
             m.Batch("Deliveries");
-            Letter("KALE. DEFINITELY KALE.", new(-89.8f, 1.2f, 103.05f), 0f, .016f, Cream);
+            Letter("KALE. DEFINITELY KALE.", new(-89.8f, 1.2f, 103.05f), 0f, .0115f, Cream);
             m.StreetLight(new(-82f, 3.4f, 105.6f));
             m.StreetLight(new(-74.5f, 3.4f, 84f));
             m.StreetLight(new(-44f, 3.4f, 71f));
@@ -437,7 +439,7 @@ namespace ProteinUnderground.World
             foreach (int s in Sides) m.Box(new(s * .75f, .23f, 0f), new(.1f, .46f, .6f), Iron, .01f);
             m.Oval(new(.5f, .55f, 0f), new(.07f, .08f, .07f), Cream, 10);
             m.Batch("Guard's bench");
-            Letter("NIGHT GUARD\nON BREAK UNTIL CURFEW", new(at.x, 2f, 73.94f), 0f, .02f, Ink);
+            Letter("NIGHT GUARD\nON BREAK UNTIL CURFEW", new(at.x, 2f, 73.94f), 0f, .02f, Cream);
         }
 
         void Garden()

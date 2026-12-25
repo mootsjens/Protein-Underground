@@ -64,7 +64,9 @@ MonoBehaviour:
     Slogan: 'THERE IS NO RESISTANCE!
 
       (Please ignore the resistance.)'
-    Unlocks: The town is ready to listen
+    Unlocks: 'The town is ready to listen
+
+      The Ministry Quarter, through the gate in Maple Square: a television studio, and whatever Minister Thyme keeps behind his bookcase'
   DealReputation: 4
   OnTimeReputation: 3
   WellPackedReputation: 3

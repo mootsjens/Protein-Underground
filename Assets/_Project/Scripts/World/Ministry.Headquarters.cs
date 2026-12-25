@@ -148,10 +148,10 @@ namespace ProteinUnderground.World
             // A stepped gable with the great seal in it.
             for (int i = 0; i < 5; i++)
                 m.Box(beam + new Vector3(-.6f, 1.35f + i * .55f, 0f), new(2.2f, .56f, 20f - i * 4.2f), i % 2 == 0 ? Pale : 0xe0d8bf, .04f);
-            m.Oval(new(HqEast + 1.9f, 9.3f, Axis), new(.12f, 1f, 1f), Pine, 24);
-            m.Oval(new(HqEast + 1.98f, 9.3f, Axis), new(.12f, .84f, .84f), Gold, 24);
+            m.Oval(new(HqEast + 2.15f, 9.3f, Axis), new(.12f, 1f, 1f), Pine, 24);
+            m.Oval(new(HqEast + 2.23f, 9.3f, Axis), new(.12f, .84f, .84f), Gold, 24);
             for (int k = -1; k <= 1; k++)
-                m.Oval(new(HqEast + 2.08f, 9.36f - Mathf.Abs(k) * .14f, Axis + k * .28f), new(.06f, .46f, .18f), Leaf, 12, new(k * 30f, 0f, 0f));
+                m.Oval(new(HqEast + 2.33f, 9.36f - Mathf.Abs(k) * .14f, Axis + k * .28f), new(.06f, .46f, .18f), Leaf, 12, new(k * 30f, 0f, 0f));
             // Windows on the front, the yard side and the back lawn.
             for (int i = 0; i < 8; i++)
             {
@@ -378,7 +378,7 @@ namespace ProteinUnderground.World
             m.Box(new(-91.9f, 1.5f, Axis), new(.16f, 1.8f, 1f), 0x9c2f35, .06f);
             foreach (int s in Sides) m.Oval(new(-91.9f, 2.45f, Axis + s * .4f), Vector3.one * .09f, Gold, 10);
             m.Tube(Iron, .07f, new Vector3(-91.5f, .05f, Axis), new Vector3(-91.5f, .55f, Axis));
-            Portrait(new(west + .06f, 2.7f, Axis), 90f, 3, 1.5f);
+            Portrait(new(west + .06f, 2.95f, Axis), 90f, 3, 1.5f);
             // The crew's file has its own cabinet.
             var file = new Vector3(FilePoint.x, 0f, OfficeSouth + .36f);
             Block(file + Vector3.up * .75f, new(1.3f, 1.5f, .6f));
@@ -433,10 +433,11 @@ namespace ProteinUnderground.World
                 {
                     float x = west + 1f + i * 1.25f;
                     m.Tube(0x8f9ba1, .02f, new Vector3(x, 3.4f, z), new Vector3(x, 3.05f, z));
-                    m.Oval(new(x, 2.62f, z), new(.13f, .46f, .34f), 0xf3e2cc, 16);
-                    m.Oval(new(x, 2.6f, z), new(.15f, .4f, .27f), i % 2 == 0 ? 0xb8332f : 0xa92c2c, 16);
+                    m.Oval(new(x, 2.62f, z), new(.1f, .46f, .34f), 0xf3e2cc, 24);
+                    m.Oval(new(x, 2.6f, z), new(.15f, .4f, .27f), i % 2 == 0 ? 0xb8332f : 0xa92c2c, 24);
                     m.Oval(new(x, 2.75f, z + .03f), new(.158f, .12f, .1f), 0xd9574c, 10);
-                    m.Box(new(x, 2.42f, z), new(.33f, .06f, .2f), 0xfbf2dc, .02f);
+                    m.Box(new(x, 2.42f, z), new(.29f, .06f, .22f), 0xfbf2dc, .02f);
+                    m.Box(new(x, 2.54f, z - .03f), new(.31f, .24f, .05f), 0xfbf2dc, .02f);
                 }
             }
             // Shelves of the same, with labels in case anyone looks.
@@ -457,10 +458,11 @@ namespace ProteinUnderground.World
             // Icicles, and frost in the corners.
             for (int i = 0; i < 16; i++)
                 m.Tube(ice, .035f, new Vector3(west + .4f + i * .52f, Ceiling, south + .5f + i * 7 % 5 * 1.25f), new Vector3(west + .4f + i * .52f, Ceiling - .25f - i % 3 * .13f, south + .5f + i * 7 % 5 * 1.25f));
-            foreach (var p in new[] { new Vector3(west, 0f, FreezerNorth), new Vector3(east, 0f, FreezerNorth), new Vector3(west, 0f, south) })
+            // The partitions are thin: the frost stays on this side of them.
+            foreach (var p in new[] { new Vector3(west, 0f, FreezerNorth), new Vector3(east - .7f, 0f, FreezerNorth), new Vector3(west, 0f, south + .6f) })
                 m.Oval(p, new(.8f, .3f, .7f), 0xf2f8fa, 14);
             m.Batch("The Minister's freezer");
-            Letter("EMERGENCY SALAD", new(-88.6f, 3.75f, FreezerNorth - .06f), 0f, .036f, 0x9c2f35);
+            Letter("EMERGENCY SALAD", new(-88.6f, 1.7f, FreezerNorth - .06f), 0f, .036f, 0x9c2f35);
             Lamp(new(-88.6f, 3f, 134.4f), 9f, 6f, k_Cold);
         }
     }
