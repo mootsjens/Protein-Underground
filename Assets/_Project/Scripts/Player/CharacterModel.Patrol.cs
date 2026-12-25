@@ -89,11 +89,19 @@ namespace ProteinUnderground.Player
             }
             m_Head.localRotation *= Quaternion.Euler(-9 * surprise + 12 * scowl - 8 * yell, 0, 6 * surprise);
             m_Smile.localScale = Vector3.one * (1 - weight);
+            Show(m_Smile, weight < .99f);
             m_OpenMouth.localScale = new Vector3(.5f * surprise + scowl - .2f * yell,
                 .93f * surprise + .33f * scowl + .95f * yell, weight);
             m_Teeth.localScale = new Vector3(.064f * scowl, .014f + .014f * (1 - yell), .005f);
-            if (m_OpenMouth.gameObject.activeSelf != (weight > 0)) m_OpenMouth.gameObject.SetActive(weight > 0);
+            Show(m_Teeth, scowl > .01f);
+            Show(m_OpenMouth, weight > .01f);
             if (fade <= 0) m_Reacting = false;
+        }
+
+        // Never draw something squashed flat: its normals can't be worked out, and bloom turns that one broken pixel into a white flash.
+        static void Show(Transform part, bool shown)
+        {
+            if (part.gameObject.activeSelf != shown) part.gameObject.SetActive(shown);
         }
 
         internal void BeginFall(Vector3 direction, float until, bool tackled = false)
