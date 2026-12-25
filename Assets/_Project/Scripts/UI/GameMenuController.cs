@@ -1,4 +1,3 @@
-using ProteinUnderground.Audio;
 using ProteinUnderground.Networking;
 using ProteinUnderground.Player;
 using UnityEngine;
@@ -9,19 +8,19 @@ namespace ProteinUnderground.UI
 {
     /// <summary>
     /// Main menu (name, host, join by code), in-game HUD (join code, player count) and the
-    /// Escape menu (resume, leave). Reads its state from <see cref="SessionService"/>.
+    /// Escape menu (resume, crew, leave). Both open the <see cref="SettingsScreen"/>. Reads its state from <see cref="SessionService"/>.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public partial class GameMenuController : MonoBehaviour
     {
         const string k_Hidden = "hidden";
 
-        VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair, m_ControlsPanel;
+        VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair, m_SettingsPanel;
         TextField m_NameField, m_JoinCodeField;
         Button m_HostButton, m_ContinueButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
         Button m_SnitchButton;
-        Button m_ControlsButton, m_PauseControlsButton, m_ControlsBackButton;
-        bool m_ShowingControls;
+        Button m_SettingsButton, m_ControlsButton, m_QuitButton;
+        SettingsScreen m_Settings;
         VisualElement m_CreatorPanel;
         CharacterCreator m_Creator;
         VisualElement m_IntroScreen;
@@ -35,10 +34,6 @@ namespace ProteinUnderground.UI
         InputAction m_PauseAction;
         bool m_Paused;
 
-        static readonly AudioBus[] k_VolumeBuses = { AudioBus.Master, AudioBus.Music, AudioBus.Sfx, AudioBus.Ui, AudioBus.Voice, AudioBus.Ambience };
-        static readonly string[] k_VolumeNames = { "volumeMaster", "volumeMusic", "volumeSfx", "volumeUi", "volumeVoice", "volumeAmbience" };
-        readonly Slider[] m_VolumeSliders = new Slider[k_VolumeBuses.Length];
-        readonly Label[] m_VolumeValues = new Label[k_VolumeBuses.Length];
         VisualElement m_FocusedPanel;
 
         void OnEnable()
@@ -61,10 +56,10 @@ namespace ProteinUnderground.UI
             m_HudCodeLabel = root.Q<Label>("hudCodeLabel");
             m_HudPlayersLabel = root.Q<Label>("hudPlayersLabel");
             m_PauseCodeLabel = root.Q<Label>("pauseCodeLabel");
-            m_ControlsPanel = root.Q("controlsPanel");
+            m_SettingsPanel = root.Q("settings");
+            m_SettingsButton = root.Q<Button>("settingsButton");
             m_ControlsButton = root.Q<Button>("controlsButton");
-            m_PauseControlsButton = root.Q<Button>("pauseControlsButton");
-            m_ControlsBackButton = root.Q<Button>("controlsBackButton");
+            m_QuitButton = root.Q<Button>("quitButton");
             m_SnitchButton = root.Q<Button>("friendSnitchButton");
             m_IntroScreen = root.Q("introFilm");
             m_WatchIntroButton = root.Q<Button>("watchIntroButton");
@@ -80,44 +75,14 @@ namespace ProteinUnderground.UI
                 m_ContinueButton.clicked += OnContinueClicked;
             m_JoinButton.clicked += OnJoinClicked;
             m_ResumeButton.clicked += Resume;
-            m_LeaveButton.clicked += OnLeaveClicked;
             if (m_SnitchButton != null) m_SnitchButton.clicked += ToggleSnitching;
-            if (m_ControlsButton != null) m_ControlsButton.clicked += ShowControls;
+            m_SettingsButton.clicked += ShowSettings;
+            m_ControlsButton.clicked += ShowControls;
+            m_QuitButton.clicked += Quit;
             if (m_WatchIntroButton != null) m_WatchIntroButton.clicked += PlayIntro;
-            if (m_PauseControlsButton != null) m_PauseControlsButton.clicked += ShowControls;
-            if (m_ControlsBackButton != null) m_ControlsBackButton.clicked += HideControls;
 
-            BindVolumeSliders(root);
-            BindVideo(root);
-            var bob = root.Q<Slider>("cameraBob");
-            if (bob != null)
-            {
-                var value = root.Q<Label>("cameraBobValue");
-                bob.SetValueWithoutNotify(FirstPersonController.CameraBob);
-                ShowVolume(value,bob.value);
-                bob.RegisterValueChangedCallback(e =>
-                {
-                    FirstPersonController.CameraBob = e.newValue;
-                    ShowVolume(value,e.newValue);
-                });
-            }
-            BindSetting(root, "mouseSensitivity", FirstPersonController.MouseSensitivity,
-                v => FirstPersonController.MouseSensitivity = v, v => $"{v:0.00}x");
-            BindSetting(root, "fieldOfView", FirstPersonController.FieldOfView,
-                v => FirstPersonController.FieldOfView = v, v => $"{Mathf.RoundToInt(v)}\u00b0");
-            var rumble = root.Q<Slider>("rumble");
-            if (rumble != null)
-            {
-                var value = root.Q<Label>("rumbleValue");
-                rumble.SetValueWithoutNotify(Rumble.Strength);
-                ShowVolume(value, rumble.value);
-                rumble.RegisterValueChangedCallback(e =>
-                {
-                    Rumble.Strength = e.newValue;
-                    ShowVolume(value, e.newValue);
-                    Rumble.Play(RumbleKind.Shrug); // so they can feel what they picked
-                });
-            }
+            m_Settings = new SettingsScreen(root, Refresh);
+            BindPause(root);
             root.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
 
             m_PauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
@@ -162,6 +127,7 @@ namespace ProteinUnderground.UI
 
         void OnDisable()
         {
+            PanelState.Paused = false;
             CloseCreator();
             m_Intro?.Dispose();
             m_Intro = null;
@@ -171,12 +137,11 @@ namespace ProteinUnderground.UI
                 m_ContinueButton.clicked -= OnContinueClicked;
             m_JoinButton.clicked -= OnJoinClicked;
             m_ResumeButton.clicked -= Resume;
-            m_LeaveButton.clicked -= OnLeaveClicked;
             if (m_SnitchButton != null) m_SnitchButton.clicked -= ToggleSnitching;
-            if (m_ControlsButton != null) m_ControlsButton.clicked -= ShowControls;
+            m_SettingsButton.clicked -= ShowSettings;
+            m_ControlsButton.clicked -= ShowControls;
+            m_QuitButton.clicked -= Quit;
             if (m_WatchIntroButton != null) m_WatchIntroButton.clicked -= PlayIntro;
-            if (m_PauseControlsButton != null) m_PauseControlsButton.clicked -= ShowControls;
-            if (m_ControlsBackButton != null) m_ControlsBackButton.clicked -= HideControls;
 
             if (m_PauseAction != null)
             {
@@ -190,6 +155,7 @@ namespace ProteinUnderground.UI
         void Update()
         {
             m_Intro?.Tick();
+            m_Settings.Tick();
             Refresh();
 
             // Re-capture the mouse after a click when playing (for example after alt-tabbing).
@@ -210,25 +176,27 @@ namespace ProteinUnderground.UI
             if (!inSession && m_Paused)
                 SetPaused(false);
 
-            if (!inSession && !idle && m_ShowingControls)
-                m_ShowingControls = false;
-            if (inSession && !m_Paused)
-                m_ShowingControls = false;
-            SetVisible(m_ControlsPanel, m_ShowingControls);
+            if (m_Settings.IsOpen && (inSession ? !m_Paused : !idle))
+            {
+                m_Settings.Close(); // which comes back here
+                return;
+            }
+            var settings = m_Settings.IsOpen;
+            SetVisible(m_SettingsPanel, settings);
             SetVisible(m_IntroScreen, m_Intro != null);
-            SetVisible(m_MainMenu, !inSession && !m_ShowingControls && m_Creator == null && m_Intro == null);
+            SetVisible(m_MainMenu, !inSession && !settings && m_Creator == null && m_Intro == null);
             SetVisible(m_CreatorPanel, m_Creator != null);
             SetVisible(m_Hud, inSession);
             SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen && !Player.FirstPersonController.OnFilm &&
                 !(Gains.PlayerMuscle.Local && Gains.PlayerMuscle.Local.InYardSet));
-            SetVisible(m_PauseMenu, inSession && m_Paused && !m_ShowingControls);
-            RefreshSnitching(inSession && m_Paused);
+            SetVisible(m_PauseMenu, inSession && m_Paused && !settings);
+            RefreshPause(inSession && m_Paused && !settings);
             RefreshContinue(idle && !inSession);
             FocusForGamepad(m_Intro != null ? null
                 : m_Creator != null ? m_CreatorPanel
-                : m_ShowingControls ? m_ControlsPanel
+                : settings ? m_SettingsPanel
                 : !inSession ? m_MainMenu
-                : m_Paused ? m_PauseMenu
+                : m_Paused ? (m_Leaving ? m_LeavePanel : m_PauseMenu)
                 : null);
             m_HostButton.SetEnabled(idle);
             m_JoinButton.SetEnabled(idle);
@@ -250,6 +218,7 @@ namespace ProteinUnderground.UI
                 m_HudCodeLabel.text = HostRules.HudCode(service.IsOffline, code);
                 m_HudPlayersLabel.text = HostRules.HudPlayers(service.IsOffline, service.PlayerCount, SessionService.MaxPlayers);
                 m_PauseCodeLabel.text = HostRules.PauseCode(service.IsOffline, service.IsHost, code);
+                SetVisible(m_CopyButton, !service.IsOffline);
             }
         }
 
@@ -344,13 +313,6 @@ namespace ProteinUnderground.UI
                 await SessionService.Instance.JoinAsync(m_JoinCodeField.value);
         }
 
-        async void OnLeaveClicked()
-        {
-            SetPaused(false);
-            if (SessionService.Instance != null)
-                await SessionService.Instance.LeaveAsync();
-        }
-
         void OnPausePerformed(InputAction.CallbackContext context)
         {
             if (m_Intro != null)
@@ -360,9 +322,14 @@ namespace ProteinUnderground.UI
                 CloseCreator();
                 return;
             }
-            if (m_ShowingControls)
+            if (m_Settings.IsOpen)
             {
-                HideControls(); // back to the menu it was opened from
+                m_Settings.Back(); // to the menu it was opened from
+                return;
+            }
+            if (m_Leaving)
+            {
+                Stay();
                 return;
             }
             var service = SessionService.Instance;
@@ -376,66 +343,26 @@ namespace ProteinUnderground.UI
 
         void Resume() => SetPaused(false);
 
-        void ShowControls() => m_ShowingControls = true;
+        void ShowSettings() => m_Settings.Open(SettingsPage.Picture);
 
-        void HideControls() => m_ShowingControls = false;
+        /// <summary>The keys are the part of the controls that people look up.</summary>
+        void ShowControls() => m_Settings.Open(SettingsPage.Keys);
+
+        /// <summary>Whoever hosts saves on the way out (DayDirector).</summary>
+        static void Quit() => Application.Quit();
 
         void SetPaused(bool paused)
         {
             m_Paused = paused;
+            PanelState.Paused = paused;
+            m_Leaving = false;
             if (paused)
-                ReadScreen();
+                NextSlogan();
             FirstPersonController.InputBlocked = paused;
             if (FirstPersonController.Local != null)
                 FirstPersonController.SetCursorLocked(!paused);
             else
                 FirstPersonController.SetCursorLocked(false);
-        }
-
-        // ================================================================ sound
-
-        void BindVolumeSliders(VisualElement root)
-        {
-            for (var i = 0; i < k_VolumeBuses.Length; i++)
-            {
-                var bus = k_VolumeBuses[i];
-                var slider = root.Q<Slider>(k_VolumeNames[i]);
-                var value = root.Q<Label>(k_VolumeNames[i] + "Value");
-                m_VolumeSliders[i] = slider;
-                m_VolumeValues[i] = value;
-                if (slider == null)
-                    continue;
-                slider.SetValueWithoutNotify(AudioVolumes.Get(bus));
-                ShowVolume(value, slider.value);
-                slider.RegisterValueChangedCallback(e =>
-                {
-                    AudioVolumes.Set(bus, e.newValue);
-                    ShowVolume(value, e.newValue);
-                });
-            }
-        }
-
-        static void BindSetting(VisualElement root, string name, float current, System.Action<float> set, System.Func<float, string> show)
-        {
-            var slider = root.Q<Slider>(name);
-            var label = root.Q<Label>(name + "Value");
-            if (slider == null)
-                return;
-            slider.SetValueWithoutNotify(current);
-            if (label != null)
-                label.text = show(current);
-            slider.RegisterValueChangedCallback(e =>
-            {
-                set(e.newValue);
-                if (label != null)
-                    label.text = show(e.newValue);
-            });
-        }
-
-        static void ShowVolume(Label label, float value)
-        {
-            if (label != null)
-                label.text = $"{Mathf.RoundToInt(value * 100f)}%";
         }
 
         // ================================================================ gamepad
@@ -451,16 +378,17 @@ namespace ProteinUnderground.UI
             m_FocusedPanel = panel;
             if (panel == null || Gamepad.current == null)
                 return;
-            var first = panel == m_MainMenu
+            VisualElement first = panel == m_MainMenu
                 ? (m_ContinueButton != null && !m_ContinueButton.ClassListContains(k_Hidden) ? m_ContinueButton : m_HostButton)
                 : panel == m_PauseMenu ? m_ResumeButton
+                : panel == m_LeavePanel ? m_StayButton
                 : panel == m_CreatorPanel ? panel.Q<Button>()
-                : m_ControlsBackButton;
+                : m_Settings.FirstFocus;
             // The panel was hidden until this frame; focus once it has been laid out.
             first?.schedule.Execute(() => first.Focus()).ExecuteLater(50);
         }
 
-        /// <summary>B / Circle (and Esc on a focused control) backs out of the controls screen or the pause menu.</summary>
+        /// <summary>B / Circle (and Esc on a focused control) backs out of the settings, the leave question or the pause menu.</summary>
         void OnNavigationCancel(NavigationCancelEvent e)
         {
             // Esc already goes through the pause action; handling it here too would back out twice.
@@ -468,8 +396,10 @@ namespace ProteinUnderground.UI
                 return;
             if (m_Creator != null)
                 CloseCreator();
-            else if (m_ShowingControls)
-                HideControls();
+            else if (m_Settings.IsOpen)
+                m_Settings.Back();
+            else if (m_Leaving)
+                Stay();
             else if (m_Paused)
                 Resume();
         }

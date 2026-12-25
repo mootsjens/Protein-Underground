@@ -159,7 +159,7 @@ namespace ProteinUnderground.Gains
             if (IsOwner)
             {
                 Local = this;
-                m_EatAction = new InputAction("Eat", InputActionType.Button, "<Keyboard>/f");
+                m_EatAction = KeyBinds.Button("Eat", GameKey.Eat);
                 m_EatAction.AddBinding("<Gamepad>/dpad/up");
                 m_EatAction.performed += OnEatPerformed;
                 m_EatAction.Enable();
@@ -179,6 +179,7 @@ namespace ProteinUnderground.Gains
             if (m_EatAction != null)
             {
                 m_EatAction.performed -= OnEatPerformed;
+                KeyBinds.Forget(m_EatAction);
                 m_EatAction.Disable();
                 m_EatAction.Dispose();
                 m_EatAction = null;

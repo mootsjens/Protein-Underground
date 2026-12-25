@@ -203,7 +203,7 @@ namespace ProteinUnderground.Base
             {
                 // Turn it.
                 var turn = 0f;
-                if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+                if (KeyBinds.Pressed(GameKey.Turn))
                     turn += s.RotateStep;
                 if (Mouse.current != null)
                 {
@@ -272,8 +272,8 @@ namespace ProteinUnderground.Base
             var name = m_Target.DisplayName;
             bool pad = Gamepad.current != null && Gamepad.current.lastUpdateTime >
                 System.Math.Max(Keyboard.current?.lastUpdateTime ?? 0,Mouse.current?.lastUpdateTime ?? 0);
-            var place = pad ? "X" : "E / click";
-            var controls = pad ? "[LB / RB] turn   ·   [B] cancel" : "[R / wheel] turn   ·   [right-click / Esc] cancel";
+            var place = pad ? "X" : $"{KeyBinds.Label(GameKey.Use)} / click";
+            var controls = pad ? "[LB / RB] turn   ·   [B] cancel" : $"[{KeyBinds.Label(GameKey.Turn)} / wheel] turn   ·   [right-click / Esc] cancel";
             if (m_Target.WallMounted) controls = "Aim to set height   ·   " + (pad ? "[B] cancel" : "[right-click / Esc] cancel");
             var status = m_Waiting ? "Putting it down..." : m_Check == PlaceCheck.Ok ? m_Target.WallMounted
                 ? $"[{place}] Hang here at {m_MountY:0.0} m" : $"[{place}] Put the {name.ToLowerInvariant()} here"
@@ -300,7 +300,7 @@ namespace ProteinUnderground.Base
         }
 
         static bool PlacePressed() =>
-            (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) ||
+            KeyBinds.Pressed(GameKey.Use) ||
             (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
             (Gamepad.current != null && (Gamepad.current.buttonWest.wasPressedThisFrame));
 

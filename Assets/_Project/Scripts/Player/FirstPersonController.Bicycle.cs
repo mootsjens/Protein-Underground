@@ -72,12 +72,12 @@ namespace ProteinUnderground.Player
             {
                 var keys=Gamepad.current!=null && Gamepad.current.lastUpdateTime>(Keyboard.current?.lastUpdateTime ?? 0)
                     ? "Left stick Ride   A Brake   R3 Bell   ↓ Park"
-                    : "W/S Pedal/brake   A/D Steer   Space Brake   H Bell   B Park";
+                    : $"{KeyBinds.Label(GameKey.Forward)}/{KeyBinds.Label(GameKey.Back)} Pedal/brake   {KeyBinds.Label(GameKey.Left)}/{KeyBinds.Label(GameKey.Right)} Steer   {KeyBinds.Label(GameKey.Jump)} Brake   {KeyBinds.Label(GameKey.Bell)} Bell   {KeyBinds.Label(GameKey.Bike)} Park";
                 return $"{Mathf.RoundToInt(bikeSpeed*3.6f)} km/h   •   {keys}   •   Basket +2";
             }
             if (Time.time<hintUntil) return hint;
-            if (HasBike && Nearby) return "[B / D-pad down] Ride your bicycle";
-            if (AtRack) return HasBike ? "[B / D-pad down] Bring your bicycle back to Edda's"
+            if (HasBike && Nearby) return $"[{KeyBinds.Label(GameKey.Bike)} / D-pad down] Ride your bicycle";
+            if (AtRack) return HasBike ? $"[{KeyBinds.Label(GameKey.Bike)} / D-pad down] Bring your bicycle back to Edda's"
                 : $"Edda's bicycle • Shop with Edda and complete {Mathf.Min(Deliveries(),OrdersNeeded)}/{OrdersNeeded} orders";
             return "";
         }
@@ -100,11 +100,11 @@ namespace ProteinUnderground.Player
             if(HasBike && !announced)
             {
                 announced=true;
-                Hint(justEarned ? "Edda: I left my old bicycle inside the farm gate for you!  B to ride" :
-                    Nearby ? "Edda's bicycle is yours!  B to ride" :
-                    $"Edda's bicycle • {Mathf.RoundToInt(Vector3.Distance(transform.position,(Vector3)m_Parked.Value))} m away. Press B to locate.");
+                Hint(justEarned ? $"Edda: I left my old bicycle inside the farm gate for you!  {KeyBinds.Label(GameKey.Bike)} to ride" :
+                    Nearby ? $"Edda's bicycle is yours!  {KeyBinds.Label(GameKey.Bike)} to ride" :
+                    $"Edda's bicycle • {Mathf.RoundToInt(Vector3.Distance(transform.position,(Vector3)m_Parked.Value))} m away. Press {KeyBinds.Label(GameKey.Bike)} to locate.");
             }
-            if(Keyboard.current?.bKey.wasPressedThisFrame==true || Gamepad.current?.dpad.down.wasPressedThisFrame==true)
+            if(KeyBinds.Pressed(GameKey.Bike) || Gamepad.current?.dpad.down.wasPressedThisFrame==true)
             {
                 hintUntil=0;
                 if (!HasBike) Hint($"Edda's bicycle • Buy from Edda and complete {Mathf.Min(Deliveries(),OrdersNeeded)}/{OrdersNeeded} orders");
@@ -119,10 +119,10 @@ namespace ProteinUnderground.Player
                     var delta=(Vector3)m_Parked.Value-transform.position;
                     int index=Mathf.RoundToInt(Mathf.Atan2(delta.x,delta.z)*4/Mathf.PI);
                     string compass=new[]{"N","NE","E","SE","S","SW","W","NW"}[(index+8)%8];
-                    Hint($"Bicycle • {delta.magnitude:0} m {compass}  /  B at Edda's gate to recover");
+                    Hint($"Bicycle • {delta.magnitude:0} m {compass}  /  {KeyBinds.Label(GameKey.Bike)} at Edda's gate to recover");
                 }
             }
-            if(Riding && (Keyboard.current?.hKey.wasPressedThisFrame==true || Gamepad.current?.rightStickButton.wasPressedThisFrame==true))
+            if(Riding && (KeyBinds.Pressed(GameKey.Bell) || Gamepad.current?.rightStickButton.wasPressedThisFrame==true))
                 BellRpc();
         }
 

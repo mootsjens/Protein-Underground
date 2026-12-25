@@ -20,9 +20,12 @@ namespace ProteinUnderground.UI
         public static bool BlocksPause => IsOpen || s_ClosedFrame == Time.frameCount || Base.FurnitureMover.BlocksPause
                                           || PhoneController.CameraBlocksPause;
 
+        /// <summary>True while the pause menu is up. Nothing opens over it: closing that would give the controls back under the menu.</summary>
+        public static bool Paused { get; set; }
+
         public static bool TryOpen(object owner)
         {
-            if (s_Owner != null && s_Owner != owner)
+            if (Paused || (s_Owner != null && s_Owner != owner))
                 return false;
             s_Owner = owner;
             FirstPersonController.InputBlocked = true;
@@ -45,6 +48,7 @@ namespace ProteinUnderground.UI
         public static void Forget()
         {
             s_Owner = null;
+            Paused = false;
             FirstPersonController.InputBlocked = false;
         }
     }

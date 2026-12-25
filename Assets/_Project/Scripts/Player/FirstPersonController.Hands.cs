@@ -98,7 +98,7 @@ namespace ProteinUnderground.Player
                     if (keys[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame)
                         HeldSlot = HeldSlot == i || bag.Get(i).IsEmpty ? -1 : i;
             }
-            if (keys?.gKey.wasPressedThisFrame == true || Gamepad.current?.rightShoulder.wasPressedThisFrame == true) ThrowHeld(bag);
+            if (KeyBinds.Pressed(GameKey.Throw) || Gamepad.current?.rightShoulder.wasPressedThisFrame == true) ThrowHeld(bag);
             float scroll = Mouse.current?.scroll.ReadValue().y ?? 0;
             if (scroll == 0) return;
             // Empty hands are a stop between the last and first occupied slots.

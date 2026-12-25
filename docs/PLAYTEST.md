@@ -5,7 +5,7 @@ This is an early greybox build: there's no art yet, just blocks, signs and place
 ## Install and run
 
 1. Unzip `ProteinUnderground-0.1.34-greybox-win64.zip` anywhere, for example to your Desktop. Keep all the files together.
-2. Run `ProteinUnderground.exe`. It fills the screen. You can switch to a window under **Picture** in the pause menu (Esc).
+2. Run `ProteinUnderground.exe`. It fills the screen. You can switch to a window under **Settings** > **Picture**, in the main menu or the pause menu (Esc).
 3. The build isn't signed, so Windows SmartScreen may warn you about it. Choose **More info**, then **Run anyway**.
 4. You need Windows 10 or 11 (64-bit). Playing with friends needs an internet connection on every PC. Playing alone doesn't.
 
@@ -13,7 +13,7 @@ The version shows at the bottom of the main menu, for example `v0.1.34-greybox (
 
 Your save is kept at `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Protein Underground\`. The game saves at the end of every day, and **Continue** loads that save.
 
-To check that Continue works without a restart: play past day 1, choose **Leave** in the pause menu, then press **Continue**. Your day, money and backpack should be back. Then leave and continue once more.
+To check that Continue works without a restart: play past day 1, choose **Leave to main menu** in the pause menu, then press **Continue**. Your day, money and backpack should be back. Then leave and continue once more.
 
 To check that a new game really starts from nothing: choose **Leave**, then start a new game without restarting. It should be day 1 with the starting money, no reputation or upgrades, and an empty fridge and stashes. This replaces your save at the first autosave, so do it with a save you don't need.
 
@@ -24,7 +24,7 @@ To check that a new game really starts from nothing: choose **Leave**, then star
 - **Solo or host:** type a name and press **New Game**. A join code appears in the top right.
 - **Join a friend:** type a name and the host's code, then press **Join**. Relay connects you across home networks, so nobody needs to forward ports.
 - The game holds up to 4 players. Everyone must run the same build; the version label shows if you don't.
-- Esc opens the pause menu (**Resume**, **Controls**, **Leave Game**). When the host leaves, the game ends for everyone.
+- Esc opens the pause menu (**Resume**, **Settings**, **Controls**, **Leave to main menu**, **Quit to desktop**), with the join code and who is in the crew. When the host leaves, the game ends for everyone.
 
 **Two copies on one PC (for testing):** each copy needs its own sign-in profile, or the second one can't join the first. Start them from a command prompt in the game folder:
 
@@ -33,7 +33,7 @@ ProteinUnderground.exe -name Host -host -screen-fullscreen 0 -screen-width 1280 
 ProteinUnderground.exe -name Guest -profile guest -join ABC123 -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 ```
 
-`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. The `-screen` options keep both copies in a window, whatever the pause menu says. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
+`-host` starts a new game straight away. `-join CODE` joins with the code the host shows. `-name` sets your name and `-profile` picks a separate sign-in. The `-screen` options keep both copies in a window, whatever the settings say. To keep separate logs, add `-logFile host.log` to one copy and `-logFile guest.log` to the other.
 
 ## Controls
 
@@ -58,13 +58,13 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 - Sprinting takes half a second to reach full speed, and you take a step or two to stop. First steps, turns and sidesteps stay quick, so you can still dodge a tackle.
 - The view gets a little wider while you sprint.
-- The pause menu has sliders for **Field of view** (60 to 95 degrees, measured top to bottom) and **Mouse speed** (0.2 to 3 times normal). They work straight away and are saved on your PC.
+- The settings have sliders for **Field of view** (60 to 95 degrees, measured top to bottom) and **Mouse speed** (0.2 to 3 times normal). They work straight away and are saved on your PC.
 
 **Please try:** dodging an officer's leap, and stopping next to a door or a customer. Does it feel heavy in a good way, or sluggish?
 
 ## Sound
 
-The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
+**Settings** > **Sound** has volume sliders for Master, Music, Ambience, Effects, Phone + menus and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
 ## New: play alone without internet
 
@@ -118,9 +118,9 @@ The pause menu has volume sliders for Master, Music, Effects, Phone + UI and Voi
 
 ## New: picture settings, and fewer hiccups
 
-![The pause menu with the picture settings](images/video-settings.png)
+![The picture settings](images/settings-picture.png)
 
-- The pause menu has a **Picture** part: full screen or a window, resolution, V-Sync, frame limit (60, 120, 144 or unlimited) and graphics (Low, Medium, High). Your choice stays on this PC. The first time you get full screen, V-Sync on and High. With V-Sync on, your monitor sets the pace, so the frame limit is greyed out.
+- The settings have a **Picture** page: full screen or a window, resolution, V-Sync, frame limit (60, 120, 144 or unlimited) and graphics (Low, Medium, High). Your choice stays on this PC. The first time you get full screen, V-Sync on and High. With V-Sync on, your monitor sets the pace, so the frame limit is greyed out.
 - Medium drops the soft shading in corners and the shadows of lamps, and draws sun shadows less far. Low also has hard, shorter shadows and a slightly less sharp picture.
 - Bloom, a light vignette and softer highlights, which only the main menu had, now show while you play too. Please tell us about any place that is too dark, too bright or hard to read.
 
@@ -503,13 +503,13 @@ Saves are version 28. Older saves still load.
 - Walk from Main Street to the pavement, across Willow Green, through the rail yard and into Edda's kitchen. Listen for asphalt, concrete, grass, gravel and wood. Try crouching, sprinting, walking into a wall, and standing still.
 - Sprint through puddles during or after rain. Look down for expanding ripples. The sound should change on wet patches and stay dry indoors.
 - Jump while running. Check that steps pause in the air and the knees bend on landing. Keep sprinting to hear breathing build, then let it recover. Compare the weight of a starter character's footsteps with a strong character's.
-- In the pause menu, move Camera bob from 45% to zero. Check that bob and landing dip stop, including after relaunching. Effects controls movement sounds. Check the camera during emotes, workouts and bike rides.
+- Under **Settings** > **Picture**, move Camera bob from 45% to zero. Check that bob and landing dip stop, including after relaunching. Effects controls movement sounds. Check the camera during emotes, workouts and bike rides.
 - In co-op, listen for the direction of the other player's steps as they pass you.
 
 ## Weather
 
 - Check the phone home screen for the current conditions and the next change. On day one, expect a clear morning, cloud building from noon and a shower from 16:00. Weather changes gradually over about half a game hour. The streets take longer to dry.
-- Walk down Main Street in the rain and go indoors. Check that puddles stay outside and the sound softens. During thunderstorms, look for a brief glow in the clouds followed by distant thunder. The pause menu's Ambience slider controls weather sounds too.
+- Walk down Main Street in the rain and go indoors. Check that puddles stay outside and the sound softens. During thunderstorms, look for a brief glow in the clouds followed by distant thunder. The Ambience slider in the settings controls weather sounds too.
 - In Unity Play Mode, select DayNightLighting, enable Preview and change Preview Weather and Preview Hour. Turn Preview off to return to the shared clock. The phone always reports the game forecast.
 - In co-op, compare conditions and the phone forecast after joining in the middle of a shower. Save and continue to check the same time and weather.
 
@@ -524,7 +524,7 @@ Saves are version 28. Older saves still load.
 
 ## Neighbourhood audio
 
-- In the pause menu, turn Music down and listen near Willow Green and Edda's farm. Listen for occasional birds in daylight and crickets after dark. Step inside the farmhouse and back out to check the fade.
+- Under **Settings** > **Sound**, turn Music down and listen near Willow Green and Edda's farm. Listen for occasional birds in daylight and crickets after dark. Step inside the farmhouse and back out to check the fade.
 - Walk past the Maple Heights fountain and turn around. The water should pan with the view. The rail yard has a low machinery sound. Check that phone messages and police cues remain clear.
 - Set Ambience to zero. Music, UI and effects should still play. Check that the slider stays at zero after relaunching, then restore it to 50%.
 
@@ -1060,6 +1060,23 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 ![Watch intro in the main menu](images/intro-menu.png)
 
 **Please tell us:** did you watch it to the end? Was it clear who cheated, and what happened to the town afterwards?
+
+## New: settings with pages, your own keys, and a tidier pause menu
+
+![The pause menu](images/pause-menu.png)
+
+- **Settings** are now in the main menu too, not only while you play. They have four pages: Picture, Sound, Controls and Keys. The line at the bottom explains what you're pointing at, and **Reset** puts back one page at a time.
+- **Your own keys:** under **Keys**, click a key and press the new one. If it was already in use, the two swap. Hints in the game, such as "[E] Talk to Granny Edda", show your own key. Gamepad buttons can't be changed yet.
+- **New settings:** sprint and crouch by pressing once instead of holding, inverted looking up and down, stick speed, and silence while you're in another window.
+- **The pause menu** shows the day, your money, who is in the crew and a button that copies the join code. The town keeps going while it's open, and it now says so.
+- **Leaving asks first,** and tells you whether the game gets saved. You can also quit straight to the desktop.
+- Fixed: the phone could open over the pause menu, and putting it away let you walk around behind the menu.
+
+![The key settings](images/settings-keys.png)
+![The sound settings](images/settings-sound.png)
+![Leaving the game](images/pause-leave.png)
+
+**Please test:** change a few keys halfway through a game and play on. Does every hint show the right key? If you use a gamepad, can you reach everything? LB and RB turn the pages.
 
 ## Questions for playtesters
 

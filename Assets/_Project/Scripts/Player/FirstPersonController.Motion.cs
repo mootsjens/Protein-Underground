@@ -7,10 +7,11 @@ namespace ProteinUnderground.Player
     public partial class FirstPersonController
     {
         const string BobKey = "ProteinUnderground.CameraBob";
+        public const float DefaultBob = .45f;
         static float? bobSetting;
         public static float CameraBob
         {
-            get => bobSetting ??= Mathf.Clamp01(PlayerPrefs.GetFloat(BobKey,.45f));
+            get => bobSetting ??= Mathf.Clamp01(PlayerPrefs.GetFloat(BobKey,DefaultBob));
             set
             {
                 bobSetting = Mathf.Clamp01(value);

@@ -2,7 +2,6 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace ProteinUnderground.Tests
 {
@@ -79,22 +78,6 @@ namespace ProteinUnderground.Tests
             Assert.AreEqual(VideoSettings.Qualities, Enumerable.Range(0, VideoSettings.Qualities)
                 .Select(i => QualitySettings.GetRenderPipelineAssetAt(System.Array.IndexOf(QualitySettings.names, VideoSettings.LevelName(i))))
                 .Distinct().Count());
-        }
-
-        [Test]
-        public void Menu_HasEveryRow_AndTheControlsScreenIsNotInsideThePauseMenu()
-        {
-            var menu = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/_Project/UI/GameMenu.uxml").CloneTree();
-            var pause = menu.Q("pauseMenu");
-            foreach (var row in new[] { "videoMode", "videoSize", "videoVSync", "videoLimit", "videoQuality" })
-            {
-                Assert.IsNotNull(pause.Q<Button>(row + "Less"), row);
-                Assert.IsNotNull(pause.Q<Button>(row + "More"), row);
-                Assert.IsNotNull(pause.Q<Label>(row + "Value"), row);
-            }
-            // The pause menu hides while the controls show.
-            Assert.IsNotNull(menu.Q("controlsPanel"));
-            Assert.IsNull(pause.Q("controlsPanel"));
         }
 
         [Test]

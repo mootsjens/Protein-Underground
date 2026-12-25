@@ -41,6 +41,29 @@ namespace ProteinUnderground.Audio
             Changed?.Invoke();
         }
 
+        const string k_Background = "ProteinUnderground.SoundInBackground";
+
+        /// <summary>Whether you still hear the game while another window is in front.</summary>
+        public static bool InBackground
+        {
+            get => PlayerPrefs.GetInt(k_Background, 1) != 0;
+            set
+            {
+                PlayerPrefs.SetInt(k_Background, value ? 1 : 0);
+                OnFocus(Application.isFocused);
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void FollowFocus()
+        {
+            Application.focusChanged -= OnFocus;
+            Application.focusChanged += OnFocus;
+            OnFocus(Application.isFocused);
+        }
+
+        static void OnFocus(bool focused) => AudioListener.volume = focused || InBackground ? 1f : 0f;
+
         /// <summary>What a source on this bus plays at when there is no mixer: master times the bus.</summary>
         public static float Effective(AudioBus bus) =>
             bus == AudioBus.Master ? Get(AudioBus.Master) : Get(AudioBus.Master) * Get(bus);

@@ -252,7 +252,7 @@ namespace ProteinUnderground.UI
             else if (phase > target + half)
                 m_Cue.text = "<color=#FF9977>Missed</color>";
             else if (YardGym.OnTarget(clock, target, half))
-                m_Cue.text = "<color=#82ED98>NOW!   [Space] / [A]</color>";
+                m_Cue.text = $"<color=#82ED98>NOW!   [{KeyBinds.Label(GameKey.Jump)}] / [A]</color>";
             else
                 m_Cue.text = string.Empty;
         }
@@ -275,7 +275,7 @@ namespace ProteinUnderground.UI
                 return overloaded.TrimStart('\n');
             var gain = s.GainFor(product);
             var verb = gain != null && !string.IsNullOrEmpty(gain.Verb) ? gain.Verb : $"eat 1 {product.UnitName}";
-            return $"F: {verb}" + overloaded;
+            return $"{KeyBinds.Label(GameKey.Eat)}: {verb}" + overloaded;
         }
 
         void OnAnswered(MuscleAnswer answer, int product, float gain)

@@ -166,7 +166,7 @@ namespace ProteinUnderground.UI
                 m_TackleWarning = tackle;
                 m_PursuitTitle.text = tackle ? "DODGE!" : local.IsTuckedAway && !lost ? "THEY SAW YOU GET IN" : lost ? "OUT OF SIGHT" : "POLICE CHASE";
                 m_PursuitCount.text = count == 1 ? "1 officer" : $"{count} officers";
-                m_PursuitHint.text = PursuitHint(tackle, lost, metres, hiding) + (canThrow && !tackle && hiding == HideKind.None ? "\n[G] Throw your food to distract them" : "");
+                m_PursuitHint.text = PursuitHint(tackle, lost, metres, hiding) + (canThrow && !tackle && hiding == HideKind.None ? $"\n[{KeyBinds.Label(GameKey.Throw)}] Throw your food to distract them" : "");
                 m_Hiding = hiding;
                 m_CanThrow = canThrow;
                 SetVisible(m_EscapeTrack, lost);

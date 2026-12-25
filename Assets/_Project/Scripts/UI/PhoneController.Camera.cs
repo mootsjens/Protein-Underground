@@ -31,7 +31,7 @@ namespace ProteinUnderground.UI
         InputAction m_CameraAction, m_ShutterAction, m_CameraBackAction;
         VisualElement m_Viewfinder, m_ViewFrame, m_FlashOverlay, m_Print;
         Image m_PrintImage;
-        Label m_ViewSubject, m_PrintCaption;
+        Label m_ViewSubject, m_PrintCaption, m_ViewfinderHint;
         Texture2D m_PrintTexture;
         float m_PrintUntil, m_NextShot;
         int m_CameraOpenedFrame;
@@ -67,9 +67,8 @@ namespace ProteinUnderground.UI
             m_ViewSubject = Words("viewfinder-subject");
             m_ViewFrame.Add(m_ViewSubject);
             m_Viewfinder.Add(m_ViewFrame);
-            var hint = Words("viewfinder-hint");
-            hint.text = "Click / RT: take the photo     V / D-pad down: put it away";
-            m_Viewfinder.Add(hint);
+            m_ViewfinderHint = Words("viewfinder-hint");
+            m_Viewfinder.Add(m_ViewfinderHint);
             m_Hud.Add(m_Viewfinder);
 
             m_Print = Block("photo-print", k_Hidden);
@@ -80,7 +79,7 @@ namespace ProteinUnderground.UI
             m_Print.Add(m_PrintCaption);
             m_Hud.Add(m_Print);
 
-            m_CameraAction = new InputAction("PhoneCamera", InputActionType.Button, "<Keyboard>/v");
+            m_CameraAction = KeyBinds.Button("PhoneCamera", GameKey.Camera);
             m_CameraAction.AddBinding("<Gamepad>/dpad/down");
             m_CameraAction.performed += OnCameraPerformed;
             m_CameraAction.Enable();
@@ -150,6 +149,7 @@ namespace ProteinUnderground.UI
                 return;
             CameraUp = true;
             m_CameraOpenedFrame = Time.frameCount;
+            m_ViewfinderHint.text = $"Click / RT: take the photo     {KeyBinds.Label(GameKey.Camera)} / D-pad down: put it away";
             SetVisible(m_Viewfinder, true);
         }
 
