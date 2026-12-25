@@ -1,0 +1,4 @@
+# Only the names count: without this file Unity makes one submesh of the three. The game has its own materials (CrewStatue.cs).
+newmtl bronze
+newmtl patina
+newmtl dark

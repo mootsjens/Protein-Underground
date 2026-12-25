@@ -23,7 +23,7 @@ for o in (body,eyes,tr,bd,hr):
     if nm=='trunks' or nm=='band': o.data.set_sharp_from_angle(angle=math.radians(50))
     print(nm,len(me.polygons)); total+=len(me.polygons)
 print('triangles',total)
-lines=['# The crew\'s statue. Made by Tools/ArtPipeline/statue. Body: MakeHuman (CC0 1.0).']; nv=nn=0; order=['bronze','patina','dark']
+lines=['# The crew\'s statue. Made by Tools/ArtPipeline/statue. Body: MakeHuman (CC0 1.0).','mtllib CrewStatue.mtl']; nv=nn=0; order=['bronze','patina','dark']
 for k in order:
     lines.append(f'usemtl {k}')
     for o in M[k]:
@@ -34,6 +34,7 @@ for k in order:
         for p in me.polygons: lines.append('f '+' '.join(f'{me.loops[l].vertex_index+1+nv}//{inv[l]+1+nn}' for l in p.loop_indices))
         nv+=len(v); nn+=len(u)
 open('CrewStatue.obj','w').write('\n'.join(lines)+'\n')
+open('CrewStatue.mtl','w').write('# Only the names count: without this file Unity makes one submesh of the three. The game has its own materials (CrewStatue.cs).\n'+''.join(f'newmtl {k}\n' for k in order))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.wm.obj_import(filepath='CrewStatue.obj'); 
 for o in bpy.context.scene.objects:
