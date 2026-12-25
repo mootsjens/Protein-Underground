@@ -547,6 +547,7 @@ namespace ProteinUnderground.Law
             var muscleSettings = Gains.MuscleConfig.Settings;
             var highest = 0f;
             PlayerHeat suspect = null;
+            m_Eyeing = null;
             foreach (var player in PlayerHeat.All)
             {
                 if (player == null)
@@ -581,6 +582,8 @@ namespace ProteinUnderground.Law
                 var rageMuscle = player.GetComponent<Gains.PlayerMuscle>();
                 var shaking = rageMuscle != null && rageMuscle.IsShaking;
                 var sees = seesPlayer && (carrying || dust > 1f || shaking || Trespassing(id));
+                if (m_SewerInspector && sees)
+                    m_Eyeing = player;
                 var multiplier = baseMultiplier * dust * Sales.SalesDirector.ServerWatchMultiplier(player) * (rageMuscle != null ? rageMuscle.AngerSuspicionMultiplier : 1f);
                 if (wrapping)
                     multiplier *= settings.WrapSeenSuspicionMultiplier;

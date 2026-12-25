@@ -13,6 +13,8 @@ namespace ProteinUnderground.World
         public const float Level = .44f, Radius = 3.54f;
         /// <summary>The slowest you go, up to the knees in it.</summary>
         public const float SlowestPace = .5f;
+        /// <summary>No sprinting in water deeper than this. Dry weather leaves .08 in the sewers, around feet that float a little.</summary>
+        public const float NoSprint = .05f;
         const int MaxRipples = 16;
 
         static readonly int k_Ripples = Shader.PropertyToID("_Ripples"), k_Look = Shader.PropertyToID("_Look");

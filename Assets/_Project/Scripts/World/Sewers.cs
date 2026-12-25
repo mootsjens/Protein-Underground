@@ -21,7 +21,7 @@ namespace ProteinUnderground.World
 
         public readonly struct Grate
         {
-            /// <summary>Reads after "It's" and "Comes out".</summary>
+            /// <summary>Reads after "It's" and "You come up".</summary>
             public readonly string Where;
             public readonly string Sign;
             public readonly int Node;
@@ -99,6 +99,7 @@ namespace ProteinUnderground.World
         readonly List<(Light light, float bright)> daylight = new();
         readonly List<Material> skylights = new();
         readonly List<(Transform thing, int tunnel, float phase, float speed)> drift = new();
+        readonly List<(Transform streaks, int tunnel, float from)> foam = new();
         readonly Dictionary<Component, (Light glow, Light beam)> torches = new();
         readonly List<Component> gone = new();
         DayNightLighting sky;
@@ -111,7 +112,7 @@ namespace ProteinUnderground.World
         protected override void Sculpt()
         {
             random = new System.Random(1908);
-            daylight.Clear(); skylights.Clear(); drift.Clear(); torches.Clear();
+            daylight.Clear(); skylights.Clear(); drift.Clear(); foam.Clear(); torches.Clear();
             var street = m;
             for (int i = 0; i < Grates.Length; i++) Cover(i);
 
@@ -225,7 +226,7 @@ namespace ProteinUnderground.World
                 float x = shut ? 0f : 1.02f, y = shut ? .115f : .13f;
                 if (!shut)
                 {
-                    m.Oval(new(0f, .1f, 0f), new(.62f, .025f, .62f), Black, 20);
+                    m.Oval(new(0f, .1f, 0f), new(.62f, .025f, .62f), 0x040506, 20);
                     foreach (int s in Sides) m.Tube(Rust, .035f, new Vector3(s * .22f, .08f, .5f), new Vector3(s * .22f, .34f, .5f), new Vector3(s * .22f, .34f, .72f), new Vector3(s * .22f, .08f, .78f));
                 }
                 m.Oval(new(x, y - .012f, 0f), new(.61f, .03f, .61f), shut ? Black : Rust, 20);
@@ -263,6 +264,10 @@ namespace ProteinUnderground.World
             var way = d.normalized;
             return (At(Nodes[a] + way * Half, SewerRules.Ledge), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, d.magnitude - 2f * Half);
         }
+
+        /// <summary>One brick that sits a little proud of the wall, so the walls read as brickwork.</summary>
+        void LooseBrick(Vector3 at, bool alongZ) =>
+            m.Box(at, alongZ ? new(.05f, .16f, .4f) : new(.4f, .16f, .05f), random.Next(3) switch { 0 => BrickLight, 1 => BrickDark, _ => 0x9c5f45 }, 0f);
 
         void Tunnel(int index)
         {
@@ -310,8 +315,18 @@ namespace ProteinUnderground.World
                 for (int k = 0; k < 2; k++)
                 {
                     int s = random.Next(2) * 2 - 1;
-                    m.Oval(new(s * (HalfWidth - .04f), Any(.05f, 1.2f), Any(z0, z1)), new(.05f, Any(.12f, .4f), Any(.15f, .5f)), k == 0 ? Slime : Moss, 7);
+                    var patch = new Vector3(s * HalfWidth, Any(.05f, 1.1f), Any(z0, z1));
+                    float wide = Any(.1f, .3f);
+                    m.Oval(patch, new(.035f, wide * .55f, wide), k == 0 ? Slime : Moss, 12);
+                    foreach (float drip in new[] { -.62f, -.1f, .5f }) // it runs down the wall in uneven streaks
+                    {
+                        float low = Any(.45f, 1.5f) * wide;
+                        m.Oval(patch + new Vector3(0f, -low * .75f, drip * wide), new(.028f, low, wide * .3f), k == 0 ? Slime : Moss, 10);
+                    }
                 }
+                foreach (int s in Sides)
+                for (int k = 0; k < 3; k++)
+                    LooseBrick(new(s * HalfWidth, 1f + .19f * random.Next(4), Any(z0 + .3f, z1 - .3f)), true);
                 int litter = random.Next(9), side = random.Next(2) * 2 - 1;
                 var lie = new Vector3(side * Any(1.5f, 1.85f), .06f, Any(z0 + .3f, z1 - .3f));
                 if (litter == 0) // a carrot
@@ -420,6 +435,7 @@ namespace ProteinUnderground.World
                         Face(new(x, y0, Half), new(x + w, y0, Half), new(x + w, y1, Half), new(x, y1, Half), Vector3.back,
                             row == 0 ? (part % 2 == 0 ? Tile : TileDark) : (row + part) % 3 == 0 ? BrickLight : (row + part) % 2 == 0 ? Brick : BrickDark);
                     }
+                    for (int k = 0; k < 12; k++) LooseBrick(new(Any(-2.4f, 2.4f), 1f + .19f * random.Next(12), Half), false);
                     Solid(walls, turn, new(0f, 1.6f, Half + .25f), new(Half * 2f + 1f, 4.2f, .5f));
                     if (!ladder && !lamp)
                     {
@@ -429,8 +445,16 @@ namespace ProteinUnderground.World
                     }
                 }
                 // Brick pillars hide the corners.
-                m.Box(new(Half - .06f, k_Ceiling / 2f, Half - .06f), new(.42f, k_Ceiling, .42f), BrickLight, .05f);
-                m.Box(new(Half - .06f, .2f, Half - .06f), new(.54f, .4f, .54f), Stone, .04f);
+                // Beside the pump room they stop at the wall: it's thin, and they would come out on the other side.
+                bool thinX = node == k_PumpNode && turn == 3, thinZ = node == k_PumpNode && turn == 0;
+                void Pillar(float y, float size, float high, int colour, float bevel)
+                {
+                    float near = Half - .06f - size / 2f, far = Half - .06f + size / 2f, stop = Half - .01f;
+                    float x = thinX ? stop : far, z = thinZ ? stop : far;
+                    m.Box(new((near + x) / 2f, y, (near + z) / 2f), new(x - near, high, z - near), colour, bevel);
+                }
+                Pillar(k_Ceiling / 2f, .42f, k_Ceiling, BrickLight, .05f);
+                Pillar(.2f, .54f, .4f, Stone, .04f);
                 if (ladder) Ladder(grate, middle, yaw);
             }
 
@@ -502,7 +526,7 @@ namespace ProteinUnderground.World
             beam.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             beam.spotAngle = 38f;
             beam.innerSpotAngle = 20f;
-            daylight.Add((beam, 14f));
+            daylight.Add((beam, 60f));
 
             SewerGrate.Add(model, grate, true, LadderPoint(grate), new(1.3f, 2.8f, 1.3f), new(0f, 1.4f, 0f));
         }
@@ -539,12 +563,17 @@ namespace ProteinUnderground.World
             for (int part = 0; part < 6; part++)
             {
                 float y0 = row * h / 4f, y1 = y0 + h / 4f, a = part / 6f, b = (part + 1) / 6f;
-                int colour = row == 0 ? (part % 2 == 0 ? Tile : TileDark) : row == 1 ? Tile : (row + part) % 2 == 0 ? Brick : BrickDark;
+                int colour = row == 0 ? TileDark : row == 1 ? Tile : (row + part) % 2 == 0 ? Brick : BrickDark;
                 Face(new(Mathf.Lerp(-w, w, a), y0, l), new(Mathf.Lerp(-w, w, b), y0, l), new(Mathf.Lerp(-w, w, b), y1, l), new(Mathf.Lerp(-w, w, a), y1, l), Vector3.back, colour);
                 foreach (int s in Sides)
                     Face(new(s * w, y0, l * a), new(s * w, y0, l * b), new(s * w, y1, l * b), new(s * w, y1, l * a), Vector3.left * s, colour);
             }
             Face(new(-w, h, 0f), new(w, h, 0f), new(w, h, l), new(-w, h, l), Vector3.down, BrickDark);
+            for (int k = 0; k < 16; k++)
+            {
+                LooseBrick(new(Any(-w + .4f, w - .4f), 2.5f + .19f * random.Next(10), l), false);
+                foreach (int s in Sides) LooseBrick(new(s * w, 2.5f + .19f * random.Next(10), Any(.4f, l - .4f)), true);
+            }
             foreach (int s in Sides) Block(walls, new(s * (w + .25f), h / 2f, l / 2f), new(.5f, h, l + 1f));
             Block(walls, new(0f, h / 2f, l + .25f), new(w * 2f + 1f, h, .5f));
             for (int i = 1; i < 4; i++) m.Box(new(0f, h - .12f, i * l / 4f), new(w * 2f, .24f, .22f), Iron, .02f);
@@ -561,8 +590,13 @@ namespace ProteinUnderground.World
                 m.Tube(Rust, .16f, new Vector3(x, f + 1.7f, 7.6f), new Vector3(x, 3.7f, 7.6f), new Vector3(x, 3.7f, l));
                 m.Oval(new(x, f + 1.1f, 7.06f), new(.17f, .17f, .05f), Cream, 14);
                 m.Box(new(x + .04f, f + 1.14f, 7f), new(.02f, .14f, .02f), 0xb5402f, 0f, new(0f, 0f, 40f));
-                Block(walls, new(x, f + .9f, 7.6f), new(1.5f, 1.8f, 1.5f));
             }
+            // The valve box joins them up. One block, to the wall: a gap as wide as a player is a gap a player gets stuck in.
+            m.Box(new(0f, f + .5f, 7.6f), new(.72f, 1f, 1f), Iron, .03f);
+            m.Tube(Rust, .1f, new Vector3(-.6f, f + 1.15f, 7.6f), new Vector3(.6f, f + 1.15f, 7.6f));
+            m.Tube(Iron, .05f, new Vector3(0f, f + .62f, 7.1f), new Vector3(0f, f + .62f, 7f));
+            m.Oval(new(0f, f + .62f, 6.98f), new(.2f, .2f, .035f), 0xb5402f, 14);
+            Block(walls, new(0f, f + .9f, (6.85f + l) / 2f), new(3.7f, 1.8f, l - 6.85f));
             m.Batch("Pumps");
 
             // The inspector's desk, with a very full ashtray of carrot ends.
@@ -575,7 +609,7 @@ namespace ProteinUnderground.World
             Block(walls, new(4.2f, f + .4f, 4.6f), new(1f, .8f, 2f));
             m.Box(new(4.93f, f + 2f, 4.6f), new(.06f, 1.1f, 1.9f), 0x35594c, .01f);
             m.Batch("The inspector's desk");
-            Letter("DAYS SINCE LAST\nPROTEIN: 0", at + new Vector3(4.88f, f + 2f, 4.6f), 90f, .03f, Cream);
+            Letter("DAYS SINCE LAST\nPROTEIN: 0", at + new Vector3(4.88f, f + 2f, 4.6f), 90f, .021f, Cream);
             Letter("PLEASE FLUSH\nRESPONSIBLY", at + new Vector3(-4.95f, f + 2.4f, 3.4f), -90f, .035f, Cream);
 
             Strainer(at, walls);
@@ -613,7 +647,7 @@ namespace ProteinUnderground.World
             for (int i = 0; i < 14; i++)
                 m.Oval(new(Any(-.45f, .45f), .1f + i * .02f, Any(-.45f, .45f)), new(.2f, .05f, .16f), i % 3 == 0 ? Moss : i % 3 == 1 ? 0x9fbf5a : Slime, 7, new(Any(-25f, 25f), Any(0f, 180f), 0f));
             m.Batch("The strainer");
-            Block(walls, new(-3.9f, f + .45f, 3.4f), new(1.4f, .9f, 1.4f));
+            Block(walls, new(-4.1f, f + .45f, 3.4f), new(1.8f, .9f, 1.4f)); // to the wall
 
             var tubs = Child("Flushed whey", below.transform);
             tubs.transform.localPosition = at + new Vector3(-3.9f, f + .42f, 3.4f);
@@ -661,7 +695,7 @@ namespace ProteinUnderground.World
             m.Box(new(0f, 1.45f, .05f), new(.27f, .045f, .29f), 0xb5402f, .015f); // headband
             m.Tube(Pink, .025f, new Vector3(0f, .72f, -.12f), new Vector3(.1f, .66f, -.35f), new Vector3(.32f, .63f, -.36f), new Vector3(.46f, .63f, -.2f));
             m.Batch("The Great Ratsby");
-            Block(walls, new(-3.7f, f + .6f, 6.6f), new(1.3f, 1.2f, 1.3f));
+            Block(walls, new(-4.025f, f + .6f, 6.6f), new(1.95f, 1.2f, 1.3f)); // to the wall
 
             var lift = Child("Chickpea barbell", below.transform);
             lift.transform.SetLocalPositionAndRotation(spot, Quaternion.Euler(0f, 140f, 0f));
@@ -727,6 +761,21 @@ namespace ProteinUnderground.World
             water.localPosition = Vector3.up * (SewerRules.Bottom + SewerRules.DryWater);
 
             if (!Application.isPlaying) return;
+            // Streaks of foam show which way the water goes.
+            var streaks = Child("Foam", below.transform);
+            m = MeshAt(streaks.transform);
+            for (int i = 0; i < 9; i++)
+                m.Oval(new(Any(-.9f, .9f), 0f, Any(-3.4f, 3.4f)), new(Any(.02f, .06f), .008f, Any(.25f, .8f)), i % 3 == 0 ? 0xb9c79a : 0x7f9663, 12);
+            m.Batch("Foam", true).GetComponent<MeshRenderer>().sharedMaterial.SetColor("_EmissionColor", new Color(.022f, .042f, .024f)); // or it turns black between the lamps
+            m.Finish();
+            for (int i = 0; i < Tunnels.Length; i++)
+            {
+                float length = Span(i).length;
+                int pieces = Mathf.Max(1, Mathf.FloorToInt(length / 7f));
+                for (int k = 0; k < pieces; k++)
+                    foam.Add((i == 0 && k == 0 ? streaks.transform : Instantiate(streaks, below.transform).transform, i, k * length / pieces));
+            }
+            foreach (var (piece, _, _) in foam) piece.gameObject.hideFlags = HideFlags.DontSave;
             for (int i = 0; i < 16; i++)
             {
                 var thing = Child(i == 0 ? "Rubber duck" : "Lettuce", below.transform);
@@ -769,7 +818,16 @@ namespace ProteinUnderground.World
             float day = sky ? Mathf.Max(.06f, sky.DaylightLevel * (1f - .5f * sky.Conditions.Cloud)) : 1f;
             foreach (var (light, bright) in daylight) if (light) light.intensity = bright * day;
             foreach (var glow in skylights) if (glow) glow.SetColor("_EmissionColor", new Color(.7f, .85f, 1f) * (1.4f * day));
-            // The current runs faster when there is more of it.
+            float ran = (float)((Economy.GameState.Instance ? Economy.GameState.Instance.Now * 1200 : Time.timeAsDouble) % 100000);
+            foreach (var (streaks, tunnel, from) in foam)
+            {
+                var (start, yaw, length) = Span(tunnel);
+                float z = Mathf.Repeat(from + ran * .45f, length);
+                var at = start + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, z);
+                streaks.SetPositionAndRotation(new(at.x, water.position.y, at.z), Quaternion.Euler(0f, yaw, 0f));
+                float size = Mathf.Clamp01(Mathf.Min(z, length - z) / 1.5f); // never through the wall at the end
+                streaks.localScale = new(1f, 1f, Mathf.Max(.001f, size));
+            }
             foreach (var (thing, tunnel, phase, speed) in drift)
             {
                 var (start, yaw, length) = Span(tunnel);
@@ -809,13 +867,24 @@ namespace ProteinUnderground.World
                 beam.type = LightType.Spot;
                 beam.spotAngle = 62f;
                 beam.innerSpotAngle = 24f;
-                torches[who] = torch = (Lamp(at, 4.5f, .9f, colour), beam);
+                torches[who] = torch = (Lamp(at, 7f, 1.6f, colour), beam);
+                if (!mine) // the lamp itself, so you see it from the far end of a tunnel
+                {
+                    var lens = MeshAt(beam.transform);
+                    lens.Oval(Vector3.zero, new(.08f, .08f, .05f), Black, 12);
+                    lens.Batch("Torch", true).GetComponent<MeshRenderer>().sharedMaterial.SetColor("_EmissionColor", colour * colour * colour * 1.1f);
+                    lens.Finish();
+                }
             }
-            if (torch.glow.enabled != lit) torch.glow.enabled = torch.beam.enabled = lit;
+            if (torch.glow.gameObject.activeSelf != lit)
+            {
+                torch.glow.gameObject.SetActive(lit);
+                torch.beam.gameObject.SetActive(lit);
+            }
             if (!lit) return;
             var eyes = mine && Camera.main ? Camera.main.transform : null;
             var look = eyes ? eyes.rotation : who.transform.rotation;
-            var hand = eyes ? eyes.position + look * new Vector3(.2f, -.25f, .1f) : at + Vector3.up * 1.25f + look * Vector3.forward * .45f;
+            var hand = eyes ? eyes.position + look * new Vector3(.2f, -.25f, .1f) : at + Vector3.up * 1.08f + look * new Vector3(.27f, 0f, .42f);
             torch.glow.transform.position = at + Vector3.up * 1.7f;
             torch.beam.transform.SetPositionAndRotation(hand, look * Quaternion.Euler(eyes ? 0f : 8f, 0f, 0f));
         }

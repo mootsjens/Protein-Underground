@@ -44,7 +44,7 @@ namespace ProteinUnderground.World
         public bool CanInteract => SewerDirector.Known;
 
         public string InteractionText => SewerDirector.IsOpen(index)
-            ? below ? $"Climb up\nComes out {Sewers.Grates[index].Where}" : $"Climb down into the sewers\n{SewerRules.Describe(SewerDirector.Water)}"
+            ? below ? $"Climb up\nYou come up {Sewers.Grates[index].Where}" : $"Climb down into the sewers\n{SewerRules.Describe(SewerDirector.Water)}"
             : below ? $"Push the grate open\nIt's {Sewers.Grates[index].Where}" : "Try the sewer grate";
 
         public void Interact()

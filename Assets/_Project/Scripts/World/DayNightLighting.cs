@@ -142,9 +142,9 @@ namespace ProteinUnderground.World
         void Underground()
         {
             if (m_Sun) m_Sun.intensity = 0;
-            RenderSettings.ambientSkyColor = new Color(.05f,.06f,.052f);
-            RenderSettings.ambientEquatorColor = new Color(.04f,.047f,.04f);
-            RenderSettings.ambientGroundColor = new Color(.026f,.032f,.026f);
+            RenderSettings.ambientSkyColor = new Color(.085f,.1f,.09f);
+            RenderSettings.ambientEquatorColor = new Color(.068f,.08f,.07f);
+            RenderSettings.ambientGroundColor = new Color(.045f,.055f,.046f);
             RenderSettings.fogColor = new Color(.012f,.018f,.014f);
             RenderSettings.fogDensity = .034f;
         }

@@ -20,11 +20,13 @@ namespace ProteinUnderground.Law
         [Tooltip("Walks the tunnels under the town and never comes up.")]
         [SerializeField] bool m_SewerInspector;
 
-        internal bool IsSewerInspector => m_SewerInspector;
+        public bool IsSewerInspector => m_SewerInspector;
 
         // Everyone down there is suspicious to him, but he has just looked at these people's papers.
         readonly System.Collections.Generic.Dictionary<ulong, float> m_Papers = new();
         bool Trespassing(ulong id) => m_SewerInspector && !(m_Papers.TryGetValue(id, out var until) && Time.time < until);
+
+        PlayerHeat m_Eyeing; // the sewer inspector: somebody down there he sees right now
 
         Vector3 m_Noise;
         float m_NoiseUntil, m_LookUntil, m_LookYaw;
@@ -71,6 +73,11 @@ namespace ProteinUnderground.Law
             {
                 m_NoiseUntil = 0f;
                 return false;
+            }
+            if (m_Eyeing)
+            {
+                Face(m_Eyeing.transform.position); // there's the splashing: don't look away again
+                return true;
             }
             var yaw = m_LookYaw + Mathf.Sin((m_LookUntil - Time.time) * 1.6f) * 110f;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), 37f);
