@@ -121,6 +121,7 @@ namespace ProteinUnderground.UI
             m_PlayerCamera = FirstPersonController.Local != null ? FirstPersonController.Local.GetComponentInChildren<Camera>() : null;
             if (m_PlayerCamera != null)
                 m_PlayerCamera.enabled = false;
+            ShowBody(false);
 
             m_Milk = Prop(PrimitiveType.Cylinder, "MilkLevel", BlenderLayout.JugBase, Vector3.one * 0.001f, m_MilkMaterial);
             m_Bottle = Prop(PrimitiveType.Cylinder, "Bottle", BlenderLayout.JugBase + new Vector3(-0.3f, 0.35f, 0f), new Vector3(0.09f, 0.12f, 0.09f), m_BottleMaterial);
@@ -140,6 +141,7 @@ namespace ProteinUnderground.UI
             if (m_PlayerCamera != null)
                 m_PlayerCamera.enabled = true;
             m_PlayerCamera = null;
+            ShowBody(true);
             m_Speed = 0f;
             m_MotorSent = false;
             m_MilkIn = false;
@@ -147,6 +149,16 @@ namespace ProteinUnderground.UI
                 m_Panel.style.display = DisplayStyle.None;
             m_Phase = Phase.Idle;
             PanelState.Close(this);
+        }
+
+        /// <summary>Your own shirt and arms: standing close to the table, they'd fill the bottom of the picture.</summary>
+        static void ShowBody(bool show)
+        {
+            var local = FirstPersonController.Local;
+            if (local == null)
+                return;
+            foreach (var part in local.GetComponentsInChildren<Renderer>(true))
+                part.forceRenderingOff = !show;
         }
 
         void Leave(string message)

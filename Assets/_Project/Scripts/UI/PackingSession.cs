@@ -352,7 +352,7 @@ namespace ProteinUnderground.UI
                 _ => new Vector3(0,.09f,-.05f)
             };
             m_Camera.transform.LookAt(spot.TransformPoint(focus));
-            m_Footer.style.bottom = m_Cover.Style == PackStyle.Powder ? 118 : 12;
+            m_Footer.style.bottom = 118; // above the backpack
             m_Camera.fieldOfView = m_Cover.Style == PackStyle.Powder ? 50f :
                 Mathf.Max(m_Cover.Style == PackStyle.Box ? 37f : 46f, 2*Mathf.Rad2Deg*Mathf.Atan(.56f/m_Camera.aspect));
             if (m_Cover.Style == PackStyle.Carton)
