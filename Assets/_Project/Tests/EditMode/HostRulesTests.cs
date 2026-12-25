@@ -41,6 +41,16 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void IsOldSelf_OnlyTheSameAccount()
+        {
+            Assert.IsTrue(HostRules.IsOldSelf("abc", "abc", false), "back after a crash");
+            Assert.IsFalse(HostRules.IsOldSelf("abc", "def", false), "somebody else, whatever their name");
+            Assert.IsFalse(HostRules.IsOldSelf("abc", "abc", true), "the host never goes");
+            Assert.IsFalse(HostRules.IsOldSelf("", "", false), "no accounts offline");
+            Assert.IsFalse(HostRules.IsOldSelf(null, null, false));
+        }
+
+        [Test]
         public void LaunchOptions_TestServices()
         {
             var options = LaunchOptions.Parse(new[] { "game.exe", "-services", "hang", "-patience", "1.5" });

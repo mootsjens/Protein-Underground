@@ -29,6 +29,8 @@ namespace ProteinUnderground.Networking
     {
         public const int MaxPlayers = 4;
         const float k_StopSeconds = 5f;
+        /// <summary>How long closing the window waits for the online service to hear that we left.</summary>
+        const float k_QuitSeconds = 3f;
 
         // Why the last game ended: shown on the menu of the freshly loaded scene.
         static string s_LeaveReason = string.Empty;
@@ -55,6 +57,10 @@ namespace ProteinUnderground.Networking
         public bool IsHost => IsOffline || (Session?.IsHost ?? false);
         public int PlayerCount => IsOffline ? 1 : Session?.PlayerCount ?? 0;
 
+        /// <summary>Our anonymous account with the online services: the same after a restart. Empty when not signed in.</summary>
+        public static string AccountId => UnityServices.State == ServicesInitializationState.Initialized
+            && AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId ?? string.Empty : string.Empty;
+
         /// <summary>Raised whenever the phase, status, session or its player list changes.</summary>
         public event Action Changed;
 
@@ -66,6 +72,7 @@ namespace ProteinUnderground.Networking
                 return;
             }
             Instance = this;
+            Application.wantsToQuit += OnWantsToQuit;
             Status = s_LeaveReason;
             s_LeaveReason = string.Empty;
             if (s_HostOffline)
@@ -84,11 +91,56 @@ namespace ProteinUnderground.Networking
 
         void OnDestroy()
         {
+            Application.wantsToQuit -= OnWantsToQuit;
             if (Instance == this)
                 Instance = null;
             Detach();
         }
 
+        bool m_Quitting;
+
+        /// <summary>
+        /// The window is closing. First the game is saved, or the player is asked. Then the online service hears that we left:
+        /// if the program just stops, it counts us as inside for minutes, and refuses us when we come back.
+        /// </summary>
+        bool OnWantsToQuit()
+        {
+            if (m_Quitting)
+                return true; // closing it again doesn't wait
+            if (Days.DayDirector.Instance != null && !Days.DayDirector.Instance.ServerMayQuit())
+                return false;
+            if (Session == null || Application.isEditor)
+                return true;
+            m_Quitting = true;
+            LeaveAndQuit();
+            return false;
+        }
+
+        async void LeaveAndQuit()
+        {
+            var session = Session;
+            Detach();
+            SetPhase(SessionPhase.Busy, "Leaving...");
+            try
+            {
+                var leave = session.LeaveAsync();
+                var giveUpAt = Time.realtimeSinceStartup + k_QuitSeconds;
+                while (!leave.IsCompleted && Time.realtimeSinceStartup < giveUpAt)
+                    await Task.Yield();
+                if (leave.IsFaulted)
+                    Debug.LogWarning($"[SessionService] Leaving before quitting: {leave.Exception?.GetBaseException().Message}");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[SessionService] Leaving before quitting: {e.Message}");
+            }
+            finally
+            {
+                Application.Quit();
+            }
+        }
+
+        // When the program stops without asking first.
         async void OnApplicationQuit()
         {
             if (Session == null)
@@ -236,15 +288,67 @@ namespace ProteinUnderground.Networking
             try
             {
                 SetPhase(SessionPhase.Busy, $"Joining {code}...");
-                var session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+                ISession session;
+                try
+                {
+                    session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+                }
+                catch (SessionException e) when (e.Error == SessionError.SessionConflict)
+                {
+                    session = await ComeBackAsync(code) ?? throw e;
+                }
                 Attach(session);
                 return true;
             }
             catch (Exception e)
             {
                 Fail("Could not join", e);
+                // Coming back can fail after the network has started. Only a fresh scene can join another game then.
+                var manager = NetworkManager.Singleton;
+                if (manager != null && manager.IsListening)
+                {
+                    var reason = Status;
+                    SetPhase(SessionPhase.Busy, reason);
+                    await StopNetworkAsync();
+                    if (this != null)
+                        ReloadScene(reason);
+                }
                 return false;
             }
+        }
+
+        /// <summary>
+        /// After a crash or a power cut the session still counts us as inside, and refuses us as new. So we take our own place
+        /// again. Null when none of our places is in the game with this code.
+        /// </summary>
+        async Task<ISession> ComeBackAsync(string code)
+        {
+            SetPhase(SessionPhase.Busy, "You were still in this game. Coming back...");
+            var hosted = false;
+            foreach (var id in await MultiplayerService.Instance.GetJoinedSessionIdsAsync())
+            {
+                ISession session;
+                try
+                {
+                    session = await MultiplayerService.Instance.ReconnectToSessionAsync(id, new ReconnectSessionOptions());
+                }
+                catch (SessionException e)
+                {
+                    Debug.LogWarning($"[SessionService] Could not come back to a game: {e.Error} {e.Message}");
+                    continue;
+                }
+                // A host who crashed has no world to come back to: Continue loads their save.
+                hosted |= session.Code == code && session.IsHost;
+                if (session.Code == code && !session.IsHost)
+                {
+                    Debug.Log("[SessionService] Took our own place in the game again.");
+                    return session;
+                }
+                await session.LeaveAsync();
+            }
+            if (hosted)
+                throw new InvalidOperationException(HostRules.YouHosted);
+            return null;
         }
 
         /// <summary>Leaves the game and loads the scene again, so the next game starts with nothing left over from this one.</summary>

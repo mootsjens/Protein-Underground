@@ -1071,6 +1071,7 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 - **The pause menu** shows the day, your money, who is in the crew and a button that copies the join code. The town keeps going while it's open, and it now says so.
 - **Leaving asks first,** and tells you whether the game gets saved. You can also quit straight to the desktop.
 - **Saving:** if Windows holds the save file for a moment, the game now tries again. If it still can't save, a message says so and it keeps trying. When you leave or close the window, it asks before you lose anything.
+- **Coming back:** a friend who quits, or whose game crashes, can join again straight away with the same code. They used to be refused for over two minutes. Closing the game can take a few seconds longer while it says goodbye to the online service.
 - Fixed: the phone could open over the pause menu, and putting it away let you walk around behind the menu.
 
 ![The key settings](images/settings-keys.png)
@@ -1078,7 +1079,7 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 ![Leaving the game](images/pause-leave.png)
 ![When the game can't be saved](images/pause-unsaved.png)
 
-**Please test:** change a few keys halfway through a game and play on. Does every hint show the right key? If you use a gamepad, can you reach everything? LB and RB turn the pages.
+**Please test:** change a few keys halfway through a game and play on. Does every hint show the right key? If you use a gamepad, can you reach everything? LB and RB turn the pages. In co-op, have a friend quit to the desktop and join again at once. Do they get their backpack and their spot back? Give everybody a different name.
 
 ## Questions for playtesters
 

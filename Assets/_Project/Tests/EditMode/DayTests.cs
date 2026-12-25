@@ -276,6 +276,14 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void ClaimPlayer_WithoutASave_GivesNothing()
+        {
+            var claimed = new HashSet<string>();
+            Assert.IsNull(SaveRules.ClaimPlayer(null, "Lena", claimed), "a new game that was never saved");
+            Assert.IsEmpty(claimed, "so Lena can still claim her things after leaving and coming back");
+        }
+
+        [Test]
         public void ClaimPlayer_MatchesByNameOnce()
         {
             var data = FullSave();

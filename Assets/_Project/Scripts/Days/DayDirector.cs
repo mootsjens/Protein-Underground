@@ -144,7 +144,6 @@ namespace ProteinUnderground.Days
                 HeatDirector.ServerArrested += OnServerArrested;
                 SalesDirector.ServerModelCitizen += OnServerModelCitizen;
                 PlayerHeat.ServerDespawning += OnServerPlayerLeaving;
-                Application.wantsToQuit += OnWantsToQuit;
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
 #endif
@@ -189,7 +188,6 @@ namespace ProteinUnderground.Days
                 HeatDirector.ServerArrested -= OnServerArrested;
                 SalesDirector.ServerModelCitizen -= OnServerModelCitizen;
                 PlayerHeat.ServerDespawning -= OnServerPlayerLeaving;
-                Application.wantsToQuit -= OnWantsToQuit;
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
 #endif
@@ -311,8 +309,8 @@ namespace ProteinUnderground.Days
                 m_Started = true;
                 m_NextAutosaveAt = SaveRules.NextAutosave(state.Now, AutosaveHours);
             }
-            if (m_Loaded != null)
-                ServerClaimPlayers();
+            // Also without a save: whoever is here already must not get the things of a namesake who leaves later.
+            ServerClaimPlayers();
             ServerUpdateDemand();
 
             var now = state.Now;
@@ -703,7 +701,8 @@ namespace ProteinUnderground.Days
             return m_SavedOnLeave;
         }
 
-        bool OnWantsToQuit()
+        /// <summary>The window is closing (see SessionService). False when the menu asks the player first.</summary>
+        public bool ServerMayQuit()
         {
             // Asked only once, so the window always closes the second time. Without a screen there is nobody to ask.
             if (ServerSaveOnLeave() || m_QuitWarned || QuitUnsaved == null || Application.isBatchMode)
