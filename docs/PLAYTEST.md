@@ -512,6 +512,9 @@ Saves are version 28. Older saves still load.
 - Walk down Main Street in the rain and go indoors. Check that puddles stay outside and the sound softens. During thunderstorms, look for a brief glow in the clouds followed by distant thunder. The Ambience slider in the settings controls weather sounds too.
 - In Unity Play Mode, select DayNightLighting, enable Preview and change Preview Weather and Preview Hour. Turn Preview off to return to the shared clock. The phone always reports the game forecast.
 - In co-op, compare conditions and the phone forecast after joining in the middle of a shower. Save and continue to check the same time and weather.
+- Fixed: the version you download had no fog at all. Foggy mornings, rain, the sewers and the start screen now have the haze they were made with, and the letters on far-off signs fade with their boards.
+
+![A foggy street, before and after](images/fog-street.png) ![The sewers, before and after](images/fog-sewers.png) ![The start screen, before and after](images/fog-start.png)
 
 ## Music that follows the action
 

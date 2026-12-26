@@ -16,6 +16,14 @@ namespace ProteinUnderground.Tests
             Assert.IsTrue(settings.FindProperty("m_FogKeepExp2").boolValue, "DayNightLighting uses ExponentialSquared");
         }
 
+        /// <summary>Otherwise the letters of far-off signs hang in the fog without their boards.</summary>
+        [Test]
+        public void SignLettering_FadesIntoTheFog()
+        {
+            var shader = UnityEngine.Shader.Find("ProteinUnderground/WorldText");
+            Assert.IsTrue(shader.keywordSpace.FindKeyword("FOG_EXP2").isValid);
+        }
+
         [Test]
         public void OutlookMatchesTheClockAcrossDays()
         {
