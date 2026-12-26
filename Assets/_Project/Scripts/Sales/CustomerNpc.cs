@@ -139,6 +139,9 @@ namespace ProteinUnderground.Sales
         void Update()
         {
             ShowRage();
+            MakeWay();
+            if (m_Marching)
+                return;
             if (IsServer && GymClub != 0)
             {
                 ServerGymFrame();
@@ -319,13 +322,13 @@ namespace ProteinUnderground.Sales
         internal World.ModularNpc Voice => m_Voice || TryGetComponent(out m_Voice) ? m_Voice : null;
 
         /// <summary>Host: hanging about with nothing better to do than comment on people.</summary>
-        internal bool ServerCanTalk => IsServer && IsSpawned && !InsideHome && !Answering && !Lifting && !Filming && !Snitching && !IsRaging
+        internal bool ServerCanTalk => IsServer && IsSpawned && !m_Marching && !InsideHome && !Answering && !Lifting && !Filming && !Snitching && !IsRaging
             && MeetingOrderId == 0 && !Runners.RunnerDirector.IsEmployed(m_CustomerIndex);
 
         // ---------------------------------------------------------------- rage (steroids)
 
         /// <summary>Host: free to kick off (not working for the crew, not waiting at a meeting, not already at it).</summary>
-        public bool ServerCanRage => IsServer && IsSpawned && !m_Raging.Value && !m_AtMeeting.Value && m_MeetingOrderId.Value == 0
+        public bool ServerCanRage => IsServer && IsSpawned && !m_Marching && !m_Raging.Value && !m_AtMeeting.Value && m_MeetingOrderId.Value == 0
                                      && !Runners.RunnerDirector.IsEmployed(m_CustomerIndex) && m_Agent.isOnNavMesh;
 
         /// <summary>Host: storm over to <paramref name="spot"/> (a billboard, an officer, or right here) and kick off for a while.</summary>
@@ -395,7 +398,7 @@ namespace ProteinUnderground.Sales
         bool HasDealHere => m_AtMeeting.Value && m_MeetingOrderId.Value > 0 && CurrentOrder(out _);
 
         // Since 0.1.6 you can offer a customer something any time; at a meeting the button hands over the order instead.
-        public bool CanInteract => IsSpawned && !InsideHome && !Answering && !Lifting && !Filming && !m_Raging.Value && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+        public bool CanInteract => IsSpawned && !World.LiberationDirector.OnTheDay && !InsideHome && !Answering && !Lifting && !Filming && !m_Raging.Value && (HasDealHere || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
         public string OfferName => Definition?.DisplayName ?? "Customer";
         int IOfferTarget.CustomerIndex => m_CustomerIndex;

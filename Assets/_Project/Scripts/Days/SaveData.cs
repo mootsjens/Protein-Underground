@@ -66,7 +66,9 @@ namespace ProteinUnderground.Days
         // their muscle and start with neither.
         // Version 42: every rank has a job besides its reputation: which ones are finished, a bit per rank. Older saves keep the rank their
         // reputation had earned (<see cref="Progress.RankJobRules.Migrate"/>).
-        public const int CurrentVersion = 42;
+        // Version 43: Protein Liberation Day: the food on the long table, the notice and its noon, and whether the crew has told the town the
+        // truth on the air. Older saves have an empty table; the truth counts if it was the last thing they said there.
+        public const int CurrentVersion = 43;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -131,6 +133,8 @@ namespace ProteinUnderground.Days
 
         // Progress (version 3).
         public int Reputation;
+        /// <summary>Version 43 (<see cref="World.LiberationDirector"/>).</summary>
+        public World.LiberationSave Liberation = new World.LiberationSave();
         /// <summary>Version 42 (<see cref="Progress.RankJobRules"/>).</summary>
         public int RankJobs;
         public bool MapleHeightsUnlocked;

@@ -80,7 +80,8 @@ namespace ProteinUnderground.Sales
         {
             ShowTagWhenClose();
             ShowSnitchTag();
-            if (!IsServer || !IsSpawned || ServerDoorTick() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
+            MakeWay();
+            if (!IsServer || !IsSpawned || m_Marching || ServerDoorTick() || !m_Agent.isOnNavMesh || Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;
             if (Snitching || Curfew)
@@ -142,7 +143,7 @@ namespace ProteinUnderground.Sales
         /// <summary>Host: stand still and face the player while they are offering.</summary>
         public void ServerPause(Vector3 lookAt, float seconds)
         {
-            if (!IsServer || Indoors || !m_Agent.isOnNavMesh)
+            if (!IsServer || m_Marching || Indoors || !m_Agent.isOnNavMesh)
                 return;
             EndBreak();
             m_NextChat = Time.time + seconds + 3;
@@ -166,7 +167,7 @@ namespace ProteinUnderground.Sales
         // ---------------------------------------------------------------- interaction (local)
 
         // Indoors the only thing to do is knock on the door they went through.
-        public bool CanInteract => IsSpawned && !Filming && (Indoors || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
+        public bool CanInteract => IsSpawned && !World.LiberationDirector.OnTheDay && !Filming && (Indoors || SalesDirector.Instance != null && SalesDirector.Instance.StreetSettings != null);
 
         public string InteractionText => Indoors
             ? KnockText

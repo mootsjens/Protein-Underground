@@ -97,7 +97,7 @@ namespace ProteinUnderground.Sales
 
         public StrangerVisit Visit => m_Visit.Value;
         public StrangerPhase Phase => m_Phase.Value;
-        public bool Talkable => IsSpawned && Phase is StrangerPhase.Coming or StrangerPhase.Waiting;
+        public bool Talkable => IsSpawned && !World.LiberationDirector.OnTheDay && Phase is StrangerPhase.Coming or StrangerPhase.Waiting;
         /// <summary>The trap has just closed on this player; the chase starts in a moment.</summary>
         public bool Closing(ulong client) => IsSpawned && Phase == StrangerPhase.Gotcha && Visit.Player == client;
 
@@ -397,6 +397,8 @@ namespace ProteinUnderground.Sales
                 ServerStep();
                 return;
             }
+            if (World.LiberationDirector.OnTheDay)
+                return; // even he is watching
             if (Time.time < m_NextThink)
                 return;
             m_NextThink = Time.time + k_ThinkSeconds;

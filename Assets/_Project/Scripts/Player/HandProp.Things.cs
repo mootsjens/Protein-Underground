@@ -84,6 +84,18 @@ namespace ProteinUnderground.Player
                 m.Write(text, new(text == "KALE-TEL" ? -.0095f : x, y, z - .0018f), Vector3.right, Vector3.up, height, colour, weight, 0, fit);
         }
 
+        static void DrawNotebook(FarmMesh m)
+        {
+            // Open at a page full of names. Most of them are yours.
+            m.Box(new(0, .075f, -.004f), new(.2f, .15f, .008f), Pine, .003f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                m.Box(new(side * .049f, .075f, .003f), new(.09f, .138f, .009f), Cream, .003f);
+                for (int i = 0; i < 6; i++)
+                    m.Box(new(side * .049f, .125f - i * .02f, .0078f), new(.07f - i % 3 * .012f, .004f, .0006f), Ink, 0);
+            }
+        }
+
         static void DrawPhoto(FarmMesh m)
         {
             // A snapshot of a customer who was told to look normal. Both sides, so that anyone can see who it is.

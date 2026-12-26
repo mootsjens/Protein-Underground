@@ -59,7 +59,7 @@ namespace ProteinUnderground.Sales
         internal bool ServerAtHome => IsServer && Indoors && m_Door == m_Home && m_Home >= 0;
 
         /// <summary>Host: free to take a picture right now.</summary>
-        internal bool ServerFreeToFilm => IsServer && IsSpawned && !AtDoor && !Snitching && !Filming && !Fleeing && m_Agent.isOnNavMesh;
+        internal bool ServerFreeToFilm => IsServer && IsSpawned && !m_Marching && !AtDoor && !Snitching && !Filming && !Fleeing && m_Agent.isOnNavMesh;
 
         /// <summary>Host, development builds: put them on the pavement here. False while they're busy or there's no pavement.</summary>
         internal bool ServerDebugBring(Vector3 spot, Vector3 lookAt)

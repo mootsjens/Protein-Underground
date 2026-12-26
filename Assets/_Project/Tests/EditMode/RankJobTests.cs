@@ -110,7 +110,8 @@ namespace ProteinUnderground.Tests
             crew.Jobs = 0b10;
             Assert.That(ChapterRules.Current(guide.Chapters, crew), Is.EqualTo(2), "no crate yet");
             crew.Jobs = 0b111110;
-            Assert.That(ChapterRules.Current(guide.Chapters, crew), Is.EqualTo(guide.Chapters.Length));
+            Assert.That(ChapterRules.Current(guide.Chapters, crew), Is.EqualTo(4), "a Liberator still has the last chapter to do");
+            Assert.That(guide.Chapters.Length, Is.EqualTo(5));
         }
     }
 }

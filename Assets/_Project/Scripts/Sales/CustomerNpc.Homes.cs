@@ -41,7 +41,7 @@ namespace ProteinUnderground.Sales
         {
             var director = SalesDirector.Instance;
             var now = GameState.Instance.Now;
-            if (!IsServer || !IsSpawned || Answering || IsAtMeetingFor(order.Id) || IsRaging
+            if (!IsServer || !IsSpawned || m_Marching || Answering || IsAtMeetingFor(order.Id) || IsRaging
                 || now < order.WindowStart || !SalesRules.CustomerShouldBeAtMeeting(order, now, director.Settings)
                 || Runners.RunnerDirector.IsEmployed(CustomerIndex) || !director.DeliveryHome(order, out var home)) return;
             if (GymClub != 0) ServerSnapOutOfGym(); // nobody sees them leave: the player is at their front door

@@ -177,6 +177,8 @@ namespace ProteinUnderground.Raids
                 || HeatDirector.Instance == null || !HeatDirector.Instance.IsSpawned || FurnitureDirector.Instance == null)
                 return;
             m_NextTick = Time.time + k_TickSeconds;
+            if (World.LiberationDirector.OnTheDay)
+                return;
             if (m_Phase.Value == RaidPhase.None)
                 ServerBuildCase(state.Now);
             else

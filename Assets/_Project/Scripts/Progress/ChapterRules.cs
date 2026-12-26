@@ -14,6 +14,12 @@ namespace ProteinUnderground.Progress
         HireRunners,
         /// <summary>The job for a rank (see <see cref="RankJobRules"/>).</summary>
         RankJob,
+        /// <summary>The truth about Thyme's dinner, on the air (<see cref="World.MinistryDirector.Told"/>).</summary>
+        TellTheTown,
+        /// <summary>A crate from the Minister's freezer, at home.</summary>
+        FindTheProof,
+        /// <summary>The long table in Maple Square is full (<see cref="World.LiberationRules.Portions"/>).</summary>
+        FeedTheCrowd,
     }
 
     [Serializable]
@@ -54,6 +60,8 @@ namespace ProteinUnderground.Progress
         public Func<string, bool> Owns;
         /// <summary>The finished rank jobs, a bit per rank.</summary>
         public int Jobs;
+        /// <summary>The last chapter's three goals.</summary>
+        public bool Told, SteakHome, Fed;
     }
 
     /// <summary>The story's chapters (pure).</summary>
@@ -71,6 +79,9 @@ namespace ProteinUnderground.Progress
                 case ChapterGoalKind.LaunchBrand: return p.HasBrand;
                 case ChapterGoalKind.RankJob: return (p.Jobs & (1 << goal.Value)) != 0;
                 case ChapterGoalKind.HireRunners: return p.Runners >= goal.Value;
+                case ChapterGoalKind.TellTheTown: return p.Told;
+                case ChapterGoalKind.FindTheProof: return p.SteakHome;
+                case ChapterGoalKind.FeedTheCrowd: return p.Fed;
                 default: return false;
             }
         }

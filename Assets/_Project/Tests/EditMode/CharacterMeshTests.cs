@@ -95,6 +95,33 @@ namespace ProteinUnderground.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
+        // A crowd is thousands of parts: they are only drawn together when parts of one colour share a material.
+        [Test]
+        public void EverybodySharesOneMaterialPerColour()
+        {
+            var root = new GameObject();
+            var paint = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            try
+            {
+                var first = CharacterModel.Create(root.transform, paint, new CharacterLook(0)).GetComponentsInChildren<Renderer>(true);
+                var second = CharacterModel.Create(root.transform, paint, new CharacterLook(0)).GetComponentsInChildren<Renderer>(true);
+                Assert.That(second.Length, Is.EqualTo(first.Length).And.GreaterThan(20));
+                for (var i = 0; i < first.Length; i++)
+                {
+                    Assert.IsFalse(first[i].HasPropertyBlock(), first[i].name);
+                    Assert.AreSame(first[i].sharedMaterial, second[i].sharedMaterial, first[i].name);
+                }
+                Assert.AreNotSame(CharacterModel.Tinted(paint, Color.red, -1), CharacterModel.Tinted(paint, Color.blue, -1));
+                Assert.That(CharacterModel.Tinted(paint, Color.red, -1).GetColor("_BaseColor"), Is.EqualTo(Color.red));
+                Assert.AreNotSame(CharacterModel.Tinted(paint, Color.red, 16), CharacterModel.Tinted(paint, Color.red, 5), "faint creases and deep ones");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(paint);
+            }
+        }
+
         [Test]
         public void OneBrokenPixelCannotFillTheScreen()
         {

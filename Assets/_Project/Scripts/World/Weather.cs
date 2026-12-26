@@ -66,6 +66,9 @@ namespace ProteinUnderground.World
                 Mathf.Lerp(a.Storm,b.Storm,t),Mathf.Lerp(a.Wet,b.Wet,surface));
         }
 
+        public static Weather Blend(in Weather a, in Weather b, float t) => new(Mathf.Lerp(a.Cloud,b.Cloud,t),Mathf.Lerp(a.Mist,b.Mist,t),
+            Mathf.Lerp(a.Rain,b.Rain,t),Mathf.Lerp(a.Wind,b.Wind,t),Mathf.Lerp(a.Storm,b.Storm,t),Mathf.Lerp(a.Wet,b.Wet,t));
+
         // One soft sheet of lightning per interval, followed by a distant rumble.
         public static float Lightning(double seconds, out float thunder)
         {

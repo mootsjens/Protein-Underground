@@ -13,7 +13,7 @@ namespace ProteinUnderground.Player
         Transform current;
         string showing;
 
-        internal const string Phone = "phone", Photo = "photo";
+        internal const string Phone = "phone", Photo = "photo", Notebook = "notebook";
         /// <summary>Followed by the colour of each rolled-up mat, such as "yoga_mat:4E957F,EDA739".</summary>
         internal const string YogaMat = "yoga_mat:";
 
@@ -54,6 +54,7 @@ namespace ProteinUnderground.Player
         {
             if (id == Phone) { DrawPhone(m); return; }
             if (id == Photo) { DrawPhoto(m); return; }
+            if (id == Notebook) { DrawNotebook(m); return; }
             if (id.StartsWith(YogaMat, System.StringComparison.Ordinal))
             {
                 // Standing on the palm and leaning over the shoulder, clear of the face. More of them side by side.

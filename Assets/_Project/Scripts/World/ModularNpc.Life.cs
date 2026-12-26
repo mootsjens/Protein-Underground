@@ -47,7 +47,7 @@ namespace ProteinUnderground.World
             var subject = walker ? walker.FilmSubject : shopper ? shopper.FilmSubject : null;
             bool filming = walker && walker.Filming || shopper && shopper.Filming;
             bool delivering = walker && walker.Snitching || shopper && shopper.Snitching;
-            rig.NpcItem = filming ? HandProp.Phone : delivering ? HandProp.Photo : walker && walker.HasGroceries ? "kale_bag" : null;
+            rig.NpcItem = filming ? HandProp.Phone : delivering ? HandProp.Photo : walker && walker.HasGroceries ? "kale_bag" : officer && officer.InLine ? HandProp.Notebook : null;
             if (!replying) rig.ReplyTo = filming ? subject : null;
             bool free = !replying && !Reacting && !filming && !(walker && (walker.AtDoor || walker.Snitching || walker.Fleeing))
                 && !(shopper && (BusyCustomer || shopper.Snitching || shopper.MeetingOrderId != 0))

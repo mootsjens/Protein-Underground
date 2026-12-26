@@ -253,6 +253,25 @@ namespace ProteinUnderground.UI
                         ministry.ServerDebugGo(Law.PlayerHeat.Local, World.Ministry.GatePoint, -90f);
                     GUILayout.EndHorizontal();
                 }
+                var march = World.LiberationDirector.Instance;
+                if (march != null && march.IsSpawned)
+                {
+                    GUILayout.Label($"LIBERATION DAY (host): {World.LiberationDirector.Stage}", m_Title);
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Three goals done"))
+                        march.ServerDebugGoals();
+                    if (GUILayout.Button("It's noon on the day"))
+                        march.ServerDebugBegin();
+                    GUILayout.EndHorizontal();
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Everybody out"))
+                        march.ServerDebugEverybody(Law.PlayerHeat.Local);
+                    if (GUILayout.Button("Next officer"))
+                        march.ServerDebugNextOfficer();
+                    if (GUILayout.Button("Go to the table") && ministry != null)
+                        ministry.ServerDebugGo(Law.PlayerHeat.Local, World.LiberationTable.Place + Vector3.back * 2.2f, 0f);
+                    GUILayout.EndHorizontal();
+                }
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("My muscle:");
                 foreach (var size in new[] { 0f, 50f, 100f, 150f })

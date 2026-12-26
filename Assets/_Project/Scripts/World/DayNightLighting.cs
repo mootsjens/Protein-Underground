@@ -58,7 +58,7 @@ namespace ProteinUnderground.World
         public Weather Conditions { get; private set; }
         internal void Splash(Vector3 point,float strength) => m_Field?.Splash(point,strength);
         public float Thunder { get; private set; }
-        float m_Flash;
+        float m_Flash, m_Sunny;
         RainField m_Field;
         Material m_Sky, m_OriginalSky;
         bool m_WasFoggy;
@@ -128,8 +128,10 @@ namespace ProteinUnderground.World
             var state = Economy.GameState.Instance;
             bool playing = state && state.IsSpawned;
             double days = playing ? state.Now : 0;
+            // It clears up for Protein Liberation Day, and clouds over again afterwards.
+            m_Sunny = Mathf.MoveTowards(m_Sunny, playing && LiberationDirector.OnTheDay ? 1 : 0, Time.deltaTime/12);
             Conditions = m_Preview ? Weather.For(m_PreviewWeather) :
-                playing ? Weather.At(days) : Weather.For(WeatherKind.Clear);
+                playing ? Weather.Blend(Weather.At(days), Weather.For(WeatherKind.Clear), Mathf.SmoothStep(0,1,m_Sunny)) : Weather.For(WeatherKind.Clear);
             double seconds = m_Preview ? Time.timeAsDouble :
                 playing && state.Settings ? days*state.Settings.RealSecondsPerGameDay : 0;
             m_Flash = Weather.Lightning(seconds,out float rumble)*Conditions.Storm;

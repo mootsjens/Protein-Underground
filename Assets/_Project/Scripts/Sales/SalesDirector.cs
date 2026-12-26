@@ -513,6 +513,8 @@ namespace ProteinUnderground.Sales
         {
             if (!IsServer || !IsSpawned || GameState.Instance == null || !GameState.Instance.IsSpawned)
                 return;
+            if (World.LiberationDirector.OnTheDay)
+                return; // the clock stands still, and everybody is in the street
             ServerChatterTick();
             if (Time.unscaledTime < m_NextTick)
                 return;
