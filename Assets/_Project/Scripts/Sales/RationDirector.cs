@@ -221,7 +221,7 @@ namespace ProteinUnderground.Sales
                     UI.PhoneController.Toast("Today's ration", $"{(goods != null ? goods.FormatAmount(GossipRules.RationUnits) : "Something beige")}. \"Enjoyment is not included.\"", false);
                     break;
                 case RationAnswer.Queue:
-                    UI.PhoneController.Toast("Join the line", "\"Your number is 4,211. We are now serving 12.\" Stand with the others for a bit.", true);
+                    UI.PhoneController.Toast("Join the line", "\"We are now serving 12. The line starts behind you.\" Stand with the others for a bit.", true);
                     break;
                 case RationAnswer.AlreadyHad:
                     UI.PhoneController.Toast("Stamped already", "\"One ration book, one ration. Hunger resumes tomorrow.\"", true);

@@ -468,7 +468,7 @@ namespace ProteinUnderground.World
             string[] signs = { "CLOSED", "CLOSED", "CLOSED\n(TRY 2)", "WINDOW 1", "ALSO\nCLOSED" };
             for (int i = 0; i < signs.Length; i++)
                 Board(room, signs[i], new(windowsAt[i], 2.72f, wall + .15f), 0, .018f, i == 3 ? 0x1F4A2A : 0x8E2A2A, White, i == 3 ? Gold : Iron);
-            Board(room, "NOW SERVING  12\nYOUR NUMBER  4211", new(WindowOneX, 3.13f, wall + .15f), 0, .016f, 0xFFC354, 0x23282A, Iron);
+            Board(room, "NOW SERVING  12", new(WindowOneX, 3.13f, wall + .15f), 0, .02f, 0xFFC354, 0x23282A, Iron);
             Board(room, "TODAY: BEIGE\nTOMORROW: SEE TODAY", new(-h + Lining, 2.2f, -4.3f), 90, .026f, 0x2E3B2A, White, DrabDark);
             Board(room, "HUNGER IS JUST\nPATRIOTISM LEAVING\nTHE STOMACH", new(-h + Lining, 2.2f, -7.8f), 90, .024f, White, 0x4C6B3C, Gold);
             Board(room, "TALKING IN LINE IS\nPERMITTED.\nLISTENING IS NOT.", new(h - Lining, 2.2f, -6.2f), -90, .024f, 0x8E2A2A, White, Cherry);
