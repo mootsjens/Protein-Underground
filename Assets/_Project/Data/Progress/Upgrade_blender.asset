@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: blender
   DisplayName: Blender setup
   Description: An industrial blender, a heat lamp and a stack of empty tubs. Turns milk into your own protein powder. Garage only. Very, very loud.
-  Cost: 400
+  Cost: 250
   Tier: 2
   RequiredRank: 1
   RequiresLoanPaid: 1

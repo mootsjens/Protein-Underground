@@ -54,16 +54,18 @@ namespace ProteinUnderground.Tests
             _ => product == m_New.Whey ? rank >= m_New.WheyRank : rank >= 2,
         };
 
-        /// <summary>Orders and days until each rank (the average of many games).</summary>
-        (float[] orders, float[] days) Play(ProgressSettings s)
+        /// <summary>Orders, days and profit until each rank (the average of many games). Profit is what orders and street sales bring in, less
+        /// what the vendors charge; crates, runners and gyms come on top of it.</summary>
+        (float[] orders, float[] days, float[] profit) Play(ProgressSettings s)
         {
             var orders = new float[s.Ranks.Count];
             var days = new float[s.Ranks.Count];
+            var profit = new float[s.Ranks.Count];
             for (var game = 0; game < k_Games; game++)
             {
                 var random = new System.Random(1000 + game);
                 float Roll() => (float)random.NextDouble();
-                int reputation = 0, done = 0, rank = 0, boat = 0, heist = 0;
+                int reputation = 0, done = 0, rank = 0, boat = 0, heist = 0, made = 0;
                 void Add(int gain, float day)
                 {
                     reputation = ProgressRules.AddReputation(reputation, gain);
@@ -71,6 +73,7 @@ namespace ProteinUnderground.Tests
                     {
                         orders[rank + 1] += done / (float)k_Games;
                         days[rank + 1] += day / k_Games;
+                        profit[rank + 1] += made / (float)k_Games;
                     }
                 }
                 for (var day = 1; rank < s.Ranks.Count - 1 && day < 500; day++)
@@ -88,11 +91,16 @@ namespace ProteinUnderground.Tests
                         var vials = rank < s.PeptidesRank ? 0
                             : PeptideRules.VialsWanted(m_Catalog.Get(order.ProductIndex), who.BudgetPerOrder, 50, s.Peptides.BaseSellPrice, 1f, m_Sales, Roll());
                         done++;
+                        made += order.Price + vials * (s.Peptides.BaseSellPrice - s.Peptides.BuyPrice) - order.Quantity * m_Catalog.Get(order.ProductIndex).BuyPrice;
                         Add(ProgressRules.DealReputation(false, 95, m_Sales.LoyaltyOnTimeDeal, order.Price + vials * s.Peptides.BaseSellPrice, rank, s),
                             day - 1 + (i + 1f) / k_Orders);
                     }
                     for (var i = 0; i < k_Street; i++)
-                        Add(ProgressRules.StreetReputation(rank == 0 ? 30 : 40, s), day);
+                    {
+                        var paid = rank == 0 ? 30 : 40;
+                        made += paid * 2 / 3; // two dozen eggs, or a tub of something better
+                        Add(ProgressRules.StreetReputation(paid, s), day);
+                    }
                     // Two of the boat's crates and one out of the Evidence Room is a good night alone.
                     if (rank >= ProgressRules.HarbourRank && day >= boat)
                     {
@@ -106,14 +114,14 @@ namespace ProteinUnderground.Tests
                     }
                 }
             }
-            return (orders, days);
+            return (orders, days, profit);
         }
 
         [Test]
         public void KingpinToLiberator_IsAboutHalfAsLong_AndTheEarlyRanksStayTheSameGame()
         {
-            var (ordersBefore, daysBefore) = Play(m_Flat);
-            var (ordersNow, daysNow) = Play(m_New);
+            var (ordersBefore, daysBefore, _) = Play(m_Flat);
+            var (ordersNow, daysNow, _) = Play(m_New);
             for (var rank = 1; rank < ordersNow.Length; rank++)
                 TestContext.WriteLine($"{m_New.Ranks[rank].Name}: order {ordersBefore[rank]:0} (day {daysBefore[rank]:0.0}) before, order {ordersNow[rank]:0} (day {daysNow[rank]:0.0}) now");
 
@@ -121,6 +129,26 @@ namespace ProteinUnderground.Tests
             TestContext.WriteLine($"Kingpin to Liberator: {ordersBefore[5] - ordersBefore[4]:0} orders before, {ordersNow[5] - ordersNow[4]:0} now");
             Assert.That(Share(ordersNow, ordersBefore, 4, 5), Is.InRange(.45f, .6f));
             Assert.That(Share(ordersNow, ordersBefore, 0, 3), Is.GreaterThan(.75f), "Scrawny to Distributor");
+        }
+
+        [Test]
+        public void WhatARankSells_IsPaidForByTheNextOne()
+        {
+            var (_, _, profit) = Play(m_New);
+            for (var rank = 1; rank < profit.Length; rank++)
+                TestContext.WriteLine($"{m_New.Ranks[rank].Name}: ${profit[rank]:0} profit so far");
+
+            // Everything here is bought with clean money, and Wanda keeps 15%. Ron lends less than he wants back.
+            float Clean(string id) => m_New.Upgrades.Find(u => u.Id == id).Cost / .85f;
+            float loan = m_New.LoanAmount - m_New.LoanCash;
+            var garage = loan + Clean("garage") + Clean("blender");
+            var west = garage + Clean("west_hall") + Clean("west_gym");
+            var east = west + Clean("east_depot") + Clean("east_gym");
+            // Westside is full by Kingpin or soon after, and pays its fees every day until Liberator. Count four of those days.
+            var fees = 4 * MembershipRules.Capacity(MembershipRules.West) * MembershipRules.Rate(MembershipRules.West);
+            Assert.That(profit[3], Is.GreaterThan(garage), "the garage and the blender by Distributor");
+            Assert.That(profit[4], Is.GreaterThan(west), "the first gym by Kingpin");
+            Assert.That(profit[5] + fees, Is.GreaterThan(east), "the second gym by Liberator");
         }
     }
 }

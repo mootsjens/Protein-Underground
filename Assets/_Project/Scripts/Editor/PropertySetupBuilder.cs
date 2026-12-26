@@ -50,7 +50,7 @@ namespace ProteinUnderground.Editor
             if (settings != null)
             {
                 var garage = HeatSetupBuilder.LoadOrCreate<UpgradeDefinition>($"{k_ProgressFolder}/Upgrade_garage.asset", _ => { });
-                Set(garage, "garage", "The big garage", 900, 1, true, UpgradeEffect.Garage, CatalogueKind.Property,
+                Set(garage, "garage", "The big garage", 500, 1, true, UpgradeEffect.Garage, CatalogueKind.Property,
                     "Fourteen by fourteen metres of concrete and possibility, right next to the lock-up. Room for everything you'll ever buy.");
                 if (!settings.Upgrades.Contains(garage))
                     settings.Upgrades.Add(garage);

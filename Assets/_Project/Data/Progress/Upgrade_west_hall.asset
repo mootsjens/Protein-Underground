@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: west_hall
   DisplayName: Westside Hall
   Description: West end of North Street. A 17 x 15 m hall with a separate rear wing for a gym.
-  Cost: 2200
+  Cost: 800
   Tier: 1
   RequiredRank: 2
   RequiresLoanPaid: 1
