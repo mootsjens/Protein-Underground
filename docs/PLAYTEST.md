@@ -68,6 +68,10 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 ## New: train, eat, sleep, grow
 
+![Today's training and protein, and what tonight will bring](images/muscle-hud.png)
+![The morning after](images/muscle-overnight.png)
+![A new perk](images/muscle-perk.png)
+
 Muscle no longer comes straight from the bench. **Training** and **protein** each fill a bar during the day, and while you sleep the smaller of the two turns into muscle. Then both start again. The box in the bottom left shows both bars, what tonight will bring, and what to do about it.
 
 - **Training.** Ten clean reps in Big Ron's yard give 6 to 12, depending on the weight. The crate gym at home takes no skill and gives 4 a set.

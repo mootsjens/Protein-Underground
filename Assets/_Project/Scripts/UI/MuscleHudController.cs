@@ -221,8 +221,8 @@ namespace ProteinUnderground.UI
             m_Value.text = juiced
                 ? $"{muscle.Muscle:0}/{s.MaxMuscle:0}  (+{muscle.Muscle - s.MaxMuscle:0} juice, wearing off)"
                 : muscle.Stage < MuscleStage.Unit
-                ? $"{muscle.Muscle:0}/{s.MaxMuscle:0}  ({MuscleRules.StageName(muscle.Stage + 1)} at {MuscleRules.StartOf(muscle.Stage + 1, s):0})"
-                : $"{muscle.Muscle:0}/{s.MaxMuscle:0}";
+                ? $"{Mathf.FloorToInt(muscle.Muscle)}/{s.MaxMuscle:0}  ({MuscleRules.StageName(muscle.Stage + 1)} at {MuscleRules.StartOf(muscle.Stage + 1, s):0})"
+                : $"{Mathf.FloorToInt(muscle.Muscle)}/{s.MaxMuscle:0}";
             m_Fill.style.width = Length.Percent(MuscleRules.Physique(muscle.Muscle, s) * 100f);
             var limit = Mathf.Max(0.01f, MuscleRules.NightLimit(muscle.Muscle, s));
             m_TrainedFill.style.width = Length.Percent(Mathf.Clamp01(muscle.Trained / limit) * 100f);
