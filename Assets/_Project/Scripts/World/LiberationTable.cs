@@ -177,6 +177,9 @@ namespace ProteinUnderground.World
                 }
                 if (LiberationDirector.GoalsDone)
                     return "Nail up the notice\nPROTEIN LIBERATION DAY, TOMORROW AT NOON";
+                var (jacked, regulars) = Sales.SalesDirector.Jacked;
+                if (jacked < regulars)
+                    return $"The table is ready, the muscle isn't\n{jacked} of your {regulars} customers are jacked. See Contacts";
                 return !MinistryDirector.Told
                     ? "The table is ready, the town isn't\nGo on air in the Ministry's studio and tell them the truth"
                     : "The table is ready, the proof isn't\nGet a crate of steak home from the Minister's freezer";

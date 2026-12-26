@@ -227,6 +227,45 @@ namespace ProteinUnderground.Sales
             return index < 0 ? 0 : m_Growth[index].At(now);
         }
 
+        /// <summary>How many of the town's regulars have been jacked on your product, of all there are, met or not.</summary>
+        public static (int jacked, int all) Jacked
+        {
+            get
+            {
+                var director = Instance;
+                if (director == null || !director.IsSpawned)
+                    return default;
+                var jacked = 0;
+                foreach (var state in director.m_CustomerStates)
+                    if (ArcRules.IsJacked(state))
+                        jacked++;
+                return (jacked, director.m_CustomerStates.Count);
+            }
+        }
+
+        /// <summary>Host: you know every regular, and they're all jacked.</summary>
+        public void ServerDebugJackEverybody()
+        {
+            if (!IsServer || GameState.Instance == null)
+                return;
+            var now = GameState.Instance.Now;
+            for (var i = 0; i < m_CustomerStates.Count; i++)
+            {
+                var state = m_CustomerStates[i];
+                state.Known = true;
+                state.Size = Math.Max(state.Size, ArcRules.JackedSize);
+                m_CustomerStates[i] = state;
+                var index = GrowthIndex(i);
+                var growth = index < 0 ? new BuyerGrowth { Buyer = i } : m_Growth[index];
+                if (growth.At(now) >= ArcRules.JackedMuscle)
+                    continue;
+                growth.Earned = growth.Target = ArcRules.JackedMuscle + 5f;
+                growth.Since = now;
+                if (index < 0) m_Growth.Add(growth);
+                else m_Growth[index] = growth;
+            }
+        }
+
         // ------------------------------------------------------------------ hidden anger (steroids)
 
         /// <summary>

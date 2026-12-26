@@ -68,7 +68,7 @@ namespace ProteinUnderground.UI
 
         // Story chapters (0.1.32), after the first sale.
         int m_LastChapter = -1;    // the chapter this player last saw; -1 until the chapters show in this game
-        int m_LastChapterDone = -1;
+        int m_LastChapterDone = -1, m_LastJacked;
         string m_ChapterIntro;
         double m_ChapterIntroAt;
         Func<string, bool> m_OwnsUpgrade;
@@ -264,9 +264,10 @@ namespace ProteinUnderground.UI
             var progress = ReadChapterProgress();
             var current = ChapterRules.Current(chapters, progress);
             var done = current < chapters.Length ? ChapterRules.DoneCount(chapters[current], progress) : 0;
-            if (current != m_LastChapter || done != m_LastChapterDone)
+            if (current != m_LastChapter || done != m_LastChapterDone || progress.Jacked != m_LastJacked)
                 PhoneController.Refresh();
             m_LastChapterDone = done;
+            m_LastJacked = progress.Jacked;
             if (m_LastChapter < 0 || current < m_LastChapter)
             {
                 // First look in this game, or a rank lost to an arrest: no fanfare.
@@ -301,6 +302,7 @@ namespace ProteinUnderground.UI
             var blend = Powder.BlendDirector.Instance;
             var runners = Runners.RunnerDirector.Instance;
             m_OwnsUpgrade ??= OwnsUpgrade;
+            var (jacked, regulars) = Sales.SalesDirector.Jacked;
             return new ChapterProgress
             {
                 LoanPaid = progress != null && progress.LoanPaidOff,
@@ -312,6 +314,8 @@ namespace ProteinUnderground.UI
                 Told = World.MinistryDirector.Told,
                 SteakHome = World.MinistryDirector.SteakHome,
                 Fed = World.LiberationDirector.Fed,
+                Jacked = jacked,
+                Regulars = regulars,
             };
         }
 
@@ -356,7 +360,8 @@ namespace ProteinUnderground.UI
             foreach (var goal in goals)
             {
                 var done = ChapterRules.IsDone(goal, progress);
-                var line = new Label($"{(done ? "✓" : "•")}  {goal.Text}");
+                var count = goal.Kind == ChapterGoalKind.JackTheRegulars && !done ? $" ({progress.Jacked} of {progress.Regulars})" : string.Empty;
+                var line = new Label($"{(done ? "✓" : "•")}  {goal.Text}{count}");
                 line.AddToClassList("plan-step");
                 line.EnableInClassList("plan-step--done", done);
                 card.Add(line);

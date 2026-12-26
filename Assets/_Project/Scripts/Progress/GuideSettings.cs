@@ -159,14 +159,15 @@ namespace ProteinUnderground.Progress
             new ChapterDefinition
             {
                 Title = "PROTEIN LIBERATION DAY",
-                Intro = "His gate's open and he's behind it. We don't sneak in this time. We bring the whole town. Tell them, show them, feed them.",
+                Intro = "His gate's open and he's behind it. We don't sneak in this time. We bring the whole town, and they'd better be big. Tell them, show them, feed them, grow them.",
                 Goals = new[]
                 {
                     new ChapterGoal { Kind = ChapterGoalKind.TellTheTown, Text = "Tell the town the truth, on his own television" },
                     new ChapterGoal { Kind = ChapterGoalKind.FindTheProof, Text = "Get a crate home from the freezer behind his bookcase" },
                     new ChapterGoal { Kind = ChapterGoalKind.FeedTheCrowd, Text = "Put 20 portions on the long table in Maple Square" },
+                    new ChapterGoal { Kind = ChapterGoalKind.JackTheRegulars, Text = "Get every customer in town jacked" },
                 },
-                Outro = "They've heard it, they've seen it, and there's dinner. Nail a notice to that table. You pick the day, partner. It starts at noon the day after.",
+                Outro = "They've heard it, they've seen it, there's dinner, and nobody fits through a door. Nail a notice to that table. You pick the day, partner. It starts at noon the day after.",
             },
         };
 

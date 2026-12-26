@@ -258,7 +258,7 @@ namespace ProteinUnderground.UI
                 {
                     GUILayout.Label($"LIBERATION DAY (host): {World.LiberationDirector.Stage}", m_Title);
                     GUILayout.BeginHorizontal();
-                    if (GUILayout.Button("Three goals done"))
+                    if (GUILayout.Button("All goals done"))
                         march.ServerDebugGoals();
                     if (GUILayout.Button("It's noon on the day"))
                         march.ServerDebugBegin();

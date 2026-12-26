@@ -43,6 +43,12 @@ namespace ProteinUnderground.Sales
             return muscle >= thresholds[told] ? told : -1;
         }
 
+        /// <summary>Quite jacked: the size text at 75 muscle, a player's Buff, has been sent. It counts from then on, also when they shrink.</summary>
+        public const int JackedSize = 3;
+        public const float JackedMuscle = 75f;
+
+        public static bool IsJacked(in CustomerState state) => state.Known && state.Size >= JackedSize;
+
         public static bool IsLast(int beat, int lines) => lines > 0 && beat == lines - 1;
 
         /// <summary>The gift, in brackets after the last text.</summary>

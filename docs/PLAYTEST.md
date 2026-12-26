@@ -68,11 +68,12 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 ## New: Protein Liberation Day, the march
 
-The story has a last chapter. It starts at **Liberator**, and you can do Ron's three goals in any order:
+The story has a last chapter. It starts at **Liberator**, and you can do Ron's four goals in any order:
 
 1. **Tell the town.** Go on air in the Ministry's studio and tell the truth about Thyme's dinner.
 2. **Find the proof.** Get a crate of steak home from the freezer behind the Minister's bookcase.
 3. **Feed the crowd.** Put 20 portions of anything you sell on the long table behind the fountain in Maple Square. Press E there: the cheapest food in your backpack goes first. The whole crew can add to it, over as many days as you like.
+4. **Get every customer in town jacked.** All 20 customers who can text you have to reach 75 muscle on your product, the same as Buff for you. That means meeting all of them too. Once somebody has been that big it counts, even if they shrink later. Ron's chat shows how many you have, and **Contacts** on the phone shows who isn't there yet and how far they are. Neighbours who only buy in the street don't count.
 
 Then somebody nails a notice to the table: **PROTEIN LIBERATION DAY, TOMORROW AT NOON.** Nothing starts until you do.
 
@@ -80,7 +81,7 @@ Then somebody nails a notice to the table: **PROTEIN LIBERATION DAY, TOMORROW AT
 
 **At noon** the clock stops. There are no orders, raids, searches or arrests until it's over, and nobody can lose.
 
-- **Flex by the houses** (hold C) and people come out: at least three each time, more if you're muscular. They're the customers and neighbours you know, as big as you made them. They follow whoever is closest to the gate. The loyal ones come last.
+- **Flex by the houses** (hold C) and people come out: at least three each time, more if you're muscular. They're the customers and neighbours you know. The neighbours are as big as you made them, and your customers are all jacked. They follow whoever is closest to the gate. The loyal ones come last.
 - **Officers block the gate.** With too few people behind you they laugh. With about a third of the town they get nervous, and with most of the town one flex each is enough. You can also hand them food (E). Sergeant Sprout, the police dog, always goes first.
 - **When the last officer joins,** everybody walks onto the Minister's square.
 
@@ -96,7 +97,7 @@ For now the day ends there, and you can nail up a new notice to march again. The
 
 Older saves work. If you're already Liberator, you start at this chapter. If telling the truth was the last thing you said on air, it counts.
 
-**Please tell us:** was it clear what to do at noon? Did it feel like the whole town came? Did the game stay smooth with everybody at the gate? How long did the march take?
+**Please tell us:** was it clear what to do at noon? Did it feel like the whole town came? Did it take too long to get everybody jacked? Did the game stay smooth with everybody at the gate? How long did the march take?
 
 ## New: properties you can afford at your rank
 
@@ -814,7 +815,7 @@ After your first sale, Big Ron's chat no longer shows his plan but the **chapter
 | 2. The Garage | Get the blender, name your own brand on Flexlist, become a Supplier |
 | 3. The Network | Have two runners, become a Distributor, bring home a crate, become a Kingpin |
 | 4. The Resistance | Get the Ministry's grip down to half, become a Liberator |
-| 5. Protein Liberation Day | Tell the town the truth on air, get a crate from the Minister's freezer home, put 20 portions on the long table |
+| 5. Protein Liberation Day | Tell the town the truth on air, get a crate from the Minister's freezer home, put 20 portions on the long table, get every customer jacked |
 
 **Three new ranks:** **Distributor** at 500 reputation (a third runner), **Kingpin** at 1,000 (a fourth runner) and **Liberator** at 2,000. Each has its own Ministry slogan on the rank-up banner.
 

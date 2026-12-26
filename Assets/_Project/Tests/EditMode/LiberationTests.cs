@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using ProteinUnderground.Days;
 using ProteinUnderground.Progress;
+using ProteinUnderground.Sales;
 using ProteinUnderground.World;
 using UnityEditor;
 using UnityEngine;
@@ -12,17 +13,20 @@ namespace ProteinUnderground.Tests
     public class LiberationTests
     {
         [Test]
-        public void LastChapter_HasThreeGoals_InAnyOrder()
+        public void LastChapter_HasFourGoals_InAnyOrder()
         {
             var guide = AssetDatabase.LoadAssetAtPath<GuideSettings>("Assets/_Project/Data/Progress/GuideSettings.asset");
             var last = guide.Chapters[^1];
-            Assert.That(last.Goals.Length, Is.EqualTo(3));
+            Assert.That(last.Goals.Length, Is.EqualTo(4));
             Assert.That(last.Goals[2].Text, Does.Contain($"{LiberationRules.Portions} portions"));
             var none = new ChapterProgress();
             Assert.That(ChapterRules.DoneCount(last, none), Is.EqualTo(0));
             Assert.That(ChapterRules.DoneCount(last, new ChapterProgress { Fed = true }), Is.EqualTo(1));
             Assert.That(ChapterRules.DoneCount(last, new ChapterProgress { SteakHome = true, Fed = true }), Is.EqualTo(2));
-            Assert.That(ChapterRules.IsDone(last, new ChapterProgress { Told = true, SteakHome = true, Fed = true }), Is.True);
+            var all = new ChapterProgress { Told = true, SteakHome = true, Fed = true, Jacked = 19, Regulars = 20 };
+            Assert.That(ChapterRules.IsDone(last, all), Is.False, "one of them is still thin");
+            all.Jacked = 20;
+            Assert.That(ChapterRules.IsDone(last, all), Is.True);
             // The same goals in the defaults of the class, for a new asset.
             var fresh = ScriptableObject.CreateInstance<GuideSettings>();
             Assert.That(fresh.Chapters.Length, Is.EqualTo(guide.Chapters.Length));
@@ -46,12 +50,39 @@ namespace ProteinUnderground.Tests
             Assert.That(LiberationRules.IsFood(product, contraband), Is.EqualTo(taken));
 
         [Test]
-        public void Notice_NeedsAllThreeGoals()
+        public void Notice_NeedsAllFourGoals()
         {
-            Assert.That(LiberationRules.Ready(true, true, 20), Is.True);
-            Assert.That(LiberationRules.Ready(false, true, 20), Is.False);
-            Assert.That(LiberationRules.Ready(true, false, 20), Is.False);
-            Assert.That(LiberationRules.Ready(true, true, 19), Is.False);
+            Assert.That(LiberationRules.Ready(true, true, 20, 20, 20), Is.True);
+            Assert.That(LiberationRules.Ready(false, true, 20, 20, 20), Is.False);
+            Assert.That(LiberationRules.Ready(true, false, 20, 20, 20), Is.False);
+            Assert.That(LiberationRules.Ready(true, true, 19, 20, 20), Is.False);
+            Assert.That(LiberationRules.Ready(true, true, 20, 19, 20), Is.False);
+            Assert.That(LiberationRules.Ready(true, true, 20, 0, 0), Is.False, "no town yet");
+        }
+
+        [Test]
+        public void EveryRegular_CanGetJacked_AndStaysCounted()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<SalesSettings>("Assets/_Project/Data/SalesSettings.asset");
+            Assert.That(settings.SizeThresholds[ArcRules.JackedSize - 1], Is.EqualTo(ArcRules.JackedMuscle));
+            Assert.That(ArcRules.JackedMuscle, Is.LessThan(BuyerGrowth.Max), "without steroids");
+            var roster = AssetDatabase.LoadAssetAtPath<CustomerRoster>("Assets/_Project/Data/CustomerRoster.asset");
+            var met = new HashSet<CustomerDefinition>();
+            var next = new Queue<CustomerDefinition>();
+            for (var i = 0; i < roster.Count; i++)
+            {
+                Assert.That(roster.Get(i).SizeLines.Length, Is.GreaterThanOrEqualTo(ArcRules.JackedSize), roster.Get(i).DisplayName);
+                if (roster.Get(i).KnownAtStart && met.Add(roster.Get(i)))
+                    next.Enqueue(roster.Get(i));
+            }
+            while (next.Count > 0)
+                foreach (var referral in next.Dequeue().Referrals)
+                    if (met.Add(referral.Customer))
+                        next.Enqueue(referral.Customer);
+            Assert.That(met.Count, Is.EqualTo(roster.Count), "you can meet all of them");
+            // The size text is what counts, not the muscle they have now.
+            Assert.That(ArcRules.IsJacked(new CustomerState { Known = true, Size = ArcRules.JackedSize }), Is.True);
+            Assert.That(ArcRules.IsJacked(new CustomerState { Known = true, Size = ArcRules.JackedSize - 1 }), Is.False);
         }
 
         [Test]

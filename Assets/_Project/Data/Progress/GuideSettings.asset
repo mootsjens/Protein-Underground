@@ -158,7 +158,7 @@ MonoBehaviour:
     BroadcastText: 'The Ministry is aware of rumours about a so-called Protein Liberation Day. There is no such day. Please stop flexing at the cameras.'
     BroadcastSlogan: 'REAL CITIZENS EAT THEIR GREENS!'
   - Title: 'PROTEIN LIBERATION DAY'
-    Intro: 'His gate''s open and he''s behind it. We don''t sneak in this time. We bring the whole town. Tell them, show them, feed them.'
+    Intro: 'His gate''s open and he''s behind it. We don''t sneak in this time. We bring the whole town, and they''d better be big. Tell them, show them, feed them, grow them.'
     Goals:
     - Kind: 6
       Value: 0
@@ -172,7 +172,11 @@ MonoBehaviour:
       Value: 0
       UpgradeId: ''
       Text: 'Put 20 portions on the long table in Maple Square'
-    Outro: 'They''ve heard it, they''ve seen it, and there''s dinner. Nail a notice to that table. You pick the day, partner. It starts at noon the day after.'
+    - Kind: 9
+      Value: 0
+      UpgradeId: ''
+      Text: 'Get every customer in town jacked'
+    Outro: 'They''ve heard it, they''ve seen it, there''s dinner, and nobody fits through a door. Nail a notice to that table. You pick the day, partner. It starts at noon the day after.'
     BroadcastTitle: ''
     BroadcastText: ''
     BroadcastSlogan: ''

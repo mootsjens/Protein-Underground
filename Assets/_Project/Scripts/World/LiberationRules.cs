@@ -42,7 +42,9 @@ namespace ProteinUnderground.World
         /// <summary>Noon tomorrow. After midnight, tomorrow is still the day that hasn't started yet.</summary>
         public static double NoonTomorrow(double now) => Math.Floor(now - k_Morning + 1e-9) + 1 + k_Noon;
 
-        public static bool Ready(bool told, bool steak, int portions) => told && steak && portions >= Portions;
+        /// <summary>The town knows, there's proof, there's dinner, and every regular is jacked enough to stand up to an officer.</summary>
+        public static bool Ready(bool told, bool steak, int portions, int jacked, int regulars) =>
+            told && steak && portions >= Portions && regulars > 0 && jacked >= regulars;
 
         /// <summary>Food, and nothing you'd need a needle for.</summary>
         public static bool IsFood(string productId, bool contraband) => contraband && productId is not ("peptides" or "steroids" or "syringes" or null);

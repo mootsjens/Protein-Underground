@@ -42,7 +42,14 @@ namespace ProteinUnderground.World
         public static int Portions => Ready ? Instance.m_Table.Count : 0;
         public static int Portion(int i) => Ready && i < Instance.m_Table.Count ? Instance.m_Table[i] : -1;
         public static bool Fed => Portions >= LiberationRules.Portions;
-        public static bool GoalsDone => LiberationRules.Ready(MinistryDirector.Told, MinistryDirector.SteakHome, Portions);
+        public static bool GoalsDone
+        {
+            get
+            {
+                var (jacked, regulars) = Sales.SalesDirector.Jacked;
+                return LiberationRules.Ready(MinistryDirector.Told, MinistryDirector.SteakHome, Portions, jacked, regulars);
+            }
+        }
         /// <summary>The noon on the notice is today's.</summary>
         public static bool IsToday => Stage == LiberationStage.Posted && System.Math.Floor(GameState.Instance.Now) >= System.Math.Floor(Instance.m_Noon.Value);
         public static string Banner => Ready ? LiberationRules.Banner(Stage, IsToday, Instance.m_Crowd.Value, Instance.m_Town.Value, Instance.m_Left.Value, Instance.m_DogLeft.Value) : null;
@@ -389,13 +396,14 @@ namespace ProteinUnderground.World
             m_Stage.Value = save.Posted ? LiberationStage.Posted : LiberationStage.None;
         }
 
-        /// <summary>Host: all three goals of the last chapter, straight away.</summary>
+        /// <summary>Host: all the goals of the last chapter, straight away.</summary>
         public void ServerDebugGoals()
         {
             if (!IsServer)
                 return;
             ProgressDirector.Instance.ServerDebugOpenMinistry();
             MinistryDirector.Instance.ServerDebugStory();
+            Sales.SalesDirector.Instance.ServerDebugJackEverybody();
             var catalog = GameState.Instance.Catalog;
             for (var i = 0; m_Table.Count < LiberationRules.Portions && i < 400; i++)
                 if (IsFood(i % catalog.Products.Count))

@@ -20,6 +20,8 @@ namespace ProteinUnderground.Progress
         FindTheProof,
         /// <summary>The long table in Maple Square is full (<see cref="World.LiberationRules.Portions"/>).</summary>
         FeedTheCrowd,
+        /// <summary>Every regular in town has been jacked on your product (<see cref="Sales.ArcRules.IsJacked"/>).</summary>
+        JackTheRegulars,
     }
 
     [Serializable]
@@ -60,8 +62,9 @@ namespace ProteinUnderground.Progress
         public Func<string, bool> Owns;
         /// <summary>The finished rank jobs, a bit per rank.</summary>
         public int Jobs;
-        /// <summary>The last chapter's three goals.</summary>
+        /// <summary>The last chapter's goals.</summary>
         public bool Told, SteakHome, Fed;
+        public int Jacked, Regulars;
     }
 
     /// <summary>The story's chapters (pure).</summary>
@@ -82,6 +85,7 @@ namespace ProteinUnderground.Progress
                 case ChapterGoalKind.TellTheTown: return p.Told;
                 case ChapterGoalKind.FindTheProof: return p.SteakHome;
                 case ChapterGoalKind.FeedTheCrowd: return p.Fed;
+                case ChapterGoalKind.JackTheRegulars: return p.Regulars > 0 && p.Jacked >= p.Regulars;
                 default: return false;
             }
         }
