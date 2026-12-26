@@ -38,44 +38,7 @@ namespace ProteinUnderground.UI
             m_WarnedSpill = false;
             m_PourSpeed = 0f;
             m_SealSegments = new bool[6];
-            var powder = m_Powder != null ? m_Powder : m_Tofu;
-            var bag = m_KaleBag != null ? m_KaleBag : m_TofuBox;
-
-            // The whey tub (left), open, full of powder.
-            var tub = Pivot("WheyTub", null, k_TubPos);
-            Prop(PrimitiveType.Cylinder, "Tub", tub, new Vector3(0f, 0.06f, 0f), new Vector3(0.1f, 0.06f, 0.1f), m_Ink, false);
-            Prop(PrimitiveType.Cylinder, "Powder", tub, new Vector3(0f, 0.115f, 0f), new Vector3(0.09f, 0.006f, 0.09f), powder, false);
-            Text(tub, Powder.BlendDirector.IsHomemade(m_Cover.Product) ? "HOME\nMADE" : "WHEY\n(SHH)", new Vector3(0f, 0.06f, -0.052f), 0.0028f, new Color(1f, 0.85f, 0.3f), false);
-
-            // The scoop (pickable), resting in front of the tub.
-            m_Scoop = Prop(PrimitiveType.Cylinder, "Scoop", null, k_ScoopHome, new Vector3(0.045f, 0.012f, 0.045f), m_Carton, true);
-            Prop(PrimitiveType.Cube, "Handle", m_Scoop, new Vector3(0f, 0f, -0.9f), new Vector3(0.25f, 0.6f, 1.2f), m_Carton, false);
-            m_ScoopPowder = Prop(PrimitiveType.Cylinder, "ScoopPowder", m_Scoop, new Vector3(0f, 0.9f, 0f), new Vector3(0.85f, 0.4f, 0.85f), powder, false);
-            m_ScoopPowder.gameObject.SetActive(false);
-
-            // The scale (middle) with a pan and a readout facing the camera.
-            Prop(PrimitiveType.Cube, "ScaleBase", null, k_ScalePos + new Vector3(0f, 0.012f, 0f), new Vector3(0.13f, 0.024f, 0.12f), m_Ink, false);
-            m_Pan = Prop(PrimitiveType.Cylinder, "Pan", null, k_ScalePos + new Vector3(0f, k_PanHeight, 0f), new Vector3(0.11f, 0.004f, 0.11f), m_Carton, true);
-            m_Mound = Prop(PrimitiveType.Sphere, "Mound", m_Pan, new Vector3(0f, 0.5f, 0f), Vector3.zero, powder, false);
-            var display = Pivot("Readout", null, k_ScalePos + new Vector3(0f, 0.012f, -0.061f));
-            m_ScaleReadout = Text(display, "0 g", new Vector3(0f, 0f, -0.001f), 0.0024f, new Color(0.4f, 1f, 0.4f), false);
-            Text(Pivot("Target", null, k_ScalePos + new Vector3(0f, 0.09f, 0.03f)), $"TARGET {m_Settings.TargetGrams:0} g",
-                Vector3.zero, 0.0024f, new Color(1f, 0.92f, 0.6f), false);
-
-            // The kale smoothie bag (right), open at the top.
-            m_Bag = Pivot("KaleBag", null, k_BagPos);
-            Prop(PrimitiveType.Cube, "Bag", m_Bag, new Vector3(0f, k_BagH * 0.5f, 0f), new Vector3(k_BagW, k_BagH, k_BagD), bag, false);
-            m_BagFill = Prop(PrimitiveType.Cube, "Fill", m_Bag, new Vector3(0f, 0.001f, 0f), new Vector3(k_BagW * 0.9f, 0.001f, k_BagD * 0.8f), powder, false);
-            m_BagFill.gameObject.SetActive(false);
-
-            m_SpillPile = Prop(PrimitiveType.Sphere, "Spilled", null, new Vector3(-0.07f, 0f, -0.07f), Vector3.zero, powder, false);
-            m_PowderStream = Prop(PrimitiveType.Cylinder, "Stream", null, Vector3.zero, new Vector3(0.01f, 0.02f, 0.01f), powder, false);
-            m_PowderStream.gameObject.SetActive(false);
-
-            m_LabelTool = Pivot("Label", null, k_BagPos + new Vector3(0f, k_BagH * 0.45f, -k_BagD * 0.5f - 0.04f));
-            Prop(PrimitiveType.Cube, "Card", m_LabelTool, Vector3.zero, new Vector3(0.085f, 0.05f, 0.002f), m_Label, false);
-            Text(m_LabelTool, "KALE\nSMOOTHIE", new Vector3(0f, 0f, -0.0015f), 0.0022f, new Color(0.15f, 0.42f, 0.15f), false);
-            m_LabelTool.gameObject.SetActive(false);
+            DrawPowder();
 
             SetStep(Step.Weigh, $"WEIGH: scoop {m_Settings.TargetGrams:0} g onto the scale, gently. Click the pan when done.");
             UpdateReadout();
@@ -240,12 +203,14 @@ namespace ProteinUnderground.UI
         void BuildBagSeal()
         {
             m_SealDots.Clear();
-            m_BagSeal = Prop(PrimitiveType.Cube, "Seal", m_Bag, new Vector3(0f, k_BagH + 0.006f, 0f), new Vector3(k_BagW * 1.04f, 0.012f, k_BagD * 0.9f), m_Carton, true);
+            m_BagSeal = Prop(PrimitiveType.Cube, "Seal", m_Bag, new Vector3(0f, k_BagH + 0.006f, 0f), new Vector3(k_BagW * 1.04f, 0.012f, k_BagD * 0.9f), null, true);
+            Dress(m_BagSeal, sealModel);
             for (var i = 0; i < m_SealSegments.Length; i++)
             {
                 var x = (i + 0.5f) / m_SealSegments.Length - 0.5f;
-                var dot = Prop(PrimitiveType.Cube, "Sealed", m_Bag, new Vector3(x * k_BagW, k_BagH + 0.0125f, 0f),
-                    new Vector3(k_BagW / m_SealSegments.Length * 0.85f, 0.002f, k_BagD * 0.85f), m_Ink, false);
+                var dot = Pivot("Sealed", m_Bag, new Vector3(x * k_BagW, k_BagH + 0.0125f, 0f));
+                var crimp = Instantiate(crimpModel, dot, false);
+                crimp.gameObject.SetActive(true);
                 dot.gameObject.SetActive(false);
                 m_SealDots.Add(dot);
             }

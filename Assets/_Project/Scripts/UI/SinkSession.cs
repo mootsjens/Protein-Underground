@@ -19,7 +19,7 @@ namespace ProteinUnderground.UI
     /// only a mess, nothing is lost. Esc / B stops; whatever is still in your hand stays full.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class SinkSession : MonoBehaviour
+    public partial class SinkSession : MonoBehaviour
     {
         enum Phase { Idle, Pouring, Rinsing, Sending, Synced }
 
@@ -140,6 +140,7 @@ namespace ProteinUnderground.UI
             if (m_Root != null)
                 Destroy(m_Root.gameObject);
             m_Root = null;
+            FreeCarton();
             if (m_Camera != null)
                 Destroy(m_Camera.gameObject);
             m_Camera = null;
@@ -201,32 +202,7 @@ namespace ProteinUnderground.UI
             m_Carton = new GameObject("Carton").transform;
             m_Carton.SetParent(m_Root, false);
             m_Carton.localPosition = k_Hold + new Vector3(0.1f, -0.15f, 0.05f); // comes up into the hand
-            if (m_Kale)
-            {
-                // A squat smoothie bottle with a fat green cap.
-                Prop(PrimitiveType.Cylinder, "Bottle", m_Carton, new Vector3(0f, k_CartonH * 0.45f, 0f), new Vector3(0.085f, k_CartonH * 0.45f, 0.085f), m_KaleBottle);
-                Prop(PrimitiveType.Sphere, "Shoulder", m_Carton, new Vector3(0f, k_CartonH * 0.9f, 0f), new Vector3(0.085f, 0.05f, 0.085f), m_KaleBottle);
-                Prop(PrimitiveType.Cylinder, "Cap", m_Carton, new Vector3(0f, k_CartonH * 0.98f, 0f), new Vector3(0.04f, 0.015f, 0.04f), m_Cap);
-            }
-            else
-            {
-                // A gable-top oat milk carton.
-                Prop(PrimitiveType.Cube, "Body", m_Carton, new Vector3(0f, k_CartonH * 0.4f, 0f), new Vector3(0.085f, k_CartonH * 0.8f, 0.085f), m_OatCarton);
-                var gable = Prop(PrimitiveType.Cube, "Gable", m_Carton, new Vector3(0f, k_CartonH * 0.86f, 0f), new Vector3(0.06f, 0.06f, 0.085f), m_OatCarton);
-                gable.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                Prop(PrimitiveType.Cube, "Fin", m_Carton, new Vector3(0f, k_CartonH * 0.99f, 0f), new Vector3(0.012f, 0.025f, 0.085f), m_OatCarton);
-                Prop(PrimitiveType.Cube, "Stripe", m_Carton, new Vector3(0f, k_CartonH * 0.35f, 0.0435f), new Vector3(0.086f, 0.04f, 0.002f), m_Cap);
-            }
-            // The level you can see through the side window.
-            m_Level = Prop(PrimitiveType.Cube, "Level", m_Carton, new Vector3(-0.0435f, 0f, 0f), new Vector3(0.002f, 0.001f, 0.03f), m_Liquid);
-
-            if (m_Stream == null)
-            {
-                m_Stream = Prop(PrimitiveType.Cylinder, "Stream", m_Root, Vector3.zero, new Vector3(0.016f, 0.05f, 0.016f), m_Liquid);
-                m_Swirl = Prop(PrimitiveType.Cylinder, "Swirl", m_Root, new Vector3(0f, m_BasinTop + 0.002f, 0f), Vector3.one * 0.001f, m_Liquid);
-            }
-            m_Stream.GetComponent<Renderer>().sharedMaterial = m_Liquid;
-            m_Swirl.GetComponent<Renderer>().sharedMaterial = m_Liquid;
+            DrawCarton();
             m_Stream.gameObject.SetActive(false);
 
             m_Left = 1f;

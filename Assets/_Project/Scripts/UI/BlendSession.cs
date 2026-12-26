@@ -18,7 +18,7 @@ namespace ProteinUnderground.UI
     /// (<see cref="BlendDirector"/>). Esc / B leaves; whatever is already in the jug is wasted.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
-    public class BlendSession : MonoBehaviour
+    public partial class BlendSession : MonoBehaviour
     {
         enum Phase { Idle, Asking, Choosing, Adding, Filling, SendingMilk, Blending, Drying, SendingResult, Result }
 
@@ -127,6 +127,7 @@ namespace ProteinUnderground.UI
             m_Bottle = Prop(PrimitiveType.Cylinder, "Bottle", BlenderLayout.JugBase + new Vector3(-0.3f, 0.35f, 0f), new Vector3(0.09f, 0.12f, 0.09f), m_BottleMaterial);
             m_Stream = Prop(PrimitiveType.Cylinder, "Stream", BlenderLayout.JugBase, new Vector3(0.02f, 0.1f, 0.02f), m_MilkMaterial);
             m_Pile = Prop(PrimitiveType.Sphere, "Pile", BlenderLayout.Tray + new Vector3(0f, 0.015f, 0f), new Vector3(0.26f, 0.05f, 0.2f), m_PowderMaterial);
+            DrawProps();
             m_Panel.style.display = DisplayStyle.Flex;
             Choose();
             return true;
@@ -137,6 +138,7 @@ namespace ProteinUnderground.UI
             if (m_Root != null)
                 Destroy(m_Root.gameObject);
             m_Root = null;
+            FreeProps();
             m_Camera = null;
             if (m_PlayerCamera != null)
                 m_PlayerCamera.enabled = true;
