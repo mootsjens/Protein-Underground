@@ -1144,6 +1144,19 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 
 **Please tell us:** can you read everything at every time of day? Did you stay to look at the town for a while? Is the tune still nice after a few minutes?
 
+## New: the garage and the lock-up, properly built
+
+![The garage](images/garage-refined.png)
+![Lock-up 7](images/lockup-refined.png)
+
+- **The garage** has brick and plaster walls, a concrete floor with a parking bay, steel beams, strip lights and a shutter that rolls up. **Lock-up 7** is all odd boards, one sheet of tin and a roof with a hole in it.
+- **Everything in them is new too:** the bed, the rinsing sink, the fridge, the blender, the crate gym, the lab table, Big Ron's envelope, the wage tin, the cash drop, the crates and the for-sale door. Flat-pack boxes now say what's inside.
+- **Only the looks changed.** Everything stands where it stood, takes up the same room and works the same way, also in games you have already saved.
+
+![Before and after](images/garage-lockup-before-after.png)
+
+**Please test:** play a normal day from the lock-up, then buy the garage and move a few things around. Does anything float, flicker or stick through a wall? Hang pictures on the brick, the plaster and the boards. Is it light enough to work at night, and does the lock-up still feel like the poor beginning?
+
 ## Questions for playtesters
 
 Answer as many as you like. Short answers are fine.
