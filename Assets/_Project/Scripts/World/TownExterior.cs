@@ -3,13 +3,23 @@ using UnityEngine;
 
 namespace ProteinUnderground.World
 {
-    // These playable spaces keep their original interior walls, door colliders and property scripts.
+    // These playable spaces keep their original wall and door colliders and property scripts. The rooms you live in are in
+    // TownExterior.Garage.cs and TownExterior.LockUp.cs.
     [ExecuteAlways, SelectionBase]
-    public sealed class TownExterior : GeneratedModel
+    public sealed partial class TownExterior : GeneratedModel
     {
         public enum Site { Garage, LockUp, DetentionWing }
         public Site site;
-        protected override string[] PlaceholderNames => Array.Empty<string>();
+        protected override string[] PlaceholderNames => site switch
+        {
+            Site.Garage => GarageShell,
+            Site.LockUp => LockUpShell,
+            _ => Array.Empty<string>()
+        };
+        public static readonly string[] GarageShell = { "Floor", "BackWall", "NorthWall", "SouthWall", "Roof", "FrontStub_N", "FrontStub_S",
+            "DoorLintel", "RolledDoor", "Crate_A", "Crate_B", "Crate_C" };
+        public static readonly string[] LockUpShell = { "Floor", "BackWall", "NorthWall", "SouthWall", "FrontWall_S", "FrontWall_N", "Lintel",
+            "Roof", "Bulb" };
         public void Rebuild() => RebuildModel();
 #if UNITY_EDITOR
         bool dirty;
@@ -86,6 +96,8 @@ namespace ProteinUnderground.World
                 m.Box(new(s*width*.24f,1.08f,-depth*.15f),new(1.54f,.16f,1.43f),accent);
             }
             m.Batch("Street trim");
+            if (garage) GarageRoom();
+            else if (!jail) LockUpRoom();
 
             void Skin(float from,float to)
             {
