@@ -87,10 +87,7 @@ namespace ProteinUnderground.Days
             m_TrendDay = m_Day.Value;
             if (m_DemandSeed == 0)
                 m_DemandSeed = UnityEngine.Random.Range(1, int.MaxValue);
-            var sales = SalesDirector.Instance;
-            var catalog = GameState.Instance.Catalog;
-            m_Trend.Value = DemandRules.Pick(m_Day.Value, m_DemandSeed, demand,
-                p => Progress.ProgressDirector.IsProductAvailable(p) && sales.SellableProducts().Contains(catalog.IndexOf(p)));
+            m_Trend.Value = DemandRules.Pick(m_Day.Value, m_DemandSeed, demand, CanSell);
             if (m_Trend.Value != DemandRules.None)
                 TrendTextRpc(m_Trend.Value);
 
@@ -101,6 +98,23 @@ namespace ProteinUnderground.Days
                 var r = regime.Settings;
                 regime.ServerSetEvent(Regime.StreetEventRules.Pick(m_Day.Value, m_DemandSeed, r.StreetEvents.Count, r.EventChance, r.EventFirstDay));
             }
+        }
+
+        static bool CanSell(ProductDefinition product) => Progress.ProgressDirector.IsProductAvailable(product)
+            && SalesDirector.Instance.SellableProducts().Contains(GameState.Instance.Catalog.IndexOf(product));
+
+        /// <summary>Host: tomorrow's trend as things stand now, or null. A product the crew unlocks before then can still change it.</summary>
+        internal DemandTrend ServerTrendTomorrow() => Demand == null || m_DemandSeed == 0 ? null
+            : DemandRules.Get(DemandRules.Pick(m_Day.Value + 1, m_DemandSeed, Demand, CanSell), Demand);
+
+        /// <summary>Host: tomorrow's street event, or null.</summary>
+        internal Regime.StreetEvent ServerEventTomorrow()
+        {
+            var r = Regime.RegimeDirector.Instance != null ? Regime.RegimeDirector.Instance.Settings : null;
+            if (r == null || m_DemandSeed == 0)
+                return null;
+            var pick = Regime.StreetEventRules.Pick(m_Day.Value + 1, m_DemandSeed, r.StreetEvents.Count, r.EventChance, r.EventFirstDay);
+            return pick >= 0 && pick < r.StreetEvents.Count ? r.StreetEvents[pick] : null;
         }
 
         [Rpc(SendTo.Everyone)]
@@ -588,6 +602,10 @@ namespace ProteinUnderground.Days
                 Raids.RaidDirector.Instance.ServerCapture(data);
             if (LaundryDirector.Instance != null)
                 LaundryDirector.Instance.ServerCapture(data);
+            if (DinerDirector.Instance != null)
+                DinerDirector.Instance.ServerCapture(data);
+            if (RationDirector.Instance != null)
+                RationDirector.Instance.ServerCapture(data);
             if (NestDirector.Instance != null)
                 NestDirector.Instance.ServerCapture(data);
             if (World.SewerDirector.Instance != null)
@@ -797,6 +815,10 @@ namespace ProteinUnderground.Days
                     Raids.RaidDirector.Instance.ServerLoad(data);
                 if (LaundryDirector.Instance != null)
                     LaundryDirector.Instance.ServerLoad(data);
+                if (DinerDirector.Instance != null)
+                    DinerDirector.Instance.ServerLoad(data);
+                if (RationDirector.Instance != null)
+                    RationDirector.Instance.ServerLoad(data);
                 if (NestDirector.Instance != null)
                     NestDirector.Instance.ServerLoad(data);
                 if (World.SewerDirector.Instance != null)

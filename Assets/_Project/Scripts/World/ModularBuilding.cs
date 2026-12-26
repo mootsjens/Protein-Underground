@@ -85,6 +85,8 @@ namespace ProteinUnderground.World
                 body.size = new(width,height,depth);
             }
             else if (premises == Site.Laundrette) BuildLaundrette();
+            else if (premises == Site.Diner) BuildDiner();
+            else if (premises == Site.RationDepot) BuildRationDepot();
             else BuildPremises();
             var cap = model.gameObject.AddComponent<BoxCollider>();
             cap.center = Vector3.up * (height+.15f);
@@ -157,7 +159,8 @@ namespace ProteinUnderground.World
             if (entrance)
             {
                 m.Box(new(0,(height+2.65f)/2,-.13f),new(w,height-2.65f,.26f),wall,0);
-                for (int side=-1; side<=1; side+=2)
+                // The shops on Main Street have real windows there, and build them themselves.
+                if (!IsShopfront) for (int side=-1; side<=1; side+=2)
                     m.Box(new(side*(w+2.8f)/4,1.325f,-.13f),new((w-2.8f)/2,2.65f,.26f),wall,0);
             }
             else m.Box(new(0,height/2,-.13f),new(w,height,.26f),wall,0);

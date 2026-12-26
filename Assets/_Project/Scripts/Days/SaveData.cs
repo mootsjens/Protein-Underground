@@ -58,7 +58,9 @@ namespace ProteinUnderground.Days
         // emptied. Older saves have none; a crew that is already Hustler gets Ron's text right after loading.
         // Version 38: the Ministry Quarter: whether its gate is open, tonight's locks and key, when each job there can be done again, and the
         // crew's message on the screens. Older saves have none; a crew that is already Liberator finds the gate open.
-        public const int CurrentVersion = 38;
+        // Version 39: Main Street: the eggs, money and inspector at Dot's Diner, the day of the crew's last ration and what the queue has
+        // told today. Older saves have none; Dot introduces herself.
+        public const int CurrentVersion = 39;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -70,6 +72,12 @@ namespace ProteinUnderground.Days
         public List<Economy.LaundryLoad> LaundryLoads = new List<Economy.LaundryLoad>();
         public int LaundryDay;
         public int LaundryWashedToday;
+        /// <summary>Version 39 (<see cref="Economy.DinerDirector"/>).</summary>
+        public Economy.DinerState Diner;
+        /// <summary>Version 39 (<see cref="Sales.RationDirector"/>): the day of the last ration, and a bit for each kind of tip heard on a day.</summary>
+        public int RationDay;
+        public int GossipDay;
+        public int GossipHeard;
         /// <summary>Version 34: the first day each nest has eggs again (<see cref="Economy.NestRules"/>).</summary>
         public List<int> NestReady = new List<int>();
         /// <summary>Version 35: the Evidence Room job (<see cref="Heist.HeistDirector"/>).</summary>

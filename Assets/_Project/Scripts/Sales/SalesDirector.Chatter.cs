@@ -335,6 +335,17 @@ namespace ProteinUnderground.Sales
             SayRpc(body.NetworkObjectId, line);
         }
 
+        /// <summary>Host: this one has something to say, unless they're busy or halfway through a sentence.</summary>
+        internal bool ServerSpeak(ModularNpc speaker, string line)
+        {
+            if (!CanTalk(speaker) || Time.time < SpeaksUntil(speaker))
+                return false;
+            m_Gossips.RemoveAll(g => g.First == speaker || g.Second == speaker);
+            ServerSay(speaker, line);
+            m_QuietUntil[speaker] = Time.time + 10f;
+            return true;
+        }
+
         float SpeaksUntil(ModularNpc npc) => m_SpeaksUntil.TryGetValue(npc, out var until) ? until : 0f;
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]

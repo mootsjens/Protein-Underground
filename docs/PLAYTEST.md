@@ -363,6 +363,26 @@ To test it quickly: F9, then **Open, all jobs ready**, **Have the key** and **Go
 
 **Please tell us** if somebody pops in or out of view, misses a part, or has a shadow without a body, and where you stood and looked. Gates, street corners and roofs are the best places to try.
 
+## New: Dot's Diner and Ration Depot No. 4
+
+Two of the closed blocks on Main Street are open now. Both are on the phone's map.
+
+**Dot's Diner**, across from the garage:
+
+- **Eggs under the counter.** Walk up to Dot with Granny Edda's eggs and press **E**. She keeps up to 6 dozen and sells one about every hour and a half, from 08:00 to 20:00, for around $10 a dozen. That's less than you get on the street, but you don't have to do anything.
+- **The napkin tin.** The money waits in the tin on the counter. Empty it with the second key (**Q**).
+- **Table four.** From day 3 an inspector sometimes has lunch there at 13:00, more often when the district is hot. Dot texts you at 11:00. Get the eggs out before he sits down, or he takes them, everybody's heat goes up and Dot is shut until tomorrow.
+- Neighbours have their lunch in the booths, also when it rains.
+
+**Ration Depot No. 4**, further up the same side:
+
+- **Stand in line and listen.** From 08:00 to 19:00 there are usually neighbours queueing for window one. Stay with them and they start talking. What they say is true: whether an inspector is coming to Dot's, how full Nosy Nigel's notebook is, what everybody will want tomorrow, who buys and who tells. The crew hears up to three of these a day, and everybody gets them as a note on the phone.
+- **The ration.** After 20 seconds in line you can press **E** at window one for the crew's ration, once a day: three of something from the co-op.
+
+To test it quickly: F9, then **Inspector books a table at Dot's** under MAIN STREET. Press it again and he sits down.
+
+**Please tell us:** is $10 a dozen worth the walk? Did you get the eggs out in time? Did you use anything you heard in the queue, or did it take too long to hear it?
+
 ## New: the Sewers, a way past the checkpoint
 
 At **Hustler** Big Ron texts you about a loose grate in the alley behind the lock-up. Under it are tunnels that run below the Burrows, the wall and the rail yard. Nobody in the street can see you down there, and there's no checkpoint.

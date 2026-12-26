@@ -184,6 +184,16 @@ namespace ProteinUnderground.UI
                 GUILayout.EndHorizontal();
             }
 
+            var diner = Economy.DinerDirector.Instance;
+            if (diner != null && diner.IsSpawned && diner.IsServer)
+            {
+                GUILayout.Space(6f);
+                GUILayout.Label("MAIN STREET (host)", m_Title);
+                if (GUILayout.Button(Economy.DinerRules.ExpectsInspector(diner.State, Economy.GameState.Instance.Now)
+                        ? "Dot's inspector sits down now" : "Inspector books a table at Dot's"))
+                    diner.ServerDebugInspector();
+            }
+
             var heist = Heist.HeistDirector.Instance;
             var state = Economy.GameState.Instance;
             var days = Days.DayDirector.Instance;

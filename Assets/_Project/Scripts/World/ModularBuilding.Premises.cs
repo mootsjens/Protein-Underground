@@ -6,11 +6,11 @@ namespace ProteinUnderground.World
 {
     public sealed partial class ModularBuilding
     {
-        public enum Site { None, Workshop, Hall, Depot, Laundrette }
+        public enum Site { None, Workshop, Hall, Depot, Laundrette, Diner, RationDepot }
         public Site premises;
-        /// <summary>A place the crew can buy and furnish (the laundrette is Wanda's, not theirs).</summary>
+        /// <summary>A place the crew can buy and furnish (the laundrette, the diner and the ration depot aren't).</summary>
         public bool IsProperty => premises == Site.Workshop || premises == Site.Hall || premises == Site.Depot;
-        bool IsEntrance(int face, int bay, int count) => premises != Site.None && face == 0 && bay == count/2;
+        bool IsEntrance(int face, int bay, int count) => premises != Site.None && face == EntranceFace && bay == EntranceBay(count);
         float HalfRoom => premises == Site.Workshop ? 3.5f : premises == Site.Hall ? 8.5f : 10.5f;
         float MainDepth => premises == Site.Workshop ? 11 : premises == Site.Hall ? 15 : 20;
         bool HasWing => premises == Site.Hall || premises == Site.Depot;
