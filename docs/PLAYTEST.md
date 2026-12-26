@@ -76,11 +76,21 @@ The story has a last chapter. It starts at **Liberator**, and you can do Ron's t
 
 Then somebody nails a notice to the table: **PROTEIN LIBERATION DAY, TOMORROW AT NOON.** Nothing starts until you do.
 
+![The long table, with the notice on it](images/liberation-table.png)
+
 **At noon** the clock stops. There are no orders, raids, searches or arrests until it's over, and nobody can lose.
 
 - **Flex by the houses** (hold C) and people come out: at least three each time, more if you're muscular. They're the customers and neighbours you know, as big as you made them. They follow whoever is closest to the gate. The loyal ones come last.
 - **Officers block the gate.** With too few people behind you they laugh. With about a third of the town they get nervous, and with most of the town one flex each is enough. You can also hand them food (E). Sergeant Sprout, the police dog, always goes first.
 - **When the last officer joins,** everybody walks onto the Minister's square.
+
+![The town behind you in Maple Square](images/liberation-march.png)
+
+![The officers across the gate](images/liberation-line.png)
+
+![Everybody on the Minister's square](images/liberation-square.png)
+
+Big crowds also draw about five times faster than before, which helps wherever many people are in view.
 
 For now the day ends there, and you can nail up a new notice to march again. The last decree, the statue and what happens to Thyme come in the next updates.
 
