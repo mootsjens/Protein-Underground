@@ -259,12 +259,17 @@ namespace ProteinUnderground.Editor
                     Name = "Hustler", Threshold = 60,
                     Slogan = "PROTEIN BUILDS REBELLION!\n(The Ministry would like you to stop.)",
                     Unlocks = "Dmitri's whey truck at the old rail yard\nWhey orders from gym types\nLookout Lenny and a third packing spot on the board",
+                    Job = RankJobKind.PastePoster, JobGoal = 1, JobText = "Paste a crew poster over a Ministry billboard",
+                    JobNudge = "The street knows your name. The Ministry doesn't yet. Walk up to one of their billboards and paste our poster over it. Ten bucks. Then you're a Hustler.",
+                    JobDoneText = "Your poster's up. My mother wants a copy. Now sell some goods and you're a Hustler.",
                 },
                 new RankDefinition
                 {
                     Name = "Supplier", Threshold = 200,
                     Slogan = "ONE SCOOP TOO MANY IS ONE SCOOP TOO FAR!\n(You have had several.)",
                     Unlocks = "A forged checkpoint permit on the board\nMaple Heights and fountain deliveries via the north gate",
+                    Job = RankJobKind.PayRon, JobGoal = 1, JobText = "Pay Big Ron back",
+                    JobNudge = "People would call you a Supplier already. I'll join in the day my loan's paid back, all of it.",
                 },
                 // 0.1.32: ranks past Supplier, for the story's later chapters.
                 new RankDefinition
@@ -272,18 +277,27 @@ namespace ProteinUnderground.Editor
                     Name = "Distributor", Threshold = 500,
                     Slogan = "PROTEIN IS A GATEWAY NUTRIENT!\n(The gateway is now wide open.)",
                     Unlocks = "A third runner",
+                    Job = RankJobKind.HireRunners, JobGoal = 2, JobText = "Have two people working for you",
+                    JobNudge = "You've got a Distributor's name and you still carry every egg yourself. Get two people on the payroll. Happy customers text you when they want the work.",
+                    JobDoneText = "Two on the payroll. That's a business. Make a bit more noise and they'll call you a Distributor.",
                 },
                 new RankDefinition
                 {
                     Name = "Kingpin", Threshold = 1000,
                     Slogan = "A STRONG CITIZEN IS A SUSPICIOUS CITIZEN!\n(You are extremely suspicious.)",
                     Unlocks = "A fourth runner\nCrown Park estates and Golden Broccoli deliveries east of Maple Square\nMinister Thyme's personal attention",
+                    Job = RankJobKind.CrateHome, JobGoal = 1, JobText = "Bring home a crate from the Evidence Room or the night boat",
+                    JobNudge = "Kingpins don't only sell. Get one crate home: from the Ministry's Evidence Room, or off Captain Brine's boat. Then nobody can argue.",
+                    JobDoneText = "A whole crate! They'll be telling that one for years. Keep selling and they'll call you Kingpin.",
                 },
                 new RankDefinition
                 {
                     Name = "Liberator", Threshold = 2000,
                     Slogan = "THERE IS NO RESISTANCE!\n(Please ignore the resistance.)",
                     Unlocks = "The town is ready to listen",
+                    Job = RankJobKind.LoosenGrip, JobGoal = 30, JobText = "Build resistance until the Ministry's grip is down to half",
+                    JobNudge = "The town's ready, but Thyme's still got it by the neck. Posters, snitch boxes, decrees: hit them all until his grip is down to half. Then you're the Liberator.",
+                    JobDoneText = "Half the town doesn't listen to Thyme any more. That's your doing. Get your name up to match.",
                 },
             };
             s.GuiltTrips = new[]

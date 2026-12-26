@@ -95,7 +95,7 @@ namespace ProteinUnderground.Progress
         NetworkList<DustEntry> m_Dust;
 
         bool m_DmitriTexted;
-        int m_ReputationAtDayStart;
+        int m_ReputationAtDayStart, m_RankAtDayStart;
         float m_NextLookout;
         int m_LookoutLine;
         readonly Dictionary<ulong, float> m_LookoutCooldown = new Dictionary<ulong, float>();
@@ -113,7 +113,7 @@ namespace ProteinUnderground.Progress
 
         public ProgressSettings Settings => m_Settings;
         public int Reputation => m_Reputation.Value;
-        public int Rank => m_Settings != null ? ProgressRules.RankFor(m_Reputation.Value, m_Settings.Ranks) : 0;
+        public int Rank => m_Settings != null ? RankJobRules.RankFor(m_Reputation.Value, m_Jobs.Value, m_Settings.Ranks) : 0;
 
         /// <summary>Ron's Plan: the steps the crew has done (paying Ron back counts once the loan is paid off).</summary>
         public PlanStep Plan => (PlanStep)m_Plan.Value | (m_LoanPaidOff.Value ? PlanStep.PayRon : PlanStep.None)
@@ -211,6 +211,7 @@ namespace ProteinUnderground.Progress
         {
             Instance = this;
             m_Reputation.OnValueChanged += OnIntChanged;
+            m_Jobs.OnValueChanged += OnIntChanged;
             m_LoanOwed.OnValueChanged += OnIntChanged;
             m_LoanDueDay.OnValueChanged += OnIntChanged;
             m_Upgrades.OnValueChanged += OnIntChanged;
@@ -239,6 +240,7 @@ namespace ProteinUnderground.Progress
         public override void OnNetworkDespawn()
         {
             m_Reputation.OnValueChanged -= OnIntChanged;
+            m_Jobs.OnValueChanged -= OnIntChanged;
             m_LoanOwed.OnValueChanged -= OnIntChanged;
             m_LoanDueDay.OnValueChanged -= OnIntChanged;
             m_Upgrades.OnValueChanged -= OnIntChanged;
@@ -465,13 +467,20 @@ namespace ProteinUnderground.Progress
             }
         }
 
-        public void ServerAddReputation(int delta)
+        /// <summary>Host: reputation, and the rank job it was earned with, if any. Both count at once, so Ron never asks for what was just done.</summary>
+        public void ServerAddReputation(int delta, RankJobKind job = RankJobKind.None)
         {
-            if (!IsServer || m_Settings == null || delta == 0)
+            if (!IsServer || m_Settings == null || (delta == 0 && job == RankJobKind.None))
                 return;
             var before = Rank;
             m_Reputation.Value = ProgressRules.AddReputation(m_Reputation.Value, delta);
-            var after = Rank;
+            var jobs = RankJobRules.Finish(m_Jobs.Value, job, m_Settings.Ranks);
+            ServerSetJobs(before, RankJobRules.Collect(jobs, ReadJobProgress(), m_Settings.Ranks));
+        }
+
+        /// <summary>Host: reputation or a finished job may have moved the crew's rank. Opens what a new one opens.</summary>
+        void ServerRankMoved(int before, int after)
+        {
             if (!m_MapleHeights.Value && ProgressRules.OpensMapleHeights(after, false))
             {
                 m_MapleHeights.Value = true;
@@ -498,6 +507,7 @@ namespace ProteinUnderground.Progress
             if (m_Settings.Peptides != null && before < m_Settings.PeptidesRank && after >= m_Settings.PeptidesRank)
                 CrewTextRpc("Dmitri", m_Settings.DmitriPeptidesText);
             ServerCheckDmitri();
+            ServerNudge();
         }
 
         void ServerCheckDmitri()
@@ -520,8 +530,14 @@ namespace ProteinUnderground.Progress
                 ServerAddReputation(ProgressRules.StreetReputation(paid, m_Settings));
         }
 
-        /// <summary>Host: a crate reached home for the first time. Returns what the street thinks of that.</summary>
-        public int ServerOnCrateHome() => m_Settings == null ? 0 : ServerOnCrateHome(m_Settings.CrateHomeReputation);
+        /// <summary>Host: a crate from a heist or the night boat reached home for the first time. Returns what the street thinks of that.</summary>
+        public int ServerOnCrateHome()
+        {
+            if (!IsServer || m_Settings == null)
+                return 0;
+            ServerAddReputation(m_Settings.CrateHomeReputation, RankJobKind.CrateHome);
+            return m_Settings.CrateHomeReputation;
+        }
 
         public int ServerOnCrateHome(int reputation)
         {
@@ -598,10 +614,13 @@ namespace ProteinUnderground.Progress
             }
             summary.ReputationStart = m_ReputationAtDayStart;
             summary.ReputationEnd = m_Reputation.Value;
+            summary.RankStart = m_RankAtDayStart;
+            summary.RankEnd = Rank;
             summary.LoanOwed = m_LoanOwed.Value;
             summary.LoanDueDay = m_LoanDueDay.Value;
             summary.LoanInterest = result.Interest;
             m_ReputationAtDayStart = m_Reputation.Value;
+            m_RankAtDayStart = Rank;
             // Overnight the dust settles (and everyone showers).
             m_Dust.Clear();
         }
@@ -611,6 +630,7 @@ namespace ProteinUnderground.Progress
             if (!IsServer || !IsSpawned || m_Settings == null || Time.time < m_NextLookout)
                 return;
             m_NextLookout = Time.time + k_LookoutTick;
+            ServerCheckJobs();
             ServerAdmireStatue();
             if (!Has(UpgradeEffect.Lookout))
                 return;
@@ -646,6 +666,7 @@ namespace ProteinUnderground.Progress
         public void ServerCapture(SaveData data)
         {
             data.Reputation = m_Reputation.Value;
+            data.RankJobs = m_Jobs.Value;
             data.MapleHeightsUnlocked = m_MapleHeights.Value;
             data.CrownParkUnlocked = m_CrownPark.Value;
             data.HarbourUnlocked = m_Harbour.Value;
@@ -671,11 +692,13 @@ namespace ProteinUnderground.Progress
             var due = data.LoanDueDay;
             ProgressRules.MigrateLoan(data.Version, GameClock.DayNumber(data.Time), m_Settings, ref owed, ref due);
             m_Reputation.Value = Math.Max(0, data.Reputation);
+            ServerLoadJobs(data.Version, data.RankJobs);
             m_CrownPark.Value = ProgressRules.OpensCrownPark(Rank, data.CrownParkUnlocked);
             m_Harbour.Value = ProgressRules.OpensHarbour(Rank, data.HarbourUnlocked);
             m_Ministry.Value = ProgressRules.OpensMinistry(Rank, data.MinistryUnlocked);
             m_MapleHeights.Value = m_CrownPark.Value || m_Ministry.Value || ProgressRules.OpensMapleHeights(Rank, data.MapleHeightsUnlocked);
             m_ReputationAtDayStart = m_Reputation.Value;
+            m_RankAtDayStart = Rank;
             m_LoanOwed.Value = Math.Max(0, owed);
             m_LoanDueDay.Value = due;
             // Saves from before 0.1.18 always had the loan.

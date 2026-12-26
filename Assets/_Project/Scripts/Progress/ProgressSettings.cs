@@ -16,6 +16,16 @@ namespace ProteinUnderground.Progress
         [TextArea] public string Slogan = string.Empty;
         [Tooltip("One line per thing this rank unlocks, for the phone's Rank tab.")]
         [TextArea] public string Unlocks = string.Empty;
+        [Tooltip("What the crew has to do for this rank, besides the reputation.")]
+        public RankJobKind Job;
+        [Tooltip("How many: posters, people or resistance.")]
+        [Min(1)] public int JobGoal = 1;
+        [Tooltip("The job in a few words, for the rank box and the phone.")]
+        public string JobText = string.Empty;
+        [Tooltip("Ron's text when the reputation is there and the job isn't.")]
+        [TextArea] public string JobNudge = string.Empty;
+        [Tooltip("Ron's text when the job is done before the reputation is there. Empty: he says nothing.")]
+        [TextArea] public string JobDoneText = string.Empty;
     }
 
     /// <summary>Tuning for reputation, ranks, Big Ron's loan, upgrades, the lookout and the dusty state.</summary>

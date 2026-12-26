@@ -153,6 +153,15 @@ namespace ProteinUnderground.UI
             var progress = Progress.ProgressDirector.Instance;
             if (progress != null && progress.IsSpawned && progress.IsServer && GUILayout.Button("Rank-up moment (close this menu)"))
                 progress.ServerTestRankUp();
+            if (progress != null && progress.IsSpawned && progress.IsServer)
+            {
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Next rank: reputation"))
+                    progress.ServerDebugNextReputation();
+                if (GUILayout.Button("Next rank: job"))
+                    progress.ServerDebugNextJob();
+                GUILayout.EndHorizontal();
+            }
             var law = Law.HeatDirector.Instance;
             if (law != null && law.IsSpawned && law.IsServer)
             {

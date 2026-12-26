@@ -12,13 +12,15 @@ namespace ProteinUnderground.Progress
         OwnUpgrade,
         LaunchBrand,
         HireRunners,
+        /// <summary>The job for a rank (see <see cref="RankJobRules"/>).</summary>
+        RankJob,
     }
 
     [Serializable]
     public class ChapterGoal
     {
         public ChapterGoalKind Kind;
-        [Tooltip("ReachRank: the rank index. HireRunners: how many runners.")]
+        [Tooltip("ReachRank, RankJob: the rank index. HireRunners: how many runners.")]
         public int Value;
         [Tooltip("OwnUpgrade: the upgrade's Id (garage, blender...).")]
         public string UpgradeId = string.Empty;
@@ -50,6 +52,8 @@ namespace ProteinUnderground.Progress
         public int Runners;
         /// <summary>Whether the crew owns the upgrade with this Id.</summary>
         public Func<string, bool> Owns;
+        /// <summary>The finished rank jobs, a bit per rank.</summary>
+        public int Jobs;
     }
 
     /// <summary>The story's chapters (pure).</summary>
@@ -65,6 +69,7 @@ namespace ProteinUnderground.Progress
                 case ChapterGoalKind.ReachRank: return p.Rank >= goal.Value;
                 case ChapterGoalKind.OwnUpgrade: return p.Owns != null && p.Owns(goal.UpgradeId);
                 case ChapterGoalKind.LaunchBrand: return p.HasBrand;
+                case ChapterGoalKind.RankJob: return (p.Jobs & (1 << goal.Value)) != 0;
                 case ChapterGoalKind.HireRunners: return p.Runners >= goal.Value;
                 default: return false;
             }

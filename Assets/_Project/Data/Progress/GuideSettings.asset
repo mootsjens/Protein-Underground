@@ -85,6 +85,10 @@ MonoBehaviour:
       Value: 0
       UpgradeId: ''
       Text: 'Pay back my $500'
+    - Kind: 5
+      Value: 1
+      UpgradeId: ''
+      Text: 'Paste our poster over a billboard'
     - Kind: 1
       Value: 1
       UpgradeId: ''
@@ -127,6 +131,10 @@ MonoBehaviour:
       Value: 3
       UpgradeId: ''
       Text: 'Become a Distributor'
+    - Kind: 5
+      Value: 4
+      UpgradeId: ''
+      Text: 'Bring home a crate: Evidence Room or night boat'
     - Kind: 1
       Value: 4
       UpgradeId: ''
@@ -138,6 +146,10 @@ MonoBehaviour:
   - Title: 'THE RESISTANCE'
     Intro: 'The town''s listening now. Let''s give them something to hear.'
     Goals:
+    - Kind: 5
+      Value: 5
+      UpgradeId: ''
+      Text: 'Get Thyme''s grip down to half'
     - Kind: 1
       Value: 5
       UpgradeId: ''

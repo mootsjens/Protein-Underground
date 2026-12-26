@@ -308,6 +308,7 @@ namespace ProteinUnderground.UI
                 HasBrand = blend != null && blend.IsSpawned && blend.HasBrand,
                 Runners = runners != null && runners.IsSpawned ? runners.Count : 0,
                 Owns = m_OwnsUpgrade,
+                Jobs = progress != null ? progress.Jobs : 0,
             };
         }
 

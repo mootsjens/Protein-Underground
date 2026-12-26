@@ -104,6 +104,7 @@ namespace ProteinUnderground.Progress
                 Goals = new[]
                 {
                     new ChapterGoal { Kind = ChapterGoalKind.PayRon, Text = "Pay back my $500" },
+                    new ChapterGoal { Kind = ChapterGoalKind.RankJob, Value = 1, Text = "Paste our poster over a billboard" },
                     new ChapterGoal { Kind = ChapterGoalKind.ReachRank, Value = 1, Text = "Become a Hustler" },
                     new ChapterGoal { Kind = ChapterGoalKind.OwnUpgrade, UpgradeId = "garage", Text = "Buy the big garage" },
                 },
@@ -135,6 +136,7 @@ namespace ProteinUnderground.Progress
                 {
                     new ChapterGoal { Kind = ChapterGoalKind.HireRunners, Value = 2, Text = "Have two runners working for you" },
                     new ChapterGoal { Kind = ChapterGoalKind.ReachRank, Value = 3, Text = "Become a Distributor" },
+                    new ChapterGoal { Kind = ChapterGoalKind.RankJob, Value = 4, Text = "Bring home a crate: Evidence Room or night boat" },
                     new ChapterGoal { Kind = ChapterGoalKind.ReachRank, Value = 4, Text = "Become a Kingpin" },
                 },
                 Outro = "Kingpin. Thyme's got your face on his dartboard. That's how you know it's working.",
@@ -148,6 +150,7 @@ namespace ProteinUnderground.Progress
                 Intro = "The town's listening now. Let's give them something to hear.",
                 Goals = new[]
                 {
+                    new ChapterGoal { Kind = ChapterGoalKind.RankJob, Value = 5, Text = "Get Thyme's grip down to half" },
                     new ChapterGoal { Kind = ChapterGoalKind.ReachRank, Value = 5, Text = "Become a Liberator" },
                 },
                 Outro = "Liberator. The whole town knows your name, and half of it can bench Thyme. Get ready, partner.",
