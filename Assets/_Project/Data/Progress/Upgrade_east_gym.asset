@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: east_gym
   DisplayName: Eastside Club conversion
   Description: Sign up 5 buyers with 30+ loyalty at reception for $135 each per day. They train here every day. Includes training equipment.
-  Cost: 1350
+  Cost: 800
   Tier: 1
   RequiredRank: 3
   RequiresLoanPaid: 1

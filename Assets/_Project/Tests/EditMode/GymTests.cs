@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using ProteinUnderground.Days;
 using ProteinUnderground.Gains;
+using ProteinUnderground.Progress;
 using ProteinUnderground.Sales;
 using UnityEngine;
 
@@ -120,11 +121,13 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
-        public void AFullGymPaysForItselfInEightToTenDays()
+        public void AFullGymPaysForItselfInAboutFourDays()
         {
+            var upgrades = UnityEditor.AssetDatabase.LoadAssetAtPath<ProgressSettings>("Assets/_Project/Data/Progress/ProgressSettings.asset").Upgrades;
+            float Cost(string id) => upgrades.Find(u => u.Id == id).Cost;
             int Daily(int club) => MembershipRules.Capacity(club) * MembershipRules.Rate(club);
-            Assert.That((2200f + 650) / Daily(MembershipRules.West), Is.InRange(8f, 10f));
-            Assert.That((4800f + 1350) / Daily(MembershipRules.East), Is.InRange(8f, 10f));
+            Assert.That((Cost("west_hall") + Cost("west_gym")) / Daily(MembershipRules.West), Is.InRange(3.5f, 5f));
+            Assert.That((Cost("east_depot") + Cost("east_gym")) / Daily(MembershipRules.East), Is.InRange(3.5f, 5f));
         }
 
         [Test]

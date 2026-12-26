@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: garage
   DisplayName: The big garage
   Description: Fourteen by fourteen metres of concrete and possibility, right next to the lock-up. Room for everything you'll ever buy.
-  Cost: 900
+  Cost: 500
   Tier: 1
   RequiredRank: 1
   RequiresLoanPaid: 1

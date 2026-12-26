@@ -118,7 +118,7 @@ namespace ProteinUnderground.Editor
                 u.Id = "blender";
                 u.DisplayName = "Blender setup";
                 u.Description = "An industrial blender, a heat lamp and a stack of empty tubs. Turns milk into your own protein powder. Garage only. Very, very loud.";
-                u.Cost = 400;
+                u.Cost = 250;
                 u.Tier = 2;
                 u.RequiredRank = 1;
                 u.RequiresLoanPaid = true;

@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: east_depot
   DisplayName: Eastside Depot
   Description: East end of North Street. A 21 x 20 m depot with space for a premium club.
-  Cost: 4800
+  Cost: 1800
   Tier: 1
   RequiredRank: 3
   RequiresLoanPaid: 1

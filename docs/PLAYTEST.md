@@ -66,6 +66,23 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 **Settings** > **Sound** has volume sliders for Master, Music, Ambience, Effects, Phone + menus and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## New: properties you can afford at your rank
+
+Ranks came much faster than money: a careful player was a Kingpin before the first gym was affordable. The garage, the halls and the gyms are cheaper now.
+
+| What | From | Was | Now |
+|---|---|---|---|
+| The big garage | Hustler | $900 | $500 |
+| Blender setup | Hustler | $400 | $250 |
+| Westside Hall | Supplier | $2,200 | $800 |
+| Westside Gym | Supplier | $650 | $400 |
+| Eastside Depot | Distributor | $4,800 | $1,800 |
+| Eastside Club | Distributor | $1,350 | $800 |
+
+Selling alone should now pay for the garage and blender by Distributor and the first gym by about Kingpin. The second gym should follow before Liberator, with the first one's fees. Membership fees are the same, so a full gym pays for itself in about four days instead of nine. What you already own in an older save stays yours.
+
+**Please tell us:** on which day did you buy each one? Were you ever saving with nothing else to do, or swimming in money?
+
 ## New: a job for every rank
 
 ![The next rank's job, under the bar](images/rank-job-hud.png)
@@ -567,7 +584,7 @@ Members of the Westside Gym and the Eastside Club now actually go there.
 - **Workouts:** each member walks to their gym once a day, some time between 9:00 and 19:00, and does one set on the bench and one with the dumbbells, with the same animations as yours. Stronger members lift more weight. If both stations are taken they warm up and wait for about a minute, then go home and try again later. Members don't set off when they have an order with you coming up, and they leave for one.
 - **Your turn:** you can take any station nobody is lifting on, even if a member is walking towards it. A member in the middle of a set finishes it first.
 - **Growth:** each finished set brings 3 hours of growth from protein they already bought forward. It doesn't add extra muscle, so members still need you to sell to them.
-- **Membership fees:** Westside is now **$105** a day per member and Eastside **$135**. A full gym pays for itself in about 8 to 10 days.
+- **Membership fees:** Westside is now **$105** a day per member and Eastside **$135**. A full gym pays for itself in about four days.
 - **Wellness inspections:** every few days Big Ron warns you that an inspector will reach one of your gyms in one minute. Every noticeably big member inside costs a $60 fine and heat. Protein in plain sight, on you or in open storage, costs $100 and more heat. A clean gym lowers your heat. Press **E** at reception to send everyone home before the inspector looks around.
 - **Testing:** the host can press **F9** (editor and development builds only) for **Members train now** and **Inspect gym now**. You need an open gym with at least one member.
 
@@ -897,7 +914,7 @@ A really good batch (85 or more) makes one extra. The quality sets the price, as
 
 ## New in 0.1.23: make your own protein powder
 
-**Buy it.** Bolt & Brick sells a **blender setup** for **$400**, once the crew owns the big garage. It comes flat-packed like other furniture and only goes up **in the garage**.
+**Buy it.** Bolt & Brick sells a **blender setup** for **$250**, once the crew owns the big garage. It comes flat-packed like other furniture and only goes up **in the garage**.
 
 **Make it.** Bring **4 fresh milk** and press **E** on it. Three steps, all with one button (click, Space or A):
 
@@ -949,7 +966,7 @@ Older saves keep their loan as it was. Saves are version 10.
 
 **You start small.** The crew now begins in **Lock-Up 7**, a cramped corrugated shed on the main street just south of the big garage (look for the orange door frame and the sign). Everything you need for day 1 is inside: Ron's rickety workbench with its shelf, the fridge, the sink, the bed, the crate gym, Big Ron's envelope, the wage tin and the cash drop. It's tight. That's the point.
 
-**The big garage is for sale.** Its roller door is down with a red FOR SALE sign. Press **E** at the sign (or buy it on the phone) for **$900** of crew cash, once Big Ron is paid off and you're a Hustler. The door goes up and the garage counts as home: you can sleep there, it's safe at curfew, and you can carry your furniture over (hold **E** on a piece) or fill it with new things.
+**The big garage is for sale.** Its roller door is down with a red FOR SALE sign. Press **E** at the sign (or buy it on the phone) for **$500** of crew cash, once Big Ron is paid off and you're a Hustler. The door goes up and the garage counts as home: you can sleep there, it's safe at curfew, and you can carry your furniture over (hold **E** on a piece) or fill it with new things.
 
 **No more upgrade board.** The phone has a new **SHOP** tab: the **Bolt & Brick Hardware** catalogue, paid from crew cash. Gear works at once (fridge seal kit, hiking rucksacks, Lookout Lenny, the forged permit). **Furniture comes flat-packed**: it's left in a cardboard box outside the lock-up door. Press **E** on the box and you carry the piece, like moving furniture: put it up anywhere at home where it fits. The first one is the **folding packing table** (the old third packing spot), with its own packing spot C.
 
