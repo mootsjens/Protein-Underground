@@ -134,7 +134,7 @@ namespace ProteinUnderground.Sales
             {
                 if (m_Agent.pathPending || m_Agent.hasPath && m_Agent.remainingDistance > .4f) return true;
                 m_Visiting = false;
-                if ((transform.position-m_Approach).sqrMagnitude < .36f && !ModularNpc.Raining)
+                if ((transform.position-m_Approach).sqrMagnitude < .36f && (!ModularNpc.Raining || Seating.All[m_Seat].Indoors))
                 {
                     m_Agent.ResetPath();
                     m_Break.Value = Bench - m_Seat;
@@ -143,7 +143,7 @@ namespace ProteinUnderground.Sales
                     return true;
                 }
             }
-            if (OnBench && ModularNpc.Raining) EndBreak();
+            if (OnBench && ModularNpc.Raining && !Seat.Indoors) EndBreak();
             if (m_Break.Value >= 0)
             {
                 var friend = Partner;

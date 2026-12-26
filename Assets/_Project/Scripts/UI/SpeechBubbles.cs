@@ -211,13 +211,20 @@ namespace ProteinUnderground.UI
             bubble.Root.style.scale = new Scale(new Vector3(size, size, 1f));
         }
 
+        /// <summary>The clerk of the ration depot is always behind something solid, but there is a hole in it.</summary>
+        static bool AtTheWindow(Vector3 eye, Transform speaker)
+        {
+            var depot = ModularBuilding.Find(ModularBuilding.Site.RationDepot);
+            return depot && speaker.IsChildOf(depot.transform) && depot.InDepot(eye);
+        }
+
         // People don't block the view of a bubble, walls do.
         static bool Clear(Vector3 eye, Vector3 head, Transform speaker)
         {
             if (!Physics.Linecast(eye, head, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(speaker))
                 return true;
             var me = FirstPersonController.Local;
-            return me && hit.transform.IsChildOf(me.transform) || hit.transform.GetComponentInParent<ModularNpc>();
+            return me && hit.transform.IsChildOf(me.transform) || hit.transform.GetComponentInParent<ModularNpc>() || AtTheWindow(eye, speaker);
         }
     }
 }

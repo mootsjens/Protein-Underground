@@ -521,12 +521,14 @@ namespace ProteinUnderground.Progress
         }
 
         /// <summary>Host: a crate reached home for the first time. Returns what the street thinks of that.</summary>
-        public int ServerOnCrateHome()
+        public int ServerOnCrateHome() => m_Settings == null ? 0 : ServerOnCrateHome(m_Settings.CrateHomeReputation);
+
+        public int ServerOnCrateHome(int reputation)
         {
             if (!IsServer || m_Settings == null)
                 return 0;
-            ServerAddReputation(m_Settings.CrateHomeReputation);
-            return m_Settings.CrateHomeReputation;
+            ServerAddReputation(reputation);
+            return reputation;
         }
 
         void OnServerArrested(ulong clientId)

@@ -98,6 +98,9 @@ namespace ProteinUnderground.Editor
                 case "Customer_contessa": Style(14,Skin.Chestnut,Hair.Updo,Silver,Eyes.Suspicious,Outfit.FurCoat,0xB23A3A,glasses:Glasses.CatEye,height:.92f); Finery(0x2B2B33,0xF2C14E,Neck.Pearls,Shoes.Pumps,cane:true); break;
                 // Wanda Washburn of Suds & Duds: rollers, cat-eye glasses and a cardigan that has seen things.
                 case "LaundretteWanda": Style(26,Skin.Peach,Hair.Bob,0xC0457A,Eyes.Suspicious,Outfit.Cardigan,0x7FC8C0,glasses:Glasses.CatEye,height:.95f); Finery(0x4A4F6B,0xF2B632,Neck.Pearls,Shoes.Loafers); break;
+                // Dot, forty years of coffee and no questions. Clerk Turnip, eleven years behind the only open window.
+                case "DinerDot": Style(38,Skin.Peach,Hair.Updo,0xE9A23B,Eyes.RaisedBrow,Outfit.Cardigan,0xF29CA3,glasses:Glasses.CatEye,height:.97f); Finery(0x3F8F8C,0xF6F3EA,Neck.Pearls,Shoes.Loafers); break;
+                case "RationClerk": Style(3,Skin.Tan,Hair.SlickBack,Silver,Eyes.Suspicious,Outfit.Waistcoat,0x5E6B52,Beard.Moustache,glasses:Glasses.RoundGlasses,height:1.02f); Finery(0x3B3F38,0x8E2A2A,Neck.BowTie,Shoes.Polished); break;
                 case "Citizen_0": Style(22,Skin.Peach,Hair.Bald,Silver,Eyes.Suspicious,Outfit.Stripes,0x8CBF73,Beard.Moustache,glasses:Glasses.RoundGlasses); break;
                 case "Citizen_1": Style(82,Skin.Espresso,Hair.Curls,Black,Eyes.Bright,Outfit.Tank,0xEF714D,Beard.FullBeard); break;
                 case "Citizen_2": Style(17,Skin.Tan,Hair.Curls,Silver,Eyes.RaisedBrow,Outfit.Tee,0xCC99D9,glasses:Glasses.RoundGlasses,height:.94f); break;

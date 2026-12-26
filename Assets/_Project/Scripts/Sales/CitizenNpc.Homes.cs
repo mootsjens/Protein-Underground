@@ -111,7 +111,8 @@ namespace ProteinUnderground.Sales
             ShowBody(true);
             m_Trip = Trip.None;
             m_Answering = false;
-            s_Queue.Remove(this);
+            foreach (var line in s_Lines)
+                line.Remove(this);
             base.OnNetworkDespawn();
         }
 

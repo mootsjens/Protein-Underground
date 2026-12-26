@@ -246,6 +246,12 @@ namespace ProteinUnderground.Sales
         void Idle(Vector3 home)
         {
             m_Agent.speed = k_IdleSpeed;
+            if (Heist.HeistDirector.ShutsOut(transform.position, out var street))
+            {
+                m_Agent.speed = k_WalkSpeed;
+                SetDestination(street);
+                return;
+            }
             var away = FlatDistance(transform.position, home);
             if (away > k_IdleRadius * 2f)
             {
@@ -269,7 +275,8 @@ namespace ProteinUnderground.Sales
             }
             m_NextIdleMove = Time.time + Random.Range(3f, 8f);
             var target = home + new Vector3(Random.Range(-k_IdleRadius, k_IdleRadius), 0f, Random.Range(-k_IdleRadius, k_IdleRadius));
-            SetDestination(target);
+            if (!Heist.HeistDirector.ShutsOut(target, out _))
+                SetDestination(target);
         }
 
         void SetDestination(Vector3 target)

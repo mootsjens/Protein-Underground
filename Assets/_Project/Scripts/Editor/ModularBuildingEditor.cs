@@ -59,7 +59,7 @@ namespace ProteinUnderground.Editor
             b.depth=size.z;
             b.height=size.y;
             b.variation=index*5;
-            b.premises = index switch { 1 => Building.Site.Workshop, 2 => Building.Site.Laundrette, 4 => Building.Site.Hall, 6 => Building.Site.Depot, _ => Building.Site.None };
+            b.premises = index switch { 1 => Building.Site.Workshop, 2 => Building.Site.Laundrette, 4 => Building.Site.Hall, 5 => Building.Site.Diner, 7 => Building.Site.RationDepot, 6 => Building.Site.Depot, _ => Building.Site.None };
             void Design(Street streets, Frontage use, Paint paint, Paint second, Trim trim, Finish finish,
                 Skyline roof, Glazing windows, Rooftop top)
             {
