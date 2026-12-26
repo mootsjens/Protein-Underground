@@ -139,6 +139,14 @@ namespace ProteinUnderground.World
             bool below = Application.isPlaying && Sewers.LocalBelow;
             RenderSettings.reflectionIntensity = below ? .06f : m_Reflections;
             if (below) Underground();
+            if (!playing && !m_Preview) FromAbove();
+        }
+
+        /// <summary>The start screen sees all of the town at once: only a little haze, and no daylight shining in the sea at night.</summary>
+        void FromAbove()
+        {
+            RenderSettings.fogDensity = .0009f;
+            RenderSettings.reflectionIntensity = m_Reflections * Mathf.Lerp(.32f,1,DaylightLevel);
         }
 
         /// <summary>No sun and no sky in the sewers: only lamps, torches and what falls through the grates.</summary>

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace ProteinUnderground.Audio
 {
@@ -39,58 +41,52 @@ namespace ProteinUnderground.Audio
         {
             float[] pad = Buffer(TitleSeconds), wide = Buffer(TitleSeconds), left = Buffer(TitleSeconds), right = Buffer(TitleSeconds), middle = Buffer(TitleSeconds);
             var rng = new Random(76);
-            for (var bar = 0; bar < k_TitleBars; bar++)
+            // The same few notes come back in every bar, so each is made only once.
+            var harp = new Dictionary<int, float[]>();
+            Parallel.Invoke(() => Strings(pad, 0.9978f), () => Strings(wide, 1.0022f), () =>
             {
-                var chord = s_TitleChords[bar];
-                var t0 = bar * 4 * k_SlowBeat;
-                for (var n = 1; n < chord.Length; n++)
+                for (var bar = 0; bar < k_TitleBars; bar++)
                 {
-                    AddString(pad, t0, 4.6f * k_SlowBeat, Note(chord[n]) * 0.9978f, 0.05f);
-                    AddString(wide, t0, 4.6f * k_SlowBeat, Note(chord[n]) * 1.0022f, 0.05f);
+                    var chord = s_TitleChords[bar];
+                    var t0 = bar * 4 * k_SlowBeat;
+                    // A harp rolls up the chord and back down, passed from one ear to the other.
+                    int[] roll = { 1, 2, 3, 4, 5, 4, 3, 2 };
+                    for (var k = 0; k < roll.Length; k++)
+                    {
+                        var note = roll[k] == 5 ? chord[2] + 12 : chord[roll[k]];
+                        var at = t0 + k * 0.5f * k_SlowBeat;
+                        Mix(k % 2 == 0 ? left : right, at, Harp(harp, note), 0.13f);
+                        Mix(k % 2 == 0 ? right : left, at, Harp(harp, note), 0.06f);
+                    }
+
+                    // The bass and a soft brush come in with the melody.
+                    Mix(middle, t0, Harp(harp, chord[0]), 0.3f);
+                    if (bar < 4)
+                        continue;
+                    Mix(middle, t0 + 2 * k_SlowBeat, Harp(harp, chord[0] + (chord[0] < -24 ? 12 : 7)), 0.2f);
+                    if (bar < 8)
+                        continue;
+                    for (var b = 0; b < 4; b++)
+                        AddHat(b % 2 == 0 ? left : right, t0 + b * k_SlowBeat, b % 2 == 1 ? 0.045f : 0.02f, rng);
                 }
 
-                // A harp rolls up the chord and back down, passed from one ear to the other.
-                int[] roll = { 1, 2, 3, 4, 5, 4, 3, 2 };
-                for (var k = 0; k < roll.Length; k++)
+                for (var k = 0; k < s_TitleTune.GetLength(0); k++)
                 {
-                    var note = roll[k] == 5 ? chord[2] + 12 : chord[roll[k]];
-                    var at = t0 + k * 0.5f * k_SlowBeat;
-                    AddHarp(k % 2 == 0 ? left : right, at, note, 0.13f);
-                    AddHarp(k % 2 == 0 ? right : left, at, note, 0.06f);
+                    float at = s_TitleTune[k, 0] * k_SlowBeat, length = s_TitleTune[k, 2] * k_SlowBeat;
+                    var note = (int)s_TitleTune[k, 1];
+                    AddWhistle(middle, at, length, Note(note), 0.15f);
+                    // From the second verse on, a music box plays along an octave up.
+                    if (s_TitleTune[k, 0] >= 32)
+                        AddBell(right, at, Math.Min(1.4f, length + 0.4f), Note(note + 12), 0.035f);
                 }
+            });
 
-                // The bass and a soft brush come in with the melody.
-                AddHarp(middle, t0, chord[0], 0.3f);
-                if (bar < 4)
-                    continue;
-                AddHarp(middle, t0 + 2 * k_SlowBeat, chord[0] + (chord[0] < -24 ? 12 : 7), 0.2f);
-                if (bar < 8)
-                    continue;
-                for (var b = 0; b < 4; b++)
-                    AddHat(b % 2 == 0 ? left : right, t0 + b * k_SlowBeat, b % 2 == 1 ? 0.045f : 0.02f, rng);
-            }
-
-            for (var k = 0; k < s_TitleTune.GetLength(0); k++)
-            {
-                float at = s_TitleTune[k, 0] * k_SlowBeat, length = s_TitleTune[k, 2] * k_SlowBeat;
-                var note = (int)s_TitleTune[k, 1];
-                AddWhistle(middle, at, length, Note(note), 0.15f);
-                // From the second verse on, a music box plays along an octave up.
-                if (s_TitleTune[k, 0] >= 32)
-                    AddBell(right, at, Math.Min(1.4f, length + 0.4f), Note(note + 12), 0.035f);
-            }
-
-            Soften(pad, 1500f);
-            Soften(pad, 2200f);
-            Soften(wide, 1500f);
-            Soften(wide, 2200f);
             for (var i = 0; i < left.Length; i++)
             {
                 left[i] += middle[i] + pad[i];
                 right[i] += middle[i] + wide[i];
             }
-            left = Hall(left, 0);
-            right = Hall(right, 23);
+            Parallel.Invoke(() => left = Hall(left, 0), () => right = Hall(right, 23));
 
             var s = new float[left.Length * 2];
             for (var i = 0; i < left.Length; i++)
@@ -116,28 +112,57 @@ namespace ProteinUnderground.Audio
                 s[i] = y += alpha * (s[i] - y);
         }
 
-        // A slow bowed note: swells in and fades under the next chord.
-        static void AddString(float[] s, float start, float length, float hz, float amp)
+        static void Mix(float[] s, float start, float[] note, float amp)
         {
             var first = Index(start);
-            for (int i = 0, end = Index(length); i < end; i++)
+            for (var i = 0; i < note.Length; i++)
+                AddWrapped(s, first + i, amp * note[i]);
+        }
+
+        // The strings under everything, for one ear: each ear hears them a little out of tune with the other.
+        static void Strings(float[] s, float detune)
+        {
+            var made = new Dictionary<int, float[]>();
+            for (var bar = 0; bar < k_TitleBars; bar++)
+            {
+                var chord = s_TitleChords[bar];
+                for (var n = 1; n < chord.Length; n++)
+                {
+                    if (!made.TryGetValue(chord[n], out var note))
+                        made[chord[n]] = note = Bowed(4.6f * k_SlowBeat, Note(chord[n]) * detune);
+                    Mix(s, bar * 4 * k_SlowBeat, note, 0.05f);
+                }
+            }
+            Soften(s, 1500f);
+            Soften(s, 2200f);
+        }
+
+        // A slow bowed note: swells in and fades under the next chord.
+        static float[] Bowed(float length, float hz)
+        {
+            var s = new float[Index(length)];
+            for (var i = 0; i < s.Length; i++)
             {
                 var t = i / (float)SampleRate;
                 var swell = SmoothStep(t / 0.7f) * SmoothStep((length - t) / 0.9f);
-                AddWrapped(s, first + i, amp * swell * Saw(hz * t + 0.012f * Sine(4.6f * t)));
+                s[i] = swell * Saw(hz * t + 0.012f * Sine(4.6f * t));
             }
+            return s;
         }
 
-        static void AddHarp(float[] s, float start, int semitones, float amp)
+        static float[] Harp(Dictionary<int, float[]> made, int semitones)
         {
+            if (made.TryGetValue(semitones, out var s))
+                return s;
             var hz = Note(semitones);
-            var first = Index(start);
-            for (int i = 0, end = Index(1.9f); i < end; i++)
+            made[semitones] = s = new float[Index(1.9f)];
+            for (var i = 0; i < s.Length; i++)
             {
                 var t = i / (float)SampleRate;
                 var v = Sine(hz * t) + (0.45f * Sine(2f * hz * t) + 0.18f * Sine(3f * hz * t)) * (float)Math.Exp(-t * 6f);
-                AddWrapped(s, first + i, amp * Env(t, 1.9f, 0.004f, 0.3f) * (float)Math.Exp(-t * 2.4f) * v);
+                s[i] = Env(t, 1.9f, 0.004f, 0.3f) * (float)Math.Exp(-t * 2.4f) * v;
             }
+            return s;
         }
 
         // Somebody whistling on the way home: nearly a pure tone, with breath in the start and a slow wobble.
@@ -165,29 +190,34 @@ namespace ProteinUnderground.Audio
             {
                 var line = new float[comb + spread];
                 var dull = 0f;
-                for (var i = 0; i < dry.Length * 2; i++)
-                {
-                    var at = i % line.Length;
-                    var echo = line[at];
-                    dull = echo * 0.65f + dull * 0.35f;
-                    line[at] = dry[i % dry.Length] + dull * 0.84f;
-                    if (i >= dry.Length)
-                        wet[i - dry.Length] += echo * 0.25f;
-                }
+                var at = 0;
+                for (var round = 0; round < 2; round++)
+                    for (var i = 0; i < dry.Length; i++)
+                    {
+                        var echo = line[at];
+                        dull = echo * 0.65f + dull * 0.35f;
+                        line[at] = dry[i] + dull * 0.84f;
+                        if (++at == line.Length)
+                            at = 0;
+                        if (round == 1)
+                            wet[i] += echo * 0.25f;
+                    }
             }
             foreach (var size in smooth)
             {
                 var line = new float[size + spread];
                 var smoothed = new float[wet.Length];
-                for (var i = 0; i < wet.Length * 2; i++)
-                {
-                    var at = i % line.Length;
-                    var echo = line[at];
-                    var v = wet[i % wet.Length];
-                    line[at] = v + echo * 0.5f;
-                    if (i >= wet.Length)
-                        smoothed[i - wet.Length] = echo - v * 0.5f;
-                }
+                var at = 0;
+                for (var round = 0; round < 2; round++)
+                    for (var i = 0; i < wet.Length; i++)
+                    {
+                        float echo = line[at], v = wet[i];
+                        line[at] = v + echo * 0.5f;
+                        if (++at == line.Length)
+                            at = 0;
+                        if (round == 1)
+                            smoothed[i] = echo - v * 0.5f;
+                    }
                 wet = smoothed;
             }
             for (var i = 0; i < wet.Length; i++)

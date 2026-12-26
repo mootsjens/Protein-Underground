@@ -337,6 +337,9 @@ namespace ProteinUnderground.UI
         /// <summary>"Join a friend" opens the line for the code; pressing it again puts it away.</summary>
         void ToggleJoin()
         {
+            // Typing or on the gamepad: go back to the line above instead of losing your place.
+            if (m_JoinOpen && m_JoinRow.focusController?.focusedElement is VisualElement at && m_JoinRow.Contains(at))
+                m_JoinOpenButton.Focus();
             m_JoinOpen = !m_JoinOpen;
             Refresh();
             if (m_JoinOpen)
@@ -356,7 +359,7 @@ namespace ProteinUnderground.UI
         {
             var shade = new Texture2D(128, 1, TextureFormat.RGBA32, false) { name = "Start screen shade", wrapMode = TextureWrapMode.Clamp };
             for (var x = 0; x < shade.width; x++)
-                shade.SetPixel(x, 0, new Color(0.03f, 0.05f, 0.03f, 0.72f * Mathf.SmoothStep(1f, 0f, x / (shade.width - 1f))));
+                shade.SetPixel(x, 0, new Color(0.05f, 0.06f, 0.13f, 0.68f * Mathf.SmoothStep(1f, 0f, x / (shade.width - 1f))));
             shade.Apply(false, true);
             return shade;
         }

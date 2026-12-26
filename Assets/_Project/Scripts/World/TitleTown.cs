@@ -11,17 +11,19 @@ namespace ProteinUnderground.World
     /// </summary>
     public sealed class TitleTown : MonoBehaviour
     {
-        const int k_Strollers = 18, k_Gulls = 9;
+        const int k_Strollers = 12, k_Gulls = 9;
         const float k_WalkSpeed = 1.35f, k_WanderHalf = 55f;
 
         // One slow swing of the camera: where it hangs, how far it drifts, and what it keeps looking at.
-        static readonly Vector3 s_Eye = new(-14f, 44f, -98f), s_Drift = new(17f, 3f, 5f), s_LookAt = new(-24f, 0f, 14f);
-        const float k_SwingSeconds = 110f;
+        // From above the south gate, down Main Street to the Ministry, the harbour and the sea.
+        static readonly Vector3 s_Eye = new(4f, 36f, -97f), s_Drift = new(8f, 2.5f, 4f), s_LookAt = new(-14f, 4f, 20f);
+        static readonly Vector3 s_MainStreet = new(-4f, 0f, 0f);
+        const float k_SwingSeconds = 110f, k_FieldOfView = 58f, k_Horizon = 2500f;
 
-        // Real seconds and the hour of the day it is by then. Sunset takes its time; the small hours don't.
+        // Real seconds and the hour of the day it is by then. Sunset and the evening take their time; the small hours don't.
         static readonly Vector2[] s_Day =
         {
-            new(0f, 18.1f), new(130f, 20.6f), new(240f, 29.4f), new(330f, 32.5f), new(450f, 42.1f),
+            new(0f, 18.7f), new(60f, 19.4f), new(120f, 20.6f), new(190f, 22.6f), new(250f, 29.6f), new(340f, 32.5f), new(450f, 42.7f),
         };
 
         sealed class Stroller
@@ -46,7 +48,7 @@ namespace ProteinUnderground.World
         Camera m_Camera;
         DayNightLighting m_Sky;
         GameObject m_Scenery;
-        float m_Seconds;
+        float m_Seconds, m_FieldOfView, m_FarClip;
         bool m_Showing;
 
         /// <summary>The hour of the day after this many seconds on the start screen, from 0 to 24. It loops.</summary>
@@ -86,14 +88,22 @@ namespace ProteinUnderground.World
             m_Seconds = 0f;
             m_Sky = FindAnyObjectByType<DayNightLighting>();
             m_Camera = Camera.main;
+            if (m_Camera)
+            {
+                (m_FieldOfView, m_FarClip) = (m_Camera.fieldOfView, m_Camera.farClipPlane);
+                (m_Camera.fieldOfView, m_Camera.farClipPlane) = (k_FieldOfView, k_Horizon);
+            }
             m_Scenery = new GameObject("Start screen scenery") { hideFlags = HideFlags.DontSave };
             AddStrollers();
             AddGulls();
+            AddOpenSea();
             Update();
         }
 
         void Clear()
         {
+            if (m_Camera)
+                (m_Camera.fieldOfView, m_Camera.farClipPlane) = (m_FieldOfView, m_FarClip);
             m_Strollers.Clear();
             m_Gulls.Clear();
             if (m_Scenery)
@@ -124,6 +134,29 @@ namespace ProteinUnderground.World
                 Fly(gull);
         }
 
+        // ================================================================ sea
+
+        /// <summary>The harbour's sea is big enough for somebody on the quay. From up here you'd see where it stops.</summary>
+        void AddOpenSea()
+        {
+            const int water = 0x2c6d86;
+            const float level = -1.6f, far = 3000f;
+            var mesh = new FarmMesh(m_Scenery.transform, m_Paint);
+            void Sheet(float west, float south, float east, float north) =>
+                mesh.Panel(new(west, level, north), new(east, level, north), new(east, level, south), new(west, level, south), water);
+            // Around the harbour's own sea, a little lower, so the two never flicker through each other.
+            Sheet(-far, 610f, far, far);
+            Sheet(-far, 150f, -250f, 610f);
+            Sheet(410f, 150f, far, 610f);
+            Sheet(-far, -far, far, 150f);
+            var sea = mesh.Batch("Open sea").GetComponent<MeshRenderer>();
+            var shine = new MaterialPropertyBlock();
+            shine.SetFloat("_Smoothness", 0.82f); // like the harbour's
+            sea.SetPropertyBlock(shine);
+            sea.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mesh.Finish();
+        }
+
         // ================================================================ people
 
         /// <summary>The real citizens stand still until a game starts, so these are lookalikes in other clothes.</summary>
@@ -135,9 +168,10 @@ namespace ProteinUnderground.World
                     models.Add(model);
             if (models.Count == 0)
                 return;
+            var way = new NavMeshPath();
             for (var i = 0; i < k_Strollers; i++)
             {
-                if (!SomewhereToGo(out var start))
+                if (!SomewhereToGo(way, out var start))
                     continue;
                 var like = models[i % models.Count];
                 var go = new GameObject("Stroller") { hideFlags = HideFlags.DontSave };
@@ -156,12 +190,21 @@ namespace ProteinUnderground.World
             }
         }
 
-        static bool SomewhereToGo(out Vector3 point)
+        /// <summary>A place you can walk to from Main Street. There is floor inside the solid houses too, but no way out.</summary>
+        static bool SomewhereToGo(NavMeshPath way, out Vector3 point)
         {
-            for (var tries = 0; tries < 8; tries++)
+            if (!NavMesh.SamplePosition(s_MainStreet, out var street, 3f, NavMesh.AllAreas))
             {
-                var guess = new Vector3(Random.Range(-k_WanderHalf, k_WanderHalf), 0f, Random.Range(-k_WanderHalf, k_WanderHalf));
-                if (NavMesh.SamplePosition(guess, out var hit, 3f, NavMesh.AllAreas) && hit.position.y < 1f)
+                point = default;
+                return false;
+            }
+            for (var tries = 0; tries < 12; tries++)
+            {
+                // Most of them are out on Main Street, where the camera looks.
+                var west = Random.value < 0.75f ? new Vector2(-13f, 5f) : new Vector2(-k_WanderHalf, k_WanderHalf);
+                var guess = new Vector3(Random.Range(west.x, west.y), 0f, Random.Range(-k_WanderHalf, k_WanderHalf));
+                if (NavMesh.SamplePosition(guess, out var hit, 3f, NavMesh.AllAreas) && hit.position.y < 1f
+                    && NavMesh.CalculatePath(street.position, hit.position, NavMesh.AllAreas, way) && way.status == NavMeshPathStatus.PathComplete)
                 {
                     point = hit.position;
                     return true;
@@ -179,7 +222,7 @@ namespace ProteinUnderground.World
                     return;
                 who.Wait = Random.Range(1f, 5f);
                 who.Next = 1;
-                who.Corners = SomewhereToGo(out var goal) && NavMesh.CalculatePath(who.Body.position, goal, NavMesh.AllAreas, who.Path)
+                who.Corners = SomewhereToGo(who.Path, out var goal) && NavMesh.CalculatePath(who.Body.position, goal, NavMesh.AllAreas, who.Path)
                     ? who.Path.corners : System.Array.Empty<Vector3>();
                 return;
             }

@@ -1081,6 +1081,21 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 
 **Please test:** change a few keys halfway through a game and play on. Does every hint show the right key? If you use a gamepad, can you reach everything? LB and RB turn the pages. In co-op, have a friend quit to the desktop and join again at once. Do they get their backpack and their spot back? Give everybody a different name.
 
+## New: a start screen
+
+![The start screen at sunset](images/title-sunset.png)
+
+- **The town itself** is now the start screen. You look down Main Street from above the south gate, with the Ministry, the harbour and the sea behind it. The camera drifts slowly, people stroll about and gulls circle.
+- **It opens at sunset.** Then the lamps and windows come on, night falls and a new day starts. A whole day takes seven and a half minutes.
+- **The menu is written straight on the picture,** without a box. **Join a friend** opens a line for the code: type it and press **Enter**, or press **Esc** to close it again.
+- **A tune of its own** plays on the start screen and fades out when your game starts. It follows the **Music** slider.
+
+![The start screen at night](images/title-night.png)
+![The start screen in the morning](images/title-morning.png)
+![Joining a friend from the start screen](images/title-join.png)
+
+**Please tell us:** can you read everything at every time of day? Did you stay to look at the town for a while? Is the tune still nice after a few minutes?
+
 ## Questions for playtesters
 
 Answer as many as you like. Short answers are fine.
