@@ -19,18 +19,24 @@ namespace ProteinUnderground.Gains
         Busy,
         Ate,
         NothingToEat,
-        BecameToned,
-        LostGains,
+        /// <summary>Reached a bigger stage; the value is the <see cref="MuscleStage"/>.</summary>
+        StageUp,
+        /// <summary>Dropped to a smaller stage; the value is the <see cref="MuscleStage"/>.</summary>
+        StageDown,
         StationOccupied,
         YardFinished,
         TooHeavy,
         /// <summary>A dose took them past the normal maximum (steroids).</summary>
         BecameJuiced,
+        /// <summary>Enough protein for today: nothing was eaten.</summary>
+        Full,
+        /// <summary>Woke up; the value is the <see cref="NightVerdict"/> and the gain is what the night added.</summary>
+        Grew,
     }
 
     /// <summary>
     /// One player's muscle, on the player prefab. The host writes the value and the stage; the owner rides along
-    /// (no moving while training, faster sprint when Toned) and every peer displays the same physique.
+    /// (no moving while training, faster sprint from Wiry) and every peer displays the same physique.
     /// </summary>
     public partial class PlayerMuscle : NetworkBehaviour
     {
@@ -40,6 +46,9 @@ namespace ProteinUnderground.Gains
 
         readonly NetworkVariable<float> m_Muscle = new NetworkVariable<float>();
         readonly NetworkVariable<MuscleStage> m_Stage = new NetworkVariable<MuscleStage>();
+        // Today's training and protein. The night turns the smaller of the two into muscle, and both start again.
+        readonly NetworkVariable<float> m_Trained = new NetworkVariable<float>();
+        readonly NetworkVariable<float> m_Protein = new NetworkVariable<float>();
         readonly NetworkVariable<Exercise> m_Exercise = new NetworkVariable<Exercise>();
         readonly NetworkVariable<double> m_TrainingUntil = new NetworkVariable<double>();
         readonly NetworkVariable<float> m_LastPress = new NetworkVariable<float>(-1f);
@@ -68,6 +77,10 @@ namespace ProteinUnderground.Gains
 
         public float Muscle => m_Muscle.Value;
         public MuscleStage Stage => m_Stage.Value;
+        public float Trained => m_Trained.Value;
+        public float Protein => m_Protein.Value;
+        /// <summary>Food does nothing more for them today, and little ever: F takes a dose first.</summary>
+        internal bool WantsDose => Stage == MuscleStage.Unit && Settings && MuscleRules.IsComplete(Protein, Muscle, Settings);
         public Exercise CurrentExercise => m_Exercise.Value;
         public bool IsTraining => CurrentExercise != Exercise.Rest;
         public bool InYardSet => CurrentExercise is Exercise.BenchPress or Exercise.DumbbellCurl;
@@ -98,7 +111,7 @@ namespace ProteinUnderground.Gains
         internal bool CleanRep(int rep) => Mathf.FloorToInt(LastPress) == rep &&
             YardGym.OnTarget(LastPress, TargetFor(rep), WindowFor(rep));
 
-        /// <summary>The value is a product index for Ate or a successful rep count for YardFinished.</summary>
+        /// <summary>The value is a product index for Ate, a clean rep count for YardFinished, a stage or a night's verdict.</summary>
         public static event Action<MuscleAnswer, int, float> Answered;
 
         /// <summary>
@@ -252,9 +265,7 @@ namespace ProteinUnderground.Gains
             m_LastPress.Value = press;
             if (!CleanRep(Mathf.FloorToInt(press))) return;
             m_Hits.Value++;
-            float before = Muscle;
-            ServerAdd(YardGym.GainPerRep(Settings.GainPerSet, LoadIndex));
-            m_SetGain += Muscle - before;
+            ServerTrained(YardGym.GainPerRep(Settings.GainPerSet, LoadIndex));
         }
 
         void OnEatPerformed(InputAction.CallbackContext context)
@@ -277,7 +288,7 @@ namespace ProteinUnderground.Gains
         void SendTrainingAnswer(MuscleAnswer answer)
         {
             bool yard = answer == MuscleAnswer.YardFinished;
-            AnswerRpc(answer, yard ? Hits : -1, yard ? m_SetGain : 0, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+            AnswerRpc(answer, yard ? Hits : -1, yard || answer == MuscleAnswer.TrainingDone ? m_SetGain : 0, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
         }
 
         [Rpc(SendTo.Server)]
@@ -346,15 +357,21 @@ namespace ProteinUnderground.Gains
                 return MuscleAnswer.NothingToEat;
             var slots = backpack.Snapshot();
             var index = MuscleRules.PickConsumable(slots, state.Now, state.Catalog != null ? state.Catalog.ContrabandMask() : null,
-                state.Catalog != null ? state.Catalog.BreaksCapMask() : null, Muscle >= s.MaxMuscle);
+                state.Catalog != null ? state.Catalog.BreaksCapMask() : null, WantsDose);
             var eaten = index >= 0 ? slots[index] : ItemStack.Empty;
+            var next = eaten.IsEmpty || state.Catalog == null ? null : state.Catalog.Get(eaten.ProductIndex);
+            if (next != null && !next.BreaksMuscleCap && MuscleRules.IsComplete(Protein, Muscle, s))
+                return MuscleAnswer.Full; // don't waste good contraband
             productIndex = MuscleRules.TakeOne(slots, index);
             if (productIndex < 0)
                 return MuscleAnswer.NothingToEat;
             backpack.ServerApply(slots);
             var product = state.Catalog.Get(productIndex);
             var juicedBefore = MuscleRules.IsJuiced(Muscle, s);
-            ServerAdd(MuscleRules.ConsumeGain(product, s), product != null && product.BreaksMuscleCap);
+            if (product != null && product.BreaksMuscleCap)
+                ServerAdd(MuscleRules.DoseGain(product, s), true);
+            else
+                m_Protein.Value = MuscleRules.AddToday(Protein, MuscleRules.Protein(product, s), Muscle, s);
             var sales = Sales.SalesDirector.Instance;
             ServerAddAnger(AngerRules.For(product, 1)
                            + Sales.RageRules.FromGoods(Powder.BlendDirector.AngerOf(eaten.Extra), eaten.Dust, 1, sales != null ? sales.Settings : null));
@@ -375,7 +392,14 @@ namespace ProteinUnderground.Gains
             m_Exercise.Value = Exercise.Rest;
         }
 
-        /// <summary>Host: muscle up to <paramref name="now"/>: training adds, otherwise it decays.</summary>
+        void ServerTrained(float amount)
+        {
+            var before = Trained;
+            m_Trained.Value = MuscleRules.AddToday(before, amount, Muscle, Settings);
+            m_SetGain += Trained - before;
+        }
+
+        /// <summary>Host: muscle up to <paramref name="now"/>: it fades, and a garage set counts as training.</summary>
         public void ServerTick(double now, bool force)
         {
             var s = Settings;
@@ -407,9 +431,9 @@ namespace ProteinUnderground.Gains
                 var until = Math.Min(now, m_TrainingUntil.Value);
                 var trainedFrom = now - elapsed;
                 var trained = Math.Max(0, until - trainedFrom);
-                // Yard gains are awarded immediately by RepRpc, never by elapsed time.
+                // Yard reps are counted immediately by RepRpc, never by elapsed time.
                 if (!InYardSet)
-                    muscle = MuscleRules.Gain(muscle, MuscleRules.TrainingGain(trained * 24 * 60, s), s);
+                    ServerTrained(MuscleRules.GarageTraining(trained * 24 * 60, s));
                 muscle = MuscleRules.Decay(muscle, (elapsed - trained) * 24, s);
                 if (now >= m_TrainingUntil.Value)
                 {
@@ -426,6 +450,28 @@ namespace ProteinUnderground.Gains
             ServerCheckAnger(); // calming down
         }
 
+        /// <summary>
+        /// Host: the night is over (the clock is already at the morning). A night's fading first, then the day's training and
+        /// protein turn into muscle, so the stage is settled once.
+        /// </summary>
+        public void ServerSleep(double now)
+        {
+            var s = Settings;
+            if (!IsServer || s == null)
+                return;
+            var hours = double.IsNaN(m_LastTickAt) ? 0 : Math.Max(0, now - m_LastTickAt) * 24;
+            m_LastTickAt = now;
+            var rested = MuscleRules.Decay(Muscle, hours, s);
+            var verdict = MuscleRules.Verdict(Muscle, Trained, Protein, s);
+            var grown = MuscleRules.Gain(rested, MuscleRules.NightGrowth(Muscle, Trained, Protein, s), s);
+            m_Trained.Value = 0;
+            m_Protein.Value = 0;
+            ServerSet(grown);
+            ServerCheckAnger();
+            if (verdict != NightVerdict.DayOff)
+                AnswerRpc(MuscleAnswer.Grew, (int)verdict, grown - rested, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        }
+
         /// <summary>Host: stops a set at the end of the day (it counts up to then).</summary>
         public void ServerStopTraining()
         {
@@ -437,10 +483,9 @@ namespace ProteinUnderground.Gains
             }
         }
 
-        public void ServerAdd(float amount) => ServerAdd(amount, false);
-
+        /// <summary>Host: muscle straight away.</summary>
         /// <param name="breaksCap">Steroids: the gain can go past the maximum.</param>
-        public void ServerAdd(float amount, bool breaksCap)
+        void ServerAdd(float amount, bool breaksCap)
         {
             var s = Settings;
             if (IsServer && s != null)
@@ -454,13 +499,15 @@ namespace ProteinUnderground.Gains
         public float Overgrowth => Settings != null ? MuscleRules.Overgrowth(Muscle, Settings) : 0f;
 
         /// <summary>Host: restores muscle from a save (the decay clock starts again from now).</summary>
-        public void ServerLoad(float muscle, bool toned)
+        public void ServerLoad(float muscle, MuscleStage stage, float trained = 0f, float protein = 0f)
         {
             if (!IsServer || Settings == null)
                 return;
             m_Exercise.Value = Exercise.Rest;
             m_Fatigue.Value = 0;
-            m_Stage.Value = toned ? MuscleStage.Toned : MuscleStage.Noodle;
+            m_Stage.Value = stage;
+            m_Trained.Value = Mathf.Max(0f, trained);
+            m_Protein.Value = Mathf.Max(0f, protein);
             m_LastTickAt = double.NaN;
             ServerSet(muscle);
             ApplyBackpackSlots();
@@ -479,7 +526,7 @@ namespace ProteinUnderground.Gains
                 return;
             m_Stage.Value = after;
             ApplyBackpackSlots();
-            AnswerRpc(after == MuscleStage.Toned ? MuscleAnswer.BecameToned : MuscleAnswer.LostGains, -1, 0,
+            AnswerRpc(after > before ? MuscleAnswer.StageUp : MuscleAnswer.StageDown, (int)after, 0,
                 RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
         }
 

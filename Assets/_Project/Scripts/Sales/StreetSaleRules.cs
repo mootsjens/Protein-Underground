@@ -36,6 +36,8 @@ namespace ProteinUnderground.Sales
         public float Relationship;
         /// <summary>A true believer: every offer ends in a report.</summary>
         public bool AlwaysReports;
+        /// <summary>The seller is so big that people are this much less likely to report them (0 = as usual).</summary>
+        public float Intimidation;
     }
 
     /// <summary>
@@ -79,6 +81,7 @@ namespace ProteinUnderground.Sales
             if (watched)
                 chance += s.WatchedReportBonus;
             chance *= 1f - 2f * target.Relationship;
+            chance *= 1f - Clamp01(target.Intimidation);
             return Clamp01(chance);
         }
 

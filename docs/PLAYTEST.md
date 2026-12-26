@@ -66,6 +66,28 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 **Settings** > **Sound** has volume sliders for Master, Music, Ambience, Effects, Phone + menus and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## New: train, eat, sleep, grow
+
+Muscle no longer comes straight from the bench. **Training** and **protein** each fill a bar during the day, and while you sleep the smaller of the two turns into muscle. Then both start again. The box in the bottom left shows both bars, what tonight will bring, and what to do about it.
+
+- **Training.** Ten clean reps in Big Ron's yard give 6 to 12, depending on the weight. The crate gym at home takes no skill and gives 4 a set.
+- **Protein.** What you sell is what you eat (**F**), and it does for you what it does for customers: a litre of milk is 3, a dozen eggs 6, homemade powder 10, a tub of whey 14, a steak 22. When you're full, you stop eating, so nothing is wasted.
+- **A daily limit.** One night adds at most 16 for a beginner, and less as you grow, down to 10 at full muscle. With perfect days you reach 50 after four nights and 100 after ten. Do a bit less each day and it takes about two weeks.
+- **Fading is slower**: about 2 to 3 muscle a day instead of 10. At full muscle, a light day keeps you there.
+
+| Muscle | You are | You get |
+|---|---|---|
+| 25 | Wiry | 15% faster sprint |
+| 50 | Toned | 2 more backpack slots, and customers with an order pay 10% extra |
+| 75 | Buff | people you offer goods to report you half as often (true believers still do) |
+| 100 | Absolute Unit | customers with an order pay 20% extra |
+
+You keep a perk until you're 6 below its mark. Officers still notice big people sooner. Steroids still work straight away.
+
+Older saves keep their muscle. In a development build, **F9** has **Trained and fed for today** and the buttons for your muscle, so you can sleep and see it work.
+
+**Please tell us:** did you eat your own goods or sell them all? Was a daily limit clear, or did you keep lifting for nothing? Did you notice each perk?
+
 ## New: play alone without internet
 
 ![An offline game says so where the join code would be](images/late-offline.png)
@@ -531,7 +553,7 @@ Saves are version 28. Older saves still load.
 - **The lab isn't in your place from the start.** Buy the **lab table** ($450) from the Professor. It arrives as a flat-pack box at your door, like Bolt & Brick furniture: carry it in and put it up anywhere in your place (hold E on it later to move it).
 - **Cook at the lab table.** Press E with 1 fresh whey and 2 syringes in your bag to make 3 doses of steroids (syringes come in twos, $12). Cooking adds a little personal heat.
 - **Sell them.** List steroids on Flexlist and Brock, Gary and Priya will order them. Each dose sells for about $90 and grows a customer more than anything else. Steroids are contraband, so the usual rules apply.
-- **Past the max.** Steroids are the only thing that takes anyone past full strength. Customers who buy them can grow up to 150 (protein still stops at 100), and the biggest of Brock, Gary and Priya send a new size text at 115. Juiced customers draw more heat. For you, F takes a dose once you're at 100 (below that it eats normal product first). Each dose is +12, up to 150. Your HUD shows **JUICED**, the juice wears off three times faster than normal muscle, and officers come for you even sooner (up to 3.5× suspicion). The look past full size is a stand-in for now: the body keeps stretching up to 30% further.
+- **Past the max.** Steroids are the only thing that takes anyone past full strength. Customers who buy them can grow up to 150 (protein still stops at 100), and the biggest of Brock, Gary and Priya send a new size text at 115. Juiced customers draw more heat. For you, F takes a dose once you're an Absolute Unit who has had today's protein (before that it eats normal product first). Each dose is +12 straight away, up to 150. Your HUD shows **JUICED**, the juice wears off twelve times faster than normal muscle, and officers come for you even sooner (up to 3.5× suspicion). The look past full size is a stand-in for now: the body keeps stretching up to 30% further.
 - **Hidden anger.** Only the aggressive stuff fills a hidden anger meter (0 to 100), for you and for customers alike: a steroid dose +30, a peptide vial +8, a unit with Ancient Creatine Crystals +8 or Beetroot Powder (it's a pre-workout) +4, and +5 per step of Pump Dust (a scoop counts twice). Plain protein, eggs and milk never make anyone angry, so nobody rages until you start selling the hard stuff. It drains by 1 an hour. Nothing happens when someone is angry yet, and you can't see the meter. That comes later.
 - **What anger does to you.** Over 50 your hands shake too much for delicate work: no packing, blending, pouring at the sink or cooking at the lab. Over 60 you can only deal with someone who is also over 60. Everyone else backs away. Over 75 you visibly shake (the camera wobbles), and officers notice you 1.75× faster, even with nothing on you. At 100 you **lose control** for 40 seconds. You sprint 35% faster, and any officer who tries to search you is flattened for 6 seconds instead (+5 district heat each, and he remembers you). You can't deal or do anything fiddly. Afterwards you crash down to 40 anger.
 - **Testing anger:** press **F9** (editor and development builds only) to open the development menu. It shows your anger, and has buttons to add 10, 25 or 50, set it to 55, 65 or 80, calm down to 0, or jump to 100 and lose control.

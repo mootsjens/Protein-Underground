@@ -13,18 +13,24 @@ MonoBehaviour:
   m_Name: MuscleSettings
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Gains.MuscleSettings
   MaxMuscle: 100
+  WiryAt: 25
   TonedAt: 50
-  NoodleBelow: 44
-  DecayPerGameHour: 0.4
+  BuffAt: 75
+  StageSlack: 6
+  DecayPerGameHour: 0.1
+  JuicedDecayMultiplier: 12
   SetGameMinutes: 30
   GainPerSet: 8
+  GarageSetShare: 0.5
+  NightLimitAtStart: 16
+  NightLimitAtMax: 10
   ConsumeGains:
   - Product: {fileID: 11400000, guid: b25da361542ff7b489ae4888805eb823, type: 2}
-    Gain: 1.5
-    Verb: eat 1 egg
+    Gain: 0
+    Verb: eat a dozen eggs
   - Product: {fileID: 11400000, guid: a7f2c0464c1d8784db4db87a1f26474a, type: 2}
-    Gain: 1
-    Verb: drink 1 milk
+    Gain: 0
+    Verb: drink a litre of milk
   - Product: {fileID: 11400000, guid: a11cdae037c94d3ba2840fc9595da75f, type: 2}
     Gain: 12
     Verb: inject 1 dose
@@ -33,3 +39,5 @@ MonoBehaviour:
   SprintMultiplier: 1.15
   SuspicionMultiplier: 1.35
   DealBonus: 0.1
+  FewerReports: 0.5
+  UnitDealBonus: 0.2

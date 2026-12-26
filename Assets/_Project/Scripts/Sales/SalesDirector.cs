@@ -415,7 +415,7 @@ namespace ProteinUnderground.Sales
             if (dose < order.Dust)
                 outcome.LoyaltyDelta = Math.Min(0, outcome.LoyaltyDelta); // not what they asked for
 
-            // Customers do not haggle with a Toned dealer.
+            // Customers do not haggle with a Toned dealer, or anyone bigger.
             var muscle = Gains.PlayerMuscle.Find(sender);
             if (muscle != null && Gains.MuscleConfig.Settings != null)
             {
@@ -843,6 +843,9 @@ namespace ProteinUnderground.Sales
             if (buyerKey.HasValue) facts.Relationship = MemoryOf(buyerKey.Value).TradeModifier(now);
             if (!facts.IsOfficer)
                 facts.RegimeLoyalty *= Regime.RegimeDirector.StreetLoyaltyFactor; // crew posters (and a better fountain) make the street think twice
+            var seller = Gains.PlayerMuscle.Find(sender);
+            if (seller != null && Gains.MuscleConfig.Settings != null)
+                facts.Intimidation = Gains.MuscleRules.Intimidation(seller.Stage, Gains.MuscleConfig.Settings);
             liked = facts.Likes;
             if (targetObject.TryGetComponent<CitizenNpc>(out var citizen))
                 citizen.ServerPause(playerPosition, 4f);

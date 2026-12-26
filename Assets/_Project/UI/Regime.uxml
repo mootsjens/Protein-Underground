@@ -11,6 +11,19 @@
                 <ui:VisualElement class="muscle-bar" picking-mode="Ignore">
                     <ui:VisualElement name="muscleFill" class="muscle-fill" picking-mode="Ignore" />
                 </ui:VisualElement>
+                <ui:VisualElement class="today-row" picking-mode="Ignore">
+                    <ui:Label text="TRAINED" class="today-label" picking-mode="Ignore" />
+                    <ui:VisualElement class="today-bar" picking-mode="Ignore">
+                        <ui:VisualElement name="trainedFill" class="today-fill today-fill--trained" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="today-row" picking-mode="Ignore">
+                    <ui:Label text="PROTEIN" class="today-label" picking-mode="Ignore" />
+                    <ui:VisualElement class="today-bar" picking-mode="Ignore">
+                        <ui:VisualElement name="proteinFill" class="today-fill today-fill--protein" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="muscleTonight" text="" class="muscle-hint" picking-mode="Ignore" />
                 <ui:Label name="muscleHint" text="" class="muscle-hint" picking-mode="Ignore" />
                 <ui:VisualElement name="fatiguePanel" class="hidden" picking-mode="Ignore">
                     <ui:Label name="fatigueText" class="fatigue-text" picking-mode="Ignore" />

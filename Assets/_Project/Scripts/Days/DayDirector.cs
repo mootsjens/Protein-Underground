@@ -458,7 +458,7 @@ namespace ProteinUnderground.Days
             foreach (var muscle in Gains.PlayerMuscle.All)
             {
                 if (muscle != null)
-                    muscle.ServerTick(state.Now, true);
+                    muscle.ServerSleep(state.Now);
             }
             HeatDirector.Instance.ServerReleaseDueToHome(state.Now, Home);
             foreach (var player in PlayerHeat.All)
@@ -636,7 +636,10 @@ namespace ProteinUnderground.Days
                 Bicycle = player.GetComponent<FirstPersonController>()?.SavedBike ?? Vector4.zero,
                 Look = player.GetComponent<PlayerIdentity>()?.Look ?? 0,
                 Muscle = muscle != null ? muscle.Muscle : 0f,
-                Toned = muscle != null && muscle.Stage == Gains.MuscleStage.Toned,
+                Toned = muscle != null && muscle.Stage >= Gains.MuscleStage.Toned,
+                MuscleStage = muscle != null ? (int)muscle.Stage : 0,
+                Trained = muscle != null ? muscle.Trained : 0f,
+                Protein = muscle != null ? muscle.Protein : 0f,
                 Anger = muscle != null ? muscle.Anger : 0f,
                 Name = player.DisplayName,
                 Heat = player.Heat,
@@ -890,7 +893,7 @@ namespace ProteinUnderground.Days
                 var muscle = player.GetComponent<Gains.PlayerMuscle>();
                 if (muscle != null)
                 {
-                    muscle.ServerLoad(saved.Muscle, saved.Toned);
+                    muscle.ServerLoad(saved.Muscle, SaveRules.StageOf(saved), saved.Trained, saved.Protein);
                     muscle.ServerLoadAnger(saved.Anger);
                 }
                 if (saved.Jailed && saved.ReleaseAt > Now)

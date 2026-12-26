@@ -19,7 +19,7 @@ namespace ProteinUnderground.Tests
             m_Settings = ScriptableObject.CreateInstance<MuscleSettings>();
             m_Settings.ConsumeGains = new List<ConsumeGain>
             {
-                new ConsumeGain { Product = m_Data.Eggs, Gain = 1.5f, Verb = "eat 1 egg" },
+                new ConsumeGain { Product = m_Data.Eggs, Verb = "eat a dozen eggs" },
             };
         }
 
@@ -155,52 +155,130 @@ namespace ProteinUnderground.Tests
         {
             Assert.AreEqual(60f - 24f * m_Settings.DecayPerGameHour, MuscleRules.Decay(60f, 24, m_Settings), 1e-4f);
             Assert.AreEqual(0f, MuscleRules.Decay(1f, 1000, m_Settings));
-            Assert.Less(24f * m_Settings.DecayPerGameHour, m_Settings.GainPerSet * 2f, "A day off costs less than two sets.");
+            Assert.Less(24f * m_Settings.DecayPerGameHour, m_Settings.StageSlack, "One day off never costs a perk.");
         }
 
         [Test]
-        public void Consume_UsesTheProductGain_OrTheDefault()
+        public void Protein_IsWhatTheProductDoesForCustomers()
         {
-            Assert.AreEqual(1.5f, MuscleRules.ConsumeGain(m_Data.Eggs, m_Settings), 1e-4f);
-            Assert.AreEqual(m_Settings.DefaultConsumeGain, MuscleRules.ConsumeGain(m_Data.Milk, m_Settings), 1e-4f);
+            m_Data.Eggs.BuyerMuscle = 6f;
+            m_Data.Milk.BuyerMuscle = 0f;
+            Assert.AreEqual(6f, MuscleRules.Protein(m_Data.Eggs, m_Settings), 1e-4f);
+            Assert.AreEqual(m_Settings.DefaultConsumeGain, MuscleRules.Protein(m_Data.Milk, m_Settings), 1e-4f);
+            Assert.AreEqual(0f, MuscleRules.DoseGain(m_Data.Milk, m_Settings), "food is never muscle straight away");
         }
 
         [Test]
-        public void TonedFromTraining_TakesSeveralSets()
+        public void GarageSets_CountForLessThanYardSets()
+        {
+            Assert.AreEqual(m_Settings.GainPerSet * m_Settings.GarageSetShare,
+                MuscleRules.GarageTraining(m_Settings.SetGameMinutes, m_Settings), 1e-4f);
+            Assert.Less(MuscleRules.GarageTraining(m_Settings.SetGameMinutes, m_Settings), m_Settings.GainPerSet);
+        }
+
+        // --- Growing overnight ---
+
+        [TestCase(0f, 0f, 0f, NightVerdict.DayOff)]
+        [TestCase(8f, 0f, 0f, NightVerdict.EatMore)]
+        [TestCase(0f, 8f, 0f, NightVerdict.TrainMore)]
+        [TestCase(12f, 5f, 5f, NightVerdict.EatMore)]
+        [TestCase(5f, 12f, 5f, NightVerdict.TrainMore)]
+        [TestCase(16f, 16f, 16f, NightVerdict.Perfect)]
+        [TestCase(99f, 99f, 16f, NightVerdict.Perfect)]
+        public void Night_GrowsTheSmallerOfTrainingAndProtein(float trained, float protein, float grown, NightVerdict verdict)
+        {
+            Assert.AreEqual(grown, MuscleRules.NightGrowth(0f, trained, protein, m_Settings), 1e-4f);
+            Assert.AreEqual(verdict, MuscleRules.Verdict(0f, trained, protein, m_Settings));
+        }
+
+        [Test]
+        public void Today_StopsAtTheLimit_WhichShrinksAsYouGrow()
+        {
+            Assert.AreEqual(16f, MuscleRules.NightLimit(0f, m_Settings), 1e-4f);
+            Assert.AreEqual(10f, MuscleRules.NightLimit(100f, m_Settings), 1e-4f);
+            Assert.AreEqual(10f, MuscleRules.NightLimit(150f, m_Settings), 1e-4f);
+            Assert.AreEqual(12f, MuscleRules.AddToday(4f, 8f, 0f, m_Settings), 1e-4f);
+            Assert.AreEqual(16f, MuscleRules.AddToday(12f, 22f, 0f, m_Settings), 1e-4f, "a steak too many is wasted");
+            Assert.AreEqual(16f, MuscleRules.AddToday(16f, 8f, 100f, m_Settings), 1e-4f, "growing never takes today's work away");
+            Assert.IsTrue(MuscleRules.IsComplete(16f, 0f, m_Settings));
+            Assert.IsFalse(MuscleRules.IsComplete(15f, 0f, m_Settings));
+        }
+
+        [TestCase(1f, 25f, 2)]
+        [TestCase(1f, 50f, 4)]
+        [TestCase(1f, 100f, 10)]
+        [TestCase(.6f, 50f, 8)]
+        public void GettingBig_TakesDays(float effort, float goal, int most)
         {
             var muscle = 0f;
-            var sets = 0;
-            var stage = MuscleStage.Noodle;
-            while (stage == MuscleStage.Noodle && sets < 100)
+            var days = 0;
+            while (muscle < goal && days < 60)
             {
-                muscle = MuscleRules.Gain(muscle, MuscleRules.TrainingGain(m_Settings.SetGameMinutes, m_Settings), m_Settings);
-                stage = MuscleRules.StageFor(stage, muscle, m_Settings);
-                sets++;
+                var today = MuscleRules.NightLimit(muscle, m_Settings) * effort;
+                muscle = MuscleRules.Decay(muscle, 24, m_Settings);
+                muscle = MuscleRules.Gain(muscle, MuscleRules.NightGrowth(muscle, today, today, m_Settings), m_Settings);
+                days++;
             }
-            Assert.AreEqual(MuscleStage.Toned, stage);
-            Assert.AreEqual(7, sets, "50 muscle at 8 a set.");
+            Assert.That(days, Is.InRange(most - 1, most));
+        }
+
+        [Test]
+        public void ALightDay_KeepsFullMuscle()
+        {
+            var morning = MuscleRules.Gain(MuscleRules.Decay(100f, 24, m_Settings), 4f, m_Settings);
+            Assert.AreEqual(100f, morning, "half a light day's work makes up for what fades");
         }
 
         // --- Thresholds ---
 
+        [TestCase(0f, MuscleStage.Noodle)]
+        [TestCase(24.9f, MuscleStage.Noodle)]
+        [TestCase(25f, MuscleStage.Wiry)]
+        [TestCase(50f, MuscleStage.Toned)]
+        [TestCase(75f, MuscleStage.Buff)]
+        [TestCase(100f, MuscleStage.Unit)]
+        [TestCase(150f, MuscleStage.Unit)]
+        public void Stage_StartsAtItsMark(float muscle, MuscleStage stage) =>
+            Assert.AreEqual(stage, MuscleRules.StageFor(MuscleStage.Noodle, muscle, m_Settings));
+
         [Test]
         public void Stage_HasHysteresis()
         {
-            Assert.AreEqual(MuscleStage.Noodle, MuscleRules.StageFor(MuscleStage.Noodle, 49.9f, m_Settings));
-            Assert.AreEqual(MuscleStage.Toned, MuscleRules.StageFor(MuscleStage.Noodle, 50f, m_Settings));
-            Assert.AreEqual(MuscleStage.Toned, MuscleRules.StageFor(MuscleStage.Toned, 45f, m_Settings), "Toned holds a little below the threshold.");
-            Assert.AreEqual(MuscleStage.Noodle, MuscleRules.StageFor(MuscleStage.Toned, 43.9f, m_Settings));
+            Assert.AreEqual(MuscleStage.Toned, MuscleRules.StageFor(MuscleStage.Toned, 45f, m_Settings), "Toned holds a little below its mark.");
+            Assert.AreEqual(MuscleStage.Wiry, MuscleRules.StageFor(MuscleStage.Toned, 43.9f, m_Settings));
+            Assert.AreEqual(MuscleStage.Unit, MuscleRules.StageFor(MuscleStage.Unit, 95f, m_Settings));
+            Assert.AreEqual(MuscleStage.Buff, MuscleRules.StageFor(MuscleStage.Buff, 99.9f, m_Settings), "but it is only reached at the mark");
+            Assert.AreEqual(MuscleStage.Noodle, MuscleRules.StageFor(MuscleStage.Unit, 0f, m_Settings));
         }
 
         [Test]
-        public void Toned_GivesSlotsAndSprint_ButDrawsSuspicion()
+        public void EveryStage_AddsAPerk_AndKeepsTheOnesBefore()
         {
-            Assert.AreEqual(6, MuscleRules.BackpackSlots(MuscleStage.Noodle, 6, m_Settings));
-            Assert.AreEqual(8, MuscleRules.BackpackSlots(MuscleStage.Toned, 6, m_Settings));
             Assert.AreEqual(1f, MuscleRules.SprintMultiplier(MuscleStage.Noodle, m_Settings));
-            Assert.Greater(MuscleRules.SprintMultiplier(MuscleStage.Toned, m_Settings), 1f);
-            Assert.AreEqual(1f, MuscleRules.SuspicionMultiplier(MuscleStage.Noodle, m_Settings));
+            Assert.AreEqual(6, MuscleRules.BackpackSlots(MuscleStage.Wiry, 6, m_Settings));
+            Assert.AreEqual(0f, MuscleRules.Intimidation(MuscleStage.Toned, m_Settings));
+            for (var stage = MuscleStage.Wiry; stage <= MuscleStage.Unit; stage++)
+            {
+                Assert.Greater(MuscleRules.SprintMultiplier(stage, m_Settings), 1f);
+                Assert.IsNotEmpty(MuscleRules.Perk(stage, m_Settings));
+                if (stage >= MuscleStage.Toned)
+                    Assert.AreEqual(8, MuscleRules.BackpackSlots(stage, 6, m_Settings));
+                if (stage >= MuscleStage.Buff)
+                    Assert.AreEqual(.5f, MuscleRules.Intimidation(stage, m_Settings));
+            }
+            Assert.AreEqual(1f, MuscleRules.SuspicionMultiplier(MuscleStage.Wiry, m_Settings));
             Assert.Greater(MuscleRules.SuspicionMultiplier(MuscleStage.Toned, m_Settings), 1f);
+        }
+
+        [Test]
+        public void Buff_PeopleReportHalfAsOften()
+        {
+            var street = ScriptableObject.CreateInstance<Sales.StreetSaleSettings>();
+            var target = new Sales.OfferTarget { RegimeLoyalty = .8f };
+            var usual = Sales.StreetSaleRules.ReportChance(target, Sales.PriceTier.Fair, false, street);
+            target.Intimidation = MuscleRules.Intimidation(MuscleStage.Buff, m_Settings);
+            Assert.AreEqual(usual / 2f, Sales.StreetSaleRules.ReportChance(target, Sales.PriceTier.Fair, false, street), 1e-4f);
+            Object.DestroyImmediate(street);
         }
 
         [Test]
@@ -218,7 +296,10 @@ namespace ProteinUnderground.Tests
         public void Toned_CustomersHaggleLess()
         {
             Assert.AreEqual(0, MuscleRules.DealBonus(40, MuscleStage.Noodle, m_Settings));
+            Assert.AreEqual(0, MuscleRules.DealBonus(40, MuscleStage.Wiry, m_Settings));
             Assert.AreEqual(4, MuscleRules.DealBonus(40, MuscleStage.Toned, m_Settings));
+            Assert.AreEqual(4, MuscleRules.DealBonus(40, MuscleStage.Buff, m_Settings));
+            Assert.AreEqual(8, MuscleRules.DealBonus(40, MuscleStage.Unit, m_Settings));
         }
 
         // --- Eating your own product ---
@@ -328,6 +409,22 @@ namespace ProteinUnderground.Tests
             Assert.IsTrue(loaded.Players[0].Toned, "47.5 is below Toned's 50 but above 44: the stage must be saved, not recomputed.");
             Assert.AreEqual(12f, loaded.Players[1].Muscle, 1e-4f);
             Assert.IsFalse(loaded.Players[1].Toned);
+        }
+
+        [Test]
+        public void Save_KeepsStageTrainingAndProtein_AndReadsOlderSaves()
+        {
+            var data = new SaveData();
+            data.Players.Add(new PlayerSave { Name = "Ana", Muscle = 95f, Toned = true, MuscleStage = (int)MuscleStage.Unit, Trained = 8f, Protein = 6f });
+            var ana = SaveRules.FromJson(SaveRules.ToJson(data)).Players[0];
+            Assert.AreEqual(MuscleStage.Unit, SaveRules.StageOf(ana));
+            Assert.AreEqual(8f, ana.Trained);
+            Assert.AreEqual(6f, ana.Protein);
+
+            var old = SaveRules.FromJson("{\"Version\":40,\"Players\":[{\"Name\":\"Bo\",\"Muscle\":47,\"Toned\":true},{\"Name\":\"Cy\",\"Muscle\":30}]}");
+            Assert.AreEqual(MuscleStage.Toned, SaveRules.StageOf(old.Players[0]));
+            Assert.AreEqual(MuscleStage.Noodle, SaveRules.StageOf(old.Players[1]), "Wiry follows from the 30 muscle once it's loaded");
+            Assert.AreEqual(0f, old.Players[0].Trained);
         }
     }
 }
