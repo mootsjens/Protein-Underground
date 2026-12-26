@@ -63,19 +63,24 @@ namespace ProteinUnderground.Progress
         }
 
         /// <summary>Reputation needed for the next rank, or -1 at the top rank.</summary>
-        public static int NextThreshold(int reputation, IReadOnlyList<RankDefinition> ranks)
+        public static int NextThreshold(int reputation, IReadOnlyList<RankDefinition> ranks) => ThresholdAfter(RankFor(reputation, ranks), ranks);
+
+        /// <summary>Reputation needed for the rank after this one, or -1 at the top rank.</summary>
+        public static int ThresholdAfter(int rank, IReadOnlyList<RankDefinition> ranks)
         {
-            var rank = RankFor(reputation, ranks);
             return ranks != null && rank + 1 < ranks.Count ? ranks[rank + 1].Threshold : -1;
         }
 
         /// <summary>How far through the current rank (0-1); 1 at the top rank.</summary>
-        public static float RankProgress(int reputation, IReadOnlyList<RankDefinition> ranks)
+        public static float RankProgress(int reputation, IReadOnlyList<RankDefinition> ranks) => ProgressFrom(RankFor(reputation, ranks), reputation, ranks);
+
+        /// <summary>How far the reputation is from this rank to the next (0-1); 1 when it's there and only the job isn't.</summary>
+        public static float ProgressFrom(int rank, int reputation, IReadOnlyList<RankDefinition> ranks)
         {
-            var next = NextThreshold(reputation, ranks);
+            var next = ThresholdAfter(rank, ranks);
             if (next < 0)
                 return 1f;
-            var from = ranks[RankFor(reputation, ranks)].Threshold;
+            var from = ranks[rank].Threshold;
             if (next <= from)
                 return 1f;
             var t = (reputation - from) / (float)(next - from);

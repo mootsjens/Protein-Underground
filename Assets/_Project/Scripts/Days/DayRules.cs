@@ -91,6 +91,8 @@ namespace ProteinUnderground.Days
         // 0.1.8: reputation and Big Ron's loan.
         public int ReputationStart;
         public int ReputationEnd;
+        public int RankStart;
+        public int RankEnd;
         public int LoanOwed;
         public int LoanDueDay;
         public int LoanInterest;
@@ -117,6 +119,8 @@ namespace ProteinUnderground.Days
             serializer.SerializeValue(ref Arrests);
             serializer.SerializeValue(ref ReputationStart);
             serializer.SerializeValue(ref ReputationEnd);
+            serializer.SerializeValue(ref RankStart);
+            serializer.SerializeValue(ref RankEnd);
             serializer.SerializeValue(ref LoanOwed);
             serializer.SerializeValue(ref LoanDueDay);
             serializer.SerializeValue(ref LoanInterest);
@@ -127,7 +131,7 @@ namespace ProteinUnderground.Days
             Day == o.Day && EndedBySleep == o.EndedBySleep && Earned == o.Earned && Spent == o.Spent && CashAtEnd == o.CashAtEnd && GymDues == o.GymDues
             && Deals == o.Deals && Missed == o.Missed && Spoiled == o.Spoiled && DistrictHeatStart.Equals(o.DistrictHeatStart)
             && DistrictHeatEnd.Equals(o.DistrictHeatEnd) && LoyaltyChange == o.LoyaltyChange && NewCustomers == o.NewCustomers
-            && Arrests == o.Arrests && ReputationStart == o.ReputationStart && ReputationEnd == o.ReputationEnd && LoanOwed == o.LoanOwed
+            && Arrests == o.Arrests && ReputationStart == o.ReputationStart && ReputationEnd == o.ReputationEnd && RankStart == o.RankStart && RankEnd == o.RankEnd && LoanOwed == o.LoanOwed
             && LoanDueDay == o.LoanDueDay && LoanInterest == o.LoanInterest && ModelCitizens == o.ModelCitizens;
 
         public override bool Equals(object obj) => obj is DaySummary o && Equals(o);

@@ -25,7 +25,7 @@ namespace ProteinUnderground.UI
         static ProgressUIController s_Instance;
 
         VisualElement m_Hud, m_Fill, m_Banner, m_Panel;
-        Label m_RankName, m_RankValue, m_LoanLine, m_DustLine, m_BannerRank, m_BannerSlogan, m_BannerUnlocks;
+        Label m_RankName, m_RankValue, m_JobLine, m_LoanLine, m_DustLine, m_BannerRank, m_BannerSlogan, m_BannerUnlocks;
         Label m_PanelTitle, m_PanelSubtitle, m_PanelStatus;
         ScrollView m_Rows;
         Button m_Close;
@@ -57,6 +57,7 @@ namespace ProteinUnderground.UI
             m_Fill = root.Q("rankFill");
             m_RankName = root.Q<Label>("rankName");
             m_RankValue = root.Q<Label>("rankValue");
+            m_JobLine = root.Q<Label>("jobLine");
             m_LoanLine = root.Q<Label>("loanLine");
             m_DustLine = root.Q<Label>("dustLine");
             m_Banner = root.Q("rankBanner");
@@ -162,10 +163,15 @@ namespace ProteinUnderground.UI
             var s = director.Settings;
             var rank = director.Rank;
             var rep = director.Reputation;
-            var next = ProgressRules.NextThreshold(rep, s.Ranks);
+            var next = ProgressRules.ThresholdAfter(rank, s.Ranks);
             m_RankName.text = ProgressRules.RankName(rank, s.Ranks).ToUpperInvariant();
             m_RankValue.text = next >= 0 ? $"{rep}/{next} rep" : $"{rep} rep  ·  top rank";
-            m_Fill.style.width = Length.Percent(ProgressRules.RankProgress(rep, s.Ranks) * 100f);
+            m_Fill.style.width = Length.Percent(ProgressRules.ProgressFrom(rank, rep, s.Ranks) * 100f);
+            var job = director.JobLine(rank + 1);
+            SetVisible(m_JobLine, job.Length > 0);
+            m_JobLine.text = $"For {ProgressRules.RankName(rank + 1, s.Ranks)}: {job}";
+            m_JobLine.EnableInClassList("job-line--waiting", director.WaitsForJob);
+            m_JobLine.EnableInClassList("job-line--done", director.JobDone(rank + 1));
 
             m_LoanLine.text = LoanText(director, state);
             var daysLeft = ProgressRules.DaysLeft(state.Day, director.LoanDueDay);
@@ -582,14 +588,19 @@ namespace ProteinUnderground.UI
             var s = director.Settings;
             var text = new StringBuilder();
             var rep = director.Reputation;
-            var next = ProgressRules.NextThreshold(rep, s.Ranks);
+            var next = ProgressRules.ThresholdAfter(director.Rank, s.Ranks);
             text.Append($"<b>{ProgressRules.RankName(director.Rank, s.Ranks).ToUpperInvariant()}</b>  ·  {rep} rep");
-            text.Append(next >= 0 ? $"  ·  {next - rep} to {ProgressRules.RankName(director.Rank + 1, s.Ranks)}\n" : "  ·  top rank\n");
+            text.Append(next >= 0 ? $"  ·  {(next > rep ? next - rep + " to " : "ready for ")}{ProgressRules.RankName(director.Rank + 1, s.Ranks)}\n" : "  ·  top rank\n");
             text.Append('\n');
             text.Append("<b>GOALS</b>\n");
             text.Append(director.LoanPaidOff ? "✓ " : "• ").Append(LoanText(director, state)).Append('\n');
             if (next >= 0)
-                text.Append($"• Reach {ProgressRules.RankName(director.Rank + 1, s.Ranks)} ({next} rep)\n");
+            {
+                text.Append(rep >= next ? "✓ " : "• ").Append($"Reach {next} rep for {ProgressRules.RankName(director.Rank + 1, s.Ranks)}\n");
+                var job = director.JobLine(director.Rank + 1);
+                if (job.Length > 0)
+                    text.Append(director.JobDone(director.Rank + 1) ? string.Empty : "• ").Append(job).Append('\n');
+            }
             if (director.Rank >= s.WheyRank)
                 text.Append("• Dmitri sells whey at the old rail yard\n");
             if (World.SewerDirector.Known)
@@ -631,6 +642,9 @@ namespace ProteinUnderground.UI
                 if (!string.IsNullOrEmpty(rank.Unlocks))
                     text.Append(": ").Append(rank.Unlocks.Replace("\n", ", "));
                 text.Append('\n');
+                var job = director.JobLine(i);
+                if (job.Length > 0)
+                    text.Append(director.JobDone(i) ? "      " : "      Job: ").Append(job).Append('\n');
             }
             return text.ToString();
         }

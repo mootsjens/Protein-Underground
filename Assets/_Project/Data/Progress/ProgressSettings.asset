@@ -19,6 +19,11 @@ MonoBehaviour:
     Unlocks: 'Big Ron''s loan
 
       The Bolt & Brick catalogue on your phone'
+    Job: 0
+    JobGoal: 1
+    JobText: 
+    JobNudge: 
+    JobDoneText: 
   - Name: Hustler
     Threshold: 60
     Slogan: 'PROTEIN BUILDS REBELLION!
@@ -31,6 +36,11 @@ MonoBehaviour:
       The big garage, Lookout Lenny and a folding packing table in the catalogue
 
       The Sewers, through a loose grate behind the lock-up: under the wall and past the checkpoint'
+    Job: 1
+    JobGoal: 1
+    JobText: 'Paste a crew poster over a Ministry billboard'
+    JobNudge: 'The street knows your name. The Ministry doesn''t yet. Walk up to one of their billboards and paste our poster over it. Ten bucks. Then you''re a Hustler.'
+    JobDoneText: 'Your poster''s up. My mother wants a copy. Now sell some goods and you''re a Hustler.'
   - Name: Supplier
     Threshold: 200
     Slogan: 'ONE SCOOP TOO MANY IS ONE SCOOP TOO FAR!
@@ -41,6 +51,11 @@ MonoBehaviour:
       Maple Heights, Westside Hall and your first commercial gym
 
       Peptides from Dmitri''s cold box, sold on top of protein'
+    Job: 2
+    JobGoal: 1
+    JobText: 'Pay Big Ron back'
+    JobNudge: 'People would call you a Supplier already. I''ll join in the day my loan''s paid back, all of it.'
+    JobDoneText: 
   - Name: Distributor
     Threshold: 500
     Slogan: 'PROTEIN IS A GATEWAY NUTRIENT!
@@ -49,6 +64,11 @@ MonoBehaviour:
     Unlocks: 'A third runner and Eastside Depot
 
       The Harbour, through the old tunnel at the rail yard: fish, and a boat that comes at night'
+    Job: 3
+    JobGoal: 2
+    JobText: 'Have two people working for you'
+    JobNudge: 'You''ve got a Distributor''s name and you still carry every egg yourself. Get two people on the payroll. Happy customers text you when they want the work.'
+    JobDoneText: 'Two on the payroll. That''s a business. Make a bit more noise and they''ll call you a Distributor.'
   - Name: Kingpin
     Threshold: 1000
     Slogan: 'A STRONG CITIZEN IS A SUSPICIOUS CITIZEN!
@@ -61,6 +81,11 @@ MonoBehaviour:
       Minister Thyme''s personal attention
 
       Cargo bikes, a friend at the Ministry and a pirate radio station in the catalogue'
+    Job: 4
+    JobGoal: 1
+    JobText: 'Bring home a crate from the Evidence Room or the night boat'
+    JobNudge: 'Kingpins don''t only sell. Get one crate home: from the Ministry''s Evidence Room, or off Captain Brine''s boat. Then nobody can argue.'
+    JobDoneText: 'A whole crate! They''ll be telling that one for years. Keep selling and they''ll call you Kingpin.'
   - Name: Liberator
     Threshold: 2000
     Slogan: 'THERE IS NO RESISTANCE!
@@ -71,6 +96,11 @@ MonoBehaviour:
       The Ministry Quarter, through the gate in Maple Square: a television studio, and whatever Minister Thyme keeps behind his bookcase
 
       The crew''s statue and the shake fountain in the catalogue'
+    Job: 5
+    JobGoal: 30
+    JobText: 'Build resistance until the Ministry''s grip is down to half'
+    JobNudge: 'The town''s ready, but Thyme''s still got it by the neck. Posters, snitch boxes, decrees: hit them all until his grip is down to half. Then you''re the Liberator.'
+    JobDoneText: 'Half the town doesn''t listen to Thyme any more. That''s your doing. Get your name up to match.'
   DealReputation: 4
   OnTimeReputation: 3
   WellPackedReputation: 3

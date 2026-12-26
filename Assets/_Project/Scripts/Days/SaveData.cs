@@ -64,7 +64,9 @@ namespace ProteinUnderground.Days
         // one is planned two days after loading.
         // Version 41: muscle grows overnight. The stage (it was only Toned or not) and today's training and protein. Older saves keep
         // their muscle and start with neither.
-        public const int CurrentVersion = 41;
+        // Version 42: every rank has a job besides its reputation: which ones are finished, a bit per rank. Older saves keep the rank their
+        // reputation had earned (<see cref="Progress.RankJobRules.Migrate"/>).
+        public const int CurrentVersion = 42;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -129,6 +131,8 @@ namespace ProteinUnderground.Days
 
         // Progress (version 3).
         public int Reputation;
+        /// <summary>Version 42 (<see cref="Progress.RankJobRules"/>).</summary>
+        public int RankJobs;
         public bool MapleHeightsUnlocked;
         public bool CrownParkUnlocked;
         /// <summary>Version 36.</summary>

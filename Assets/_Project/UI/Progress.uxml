@@ -10,6 +10,7 @@
             <ui:VisualElement class="rank-bar" picking-mode="Ignore">
                 <ui:VisualElement name="rankFill" class="rank-fill" picking-mode="Ignore" />
             </ui:VisualElement>
+            <ui:Label name="jobLine" text="" class="job-line hidden" picking-mode="Ignore" />
             <ui:Label name="loanLine" text="" class="loan-line" picking-mode="Ignore" />
             <ui:Label name="dustLine" text="" class="dust-line hidden" picking-mode="Ignore" />
         </ui:VisualElement>

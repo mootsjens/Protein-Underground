@@ -66,6 +66,27 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 **Settings** > **Sound** has volume sliders for Master, Music, Ambience, Effects, Phone + menus and Voices. They are saved on your PC. **Vibration** sets how hard a controller shakes when you are tackled, shoved, land hard, eat or drink. At 0% it never does. Only the controller you are playing with shakes, not one lying next to the keyboard. Every sound in this build is a placeholder we made ourselves. Tell us if one gets annoying, or if you missed a sound somewhere.
 
+## New: a job for every rank
+
+Reputation alone no longer makes you a Hustler or a Kingpin. Every rank also has one job, and you get the rank when you have both.
+
+| Rank | Reputation | Job |
+|---|---|---|
+| Hustler | 60 | paste a crew poster over a Ministry billboard |
+| Supplier | 200 | pay Big Ron back |
+| Distributor | 500 | have two people working for you |
+| Kingpin | 1,000 | bring home a crate from the Evidence Room or the night boat |
+| Liberator | 2,000 | get the Ministry's grip down to half, which takes 30 resistance |
+
+- **The box in the bottom left** shows the next rank's job under the bar. The phone's **Rank** tab lists all five, and the summary at the end of the day shows the next one.
+- **You can do a job early.** A finished job stays finished, even if the poster is painted over or a runner quits.
+- **Big Ron texts you** when only the job is left. Reputation keeps counting while you wait, so nothing is lost.
+- **Resistance** comes from posters and smashed snitch boxes (1 each), decrees you force out (3) and Radio Gains (1 a day). Every bit counts from day one.
+
+Older saves keep their rank. Only the ranks after it need their job. In a development build, **F9** has **Next rank: reputation** and **Next rank: job**, so you can see either half first.
+
+**Please tell us:** did you know what to do for each rank? Did a job ever hold you up for more than a day? Was 30 resistance too much, or already there?
+
 ## New: train, eat, sleep, grow
 
 ![Today's training and protein, and what tonight will bring](images/muscle-hud.png)
@@ -736,10 +757,10 @@ After your first sale, Big Ron's chat no longer shows his plan but the **chapter
 
 | Chapter | Ron's goals |
 |---|---|
-| 1. The Lock-Up | Pay back his $500, become a Hustler, buy the big garage |
+| 1. The Lock-Up | Pay back his $500, paste a crew poster, become a Hustler, buy the big garage |
 | 2. The Garage | Get the blender, name your own brand on Flexlist, become a Supplier |
-| 3. The Network | Have two runners, become a Distributor, become a Kingpin |
-| 4. The Resistance | Become a Liberator |
+| 3. The Network | Have two runners, become a Distributor, bring home a crate, become a Kingpin |
+| 4. The Resistance | Get the Ministry's grip down to half, become a Liberator |
 
 The finale, Protein Liberation Day, comes in a later update.
 

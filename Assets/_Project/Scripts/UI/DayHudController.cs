@@ -193,13 +193,16 @@ namespace ProteinUnderground.UI
             {
                 var ranks = progress.Settings.Ranks;
                 var gained = summary.ReputationEnd - summary.ReputationStart;
-                var rankBefore = Progress.ProgressRules.RankFor(summary.ReputationStart, ranks);
-                var rankAfter = Progress.ProgressRules.RankFor(summary.ReputationEnd, ranks);
-                var next = Progress.ProgressRules.NextThreshold(summary.ReputationEnd, ranks);
-                var bar = Bar(Progress.ProgressRules.RankProgress(summary.ReputationEnd, ranks));
+                var rankBefore = summary.RankStart;
+                var rankAfter = summary.RankEnd;
+                var next = Progress.ProgressRules.ThresholdAfter(rankAfter, ranks);
+                var bar = Bar(Progress.ProgressRules.ProgressFrom(rankAfter, summary.ReputationEnd, ranks));
                 AddRow(rankAfter > rankBefore ? "Street rank (RANK UP!)" : "Street rank",
                     $"{Progress.ProgressRules.RankName(rankAfter, ranks)} {bar} {summary.ReputationEnd}{(next >= 0 ? "/" + next : string.Empty)} rep ({(gained >= 0 ? "+" : "")}{gained})",
                     gained > 0 ? 1 : gained < 0 ? -1 : 0);
+                var job = progress.JobLine(rankAfter + 1);
+                if (job.Length > 0)
+                    AddRow($"Job for {Progress.ProgressRules.RankName(rankAfter + 1, ranks)}", job, progress.JobDone(rankAfter + 1) ? 1 : 0);
                 if (summary.LoanOwed > 0)
                     AddRow(summary.LoanInterest > 0 ? $"Big Ron's loan (missed! +${summary.LoanInterest} interest)" : "Big Ron's loan",
                         $"${summary.LoanOwed} by end of day {summary.LoanDueDay}", summary.LoanInterest > 0 ? -1 : 0);

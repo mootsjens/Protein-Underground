@@ -41,6 +41,22 @@
     border-radius: 4px;
 }
 
+.job-line {
+    margin-top: 5px;
+    font-size: 14px;
+    color: rgb(255, 235, 185);
+    white-space: normal;
+}
+
+.job-line--waiting {
+    color: rgb(255, 215, 110);
+    -unity-font-style: bold;
+}
+
+.job-line--done {
+    color: rgb(140, 230, 140);
+}
+
 .loan-line {
     margin-top: 5px;
     font-size: 14px;
