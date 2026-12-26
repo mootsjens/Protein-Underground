@@ -75,7 +75,7 @@ namespace ProteinUnderground.UI
         Label m_Title, m_Instruction, m_Status, m_Footer;
 
         static readonly Vector3 k_Hold = new Vector3(0.14f, 1.2f, 0.1f);   // carton base, in the sink's space
-        const float k_BasinTop = 0.965f;
+        float m_BasinTop = 0.965f; // where the water lands: the bottom of a hollow basin, or the top of a plain one
         const float k_CartonH = 0.2f;
 
         // ================================================================ life cycle
@@ -103,6 +103,7 @@ namespace ProteinUnderground.UI
             m_Settings = director.GrocerySettings != null ? director.GrocerySettings : ScriptableObject.CreateInstance<GrocerySettings>();
             m_Sink = sink;
             m_Poured = 0;
+            m_BasinTop = sink.TryGetComponent<World.HideoutPiece>(out _) ? World.HideoutPiece.BasinFloor : 0.965f;
 
             m_Root = new GameObject("SinkProps").transform;
             m_Root.SetParent(sink, false);
@@ -121,8 +122,8 @@ namespace ProteinUnderground.UI
                 m_PlayerCamera.enabled = false;
 
             // The drain, and the swirl of liquid going down it.
-            Prop(PrimitiveType.Cylinder, "Drain", m_Root, new Vector3(0f, k_BasinTop + 0.001f, 0f), new Vector3(0.07f, 0.001f, 0.07f), m_Drain);
-            m_TapStream = Prop(PrimitiveType.Cylinder, "TapWater", m_Root, new Vector3(0f, 1.01f, -0.2f), new Vector3(0.018f, 0.045f, 0.018f), m_Water);
+            Prop(PrimitiveType.Cylinder, "Drain", m_Root, new Vector3(0f, m_BasinTop + 0.001f, 0f), new Vector3(0.07f, 0.001f, 0.07f), m_Drain);
+            m_TapStream = Prop(PrimitiveType.Cylinder, "TapWater", m_Root, new Vector3(0f, (1.055f + m_BasinTop) * 0.5f, -0.2f), new Vector3(0.018f, (1.055f - m_BasinTop) * 0.5f, 0.018f), m_Water);
             m_TapStream.gameObject.SetActive(false);
             m_Panel.style.display = DisplayStyle.Flex;
             NextCarton();
@@ -222,7 +223,7 @@ namespace ProteinUnderground.UI
             if (m_Stream == null)
             {
                 m_Stream = Prop(PrimitiveType.Cylinder, "Stream", m_Root, Vector3.zero, new Vector3(0.016f, 0.05f, 0.016f), m_Liquid);
-                m_Swirl = Prop(PrimitiveType.Cylinder, "Swirl", m_Root, new Vector3(0f, k_BasinTop + 0.002f, 0f), Vector3.one * 0.001f, m_Liquid);
+                m_Swirl = Prop(PrimitiveType.Cylinder, "Swirl", m_Root, new Vector3(0f, m_BasinTop + 0.002f, 0f), Vector3.one * 0.001f, m_Liquid);
             }
             m_Stream.GetComponent<Renderer>().sharedMaterial = m_Liquid;
             m_Swirl.GetComponent<Renderer>().sharedMaterial = m_Liquid;
@@ -327,11 +328,11 @@ namespace ProteinUnderground.UI
             if (flowing)
             {
                 var local = m_Root.InverseTransformPoint(mouth);
-                var fall = Mathf.Max(0.01f, local.y - k_BasinTop);
+                var fall = Mathf.Max(0.01f, local.y - m_BasinTop);
                 var thick = Mathf.Lerp(0.008f, 0.03f, Mathf.Clamp01(flow / Mathf.Max(0.0001f, Time.deltaTime) * s.PourSecondsAtFullTilt));
-                m_Stream.localPosition = new Vector3(local.x, k_BasinTop + fall * 0.5f, local.z);
+                m_Stream.localPosition = new Vector3(local.x, m_BasinTop + fall * 0.5f, local.z);
                 m_Stream.localScale = new Vector3(thick, fall * 0.5f, thick);
-                m_Swirl.localPosition = new Vector3(local.x * 0.5f, k_BasinTop + 0.002f, local.z * 0.5f);
+                m_Swirl.localPosition = new Vector3(local.x * 0.5f, m_BasinTop + 0.002f, local.z * 0.5f);
                 if (Time.unscaledTime >= m_NextGlug)
                 {
                     GameAudio.PlayLocal(SoundId.Glug);
@@ -383,9 +384,9 @@ namespace ProteinUnderground.UI
                     v.y -= 9.8f * Time.deltaTime;
                     var p = drop.localPosition + v * Time.deltaTime;
                     // The counter around the basin is about level with its rim.
-                    if (p.y <= k_BasinTop)
+                    if (p.y <= m_BasinTop)
                     {
-                        p.y = k_BasinTop + 0.002f;
+                        p.y = m_BasinTop + 0.002f;
                         drop.localScale = new Vector3(Random.Range(0.03f, 0.06f), 0.002f, Random.Range(0.03f, 0.06f));
                         landed = Time.unscaledTime;
                     }

@@ -4939,6 +4939,7 @@ GameObject:
   m_Component:
   - component: {fileID: 81444766}
   - component: {fileID: 81444767}
+  - component: {fileID: 81444768}
   m_Layer: 0
   m_Name: GarageSink
   m_TagString: Untagged
@@ -4987,6 +4988,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.9, y: 0.96, z: 0.55}
   m_Center: {x: 0, y: 0.48, z: 0}
+--- !u!114 &81444768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 81444765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 4
 --- !u!1 &82778373
 GameObject:
   m_ObjectHideFlags: 0
@@ -34274,6 +34288,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 597005305}
+  - component: {fileID: 597005306}
   m_Layer: 0
   m_Name: CashDrop
   m_TagString: Untagged
@@ -34299,6 +34314,19 @@ Transform:
   - {fileID: 471741521}
   m_Father: {fileID: 1002468036}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &597005306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597005304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 7
 --- !u!1 &597050207
 GameObject:
   m_ObjectHideFlags: 0
@@ -43750,6 +43778,7 @@ GameObject:
   - component: {fileID: 715421390}
   - component: {fileID: 715421389}
   - component: {fileID: 715421388}
+  - component: {fileID: 715421393}
   m_Layer: 0
   m_Name: BlenderSetup
   m_TagString: Untagged
@@ -43878,6 +43907,19 @@ Transform:
   - {fileID: 816066383}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &715421393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715421387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 1
 --- !u!1 &715541032
 GameObject:
   m_ObjectHideFlags: 0
@@ -52435,8 +52477,6 @@ MonoBehaviour:
     LockedDoor: {fileID: 1552998922}
   m_DeliverySpot: {x: 7.35, y: 0, z: -13.3}
   m_DeliveryStep: {x: 0, y: 0, z: 0.95}
-  m_BoxMaterial: {fileID: 2100000, guid: d612b4f4ef0c6344abbde523486ed7e4, type: 2}
-  m_TapeMaterial: {fileID: 2100000, guid: 1d438570e809e344ca6b536963448e36, type: 2}
 --- !u!1 &855971111
 GameObject:
   m_ObjectHideFlags: 0
@@ -69023,6 +69063,7 @@ GameObject:
   - component: {fileID: 1129025410}
   - component: {fileID: 1129025412}
   - component: {fileID: 1129025411}
+  - component: {fileID: 1129025413}
   m_Layer: 0
   m_Name: BigRonEnvelope
   m_TagString: Untagged
@@ -69081,6 +69122,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1.6, z: 1.2}
   m_Center: {x: 0, y: -0.2, z: -0.5}
+--- !u!114 &1129025413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1129025409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 5
 --- !u!1 &1129832360
 GameObject:
   m_ObjectHideFlags: 0
@@ -75780,6 +75834,7 @@ GameObject:
   - component: {fileID: 1256209245}
   - component: {fileID: 1256209248}
   - component: {fileID: 1256209247}
+  - component: {fileID: 1256209249}
   m_Layer: 0
   m_Name: GymBench
   m_TagString: Untagged
@@ -75890,6 +75945,19 @@ MonoBehaviour:
   m_HasLegacyPose: 1
   m_LegacyPose: {x: 18.6, y: -4.4, z: 90}
   m_OnlyIn: 
+--- !u!114 &1256209249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1256209243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 2
 --- !u!1 &1259928317
 GameObject:
   m_ObjectHideFlags: 0
@@ -84635,6 +84703,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1394394969}
+  - component: {fileID: 1394394970}
   m_Layer: 0
   m_Name: WageTin
   m_TagString: Untagged
@@ -84662,6 +84731,19 @@ Transform:
   - {fileID: 1321508719}
   m_Father: {fileID: 1002468036}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1394394970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394394968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 6
 --- !u!1 &1398092767
 GameObject:
   m_ObjectHideFlags: 0
@@ -94171,6 +94253,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1552998923}
   - component: {fileID: 1552998924}
+  - component: {fileID: 1552998925}
   m_Layer: 0
   m_Name: GarageForSale
   m_TagString: Untagged
@@ -94217,6 +94300,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.Base.PropertyForSale
   m_Upgrade: 5
   m_PlaceName: the big garage
+--- !u!114 &1552998925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552998922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 8
 --- !u!1 &1556708024
 GameObject:
   m_ObjectHideFlags: 0
@@ -109049,6 +109145,7 @@ GameObject:
   - component: {fileID: 1794445358}
   - component: {fileID: 1794445357}
   - component: {fileID: 1794445359}
+  - component: {fileID: 1794445360}
   m_Layer: 0
   m_Name: GarageFridge
   m_TagString: Untagged
@@ -109213,6 +109310,19 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffffi
+--- !u!114 &1794445360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1794445351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 0
 --- !u!1 &1796555001
 GameObject:
   m_ObjectHideFlags: 0
@@ -110387,6 +110497,7 @@ GameObject:
   - component: {fileID: 1809891103}
   - component: {fileID: 1809891102}
   - component: {fileID: 1809891101}
+  - component: {fileID: 1809891104}
   m_Layer: 0
   m_Name: Bed
   m_TagString: Untagged
@@ -110527,6 +110638,19 @@ MonoBehaviour:
   m_HasLegacyPose: 1
   m_LegacyPose: {x: 11.8, y: 5.9, z: 0}
   m_OnlyIn: 
+--- !u!114 &1809891104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1809891096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e86254ec3cecee4d8dc977093ae7b0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.HideoutPiece
+  kind: 3
 --- !u!1 &1810293307
 GameObject:
   m_ObjectHideFlags: 0

@@ -116,7 +116,8 @@ namespace ProteinUnderground.Base
             // Hidden parts count too: a piece still in its flat-pack box is hidden until it's put up.
             foreach (var renderer in furniture.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (renderer.name.StartsWith("BusyBox"))
+                // Nor the plain blocks that a model has replaced.
+                if (renderer.name.StartsWith("BusyBox") || renderer.forceRenderingOff)
                     continue;
                 var filter = renderer.GetComponent<MeshFilter>();
                 if (filter == null || filter.sharedMesh == null)

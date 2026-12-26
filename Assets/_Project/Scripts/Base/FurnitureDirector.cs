@@ -56,8 +56,6 @@ namespace ProteinUnderground.Base
         [Tooltip("Where flat-pack boxes are left (outside the lock-up door), and the step between boxes.")]
         [SerializeField] Vector3 m_DeliverySpot = new Vector3(7.2f, 0f, -15.2f);
         [SerializeField] Vector3 m_DeliveryStep = new Vector3(0f, 0f, -0.9f);
-        [SerializeField] Material m_BoxMaterial;
-        [SerializeField] Material m_TapeMaterial;
 
         int m_SeenMask = -1;
         int m_SeenPoses = -1;
@@ -229,15 +227,14 @@ namespace ProteinUnderground.Base
             box.transform.localScale = new Vector3(1.1f, 0.35f, 0.7f);
             // Keep the narrow side along the row, so neighbouring cartons never intersect.
             box.transform.rotation = Quaternion.LookRotation(m_DeliveryStep.sqrMagnitude > .001f ? m_DeliveryStep : Vector3.forward);
-            if (m_BoxMaterial != null)
-                box.GetComponent<Renderer>().sharedMaterial = m_BoxMaterial;
-            var tape = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(tape.GetComponent<Collider>());
-            tape.transform.SetParent(box.transform, false);
-            tape.transform.localScale = new Vector3(1.02f, 1.02f, 0.18f);
-            if (m_TapeMaterial != null)
-                tape.GetComponent<Renderer>().sharedMaterial = m_TapeMaterial;
             box.AddComponent<DeliveryBox>().Furniture = furniture;
+            // The cube is what you bump into and look at; the carton is drawn over it at its real size.
+            box.GetComponent<Renderer>().forceRenderingOff = true;
+            var size = box.transform.localScale;
+            var carton = new GameObject("Carton");
+            carton.transform.SetParent(box.transform, false);
+            carton.transform.localScale = new Vector3(1f / size.x, 1f / size.y, 1f / size.z);
+            World.HideoutPiece.Dress(carton, World.HideoutPiece.Kind.FlatPack);
             return box;
         }
 

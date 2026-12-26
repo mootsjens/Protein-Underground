@@ -93,22 +93,7 @@ namespace ProteinUnderground.Progress
             go.transform.position = new Vector3(0f, 0f, -200f);
             var t = go.transform;
             var steel = new Color(0.62f, 0.64f, 0.68f);
-            var top = new Color(0.18f, 0.2f, 0.22f);
-            var glass = new Color(0.8f, 0.92f, 0.95f);
-            var juice = new Color(0.55f, 0.95f, 0.45f);
             Part(t, PrimitiveType.Cube, "Table", new Vector3(0f, 0.45f, 0f), new Vector3(1.4f, 0.9f, 0.7f), steel, true);
-            Part(t, PrimitiveType.Cube, "Top", new Vector3(0f, 0.91f, 0f), new Vector3(1.44f, 0.04f, 0.74f), top, false);
-            Part(t, PrimitiveType.Cylinder, "Flask", new Vector3(-0.4f, 1.05f, 0.05f), new Vector3(0.22f, 0.12f, 0.22f), glass, false);
-            Part(t, PrimitiveType.Sphere, "FlaskBody", new Vector3(-0.4f, 1.05f, 0.05f), new Vector3(0.26f, 0.22f, 0.26f), juice, false);
-            Part(t, PrimitiveType.Cylinder, "Burner", new Vector3(-0.4f, 0.95f, 0.05f), new Vector3(0.12f, 0.03f, 0.12f), new Color(0.2f, 0.4f, 0.95f), false);
-            Part(t, PrimitiveType.Cube, "Rack", new Vector3(0.3f, 0.97f, -0.1f), new Vector3(0.4f, 0.08f, 0.12f), new Color(0.55f, 0.36f, 0.22f), false);
-            for (var i = 0; i < 4; i++)
-                Part(t, PrimitiveType.Cylinder, "Tube", new Vector3(0.16f + i * 0.095f, 1.05f, -0.1f), new Vector3(0.04f, 0.09f, 0.04f), i % 2 == 0 ? juice : glass, false);
-            Part(t, PrimitiveType.Cube, "Tray", new Vector3(0.35f, 0.94f, 0.2f), new Vector3(0.3f, 0.02f, 0.18f), Color.white, false);
-            Part(t, PrimitiveType.Cylinder, "Hood", new Vector3(0f, 1.75f, 0f), new Vector3(0.5f, 0.06f, 0.5f), steel, false);
-            Part(t, PrimitiveType.Cylinder, "Pipe", new Vector3(0f, 2.1f, 0f), new Vector3(0.12f, 0.35f, 0.12f), steel, false);
-            Part(t, PrimitiveType.Cube, "HoodPole", new Vector3(0.62f, 1.33f, 0.25f), new Vector3(0.04f, 0.85f, 0.04f), steel, false);
-            Label(t, "DEFINITELY NOT A LAB", new Vector3(0f, 0.6f, 0.36f), 0.014f, new Color(0.95f, 0.85f, 0.2f));
 
             var furniture = go.AddComponent<Base.Furniture>();
             furniture.Configure(ProgressDirector.LabFurnitureId, s.Lab != null ? s.Lab.DisplayName : "Lab table",
@@ -119,6 +104,7 @@ namespace ProteinUnderground.Progress
             obstacle.size = new Vector3(1.44f, 1.4f, 0.74f);
             obstacle.carving = true;
             go.AddComponent<LabStation>().Settings = s;
+            World.HideoutPiece.Dress(go, World.HideoutPiece.Kind.LabTable);
             furniture.SetShown(false);
         }
 

@@ -201,8 +201,6 @@ namespace ProteinUnderground.Editor
                 Area(areas.GetArrayElementAtIndex(1), "Garage", k_GarageRoom, k_GarageDoor, garageIndex, forSale);
                 so.FindProperty("m_DeliverySpot").vector3Value = new Vector3(7.35f, 0f, -13.3f);
                 so.FindProperty("m_DeliveryStep").vector3Value = new Vector3(0f, 0f, 0.95f);
-                so.FindProperty("m_BoxMaterial").objectReferenceValue = HeatSetupBuilder.LoadOrCreateMaterial("FlatPackCardboard", new Color(0.74f, 0.57f, 0.36f));
-                so.FindProperty("m_TapeMaterial").objectReferenceValue = HeatSetupBuilder.LoadOrCreateMaterial("FlatPackTape", new Color(0.9f, 0.86f, 0.72f));
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -549,6 +547,7 @@ namespace ProteinUnderground.Editor
             title.transform.localRotation = Quaternion.identity;
             var small = HeatSetupBuilder.Label(sign, "the big garage", new Vector3(0f, -0.25f, -0.03f), 0.017f, Color.white);
             small.transform.localRotation = Quaternion.identity;
+            World.HideoutPiece.Dress(go, World.HideoutPiece.Kind.ForSale);
             var sale = go.AddComponent<PropertyForSale>();
             var so = new SerializedObject(sale);
             so.FindProperty("m_Upgrade").intValue = garageIndex;

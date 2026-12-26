@@ -303,6 +303,7 @@ namespace ProteinUnderground.Editor
             furniture.FindProperty("m_Height").floatValue = 1.45f;
             furniture.ApplyModifiedPropertiesWithoutUndo();
             root.AddComponent<NavMeshModifier>().ignoreFromBuild = true; // it carves its own hole wherever it stands
+            World.HideoutPiece.Dress(root, World.HideoutPiece.Kind.Blender);
             return station;
         }
 

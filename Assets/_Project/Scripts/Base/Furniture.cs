@@ -128,9 +128,13 @@ namespace ProteinUnderground.Base
             m_OnlyIn = onlyIn ?? string.Empty;
         }
 
+        /// <summary>What <see cref="SetShown"/> was last told, for a model that is built later.</summary>
+        public bool Shown { get; private set; } = true;
+
         /// <summary>Shows or hides the piece (its children), for furniture that's not bought or still in its box.</summary>
         public void SetShown(bool shown)
         {
+            Shown = shown;
             if (m_Id == 1) FitFrame();
             // The fridge and loose board have their interaction colliders on the network root.
             foreach (var hit in GetComponents<Collider>()) hit.enabled = shown;
