@@ -57,12 +57,12 @@ namespace ProteinUnderground.UI
         }
 
         /// <summary>Lettering around something round, read from +Z.</summary>
-        public static void Around(FarmMesh m, string text, float y, float radius, float height, int colour, float weight = .2f, float tall = 1)
+        public static void Around(FarmMesh m, string text, float y, float radius, float height, int colour, float weight = .2f, float tall = 1, float gap = .9f)
         {
             for (int i = 0; i < text.Length; i++)
             {
                 if (text[i] == ' ') continue;
-                float a = (i - (text.Length - 1) * .5f) * height * .9f / radius;
+                float a = (i - (text.Length - 1) * .5f) * height * gap / radius;
                 var outward = new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a));
                 m.Write(text[i].ToString(), Vector3.up * y + outward * radius, Vector3.Cross(outward, Vector3.up), Vector3.up * tall, height, colour, weight);
             }

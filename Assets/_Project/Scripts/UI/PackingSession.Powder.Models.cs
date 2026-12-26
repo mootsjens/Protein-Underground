@@ -51,8 +51,8 @@ namespace ProteinUnderground.UI
             art.Turn(0xE0892B, default, default, 44, (19, 50), (19.5f, 50.4f), (23, 50.4f), (23.5f, 50));
             art.Turn(0xE0892B, default, default, 44, (81, 50), (81.5f, 50.4f), (85, 50.4f), (85.5f, 50));
             bool homemade = Powder.BlendDirector.IsHomemade(m_Cover.Product);
-            GameProps.Around(art, homemade ? "HOME" : "WHEY", 60, 51, 19, Tub, .24f);
-            GameProps.Around(art, homemade ? "MADE" : "(SHH)", 35, 51, homemade ? 23 : 14, Tub, .22f);
+            GameProps.Around(art, homemade ? "HOME" : "WHEY", 60, 51, homemade ? 17 : 18, Tub, .2f, 1.25f, 1.12f);
+            GameProps.Around(art, homemade ? "MADE" : "SHH", 34, 51, homemade ? 17 : 13, Tub, .2f, 1.15f, 1.12f);
             Part("Open tub", tub);
 
             // What is in it, with the hollow of the last scoop.
