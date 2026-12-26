@@ -17,6 +17,11 @@ namespace ProteinUnderground.UI
 
         VisualElement m_MainMenu, m_PauseMenu, m_Hud, m_Crosshair, m_SettingsPanel;
         TextField m_NameField, m_JoinCodeField;
+        Button m_JoinOpenButton;
+        VisualElement m_JoinRow;
+        World.TitleTown m_Town;
+        Texture2D m_Shade;
+        bool m_JoinOpen;
         Button m_HostButton, m_ContinueButton, m_JoinButton, m_ResumeButton, m_LeaveButton;
         Button m_SnitchButton;
         Button m_SettingsButton, m_ControlsButton, m_QuitButton;
@@ -50,6 +55,8 @@ namespace ProteinUnderground.UI
             m_ContinueButton = root.Q<Button>("continueButton");
             m_ContinueInfo = root.Q<Label>("continueInfo");
             m_JoinButton = root.Q<Button>("joinButton");
+            m_JoinOpenButton = root.Q<Button>("joinOpenButton");
+            m_JoinRow = root.Q("joinRow");
             m_ResumeButton = root.Q<Button>("resumeButton");
             m_LeaveButton = root.Q<Button>("leaveButton");
             m_StatusLabel = root.Q<Label>("statusLabel");
@@ -74,12 +81,18 @@ namespace ProteinUnderground.UI
             if (m_ContinueButton != null)
                 m_ContinueButton.clicked += OnContinueClicked;
             m_JoinButton.clicked += OnJoinClicked;
+            m_JoinOpenButton.clicked += ToggleJoin;
+            m_JoinCodeField.RegisterCallback<KeyDownEvent>(OnCodeKey, TrickleDown.TrickleDown);
             m_ResumeButton.clicked += Resume;
             if (m_SnitchButton != null) m_SnitchButton.clicked += ToggleSnitching;
             m_SettingsButton.clicked += ShowSettings;
             m_ControlsButton.clicked += ShowControls;
             m_QuitButton.clicked += Quit;
             if (m_WatchIntroButton != null) m_WatchIntroButton.clicked += PlayIntro;
+
+            root.Q("titleShade").style.backgroundImage = m_Shade = MakeShade();
+            if (!TryGetComponent(out m_Town))
+                m_Town = gameObject.AddComponent<World.TitleTown>();
 
             m_Settings = new SettingsScreen(root, Refresh);
             BindPause(root);
@@ -109,6 +122,7 @@ namespace ProteinUnderground.UI
             else if (options.Join)
             {
                 m_JoinCodeField.value = options.JoinCode;
+                m_JoinOpen = true;
                 OnJoinClicked();
             }
             else if (IntroPlayer.PlaysAtLaunch(IntroPlayer.Seen, options))
@@ -137,6 +151,10 @@ namespace ProteinUnderground.UI
             if (m_ContinueButton != null)
                 m_ContinueButton.clicked -= OnContinueClicked;
             m_JoinButton.clicked -= OnJoinClicked;
+            m_JoinOpenButton.clicked -= ToggleJoin;
+            m_JoinCodeField.UnregisterCallback<KeyDownEvent>(OnCodeKey, TrickleDown.TrickleDown);
+            m_Town.Show(false);
+            Destroy(m_Shade);
             m_ResumeButton.clicked -= Resume;
             if (m_SnitchButton != null) m_SnitchButton.clicked -= ToggleSnitching;
             m_SettingsButton.clicked -= ShowSettings;
@@ -186,6 +204,8 @@ namespace ProteinUnderground.UI
             SetVisible(m_SettingsPanel, settings);
             SetVisible(m_IntroScreen, m_Intro != null);
             SetVisible(m_MainMenu, !inSession && !settings && m_Creator == null && m_Intro == null);
+            SetVisible(m_JoinRow, m_JoinOpen);
+            m_Town.Show(!inSession);
             SetVisible(m_CreatorPanel, m_Creator != null);
             SetVisible(m_Hud, inSession);
             SetVisible(m_Crosshair, inSession && !m_Paused && !PanelState.IsOpen && !Player.FirstPersonController.OnFilm &&
@@ -201,6 +221,7 @@ namespace ProteinUnderground.UI
                 : null);
             m_HostButton.SetEnabled(idle);
             m_JoinButton.SetEnabled(idle);
+            m_JoinOpenButton.SetEnabled(idle);
             m_WatchIntroButton?.SetEnabled(idle);
             m_NameField.SetEnabled(idle);
             m_JoinCodeField.SetEnabled(idle);
@@ -265,7 +286,6 @@ namespace ProteinUnderground.UI
             var hasSave = m_SavedGame != null;
             SetVisible(m_ContinueButton, hasSave);
             SetVisible(m_ContinueInfo, hasSave);
-            m_HostButton.EnableInClassList("game-button--secondary", hasSave);
             m_ContinueButton.SetEnabled(SessionService.Instance != null && SessionService.Instance.Phase == SessionPhase.Idle);
         }
 
@@ -314,6 +334,36 @@ namespace ProteinUnderground.UI
                 await SessionService.Instance.JoinAsync(m_JoinCodeField.value);
         }
 
+        /// <summary>"Join a friend" opens the line for the code; pressing it again puts it away.</summary>
+        void ToggleJoin()
+        {
+            // Typing or on the gamepad: go back to the line above instead of losing your place.
+            if (m_JoinOpen && m_JoinRow.focusController?.focusedElement is VisualElement at && m_JoinRow.Contains(at))
+                m_JoinOpenButton.Focus();
+            m_JoinOpen = !m_JoinOpen;
+            Refresh();
+            if (m_JoinOpen)
+                m_JoinCodeField.schedule.Execute(() => m_JoinCodeField.Focus()).ExecuteLater(50); // once it has been laid out
+        }
+
+        void OnCodeKey(KeyDownEvent e)
+        {
+            if (e.keyCode is not (KeyCode.Return or KeyCode.KeypadEnter) || !m_JoinButton.enabledSelf)
+                return;
+            e.StopPropagation();
+            OnJoinClicked();
+        }
+
+        /// <summary>Dark behind the text on the left, and nothing at all where the town is.</summary>
+        static Texture2D MakeShade()
+        {
+            var shade = new Texture2D(128, 1, TextureFormat.RGBA32, false) { name = "Start screen shade", wrapMode = TextureWrapMode.Clamp };
+            for (var x = 0; x < shade.width; x++)
+                shade.SetPixel(x, 0, new Color(0.05f, 0.06f, 0.13f, 0.68f * Mathf.SmoothStep(1f, 0f, x / (shade.width - 1f))));
+            shade.Apply(false, true);
+            return shade;
+        }
+
         void OnPausePerformed(InputAction.CallbackContext context)
         {
             if (m_Intro != null)
@@ -331,6 +381,11 @@ namespace ProteinUnderground.UI
             if (m_Leaving)
             {
                 Stay();
+                return;
+            }
+            if (m_JoinOpen && !m_MainMenu.ClassListContains(k_Hidden))
+            {
+                ToggleJoin();
                 return;
             }
             var service = SessionService.Instance;
@@ -405,6 +460,8 @@ namespace ProteinUnderground.UI
                 Stay();
             else if (m_Paused)
                 Resume();
+            else if (m_JoinOpen && !m_MainMenu.ClassListContains(k_Hidden))
+                ToggleJoin();
         }
 
         static void SetVisible(VisualElement element, bool visible)

@@ -512,6 +512,9 @@ Saves are version 28. Older saves still load.
 - Walk down Main Street in the rain and go indoors. Check that puddles stay outside and the sound softens. During thunderstorms, look for a brief glow in the clouds followed by distant thunder. The Ambience slider in the settings controls weather sounds too.
 - In Unity Play Mode, select DayNightLighting, enable Preview and change Preview Weather and Preview Hour. Turn Preview off to return to the shared clock. The phone always reports the game forecast.
 - In co-op, compare conditions and the phone forecast after joining in the middle of a shower. Save and continue to check the same time and weather.
+- Fixed: the version you download had no fog at all. Foggy mornings, rain, the sewers and the start screen now have the haze they were made with, and the letters on far-off signs fade with their boards.
+
+![A foggy street, before and after](images/fog-street.png) ![The sewers, before and after](images/fog-sewers.png) ![The start screen, before and after](images/fog-start.png)
 
 ## Music that follows the action
 
@@ -1080,6 +1083,21 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 ![When the game can't be saved](images/pause-unsaved.png)
 
 **Please test:** change a few keys halfway through a game and play on. Does every hint show the right key? If you use a gamepad, can you reach everything? LB and RB turn the pages. In co-op, have a friend quit to the desktop and join again at once. Do they get their backpack and their spot back? Give everybody a different name.
+
+## New: a start screen
+
+![The start screen at sunset](images/title-sunset.png)
+
+- **The town itself** is now the start screen. You look down Main Street from above the south gate, with the Ministry, the harbour and the sea behind it. The camera drifts slowly, people stroll about and gulls circle.
+- **It opens at sunset.** Then the lamps and windows come on, night falls and a new day starts. A whole day takes seven and a half minutes.
+- **The menu is written straight on the picture,** without a box. **Join a friend** opens a line for the code: type it and press **Enter**, or press **Esc** to close it again.
+- **A tune of its own** plays on the start screen and fades out when your game starts. It follows the **Music** slider.
+
+![The start screen at night](images/title-night.png)
+![The start screen in the morning](images/title-morning.png)
+![Joining a friend from the start screen](images/title-join.png)
+
+**Please tell us:** can you read everything at every time of day? Did you stay to look at the town for a while? Is the tune still nice after a few minutes?
 
 ## Questions for playtesters
 

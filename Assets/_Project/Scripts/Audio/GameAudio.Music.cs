@@ -80,7 +80,7 @@ namespace ProteinUnderground.Audio
                 m_GotAway = false;
                 m_Reactive.Night = m_Reactive.Threat = 0f;
                 m_Reactive.Hidden = false;
-                m_Reactive.Level = 1f;
+                m_Reactive.Level = m_State == null ? 0f : 1f; // the start screen has its own tune
                 return;
             }
 

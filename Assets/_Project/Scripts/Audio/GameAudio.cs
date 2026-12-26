@@ -97,12 +97,14 @@ namespace ProteinUnderground.Audio
             m_Synthesised.Clear();
             if (m_AmbientClip) Destroy(m_AmbientClip);
             ReleaseMusic();
+            ReleaseTitle();
             if (Instance == this)
                 Instance = null;
         }
 
         void Start()
         {
+            PrepareTitle(); // first: it's the first thing anyone hears
             BakedSounds.Prepare();
             ApplyVolumes();
             StartMusic();
@@ -118,6 +120,7 @@ namespace ProteinUnderground.Audio
                 SetState(state);
             UpdateAmbience();
             UpdateMusic();
+            UpdateTitle();
             if (m_State == null)
             {
                 m_WasSearched = m_WasJailed = m_HaveCurfew = false;

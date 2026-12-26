@@ -1,5 +1,5 @@
 // Unlit text for world-space TextMesh signs. Unlike Unity's built-in font material it is
-// depth tested, so signs no longer show through walls.
+// depth tested, so signs no longer show through walls. It fades into the fog with the board it is painted on.
 Shader "ProteinUnderground/WorldText"
 {
     Properties
@@ -22,6 +22,7 @@ Shader "ProteinUnderground/WorldText"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             TEXTURE2D(_MainTex);
@@ -44,6 +45,7 @@ Shader "ProteinUnderground/WorldText"
                 float4 positionCS : SV_POSITION;
                 half4 color : COLOR;
                 float2 uv : TEXCOORD0;
+                float fog : TEXCOORD1;
             };
 
             Varyings vert(Attributes input)
@@ -52,6 +54,7 @@ Shader "ProteinUnderground/WorldText"
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.color = input.color * _Color;
                 output.uv = TRANSFORM_TEX(input.uv, _MainTex);
+                output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
 
@@ -59,6 +62,7 @@ Shader "ProteinUnderground/WorldText"
             {
                 half4 color = input.color;
                 color.a *= SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).a;
+                color.rgb = MixFog(color.rgb, input.fog);
                 return color;
             }
             ENDHLSL

@@ -9,5 +9,12 @@ Every model in the game must be safe to sell. Each one is listed here when it go
 | The crew's statue | `Assets/_Project/Resources/CrewStatue.obj` (the bronze bodybuilder; about 38,500 triangles) | Posed and sculpted by Claude from a script, `Tools/ArtPipeline/statue`, on top of the MakeHuman / MPFB2 base body, shape targets and skin weights | **CC0 1.0** (base body); the rest is the project's own work | 2026-12-25 |
 | Minister Thyme's statue | `Assets/_Project/Resources/ThymeStatue.obj` (outside the Ministry; about 61,000 triangles) | Sculpted by Claude from a script, `Tools/ArtPipeline/statue/thyme.py`. Only the hands come from the MakeHuman / MPFB2 base body | **CC0 1.0** (hands); the rest is the project's own work | 2026-12-25 |
 
+## Fonts
+
+| Font | Used for | Licence |
+|---|---|---|
+| Bowlby One (Vernon Adams), `Assets/_Project/Art/Fonts` | The title on the start screen | **SIL Open Font License 1.1**: may be sold with the game; its licence text (`OFL-bowlbyone.txt`) goes along |
+| Lilita One (Juan Montoreano), `Assets/_Project/Art/Fonts` | The start screen's menu | **SIL Open Font License 1.1** (`OFL-lilitaone.txt`) |
+
 Placeholders built in code (the bench shelf's tofu boxes, oat milk cartons and kale smoothie bags, and the greybox) are
 the project's own work.
