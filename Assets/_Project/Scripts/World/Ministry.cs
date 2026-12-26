@@ -374,27 +374,10 @@ namespace ProteinUnderground.World
 
         void Yard()
         {
-            // The Minister's car. It runs on rapeseed oil, and so slowly that he is often overtaken by the seeds.
             var at = new Vector3(-82f, 0f, 77f);
             Block(at + Vector3.up * .8f, new(2.2f, 1.6f, 6.4f));
             m.Space(at);
-            m.Box(new(0f, .72f, 0f), new(2f, .7f, 6.2f), Pine, .16f);
-            m.Box(new(0f, 1.32f, -.5f), new(1.76f, .72f, 3.6f), Ink, .2f);
-            foreach (int s in Sides)
-            {
-                m.Box(new(s * .89f, 1.34f, -.5f), new(.03f, .42f, 3f), 0x86a8b0, 0f);
-                m.Box(new(s * 1.01f, .74f, 0f), new(.03f, .06f, 6f), Gold, 0f);
-                m.Oval(new(s * .7f, .8f, 3.08f), new(.17f, .17f, .08f), Cream, 14);
-                m.Tube(Iron, .02f, new Vector3(s * .86f, 1.05f, 2.8f), new Vector3(s * .86f, 1.6f, 2.8f));
-                m.Box(new(s * .86f, 1.5f, 2.66f), new(.02f, .18f, .28f), Leaf, 0f);
-                foreach (float z in new[] { -2f, 2f })
-                {
-                    m.Tube(Ink, .4f, new Vector3(s * .8f, .4f, z), new Vector3(s * 1.04f, .4f, z));
-                    m.Oval(new(s * 1.05f, .4f, z), new(.04f, .22f, .22f), 0xd9dfe2, 14);
-                }
-            }
-            m.Box(new(0f, .72f, 3.12f), new(.9f, .32f, .06f), 0xd9dfe2, .02f);
-            m.Oval(new(0f, 1.16f, 2.9f), new(.09f, .16f, .09f), Gold, 10);
+            Limousine();
             m.Batch("The Minister's car");
             Letter("THYME 1", at + new Vector3(0f, .72f, 3.17f), 180f, .022f, Ink);
 

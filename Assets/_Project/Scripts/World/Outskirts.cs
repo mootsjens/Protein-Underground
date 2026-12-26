@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ProteinUnderground.World
 {
-    public sealed class Outskirts : GeneratedModel
+    public sealed partial class Outskirts : GeneratedModel
     {
         const int Pine = 0x315952, Sage = 0x527c68, Butter = 0xffda86, Cream = 0xffe7be;
         static readonly string[] Walls = { "Wall_W", "Wall_N_West", "Wall_N_East",
@@ -41,6 +41,7 @@ namespace ProteinUnderground.World
                 m.Batch(id + " • garden wall");
             }
             Gatehouse();
+            Gate();
             Shortcut();
             for (int i = 1; i < Edge.Length; i++)
             {
