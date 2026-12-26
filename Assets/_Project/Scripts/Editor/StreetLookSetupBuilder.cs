@@ -359,6 +359,8 @@ namespace ProteinUnderground.Editor
                         solid.height = 2f;
                     }
                 }
+                if (!name.StartsWith("GRANNY"))
+                    World.StreetPiece.Dress(holder.gameObject, World.StreetPiece.Kind.SignBoard);
                 fixedCount++;
             }
             return fixedCount;

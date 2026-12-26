@@ -1033,6 +1033,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 29788561}
+  - component: {fileID: 29788562}
   m_Layer: 0
   m_Name: SignBoard_THE BURROWS
   m_TagString: Untagged
@@ -1058,6 +1059,19 @@ Transform:
   - {fileID: 885108639}
   m_Father: {fileID: 39924539}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &29788562
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 29788560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 15
 --- !u!1 &30634668
 GameObject:
   m_ObjectHideFlags: 0
@@ -9724,6 +9738,7 @@ GameObject:
   - component: {fileID: 168706400}
   - component: {fileID: 168706402}
   - component: {fileID: 168706401}
+  - component: {fileID: 168706403}
   m_Layer: 0
   m_Name: Find_ancient_creatine_2
   m_TagString: Untagged
@@ -9787,6 +9802,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 1.4, z: 1.1}
   m_Center: {x: 0, y: 0.7, z: 0}
+--- !u!114 &168706403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 168706399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 5
 --- !u!1 &174520271
 GameObject:
   m_ObjectHideFlags: 0
@@ -27490,6 +27518,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 473233605}
+  - component: {fileID: 473233606}
   m_Layer: 0
   m_Name: Goods
   m_TagString: Untagged
@@ -27515,6 +27544,19 @@ Transform:
   - {fileID: 1423466140}
   m_Father: {fileID: 168706400}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &473233606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473233604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 6
 --- !u!1 &474724689
 GameObject:
   m_ObjectHideFlags: 0
@@ -27668,6 +27710,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 478511301}
+  - component: {fileID: 478511302}
   m_Layer: 0
   m_Name: SignBoard_CHECKPOINT
   m_TagString: Untagged
@@ -27693,6 +27736,19 @@ Transform:
   - {fileID: 801859517}
   m_Father: {fileID: 39924539}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &478511302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478511300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 15
 --- !u!1 &479669346
 GameObject:
   m_ObjectHideFlags: 0
@@ -30154,6 +30210,7 @@ Transform:
   - {fileID: 998410788}
   - {fileID: 1457012750}
   - {fileID: 2092606337}
+  - {fileID: 1699645516}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &522170722
@@ -39350,6 +39407,7 @@ GameObject:
   m_Component:
   - component: {fileID: 648540781}
   - component: {fileID: 648540782}
+  - component: {fileID: 648540783}
   m_Layer: 0
   m_Name: Spot_Behind the Laundrette
   m_TagString: Untagged
@@ -39392,6 +39450,19 @@ MonoBehaviour:
   requiresCrownPark: 0
   requiresHarbour: 0
   requiresMinistry: 0
+--- !u!114 &648540783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 648540780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 1
 --- !u!1 &650856533
 GameObject:
   m_ObjectHideFlags: 0
@@ -42073,6 +42144,7 @@ GameObject:
   - component: {fileID: 687352626}
   - component: {fileID: 687352628}
   - component: {fileID: 687352627}
+  - component: {fileID: 687352629}
   m_Layer: 0
   m_Name: Glint
   m_TagString: Untagged
@@ -42088,7 +42160,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 687352625}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3535534, y: -0.14644663, z: 0.3535534, w: 0.85355335}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.5, z: 0}
   m_LocalScale: {x: 0.08, y: 0.08, z: 0.08}
   m_ConstrainProportionsScale: 0
@@ -42152,6 +42224,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 687352625}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &687352629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 687352625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 9
 --- !u!1 &689026221
 GameObject:
   m_ObjectHideFlags: 0
@@ -44155,6 +44240,7 @@ GameObject:
   - component: {fileID: 718318412}
   - component: {fileID: 718318414}
   - component: {fileID: 718318413}
+  - component: {fileID: 718318415}
   m_Layer: 0
   m_Name: Find_bee_pollen_1
   m_TagString: Untagged
@@ -44219,6 +44305,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 1.4, z: 1.1}
   m_Center: {x: 0, y: 0.7, z: 0}
+--- !u!114 &718318415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718318411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 3
 --- !u!1 &718355073
 GameObject:
   m_ObjectHideFlags: 0
@@ -53238,6 +53337,7 @@ GameObject:
   m_Component:
   - component: {fileID: 863142027}
   - component: {fileID: 863142028}
+  - component: {fileID: 863142029}
   m_Layer: 0
   m_Name: Spot_Bin Alley
   m_TagString: Untagged
@@ -53280,6 +53380,19 @@ MonoBehaviour:
   requiresCrownPark: 0
   requiresHarbour: 0
   requiresMinistry: 0
+--- !u!114 &863142029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 863142026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 2
 --- !u!1 &865471096
 GameObject:
   m_ObjectHideFlags: 0
@@ -56347,6 +56460,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 907014184}
+  - component: {fileID: 907014185}
   m_Layer: 0
   m_Name: Goods
   m_TagString: Untagged
@@ -56371,6 +56485,19 @@ Transform:
   - {fileID: 1947118156}
   m_Father: {fileID: 718318412}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &907014185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907014183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 4
 --- !u!1 &908282720
 GameObject:
   m_ObjectHideFlags: 0
@@ -57327,6 +57454,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 923463692}
+  - component: {fileID: 923463693}
   m_Layer: 0
   m_Name: Goods
   m_TagString: Untagged
@@ -57353,6 +57481,19 @@ Transform:
   - {fileID: 687352626}
   m_Father: {fileID: 1512050881}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &923463693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 923463691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 8
 --- !u!1 &923839809
 GameObject:
   m_ObjectHideFlags: 0
@@ -72734,6 +72875,7 @@ GameObject:
   - component: {fileID: 1188260750}
   - component: {fileID: 1188260752}
   - component: {fileID: 1188260751}
+  - component: {fileID: 1188260753}
   m_Layer: 0
   m_Name: Find_ancient_creatine_3
   m_TagString: Untagged
@@ -72797,6 +72939,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 1.4, z: 1.1}
   m_Center: {x: 0, y: 0.7, z: 0}
+--- !u!114 &1188260753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1188260749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 5
 --- !u!1 &1189402999
 GameObject:
   m_ObjectHideFlags: 0
@@ -72808,6 +72963,7 @@ GameObject:
   - component: {fileID: 1189403000}
   - component: {fileID: 1189403002}
   - component: {fileID: 1189403001}
+  - component: {fileID: 1189403003}
   m_Layer: 0
   m_Name: Find_bee_pollen_0
   m_TagString: Untagged
@@ -72872,6 +73028,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 1.4, z: 1.1}
   m_Center: {x: 0, y: 0.7, z: 0}
+--- !u!114 &1189403003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1189402999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 3
 --- !u!1 &1191365127
 GameObject:
   m_ObjectHideFlags: 0
@@ -82422,6 +82591,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1354537393}
   - component: {fileID: 1354537394}
+  - component: {fileID: 1354537395}
   m_Layer: 0
   m_Name: Spot_The Broken Vending Machine
   m_TagString: Untagged
@@ -82463,6 +82633,19 @@ MonoBehaviour:
   requiresCrownPark: 0
   requiresHarbour: 0
   requiresMinistry: 0
+--- !u!114 &1354537395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1354537392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 0
 --- !u!1 &1355032791
 GameObject:
   m_ObjectHideFlags: 0
@@ -82472,6 +82655,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1355032792}
+  - component: {fileID: 1355032793}
   m_Layer: 0
   m_Name: Goods
   m_TagString: Untagged
@@ -82496,6 +82680,19 @@ Transform:
   - {fileID: 1992071039}
   m_Father: {fileID: 1189403000}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1355032793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355032791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 4
 --- !u!1 &1357031624
 GameObject:
   m_ObjectHideFlags: 0
@@ -84845,6 +85042,7 @@ GameObject:
   - component: {fileID: 1398757816}
   - component: {fileID: 1398757818}
   - component: {fileID: 1398757817}
+  - component: {fileID: 1398757819}
   m_Layer: 0
   m_Name: Glint
   m_TagString: Untagged
@@ -84860,7 +85058,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1398757815}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3535534, y: -0.14644663, z: 0.3535534, w: 0.85355335}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.5, z: 0}
   m_LocalScale: {x: 0.08, y: 0.08, z: 0.08}
   m_ConstrainProportionsScale: 0
@@ -84924,6 +85122,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1398757815}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1398757819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1398757815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 9
 --- !u!1 &1401755586
 GameObject:
   m_ObjectHideFlags: 0
@@ -87137,6 +87348,7 @@ GameObject:
   - component: {fileID: 1423466140}
   - component: {fileID: 1423466142}
   - component: {fileID: 1423466141}
+  - component: {fileID: 1423466143}
   m_Layer: 0
   m_Name: Glint
   m_TagString: Untagged
@@ -87152,7 +87364,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1423466139}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3535534, y: -0.14644663, z: 0.3535534, w: 0.85355335}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.05, z: 0}
   m_LocalScale: {x: 0.08, y: 0.08, z: 0.08}
   m_ConstrainProportionsScale: 0
@@ -87216,6 +87428,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1423466139}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1423466143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1423466139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 9
 --- !u!1 &1423705998
 GameObject:
   m_ObjectHideFlags: 0
@@ -91394,6 +91619,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1491561724}
+  - component: {fileID: 1491561725}
   m_Layer: 0
   m_Name: Goods
   m_TagString: Untagged
@@ -91419,6 +91645,19 @@ Transform:
   - {fileID: 2082232029}
   m_Father: {fileID: 1188260750}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1491561725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491561723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 6
 --- !u!1 &1491605441
 GameObject:
   m_ObjectHideFlags: 0
@@ -91911,6 +92150,7 @@ GameObject:
   - component: {fileID: 1512050881}
   - component: {fileID: 1512050883}
   - component: {fileID: 1512050882}
+  - component: {fileID: 1512050884}
   m_Layer: 0
   m_Name: Find_glow_moss_5
   m_TagString: Untagged
@@ -91974,6 +92214,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 1.4, z: 1.1}
   m_Center: {x: 0, y: 0.7, z: 0}
+--- !u!114 &1512050884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1512050880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 7
 --- !u!1 &1513135534
 GameObject:
   m_ObjectHideFlags: 0
@@ -97717,6 +97970,7 @@ Transform:
   - {fileID: 1020940952}
   - {fileID: 165357050}
   - {fileID: 1672622427}
+  - {fileID: 1622955734}
   m_Father: {fileID: 1103279338}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1617882668
@@ -97992,6 +98246,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1620785979}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1622955733
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1622955734}
+  - component: {fileID: 1622955735}
+  m_Layer: 0
+  m_Name: Counter look
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1622955734
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1622955733}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1617882667}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1622955735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1622955733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 14
 --- !u!1 &1624961767
 GameObject:
   m_ObjectHideFlags: 0
@@ -99776,6 +100075,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1655201951}
+  - component: {fileID: 1655201952}
   m_Layer: 0
   m_Name: Goods
   m_TagString: Untagged
@@ -99802,6 +100102,19 @@ Transform:
   - {fileID: 1398757816}
   m_Father: {fileID: 1949692483}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1655201952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1655201950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 8
 --- !u!1 &1656535141
 GameObject:
   m_ObjectHideFlags: 0
@@ -103683,6 +103996,51 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1698406250}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1699645515
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1699645516}
+  - component: {fileID: 1699645517}
+  m_Layer: 0
+  m_Name: Tubs look
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1699645516
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699645515}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 522170721}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1699645517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1699645515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 13
 --- !u!1 &1701049632
 GameObject:
   m_ObjectHideFlags: 0
@@ -118112,6 +118470,7 @@ GameObject:
   - component: {fileID: 1947118156}
   - component: {fileID: 1947118158}
   - component: {fileID: 1947118157}
+  - component: {fileID: 1947118159}
   m_Layer: 0
   m_Name: Glint
   m_TagString: Untagged
@@ -118127,7 +118486,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1947118155}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3535534, y: -0.14644663, z: 0.3535534, w: 0.85355335}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.32, z: 0}
   m_LocalScale: {x: 0.08, y: 0.08, z: 0.08}
   m_ConstrainProportionsScale: 0
@@ -118191,6 +118550,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1947118155}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1947118159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1947118155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 9
 --- !u!1 &1948345399
 GameObject:
   m_ObjectHideFlags: 0
@@ -118319,6 +118691,7 @@ GameObject:
   - component: {fileID: 1949692483}
   - component: {fileID: 1949692485}
   - component: {fileID: 1949692484}
+  - component: {fileID: 1949692486}
   m_Layer: 0
   m_Name: Find_glow_moss_4
   m_TagString: Untagged
@@ -118382,6 +118755,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 1.4, z: 1.1}
   m_Center: {x: 0, y: 0.7, z: 0}
+--- !u!114 &1949692486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1949692482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 7
 --- !u!1 &1950041816
 GameObject:
   m_ObjectHideFlags: 0
@@ -121047,6 +121433,7 @@ GameObject:
   - component: {fileID: 1992071039}
   - component: {fileID: 1992071041}
   - component: {fileID: 1992071040}
+  - component: {fileID: 1992071042}
   m_Layer: 0
   m_Name: Glint
   m_TagString: Untagged
@@ -121062,7 +121449,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1992071038}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3535534, y: -0.14644663, z: 0.3535534, w: 0.85355335}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.32, z: 0}
   m_LocalScale: {x: 0.08, y: 0.08, z: 0.08}
   m_ConstrainProportionsScale: 0
@@ -121126,6 +121513,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1992071038}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1992071042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992071038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 9
 --- !u!1 &1992117461
 GameObject:
   m_ObjectHideFlags: 0
@@ -126259,6 +126659,7 @@ GameObject:
   - component: {fileID: 2082232029}
   - component: {fileID: 2082232031}
   - component: {fileID: 2082232030}
+  - component: {fileID: 2082232032}
   m_Layer: 0
   m_Name: Glint
   m_TagString: Untagged
@@ -126274,7 +126675,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2082232028}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3535534, y: -0.14644663, z: 0.3535534, w: 0.85355335}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.05, z: 0}
   m_LocalScale: {x: 0.08, y: 0.08, z: 0.08}
   m_ConstrainProportionsScale: 0
@@ -126338,6 +126739,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2082232028}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2082232032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2082232028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870eb252362c2214cafe5c3e25989fd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProteinUnderground.Runtime::ProteinUnderground.World.StreetPiece
+  kind: 9
 --- !u!1 &2085073804
 GameObject:
   m_ObjectHideFlags: 0

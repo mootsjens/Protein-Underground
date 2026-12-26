@@ -165,7 +165,10 @@ namespace ProteinUnderground.Editor
                 else
                     top = Drain(go.transform, goods, glow);
                 var glint = HeatSetupBuilder.Part(goods, PrimitiveType.Cube, "Glint", new Vector3(0f, top + 0.25f, 0f), Vector3.one * 0.08f, glow);
-                glint.transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
+                World.StreetPiece.Dress(glint, World.StreetPiece.Kind.Glint);
+                var look = extra == 4 ? World.StreetPiece.Kind.Hive : extra == 5 ? World.StreetPiece.Kind.Locker : World.StreetPiece.Kind.Drain;
+                World.StreetPiece.Dress(go, look);
+                World.StreetPiece.Dress(goods.gameObject, look + 1); // what there is to take
                 var reach = go.AddComponent<BoxCollider>();
                 reach.isTrigger = true;
                 reach.center = new Vector3(0f, 0.7f, 0f);

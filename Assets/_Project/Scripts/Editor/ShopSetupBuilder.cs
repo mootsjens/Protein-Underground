@@ -126,6 +126,7 @@ namespace ProteinUnderground.Editor
             HeatSetupBuilder.Part(fern, PrimitiveType.Cube, "Till", new Vector3(0.75f, 1.16f, 0.6f), new Vector3(0.38f, 0.22f, 0.32f), dark);
             HeatSetupBuilder.Part(fern, PrimitiveType.Cylinder, "Pot", new Vector3(-0.85f, 1.13f, 0.65f), new Vector3(0.2f, 0.08f, 0.2f), wood);
             HeatSetupBuilder.Part(fern, PrimitiveType.Sphere, "Plant", new Vector3(-0.85f, 1.33f, 0.65f), new Vector3(0.32f, 0.3f, 0.32f), apron);
+            World.StreetPiece.DressBeside(fern, "Counter look", World.StreetPiece.Kind.Counter);
 
             var reach = fern.gameObject.AddComponent<BoxCollider>();
             reach.isTrigger = true;

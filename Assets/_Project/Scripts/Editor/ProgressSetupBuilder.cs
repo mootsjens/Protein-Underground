@@ -538,6 +538,7 @@ namespace ProteinUnderground.Editor
             // A stack of tubs by his feet.
             for (var i = 0; i < 3; i++)
                 HeatSetupBuilder.Part(root.transform, PrimitiveType.Cylinder, "Tub", new Vector3(0.75f, 0.2f + i * 0.4f, 0.1f), new Vector3(0.35f, 0.2f, 0.35f), tub);
+            World.StreetPiece.DressBeside(root.transform, "Tubs look", World.StreetPiece.Kind.Tubs);
 
             var tag = HeatSetupBuilder.Label(root.transform, vendor.DisplayName, new Vector3(0f, 2.45f, 0f), 0.03f, Color.white);
             tag.gameObject.AddComponent<NameTag>();
