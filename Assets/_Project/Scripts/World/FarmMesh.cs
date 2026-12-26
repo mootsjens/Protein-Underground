@@ -5,7 +5,7 @@ namespace ProteinUnderground.World
 {
     // A palette atlas keeps each section of the farm to one material and one draw.
     // Bevels use shared analytic normals, including across the six faces of a board.
-    internal sealed class FarmMesh
+    internal sealed partial class FarmMesh
     {
         readonly List<Vector3> points = new();
         readonly List<Vector3> normals = new();

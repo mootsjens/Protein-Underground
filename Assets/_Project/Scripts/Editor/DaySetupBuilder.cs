@@ -94,6 +94,7 @@ namespace ProteinUnderground.Editor
             Part(go.transform, "Pillow", new Vector3(-0.8f, 0.6f, 0f), new Vector3(0.4f, 0.12f, 0.7f), pillow);
             Part(go.transform, "Headboard", new Vector3(-1.08f, 0.55f, 0f), new Vector3(0.06f, 1.1f, 1.1f), frame);
 
+            World.HideoutPiece.Dress(go, World.HideoutPiece.Kind.Bed);
             var label = new GameObject("Label");
             label.transform.SetParent(go.transform, false);
             label.transform.localPosition = new Vector3(0f, 1.3f, 0f);

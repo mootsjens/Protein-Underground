@@ -294,6 +294,7 @@ namespace ProteinUnderground.Editor
                 var weight = HeatSetupBuilder.Part(go.transform, PrimitiveType.Cylinder, "Plate", new Vector3(x, 0.95f, 0.55f), new Vector3(0.42f, 0.04f, 0.42f), plate);
                 weight.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             }
+            World.HideoutPiece.Dress(go, World.HideoutPiece.Kind.Gym);
             var solid = go.AddComponent<BoxCollider>();
             solid.center = new Vector3(0f, 0.5f, 0.2f);
             solid.size = new Vector3(2.2f, 1f, 1.9f);

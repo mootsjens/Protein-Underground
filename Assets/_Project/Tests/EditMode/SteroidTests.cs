@@ -123,9 +123,30 @@ namespace ProteinUnderground.Tests
             var parent = new GameObject("Sign test");
             try
             {
-                var label = typeof(SteroidWorld).GetMethod("Label", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-                var sign = (TextMesh)label.Invoke(null, new object[] { parent.transform, "FREE BOOKS", Vector3.zero, .02f, Color.white });
-                Assert.That(sign.GetComponent<MeshRenderer>().sharedMaterial.shader.name, Is.EqualTo("ProteinUnderground/WorldText"));
+                // The lettering is part of the models now, so ask the library and the crate themselves.
+                const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+                var settings = ScriptableObject.CreateInstance<ProgressSettings>();
+                foreach (var build in new[] { "BuildBook", "BuildChemist" })
+                    typeof(SteroidWorld).GetMethod(build, any).Invoke(null, new object[] { parent.transform, settings });
+                var signs = parent.GetComponentsInChildren<World.StreetPiece>(true);
+                Assert.That(signs.Length, Is.EqualTo(3));
+                foreach (var sign in signs)
+                {
+                    typeof(World.GeneratedModel).GetMethod("RebuildModel", any).Invoke(sign, null);
+                    var drawn = sign.GetComponentsInChildren<MeshRenderer>(true);
+                    Assert.That(drawn, Is.Not.Empty, sign.name);
+                    foreach (var renderer in drawn)
+                    {
+                        var paint = renderer.sharedMaterial;
+                        if (renderer.GetComponent<TextMesh>())
+                            Assert.That(paint.shader.name, Is.EqualTo("ProteinUnderground/WorldText"), renderer.name);
+                        // Drawn in front of everything is what a sign must never be.
+                        Assert.That(paint.shader.name, Does.Not.Contain("GUI/"), renderer.name);
+                        Assert.That(paint.renderQueue, Is.LessThan(4000), renderer.name);
+                        if (paint.HasProperty("_ZTest"))
+                            Assert.That(paint.GetFloat("_ZTest"), Is.EqualTo((float)UnityEngine.Rendering.CompareFunction.LessEqual), renderer.name);
+                    }
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(parent); }
         }

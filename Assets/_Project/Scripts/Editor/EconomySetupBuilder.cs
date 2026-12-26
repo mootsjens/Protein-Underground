@@ -205,6 +205,7 @@ namespace ProteinUnderground.Editor
             CreateLabel(root.transform, "\"DEFINITELY JUST TOFU\"", new Vector3(0f, 2.25f, 0f), 0.022f, billboard: false,
                 localRotation: Quaternion.Euler(0f, 180f, 0f), color: new Color(0.95f, 0.85f, 0.3f));
 
+            World.HideoutPiece.Dress(root, World.HideoutPiece.Kind.Fridge);
             var container = root.AddComponent<InventoryContainer>();
             var so = new SerializedObject(container);
             so.FindProperty("m_Kind").enumValueIndex = (int)ContainerKind.Fridge;

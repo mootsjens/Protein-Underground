@@ -300,6 +300,12 @@ namespace ProteinUnderground.Editor
                         Prop(go.transform, new Vector3(1.4f, 1.2f, 0.5f), new Vector3(0.8f, 0.8f, 0.8f), crate);
                         break;
                 }
+                World.StreetPiece.Dress(go, prop switch
+                {
+                    "bins" => World.StreetPiece.Kind.BinAlley,
+                    "vending" => World.StreetPiece.Kind.Vending,
+                    _ => World.StreetPiece.Kind.Laundry
+                });
                 Label(go.transform, name.ToUpperInvariant(), new Vector3(0f, 2.8f, 0f), 0.028f, new Color(0.6f, 0.95f, 0.35f));
                 spots.Add(spot);
             }

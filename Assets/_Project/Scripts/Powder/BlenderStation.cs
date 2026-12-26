@@ -87,6 +87,25 @@ namespace ProteinUnderground.Powder
                 BlendDirector.Instance.RequestWipe();
         }
 
+        Renderer m_Print;
+        Transform m_Body;
+        GameObject m_Lid;
+
+        /// <summary>The modelled jug, milk, lid and tub labels take over from the plain ones; the collider stays on the old jug.</summary>
+        internal void Dress(Renderer print, Transform body, Transform milk, GameObject lid)
+        {
+            // While editing the scene the saved references stay what they are.
+            if (!Application.isPlaying)
+                return;
+            m_Print = print;
+            m_Body = body;
+            m_Lid = lid;
+            if (m_Swirl != null)
+                m_Swirl.gameObject.SetActive(false);
+            m_Swirl = milk;
+            Relabel();
+        }
+
         void Relabel()
         {
             var flavour = BlendDirector.Instance != null ? BlendDirector.Instance.Flavour : null;
@@ -96,6 +115,8 @@ namespace ProteinUnderground.Powder
             foreach (var label in m_Labels)
                 if (label != null)
                     label.SetPropertyBlock(m_Block);
+            if (m_Print != null)
+                m_Print.SetPropertyBlock(m_Block);
         }
 
         void Update()
@@ -110,6 +131,11 @@ namespace ProteinUnderground.Powder
                 m_Jug.localPosition = running
                     ? m_JugHome + new Vector3(Mathf.Sin(Time.time * 71f), Mathf.Abs(Mathf.Sin(Time.time * 53f)), Mathf.Cos(Time.time * 67f)) * 0.004f
                     : m_JugHome;
+            if (m_Body != null && m_Jug != null)
+                m_Body.localPosition = m_Jug.localPosition - m_JugHome;
+            // The lid is off while you pour.
+            if (m_Lid != null && m_Lid.activeSelf == UI.BlendSession.IsOpen)
+                m_Lid.SetActive(!UI.BlendSession.IsOpen);
             if (running && m_Swirl != null)
                 m_Swirl.Rotate(0f, 900f * Time.deltaTime, 0f, Space.Self);
             UpdateSound(running);

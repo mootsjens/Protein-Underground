@@ -169,6 +169,7 @@ namespace ProteinUnderground.Editor
                 HeatSetupBuilder.LoadOrCreateMaterial("GB_Metal", new Color(0.55f, 0.58f, 0.6f)));
             var label = HeatSetupBuilder.Label(go.transform, "WAGE TIN", new Vector3(0f, 1.55f, -0.15f), 0.012f, new Color(1f, 0.85f, 0.5f));
             label.gameObject.AddComponent<NameTag>();
+            World.HideoutPiece.Dress(go, World.HideoutPiece.Kind.WageTin);
             var reach = new GameObject("Reach");
             reach.transform.SetParent(go.transform, false);
             var trigger = reach.AddComponent<BoxCollider>();
@@ -192,6 +193,7 @@ namespace ProteinUnderground.Editor
                 HeatSetupBuilder.LoadOrCreateMaterial("GB_Tyre", new Color(0.1f, 0.1f, 0.1f)));
             var label = HeatSetupBuilder.Label(go.transform, "CASH DROP", new Vector3(0f, 0.9f, 0f), 0.011f, new Color(0.6f, 1f, 0.6f));
             label.gameObject.AddComponent<NameTag>();
+            World.HideoutPiece.Dress(go, World.HideoutPiece.Kind.CashDrop);
             return go.transform;
         }
 

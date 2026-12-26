@@ -1144,6 +1144,35 @@ Thyme is also in charge in the game itself now, as at the end of the intro. He r
 
 **Please tell us:** can you read everything at every time of day? Did you stay to look at the town for a while? Is the tune still nice after a few minutes?
 
+## New: the garage and the lock-up, properly built
+
+![The garage](images/garage-refined.png)
+![Lock-up 7](images/lockup-refined.png)
+
+- **The garage** has brick and plaster walls, a concrete floor with a parking bay, steel beams, strip lights and a shutter that rolls up. **Lock-up 7** is all odd boards, one sheet of tin and a roof with a hole in it.
+- **Everything in them is new too:** the bed, the rinsing sink, the fridge, the blender, the crate gym, the lab table, Big Ron's envelope, the wage tin, the cash drop, the crates and the for-sale door. Flat-pack boxes now say what's inside.
+- **Only the looks changed.** Everything stands where it stood, takes up the same room and works the same way, also in games you have already saved.
+
+![Before and after](images/garage-lockup-before-after.png)
+
+**Please test:** play a normal day from the lock-up, then buy the garage and move a few things around. Does anything float, flicker or stick through a wall? Hang pictures on the brick, the plaster and the boards. Is it light enough to work at night, and does the lock-up still feel like the poor beginning?
+
+## New: the jail, the finds and everything in your hands, properly built
+
+![The jail](images/jail-refined.png)
+
+- **The jail** is a real police station now: tiles, ceiling lights, posters, a front desk with a lamp and a bell, a cell with a bunk, a bucket and other people's tally marks. The Evidence Room door and the loose vent work as before.
+- **Around town:** the broken vending machine, the spot behind the laundrette, Bin Alley, the checkpoint roof and barrier, the Green Leaf counter, Dmitri's tubs, the chemist's crate, the little library and the minister's car.
+- **Things to find** (creatine, bee pollen, glow moss) have a small twinkling star above them instead of a cube. The star and the goods go when you take them.
+- **Everything you hold** now looks like what it is. Covers still pass for ordinary groceries.
+- **Packing whey, rinsing and blending** have new props. How they play has not changed.
+- **Your own wrists** no longer show a seam, thin or strong.
+
+![Before and after](images/rest-before-after.png)
+![Everything you can hold](images/held-items-before-after.png)
+
+**Please test:** get arrested and look around the cell. Can you still spot the finds from a few steps away, and tell an empty carton from a full one at a glance? Does anything float, flicker or stick through a wall?
+
 ## Questions for playtesters
 
 Answer as many as you like. Short answers are fine.

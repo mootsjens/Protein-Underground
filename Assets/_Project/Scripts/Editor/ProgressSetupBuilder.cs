@@ -79,6 +79,7 @@ namespace ProteinUnderground.Editor
             var board = BuildBoard(root);
             var envelope = BuildEnvelope(root);
             var garageSink = BuildSink(root, "GarageSink", new Vector3(10.4f, 0f, -6.1f), Quaternion.identity);
+            World.HideoutPiece.Dress(garageSink.gameObject, World.HideoutPiece.Kind.Sink);
             var kitchenSink = BuildSink(root, "KitchenSink", new Vector3(24.45f, 0.1f, -139.4f), Quaternion.Euler(0f, -90f, 0f));
             var so = new SerializedObject(director);
             so.FindProperty("m_Settings").objectReferenceValue = settings;
@@ -365,6 +366,7 @@ namespace ProteinUnderground.Editor
                 HeatSetupBuilder.LoadOrCreateMaterial("GB_EnvelopeFlap", new Color(0.7f, 0.58f, 0.38f)));
             var label = HeatSetupBuilder.Label(go.transform, "BIG RON", new Vector3(0f, 0.4f, -0.05f), 0.014f, new Color(1f, 0.85f, 0.5f));
             label.transform.localRotation = Quaternion.identity;
+            World.HideoutPiece.Dress(go, World.HideoutPiece.Kind.Envelope);
             var trigger = go.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
             trigger.size = new Vector3(1f, 1.6f, 1.2f);
@@ -536,6 +538,7 @@ namespace ProteinUnderground.Editor
             // A stack of tubs by his feet.
             for (var i = 0; i < 3; i++)
                 HeatSetupBuilder.Part(root.transform, PrimitiveType.Cylinder, "Tub", new Vector3(0.75f, 0.2f + i * 0.4f, 0.1f), new Vector3(0.35f, 0.2f, 0.35f), tub);
+            World.StreetPiece.DressBeside(root.transform, "Tubs look", World.StreetPiece.Kind.Tubs);
 
             var tag = HeatSetupBuilder.Label(root.transform, vendor.DisplayName, new Vector3(0f, 2.45f, 0f), 0.03f, Color.white);
             tag.gameObject.AddComponent<NameTag>();
