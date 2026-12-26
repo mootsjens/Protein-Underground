@@ -162,6 +162,7 @@ namespace ProteinUnderground.Runners
             else
             {
                 m_Runners.Add(new RunnerState { CustomerIndex = customerIndex, CarryProduct = -1 });
+                m_Most.Value = Mathf.Max(m_Most.Value, Count);
                 m_Brains[customerIndex] = new Brain();
                 SalesDirector.Instance?.ServerCancelOpenOrders(customerIndex);
                 at = IndexOf(customerIndex);
@@ -325,6 +326,7 @@ namespace ProteinUnderground.Runners
             {
                 case DealResult.Ok:
                     bag.ServerApply(slots);
+                    sales.ServerStaffMeal(r.CustomerIndex, order.ProductIndex);
                     ServerDealerPaid(i, brain, customer, payment, DealerRules.FreshUnits(slots, now));
                     ServerDealerFree(i);
                     return;

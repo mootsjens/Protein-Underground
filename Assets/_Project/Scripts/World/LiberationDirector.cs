@@ -234,6 +234,7 @@ namespace ProteinUnderground.World
         {
             GameState.Instance.ServerStopClock(true);
             HeatDirector.Instance.ServerAmnesty();
+            Sales.SalesDirector.Instance.ServerPumpUp();
             m_Stage.Value = LiberationStage.March;
             ServerGatherTown();
             ServerFormLine();

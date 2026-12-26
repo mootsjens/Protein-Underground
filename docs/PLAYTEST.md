@@ -73,11 +73,13 @@ The story has a last chapter. It starts at **Liberator**, and you can do Ron's f
 1. **Tell the town.** Go on air in the Ministry's studio and tell the truth about Thyme's dinner.
 2. **Find the proof.** Get a crate of steak home from the freezer behind the Minister's bookcase.
 3. **Feed the crowd.** Put 20 portions of anything you sell on the long table behind the fountain in Maple Square. Press E there: the cheapest food in your backpack goes first. The whole crew can add to it, over as many days as you like.
-4. **Get every customer in town jacked.** All 20 customers who can text you have to reach 75 muscle on your product, the same as Buff for you. That means meeting all of them too. Once somebody has been that big it counts, even if they shrink later. Ron's chat shows how many you have, and **Contacts** on the phone shows who isn't there yet and how far they are. Neighbours who only buy in the street don't count.
+4. **Get every customer in town jacked.** All 20 customers who can text you have to reach 75 muscle on your product, the same as Buff for you. That means meeting all of them too. Once somebody has been that big it counts, even if they shrink later. Ron's chat shows how many you have, and **Contacts** on the phone shows who isn't there yet and how far they are. Neighbours who only buy in the street don't count. Runners and dealers don't order anything while they work for you, so they eat one of everything they deliver, at no cost to you.
 
 Then somebody nails a notice to the table: **PROTEIN LIBERATION DAY, TOMORROW AT NOON.** Nothing starts until you do.
 
 ![The long table, with the notice on it](images/liberation-table.png)
+
+![Ron's goals for the last chapter](images/liberation-chapter.png)
 
 **At noon** the clock stops. There are no orders, raids, searches or arrests until it's over, and nobody can lose.
 
@@ -95,7 +97,7 @@ Big crowds also draw about five times faster than before, which helps wherever m
 
 For now the day ends there, and you can nail up a new notice to march again. The last decree, the statue and what happens to Thyme come in the next updates.
 
-Older saves work. If you're already Liberator, you start at this chapter. If telling the truth was the last thing you said on air, it counts.
+Older saves work. If you're already Liberator, you start at this chapter. If telling the truth was the last thing you said on air, it counts. The story no longer goes back a chapter when a runner quits or is fired.
 
 **Please tell us:** was it clear what to do at noon? Did it feel like the whole town came? Did it take too long to get everybody jacked? Did the game stay smooth with everybody at the gate? How long did the march take?
 

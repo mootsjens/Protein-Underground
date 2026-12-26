@@ -308,7 +308,7 @@ namespace ProteinUnderground.UI
                 LoanPaid = progress != null && progress.LoanPaidOff,
                 Rank = progress != null ? progress.Rank : 0,
                 HasBrand = blend != null && blend.IsSpawned && blend.HasBrand,
-                Runners = runners != null && runners.IsSpawned ? runners.Count : 0,
+                Runners = runners != null && runners.IsSpawned ? runners.Most : 0,
                 Owns = m_OwnsUpgrade,
                 Jobs = progress != null ? progress.Jobs : 0,
                 Told = World.MinistryDirector.Told,

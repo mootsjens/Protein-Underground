@@ -1543,7 +1543,8 @@ namespace ProteinUnderground.UI
                 if (jacked || World.LiberationDirector.TableOut)
                 {
                     var muscle = GameState.Instance != null ? Mathf.FloorToInt(director.GrowthAt(i, GameState.Instance.Now)) : 0;
-                    var size = new Label(jacked ? "Jacked, thanks to you" : $"Not jacked yet: {Mathf.Min(muscle, (int)ArcRules.JackedMuscle)} of {ArcRules.JackedMuscle:0} muscle");
+                    var eats = Runners.RunnerDirector.IsEmployed(i) ? ". Eats one of every delivery" : string.Empty;
+                    var size = new Label(jacked ? "Jacked, thanks to you" : $"Not jacked yet: {Mathf.Min(muscle, (int)ArcRules.JackedMuscle)} of {ArcRules.JackedMuscle:0} muscle{eats}");
                     size.AddToClassList("contact-bio");
                     size.style.color = jacked ? new Color(0.5f, 0.9f, 0.45f) : new Color(1f, 0.75f, 0.35f);
                     box.Add(size);

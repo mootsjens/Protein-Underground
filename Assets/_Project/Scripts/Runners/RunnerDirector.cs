@@ -124,6 +124,7 @@ namespace ProteinUnderground.Runners
         readonly NetworkVariable<int> m_Tin = new NetworkVariable<int>();
         readonly NetworkVariable<bool> m_PackedOnly = new NetworkVariable<bool>(true);
         readonly NetworkVariable<long> m_Offered = new NetworkVariable<long>();
+        readonly NetworkVariable<int> m_Most = new NetworkVariable<int>();
 
         class Brain
         {
@@ -159,6 +160,8 @@ namespace ProteinUnderground.Runners
         public int Tin => m_Tin.Value;
         public bool PackedOnly => m_PackedOnly.Value;
         public int Count => m_Runners != null ? m_Runners.Count : 0;
+        /// <summary>The most people the crew has ever had working for it: the story doesn't go back when somebody leaves.</summary>
+        public int Most => m_Most.Value;
         public RunnerState Get(int i) => m_Runners[i];
         public Vector3 TinPosition => m_WageTin != null ? m_WageTin.position : Vector3.zero;
 
@@ -312,6 +315,7 @@ namespace ProteinUnderground.Runners
         void ServerHire(int customerIndex)
         {
             m_Runners.Add(new RunnerState { CustomerIndex = customerIndex, Status = RunnerStatus.Idle, Auto = true, CarryProduct = -1 });
+            m_Most.Value = Mathf.Max(m_Most.Value, Count);
             m_Brains[customerIndex] = new Brain();
             ServerDropFromLists(customerIndex);
             SalesDirector.Instance?.ServerCancelOpenOrders(customerIndex);
@@ -697,6 +701,7 @@ namespace ProteinUnderground.Runners
                     {
                         brain.Carried = Compact(brain.Carried);
                         sales.ServerChangeLoyaltyBy(r.CustomerIndex, m_Settings.TrustPerDelivery); // working for you builds trust too
+                        sales.ServerStaffMeal(r.CustomerIndex, order.ProductIndex);
                         brain.Skim = RunnerRules.Skim(payment, customer != null ? customer.RunnerHonesty : 1f, UnityEngine.Random.value,
                             UnityEngine.Random.value, m_Settings);
                         SetCarry(i, brain, payment);
@@ -1080,6 +1085,7 @@ namespace ProteinUnderground.Runners
             data.WageTin = m_Tin.Value;
             data.RunnersPackedOnly = m_PackedOnly.Value;
             data.RunnerOffers = m_Offered.Value;
+            data.MostRunners = m_Most.Value;
             data.DealerOffers = m_DealerOffered.Value;
             data.Runners.Clear();
             for (var i = 0; i < Count; i++)
@@ -1137,6 +1143,7 @@ namespace ProteinUnderground.Runners
             m_Offered.Value = data.Version >= 4 ? data.RunnerOffers : 0;
             m_Runners.Clear();
             m_Brains.Clear();
+            m_Most.Value = Mathf.Max(0, data.MostRunners);
             ServerLoadDealers(data);
             if (data.Version < 4 || data.Runners == null)
                 return;
@@ -1156,6 +1163,7 @@ namespace ProteinUnderground.Runners
                 ServerLoadDealer(ref loaded, saved);
                 m_Runners.Add(loaded);
             }
+            m_Most.Value = Mathf.Max(m_Most.Value, Count); // saves before version 43
             ServerCheckLists();
         }
 

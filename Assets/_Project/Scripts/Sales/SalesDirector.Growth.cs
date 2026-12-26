@@ -248,13 +248,24 @@ namespace ProteinUnderground.Sales
         {
             if (!IsServer || GameState.Instance == null)
                 return;
-            var now = GameState.Instance.Now;
             for (var i = 0; i < m_CustomerStates.Count; i++)
             {
                 var state = m_CustomerStates[i];
                 state.Known = true;
                 state.Size = Math.Max(state.Size, ArcRules.JackedSize);
                 m_CustomerStates[i] = state;
+            }
+            ServerPumpUp();
+        }
+
+        /// <summary>Host, Protein Liberation Day: whoever shrank since they were jacked has been doing press-ups for it.</summary>
+        internal void ServerPumpUp()
+        {
+            var now = GameState.Instance.Now;
+            for (var i = 0; i < m_CustomerStates.Count; i++)
+            {
+                if (!ArcRules.IsJacked(m_CustomerStates[i]))
+                    continue;
                 var index = GrowthIndex(i);
                 var growth = index < 0 ? new BuyerGrowth { Buyer = i } : m_Growth[index];
                 if (growth.At(now) >= ArcRules.JackedMuscle)
@@ -334,6 +345,15 @@ namespace ProteinUnderground.Sales
             var angerNow = AngerLevelOf(growth.AngerAt(now, rates));
             if (angerNow != calmBefore)
                 ServerBuyerAngerChanged?.Invoke(buyer, angerNow);
+        }
+
+        /// <summary>Host: a runner or dealer eats one of what they just delivered. They don't order anything themselves while they
+        /// work for you, so this is how they grow. It's Ron's treat: nothing goes missing from your stock.</summary>
+        internal void ServerStaffMeal(int customer, int productIndex)
+        {
+            var product = GameState.Instance != null ? GameState.Instance.Catalog.Get(productIndex) : null;
+            if (IsServer && product != null && !product.BreaksMuscleCap) // no steroids at work
+                ServerFeedBuyer(customer, product, 1, GameState.Instance.Now);
         }
 
         // Longest catch-up per tick, so sleeping through the night cannot roll a week of questioning at once.

@@ -155,9 +155,6 @@ namespace ProteinUnderground.World
             var clock = GameState.Instance;
             float growth = sales && sales.IsSpawned && clock && clock.IsSpawned
                 ? sales.GrowthAt(buyer.Value, clock.Now) : 0;
-            // Whoever shrank a little since they were jacked has been doing press-ups for the big day.
-            if (buyer.Value >= 0 && LiberationDirector.OnTheDay)
-                growth = Mathf.Max(growth, ArcRules.JackedMuscle);
             if (sales && sales.IsSpawned && sales.IsServer && clock && clock.IsSpawned)
                 CheckRecognition(sales, buyer.Value, clock.Now);
             if (growth == bonus) return;

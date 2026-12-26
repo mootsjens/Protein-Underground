@@ -171,6 +171,8 @@ namespace ProteinUnderground.Days
         public int WageTin;
         public bool RunnersPackedOnly = true;
         public long RunnerOffers;
+        /// <summary>Version 43: the most people who have worked for the crew at once.</summary>
+        public int MostRunners;
         /// <summary>Version 29: who has offered to deal, a bit per customer.</summary>
         public long DealerOffers;
 
