@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace ProteinUnderground.Player
 {
     // Presentation only. Neither equipping a slot nor displaying a sale changes inventory.
-    internal sealed class HandProp : MonoBehaviour
+    internal sealed partial class HandProp : MonoBehaviour
     {
         readonly List<Object> owned = new();
         readonly Dictionary<string, Transform> models = new();
@@ -29,6 +29,15 @@ namespace ProteinUnderground.Player
                 Build(m, id);
                 current = m.Batch(id);
                 current.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                m.Space(default, 180);
+                if (Wares.Glow(m, id))
+                {
+                    var light = m.Batch(id + " glow", true);
+                    light.SetParent(current, false);
+                    var shine = light.GetComponent<MeshRenderer>();
+                    shine.shadowCastingMode = ShadowCastingMode.Off;
+                    shine.sharedMaterial.SetColor("_EmissionColor", new Color(.02f, .17f, .05f));
+                }
                 m.Finish();
                 models.Add(id, current);
             }
@@ -43,27 +52,8 @@ namespace ProteinUnderground.Player
         const int Cream = 0xFFF0C7, Ink = 0x203441, Gold = 0xFFBA32, Pine = 0x24654D;
         static void Build(FarmMesh m, string id)
         {
-            if (id == Phone)
-            {
-                // Held upright: the screen faces its owner, the lens everybody else.
-                m.Box(new(0,.075f,0),new(.078f,.152f,.011f),Ink,.005f);
-                m.Box(new(0,.075f,-.006f),new(.068f,.136f,.002f),0x9FE3F2,.001f);
-                m.Box(new(-.02f,.128f,.007f),new(.026f,.032f,.005f),0x46586A,.003f);
-                m.Oval(new(-.02f,.134f,.011f),new(.008f,.008f,.003f),0x0B1016,12);
-                m.Oval(new(-.02f,.12f,.011f),new(.004f,.004f,.003f),Cream,10);
-                return;
-            }
-            if (id == Photo)
-            {
-                m.Box(new(0,.062f,0),new(.1f,.122f,.003f),0xFFFFFF,.001f);
-                foreach (int side in new[] { -1, 1 })
-                {
-                    m.Box(new(0,.071f,side*.0022f),new(.084f,.084f,.001f),0x6F8FA0,.0005f);
-                    m.Oval(new(0,.088f,side*.0028f),new(.012f,.014f,.001f),0xE8B78E,12);
-                    m.Oval(new(0,.055f,side*.0028f),new(.022f,.024f,.001f),0xC7523B,12);
-                }
-                return;
-            }
+            if (id == Phone) { DrawPhone(m); return; }
+            if (id == Photo) { DrawPhoto(m); return; }
             if (id.StartsWith(YogaMat, System.StringComparison.Ordinal))
             {
                 // Standing on the palm and leaning over the shoulder, clear of the face. More of them side by side.
@@ -94,28 +84,8 @@ namespace ProteinUnderground.Player
                     }
                 return;
             }
-            if (id == "fish")
-            {
-                m.Oval(new(0,.045f,.01f),new(.04f,.05f,.13f),0x6E9BB5,16);
-                m.Oval(new(0,.033f,.012f),new(.035f,.037f,.119f),Cream,16);
-                foreach (int s in new[] { -1, 1 })
-                {
-                    m.Oval(new(s*.031f,.06f,.098f),new(.008f,.011f,.011f),Cream,10);
-                    m.Oval(new(s*.036f,.06f,.1f),Vector3.one*.006f,Ink,8);
-                    m.Box(new(0,.045f+s*.027f,-.14f),new(.01f,.05f,.055f),0x3D6E8A,.004f,new(s*38,0,0));
-                }
-                m.Box(new(0,.095f,0),new(.008f,.03f,.075f),0x3D6E8A,.003f);
-                return;
-            }
-            if (id == "steak")
-            {
-                m.Oval(new(0,.02f,0),new(.1f,.022f,.07f),0xF2DCC2,20);
-                m.Oval(new(0,.024f,0),new(.09f,.021f,.061f),0xB8332F,20);
-                m.Oval(new(-.03f,.043f,.012f),new(.034f,.003f,.02f),0xD4574B,12);
-                m.Box(new(.03f,.04f,0),new(.018f,.012f,.075f),0xFBF2DC,.005f);
-                m.Box(new(.015f,.04f,.018f),new(.05f,.012f,.016f),0xFBF2DC,.005f);
-                return;
-            }
+            if (id == "fish") { DrawFish(m); return; }
+            if (id == "steak") { DrawSteak(m); return; }
             if (id == "cash")
             {
                 for (int i=0;i<5;i++)
@@ -125,37 +95,12 @@ namespace ProteinUnderground.Player
                 m.Box(new(-.048f,.01f,0),new(.021f,.022f,.081f),Cream,.001f);
                 return;
             }
-            if (id is "whey" or "protein_shake" or "milk" or "peptides" or "steroids")
-            {
-                bool tub = id == "whey";
-                float r = tub ? .074f : id is "peptides" or "steroids" ? .029f : .043f;
-                float h = r < .03f ? .1f : .17f;
-                float lip = tub ? r*.9f : r*.64f;
-                int accent = id switch { "whey" => Gold, "milk" => 0x53A6C5, "protein_shake" => 0xE56A43, _ => 0xB15977 };
-                m.Profile(tub?Ink:Cream,180,(0,0,0,0),(0,r*.85f,r*.85f,0),(.009f,r,r,0),
-                    (h*.78f,r,r,0),(h*.85f,lip,lip,0),(h,lip,lip,0));
-                m.Profile(accent,180,(h*.12f,r+.001f,r+.001f,0),(h*.65f,r+.001f,r+.001f,0));
-                m.Profile(Ink,180,(h*.88f,lip+.005f,lip+.005f,0),(h,lip+.005f,lip+.005f,0),(h+.003f,0,0,0));
-                m.Oval(new(0,h*.39f,-r),new(r*.51f,h*.2f,.005f),Ink,16);
-                for (int j=-1;j<=1;j++)
-                    m.Box(new(j*r*.24f,h*.39f,-r-.006f),new(r*.13f,h*(j==0?.08f:.23f),.005f),Cream,.002f);
-                return;
-            }
-            bool carton = id.Contains("milk") || id.Contains("carton");
-            bool flat = id.Contains("tofu") || id.Contains("bar") || id == "kale_krunch" || id == "syringes";
-            int colour = id switch
-            {
-                "protein_bars" => 0x814331, "pump_dust" => 0xD9529A, "beetroot_powder" => 0xAB345D,
-                "cinnamon" => 0xAE5526, "bee_pollen" or "oat_fibre" => Gold, "homemade_powder" => 0x835C9E,
-                "syringes" or "ancient_creatine" => 0x468AB6, _ => Pine
-            };
-            float w = flat ? .173f : carton ? .086f : .135f;
-            float height = flat ? .059f : .165f;
-            m.Box(new(0,height/2,0),new(w,height,.079f),colour,.009f);
-            m.Box(new(0,height*.56f,-.04f),new(w*.82f,height*.57f,.004f),Cream,.002f);
-            m.Oval(new(0,height*.57f,-.044f),new(w*.21f,height*.19f,.004f),colour,14);
-            m.Box(new(0,height,0),new(w+.003f,.009f,flat?.08f:.028f),Gold,.003f);
-            if (carton) m.Oval(new(.021f,height+.007f,-.023f),new(.016f,.009f,.016f),Cream);
+            // The label faces its owner.
+            m.Space(default, 180);
+            if (Wares.Draw(m, id)) return;
+            // Something new that nobody has modelled yet.
+            m.Box(new(0,.0825f,0),new(.135f,.165f,.079f),Pine,.009f);
+            m.Box(new(0,.0925f,.04f),new(.11f,.094f,.004f),Cream,.002f);
         }
     }
 }
