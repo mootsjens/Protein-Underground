@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ProteinUnderground.Audio;
+using ProteinUnderground.Economy;
 using ProteinUnderground.Law;
 using ProteinUnderground.Player;
 using ProteinUnderground.Sales;
