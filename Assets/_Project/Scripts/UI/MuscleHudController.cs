@@ -17,7 +17,10 @@ namespace ProteinUnderground.UI
         const string k_Hidden = "hidden";
         const float k_NoticeSeconds = 3.5f;
 
-        VisualElement m_Hud, m_Fill;
+        /// <summary>How far the muscle box reaches up from the bottom of the screen (its lines come and go); 0 until it has been drawn.</summary>
+        public static float BoxTop { get; private set; }
+
+        VisualElement m_Hud, m_Box, m_Fill;
         VisualElement m_RepPanel, m_Zone, m_Cursor;
         Label m_Score, m_Cue;
         VisualElement m_Picker, m_PreviewZone;
@@ -38,6 +41,8 @@ namespace ProteinUnderground.UI
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_Hud = root.Q("muscleHud");
+            m_Box = m_Hud.Q(className: "muscle-box");
+            BoxTop = 0f;
             m_Fill = root.Q("muscleFill");
             m_Stage = root.Q<Label>("muscleStage");
             m_Value = root.Q<Label>("muscleValue");
@@ -205,6 +210,9 @@ namespace ProteinUnderground.UI
                 SetVisible(m_Notice, false);
             }
 
+            if (m_Box.layout.height > 0f && m_Hud.layout.height > 0f)
+                BoxTop = m_Hud.layout.height - m_Box.layout.yMin;
+
             var toned = muscle.Stage >= MuscleStage.Toned;
             var juiced = MuscleRules.IsJuiced(muscle.Muscle, s);
             m_Stage.text = juiced ? "JUICED" : MuscleRules.StageName(muscle.Stage);
@@ -318,7 +326,7 @@ namespace ProteinUnderground.UI
                 case MuscleAnswer.TrainingStarted: text = "Set started. Lift with your legs, not your morals."; break;
                 case MuscleAnswer.TrainingStopped: text = "Set stopped early. Gains banked."; break;
                 case MuscleAnswer.YardFinished:
-                    text = $"Set over · {product}/{YardGym.Reps} clean reps · {Trained(gain)}";
+                    text = $"Set over · {product}/{YardGym.Reps} clean reps · {(product > 0 ? Trained(gain) : "no training. Wait for the green")}";
                     break;
                 case MuscleAnswer.TrainingDone: text = $"Set done · {Trained(gain)}"; break;
                 case MuscleAnswer.TooFar: text = "Get closer to the equipment."; break;
