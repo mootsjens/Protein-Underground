@@ -7,6 +7,15 @@ namespace ProteinUnderground.Tests
 {
     public class WeatherTests
     {
+        /// <summary>The scene is saved without fog and the game switches it on, so Unity would leave fog out of builds by itself.</summary>
+        [Test]
+        public void Builds_KeepTheFogTheGameUses()
+        {
+            var settings = new UnityEditor.SerializedObject(UnityEditor.AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
+            Assert.AreEqual(1, settings.FindProperty("m_FogStripping").intValue, "Custom, not Automatic");
+            Assert.IsTrue(settings.FindProperty("m_FogKeepExp2").boolValue, "DayNightLighting uses ExponentialSquared");
+        }
+
         [Test]
         public void OutlookMatchesTheClockAcrossDays()
         {
