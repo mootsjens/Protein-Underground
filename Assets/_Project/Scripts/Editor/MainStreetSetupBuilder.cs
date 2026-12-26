@@ -18,6 +18,7 @@ namespace ProteinUnderground.Editor
     public static class MainStreetSetupBuilder
     {
         const string k_NavMeshPath = "Assets/_Project/Scenes/Burrows/NavMesh-Greybox.asset";
+        const string k_StaffOnly = "Staff only (navmesh)";
 
         static readonly (string building, ModularBuilding.Site site, string npc, string sign, Color colour)[] k_Places =
         {
@@ -66,6 +67,31 @@ namespace ProteinUnderground.Editor
                 blocks.Add(block);
             }
 
+            for (var i = 0; i < k_Places.Length; i++)
+            {
+                var old = blocks[i].transform.Find(k_Places[i].npc);
+                if (old != null)
+                    Object.DestroyImmediate(old.gameObject);
+                var keeper = new GameObject(k_Places[i].npc).transform;
+                keeper.SetParent(blocks[i].transform, false);
+                var pose = blocks[i].Keeper;
+                keeper.SetLocalPositionAndRotation(pose.position, pose.rotation);
+                NpcRosterBuilder.Attach(keeper.gameObject);
+                GrocerySetupBuilder.Sign(keeper, k_Places[i].sign, new Vector3(0f, 2.3f, 0f), .014f, k_Places[i].colour);
+
+                old = blocks[i].transform.Find(k_StaffOnly);
+                if (old != null)
+                    Object.DestroyImmediate(old.gameObject);
+                var staff = new GameObject(k_StaffOnly).transform;
+                staff.SetParent(blocks[i].transform, false);
+                var (at, size) = blocks[i].StaffOnly;
+                staff.SetLocalPositionAndRotation(at.position, at.rotation);
+                var volume = staff.gameObject.AddComponent<NavMeshModifierVolume>();
+                volume.center = Vector3.zero;
+                volume.size = size;
+                volume.area = NavMesh.GetAreaFromName("Not Walkable");
+            }
+
             Physics.SyncTransforms();
             surface.BuildNavMesh();
             if (surface.navMeshData == null)
@@ -86,23 +112,14 @@ namespace ProteinUnderground.Editor
                 if (!FancyResidentsBuilder.Reaches(blocks[1].RationLinePlace(i), home))
                     return $"Main Street failed: place {i} in the ration line at {blocks[1].RationLinePlace(i)} can't be reached on the navmesh.";
 
+            for (var i = 0; i < k_Places.Length; i++)
+                if (NavMesh.SamplePosition(blocks[i].transform.TransformPoint(blocks[i].Keeper.position), out _, .5f, NavMesh.AllAreas))
+                    return $"Main Street failed: passers-by can walk to where {k_Places[i].npc} stands.";
+
             if (!state.TryGetComponent<DinerDirector>(out _))
                 state.gameObject.AddComponent<DinerDirector>();
             if (!state.TryGetComponent<RationDirector>(out _))
                 state.gameObject.AddComponent<RationDirector>();
-
-            for (var i = 0; i < k_Places.Length; i++)
-            {
-                var old = blocks[i].transform.Find(k_Places[i].npc);
-                if (old != null)
-                    Object.DestroyImmediate(old.gameObject);
-                var keeper = new GameObject(k_Places[i].npc).transform;
-                keeper.SetParent(blocks[i].transform, false);
-                var pose = blocks[i].Keeper;
-                keeper.SetLocalPositionAndRotation(pose.position, pose.rotation);
-                NpcRosterBuilder.Attach(keeper.gameObject);
-                GrocerySetupBuilder.Sign(keeper, k_Places[i].sign, new Vector3(0f, 2.3f, 0f), .014f, k_Places[i].colour);
-            }
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

@@ -381,6 +381,12 @@ Two of the closed blocks on Main Street are open now. Both are on the phone's ma
 
 To test it quickly: F9, then **Inspector books a table at Dot's** under MAIN STREET. Press it again and he sits down.
 
+![Dot's Diner, across from the garage](images/main-street-diner.png)
+![Lunch at Dot's, with Edda's eggs under the counter](images/main-street-diner-inside.png)
+![Ration Depot No. 4](images/main-street-depot.png)
+![The line for window one, where you hear things](images/main-street-depot-inside.png)
+![Main Street at night](images/main-street-night.png)
+
 **Please tell us:** is $10 a dozen worth the walk? Did you get the eggs out in time? Did you use anything you heard in the queue, or did it take too long to hear it?
 
 ## New: the Sewers, a way past the checkpoint

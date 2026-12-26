@@ -14,6 +14,7 @@ namespace ProteinUnderground.World
         const float DoorHalf = 1.2f, DoorTop = 2.65f, DepotDoor = -1.9f; // clear of the street lamp outside
         const int Cherry = 0xC8403F, Milkshake = 0xFFE3DC, Teal = 0x3F8F8C, Drab = 0x8E9A7B, DrabDark = 0x5E6B52, Card = 0xB79B74, White = 0xF6F3EA;
         const float WindowOneX = 1.6f, QueueGap = 1f;
+        const float Lining = .2f; // the side walls are this thick inside: at a street corner the outside wall of the next face sits behind them
 
         bool IsShopfront => premises == Site.Diner || premises == Site.RationDepot;
         int EntranceFace => IsShopfront ? 1 : 0;
@@ -60,12 +61,25 @@ namespace ProteinUnderground.World
             }
         }
 
+        /// <summary>Behind the counter or the windows, in the building's space: passers-by who wander in don't belong there.</summary>
+        public (Pose at, Vector3 size) StaffOnly
+        {
+            get
+            {
+                var room = Room;
+                bool diner = premises == Site.Diner;
+                var centre = diner ? new Vector3(3.6f, 1, -DinerDepth / 2) : new Vector3(0, 1, -DepotDepth + 1.1f);
+                var size = diner ? new Vector3(2, 2, DinerDepth) : new Vector3(2 * DepotHalf, 2, 2.2f);
+                return (new Pose(room.position + room.rotation * centre, room.rotation), size);
+            }
+        }
+
         // ---------------------------------------------------------------- who goes where
 
         static readonly float[] s_Booths = { -2.5f, -5.6f, -8.7f };
 
         /// <summary>Two people across a table are seat and seat ^ 1.</summary>
-        internal void AddBoothSeats(List<Seating.Seat> into)
+        public void AddBoothSeats(List<Seating.Seat> into)
         {
             foreach (float z in s_Booths)
                 for (int s = 1; s >= -1; s -= 2)
@@ -151,9 +165,9 @@ namespace ProteinUnderground.World
             m.Box(new(0, .5f, -d + .1f), new(2 * h, 1f, .06f), dado, 0);
             for (int s = -1; s <= 1; s += 2)
             {
-                m.Box(new(s * h, 1.7f, -d / 2), new(.18f, 3.4f, d), walls, 0);
-                m.Box(new(s * (h - .1f), .5f, -d / 2), new(.06f, 1f, d), dado, 0);
-                m.Box(new(s * (h - .12f), 1.03f, -d / 2), new(.1f, .08f, d), trimming, 0);
+                m.Box(new(s * (h - Lining / 2), 1.7f, -d / 2), new(Lining, 3.4f, d), walls, 0);
+                m.Box(new(s * (h - Lining), .5f, -d / 2), new(.06f, 1f, d), dado, 0);
+                m.Box(new(s * (h - Lining - .02f), 1.03f, -d / 2), new(.1f, .08f, d), trimming, 0);
             }
             // The inside of the wall over the door and the windows.
             m.Box(new(0, 3.02f, -.2f), new(2 * h, .76f, .16f), walls, 0);
@@ -185,17 +199,44 @@ namespace ProteinUnderground.World
             pin.SetLabel(name, pinColour);
         }
 
-        void Lamps(float d, Color colour, int shade)
+        static Material s_Glass;
+
+        /// <summary>The panes in the shop front. Call it after the room's own batch: glass has a material of its own.</summary>
+        void Panes(float h, float door)
         {
-            for (float z = 2.2f; z < d; z += 4.2f)
+            if (!s_Glass)
+            {
+                s_Glass = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Shop window", hideFlags = HideFlags.DontSave };
+                s_Glass.SetFloat("_Surface", 1);
+                s_Glass.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                s_Glass.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                s_Glass.SetFloat("_ZWrite", 0);
+                s_Glass.SetColor("_BaseColor", new Color(.55f, .8f, .82f, .13f));
+                s_Glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                s_Glass.renderQueue = 3000;
+            }
+            At(Vector3.zero);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float inner = door + s * DoorHalf, outer = s * h;
+                m.Box(new((inner + outer) / 2, 1.65f, -.1f), new(Mathf.Abs(outer - inner), 1.9f, .01f), White, 0);
+            }
+            var pane = m.Batch("Shop window").GetComponent<MeshRenderer>();
+            pane.sharedMaterial = s_Glass;
+            pane.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        void Lamps(float first, float gap, float last, Color colour, int shade)
+        {
+            for (float z = first; z < last; z += gap)
             {
                 At(new(0, 0, -z));
                 m.Box(new(0, 3.35f, 0), new(2.2f, .08f, .22f), shade);
-                var light = InRoom("Ceiling light", new(0, 3.05f, -z)).gameObject.AddComponent<Light>();
+                var light = InRoom("Ceiling light", new(0, 2.5f, -z)).gameObject.AddComponent<Light>();
                 light.type = LightType.Point;
                 light.color = colour;
-                light.range = 8;
-                light.intensity = 3;
+                light.range = 10;
+                light.intensity = 5;
                 light.shadows = LightShadows.None;
             }
         }
@@ -231,8 +272,8 @@ namespace ProteinUnderground.World
         {
             const float h = DinerHalf, d = DinerDepth;
             Shell(h, d, 0, Milkshake, Teal, White, Cherry, Cherry, Cream, "DOT'S DINER", new Color(1f, .62f, .55f));
-            Words(room, "DOT'S DINER", new(0, 3.05f, .39f), 0, .055f, Cream);
-            Lamps(d, new Color(1f, .86f, .68f), Cream);
+            Words(room, "DOT'S DINER", new(0, 3.05f, .39f), 0, .062f, Cream);
+            Lamps(2.2f, 4.2f, d, new Color(1f, .86f, .68f), Cream);
 
             // Booths along one wall.
             foreach (float z in s_Booths)
@@ -255,7 +296,8 @@ namespace ProteinUnderground.World
                 Solid(new(-h + 1.1f, .4f, z), new(1.7f, .8f, .8f));
                 // A pendant over the table.
                 m.Box(new(0, 2.85f, 0), new(.03f, 1.1f, .03f), Iron, 0);
-                m.Oval(new(0, 2.25f, 0), new(.26f, .16f, .26f), Cherry, 14);
+                m.Oval(new(0, 2.38f, 0), new(.24f, .15f, .24f), Cherry, 18);
+                m.Oval(new(0, 2.27f, 0), new(.12f, .1f, .12f), 0xFFF1C4, 14);
             }
 
             // The counter, with stools nobody sits on for long.
@@ -314,9 +356,10 @@ namespace ProteinUnderground.World
             m.Oval(new(0, 1.6f, .05f), new(.2f, .2f, .03f), Glass, 18);
             Board(room, "LENTIL LOAF  $4\nLENTIL SOUP  $4\nLENTIL  $4\nCHICKPEA SURPRISE\n(ASK DOT)", new(2.1f, 2.05f, -d + .1f), 0, .024f, White, 0x2E3B38, Oak);
             Board(room, "PLEASE DO NOT\nENJOY YOUR MEAL\nTOO LOUDLY", new(-3.35f, 2.15f, -d + .1f), 0, .02f, 0x8E2A2A, Cream, Cherry);
-            Board(room, "NOW SERVING\nREAL FOOD-LIKE FOOD", new(-h + .1f, 2.5f, -4.05f), 90, .024f, 0x1E4F4C, Cream, Teal);
-            Board(room, "SMILE! THE MINISTRY\nEATS HERE TOO", new(-h + .1f, 2.5f, -7.15f), 90, .024f, 0x1E4F4C, Cream, Teal);
+            Board(room, "NOW SERVING\nREAL FOOD-LIKE FOOD", new(-h + Lining, 1.86f, -4.05f), 90, .024f, 0x1E4F4C, Cream, Teal);
+            Board(room, "SMILE! THE MINISTRY\nEATS HERE TOO", new(-h + Lining, 1.86f, -7.15f), 90, .024f, 0x1E4F4C, Cream, Teal);
             m.Batch("Diner");
+            Panes(h, 0);
 
             // What only shows sometimes.
             At(new(bar - .34f, 0, -6.1f));
@@ -343,8 +386,8 @@ namespace ProteinUnderground.World
         {
             const float h = DepotHalf, d = DepotDepth, wall = -d + 2.2f;
             Shell(h, d, DepotDoor, 0xD5D8C4, Drab, 0xC9C8BC, 0xB4B5A6, DrabDark, Drab, "RATION DEPOT NO. 4", new Color(.75f, .86f, .6f));
-            Words(room, "RATION DEPOT No. 4", new(0, 3.05f, .39f), 0, .046f, Cream);
-            Lamps(d, new Color(.86f, 1f, .86f), White);
+            Words(room, "RATION DEPOT No. 4", new(DepotDoor, 3.05f, .39f), 0, .046f, Cream);
+            Lamps(2f, 3.6f, 10f, new Color(.86f, 1f, .86f), White); // not too close to the signs over the windows
 
             // Five windows. One is open.
             At(new(0, 0, wall));
@@ -360,12 +403,13 @@ namespace ProteinUnderground.World
                 m.Box(new(x + .62f, 1.78f, 0), new(.16f, 1.3f, .3f), DrabDark, 0);
                 if (open)
                 {
-                    // A grille with a gap, exactly one ration high.
+                    // A grille with a gap for the rations, high enough to see who says no.
                     for (int j = -2; j <= 2; j++)
-                        m.Box(new(x + j * .22f, 1.98f, 0), new(.025f, .86f, .025f), Gold, 0);
-                    m.Box(new(x, 1.56f, 0), new(1.1f, .03f, .04f), Gold, 0);
+                        m.Box(new(x + j * .22f, 2.14f, 0), new(.025f, .56f, .025f), Gold, 0);
+                    m.Box(new(x, 1.86f, 0), new(1.1f, .03f, .04f), Gold, 0);
                     continue;
                 }
+                m.Box(new(x, 1.78f, -.04f), new(1.12f, 1.3f, .04f), 0x4A5145, 0);
                 for (float y = 1.2f; y < 2.42f; y += .16f)
                     m.Box(new(x, y, .02f), new(1.12f, .14f, .06f), 0x9AA08F, .02f);
             }
@@ -425,10 +469,11 @@ namespace ProteinUnderground.World
             for (int i = 0; i < signs.Length; i++)
                 Board(room, signs[i], new(windowsAt[i], 2.72f, wall + .15f), 0, .018f, i == 3 ? 0x1F4A2A : 0x8E2A2A, White, i == 3 ? Gold : Iron);
             Board(room, "NOW SERVING  12\nYOUR NUMBER  4211", new(WindowOneX, 3.13f, wall + .15f), 0, .016f, 0xFFC354, 0x23282A, Iron);
-            Board(room, "TODAY: BEIGE\nTOMORROW: SEE TODAY", new(-h + .1f, 2.2f, -4.3f), 90, .026f, 0x2E3B2A, White, DrabDark);
-            Board(room, "HUNGER IS JUST\nPATRIOTISM LEAVING\nTHE STOMACH", new(-h + .1f, 2.2f, -7.8f), 90, .024f, White, 0x4C6B3C, Gold);
-            Board(room, "TALKING IN LINE IS\nPERMITTED.\nLISTENING IS NOT.", new(h - .1f, 2.2f, -6.2f), -90, .024f, 0x8E2A2A, White, Cherry);
+            Board(room, "TODAY: BEIGE\nTOMORROW: SEE TODAY", new(-h + Lining, 2.2f, -4.3f), 90, .026f, 0x2E3B2A, White, DrabDark);
+            Board(room, "HUNGER IS JUST\nPATRIOTISM LEAVING\nTHE STOMACH", new(-h + Lining, 2.2f, -7.8f), 90, .024f, White, 0x4C6B3C, Gold);
+            Board(room, "TALKING IN LINE IS\nPERMITTED.\nLISTENING IS NOT.", new(h - Lining, 2.2f, -6.2f), -90, .024f, 0x8E2A2A, White, Cherry);
             m.Batch("Ration depot");
+            Panes(h, DepotDoor);
 
             var window = InRoom("Window one", new(WindowOneX, 1.5f, wall + .2f));
             window.gameObject.AddComponent<BoxCollider>().size = new(1.2f, 1.6f, .6f);

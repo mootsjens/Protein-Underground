@@ -15,6 +15,7 @@ namespace ProteinUnderground.UI
 
         static DevMenu s_Instance;
         bool m_Open;
+        Vector2 m_Scroll;
         GUIStyle m_Title;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -61,13 +62,16 @@ namespace ProteinUnderground.UI
             if (!m_Open)
                 return;
             m_Title ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, fontSize = 15 };
-            GUILayout.BeginArea(new Rect(16f, 16f, k_Width, 780f), GUI.skin.box);
+            // Longer than most screens by now, so it scrolls.
+            GUILayout.BeginArea(new Rect(16f, 16f, k_Width + 48f, Mathf.Min(Screen.height - 32f, 1000f)), GUI.skin.box);
+            m_Scroll = GUILayout.BeginScrollView(m_Scroll, false, false);
             GUILayout.Label("DEVELOPMENT MENU  (F9 to close)", m_Title);
 
             var muscle = PlayerMuscle.Local;
             if (muscle == null)
             {
                 GUILayout.Label("Join a game first.");
+                GUILayout.EndScrollView();
                 GUILayout.EndArea();
                 return;
             }
@@ -246,6 +250,7 @@ namespace ProteinUnderground.UI
                 GUILayout.EndHorizontal();
             }
 
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
     }

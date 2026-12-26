@@ -84,12 +84,7 @@ namespace ProteinUnderground.Economy
                 TextRpc(Text.Warning, 0);
             }
             if (s.InspectionDay == day && s.Warned && !s.Visited && hour >= DinerRules.VisitHour)
-            {
-                var found = DinerRules.Visit(ref s, now);
-                if (found > 0 && HeatDirector.Instance != null)
-                    HeatDirector.Instance.ServerAddDistrictHeat(DinerRules.SeizedHeat);
-                TextRpc(found > 0 ? Text.Seized : Text.AllClear, found);
-            }
+                ServerVisit(ref s, now);
             if (s.Dozens > 0 && now >= s.SpoilAt)
             {
                 TextRpc(Text.Spoiled, s.Dozens);
@@ -104,6 +99,14 @@ namespace ProteinUnderground.Economy
             s.InspectionDay = day;
             s.Warned = false;
             s.Visited = false;
+        }
+
+        void ServerVisit(ref DinerState s, double now)
+        {
+            var found = DinerRules.Visit(ref s, now);
+            if (found > 0 && HeatDirector.Instance != null)
+                HeatDirector.Instance.ServerAddDistrictHeat(DinerRules.SeizedHeat);
+            TextRpc(found > 0 ? Text.Seized : Text.AllClear, found);
         }
 
         [Rpc(SendTo.Server)]
@@ -228,10 +231,7 @@ namespace ProteinUnderground.Economy
             var now = GameState.Instance.Now;
             var s = m_State.Value;
             if (DinerRules.ExpectsInspector(s, now))
-            {
-                var found = DinerRules.Visit(ref s, now);
-                TextRpc(found > 0 ? Text.Seized : Text.AllClear, found);
-            }
+                ServerVisit(ref s, now);
             else
             {
                 ServerBook(ref s, GameState.Instance.Day);
