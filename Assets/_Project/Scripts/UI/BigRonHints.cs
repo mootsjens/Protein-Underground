@@ -309,6 +309,9 @@ namespace ProteinUnderground.UI
                 Runners = runners != null && runners.IsSpawned ? runners.Count : 0,
                 Owns = m_OwnsUpgrade,
                 Jobs = progress != null ? progress.Jobs : 0,
+                Told = World.MinistryDirector.Told,
+                SteakHome = World.MinistryDirector.SteakHome,
+                Fed = World.LiberationDirector.Fed,
             };
         }
 
@@ -339,7 +342,7 @@ namespace ProteinUnderground.UI
                 var end = new Label("THE STORY SO FAR");
                 end.AddToClassList("plan-title");
                 card.Add(end);
-                var line = new Label(m_Guide.StorySoFarDone);
+                var line = new Label(World.LiberationDirector.Story);
                 line.AddToClassList("plan-step");
                 line.AddToClassList("plan-step--done");
                 card.Add(line);

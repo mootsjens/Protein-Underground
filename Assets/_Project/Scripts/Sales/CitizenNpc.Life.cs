@@ -66,7 +66,7 @@ namespace ProteinUnderground.Sales
         }
 
         // Somebody on their way to work has a minute too, unless they're nearly at the door.
-        bool FreeToChat => IsSpawned && !Snitching && !m_Visiting && !ServerInQueue
+        bool FreeToChat => IsSpawned && !m_Marching && !Snitching && !m_Visiting && !ServerInQueue
             && (m_Trip == Trip.None || m_Trip == Trip.Walking && m_Agent.hasPath && m_Agent.remainingDistance > 5)
             && m_Break.Value == Walking && Time.time >= m_NextChat && m_Agent.isOnNavMesh && !m_Agent.isStopped;
 
@@ -92,7 +92,7 @@ namespace ProteinUnderground.Sales
         internal bool ServerChattingWith(CitizenNpc other) => other && (Partner == other || BenchNeighbour == other);
 
         /// <summary>Host: out in the open and not up to anything serious, so they can say something in passing.</summary>
-        internal bool ServerCanTalk => IsSpawned && !AtDoor && !Filming && !Snitching && !Fleeing;
+        internal bool ServerCanTalk => IsSpawned && !m_Marching && !AtDoor && !Filming && !Snitching && !Fleeing;
 
         bool ServerStreetLife()
         {

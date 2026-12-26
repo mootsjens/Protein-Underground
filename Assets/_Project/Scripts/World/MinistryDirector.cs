@@ -33,6 +33,7 @@ namespace ProteinUnderground.World
         readonly NetworkVariable<double> m_MessageUntil = new();
         readonly NetworkVariable<bool> m_SawSteak = new();
         readonly NetworkVariable<double> m_SteakUntil = new();
+        readonly NetworkVariable<bool> m_Told = new();
 
         // Host only.
         int m_NextSteak;
@@ -53,6 +54,10 @@ namespace ProteinUnderground.World
         public static bool DoorOpen(MinistryDoorKind door) => Ready && MinistryRules.IsOpen(Instance.m_Doors.Value, door, Curfew);
         public static bool HasKey => Ready && Instance.m_Key.Value;
         public static bool SawTheSteak => Ready && Instance.m_SawSteak.Value;
+        /// <summary>The crew has told the town the truth on the air, at least once.</summary>
+        public static bool Told => Ready && Instance.m_Told.Value;
+        /// <summary>A crate of his steak has made it home, at least once.</summary>
+        public static bool SteakHome => Ready && Instance.m_SteakUntil.Value > 0;
         /// <summary>Somebody is talking into the microphone right now.</summary>
         public static bool IsLive => Ready && Instance.m_Live.Value != 0;
         public static float LiveSeconds => IsLive ? (float)(Instance.NetworkManager.ServerTime.Time - Instance.m_LiveSince.Value) : 0f;
@@ -265,6 +270,8 @@ namespace ProteinUnderground.World
             HeatDirector.Instance.ServerAddDistrictHeat(MinistryRules.AirHeat);
             if (ProgressDirector.Instance != null)
                 ProgressDirector.Instance.ServerAddReputation(MinistryRules.Reputation(message, m_SawSteak.Value));
+            if (message == CrewMessage.Truth)
+                m_Told.Value = true;
             if (message == CrewMessage.Truth && RegimeDirector.Instance != null)
                 RegimeDirector.Instance.ServerHeardOnAir(MinistryRules.Resistance(message, m_SawSteak.Value));
             AiredRpc(message, m_SawSteak.Value);
@@ -408,6 +415,7 @@ namespace ProteinUnderground.World
         {
             Doors = m_Doors.Value, Key = m_Key.Value, NextAir = m_NextAir.Value, NextDesk = m_NextDesk.Value, NextFile = m_NextFile.Value,
             NextSteak = m_NextSteak, Message = m_Message.Value, MessageUntil = m_MessageUntil.Value, SawSteak = m_SawSteak.Value, SteakUntil = m_SteakUntil.Value,
+            Told = m_Told.Value,
         };
 
         public void ServerLoad(SaveData data)
@@ -426,6 +434,7 @@ namespace ProteinUnderground.World
             m_MessageUntil.Value = save.MessageUntil;
             m_SawSteak.Value = save.SawSteak;
             m_SteakUntil.Value = save.SteakUntil;
+            m_Told.Value = save.Told || save.Message == (int)CrewMessage.Truth; // saves before version 43 only knew the last message
         }
 
         /// <summary>Host: the gate opens, and everybody forgets about last time.</summary>
@@ -443,6 +452,16 @@ namespace ProteinUnderground.World
         {
             if (IsServer && player != null)
                 player.TeleportRpc(to, yaw);
+        }
+
+        /// <summary>Host: the crew has been on television and has steak at home, as far as the story knows.</summary>
+        public void ServerDebugStory()
+        {
+            if (!IsServer)
+                return;
+            m_SawSteak.Value = m_Told.Value = true;
+            if (m_SteakUntil.Value <= 0)
+                m_SteakUntil.Value = GameState.Instance.Now;
         }
 
         public void ServerDebugKey()
@@ -465,5 +484,7 @@ namespace ProteinUnderground.World
         public double MessageUntil;
         public bool SawSteak;
         public double SteakUntil;
+        /// <summary>Version 43: the truth has been on the air.</summary>
+        public bool Told;
     }
 }

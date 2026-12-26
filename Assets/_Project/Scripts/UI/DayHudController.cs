@@ -109,13 +109,19 @@ namespace ProteinUnderground.UI
             var now = state.Now;
             var hour = DayRules.HourOfDay(now);
             string text = null;
+            var curfew = DayRules.IsCurfew(now, s, director.CurfewHour);
             var curfewClass = false;
             var safeClass = false;
             if (local != null && local.IsJailed)
             {
                 // The jail panel already says when you get out; no banner on top of it.
             }
-            else if (DayRules.IsCurfew(now, s, director.CurfewHour))
+            else if (World.LiberationDirector.Banner is { } march && !(curfew && !World.LiberationDirector.OnTheDay))
+            {
+                text = march;
+                safeClass = true;
+            }
+            else if (curfew)
             {
                 var safe = local != null && director.IsSafe(local.transform.position);
                 var end = DayRules.EndOfDay(director.Day, s) - now;

@@ -94,8 +94,6 @@ namespace ProteinUnderground.Progress
         [Header("Story chapters (0.1.32), after the first sale")]
         [Tooltip("Game minutes between Ron's end-of-chapter text and his start-of-chapter text.")]
         [Min(0f)] public float ChapterGapMinutes = 20f;
-        [Tooltip("Ron's chat once every chapter is done.")]
-        [TextArea(1, 3)] public string StorySoFarDone = "Protein Liberation Day is coming. Stay strong.";
         public ChapterDefinition[] Chapters =
         {
             new ChapterDefinition
@@ -157,6 +155,18 @@ namespace ProteinUnderground.Progress
                 BroadcastTitle = "A PERFECTLY NORMAL ANNOUNCEMENT",
                 BroadcastText = "The Ministry is aware of rumours about a so-called Protein Liberation Day. There is no such day. Please stop flexing at the cameras.",
                 BroadcastSlogan = "REAL CITIZENS EAT THEIR GREENS!",
+            },
+            new ChapterDefinition
+            {
+                Title = "PROTEIN LIBERATION DAY",
+                Intro = "His gate's open and he's behind it. We don't sneak in this time. We bring the whole town. Tell them, show them, feed them.",
+                Goals = new[]
+                {
+                    new ChapterGoal { Kind = ChapterGoalKind.TellTheTown, Text = "Tell the town the truth, on his own television" },
+                    new ChapterGoal { Kind = ChapterGoalKind.FindTheProof, Text = "Get a crate home from the freezer behind his bookcase" },
+                    new ChapterGoal { Kind = ChapterGoalKind.FeedTheCrowd, Text = "Put 20 portions on the long table in Maple Square" },
+                },
+                Outro = "They've heard it, they've seen it, and there's dinner. Nail a notice to that table. You pick the day, partner. It starts at noon the day after.",
             },
         };
 

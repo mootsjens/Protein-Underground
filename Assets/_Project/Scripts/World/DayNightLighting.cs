@@ -129,7 +129,7 @@ namespace ProteinUnderground.World
             bool playing = state && state.IsSpawned;
             double days = playing ? state.Now : 0;
             Conditions = m_Preview ? Weather.For(m_PreviewWeather) :
-                playing ? Weather.At(days) : Weather.For(WeatherKind.Clear);
+                playing && !LiberationDirector.OnTheDay ? Weather.At(days) : Weather.For(WeatherKind.Clear);
             double seconds = m_Preview ? Time.timeAsDouble :
                 playing && state.Settings ? days*state.Settings.RealSecondsPerGameDay : 0;
             m_Flash = Weather.Lightning(seconds,out float rumble)*Conditions.Storm;

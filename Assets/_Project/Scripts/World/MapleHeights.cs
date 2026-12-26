@@ -40,6 +40,7 @@ namespace ProteinUnderground.World
             Entrance();
             m.Batch("North arch");
             Gate();
+            if (Application.isPlaying) LiberationTable.Add(model, lettering);
             raise = 0;
             wasOpen = false;
             SetOpen(Application.isPlaying && ProgressDirector.MapleHeightsOpen);

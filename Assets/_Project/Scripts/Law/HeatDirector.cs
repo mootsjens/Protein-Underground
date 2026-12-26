@@ -162,7 +162,7 @@ namespace ProteinUnderground.Law
         /// <param name="districtShare">How much of the district's part counts: a friend at the Ministry loses some of it.</param>
         void ServerAddHeat(PlayerHeat player, float amount, float districtShare)
         {
-            if (!IsServer || player == null || amount <= 0f)
+            if (!IsServer || player == null || amount <= 0f || World.LiberationDirector.OnTheDay)
                 return;
             player.ServerSetHeat(HeatRules.Add(player.Heat, amount));
             m_DistrictHeat.Value = HeatRules.Add(m_DistrictHeat.Value, HeatRules.DistrictGain(amount, m_Settings) * districtShare);
@@ -447,6 +447,21 @@ namespace ProteinUnderground.Law
             NoticeRpc(target.OwnerClientId, bailed ? LawNotice.Bailed : LawNotice.Released, payer);
         }
 
+        /// <summary>Host, Protein Liberation Day: everybody is out of the cells, and nobody is being looked for.</summary>
+        public void ServerAmnesty()
+        {
+            if (!IsServer)
+                return;
+            foreach (var player in PlayerHeat.All)
+            {
+                if (player == null || !player.IsSpawned)
+                    continue;
+                if (player.IsJailed)
+                    ServerRelease(player, false, player.OwnerClientId);
+                player.ServerSetHeat(0f);
+            }
+        }
+
         /// <summary>Host (the Evidence Room job): out of the cell through the vent, and hotter for it.</summary>
         public void ServerBreakOut(PlayerHeat prisoner, Vector3 position, float yaw, float heat)
         {
@@ -493,10 +508,12 @@ namespace ProteinUnderground.Law
             var now = state.Now;
 
             DecayHeat(now);
-            ServerCheckPublicOrder();
+            if (!World.LiberationDirector.OnTheDay)
+                ServerCheckPublicOrder();
             ServerTickHideouts();
             ServerTickLures();
-            ServerTickDogs();
+            if (!World.LiberationDirector.OnTheDay)
+                ServerTickDogs();
 
             foreach (var player in PlayerHeat.All)
             {

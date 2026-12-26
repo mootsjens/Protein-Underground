@@ -17,6 +17,7 @@ namespace ProteinUnderground.Economy
 
         readonly NetworkVariable<double> m_AnchorDays = new NetworkVariable<double>();
         readonly NetworkVariable<double> m_AnchorServerTime = new NetworkVariable<double>();
+        readonly NetworkVariable<bool> m_Stopped = new NetworkVariable<bool>();
         readonly NetworkVariable<int> m_Cash = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_Clean = new NetworkVariable<int>();
         readonly NetworkVariable<int> m_ProgrammeSeed = new NetworkVariable<int>();
@@ -47,6 +48,8 @@ namespace ProteinUnderground.Economy
             {
                 if (!IsSpawned || NetworkManager == null)
                     return m_Settings != null ? m_Settings.StartGameTime : 0;
+                if (m_Stopped.Value)
+                    return m_AnchorDays.Value;
                 var elapsed = NetworkManager.ServerTime.Time - m_AnchorServerTime.Value;
                 return m_AnchorDays.Value + Math.Max(0, elapsed) / SecondsPerDay;
             }
@@ -65,6 +68,7 @@ namespace ProteinUnderground.Economy
             m_Clean.OnValueChanged += OnCleanChanged;
             if (IsServer)
             {
+                m_Stopped.Value = false;
                 m_AnchorDays.Value = m_Settings != null ? m_Settings.StartGameTime : 7.0 / 24.0;
                 m_AnchorServerTime.Value = NetworkManager.ServerTime.Time;
                 m_ProgrammeSeed.Value = UnityEngine.Random.Range(1, int.MaxValue);
@@ -188,10 +192,22 @@ namespace ProteinUnderground.Economy
         {
             if (!IsServer)
                 return;
+            m_Stopped.Value = false;
             m_AnchorDays.Value = gameTime;
             m_AnchorServerTime.Value = NetworkManager.ServerTime.Time;
             m_Cash.Value = Math.Max(0, cash);
             m_Clean.Value = Math.Max(0, clean);
+        }
+
+        /// <summary>Server only. The clock stands still (true), or goes on from where it stood (false). Players keep moving:
+        /// only what goes by the game's time waits (orders, stock, the sun).</summary>
+        public void ServerStopClock(bool stopped)
+        {
+            if (!IsServer || stopped == m_Stopped.Value)
+                return;
+            m_AnchorDays.Value = Now;
+            m_AnchorServerTime.Value = NetworkManager.ServerTime.Time;
+            m_Stopped.Value = stopped;
         }
 
         /// <summary>Server only. Jumps the clock forward (debug and later: sleeping).</summary>

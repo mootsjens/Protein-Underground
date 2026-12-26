@@ -46,7 +46,10 @@ namespace ProteinUnderground.World
         bool UnavailableCitizen => TryGetComponent<CitizenNpc>(out var citizen) && (citizen.AtDoor || citizen.Fleeing);
 
         bool BusyCustomer => TryGetComponent<CustomerNpc>(out var customer)
-            && (customer.InsideHome || customer.Answering || customer.IsRaging || customer.Lifting || Runners.RunnerDirector.IsEmployed(customer.CustomerIndex));
+            && (customer.InsideHome || customer.Answering || customer.IsRaging || customer.Lifting || !LiberationDirector.OnTheDay && Runners.RunnerDirector.IsEmployed(customer.CustomerIndex));
+
+        /// <summary>Not indoors, in a doorway or up to something that can't wait.</summary>
+        internal bool OutAndAbout => !BusyCustomer && !UnavailableCitizen;
 
         // The host picks a single visible civilian, favouring the person the player is aiming at.
         internal static ModularNpc Listener(Transform source)

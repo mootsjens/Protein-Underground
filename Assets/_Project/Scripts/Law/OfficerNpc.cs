@@ -152,8 +152,10 @@ namespace ProteinUnderground.Law
                 s_All.Add(this);
             m_Mode.OnValueChanged += OnModeChanged;
             m_Agent.enabled = IsServer;
+            m_March.OnValueChanged += OnMarchChanged;
             if (IsServer)
             {
+                m_March.Value = MarchRole.None;
                 ServerSetDog(-1);
                 var start = PartTime ? m_Station : m_Post || m_Route.Length == 0 ? transform.position : m_Route[0];
                 if (NavMesh.SamplePosition(start, out var hit, 4f, NavMesh.AllAreas))
@@ -170,7 +172,10 @@ namespace ProteinUnderground.Law
             RemoveDogModel();
             ReleasePatrol();
             m_Mode.OnValueChanged -= OnModeChanged;
+            m_March.OnValueChanged -= OnMarchChanged;
         }
+
+        void OnMarchChanged(MarchRole previous, MarchRole current) => ApplyTag();
 
         void OnModeChanged(OfficerMode previous, OfficerMode current)
         {
@@ -203,7 +208,7 @@ namespace ProteinUnderground.Law
         {
             gameObject.tag = IsOnDuty ? CustomerNpc.WatcherTag : "Untagged";
             // Keep the navigation root upright. The fallen body must let the player pass.
-            GetComponent<CapsuleCollider>().isTrigger = Mode == OfficerMode.Down;
+            GetComponent<CapsuleCollider>().isTrigger = Mode == OfficerMode.Down || m_March.Value == MarchRole.Joined;
             if (Mode != OfficerMode.Down && m_DownedModel)
             {
                 m_DownedModel.EndOfficerFall();
@@ -305,7 +310,13 @@ namespace ProteinUnderground.Law
             {
                 var mode = m_Mode.Value;
                 var alert = m_Alert.Value;
-                if (mode == OfficerMode.Down)
+                if (m_March.Value == MarchRole.Line)
+                {
+                    m_Indicator.text = "HALT!";
+                    m_Indicator.color = new Color(1f, 0.85f, 0.3f);
+                    ShowAlertIcon(false, default, 0f, false);
+                }
+                else if (mode == OfficerMode.Down)
                 {
                     m_Indicator.text = "OOF";
                     m_Indicator.color = new Color(0.8f, 0.8f, 0.8f);
@@ -371,6 +382,11 @@ namespace ProteinUnderground.Law
             var settings = Settings;
             if (director == null || settings == null || !m_Agent.isOnNavMesh || OffHisFeet)
                 return;
+            if (World.LiberationDirector.OnTheDay)
+            {
+                MarchThink(settings);
+                return;
+            }
 
             if (PartTime)
             {
@@ -815,10 +831,16 @@ namespace ProteinUnderground.Law
 
         // ---------------------------------------------------------------- offers (0.1.6): a very bad idea
 
-        public bool CanInteract => IsSpawned && (m_Mode.Value == OfficerMode.Patrol || m_Mode.Value == OfficerMode.Post) && SalesDirector.Instance != null
+        public bool CanInteract => InLine || IsSpawned && !World.LiberationDirector.OnTheDay && (m_Mode.Value == OfficerMode.Patrol || m_Mode.Value == OfficerMode.Post) && SalesDirector.Instance != null
                                    && SalesDirector.Instance.StreetSettings != null;
-        public string InteractionText => $"Offer {m_DisplayName} something";
-        public void Interact() => StreetOffer.Open(this);
+        public string InteractionText => InLine ? MarchText : $"Offer {m_DisplayName} something";
+        public void Interact()
+        {
+            if (InLine)
+                MarchInteract();
+            else
+                StreetOffer.Open(this);
+        }
         public string OfferName => m_DisplayName;
         public int CustomerIndex => -1;
         public OfferTarget ServerOfferTarget(Economy.ProductDefinition product, int productIndex) =>
