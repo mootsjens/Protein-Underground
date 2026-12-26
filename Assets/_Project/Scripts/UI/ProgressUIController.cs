@@ -644,7 +644,7 @@ namespace ProteinUnderground.UI
                 text.Append('\n');
                 var job = director.JobLine(i);
                 if (job.Length > 0)
-                    text.Append(director.JobDone(i) ? "      " : "      Job: ").Append(job).Append('\n');
+                    text.Append("Job: ").Append(job).Append('\n');
             }
             return text.ToString();
         }

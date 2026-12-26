@@ -57,6 +57,7 @@ namespace ProteinUnderground.Tests
             Assert.That(RankJobRules.Collect(0, new RankJobProgress { Runners = 1 }, s_Ranks), Is.EqualTo(0));
             Assert.That(RankJobRules.Collect(0, new RankJobProgress { LoanPaid = true }, s_Ranks), Is.EqualTo(0b100));
             Assert.That(RankJobRules.Finish(0b10, RankJobKind.CrateHome, s_Ranks), Is.EqualTo(0b10010));
+            Assert.That(RankJobRules.Finish(0b10, RankJobKind.None, s_Ranks), Is.EqualTo(0b10));
         }
 
         [Test]

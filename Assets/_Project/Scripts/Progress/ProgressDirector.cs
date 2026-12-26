@@ -467,13 +467,15 @@ namespace ProteinUnderground.Progress
             }
         }
 
-        public void ServerAddReputation(int delta)
+        /// <summary>Host: reputation, and the rank job it was earned with, if any. Both count at once, so Ron never asks for what was just done.</summary>
+        public void ServerAddReputation(int delta, RankJobKind job = RankJobKind.None)
         {
-            if (!IsServer || m_Settings == null || delta == 0)
+            if (!IsServer || m_Settings == null || (delta == 0 && job == RankJobKind.None))
                 return;
             var before = Rank;
             m_Reputation.Value = ProgressRules.AddReputation(m_Reputation.Value, delta);
-            ServerRankMoved(before, Rank);
+            var jobs = RankJobRules.Finish(m_Jobs.Value, job, m_Settings.Ranks);
+            ServerSetJobs(before, RankJobRules.Collect(jobs, ReadJobProgress(), m_Settings.Ranks));
         }
 
         /// <summary>Host: reputation or a finished job may have moved the crew's rank. Opens what a new one opens.</summary>
@@ -533,8 +535,8 @@ namespace ProteinUnderground.Progress
         {
             if (!IsServer || m_Settings == null)
                 return 0;
-            ServerFinishJob(RankJobKind.CrateHome);
-            return ServerOnCrateHome(m_Settings.CrateHomeReputation);
+            ServerAddReputation(m_Settings.CrateHomeReputation, RankJobKind.CrateHome);
+            return m_Settings.CrateHomeReputation;
         }
 
         public int ServerOnCrateHome(int reputation)

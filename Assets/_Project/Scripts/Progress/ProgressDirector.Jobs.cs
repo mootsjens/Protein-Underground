@@ -39,17 +39,17 @@ namespace ProteinUnderground.Progress
         }
 
         /// <summary>Host, now and then: jobs that are finished by what the crew has now.</summary>
-        void ServerCheckJobs() => ServerSetJobs(RankJobRules.Collect(m_Jobs.Value, ReadJobProgress(), m_Settings.Ranks));
+        void ServerCheckJobs()
+        {
+            var jobs = RankJobRules.Collect(m_Jobs.Value, ReadJobProgress(), m_Settings.Ranks);
+            if (jobs != m_Jobs.Value)
+                ServerSetJobs(Rank, jobs);
+        }
 
-        /// <summary>Host: the crew just did this.</summary>
-        void ServerFinishJob(RankJobKind kind) => ServerSetJobs(RankJobRules.Finish(m_Jobs.Value, kind, m_Settings.Ranks));
-
-        void ServerSetJobs(int jobs)
+        /// <summary>Host: the finished jobs, and the rank the crew had before whatever just happened.</summary>
+        void ServerSetJobs(int before, int jobs)
         {
             var fresh = jobs & ~m_Jobs.Value;
-            if (fresh == 0)
-                return;
-            var before = Rank;
             m_Jobs.Value = jobs;
             var after = Rank;
             for (var i = after + 1; i < m_Settings.Ranks.Count; i++)
@@ -93,7 +93,7 @@ namespace ProteinUnderground.Progress
         {
             var next = Rank + 1;
             if (IsServer && RankJobRules.HasJob(next, m_Settings.Ranks))
-                ServerSetJobs(m_Jobs.Value | 1 << next);
+                ServerSetJobs(Rank, m_Jobs.Value | 1 << next);
         }
     }
 }

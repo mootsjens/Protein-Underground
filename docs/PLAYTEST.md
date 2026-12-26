@@ -68,6 +68,10 @@ With a gamepad you can use every menu, the phone, the shop and the summary: the 
 
 ## New: a job for every rank
 
+![The next rank's job, under the bar](images/rank-job-hud.png)
+![Only the job is left, and Ron says so](images/rank-job-waiting.png)
+![Every job on the phone's Rank tab](images/rank-job-phone.png)
+
 Reputation alone no longer makes you a Hustler or a Kingpin. Every rank also has one job, and you get the rank when you have both.
 
 | Rank | Reputation | Job |
