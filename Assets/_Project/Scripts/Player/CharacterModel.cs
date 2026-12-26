@@ -211,7 +211,7 @@ namespace ProteinUnderground.Player
         /// SRP Batcher from drawing them together, and a person is a hundred parts: the whole town in one view took five times as long.
         /// </summary>
         /// <param name="depth">Of the creases, in steps, or <see cref="k_Flat"/> for a part without them.</param>
-        internal static Material Tinted(Material paint, Color colour, int depth)
+        public static Material Tinted(Material paint, Color colour, int depth)
         {
             if (!paint)
                 return paint;
