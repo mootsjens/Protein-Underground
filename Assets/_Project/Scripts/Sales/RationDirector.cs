@@ -119,6 +119,7 @@ namespace ProteinUnderground.Sales
             var facts = new GossipFacts
             {
                 InspectorToday = diner != null && diner.State.InspectionDay == day && !diner.State.Visited && Hour < DinerRules.VisitHour,
+                DeliveryTonight = Heist.HeistDirector.DeliveryTonight,
                 Notebook = raids != null && raids.IsSpawned ? raids.CaseShare : -1f,
             };
             if (DayDirector.Instance != null)

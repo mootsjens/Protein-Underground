@@ -97,6 +97,22 @@ namespace ProteinUnderground.World
             return p.y > -.5f && p.y < 2 && Mathf.Abs(p.x - WindowOneX) < 1.5f && p.z > -DepotDepth + 1.9f && p.z < -DepotDepth + 3.6f + 6.5f * QueueGap;
         }
 
+        /// <summary>Under the shutter, on the floor.</summary>
+        public Vector3 DepotDoorPoint => FromRoom(new(DepotDoor, 0, -.1f));
+
+        /// <summary>On the pavement, clear of the shutter.</summary>
+        public Vector3 DepotStreetPoint => FromRoom(new(DepotDoor, 0, 2.4f));
+
+        /// <summary>Anywhere behind the shop front.</summary>
+        public bool InDepot(Vector3 world)
+        {
+            var p = ToRoom(world);
+            return p.y > -.5f && p.y < 3.4f && Mathf.Abs(p.x) < DepotHalf && p.z < -.2f && p.z > -DepotDepth;
+        }
+
+        /// <summary>A delivery stands left of the line, between the bench and the closed windows.</summary>
+        public Vector3 DepotCrateSpot(int i) => FromRoom(new(-2.7f + i % 3 * 1.05f, .035f, -10.6f + i / 3 * 1.1f));
+
         // ---------------------------------------------------------------- the shell
 
         Transform room;
@@ -478,6 +494,25 @@ namespace ProteinUnderground.World
             var window = InRoom("Window one", new(WindowOneX, 1.5f, wall + .2f));
             window.gameObject.AddComponent<BoxCollider>().size = new(1.2f, 1.6f, .6f);
             window.gameObject.AddComponent<RationWindow>();
+            BuildShutter();
+        }
+
+        /// <summary>Rolled up over the door by day. Drawn all the way down, and scaled.</summary>
+        void BuildShutter()
+        {
+            const float wide = 2 * DoorHalf - .03f;
+            var at = new Vector3(DepotDoor, DoorTop, -.1f);
+            var pivot = InRoom("Shutter leaf", at);
+            var skin = InRoom("Shutter skin", Vector3.zero);
+            At(at);
+            for (int i = 0; i < 16; i++)
+                m.Box(new(0, -DoorTop * (i + .5f) / 16, 0), new(wide, DoorTop / 16 - .012f, .06f), i % 2 == 0 ? 0x9AA08F : 0x8B927F, .012f);
+            m.Box(new(0, -DoorTop / 2, 0), new(wide, DoorTop - .02f, .03f), 0x4A5145, 0);
+            m.Box(new(0, -DoorTop + .05f, 0), new(wide, .1f, .12f), Iron);
+            Board(skin, "SHUT.\nHUNGER OPENS\nAT 08:00", new(DepotDoor, 1.55f, -.055f), 0, .024f, 0x8E2A2A, White, Iron);
+            m.Batch("Shutter").SetParent(skin, true);
+            skin.SetParent(pivot, true);
+            InRoom("Depot shutter", new(DepotDoor, 0, -.1f)).gameObject.AddComponent<Heist.DepotShutter>().Configure(this, pivot, wide, DoorTop);
         }
     }
 }

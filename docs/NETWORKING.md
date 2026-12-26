@@ -688,6 +688,17 @@ the view waits for the change before showing the next carton.
 - Officer Radish, the night guard, is only on duty then. `OfficerNpc.ServerInvestigate` sends patrolling officers to a noise.
 - `HeistDirector` and Officer Radish are new in the scene, so everyone needs the same build.
 
+## The delivery at the ration depot (save version 40)
+
+| What | Who writes it | Client requests |
+| --- | --- | --- |
+| Whether a delivery is planned, announced or in, whether the shutter is down, and how deep the clerk sleeps (`HeistDirector`) | Host | `ShutterRpc` |
+| The crates: in the same `m_Crates` as other crates, with `FromDepot` | Host | As in the Evidence Room |
+
+- The shutter comes down every night at curfew, not before 19:30, and only when no citizen, customer or officer is inside. Customers who hang around there walk out (`HeistDirector.ShutsOut`). A closed shutter carves the navmesh. Each PC animates its own.
+- The host measures how fast players move inside, from their synced positions. Running and groaning are the only noises that count (`DepotRules.Hear`).
+- The clerk is part of the scene on every PC. Only his sleep is synced; snores are local and no rule depends on them.
+
 ## Routines and street chatter
 
 | What | Who writes it | Client requests |

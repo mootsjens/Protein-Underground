@@ -196,6 +196,8 @@ namespace ProteinUnderground.UI
                 if (GUILayout.Button(Economy.DinerRules.ExpectsInspector(diner.State, Economy.GameState.Instance.Now)
                         ? "Dot's inspector sits down now" : "Inspector books a table at Dot's"))
                     diner.ServerDebugInspector();
+                if (Heist.HeistDirector.Instance != null && GUILayout.Button("Delivery at the depot tonight"))
+                    Heist.HeistDirector.Instance.ServerDebugDelivery();
             }
 
             var heist = Heist.HeistDirector.Instance;

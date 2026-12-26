@@ -56,7 +56,11 @@ namespace ProteinUnderground.Heist
         public int Price;
         /// <summary>From the boat: the one product in it (catalog index).</summary>
         public int Product;
+        /// <summary>From the big delivery at the ration depot: groceries to pack with.</summary>
+        public bool FromDepot;
 
+        /// <summary>One kind of goods, and it says so on the crate.</summary>
+        public bool Labelled => FromBoat || FromDepot;
         public bool IsHeld => Holder != Nobody;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -72,11 +76,12 @@ namespace ProteinUnderground.Heist
             serializer.SerializeValue(ref FromBoat);
             serializer.SerializeValue(ref Price);
             serializer.SerializeValue(ref Product);
+            serializer.SerializeValue(ref FromDepot);
         }
 
         public bool Equals(CrateState other) => Id == other.Id && Holder == other.Holder && Stacked == other.Stacked
             && Position == other.Position && Yaw.Equals(other.Yaw) && Kg.Equals(other.Kg) && Units == other.Units && Delivered == other.Delivered
-            && FromBoat == other.FromBoat && Price == other.Price && Product == other.Product;
+            && FromBoat == other.FromBoat && Price == other.Price && Product == other.Product && FromDepot == other.FromDepot;
     }
 
     /// <summary>The night boat at the Harbour, on the day it comes.</summary>
@@ -114,6 +119,8 @@ namespace ProteinUnderground.Heist
         /// <summary>Version 36: came off the night boat, and what is still owed for it.</summary>
         public bool FromBoat;
         public int Price;
+        /// <summary>Version 40: from the delivery at the ration depot.</summary>
+        public bool FromDepot;
         public List<StackSave> Contents = new List<StackSave>();
     }
 
@@ -136,6 +143,13 @@ namespace ProteinUnderground.Heist
         public int Boat;
         public int NextBoatDay;
         public int BoatSold, BoatTaken;
+        /// <summary>Version 40: the delivery at the ration depot (<see cref="DeliveryStage"/>), the first day the next can come (0: not planned
+        /// yet), its crates that got home, whether the shutter was forced tonight, and the clerk (<see cref="ClerkSleep"/>).</summary>
+        public int Delivery;
+        public int NextDeliveryDay;
+        public int DeliveryHome;
+        public bool DepotForced;
+        public int Clerk;
     }
 
     public enum HeistAnswer : byte
@@ -156,6 +170,7 @@ namespace ProteinUnderground.Heist
         NobodyInside,
         NotAtHome,
         CantAfford,
+        NothingInside,
         Invalid,
     }
 }

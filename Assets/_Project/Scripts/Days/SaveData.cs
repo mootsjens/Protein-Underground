@@ -60,7 +60,9 @@ namespace ProteinUnderground.Days
         // crew's message on the screens. Older saves have none; a crew that is already Liberator finds the gate open.
         // Version 39: Main Street: the eggs, money and inspector at Dot's Diner, the day of the crew's last ration and what the queue has
         // told today. Older saves have none; Dot introduces herself.
-        public const int CurrentVersion = 39;
+        // Version 40: the delivery at the ration depot: when it comes, its crates, the shutter and the clerk. Older saves have none; the first
+        // one is planned two days after loading.
+        public const int CurrentVersion = 40;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;

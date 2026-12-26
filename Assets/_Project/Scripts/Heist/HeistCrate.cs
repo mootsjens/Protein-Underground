@@ -9,7 +9,7 @@ using UnityEngine;
 namespace ProteinUnderground.Heist
 {
     /// <summary>
-    /// A Ministry crate (or one off the night boat), drawn on every PC from the host's <see cref="CrateState"/>: in somebody's arms it follows them, on the ground
+    /// A Ministry crate (or one off the night boat, or out of the ration depot), drawn on every PC from the host's <see cref="CrateState"/>: in somebody's arms it follows them, on the ground
     /// it can be picked up, and at home it can be unpacked.
     /// </summary>
     public sealed class HeistCrate : MonoBehaviour, ISecondInteractable, IUsableWithFullHands
@@ -90,7 +90,7 @@ namespace ProteinUnderground.Heist
         string Goods => HeistDirector.Amount(m_State.Product, m_State.Units);
 
         public string InteractionText => m_State.Price > 0 ? $"Buy for ${m_State.Price} and pick up: {Goods} ({m_State.Kg:0.#} kg)"
-            : m_State.FromBoat && m_State.Units > 0 ? $"Pick up the crate: {Goods} ({m_State.Kg:0.#} kg)"
+            : m_State.Labelled && m_State.Units > 0 ? $"Pick up the crate: {Goods} ({m_State.Kg:0.#} kg)"
             : $"Pick up the crate ({m_State.Kg:0.#} kg, {(m_State.Units == 0 ? "empty" : $"{m_State.Units} units")})";
         public void Interact() => HeistDirector.Instance.RequestPickUp(m_State.Id);
         public bool CanInteractSecond => CanInteract && AtHome;

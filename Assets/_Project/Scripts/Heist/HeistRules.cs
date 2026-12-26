@@ -74,6 +74,7 @@ namespace ProteinUnderground.Heist
             "milk" => 1.5f,
             "protein_bars" => 2f,
             "protein_shake" => 2f,
+            "silken_tofu" or "oat_milk" or "kale_smoothie" => 0.5f,
             "peptides" => 1f,
             "steroids" => 1f,
             _ => Mathf.Clamp(price / 9f, 1f, 5f),

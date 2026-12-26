@@ -389,6 +389,25 @@ To test it quickly: F9, then **Inspector books a table at Dot's** under MAIN STR
 
 **Please tell us:** is $10 a dozen worth the walk? Did you get the eggs out in time? Did you use anything you heard in the queue, or did it take too long to hear it?
 
+## New: a big delivery at the Ration Depot
+
+Every four to six days (the first time on day 3) the ration depot gets a truckload of tofu, oat milk and kale smoothies. Nobody wants to eat it, but it's perfect to pack with, and it's free if you take it at night.
+
+- **How you know.** Big Ron texts at 14:00. If you stand in the ration line that day, you can hear it there earlier.
+- **The shutter.** From curfew until 08:00 the depot is shut, every night. On a delivery night you can force the shutter with **E**. It takes five seconds and it's **loud**: officers nearby come and look. Hide around the corner until they've gone, then go in. On other nights there's nothing in there and the shutter stays shut. From the inside you can always open it.
+- **Clerk Turnip sleeps at window one.** Walk, don't run. If you run, or groan under a crate that's too heavy for you, he stirs. If you do it again within 20 seconds, he wakes up and rings his bell for officers, and he keeps ringing while anybody is inside.
+- **The crates.** Three for one player and two more for every friend, up to eight, with one kind of grocery in each. Every other one is light (12 kg, 24 pieces), the rest are heavy (20 kg, 40 pieces). With no muscle you can carry a heavy one, but you groan. A light crate would cost $48 to $72 at the co-op, a heavy one $80 to $120.
+- Carry them home and unpack them there (**Q**), like other crates. Each one gives 3 rep and a little heat in the district. If an officer stops you with one, it's the same as with any Ministry crate: goods gone, a fine and a cell.
+- What's left at the end of the day is gone.
+
+To test it quickly: F9, then **Delivery at the depot tonight** under MAIN STREET. Ron texts right away and the crates come at curfew.
+
+![The depot is shut at night](images/main-street-depot-heist-outside.png)
+![The delivery, and the clerk who guards it](images/main-street-depot-heist-inside.png)
+![Out with the first crate](images/main-street-depot-heist-crate.png)
+
+**Please tell us:** was free packaging worth a trip at night? Did you understand why the clerk woke up? Did you hide from the officers first, or did you run for it?
+
 ## New: the Sewers, a way past the checkpoint
 
 At **Hustler** Big Ron texts you about a loose grate in the alley behind the lock-up. Under it are tunnels that run below the Burrows, the wall and the rail yard. Nobody in the street can see you down there, and there's no checkpoint.

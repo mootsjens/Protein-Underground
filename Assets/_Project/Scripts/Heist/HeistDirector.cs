@@ -261,7 +261,8 @@ namespace ProteinUnderground.Heist
             ServerFollowHolders();
             ServerListen();
             ServerRunBoat();
-            if (m_Open.Value || !ProgressDirector.HasRank(2) || Today <= 0)
+            ServerRunDepot();
+            if (m_Open.Value || Delivery != DeliveryStage.None || !ProgressDirector.HasRank(2) || Today <= 0)
                 return;
             if (m_NextDay <= 0)
                 m_NextDay = HeistRules.FirstDay(Today);
@@ -281,6 +282,7 @@ namespace ProteinUnderground.Heist
             m_GotHome = 0;
             m_VentUsed.Clear();
             m_Open.Value = true;
+            m_EvidenceDay = Today;
             TipRpc(Random.Range(0, 1000));
         }
 
@@ -328,11 +330,12 @@ namespace ProteinUnderground.Heist
                 var crate = m_Crates[i];
                 if (crate.Units > 0 && IsAtHome(crate.Position))
                     continue;
-                if (crate.Units > 0 && !crate.FromBoat)
+                if (crate.Units > 0 && !crate.Labelled)
                     lost++;
                 ServerRemove(i);
             }
             ServerBoatLeaves();
+            ServerDeliveryEnds();
             m_CaughtCarrying.Clear();
             m_VentUsed.Clear();
             if (!m_Open.Value || !m_Started)
@@ -404,6 +407,7 @@ namespace ProteinUnderground.Heist
                 if (range <= 0f)
                     continue;
                 GroanRpc(at + Vector3.up * 1.5f);
+                ServerNoiseInDepot(player);
                 foreach (var officer in OfficerNpc.All)
                     if (officer != null && Vector3.Distance(officer.transform.position, at) < range)
                         officer.ServerInvestigate(at);
@@ -475,6 +479,11 @@ namespace ProteinUnderground.Heist
             m_PutDown[crate.Id] = (player.OwnerClientId, Time.time);
             if (!first)
                 return;
+            if (crate.FromDepot)
+            {
+                ServerDeliveryHome(player, crate);
+                return;
+            }
             var rep = ProgressDirector.Instance != null ? ProgressDirector.Instance.ServerOnCrateHome() : 0;
             if (MinistryDirector.IsSteak(Product(crate.Product)))
             {
@@ -865,6 +874,7 @@ namespace ProteinUnderground.Heist
                 HeistAnswer.VentUsed => ("Screwed shut", "They fixed the vent after last time. Try again another night."),
                 HeistAnswer.NobodyInside => ("Empty cell", "Nobody in there to rescue."),
                 HeistAnswer.CantAfford => ("Not enough cash", "The captain wants it in his hand before it leaves the quay. He counts coins too."),
+                HeistAnswer.NothingInside => ("Shut", "Nothing in there tonight but beige. Come back when there's a delivery, or at eight like everybody else."),
                 HeistAnswer.NotAtHome => ("Not here", "Get it home before you open it."),
                 _ => ("Hm", "That didn't work."),
             };
@@ -881,6 +891,7 @@ namespace ProteinUnderground.Heist
                 Open = m_Open.Value, Started = m_Started, NextDay = m_NextDay, Doors = m_Doors.Value, EmptyCrates = m_Empty.Value,
                 GotHome = m_GotHome, Boat = m_Boat.Value, NextBoatDay = m_NextBoatDay, BoatSold = m_BoatSold, BoatTaken = m_BoatTaken,
             };
+            ServerCaptureDepot(save);
             foreach (var lot in m_Lots)
                 save.Lots.Add(lot);
             foreach (var pile in m_Seized)
@@ -892,7 +903,7 @@ namespace ProteinUnderground.Heist
                 save.Crates.Add(new CrateSave
                 {
                     Position = holder != null ? holder.transform.position + Vector3.up * (crate.Stacked * HeistCrate.Tall) : crate.Position,
-                    Yaw = crate.Yaw, Delivered = crate.Delivered, FromBoat = crate.FromBoat, Price = crate.Price,
+                    Yaw = crate.Yaw, Delivered = crate.Delivered, FromBoat = crate.FromBoat, Price = crate.Price, FromDepot = crate.FromDepot,
                     Contents = SaveRules.FromSlots(m_Contents[crate.Id].ToArray()),
                 });
             }
@@ -915,6 +926,7 @@ namespace ProteinUnderground.Heist
             m_BoatSold = save.BoatSold;
             m_BoatTaken = save.BoatTaken;
             m_CustomsWants = 0;
+            ServerLoadDepot(save);
             m_VentUsed.Clear();
             m_CaughtCarrying.Clear();
             m_Lots.Clear();
@@ -936,7 +948,7 @@ namespace ProteinUnderground.Heist
                     if (!stack.IsEmpty)
                         m_Contents[id].Add(stack);
                 m_Crates.Add(new CrateState { Id = id, Holder = CrateState.Nobody, Position = crate.Position, Yaw = crate.Yaw, Delivered = crate.Delivered,
-                    FromBoat = crate.FromBoat, Price = crate.Price, Product = m_Contents[id].Count > 0 ? m_Contents[id][0].ProductIndex : -1 });
+                    FromBoat = crate.FromBoat, Price = crate.Price, FromDepot = crate.FromDepot, Product = m_Contents[id].Count > 0 ? m_Contents[id][0].ProductIndex : -1 });
                 ServerRecount(m_Crates.Count - 1);
             }
         }

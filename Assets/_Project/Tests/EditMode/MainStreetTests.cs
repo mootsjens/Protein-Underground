@@ -118,7 +118,7 @@ namespace ProteinUnderground.Tests
         static GossipFacts Everything(float notebook) => new()
         {
             InspectorToday = true, Notebook = notebook, Trend = "vanilla protein powder", Event = "National Lentil Appreciation Day",
-            Buyer = "Bartholomew", BuyerLikes = "chocolate protein shakes", Loyal = "Bartholomew",
+            Buyer = "Bartholomew", BuyerLikes = "chocolate protein shakes", Loyal = "Bartholomew", DeliveryTonight = true,
         };
 
         [Test]
@@ -138,7 +138,7 @@ namespace ProteinUnderground.Tests
             var random = new System.Random(4);
             var facts = Everything(.2f);
             var heard = 0;
-            for (var i = 0; i < 6; i++)
+            for (var i = 0; i < 7; i++)
             {
                 var kind = GossipRules.Pick(GossipRules.Available(facts, heard), random);
                 if (i == 0)

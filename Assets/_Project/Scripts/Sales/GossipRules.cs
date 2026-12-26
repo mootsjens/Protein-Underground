@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace ProteinUnderground.Sales
 {
     /// <summary>What a tip in the ration queue is about. Each kind is heard at most once a day.</summary>
-    public enum TipKind : byte { Inspector, Notebook, Trend, Event, Buyer, Loyal }
+    public enum TipKind : byte { Inspector, Notebook, Trend, Event, Buyer, Loyal, Delivery }
 
     /// <summary>What the host knows and the queue might say. Empty or negative: nothing to tell.</summary>
     public struct GossipFacts
@@ -18,6 +18,8 @@ namespace ProteinUnderground.Sales
         public string Buyer, BuyerLikes;
         /// <summary>A neighbour who runs to the Ministry.</summary>
         public string Loyal;
+        /// <summary>The depot gets its big delivery tonight.</summary>
+        public bool DeliveryTonight;
     }
 
     /// <summary>
@@ -53,6 +55,7 @@ namespace ProteinUnderground.Sales
             TipKind.Trend => !string.IsNullOrEmpty(f.Trend),
             TipKind.Event => !string.IsNullOrEmpty(f.Event),
             TipKind.Buyer => !string.IsNullOrEmpty(f.Buyer) && !string.IsNullOrEmpty(f.BuyerLikes),
+            TipKind.Delivery => f.DeliveryTonight,
             _ => !string.IsNullOrEmpty(f.Loyal),
         };
 
@@ -78,6 +81,7 @@ namespace ProteinUnderground.Sales
             TipKind.Trend => $"My sister says the whole town will want {f.Trend} tomorrow. Not me, officer.",
             TipKind.Event => $"It's {f.Event} tomorrow. I've been told to look forward to it.",
             TipKind.Buyer => $"{f.Buyer} dreams about {f.BuyerLikes}. Out loud. With the window open.",
+            TipKind.Delivery => "Big delivery here tonight. They leave it in the hall. Turnip guards it. He sleeps like a marrow.",
             _ => $"Say nothing near {f.Loyal}. Has the Ministry on speed dial.",
         };
 
@@ -91,6 +95,7 @@ namespace ProteinUnderground.Sales
             TipKind.Trend => $"Tomorrow everybody wants {f.Trend}. Stock up today.",
             TipKind.Event => $"Tomorrow: {f.Event}.",
             TipKind.Buyer => $"{f.Buyer} likes {f.BuyerLikes} and isn't fond of the Ministry. Worth an offer.",
+            TipKind.Delivery => "Ration Depot No. 4 gets a big delivery tonight. After curfew the crates stand in the hall, next to a sleeping clerk.",
             _ => $"{f.Loyal} is loyal to the Ministry and may report you. Don't offer them anything.",
         };
     }
