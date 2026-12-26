@@ -66,6 +66,10 @@ Unity has no supported scripting API for creating a mixer or its groups, so this
 
 Then run the Milestone 9 setup again, and it routes every sound into the right group. Until the mixer exists, the game applies the same slider volumes directly to its audio sources, so it plays and the sliders work either way.
 
+## The start screen's tune
+
+`Audio/SoundSynth.Title.cs` writes an original 63-second stereo tune (strings, harp, whistling and a music box) in the background when the game opens. It uses the Music slider and fades out when a game starts.
+
 ## Movement
 
 `Audio/MotionSynth.cs` generates original 24 kHz mono samples for five footstep surfaces, clothing, breathing, water and landings. GameAudio caches three variations per sound as needed. They play through Effects, with positional playback for nearby co-op players.

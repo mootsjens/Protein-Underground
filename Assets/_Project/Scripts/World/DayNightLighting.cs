@@ -69,6 +69,9 @@ namespace ProteinUnderground.World
         int m_LampState = -1;
         float m_Reflections;
 
+        /// <summary>The time of day while nobody is playing yet. The start screen moves it (<see cref="TitleTown"/>).</summary>
+        internal float TitleHour { get; set; } = k_MapHour;
+
         public float Hour { get; private set; }
         public float DaylightLevel { get; private set; }
         public bool LampsOn => m_LampState == 1;
@@ -132,7 +135,7 @@ namespace ProteinUnderground.World
             m_Flash = Weather.Lightning(seconds,out float rumble)*Conditions.Storm;
             Thunder = rumble*Conditions.Storm;
             Apply(m_Preview ? Mathf.Repeat(m_PreviewHour,24) :
-                playing ? (float)DayRules.HourOfDay(days) : 10.5f);
+                playing ? (float)DayRules.HourOfDay(days) : TitleHour);
             bool below = Application.isPlaying && Sewers.LocalBelow;
             RenderSettings.reflectionIntensity = below ? .06f : m_Reflections;
             if (below) Underground();

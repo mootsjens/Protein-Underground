@@ -167,6 +167,17 @@ namespace ProteinUnderground.Tests
         }
 
         [Test]
+        public void StartScreen_HasNoBoxAroundItsText()
+        {
+            var start = Menu().Q("mainMenu");
+            foreach (var button in new[] { "continueButton", "hostButton", "joinOpenButton", "joinButton", "settingsButton", "controlsButton", "watchIntroButton", "quitButton" })
+                Assert.IsTrue(start.Q<Button>(button).ClassListContains("title-item"), button);
+            foreach (var field in new[] { "nameField", "joinCodeField" })
+                Assert.IsNotNull(start.Q<TextField>(field), field);
+            Assert.IsNull(start.Q(className: "menu-panel"));
+        }
+
+        [Test]
         public void LeaveText_SaysWhetherItSaves_AndWhoItEndsFor()
         {
             StringAssert.Contains("saved first", MenuRules.LeaveText(true, 0, false, false));

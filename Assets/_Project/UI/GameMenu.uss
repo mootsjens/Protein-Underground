@@ -8,7 +8,191 @@
     display: none;
 }
 
-/* ---------- main menu ---------- */
+/* ---------- start screen: text straight on the picture of the town ---------- */
+.title-screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* GameMenuController gives it a shadow that fades out to the right, so the text can be read by day too. */
+.title-shade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1050px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.title-column {
+    position: absolute;
+    left: 96px;
+    top: 56px;
+    width: 820px;
+    align-items: flex-start;
+}
+
+.title-kicker,
+.title-slogan,
+.title-note,
+.title-label,
+.title-status,
+.title-version {
+    margin: 0;
+    padding: 0;
+    color: rgb(245, 240, 225);
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+.title-kicker {
+    font-size: 22px;
+    letter-spacing: 6px;
+    color: rgb(185, 230, 130);
+}
+
+.title-logo {
+    margin: 0;
+    padding: 0;
+    -unity-font-definition: url("../Art/Fonts/BowlbyOne-Regular.ttf");
+    -unity-font-style: normal;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(24, 30, 20);
+    text-shadow: 0 6px 10px rgba(0, 0, 0, 0.6);
+}
+
+.title-logo--top {
+    font-size: 138px;
+    height: 140px;
+    color: rgb(250, 215, 70);
+    -unity-text-align: middle-left;
+}
+
+.title-logo--bottom {
+    font-size: 84px;
+    height: 88px;
+    color: rgb(245, 240, 225);
+    -unity-text-align: middle-left;
+}
+
+.title-slogan {
+    margin-top: 6px;
+    margin-bottom: 22px;
+    font-size: 23px;
+    -unity-font-style: italic;
+}
+
+.title-item {
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-font-definition: url("../Art/Fonts/LilitaOne-Regular.ttf");
+    -unity-font-style: normal;
+    -unity-text-align: middle-left;
+    font-size: 38px;
+    letter-spacing: 2px;
+    color: rgb(245, 240, 225);
+    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.8);
+    transition-property: translate, color;
+    transition-duration: 0.12s;
+}
+
+.title-item:hover,
+.title-item:focus {
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(250, 215, 70);
+    translate: 14px 0;
+}
+
+.title-item:active {
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(255, 235, 150);
+}
+
+.title-item:disabled {
+    background-color: rgba(0, 0, 0, 0);
+    color: rgba(245, 240, 225, 0.45);
+    opacity: 1;
+}
+
+.title-note {
+    margin-bottom: 6px;
+    font-size: 18px;
+    -unity-font-style: normal;
+}
+
+.title-join {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    margin-left: 14px;
+}
+
+.title-label {
+    margin-right: 14px;
+    font-size: 20px;
+}
+
+.title-input {
+    width: 260px;
+    margin: 0;
+    font-size: 24px;
+}
+
+.title-input > .unity-base-text-field__input {
+    padding: 4px 2px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: rgb(245, 240, 225);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(255, 255, 250);
+    --unity-cursor-color: rgb(250, 215, 70);
+    --unity-selection-color: rgba(140, 200, 70, 0.6);
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+.title-input:focus > .unity-base-text-field__input,
+.title-input > .unity-base-text-field__input:focus {
+    border-color: rgb(250, 215, 70);
+}
+
+.title-input--code > .unity-base-text-field__input {
+    letter-spacing: 6px;
+}
+
+.title-item--join {
+    margin-left: 22px;
+}
+
+.title-status {
+    margin-top: 10px;
+    max-width: 640px;
+    font-size: 20px;
+    white-space: normal;
+    color: rgb(250, 215, 70);
+}
+
+.title-name {
+    position: absolute;
+    left: 96px;
+    bottom: 40px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.title-version {
+    position: absolute;
+    right: 28px;
+    bottom: 20px;
+    font-size: 15px;
+}
+
+/* ---------- menu panels ---------- */
 .menu-backdrop {
     position: absolute;
     left: 0;
