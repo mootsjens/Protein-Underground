@@ -248,8 +248,10 @@ namespace ProteinUnderground.UI
                 GUILayout.Label("My muscle:");
                 foreach (var size in new[] { 0f, 50f, 100f, 150f })
                     if (GUILayout.Button($"{size:0}"))
-                        muscle.ServerLoad(size, size >= 50f);
+                        muscle.ServerLoad(size, MuscleStage.Noodle);
                 GUILayout.EndHorizontal();
+                if (GUILayout.Button("Trained and fed for today"))
+                    muscle.ServerLoad(muscle.Muscle, muscle.Stage, 16f, 16f);
             }
 
             GUILayout.EndScrollView();

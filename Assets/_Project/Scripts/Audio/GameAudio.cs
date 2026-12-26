@@ -457,7 +457,7 @@ namespace ProteinUnderground.Audio
 
         void OnMuscleAnswer(MuscleAnswer answer, int value, float gain)
         {
-            if (answer == MuscleAnswer.TrainingStarted || answer == MuscleAnswer.BecameToned)
+            if (answer == MuscleAnswer.TrainingStarted || answer == MuscleAnswer.StageUp)
                 Play(SoundId.GymGrunt);
         }
 

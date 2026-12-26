@@ -119,6 +119,8 @@ namespace ProteinUnderground.UI
             }
 
             SetVisible(m_Hud, !PanelState.IsOpen && !PackingSession.IsPacking);
+            if (MuscleHudController.BoxTop > 0f)
+                m_Hud.style.bottom = MuscleHudController.BoxTop + 8f; // sits on top of the muscle box, however tall that is
             if (m_BannerUntil > 0f && Time.unscaledTime > m_BannerUntil)
             {
                 m_BannerUntil = 0f;

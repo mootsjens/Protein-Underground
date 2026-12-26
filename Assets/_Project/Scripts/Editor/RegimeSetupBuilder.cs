@@ -74,8 +74,8 @@ namespace ProteinUnderground.Editor
             {
                 s.ConsumeGains = new List<ConsumeGain>
                 {
-                    new ConsumeGain { Product = eggs, Gain = 1.5f, Verb = "eat 1 egg" },
-                    new ConsumeGain { Product = milk, Gain = 1f, Verb = "drink 1 milk" },
+                    new ConsumeGain { Product = eggs, Verb = "eat a dozen eggs" },
+                    new ConsumeGain { Product = milk, Verb = "drink a litre of milk" },
                 };
             });
             AssetDatabase.SaveAssets();

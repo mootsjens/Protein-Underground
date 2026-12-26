@@ -62,7 +62,9 @@ namespace ProteinUnderground.Days
         // told today. Older saves have none; Dot introduces herself.
         // Version 40: the delivery at the ration depot: when it comes, its crates, the shutter and the clerk. Older saves have none; the first
         // one is planned two days after loading.
-        public const int CurrentVersion = 40;
+        // Version 41: muscle grows overnight. The stage (it was only Toned or not) and today's training and protein. Older saves keep
+        // their muscle and start with neither.
+        public const int CurrentVersion = 41;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc = string.Empty;
@@ -294,6 +296,9 @@ namespace ProteinUnderground.Days
         // Gains (version 2).
         public float Muscle;
         public bool Toned;
+        /// <summary>Version 41: the stage, and today's training and protein.</summary>
+        public int MuscleStage;
+        public float Trained, Protein;
         /// <summary>Hidden anger (steroids); older saves have none.</summary>
         public float Anger;
         // Version 22: where they stood at a mid-day save, or when they left. False: they wake at their spawn point.
@@ -483,6 +488,10 @@ namespace ProteinUnderground.Days
                 return null;
             }
         }
+
+        /// <summary>Their muscle stage. Before version 41 only being Toned was saved; the rest follows from the muscle itself.</summary>
+        public static Gains.MuscleStage StageOf(PlayerSave player) => (Gains.MuscleStage)Math.Clamp(
+            Math.Max(player.MuscleStage, player.Toned ? (int)Gains.MuscleStage.Toned : 0), 0, (int)Gains.MuscleStage.Unit);
 
         /// <summary>The saved player with this name that has not been handed out yet (names compare case-insensitively).</summary>
         public static PlayerSave ClaimPlayer(SaveData data, string name, HashSet<string> claimed)

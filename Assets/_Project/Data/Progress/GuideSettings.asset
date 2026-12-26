@@ -72,7 +72,7 @@ MonoBehaviour:
   DareLine: 'Before you go: one set on my bench. Can you even lift a carton?'
   RepLine: Huh. Not bad. Not good either. Go.
   EatLine: Eat one. (F.) You look like a breadstick.
-  AteLine: Feel that? That's what they banned.
+  AteLine: 'Feel that? That''s what they banned. Train, eat, sleep. You grow at night.'
   NigelLine: Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel.
     He writes things down.
   ChapterGapMinutes: 20

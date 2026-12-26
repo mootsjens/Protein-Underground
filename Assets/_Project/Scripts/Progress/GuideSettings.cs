@@ -88,7 +88,7 @@ namespace ProteinUnderground.Progress
         [TextArea(1, 3)] public string DareLine = "Before you go: one set on my bench. Can you even lift a carton?";
         [TextArea(1, 3)] public string RepLine = "Huh. Not bad. Not good either. Go.";
         [TextArea(1, 3)] public string EatLine = "Eat one. (F.) You look like a breadstick.";
-        [TextArea(1, 3)] public string AteLine = "Feel that? That's what they banned.";
+        [TextArea(1, 3)] public string AteLine = "Feel that? That's what they banned. Train, eat, sleep. You grow at night.";
         [TextArea(1, 3)] public string NigelLine = "Don't look now. Bloke by the lock-up with binoculars. That's Nosy Nigel. He writes things down.";
 
         [Header("Story chapters (0.1.32), after the first sale")]

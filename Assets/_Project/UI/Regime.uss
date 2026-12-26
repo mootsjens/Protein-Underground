@@ -56,6 +56,35 @@
     border-radius: 4px;
 }
 
+.today-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 3px;
+}
+
+.today-label {
+    width: 66px;
+    font-size: 12px;
+    color: rgb(170, 180, 160);
+}
+
+.today-bar {
+    flex-grow: 1;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.today-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+}
+
+.today-fill--trained { background-color: rgb(110, 185, 255); }
+.today-fill--protein { background-color: rgb(245, 225, 150); }
+
 .fatigue-text {
     margin-top: 5px;
     font-size: 15px;
