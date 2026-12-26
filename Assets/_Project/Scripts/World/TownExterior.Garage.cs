@@ -248,10 +248,10 @@ namespace ProteinUnderground.World
             foreach (float x in new[]{12.4f,18f})
             for (int s=-1;s<=1;s+=2)
                 Glow(new(x,4.05f,s*2.75f),new Color(1,.89f,.74f),6.2f,9);
-            Glow(new(15,4.6f,0),new Color(1,.9f,.76f),9.5f,22,150);
+            Glow(new(15,4.6f,0),new Color(1,.9f,.76f),8.3f,24,150,LightShadows.None);
         }
 
-        void Glow(Vector3 at, Color colour, float range, float power, float cone = 0)
+        void Glow(Vector3 at, Color colour, float range, float power, float cone = 0, LightShadows shadows = LightShadows.Soft)
         {
             var go = new GameObject("Room light") { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(model,false);
@@ -263,11 +263,12 @@ namespace ProteinUnderground.World
             lamp.intensity = power;
             lamp.shadows = LightShadows.None;
             if (cone == 0) return;
-            // One lamp per room throws shadows, straight down, so that things stand on the floor.
+            // Straight down, wide. Its shadows cost a millisecond a frame where the room is full of things, and a crowded
+            // room is grounded by the ambient shading already, so only the front desk of the jail asks for them.
             lamp.type = LightType.Spot;
             lamp.spotAngle = cone;
             lamp.innerSpotAngle = cone * .55f;
-            lamp.shadows = LightShadows.Soft;
+            lamp.shadows = shadows;
             lamp.shadowStrength = .75f;
             go.transform.localRotation = Quaternion.Euler(90, 0, 0);
         }

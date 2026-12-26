@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ProteinUnderground.World
 {
     // These playable spaces keep their original wall and door colliders and property scripts. The rooms you live in are in
-    // TownExterior.Garage.cs and TownExterior.LockUp.cs.
+    // TownExterior.Garage.cs and TownExterior.LockUp.cs, the jail is in TownExterior.Jail.cs.
     [ExecuteAlways, SelectionBase]
     public sealed partial class TownExterior : GeneratedModel
     {
@@ -14,7 +14,7 @@ namespace ProteinUnderground.World
         {
             Site.Garage => GarageShell,
             Site.LockUp => LockUpShell,
-            _ => Array.Empty<string>()
+            _ => JailShell
         };
         public static readonly string[] GarageShell = { "Floor", "BackWall", "NorthWall", "SouthWall", "Roof", "FrontStub_N", "FrontStub_S",
             "DoorLintel", "RolledDoor", "Crate_A", "Crate_B", "Crate_C" };
@@ -97,7 +97,8 @@ namespace ProteinUnderground.World
             }
             m.Batch("Street trim");
             if (garage) GarageRoom();
-            else if (!jail) LockUpRoom();
+            else if (jail) JailRoom();
+            else LockUpRoom();
 
             void Skin(float from,float to)
             {

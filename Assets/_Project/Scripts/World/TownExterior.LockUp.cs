@@ -201,7 +201,7 @@ namespace ProteinUnderground.World
             var glass = m.Batch("Lock-up bulb",true);
             Unlit(glass);
             glass.GetComponent<MeshRenderer>().sharedMaterial.SetColor("_EmissionColor",new Color(2.1f,1.55f,.8f));
-            Glow(new(11.5f,2.72f,-15),new Color(1,.85f,.64f),5.2f,12,152);
+            Glow(new(11.5f,2.72f,-15),new Color(1,.85f,.64f),4.7f,13,152,LightShadows.None);
         }
     }
 }
