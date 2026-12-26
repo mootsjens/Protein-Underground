@@ -379,7 +379,7 @@ namespace ProteinUnderground.World
             m.Space(at);
             Limousine();
             m.Batch("The Minister's car");
-            Letter("THYME 1", at + new Vector3(0f, .72f, 3.17f), 180f, .022f, Ink);
+            Letter("THYME 1", at + new Vector3(0f, .72f, 3.145f), 180f, .0195f, Ink);
 
             // Deliveries. Kale on the outside of the stack.
             foreach (var (x, y, z) in new[] { (-90.6f, 0f, 103.6f), (-89f, 0f, 103.8f), (-89.8f, .8f, 103.7f), (-75f, 0f, 104.6f), (-75f, .8f, 104.7f), (-91.4f, 0f, 90f), (-91.4f, 0f, 91.6f) })

@@ -113,7 +113,10 @@ namespace ProteinUnderground.World
             return part;
         }
 
-        /// <summary>Clear glass, only for things you look into from close by.</summary>
+        /// <summary>
+        /// Clear glass, only for things you look into from close by. Unlit, like the shop windows:
+        /// a build leaves out see-through Lit unless a saved material asks for the very same keywords.
+        /// </summary>
         void Pane(Transform on, Vector3 centre, float width, float height, Color tint)
         {
             var glass = MeshAt(on);
@@ -122,12 +125,11 @@ namespace ProteinUnderground.World
             var pane = glass.Batch("Glass");
             glass.Finish();
             NoShadow(pane);
-            var clear = Keep(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Clear glass", hideFlags = HideFlags.DontSave });
+            var clear = Keep(new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Clear glass", hideFlags = HideFlags.DontSave });
             clear.SetFloat("_Surface", 1);
             clear.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             clear.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             clear.SetFloat("_ZWrite", 0);
-            clear.SetFloat("_Smoothness", .9f);
             clear.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             clear.SetOverrideTag("RenderType", "Transparent");
             clear.renderQueue = (int)RenderQueue.Transparent;

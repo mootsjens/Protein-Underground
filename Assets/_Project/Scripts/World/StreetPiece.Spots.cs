@@ -113,7 +113,7 @@ namespace ProteinUnderground.World
             m.Write("GOVERNMENT",paper-nu*.055f,nr,nu,.034f,Ink,.16f,.5f);
             m.Batch("Vending machine");
             m.Finish();
-            Pane(lean,new(.165f,.24f,d-.017f),.66f,1.1f,new Color(.72f,.88f,.9f,.2f));
+            Pane(lean,new(.165f,.24f,d-.017f),.66f,1.1f,new Color(.45f,.62f,.66f,.1f));
             m = whole;
         }
 

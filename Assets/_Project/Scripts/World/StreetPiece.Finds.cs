@@ -297,7 +297,7 @@ namespace ProteinUnderground.World
             Front("FREE BOOKS",0,1.585f,.2005f,.052f,trim,.19f,0,.3f);
             Front("APPROVED",0,1.535f,.2005f,.03f,Gold,.18f,0,.3f);
             m.Batch("Little library");
-            Pane(model,new(0,1.3f,.197f),.51f,.34f,new Color(.75f,.9f,.92f,.16f));
+            Pane(model,new(0,1.3f,.197f),.51f,.34f,new Color(.45f,.62f,.66f,.09f));
         }
 
         void OldBook()

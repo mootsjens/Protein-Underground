@@ -105,6 +105,29 @@ namespace ProteinUnderground.Tests
             CollectionAssert.IsEmpty(model.GetComponentsInChildren<Collider>(true), piece.kind + " is in the way");
         }
 
+        /// <summary>A build only holds the see-through shaders that a saved material asks for: anything else turns milky there.</summary>
+        [Test]
+        public void GlassLooksTheSameInABuild() => InBurrows(() =>
+        {
+            static string Look(Material material) => material.shader.name + ": " + string.Join(" ", material.enabledKeywords.Select(k => k.name).OrderBy(k => k));
+            var saved = AssetDatabase.FindAssets("t:Material", new[] { "Assets/_Project" })
+                .Select(id => AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(id))).Select(Look).ToHashSet();
+            var story = new GameObject("Story"); // the library is only put there when the game starts; it goes with the scene
+            typeof(SteroidWorld).GetMethod("BuildBook", k_Any).Invoke(null, new object[] { story.transform, ScriptableObject.CreateInstance<ProgressSettings>() });
+            var panes = new HashSet<StreetPiece.Kind>();
+            foreach (var piece in Object.FindObjectsByType<StreetPiece>(FindObjectsInactive.Include))
+            {
+                Draw(piece);
+                var model = piece.transform.Find(piece.name + " model");
+                foreach (var material in model.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m && m.renderQueue >= 3000))
+                {
+                    panes.Add(piece.kind);
+                    Assert.IsTrue(saved.Contains(Look(material)), piece.kind + " " + Look(material));
+                }
+            }
+            CollectionAssert.AreEquivalent(new[] { StreetPiece.Kind.Vending, StreetPiece.Kind.LittleLibrary }, panes);
+        });
+
         [Test]
         public void StreetFindsAndSpotsAreModelled() => InBurrows(() =>
         {
