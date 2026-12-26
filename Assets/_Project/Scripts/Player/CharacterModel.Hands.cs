@@ -30,7 +30,6 @@ namespace ProteinUnderground.Player
             view.enabled = false;
             view.m_ViewOnly = true;
             view.Wearer = Wearer;
-            view.m_Tint = new MaterialPropertyBlock();
             view.m_Material = m_Material;
             view.m_Skin = m_Skin;
             view.m_HandColour = m_HandColour;

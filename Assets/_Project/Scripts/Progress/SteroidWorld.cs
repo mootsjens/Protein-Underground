@@ -33,6 +33,11 @@ namespace ProteinUnderground.Progress
             go.transform.position = s.BookPosition;
             Solid(go, new Vector3(0f, 0.55f, 0f), new Vector3(0.1f, 1.1f, 0.1f));
             Solid(go, new Vector3(0f, 1.3f, 0f), new Vector3(0.6f, 0.45f, 0.4f));
+            var around = go.AddComponent<UnityEngine.AI.NavMeshObstacle>(); // people walk round it
+            around.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            around.center = new Vector3(0f, 0.75f, 0f);
+            around.size = new Vector3(0.6f, 1.5f, 0.4f);
+            around.carving = true;
             World.StreetPiece.Dress(go, World.StreetPiece.Kind.LittleLibrary);
             // Behind the glass, in the gap the approved books leave.
             var book = new GameObject("Book");

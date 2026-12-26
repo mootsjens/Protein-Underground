@@ -117,7 +117,6 @@ namespace ProteinUnderground.Player
                 part.localScale = Vector3.LerpUnclamped(scale, end, t);
             });
         }
-        MaterialPropertyBlock m_Tint, m_Shaded;
         readonly Transform[] m_Eyes = new Transform[2];
         readonly Transform[] m_Arms = new Transform[2];
         readonly Transform[] m_Legs = new Transform[2];
@@ -143,7 +142,6 @@ namespace ProteinUnderground.Player
             if (npc.HasValue) root.hideFlags = HideFlags.DontSave;
             root.transform.SetParent(parent, false);
             var model = root.AddComponent<CharacterModel>();
-            model.m_Tint = new MaterialPropertyBlock();
             model.m_Material = material;
             model.m_Npc = npc.HasValue;
             model.m_ShadowOnly = shadowOnly;
@@ -196,35 +194,44 @@ namespace ProteinUnderground.Player
             return part;
         }
 
-        void Paint(Renderer renderer, Color color) => Paint(renderer, color, m_Tint);
+        void Paint(Renderer renderer, Color color) => Paint(renderer, color, k_Flat);
 
         // Sculpted parts carry their own shading: their texture coordinates say how deep in a crease they are.
-        void Shade(Renderer renderer, Color color)
-        {
-            PrepareShading(1);
-            Paint(renderer, color, m_Shaded);
-        }
+        void Shade(Renderer renderer, Color color) => Paint(renderer, color, k_ShadeSteps);
 
         /// <summary>How dark the creases are: 0 as if everything lay in the open, 1 as painted.</summary>
-        void DeepenShade(Renderer renderer, Color color, float depth)
+        void DeepenShade(Renderer renderer, Color color, float depth) =>
+            renderer.sharedMaterial = Tinted(m_Material, color, Mathf.RoundToInt(Mathf.Clamp01(depth) * k_ShadeSteps));
+
+        const int k_Flat = -1, k_ShadeSteps = 16;
+        static readonly Dictionary<(Material paint, Color32 colour, int depth), Material> s_Tinted = new();
+
+        /// <summary>
+        /// One material per colour, shared by everybody who wears it. A MaterialPropertyBlock per part would do the same, but keeps the
+        /// SRP Batcher from drawing them together, and a person is a hundred parts: the whole town in one view took five times as long.
+        /// </summary>
+        /// <param name="depth">Of the creases, in steps, or <see cref="k_Flat"/> for a part without them.</param>
+        internal static Material Tinted(Material paint, Color colour, int depth)
         {
-            PrepareShading(depth);
-            m_Shaded.SetColor(BaseColor, color);
-            renderer.SetPropertyBlock(m_Shaded);
+            if (!paint)
+                return paint;
+            var key = (paint, (Color32)colour, depth);
+            if (s_Tinted.TryGetValue(key, out var tinted) && tinted)
+                return tinted;
+            tinted = new Material(paint) { name = paint.name + " (tinted)", hideFlags = HideFlags.HideAndDontSave };
+            tinted.SetColor(BaseColor, colour);
+            if (depth != k_Flat)
+            {
+                var part = depth / (float)k_ShadeSteps;
+                tinted.SetTexture(BaseMap, Sculpt.Shading);
+                tinted.SetVector(BaseMapScale, new Vector4(part, 1, .99f * (1 - part), 0));
+            }
+            return s_Tinted[key] = tinted;
         }
 
-        void PrepareShading(float depth)
+        void Paint(Renderer renderer, Color color, int depth)
         {
-            m_Shaded ??= new MaterialPropertyBlock();
-            m_Shaded.SetTexture(BaseMap, Sculpt.Shading);
-            m_Shaded.SetVector(BaseMapScale, new Vector4(depth, 1, .99f * (1 - depth), 0));
-        }
-
-        void Paint(Renderer renderer, Color color, MaterialPropertyBlock tint)
-        {
-            renderer.sharedMaterial = m_Material;
-            tint.SetColor(BaseColor, color);
-            renderer.SetPropertyBlock(tint);
+            renderer.sharedMaterial = Tinted(m_Material, color, depth);
             if (m_ViewOnly) renderer.shadowCastingMode = ShadowCastingMode.Off;
             if (m_ShadowOnly && !m_ConstructingBody)
             {

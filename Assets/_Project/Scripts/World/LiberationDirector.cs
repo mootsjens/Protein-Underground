@@ -282,6 +282,9 @@ namespace ProteinUnderground.World
             m_Stage.Value = LiberationStage.Square;
             m_SquareSince = Time.time;
             m_PartySince = 0f;
+            m_NextWalk = 0f;
+            foreach (var person in m_People)
+                person.Arrived = false; // that was behind the leader, not on the square
             OpenedRpc();
         }
 
