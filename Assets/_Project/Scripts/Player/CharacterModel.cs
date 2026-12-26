@@ -463,11 +463,12 @@ namespace ProteinUnderground.Player
             Fit(arm, new(side * .101f, .015f, 0));
             var longSleeve = outfit == 2;
             var fabric = longSleeve ? shirt : m_Skin;
+            bool bareView = m_ViewOnly && !longSleeve; // up close, one skin runs over the wrist
             var elbow = m_Elbows[index] = Pivot(arm, "Elbow", new(0, -.279f, -.027f));
             var contour = new Ring[]
             {
-                new(.024f, m_ViewOnly ? -.518f : -.537f, .023f, .023f * side, .022f, maxW: 0.027f, maxD: 0.026f),
-                new(.021f, -.505f, .022f, .02f * side, .018f, maxW: 0.029f, maxD: 0.029f),
+                new(.024f, bareView ? -.496f : m_ViewOnly ? -.518f : -.537f, .023f, .023f * side, .022f, maxW: 0.027f, maxD: 0.026f),
+                new(.021f, bareView ? -.488f : -.505f, .022f, .02f * side, .018f, maxW: 0.029f, maxD: 0.029f),
                 new(.031f, -.39f, .033f, .012f * side, .002f, maxW: 0.051f, maxD: 0.054f),
                 new(.035f, -.342f, .035f, .007f * side, -.014f, maxW: 0.059f, maxD: 0.063f),
                 new(.031f, -.308f, .031f, .003f * side, -.023f, maxW: 0.052f, maxD: 0.055f),
@@ -527,14 +528,19 @@ namespace ProteinUnderground.Player
             hand.localRotation = Quaternion.AngleAxis(-side * 9, Vector3.forward)
                 * Quaternion.Euler(-7, -side * 76, 0);
             m_Hands[index] = hand;
-            if (m_ViewOnly && !longSleeve)
-                Fit(Oval(hand, "Wrist", m_Skin, Vector3.zero, Vector3.one*.046f), Vector3.zero, 1.1f, 1.1f);
+            if (bareView)
+            {
+                var skin = CreatePart(elbow, "Wrist", m_Skin, new Vector3[WristSkin.Sides * WristSkin.Rows], new List<int>(WristSkin.Triangles()));
+                var wrist = skin.gameObject.AddComponent<WristSkin>();
+                wrist.Bind(skin.GetComponent<MeshFilter>().sharedMesh, hand, side);
+                m_Growth.Add(wrist.Grow);
+            }
             m_RestHands[index] = hand.localRotation;
             // Strong arms on child-sized hands look silly.
             m_Growth.Add(t => hand.localScale = Vector3.one * (1 + .17f * Mathf.Clamp(t, 0, 1.2f)));
             Shape(hand, "Palm", m_HandColour, new(.03f, -.076f, .014f, 0, .004f),
                 new(.036f, -.062f, .019f), new(.033f, -.036f, .021f),
-                new(.024f, -.012f, .021f), new(m_ViewOnly ? .016f : .021f, .01f, m_ViewOnly ? .016f : .021f));
+                new(.024f, -.012f, .021f), new(m_ViewOnly ? .016f : .021f, bareView ? -.004f : .01f, m_ViewOnly ? .016f : .021f));
             m_Thumbs[index] = Shape(hand, "Thumb", m_HandColour, new(.004f, -.095f, .005f, side * .038f, .036f),
                 new(.011f, -.089f, .011f, side * .039f, .034f),
                 new(.012f, -.067f, .013f, side * .039f, .026f),

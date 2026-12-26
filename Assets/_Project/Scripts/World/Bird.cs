@@ -114,10 +114,30 @@ namespace ProteinUnderground.World
             {
                 int s = i * 2 - 1;
                 m.Oval(new(.01f * s, -.035f, -.09f), new(.035f, .085f, .2f), wing, 14, new(8, 0, 0));
-                if (hood != coat) m.Box(new(.042f * s, -.03f, -.11f), new(.012f, .045f, .1f), 0x3B62B4, .004f);
+                if (hood != coat) Speculum(m, s);
                 bird.wings[i] = Part(m, "Wing", bird.body, new(.15f * s, .14f, .04f));
             }
             bird.Pose(0, 0, 0, 0, 0);
+        }
+
+        /// <summary>The shining bar on a duck's wing: blue feathers between two white edges, lying on the curve of the wing.</summary>
+        static void Speculum(FarmMesh m, int side)
+        {
+            var wing = new Vector3(.035f, .085f, .2f);
+            var tilt = Quaternion.Euler(8, 0, 0);
+            void Bar(int colour, float from, float to, float low, float high, float off) => m.Sheet(colour, 8, 8, (u, v) =>
+            {
+                if (side < 0) u = 1 - u;
+                // Slanted, and rounded off towards both ends.
+                float round = Mathf.Sqrt(Mathf.Clamp01(1 - Mathf.Pow(Mathf.Abs(v * 2 - 1), 5) * .8f));
+                float y = Mathf.Lerp(low, high, .5f + (u - .5f) * round), z = Mathf.Lerp(from, to, v) + (y + .012f) * .55f;
+                float x = wing.x * Mathf.Sqrt(Mathf.Max(.01f, 1 - y * y / (wing.y * wing.y) - z * z / (wing.z * wing.z))) + off;
+                return new Vector3(.01f * side, -.035f, -.09f) + tilt * new Vector3(x * side, y, z);
+            });
+            Bar(0xF4F1E4, -.098f, .018f, -.044f, .02f, .0012f);
+            Bar(0x22252F, -.09f, .01f, -.039f, .015f, .002f);
+            for (int i = 0; i < 5; i++)
+                Bar(i % 2 == 0 ? 0x3B62B4 : 0x2F7FB5, -.088f + i * .0192f, -.0695f + i * .0192f, -.036f, .012f, .003f);
         }
 
         /// <summary>One frame. <paramref name="metres"/> moved since the last; <paramref name="dip"/> beak down to the ground or
